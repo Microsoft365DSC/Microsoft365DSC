@@ -57,7 +57,6 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
 
-    # Export-only. Not part of the resource schema.
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [EXOPhishSimOverrideRule] Get()

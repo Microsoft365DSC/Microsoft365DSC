@@ -82,7 +82,6 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
     [System.ComponentModel.Description('List of apps to which the policy is deployed.')]
     [MSFT_managedMobileApp[]] $Apps
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [IntuneAppConfigurationPolicy] Get()

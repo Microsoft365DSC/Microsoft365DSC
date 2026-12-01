@@ -183,7 +183,6 @@ class IntuneVPNConfigurationPolicyIOS : M365DSCResourceBase
     [System.ComponentModel.Description('Zscaler only. Enter a static domain to pre-populate the login field with in the Zscaler app. If this is left empty, the user''s Azure Active Directory domain will be used instead.')]
     [System.String] $userDomain
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [IntuneVPNConfigurationPolicyIOS] Get()

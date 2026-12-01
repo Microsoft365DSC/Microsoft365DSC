@@ -90,7 +90,6 @@ class IntuneDeviceConfigurationHealthMonitoringPolicyWindows10 : M365DSCResource
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [IntuneDeviceConfigurationHealthMonitoringPolicyWindows10] Get()
