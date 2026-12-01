@@ -140,7 +140,6 @@ class TeamsTeam : M365DSCResourceBase
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [TeamsTeam] Get()
@@ -439,7 +438,7 @@ class TeamsTeam : M365DSCResourceBase
                 $null = $this.Connect('MicrosoftGraph')
                 $teamFilter = "(resourceProvisioningOptions/Any(x:x eq 'Team')) and ($($this.Filter))"
                 [array]$matchingGroupIds = (Get-MgGroup -Filter $teamFilter -All -Property 'Id' -ErrorAction Stop).Id
-                $teams = @($teams | Where-Object -FilterScript { $matchingGroupIds -contains $_.GroupId })
+                $teams = @($teams | Where-Object -Property GroupId -In $matchingGroupIds)
             }
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()

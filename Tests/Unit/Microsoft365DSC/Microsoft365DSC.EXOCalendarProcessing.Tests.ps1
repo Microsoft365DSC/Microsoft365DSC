@@ -353,10 +353,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOCalendarProcessing' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
-            }
-
-            It 'Should list the mailboxes without a filter when none is given' {
-                $null = Invoke-M365DSCResourceMethod -ResourceName 'EXOCalendarProcessing' -MethodName 'Export' -Parameters $testParams
                 Should -Invoke -CommandName Get-M365DSCExportCachedCollection -Times 1 -ParameterFilter { $Collection -eq 'exoMailboxes' }
                 Should -Invoke -CommandName Get-M365DSCExportCachedCollection -Times 0 -Exactly -ParameterFilter { -not [System.String]::IsNullOrEmpty($Filter) }
             }

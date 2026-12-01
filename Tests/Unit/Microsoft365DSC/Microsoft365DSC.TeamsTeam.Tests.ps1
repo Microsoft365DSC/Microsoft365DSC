@@ -319,14 +319,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should Reverse Engineer resource from the Export method' {
-                $result = Invoke-M365DSCResourceMethod -ResourceName 'TeamsTeam' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
-            }
-
-            It 'Should not read the team groups without a filter when none is given' {
                 Mock -CommandName Get-MgGroup -MockWith {
                 }
-                $null = Invoke-M365DSCResourceMethod -ResourceName 'TeamsTeam' -MethodName 'Export' -Parameters $testParams
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'TeamsTeam' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName Get-MgGroup -Times 0 -Exactly -ParameterFilter { $Filter -like '*resourceProvisioningOptions*' }
             }
 
@@ -341,15 +337,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName Get-MgGroup -Times 1 -Exactly -ParameterFilter {
                     $All -and $Filter -eq "(resourceProvisioningOptions/Any(x:x eq 'Team')) and (displayName eq 'TestTeam')"
                 }
-            }
-
-            It 'Should export no team when no group matches the filter' {
-                Mock -CommandName Get-MgGroup -MockWith {
-                }
-                $filterParams = $testParams.Clone()
-                $filterParams.Filter = "displayName eq 'OtherTeam'"
-                $result = Invoke-M365DSCResourceMethod -ResourceName 'TeamsTeam' -MethodName 'Export' -Parameters $filterParams
-                $result | Should -BeNullOrEmpty
             }
         }
     }

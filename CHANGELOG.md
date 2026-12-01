@@ -4,13 +4,6 @@
 
 * AADAuthenticationRequirement
   * Added an export `Filter` that passes an OData filter on member users.
-* AADGroupEligibilitySchedule, AADPIMGroupSetting
-  * Fixed an export `Filter` with `or` also returning dynamic groups.
-* EXOCASMailboxSettings, EXOCalendarProcessing, EXODistributionGroup, EXOFocusedInbox,
-  EXOGroupSettings, EXOMailContact, EXOMailboxAutoReplyConfiguration,
-  EXOMailboxCalendarConfiguration, EXOMailboxCalendarFolder, EXOMailboxIRMAccess,
-  EXOMailboxPermission, EXOMailboxSettings, EXOSharedMailbox, EXOSweepRule
-  * Added an export `Filter` that passes an OPATH filter to Exchange Online.
 * EXOManagementRoleEntry
   * Added a `Filter` property that applies a scriptblock to role entries after retrieval,
     allowing built-in entries to be excluded from the export.
@@ -35,10 +28,6 @@
     `IsFilePreviewDomainRestrictionEnabled`, `MassDeleteNotificationDisabledForSPO`,
     `SiteOwnersCanAccessMissingContent` and `StopAlerts`.
   * Fixed `IsSharePointAddInsDisabled` never returning the tenant value.
-* TeamsChannelTab, TeamsTeam
-  * Added an export `Filter` that passes an OData filter on team groups.
-* TeamsUserCallingSettings, TeamsUserPolicyAssignment
-  * Added an export `Filter` that passes an OData filter on users.
 * MISC
   * Added the resource source file and line to the stack traces of error log entries.
   * Added `Resolve-M365DSCSourceLocation` and `Set-M365DSCSourceBreakpoint` to map lines
@@ -46,6 +35,7 @@
   * Added the `-Dev` switch to `Build-Microsoft365DSC.ps1`.
   * Added filter lists to `Export-M365DSCConfiguration -Filters`, one export per entry.
   * Added OPATH filters to the `exoMailboxes` and `exoUsers` export collections.
+  * Added Filter support to several EXO and Teams resources.
   * Updated the unit test code coverage to report the resource source files.
 
 # 2.26.1125.1

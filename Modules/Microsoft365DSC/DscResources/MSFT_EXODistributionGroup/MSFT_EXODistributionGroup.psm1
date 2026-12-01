@@ -229,7 +229,6 @@ class EXODistributionGroup : M365DSCResourceBase
         }
     }
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [EXODistributionGroup] Get()

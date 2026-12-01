@@ -80,7 +80,6 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
     [System.ComponentModel.Description('Access tokens used for authentication in scenarios requiring multiple tokens.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [IntuneDeviceManagementEnrollmentAndroidGooglePlay] Get()

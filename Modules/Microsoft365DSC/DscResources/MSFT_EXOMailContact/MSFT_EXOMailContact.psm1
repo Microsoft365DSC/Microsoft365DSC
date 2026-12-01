@@ -196,7 +196,6 @@ class EXOMailContact : M365DSCResourceBase
                           'UsePreferMessageFormat', 'UserCertificate', 'UserSMimeCertificate', 'WindowsEmailAddress')
     }
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [EXOMailContact] Get()

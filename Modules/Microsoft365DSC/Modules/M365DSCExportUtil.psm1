@@ -2092,7 +2092,7 @@ function Get-M365DSCExportCachedCollection
 
     if ($null -ne $descriptor -and $null -ne $descriptor.FilteredFetch -and -not [System.String]::IsNullOrEmpty($Filter))
     {
-        return , [System.Object[]]@(& $descriptor.FilteredFetch $Filter)
+        return , @(& $descriptor.FilteredFetch $Filter)
     }
 
     if ($null -ne $descriptor -and $null -ne $descriptor.Fetch)

@@ -211,10 +211,8 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
     [System.ComponentModel.Description('Ensures the presence or absence of the configuration.')]
     [System.String] $Ensure
 
-    # Export-only. Not part of the resource schema.
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [EXOMailboxCalendarConfiguration] Get()
