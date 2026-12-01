@@ -1021,7 +1021,16 @@ class EXOTransportRule : M365DSCResourceBase
             }
             elseif ([System.String]::IsNullOrEmpty($this.HeaderContainsMessageHeader))
             {
-                $SetTransportRuleParams.HeaderContainsMessageHeader = $null
+                if ([System.String]::IsNullOrEmpty($currentTransportRuleConfig.HeaderContainsMessageHeader))
+                {
+                    $SetTransportRuleParams.Remove('HeaderContainsMessageHeader') | Out-Null
+                    $SetTransportRuleParams.Remove('HeaderContainsWords') | Out-Null
+                }
+                else
+                {
+                    $SetTransportRuleParams.HeaderContainsMessageHeader = $null
+                    $SetTransportRuleParams.HeaderContainsWords = @()
+                }
             }
 
             if ($null -eq $this.HeaderMatchesPatterns -and $null -eq $currentTransportRuleConfig.HeaderMatchesMessageHeader)
