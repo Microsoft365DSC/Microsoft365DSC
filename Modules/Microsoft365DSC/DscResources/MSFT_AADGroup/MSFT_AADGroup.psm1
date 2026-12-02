@@ -895,7 +895,9 @@ class AADGroup : M365DSCResourceBase
                         if ($diff.SideIndicator -eq '=>')
                         {
                             Write-Verbose -Message "Assigning AAD group {$($currentGroup.DisplayName)} to Directory Role {$($diff.InputObject)}"
-                            New-MgBetaRoleManagementDirectoryRoleAssignment -RoleDefinitionId $role.Id -PrincipalId $currentGroup.Id -DirectoryScopeId '/'
+                            Invoke-M365DSCCommand -ScriptBlock {
+                                New-MgBetaRoleManagementDirectoryRoleAssignment -RoleDefinitionId $role.Id -PrincipalId $currentGroup.Id -DirectoryScopeId '/'
+                            } -RetryOnNotFoundError -MaxRetries 5 | Out-Null
                         }
                         elseif ($diff.SideIndicator -eq '<=')
                         {

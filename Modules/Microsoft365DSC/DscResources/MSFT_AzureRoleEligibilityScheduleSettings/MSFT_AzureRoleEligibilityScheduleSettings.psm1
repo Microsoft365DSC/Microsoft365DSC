@@ -1054,13 +1054,22 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
         {
             $apiVersion = '2020-10-01'
 
+            $managementUrl = (Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl
+            $roleDefinitionFilter = $null
+            $roleDefinitionIdsByScope = @{}
+            $maximumFilteredRoleCount = 20
             if ($this.Filter -eq 'ModifiedOnly')
             {
                 Write-Verbose -Message 'ModifiedOnly filter specified: only policies with lastModifiedDateTime set (customised from defaults) will be exported.'
             }
+            elseif (-not [System.String]::IsNullOrEmpty($this.Filter))
+            {
+                Write-Verbose -Message "Role definition filter specified: only policies of roles matching {$($this.Filter)} will be exported."
+                $roleDefinitionFilter = $this.Filter
+            }
             else
             {
-                Write-Verbose -Message 'No ModifiedOnly filter: all policies including unchanged defaults will be exported.'
+                Write-Verbose -Message 'No filter: all policies including unchanged defaults will be exported.'
             }
 
             # Collect all scopes to enumerate
@@ -1074,9 +1083,10 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             foreach ($sub in $subscriptions)
             {
                 $scopes += @{
-                    ScopeId     = "subscriptions/$($sub.subscriptionId)"
-                    DisplayName = $sub.displayName
-                    ScopeType   = 'Subscription'
+                    ScopeId             = "subscriptions/$($sub.subscriptionId)"
+                    DisplayName         = $sub.displayName
+                    ScopeType           = 'Subscription'
+                    RoleDefinitionScope = "subscriptions/$($sub.subscriptionId)"
                 }
 
                 # Add resource groups under each subscription
@@ -1087,9 +1097,10 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 foreach ($rg in $resourceGroups)
                 {
                     $scopes += @{
-                        ScopeId     = "subscriptions/$($sub.subscriptionId)/resourceGroups/$($rg.name)"
-                        DisplayName = $rg.name
-                        ScopeType   = 'ResourceGroup'
+                        ScopeId             = "subscriptions/$($sub.subscriptionId)/resourceGroups/$($rg.name)"
+                        DisplayName         = $rg.name
+                        ScopeType           = 'ResourceGroup'
+                        RoleDefinitionScope = "subscriptions/$($sub.subscriptionId)"
                     }
                 }
             }
@@ -1102,9 +1113,10 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             foreach ($mg in $managementGroups)
             {
                 $scopes += @{
-                    ScopeId     = "providers/Microsoft.Management/managementGroups/$($mg.name)"
-                    DisplayName = $mg.properties.displayName
-                    ScopeType   = 'ManagementGroup'
+                    ScopeId             = "providers/Microsoft.Management/managementGroups/$($mg.name)"
+                    DisplayName         = $mg.properties.displayName
+                    ScopeType           = 'ManagementGroup'
+                    RoleDefinitionScope = "providers/Microsoft.Management/managementGroups/$($mg.name)"
                 }
             }
 
@@ -1118,27 +1130,75 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 $currentScope = $scopeInfo.ScopeId
                 Write-M365DSCHost -Message "    |---[$j/$($scopes.Count)] $($scopeInfo.ScopeType): $($scopeInfo.DisplayName)`r`n" -DeferWrite
 
-                # Get role management policy assignments for this scope
-                $assignUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$currentScope/providers/Microsoft.Authorization/roleManagementPolicyAssignments?api-version=$apiVersion"
-                $assignResponse = Invoke-AzRestMethod -Uri $assignUri -Method GET
-                $assignments = (ConvertFrom-Json $assignResponse.Content).value
+                $policyQueries = @("api-version=$apiVersion")
+                $roleDefinitionGuids = $null
+                if ($null -ne $roleDefinitionFilter)
+                {
+                    $roleDefinitionIds = $this.GetRoleDefinitionIds($managementUrl, $scopeInfo.RoleDefinitionScope, $roleDefinitionFilter, $roleDefinitionIdsByScope)
+                    if ($roleDefinitionIds.Count -eq 0)
+                    {
+                        Write-Verbose -Message "No role definition matches the filter at scope {$currentScope}. Skipping."
+                        $j++
+                        continue
+                    }
 
-                if ($null -eq $assignments -or $assignments.Count -eq 0)
+                    # The list endpoints accept an undocumented roleDefinitionId filter with one role per call.
+                    # Above the threshold, two unfiltered calls are cheaper than two calls per role.
+                    if ($roleDefinitionIds.Count -le $maximumFilteredRoleCount)
+                    {
+                        $policyQueries = @()
+                        foreach ($roleDefinitionId in $roleDefinitionIds)
+                        {
+                            $policyQueries += "api-version=$apiVersion&`$filter=$([System.Uri]::EscapeDataString("roleDefinitionId eq '$roleDefinitionId'"))"
+                        }
+                    }
+                    else
+                    {
+                        $roleDefinitionGuids = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
+                        foreach ($roleDefinitionId in $roleDefinitionIds)
+                        {
+                            $null = $roleDefinitionGuids.Add($roleDefinitionId.Split('/')[-1])
+                        }
+                    }
+                }
+
+                $assignments = @()
+                foreach ($policyQuery in $policyQueries)
+                {
+                    $assignResponse = Invoke-AzRestMethod -Uri "$managementUrl$currentScope/providers/Microsoft.Authorization/roleManagementPolicyAssignments?$policyQuery" -Method GET
+                    $assignments += @((ConvertFrom-Json $assignResponse.Content).value | Where-Object -FilterScript { $null -ne $_ })
+                }
+
+                if ($null -ne $roleDefinitionGuids)
+                {
+                    $matchingAssignments = @()
+                    foreach ($assignment in $assignments)
+                    {
+                        if ($roleDefinitionGuids.Contains(([System.String] $assignment.properties.roleDefinitionId).Split('/')[-1]))
+                        {
+                            $matchingAssignments += $assignment
+                        }
+                    }
+                    $assignments = $matchingAssignments
+                }
+
+                if ($assignments.Count -eq 0)
                 {
                     $j++
                     continue
                 }
 
-                # Bulk-fetch all role management policies for this scope in a single API call
-                $bulkPolicyUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$currentScope/providers/Microsoft.Authorization/roleManagementPolicies?api-version=$apiVersion"
-                $bulkPolicyResponse = Invoke-AzRestMethod -Uri $bulkPolicyUri -Method GET
-                $allPolicies = $null
-                if ($null -ne $bulkPolicyResponse -and -not [System.String]::IsNullOrEmpty($bulkPolicyResponse.Content))
+                $allPolicies = @()
+                foreach ($policyQuery in $policyQueries)
                 {
-                    $allPolicies = (ConvertFrom-Json $bulkPolicyResponse.Content).value
+                    $policyResponse = Invoke-AzRestMethod -Uri "$managementUrl$currentScope/providers/Microsoft.Authorization/roleManagementPolicies?$policyQuery" -Method GET
+                    if ($null -ne $policyResponse -and -not [System.String]::IsNullOrEmpty($policyResponse.Content))
+                    {
+                        $allPolicies += @((ConvertFrom-Json $policyResponse.Content).value | Where-Object -FilterScript { $null -ne $_ })
+                    }
                 }
 
-                if ($null -eq $allPolicies)
+                if ($allPolicies.Count -eq 0)
                 {
                     Write-Verbose -Message "Could not retrieve role management policies at scope {$currentScope}. Skipping."
                     $j++
@@ -1260,6 +1320,24 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
             throw
         }
+    }
+
+    hidden [System.String[]] GetRoleDefinitionIds([System.String] $ManagementUrl, [System.String] $RoleDefinitionScope, [System.String] $RoleDefinitionFilter, [System.Collections.Hashtable] $RoleDefinitionIdsByScope)
+    {
+        if (-not $RoleDefinitionIdsByScope.ContainsKey($RoleDefinitionScope))
+        {
+            $roleDefinitionUri = "$ManagementUrl$RoleDefinitionScope/providers/Microsoft.Authorization/roleDefinitions?api-version=2022-04-01&`$filter=$([System.Uri]::EscapeDataString($RoleDefinitionFilter))"
+            $roleDefinitionResponse = Invoke-AzRestMethod -Uri $roleDefinitionUri -Method GET
+            $roleDefinitionContent = ConvertFrom-Json $roleDefinitionResponse.Content
+            if ($null -ne $roleDefinitionContent.error)
+            {
+                throw $roleDefinitionContent.error.message
+            }
+
+            $RoleDefinitionIdsByScope[$RoleDefinitionScope] = [System.String[]] @($roleDefinitionContent.value | ForEach-Object -Process { $_.id })
+        }
+
+        return $RoleDefinitionIdsByScope[$RoleDefinitionScope]
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
