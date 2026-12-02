@@ -1,6 +1,6 @@
 ﻿# Change log for Microsoft365DSC
 
-# UNRELEASED
+# 2.26.1202.1
 
 * AADAuthenticationRequirement
   * Added an export `Filter` that passes an OData filter on member users.
