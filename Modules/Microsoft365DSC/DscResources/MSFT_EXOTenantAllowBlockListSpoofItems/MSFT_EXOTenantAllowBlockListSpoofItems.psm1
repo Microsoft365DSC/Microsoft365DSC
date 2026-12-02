@@ -60,7 +60,6 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [EXOTenantAllowBlockListSpoofItems] Get()

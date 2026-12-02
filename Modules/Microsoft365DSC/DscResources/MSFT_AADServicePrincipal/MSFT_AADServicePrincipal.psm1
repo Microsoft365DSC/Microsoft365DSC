@@ -164,7 +164,6 @@ class AADServicePrincipal : M365DSCResourceBase
     [System.ComponentModel.Description('The collection of key credentials associated with the service principal. Not nullable. Supports $filter (eq, NOT, ge, le).')]
     [MSFT_MicrosoftGraphkeyCredential[]] $KeyCredentials
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     AADServicePrincipal() : base()

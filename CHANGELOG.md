@@ -1,5 +1,63 @@
 ﻿# Change log for Microsoft365DSC
 
+# 2.26.1202.1
+
+* AADAuthenticationRequirement
+  * Added an export `Filter` that passes an OData filter on member users.
+* AADGroup
+  * Added retry for role assignments when a group was newly created.
+    FIXES [#7681](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7681)
+* AzureRoleEligibilityScheduleSettings
+  * Added an export `Filter` that passes a role definition filter to Azure and reads only
+    the policies of the matching roles.
+    FIXES [#7686](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7686)
+* EXOManagementRoleEntry
+  * Added a `Filter` property that applies a scriptblock to role entries after retrieval,
+    allowing built-in entries to be excluded from the export.
+    FIXES [#7673](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7673)
+* EXOTransportRule
+  * Fixed `Set()` failing on rules without a header condition: it no longer sends an
+    empty `HeaderContainsMessageHeader` without `HeaderContainsWords`, which Exchange rejects.
+    FIXES [#7690](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7690)
+* IntuneDeviceFeaturesConfigurationPolicyMacOS
+  * Changed the property type of `Value` on `MSFT_MicrosoftGraphKeyTypedValuePair` to String.
+  * Fixed string, integer and real single sign-on extension `Configurations` values being
+    read as Boolean.
+  * Fixed the export writing the single sign-on extension `Configurations` as bare type names.
+    FIXES [#7688](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7688)
+* ODSettings
+  * Added `MassDeleteNotificationDisabledForODB`, `DefaultLanguageForSiteCreation` and
+    `UnlicensedOneDriveAccountsActiveStoragePeriod`.
+* SCComplianceTag
+  * Fixed `Get()` and the export failing on event-based labels.
+    FIXES [#7692](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7692)
+* SPOAccessControlSettings
+  * Added `LimitedAccessFileType`, `BlockAppAccessWithAuthenticationContext`,
+    `AppOnlyBypassPeoplePickerPolicies`, `DelegateRestrictedAccessControlManagement`,
+    `DelegateRestrictedContentDiscoverabilityManagement` and
+    `RestrictedAccessControlForOneDriveErrorHelpLink`.
+* SPOSharingSettings
+  * Added `CoreAnyoneSharingLinkMaxExpirationInDays`,
+    `CoreAnyoneSharingLinkRecommendedExpirationInDays`,
+    `OneDriveAnyoneSharingLinkMaxExpirationInDays`,
+    `OneDriveAnyoneSharingLinkRecommendedExpirationInDays`, `BlockDownloadLinksFileType`,
+    `WhoCanShareAuthenticatedGuestAllowList` and `WhoCanShareAnonymousAllowList`.
+* SPOTenantSettings
+  * Added `DisableSharePointStoreAccess`, `DisableSpfxTopBottomPlaceholdersInElevatedContent`,
+    `DisableTeamsMeetingRecordingDeletedNotification`, `FilePreviewAllowedDomainList`,
+    `IsFilePreviewDomainRestrictionEnabled`, `MassDeleteNotificationDisabledForSPO`,
+    `SiteOwnersCanAccessMissingContent` and `StopAlerts`.
+  * Fixed `IsSharePointAddInsDisabled` never returning the tenant value.
+* MISC
+  * Added the resource source file and line to the stack traces of error log entries.
+  * Added `Resolve-M365DSCSourceLocation` and `Set-M365DSCSourceBreakpoint` to map lines
+    of the generated class files to the resource source files.
+  * Added the `-Dev` switch to `Build-Microsoft365DSC.ps1`.
+  * Added filter lists to `Export-M365DSCConfiguration -Filters`, one export per entry.
+  * Added OPATH filters to the `exoMailboxes` and `exoUsers` export collections.
+  * Added Filter support to several EXO and Teams resources.
+  * Updated the unit test code coverage to report the resource source files.
+
 # 2.26.1125.1
 
 * AADApplication

@@ -236,7 +236,6 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [IntuneDeviceFeaturesConfigurationPolicyMacOS] Get()
@@ -632,6 +631,10 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
                 {
                     $boundParameters.Remove($extensionProperty) | Out-Null
                 }
+                elseif ($null -ne $extension)
+                {
+                    $this.ConvertConfigurationValues($extension)
+                }
             }
 
             $kerberosProperties = @('activeDirectorySiteCode', 'blockActiveDirectorySiteAutoDiscovery', 'blockAutomaticLogin', 'cacheName',
@@ -727,6 +730,13 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
 
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
+            $configurationsMapping = @(
+                @{
+                    Name            = 'Configurations'
+                    CimInstanceName = 'MicrosoftGraphKeyTypedValuePair'
+                    IsRequired      = $false
+                }
+            )
 
             if ($exportedInstances.Length -eq 0)
             {
@@ -893,7 +903,8 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
                 {
                     $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
                         -ComplexObject $Results.MacOSSingleSignOnExtension `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphMacOSSingleSignOnExtension'
+                        -CIMInstanceName 'MSFT_MicrosoftGraphMacOSSingleSignOnExtension' `
+                        -ComplexTypeMapping $configurationsMapping
                     if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
                     {
                         $Results.MacOSSingleSignOnExtension = $complexTypeStringResult
@@ -908,7 +919,8 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
                 {
                     $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
                         -ComplexObject $Results.SingleSignOnExtension `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphSingleSignOnExtension'
+                        -CIMInstanceName 'MSFT_MicrosoftGraphSingleSignOnExtension' `
+                        -ComplexTypeMapping $configurationsMapping
                     if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
                     {
                         $Results.SingleSignOnExtension = $complexTypeStringResult
@@ -939,6 +951,33 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    hidden [void] ConvertConfigurationValues([System.Collections.Hashtable] $Extension)
+    {
+        foreach ($configuration in $Extension['configurations'])
+        {
+            if ([System.String]::IsNullOrEmpty($configuration['value']))
+            {
+                continue
+            }
+
+            switch ($configuration['@odata.type'])
+            {
+                '#microsoft.graph.keyBooleanValuePair'
+                {
+                    $configuration['value'] = [System.Convert]::ToBoolean($configuration['value'])
+                }
+                '#microsoft.graph.keyIntegerValuePair'
+                {
+                    $configuration['value'] = [System.Int32]::Parse($configuration['value'], [System.Globalization.CultureInfo]::InvariantCulture)
+                }
+                '#microsoft.graph.keyRealValuePair'
+                {
+                    $configuration['value'] = [System.Double]::Parse($configuration['value'], [System.Globalization.CultureInfo]::InvariantCulture)
+                }
+            }
         }
     }
 }
@@ -1060,8 +1099,8 @@ class MSFT_MicrosoftGraphKeyTypedValuePair
     [System.String] $ODataType
 
     [DscProperty()]
-    [System.ComponentModel.Description('The Boolean value of the key-value pair.')]
-    [System.Nullable[System.Boolean]] $Value
+    [System.ComponentModel.Description('The value of the key-value pair. Boolean, integer and real values are written as strings.')]
+    [System.String] $Value
 }
 
 class MSFT_MicrosoftGraphMacOSSingleSignOnExtension

@@ -48,8 +48,9 @@ class EXOFocusedInbox : M365DSCResourceBase
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.Management.Automation.PSCredential] $ApplicationSecret
+
+    [System.String] $Filter
 
     [EXOFocusedInbox] Get()
     {
@@ -149,7 +150,7 @@ class EXOFocusedInbox : M365DSCResourceBase
 
         try
         {
-            [array]$mailboxes = Get-M365DSCExportCachedCollection -Collection 'exoMailboxes'
+            [array]$mailboxes = Get-M365DSCExportCachedCollection -Collection 'exoMailboxes' -Filter $this.Filter
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()

@@ -319,8 +319,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should Reverse Engineer resource from the Export method' {
+                Mock -CommandName Get-MgGroup -MockWith {
+                }
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'TeamsTeam' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-MgGroup -Times 0 -Exactly -ParameterFilter { $Filter -like '*resourceProvisioningOptions*' }
+            }
+
+            It 'Should export the teams whose group matches the filter' {
+                Mock -CommandName Get-MgGroup -MockWith {
+                    return @(@{ Id = '1234-1234-1234-1234' })
+                }
+                $filterParams = $testParams.Clone()
+                $filterParams.Filter = "displayName eq 'TestTeam'"
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'TeamsTeam' -MethodName 'Export' -Parameters $filterParams
+                $result | Should -Match 'TestTeam'
+                Should -Invoke -CommandName Get-MgGroup -Times 1 -Exactly -ParameterFilter {
+                    $All -and $Filter -eq "(resourceProvisioningOptions/Any(x:x eq 'Team')) and (displayName eq 'TestTeam')"
+                }
             }
         }
     }
