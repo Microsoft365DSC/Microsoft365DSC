@@ -15,6 +15,9 @@
 * ODSettings
   * Added `MassDeleteNotificationDisabledForODB`, `DefaultLanguageForSiteCreation` and
     `UnlicensedOneDriveAccountsActiveStoragePeriod`.
+* SCComplianceTag
+  * Fixed `Get()` and the export failing on event-based labels.
+    FIXES [#7692](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7692)
 * SPOAccessControlSettings
   * Added `LimitedAccessFileType`, `BlockAppAccessWithAuthenticationContext`,
     `AppOnlyBypassPeoplePickerPolicies`, `DelegateRestrictedAccessControlManagement`,
