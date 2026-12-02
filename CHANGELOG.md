@@ -12,6 +12,12 @@
   * Fixed `Set()` failing on rules without a header condition: it no longer sends an
     empty `HeaderContainsMessageHeader` without `HeaderContainsWords`, which Exchange rejects.
     FIXES [#7690](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7690)
+* IntuneDeviceFeaturesConfigurationPolicyMacOS
+  * Changed the property type of `Value` on `MSFT_MicrosoftGraphKeyTypedValuePair` to String.
+  * Fixed string, integer and real single sign-on extension `Configurations` values being
+    read as Boolean.
+  * Fixed the export writing the single sign-on extension `Configurations` as bare type names.
+    FIXES [#7688](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7688)
 * ODSettings
   * Added `MassDeleteNotificationDisabledForODB`, `DefaultLanguageForSiteCreation` and
     `UnlicensedOneDriveAccountsActiveStoragePeriod`.
