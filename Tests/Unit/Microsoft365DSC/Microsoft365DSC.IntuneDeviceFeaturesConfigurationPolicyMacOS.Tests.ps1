@@ -153,11 +153,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         blockAutomaticLogin                      = $true
                         bundleIdAccessControlList                = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         cacheName                                = 'FakeStringValue'
-                        configurations                           = @{
-                            key           = 'FakeStringValue'
-                            '@odata.type' = '#microsoft.graph.keyBooleanValuePair'
-                            value         = $true
-                        }
+                        configurations                           = @(
+                            @{
+                                key           = 'FakeStringValue'
+                                '@odata.type' = '#microsoft.graph.keyBooleanValuePair'
+                                value         = $true
+                            }
+                            @{
+                                key           = 'device_registration'
+                                '@odata.type' = '#microsoft.graph.keyStringValuePair'
+                                value         = '{{DEVICEREGISTRATION}}'
+                            }
+                        )
                         credentialBundleIdAccessControlList      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         credentialsCacheMonitored                = $true
                         domainRealms                             = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
@@ -201,11 +208,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         blockActiveDirectorySiteAutoDiscovery    = $true
                         blockAutomaticLogin                      = $true
                         cacheName                                = 'FakeStringValue'
-                        configurations                           = @{
-                            key           = 'FakeStringValue'
-                            '@odata.type' = '#microsoft.graph.keyBooleanValuePair'
-                            value         = $true
-                        }
+                        configurations                           = @(
+                            @{
+                                key           = 'FakeStringValue'
+                                '@odata.type' = '#microsoft.graph.keyBooleanValuePair'
+                                value         = $true
+                            }
+                            @{
+                                key           = 'device_registration'
+                                '@odata.type' = '#microsoft.graph.keyStringValuePair'
+                                value         = '{{DEVICEREGISTRATION}}'
+                            }
+                        )
                         credentialBundleIdAccessControlList      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         domainRealms                             = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         domains                                  = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
@@ -337,11 +351,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         BlockAutomaticLogin                      = $true
                         BundleIdAccessControlList                = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         CacheName                                = 'FakeStringValue'
-                        Configurations                           = @{
-                            Key       = 'FakeStringValue'
-                            ODataType = '#microsoft.graph.keyBooleanValuePair'
-                            Value     = $true
-                        }
+                        Configurations                           = @(
+                            @{
+                                Key       = 'FakeStringValue'
+                                ODataType = '#microsoft.graph.keyBooleanValuePair'
+                                Value     = $true
+                            }
+                            @{
+                                Key       = 'device_registration'
+                                ODataType = '#microsoft.graph.keyStringValuePair'
+                                Value     = '{{DEVICEREGISTRATION}}'
+                            }
+                        )
                         CredentialBundleIdAccessControlList      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         CredentialsCacheMonitored                = $true
                         DomainRealms                             = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
@@ -386,11 +407,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         BlockActiveDirectorySiteAutoDiscovery    = $true
                         BlockAutomaticLogin                      = $true
                         CacheName                                = 'FakeStringValue'
-                        Configurations                           = @{
-                            Key       = 'FakeStringValue'
-                            ODataType = '#microsoft.graph.keyBooleanValuePair'
-                            Value     = $true
-                        }
+                        Configurations                           = @(
+                            @{
+                                Key       = 'FakeStringValue'
+                                ODataType = '#microsoft.graph.keyBooleanValuePair'
+                                Value     = $true
+                            }
+                            @{
+                                Key       = 'device_registration'
+                                ODataType = '#microsoft.graph.keyStringValuePair'
+                                Value     = '{{DEVICEREGISTRATION}}'
+                            }
+                        )
                         CredentialBundleIdAccessControlList      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         DomainRealms                             = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         Domains                                  = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
@@ -538,11 +566,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         BlockAutomaticLogin                      = $true
                         BundleIdAccessControlList                = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         CacheName                                = 'FakeStringValue'
-                        Configurations                           = @{
-                            Key       = 'FakeStringValue'
-                            ODataType = '#microsoft.graph.keyBooleanValuePair'
-                            Value     = $true
-                        }
+                        Configurations                           = @(
+                            @{
+                                Key       = 'FakeStringValue'
+                                ODataType = '#microsoft.graph.keyBooleanValuePair'
+                                Value     = $true
+                            }
+                            @{
+                                Key       = 'device_registration'
+                                ODataType = '#microsoft.graph.keyStringValuePair'
+                                Value     = '{{DEVICEREGISTRATION}}'
+                            }
+                        )
                         CredentialBundleIdAccessControlList      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         CredentialsCacheMonitored                = $true
                         DomainRealms                             = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
@@ -587,11 +622,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         BlockActiveDirectorySiteAutoDiscovery    = $true
                         BlockAutomaticLogin                      = $true
                         CacheName                                = 'FakeStringValue'
-                        Configurations                           = @{
-                            Key       = 'FakeStringValue'
-                            ODataType = '#microsoft.graph.keyBooleanValuePair'
-                            Value     = $true
-                        }
+                        Configurations                           = @(
+                            @{
+                                Key       = 'FakeStringValue'
+                                ODataType = '#microsoft.graph.keyBooleanValuePair'
+                                Value     = $true
+                            }
+                            @{
+                                Key       = 'device_registration'
+                                ODataType = '#microsoft.graph.keyStringValuePair'
+                                Value     = '{{DEVICEREGISTRATION}}'
+                            }
+                        )
                         CredentialBundleIdAccessControlList      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         DomainRealms                             = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         Domains                                  = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
@@ -659,6 +701,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result.ShutDownDisabled | Should -Be $true
                 $result.ShutDownDisabledWhileLoggedIn | Should -Be $true
                 $result.SleepDisabled | Should -Be $true
+                $result.MacOSSingleSignOnExtension.Configurations[0].Value | Should -Be 'True'
+                $result.MacOSSingleSignOnExtension.Configurations[1].Value | Should -Be '{{DEVICEREGISTRATION}}'
                 Should -Invoke -CommandName 'Get-MgBetaDeviceManagementDeviceConfiguration'
             }
 
@@ -743,11 +787,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         BlockAutomaticLogin                      = $true
                         BundleIdAccessControlList                = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         CacheName                                = 'FakeStringValue'
-                        Configurations                           = @{
-                            Key       = 'FakeStringValue'
-                            ODataType = '#microsoft.graph.keyBooleanValuePair'
-                            Value     = $true
-                        }
+                        Configurations                           = @(
+                            @{
+                                Key       = 'FakeStringValue'
+                                ODataType = '#microsoft.graph.keyBooleanValuePair'
+                                Value     = $true
+                            }
+                            @{
+                                Key       = 'device_registration'
+                                ODataType = '#microsoft.graph.keyStringValuePair'
+                                Value     = '{{DEVICEREGISTRATION}}'
+                            }
+                        )
                         CredentialBundleIdAccessControlList      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         CredentialsCacheMonitored                = $true
                         DomainRealms                             = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
@@ -792,11 +843,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         BlockActiveDirectorySiteAutoDiscovery    = $true
                         BlockAutomaticLogin                      = $true
                         CacheName                                = 'FakeStringValue'
-                        Configurations                           = @{
-                            Key       = 'FakeStringValue'
-                            ODataType = '#microsoft.graph.keyBooleanValuePair'
-                            Value     = $true
-                        }
+                        Configurations                           = @(
+                            @{
+                                Key       = 'FakeStringValue'
+                                ODataType = '#microsoft.graph.keyBooleanValuePair'
+                                Value     = $true
+                            }
+                            @{
+                                Key       = 'device_registration'
+                                ODataType = '#microsoft.graph.keyStringValuePair'
+                                Value     = '{{DEVICEREGISTRATION}}'
+                            }
+                        )
                         CredentialBundleIdAccessControlList      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         DomainRealms                             = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                         Domains                                  = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
@@ -836,7 +894,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceFeaturesConfigurationPolicyMacOS' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Update-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1
+                Should -Invoke -CommandName 'Update-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1 -ParameterFilter {
+                    $configurations = $BodyParameter.macOSSingleSignOnExtension.configurations
+                    $configurations[0].value -is [System.Boolean] -and $configurations[0].value -and
+                    $configurations[1].value -eq '{{DEVICEREGISTRATION}}'
+                }
             }
         }
 
@@ -853,6 +915,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneDeviceFeaturesConfigurationPolicyMacOS' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName 'Get-MgBetaDeviceManagementDeviceConfiguration'
+                Should -Invoke -CommandName 'Get-M365DSCExportContentForResource' -ParameterFilter {
+                    $Results.MacOSSingleSignOnExtension -like '*MSFT_MicrosoftGraphKeyTypedValuePair{*Key = ?device_registration?*Value = ?{{DEVICEREGISTRATION}}?*'
+                }
             }
         }
     }
