@@ -8,6 +8,10 @@
   * Added a `Filter` property that applies a scriptblock to role entries after retrieval,
     allowing built-in entries to be excluded from the export.
     FIXES [#7673](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7673)
+* EXOTransportRule
+  * Fixed `Set()` failing on rules without a header condition: it no longer sends an
+    empty `HeaderContainsMessageHeader` without `HeaderContainsWords`, which Exchange rejects.
+    FIXES [#7690](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7690)
 * ODSettings
   * Added `MassDeleteNotificationDisabledForODB`, `DefaultLanguageForSiteCreation` and
     `UnlicensedOneDriveAccountsActiveStoragePeriod`.
