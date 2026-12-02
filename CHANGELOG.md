@@ -4,6 +4,13 @@
 
 * AADAuthenticationRequirement
   * Added an export `Filter` that passes an OData filter on member users.
+* AADGroup
+  * Added retry for role assignments when a group was newly created.
+    FIXES [#7681](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7681)
+* AzureRoleEligibilityScheduleSettings
+  * Added an export `Filter` that passes a role definition filter to Azure and reads only
+    the policies of the matching roles.
+    FIXES [#7686](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7686)
 * EXOManagementRoleEntry
   * Added a `Filter` property that applies a scriptblock to role entries after retrieval,
     allowing built-in entries to be excluded from the export.
