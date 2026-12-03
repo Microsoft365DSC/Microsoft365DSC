@@ -172,9 +172,12 @@ class AADGSAWebContentFilteringPolicy : M365DSCResourceBase
         $instanceParams = @{
             name        = $this.Name
             description = $this.Description
-            settings    = @{
-                defaultAction = [AADGSAWebContentFilteringPolicy]::GetActionBody($this.DefaultAction)
-            }
+            settings    = @{}
+        }
+        $defaultActionBody = [AADGSAWebContentFilteringPolicy]::GetActionBody($this.DefaultAction)
+        if ($null -ne $defaultActionBody)
+        {
+            $instanceParams.settings.defaultAction = $defaultActionBody
         }
 
         $policyId = $currentInstance.Id
@@ -225,7 +228,6 @@ class AADGSAWebContentFilteringPolicy : M365DSCResourceBase
                     name               = $desiredRule.Name
                     priority           = $desiredRule.Priority
                     description        = $desiredRule.Description
-                    action             = [AADGSAWebContentFilteringPolicy]::GetActionBody($desiredRule.Action)
                     settings           = @{
                         status = $desiredRule.Status
                     }
@@ -238,6 +240,11 @@ class AADGSAWebContentFilteringPolicy : M365DSCResourceBase
                             sessionType = $desiredRule.SessionType
                         }
                     }
+                }
+                $actionBody = [AADGSAWebContentFilteringPolicy]::GetActionBody($desiredRule.Action)
+                if ($null -ne $actionBody)
+                {
+                    $ruleBody.action = $actionBody
                 }
 
                 $matchedRule = $currentRules | Where-Object -FilterScript { $_.Id -notin $matchedCurrentRuleIds -and $_.Name -eq $desiredRule.Name } | Select-Object -First 1
@@ -443,6 +450,11 @@ class AADGSAWebContentFilteringPolicy : M365DSCResourceBase
 
     hidden static [System.Collections.Hashtable] GetActionBody([System.String] $Action)
     {
+        if ([System.String]::IsNullOrEmpty($Action))
+        {
+            return $null
+        }
+
         $actionTypeName = $Action.Substring(0, 1).ToUpper() + $Action.Substring(1)
         return @{
             '@odata.type' = "#microsoft.graph.networkaccess.webFilteringAction$actionTypeName"

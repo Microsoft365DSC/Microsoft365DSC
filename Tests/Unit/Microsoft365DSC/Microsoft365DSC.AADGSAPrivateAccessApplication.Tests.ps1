@@ -26,6 +26,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Start-Sleep -MockWith {
             }
 
+            Mock -CommandName Start-Sleep -ModuleName M365DSCErrorHandler -MockWith {
+            }
+
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
@@ -42,33 +45,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Add-M365DSCTelemetryEvent -ModuleName '_Shared' -MockWith {
             }
 
-            Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                param($Method, $Uri, $Body)
-                if ($Method -eq 'GET' -and $Uri -like '*/applications?*filter=applicationTemplateId*')
+            # Invoke-M365DSCGraphRequest routes through Invoke-MgxRequest instead of Invoke-MgGraphRequest when
+            # Mgx is available, so the calls made through it are mocked directly rather than through
+            # Invoke-MgGraphRequest.
+            Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                param($Uri)
+                if ($Uri -like '*/applications?*filter=applicationTemplateId*')
                 {
                     return @{
                         value = @(
                             @{
-                                id                    = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                                displayName           = 'ContosoPrivateApp'
-                                applicationTemplateId = '8adf8e6e-67b2-4cf2-a259-e3dc5476c621'
-                                onPremisesPublishing  = @{
-                                    applicationType           = 'nonwebapp'
-                                    isAccessibleViaZTNAClient = $true
-                                    isDnsResolutionEnabled    = $false
-                                }
+                                id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                                displayName = 'ContosoPrivateApp'
                             }
                         )
                     }
                 }
-                elseif ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
-                {
-                    return @{
-                        name = 'Private Access ConnectorGroup'
-                        id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
-                    }
-                }
-                elseif ($Method -eq 'GET' -and $Uri -like '*/applicationSegments*')
+                elseif ($Uri -like '*/applicationSegments*')
                 {
                     return @{
                         value = @(
@@ -83,6 +76,36 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
                 return $null
+            }
+
+            Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                param($Method, $Uri, $Body)
+                # Mirrors real Graph behaviour: $select is rejected together with $filter for this collection, so
+                # onPremisesPublishing is resolved through this separate per-item GET instead.
+                if ($Method -eq 'GET' -and $Uri -like '*/applications/bf21f7e9-9d25-4da2-82ab-7fdd85049f83?*onPremisesPublishing*')
+                {
+                    return @{
+                        id                   = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                        displayName          = 'ContosoPrivateApp'
+                        onPremisesPublishing = @{
+                            applicationType           = 'nonwebapp'
+                            isAccessibleViaZTNAClient = $true
+                            isDnsResolutionEnabled    = $false
+                        }
+                    }
+                }
+                elseif ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
+                {
+                    return @{
+                        name = 'Private Access ConnectorGroup'
+                        id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
+                    }
+                }
+                return $null
+            }
+
+            Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                return @()
             }
 
             Mock -CommandName Write-M365DSCHost -MockWith {
@@ -164,6 +187,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
         Context -Name 'The instance does not exist' -Fixture {
             BeforeAll {
+                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                    return @{
+                        value = @()
+                    }
+                }
+
                 Mock -CommandName Invoke-MgGraphRequest -MockWith {
                     param($Method, $Uri, $Body)
                     if ($Method -eq 'GET' -and $Uri -like '*/applications?*filter=applicationTemplateId*')
@@ -232,6 +261,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The onPremisesPublishing sub-resource is not immediately available after creation' -Fixture {
             BeforeAll {
                 $script:onPremPatchAttempts = 0
+                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                    return @{
+                        value = @()
+                    }
+                }
+
                 Mock -CommandName Invoke-MgGraphRequest -MockWith {
                     param($Method, $Uri, $Body)
                     if ($Method -eq 'GET' -and $Uri -like '*/applications?*filter=applicationTemplateId*')
@@ -273,7 +308,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should retry the onPremisesPublishing PATCH until it succeeds' {
                 { (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set() } | Should -Not -Throw
                 $script:onPremPatchAttempts | Should -Be 3
-                Should -Invoke -CommandName Start-Sleep -Times 2
+                Should -Invoke -CommandName Start-Sleep -ModuleName M365DSCErrorHandler -Times 2
             }
         }
 
@@ -304,33 +339,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
         Context -Name 'The current segment destinationType is returned as the Graph wire value ip' -Fixture {
             BeforeAll {
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/applications?*filter=applicationTemplateId*')
+                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                    param($Uri)
+                    if ($Uri -like '*/applications?*filter=applicationTemplateId*')
                     {
                         return @{
                             value = @(
                                 @{
-                                    id                    = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                                    displayName           = 'ContosoPrivateApp'
-                                    applicationTemplateId = '8adf8e6e-67b2-4cf2-a259-e3dc5476c621'
-                                    onPremisesPublishing  = @{
-                                        applicationType           = 'nonwebapp'
-                                        isAccessibleViaZTNAClient = $true
-                                        isDnsResolutionEnabled    = $false
-                                    }
+                                    id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                                    displayName = 'ContosoPrivateApp'
                                 }
                             )
                         }
                     }
-                    elseif ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
-                    {
-                        return @{
-                            name = 'Private Access ConnectorGroup'
-                            id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
-                        }
-                    }
-                    elseif ($Method -eq 'GET' -and $Uri -like '*/applicationSegments*')
+                    elseif ($Uri -like '*/applicationSegments*')
                     {
                         return @{
                             value = @(
@@ -342,6 +364,30 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     protocol        = 'tcp'
                                 }
                             )
+                        }
+                    }
+                    return $null
+                }
+
+                Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                    param($Method, $Uri, $Body)
+                    if ($Method -eq 'GET' -and $Uri -like '*/applications/bf21f7e9-9d25-4da2-82ab-7fdd85049f83?*onPremisesPublishing*')
+                    {
+                        return @{
+                            id                   = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                            displayName          = 'ContosoPrivateApp'
+                            onPremisesPublishing = @{
+                                applicationType           = 'nonwebapp'
+                                isAccessibleViaZTNAClient = $true
+                                isDnsResolutionEnabled    = $false
+                            }
+                        }
+                    }
+                    elseif ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
+                    {
+                        return @{
+                            name = 'Private Access ConnectorGroup'
+                            id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
                         }
                     }
                     return $null
@@ -377,26 +423,41 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
         Context -Name 'The application has no connector group or segments assigned' -Fixture {
             BeforeAll {
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/applications?*filter=applicationTemplateId*')
+                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                    param($Uri)
+                    if ($Uri -like '*/applications?*filter=applicationTemplateId*')
                     {
                         return @{
                             value = @(
                                 @{
-                                    id                    = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                                    displayName           = 'ContosoPrivateApp'
-                                    applicationTemplateId = '8adf8e6e-67b2-4cf2-a259-e3dc5476c621'
-                                    onPremisesPublishing  = @{
-                                        applicationType           = 'nonwebapp'
-                                        isAccessibleViaZTNAClient = $true
-                                        isDnsResolutionEnabled    = $false
-                                    }
+                                    id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                                    displayName = 'ContosoPrivateApp'
                                 }
                             )
                         }
                     }
-                    elseif ($Method -eq 'GET' -and ($Uri -like '*/connectorGroup*' -or $Uri -like '*/applicationSegments*'))
+                    elseif ($Uri -like '*/applicationSegments*')
+                    {
+                        throw 'Response status code does not indicate success: NotFound (Not Found).'
+                    }
+                    return $null
+                }
+
+                Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                    param($Method, $Uri, $Body)
+                    if ($Method -eq 'GET' -and $Uri -like '*/applications/bf21f7e9-9d25-4da2-82ab-7fdd85049f83?*onPremisesPublishing*')
+                    {
+                        return @{
+                            id                   = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                            displayName          = 'ContosoPrivateApp'
+                            onPremisesPublishing = @{
+                                applicationType           = 'nonwebapp'
+                                isAccessibleViaZTNAClient = $true
+                                isDnsResolutionEnabled    = $false
+                            }
+                        }
+                    }
+                    elseif ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
                     {
                         throw 'Response status code does not indicate success: NotFound (Not Found).'
                     }
@@ -426,39 +487,79 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Global:CurrentModeIsExport = $true
                 $Global:PartialExportFileName = "$(New-Guid).partial.ps1"
 
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    # Mirrors real Graph behaviour: $select is rejected together with $filter for this collection, so onPremisesPublishing is never in the list response.
-                    if ($Method -eq 'GET' -and $Uri -like '*/applications?*filter=applicationTemplateId*')
-                    {
-                        return @{
-                            value = @(
-                                @{
-                                    id                    = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                                    displayName           = 'ContosoPrivateApp'
-                                    applicationTemplateId = '8adf8e6e-67b2-4cf2-a259-e3dc5476c621'
-                                }
-                            )
-                        }
+                # applicationTemplateId matches every custom (non-gallery) application in the tenant, so the list
+                # also includes a non-Private-Access application to verify it is filtered out of the export.
+                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                    return @{
+                        value = @(
+                            @{
+                                id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                                displayName = 'ContosoPrivateApp'
+                            }
+                            @{
+                                id          = '11111111-1111-1111-1111-111111111111'
+                                displayName = 'ContosoSamlApp'
+                            }
+                        )
                     }
-                    if ($Method -eq 'GET' -and $Uri -like '*/applications/bf21f7e9-9d25-4da2-82ab-7fdd85049f83?*')
+                }
+
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    param($Requests)
+                    $responses = @()
+                    foreach ($request in $Requests)
                     {
-                        if ($Uri -notlike '*$select=*onPremisesPublishing*')
+                        if ($request.id -eq 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83')
                         {
-                            throw 'Test setup error: per-item GET must select onPremisesPublishing'
+                            $responses += @{
+                                id     = $request.id
+                                status = 200
+                                body   = @{
+                                    onPremisesPublishing = @{
+                                        applicationType           = 'nonwebapp'
+                                        isAccessibleViaZTNAClient = $true
+                                        isDnsResolutionEnabled    = $false
+                                    }
+                                }
+                            }
                         }
-                        return @{
-                            id                    = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                            displayName           = 'ContosoPrivateApp'
-                            applicationTemplateId = '8adf8e6e-67b2-4cf2-a259-e3dc5476c621'
-                            onPremisesPublishing  = @{
-                                applicationType           = 'nonwebapp'
-                                isAccessibleViaZTNAClient = $true
-                                isDnsResolutionEnabled    = $false
+                        elseif ($request.id -eq '11111111-1111-1111-1111-111111111111')
+                        {
+                            # A normal (non-Private-Access) application returns 404 for onPremisesPublishing.
+                            $responses += @{
+                                id     = $request.id
+                                status = 404
+                                body   = $null
+                            }
+                        }
+                        elseif ($request.id -eq 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83|connectorGroup')
+                        {
+                            $responses += @{
+                                id     = $request.id
+                                status = 200
+                                body   = @{ name = 'Private Access ConnectorGroup' }
+                            }
+                        }
+                        elseif ($request.id -eq 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83|segments')
+                        {
+                            $responses += @{
+                                id     = $request.id
+                                status = 200
+                                body   = @{
+                                    value = @(
+                                        @{
+                                            id              = 'e0cf2cb9-29cf-4e3e-b73f-0f521b2a095c'
+                                            destinationHost = 'fileserver.contoso.local'
+                                            destinationType = 'fqdn'
+                                            ports           = @('445-445')
+                                            protocol        = 'tcp'
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
-                    return $null
+                    return $responses
                 }
 
                 $testParams = @{
@@ -469,6 +570,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADGSAPrivateAccessApplication' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+            }
+
+            It 'Should only export the Private Access application, not the non-Private-Access one sharing the template id' {
+                Invoke-M365DSCResourceMethod -ResourceName 'AADGSAPrivateAccessApplication' -MethodName 'Export' -Parameters $testParams | Out-Null
+                Should -Invoke -CommandName Get-M365DSCExportContentForResource -Exactly 1
             }
         }
     }

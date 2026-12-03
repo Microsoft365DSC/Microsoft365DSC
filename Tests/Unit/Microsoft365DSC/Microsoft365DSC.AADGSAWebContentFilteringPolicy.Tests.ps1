@@ -112,6 +112,59 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The instance should exist but it DOES NOT, with no DefaultAction or Rule Action set' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Name          = 'Block social media websites'
+                    Description   = 'Policy to block access to social media categories'
+                    Ensure        = 'Present'
+                    Credential    = $Credential
+                    Rules         = @(
+                        [MSFT_AADGSAWebContentFilteringPolicyRule] @{
+                            Name              = 'Block Facebook'
+                            Priority          = [System.UInt32] 100
+                            Description       = 'Block access to social networking'
+                            Status            = 'enabled'
+                            HttpRequestMethod = 'get'
+                            SessionType       = 'user'
+                            Destinations      = @(
+                                [MSFT_AADGSAWebContentFilteringPolicyRuleDestination] @{
+                                    Type   = 'webFilteringWebCategoryDestination'
+                                    Values = @('SocialNetworking')
+                                }
+                            )
+                        }
+                    )
+                }
+
+                Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                    param($Method, $Uri, $Body)
+                    if ($Method -eq 'GET' -and $Uri -like '*/webFilteringPolicies?*expand=policyRules*')
+                    {
+                        return @{ value = @() }
+                    }
+                    if ($Method -eq 'POST' -and $Uri -like '*/webFilteringPolicies')
+                    {
+                        return @{ id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
+                    }
+                    return $null
+                }
+            }
+
+            It 'Should not throw and should not send defaultAction or action in the request bodies' {
+                { (New-M365DSCResourceInstance -ResourceName 'AADGSAWebContentFilteringPolicy' -Property $testParams).Set() } | Should -Not -Throw
+
+                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
+                    $Method -eq 'POST' -and $Uri -like '*/webFilteringPolicies' -and
+                    -not $Body.settings.ContainsKey('defaultAction')
+                }
+                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
+                    $Method -eq 'POST' -and $Uri -like '*/policyRules' -and
+                    -not $Body.ContainsKey('action')
+                }
+            }
+        }
+
         Context -Name 'The instance exists but it SHOULD NOT' -Fixture {
             BeforeAll {
                 $testParams = @{

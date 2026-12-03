@@ -2,7 +2,7 @@
 
 # UNRELEASED
 
-* ADGSAPrivateAccessApplication
+* AADGSAPrivateAccessApplication
   * Initial release
 * AADGSATLSInspectionPolicy
   * Initial release
