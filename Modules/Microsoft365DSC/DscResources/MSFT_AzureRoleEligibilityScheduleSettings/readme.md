@@ -16,3 +16,24 @@ To manage Azure PIM role eligibility schedule settings, you need one of the foll
   - `Microsoft.Authorization/roleEligibilityScheduleRequests/write`
   - `Microsoft.Authorization/roleEligibilitySchedules/read`
   - `Microsoft.Authorization/roleDefinitions/read`
+
+## Export Filter
+
+The export reads every role at every management group, subscription and resource group scope.
+Pass a filter through `Export-M365DSCConfiguration -Filters` to limit the output.
+
+- `ModifiedOnly` exports only the policies that were changed from the Azure defaults.
+- Any other value is a role definition filter that Azure evaluates. Only the policies of the
+  matching roles are read. Azure supports `roleName eq '<name>'` and
+  `type eq 'BuiltInRole'` or `type eq 'CustomRole'`.
+
+Pass a list to export several roles. Each entry runs as a separate export.
+
+```powershell
+$Filters = @{
+    AzureRoleEligibilityScheduleSettings = @(
+        "roleName eq 'User Access Administrator'"
+        "type eq 'CustomRole'"
+    )
+}
+```

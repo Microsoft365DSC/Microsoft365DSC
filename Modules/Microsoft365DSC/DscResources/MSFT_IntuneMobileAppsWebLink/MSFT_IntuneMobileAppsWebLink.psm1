@@ -129,7 +129,6 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
     [System.ComponentModel.Description('Specifies the application bundle identifier which opens the URL. Available in iOS 14 and later. Only applicable for the ''iosiPadOSWebClip'' target type.')]
     [System.String] $TargetApplicationBundleIdentifier
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     IntuneMobileAppsWebLink() : base()

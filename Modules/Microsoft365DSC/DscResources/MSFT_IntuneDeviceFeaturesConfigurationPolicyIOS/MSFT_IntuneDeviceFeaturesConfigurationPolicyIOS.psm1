@@ -129,7 +129,6 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
     [System.ComponentModel.Description('Gets or sets a single sign-on extension profile.')]
     [MSFT_iosSingleSignOnExtension[]] $IosSingleSignOnExtension
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [IntuneDeviceFeaturesConfigurationPolicyIOS] Get()

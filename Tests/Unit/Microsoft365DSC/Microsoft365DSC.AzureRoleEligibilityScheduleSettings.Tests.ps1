@@ -1064,6 +1064,185 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result | Should -Not -BeNullOrEmpty
             }
         }
+
+        Context -Name 'ReverseDSC Tests - Role definition filter queries only the matching roles' -Fixture {
+            BeforeAll {
+                $Global:CurrentModeIsExport = $true
+                $Global:PartialExportFileName = "$(New-Guid).partial.ps1"
+                $testParams = @{
+                    SubscriptionId = "00000000-0000-0000-0000-000000000000"
+                    Filter         = "roleName eq 'User Access Administrator'"
+                    Credential     = $Credential
+                }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    subscriptionId = "00000000-0000-0000-0000-000000000000"
+                                    displayName = "TestSubscription"
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -like "*subscriptions?*" }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @()
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -like "*resourcegroups*" }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @()
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -like "*managementGroups*" }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleManagementPolicyAssignments/owner_assignment"
+                                    properties = @{
+                                        roleDefinitionId = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000001"
+                                        policyId = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleManagementPolicies/owner_policy_id"
+                                        policyAssignmentProperties = @{
+                                            roleDefinition = @{
+                                                displayName = "Owner"
+                                            }
+                                        }
+                                    }
+                                }
+                                @{
+                                    id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleManagementPolicyAssignments/uaa_assignment"
+                                    properties = @{
+                                        roleDefinitionId = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000002"
+                                        policyId = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleManagementPolicies/uaa_policy_id"
+                                        policyAssignmentProperties = @{
+                                            roleDefinition = @{
+                                                displayName = "User Access Administrator"
+                                            }
+                                        }
+                                    }
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -like "*roleManagementPolicyAssignments*" }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    name = "owner_policy_id"
+                                    properties = @{
+                                        rules = $Script:mockRules
+                                    }
+                                }
+                                @{
+                                    name = "uaa_policy_id"
+                                    properties = @{
+                                        rules = $Script:mockRules
+                                    }
+                                }
+                            )
+                        }) -Depth 20
+                    }
+                } -ParameterFilter { $Uri -like "*roleManagementPolicies`?*" -and $Uri -notlike "*Assignments*" }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleManagementPolicyAssignments/uaa_assignment"
+                                    properties = @{
+                                        roleDefinitionId = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000002"
+                                        policyId = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleManagementPolicies/uaa_policy_id"
+                                        policyAssignmentProperties = @{
+                                            roleDefinition = @{
+                                                displayName = "User Access Administrator"
+                                            }
+                                        }
+                                    }
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -like "*roleManagementPolicyAssignments*roleDefinitionId*00000000-0000-0000-0000-000000000002*" }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000002"
+                                    properties = @{
+                                        roleName = "User Access Administrator"
+                                    }
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -like "*/roleDefinitions`?*roleName*" }
+
+                Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {
+                    return @{}
+                }
+
+                Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+                    return "AzureRoleEligibilityScheduleSettings 'Role' {}`r`n"
+                }
+
+                Mock -CommandName Save-M365DSCPartialExport -MockWith {
+                }
+            }
+
+            It 'Should export only the roles returned by the filtered queries' {
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleSettings' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-M365DSCExportContentForResource -Exactly 1
+                Should -Invoke -CommandName Get-M365DSCExportContentForResource -Exactly 1 -ParameterFilter {
+                    $Results.RoleDefinitionDisplayName -eq 'User Access Administrator'
+                }
+            }
+
+            It 'Should use the unfiltered calls and match locally when more than 20 roles match' {
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    $roleDefinitions = @(
+                        @{
+                            id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000002"
+                        }
+                    )
+                    for ($index = 100; $index -lt 120; $index++)
+                    {
+                        $roleDefinitions += @{
+                            id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000$index"
+                        }
+                    }
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = $roleDefinitions
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -like "*/roleDefinitions`?*roleName*" }
+
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleSettings' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 0 -ParameterFilter { $Uri -like "*roleDefinitionId*" }
+                Should -Invoke -CommandName Get-M365DSCExportContentForResource -Exactly 1 -ParameterFilter {
+                    $Results.RoleDefinitionDisplayName -eq 'User Access Administrator'
+                }
+            }
+        }
     }
 }
 

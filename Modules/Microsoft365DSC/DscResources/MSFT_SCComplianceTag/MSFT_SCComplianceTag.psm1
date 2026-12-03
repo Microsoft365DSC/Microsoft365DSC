@@ -131,7 +131,7 @@ class SCComplianceTag : M365DSCResourceBase
             $eventTypeName = $null
             if (-not [System.String]::IsNullOrEmpty($tagObject.EventTypeId))
             {
-                $eventTypeObject = Invoke-M365DSCCommand -ScriptBlock { Get-ComplianceTagEventType -Identity $tagObject.EventTypeId -ErrorAction Stop } -SuppressNotFoundError
+                $eventTypeObject = Invoke-M365DSCCommand -ScriptBlock { Get-ComplianceRetentionEventType -Identity $tagObject.EventTypeId -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -ne $eventTypeObject)
                 {
                     $eventTypeName = $eventTypeObject.Name

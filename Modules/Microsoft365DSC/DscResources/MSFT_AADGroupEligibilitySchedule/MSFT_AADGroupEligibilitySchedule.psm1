@@ -79,7 +79,6 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [AADGroupEligibilitySchedule] Get()
@@ -542,7 +541,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         {
             if (-not [string]::IsNullOrEmpty($this.Filter))
             {
-                $mergedFilter = "$($this.Filter) and"
+                $mergedFilter = "($($this.Filter)) and"
             }
             $mergedFilter = "$mergedFilter NOT(groupTypes/any(x:x eq 'DynamicMembership')) and not(mailEnabled eq true and securityEnabled eq true)"
         }

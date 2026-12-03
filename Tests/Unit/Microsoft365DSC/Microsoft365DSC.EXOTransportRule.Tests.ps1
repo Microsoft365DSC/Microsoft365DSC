@@ -173,6 +173,42 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Transport Rule exists without a header condition, disclaimer text mismatch. Set should not send a header condition.' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Name                        = 'Contoso Disclaimer'
+                    ApplyHtmlDisclaimerText     = '<p>New disclaimer</p>'
+                    ApplyHtmlDisclaimerLocation = 'Append'
+                    Ensure                      = 'Present'
+                    Credential                  = $Credential
+                }
+
+                Mock -CommandName Get-TransportRule -MockWith {
+                    return @{
+                        Name                        = 'Contoso Disclaimer'
+                        ApplyHtmlDisclaimerText     = '<p>Old disclaimer</p>'
+                        ApplyHtmlDisclaimerLocation = 'Append'
+                        State                       = 'Enabled'
+                    }
+                }
+
+                Mock -CommandName Set-TransportRule -MockWith {
+                }
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOTransportRule' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should call Set-TransportRule without HeaderContainsMessageHeader' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOTransportRule' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-TransportRule -Exactly -Times 1 -ParameterFilter {
+                    -not $PesterBoundParameters.ContainsKey('HeaderContainsMessageHeader') -and
+                    -not $PesterBoundParameters.ContainsKey('HeaderContainsWords')
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true

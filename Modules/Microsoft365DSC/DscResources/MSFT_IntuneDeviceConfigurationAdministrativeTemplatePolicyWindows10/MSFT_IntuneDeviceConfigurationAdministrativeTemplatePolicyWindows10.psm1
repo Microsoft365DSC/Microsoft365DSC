@@ -73,7 +73,6 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10] Get()

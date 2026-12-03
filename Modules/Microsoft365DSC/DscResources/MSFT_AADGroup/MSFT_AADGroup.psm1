@@ -127,7 +127,6 @@ class AADGroup : M365DSCResourceBase
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [AADGroup] Get()
@@ -896,7 +895,9 @@ class AADGroup : M365DSCResourceBase
                         if ($diff.SideIndicator -eq '=>')
                         {
                             Write-Verbose -Message "Assigning AAD group {$($currentGroup.DisplayName)} to Directory Role {$($diff.InputObject)}"
-                            New-MgBetaRoleManagementDirectoryRoleAssignment -RoleDefinitionId $role.Id -PrincipalId $currentGroup.Id -DirectoryScopeId '/'
+                            Invoke-M365DSCCommand -ScriptBlock {
+                                New-MgBetaRoleManagementDirectoryRoleAssignment -RoleDefinitionId $role.Id -PrincipalId $currentGroup.Id -DirectoryScopeId '/'
+                            } -RetryOnNotFoundError -MaxRetries 5 | Out-Null
                         }
                         elseif ($diff.SideIndicator -eq '<=')
                         {

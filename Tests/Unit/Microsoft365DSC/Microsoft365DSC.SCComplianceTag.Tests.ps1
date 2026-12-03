@@ -114,6 +114,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                     Credential        = $Credential
                     RetentionType     = 'ModificationAgeInDays'
+                    EventType         = 'Employee departure'
                     Ensure            = 'Present'
                 }
 
@@ -131,6 +132,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             {"Key":"FilePlanPropertyCategory","Value":"DemoCat"},
                             {"Key":"FilePlanPropertySubcategory","Value":"DemoSub"}]}'
                         RetentionType     = 'ModificationAgeInDays'
+                        EventTypeId       = '22222222-2222-2222-2222-222222222222'
+                    }
+                }
+
+                Mock -CommandName Get-ComplianceRetentionEventType -MockWith {
+                    return @{
+                        Name = 'Employee departure'
                     }
                 }
             }
@@ -144,7 +152,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return Present from the Get method' {
-                ((New-M365DSCResourceInstance -ResourceName 'SCComplianceTag' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+                $result = (New-M365DSCResourceInstance -ResourceName 'SCComplianceTag' -Property $testParams).Get().ToHashtable()
+                $result.Ensure | Should -Be 'Present'
+                $result.EventType | Should -Be 'Employee departure'
+                Should -Invoke -CommandName Get-ComplianceRetentionEventType -ParameterFilter {
+                    $Identity -eq '22222222-2222-2222-2222-222222222222'
+                }
             }
         }
 

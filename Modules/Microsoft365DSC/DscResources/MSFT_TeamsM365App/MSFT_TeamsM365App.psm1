@@ -56,7 +56,6 @@ class TeamsM365App : M365DSCResourceBase
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [TeamsM365App] Get()
