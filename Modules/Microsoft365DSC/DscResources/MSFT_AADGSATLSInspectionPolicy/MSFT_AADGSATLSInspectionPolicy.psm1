@@ -170,9 +170,15 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
 
         $instanceParams = @{
-            name        = $this.Name
-            description = $this.Description
-            settings    = @{
+            name = $this.Name
+        }
+        if ($this.GetBoundParameters().ContainsKey('Description'))
+        {
+            $instanceParams.description = $this.Description
+        }
+        if ($this.GetBoundParameters().ContainsKey('DefaultAction'))
+        {
+            $instanceParams.settings = @{
                 defaultAction = $this.DefaultAction
             }
         }
@@ -400,7 +406,10 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
         $newPolicyRules = @()
         foreach ($rule in $PolicyRules)
         {
-            # GSA auto-creates these two system rules on every policy; they are not user-managed.
+            # GSA auto-creates these two system rules on every policy. The tlsInspectionRule and
+            # policyRule Graph types expose no dedicated system/read-only marker, so matching on
+            # the description and priority Microsoft currently assigns them is the only available
+            # signal. Revisit this once Graph exposes such a property.
             if ($rule.Description -like 'Auto-created*' -and ($rule.Priority -eq 50 -or $rule.Priority -eq 65000))
             {
                 continue

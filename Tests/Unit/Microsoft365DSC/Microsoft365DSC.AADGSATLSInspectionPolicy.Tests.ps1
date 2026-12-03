@@ -110,6 +110,38 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The instance should exist but it DOES NOT, with no Description or DefaultAction set' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Name       = 'Contoso TLS Inspection Policy'
+                    Ensure     = 'Present'
+                    Credential = $Credential
+                }
+
+                Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                    param($Method, $Uri, $Body)
+                    if ($Method -eq 'GET' -and $Uri -like '*/tlsInspectionPolicies?*expand=policyRules*')
+                    {
+                        return @{ value = @() }
+                    }
+                    if ($Method -eq 'POST' -and $Uri -like '*/tlsInspectionPolicies')
+                    {
+                        return @{ id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
+                    }
+                    return $null
+                }
+            }
+
+            It 'Should not send description or settings in the request body' {
+                (New-M365DSCResourceInstance -ResourceName 'AADGSATLSInspectionPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-MgGraphRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'POST' -and $Uri -like '*/tlsInspectionPolicies' -and
+                    -not $Body.ContainsKey('description') -and
+                    -not $Body.ContainsKey('settings')
+                }
+            }
+        }
+
         Context -Name 'The instance exists but it SHOULD NOT' -Fixture {
             BeforeAll {
                 $testParams = @{

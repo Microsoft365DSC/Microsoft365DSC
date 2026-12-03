@@ -2,6 +2,12 @@
 
 # UNRELEASED
 
+* AADGSAPrivateAccessApplication
+  * Initial release
+* AADGSATLSInspectionPolicy
+  * Initial release
+* AADGSAWebContentFilteringPolicy
+  * Initial release
 * AzureRoleAssignmentScheduleRequest
   * Added a note on duration schedules without a start date to the readme.
 * AzureRoleEligibilityScheduleRequest

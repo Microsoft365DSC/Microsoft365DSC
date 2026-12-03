@@ -3,7 +3,7 @@
   "generatedFrom": {
     "workload": "MicrosoftGraph",
     "apiVersion": "beta",
-    "entityType": "networkaccess.filteringPolicy",
+    "entityType": "networkaccess.webFilteringPolicy",
     "odataSubtype": null,
     "cmdletNoun": null,
     "cmdletVerb": null,
