@@ -1,5 +1,14 @@
 ﻿# Change log for Microsoft365DSC
 
+# UNRELEASED
+
+* AADGSAPrivateAccessApplication
+  * Initial release
+* AADGSATLSInspectionPolicy
+  * Initial release
+* AADGSAWebContentFilteringPolicy
+  * Initial release
+
 # 2.26.1202.1
 
 * AADAuthenticationRequirement
