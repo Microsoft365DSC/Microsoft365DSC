@@ -1,5 +1,12 @@
 ﻿# Change log for Microsoft365DSC
 
+# UNRELEASED
+
+* AzureRoleAssignmentScheduleRequest
+  * Added a note on duration schedules without a start date to the readme.
+* AzureRoleEligibilityScheduleRequest
+  * Added a note on duration schedules without a start date to the readme.
+
 # 2.26.1202.1
 
 * AADAuthenticationRequirement
