@@ -4,6 +4,8 @@
 
 This resource manages Azure PIM (Privileged Identity Management) role eligibility schedule requests for Azure RBAC roles. It supports role assignments and eligibility at all scope levels including subscription, management group, resource group, and resource-specific scopes.
 
+**Please note:** A schedule that expires `afterDuration` without a `StartDateTime` in `ScheduleInfo` is created again each time it ends and the tenant no longer lists it. Set a start date to keep an ended schedule from being created again.
+
 ## Key Differences from AADRoleEligibilityScheduleRequest
 
 - **AADRoleEligibilityScheduleRequest**: Manages Entra ID (Azure AD) directory roles via Microsoft Graph API
