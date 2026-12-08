@@ -291,6 +291,47 @@ Describe 'M365DSCModuleMgmt' {
         }
     }
 
+    Context 'Update-M365DSCModule' {
+        BeforeAll {
+            $Script:SavedIsPowerShellCore = & $Script:ModuleMgmtModule { $Script:IsPowerShellCore }
+        }
+
+        AfterAll {
+            & $Script:ModuleMgmtModule { param ($Value) $Script:IsPowerShellCore = $Value } $Script:SavedIsPowerShellCore
+        }
+
+        BeforeEach {
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Update-Module -MockWith {}
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Remove-Module -MockWith {}
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-Module -ParameterFilter { $ListAvailable } -MockWith { $null }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Update-M365DSCDependencies -MockWith {}
+        }
+
+        It 'Updates only the module and warns about the dependencies in Windows PowerShell' {
+            & $Script:ModuleMgmtModule { $Script:IsPowerShellCore = $false }
+
+            Update-M365DSCModule -NoUninstall -WarningVariable updateWarnings -WarningAction SilentlyContinue
+
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-Module -Times 1 -Exactly
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-M365DSCDependencies -Times 0 -Exactly
+            $updateWarnings | Should -HaveCount 1
+            $updateWarnings[0].Message | Should -BeLike 'The dependencies are only needed in PowerShell 7.*'
+        }
+
+        It 'Updates only the dependencies in PowerShell 7 when the module is installed in Windows PowerShell' {
+            & $Script:ModuleMgmtModule { $Script:IsPowerShellCore = $true }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Test-M365DSCWindowsPowerShellModuleInstalled -MockWith { $true }
+
+            Update-M365DSCModule -NoUninstall -WarningVariable updateWarnings -WarningAction SilentlyContinue
+
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-Module -Times 0 -Exactly
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Remove-Module -Times 0 -Exactly
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-M365DSCDependencies -Times 1 -Exactly
+            $updateWarnings | Should -HaveCount 1
+            $updateWarnings[0].Message | Should -BeLike 'Microsoft365DSC is installed in Windows PowerShell*'
+        }
+    }
+
     Context 'Initialize-M365DSCModuleMgmt' {
         It 'Warns about a settings.json commands module that is missing from the manifest instead of failing' {
             Mock -ModuleName M365DSCModuleMgmt -CommandName Import-M365DSCResourceSettings -MockWith {
