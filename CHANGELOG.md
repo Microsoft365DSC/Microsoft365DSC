@@ -9,6 +9,8 @@
 * SCComplianceTag
   * Fixed the errors on a changed `Regulatory`, `RetentionAction` or `RetentionType`
     using the desired value as the current one.
+* DEPENDENCIES
+  * Update M365DSC.mgx to 2.1.11.
 
 # 2.26.1202.1
 
