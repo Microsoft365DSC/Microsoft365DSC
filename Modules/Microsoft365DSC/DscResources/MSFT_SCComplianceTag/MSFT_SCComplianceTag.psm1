@@ -239,21 +239,21 @@ class SCComplianceTag : M365DSCResourceBase
                 $this.Regulatory -ne $CurrentTag.Regulatory)
             {
                 throw "SPComplianceTag can't change the Regulatory property on " + `
-                    "existing tags {$($this.Name)} from $($this.Regulatory) to $($CurrentTag.Regulatory)." + `
+                    "existing tags {$($this.Name)} from $($CurrentTag.Regulatory) to $($this.Regulatory)." + `
                     ' You will need to delete the tag and recreate it.'
             }
 
             if ($this.RetentionAction -ne $CurrentTag.RetentionAction)
             {
                 throw "SPComplianceTag can't change the RetentionAction property on " + `
-                    "existing tags {$($this.Name)} from $($this.RetentionAction) to $($CurrentTag.RetentionAction)." + `
+                    "existing tags {$($this.Name)} from $($CurrentTag.RetentionAction) to $($this.RetentionAction)." + `
                     ' You will need to delete the tag and recreate it.'
             }
 
             if ($this.RetentionType -ne $CurrentTag.RetentionType)
             {
                 throw "SPComplianceTag can't change the RetentionType property on " + `
-                    "existing tags {$($this.Name)} from $($this.RetentionType) to $($CurrentTag.RetentionType)." + `
+                    "existing tags {$($this.Name)} from $($CurrentTag.RetentionType) to $($this.RetentionType)." + `
                     ' You will need to delete the tag and recreate it.'
             }
 
