@@ -58,6 +58,7 @@
   },
   "requiredModules": [
     "Microsoft.Graph.Authentication",
+    "Microsoft.Graph.Beta.Applications",
     "MSCloudLoginAssistant"
   ],
   "supportedEnvironments": [
@@ -69,6 +70,22 @@
       "module": "Microsoft.Graph.Authentication",
       "cmdlets": [
         "Invoke-MgGraphRequest"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Applications",
+      "cmdlets": [
+        "Get-MgBetaApplication",
+        "Get-MgBetaOnPremisePublishingProfileConnectorGroup",
+        "Invoke-MgBetaInstantiateApplicationTemplate",
+        "Remove-MgBetaApplication",
+        "Update-MgBetaApplication"
+      ]
+    },
+    {
+      "module": "MSCloudLoginAssistant",
+      "cmdlets": [
+        "Get-MSCloudLoginConnectionProfile"
       ]
     }
   ]

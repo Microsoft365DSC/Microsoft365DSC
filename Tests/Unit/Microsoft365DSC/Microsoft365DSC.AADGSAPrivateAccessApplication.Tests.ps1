@@ -50,18 +50,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             # Invoke-MgGraphRequest.
             Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
                 param($Uri)
-                if ($Uri -like '*/applications?*filter=applicationTemplateId*')
-                {
-                    return @{
-                        value = @(
-                            @{
-                                id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                                displayName = 'ContosoPrivateApp'
-                            }
-                        )
-                    }
-                }
-                elseif ($Uri -like '*/applicationSegments*')
+                if ($Uri -like '*/applicationSegments*')
                 {
                     return @{
                         value = @(
@@ -80,9 +69,30 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Invoke-MgGraphRequest -MockWith {
                 param($Method, $Uri, $Body)
-                # Mirrors real Graph behaviour: $select is rejected together with $filter for this collection, so
-                # onPremisesPublishing is resolved through this separate per-item GET instead.
-                if ($Method -eq 'GET' -and $Uri -like '*/applications/bf21f7e9-9d25-4da2-82ab-7fdd85049f83?*onPremisesPublishing*')
+                if ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
+                {
+                    return @{
+                        name = 'Private Access ConnectorGroup'
+                        id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
+                    }
+                }
+                return $null
+            }
+
+            # Graph rejects $select combined with $filter for onPremisesPublishing on the applications
+            # collection, so onPremisesPublishing is resolved through a separate per-item lookup instead.
+            Mock -CommandName Get-MgBetaApplication -MockWith {
+                param($ApplicationId, $Filter)
+                if (-not [System.String]::IsNullOrEmpty($Filter))
+                {
+                    return @(
+                        @{
+                            id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                            displayName = 'ContosoPrivateApp'
+                        }
+                    )
+                }
+                if ($ApplicationId -eq 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83')
                 {
                     return @{
                         id                   = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
@@ -94,14 +104,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         }
                     }
                 }
-                elseif ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
-                {
-                    return @{
-                        name = 'Private Access ConnectorGroup'
-                        id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
-                    }
-                }
                 return $null
+            }
+
+            Mock -CommandName Get-MgBetaOnPremisePublishingProfileConnectorGroup -MockWith {
+                return @(
+                    @{
+                        id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
+                        name = 'Private Access ConnectorGroup'
+                    }
+                )
+            }
+
+            Mock -CommandName Invoke-MgBetaInstantiateApplicationTemplate -MockWith {
+            }
+
+            Mock -CommandName Update-MgBetaApplication -MockWith {
+            }
+
+            Mock -CommandName Remove-MgBetaApplication -MockWith {
             }
 
             Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
@@ -187,41 +208,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
         Context -Name 'The instance does not exist' -Fixture {
             BeforeAll {
-                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                }
+
+                Mock -CommandName Invoke-MgBetaInstantiateApplicationTemplate -MockWith {
                     return @{
-                        value = @()
+                        application = @{
+                            objectId    = 'new-app-id-1234'
+                            displayName = 'ContosoPrivateApp'
+                        }
                     }
                 }
 
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/applications?*filter=applicationTemplateId*')
-                    {
-                        return @{
-                            value = @()
+                Mock -CommandName Get-MgBetaOnPremisePublishingProfileConnectorGroup -MockWith {
+                    return @(
+                        @{
+                            id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
+                            name = 'Private Access ConnectorGroup'
                         }
-                    }
-                    if ($Method -eq 'POST' -and $Uri -like '*/instantiate')
-                    {
-                        return @{
-                            application = @{
-                                objectId    = 'new-app-id-1234'
-                                displayName = 'ContosoPrivateApp'
-                            }
-                        }
-                    }
-                    if ($Method -eq 'GET' -and $Uri -like '*/connectorGroups*filter=name*')
-                    {
-                        return @{
-                            value = @(
-                                @{
-                                    id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
-                                    name = 'Private Access ConnectorGroup'
-                                }
-                            )
-                        }
-                    }
-                    return $null
+                    )
                 }
 
                 $testParams = @{
@@ -252,46 +257,34 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method to create the application' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
-                    $Method -eq 'POST' -and $Uri -like '*/instantiate'
-                }
+                Should -Invoke -CommandName Invoke-MgBetaInstantiateApplicationTemplate
             }
         }
 
         Context -Name 'The onPremisesPublishing sub-resource is not immediately available after creation' -Fixture {
             BeforeAll {
                 $script:onPremPatchAttempts = 0
-                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                }
+
+                Mock -CommandName Invoke-MgBetaInstantiateApplicationTemplate -MockWith {
                     return @{
-                        value = @()
+                        application = @{
+                            objectId    = 'new-app-id-1234'
+                            displayName = 'ContosoPrivateApp'
+                        }
                     }
                 }
 
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/applications?*filter=applicationTemplateId*')
-                    {
-                        return @{
-                            value = @()
-                        }
-                    }
-                    if ($Method -eq 'POST' -and $Uri -like '*/instantiate')
-                    {
-                        return @{
-                            application = @{
-                                objectId    = 'new-app-id-1234'
-                                displayName = 'ContosoPrivateApp'
-                            }
-                        }
-                    }
-                    if ($Method -eq 'PATCH' -and $Uri -like '*/applications/new-app-id-1234/onPremisesPublishing')
+                Mock -CommandName Update-MgBetaApplication -MockWith {
+                    param($ApplicationId)
+                    if ($ApplicationId -eq 'new-app-id-1234')
                     {
                         $script:onPremPatchAttempts++
                         if ($script:onPremPatchAttempts -lt 3)
                         {
                             throw 'Response status code does not indicate success: InternalServerError (Internal Server Error).'
                         }
-                        return $null
                     }
                     return $null
                 }
@@ -331,9 +324,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method to delete the application' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
-                    $Method -eq 'DELETE'
-                }
+                Should -Invoke -CommandName Remove-MgBetaApplication
             }
         }
 
@@ -341,18 +332,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
                     param($Uri)
-                    if ($Uri -like '*/applications?*filter=applicationTemplateId*')
-                    {
-                        return @{
-                            value = @(
-                                @{
-                                    id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                                    displayName = 'ContosoPrivateApp'
-                                }
-                            )
-                        }
-                    }
-                    elseif ($Uri -like '*/applicationSegments*')
+                    if ($Uri -like '*/applicationSegments*')
                     {
                         return @{
                             value = @(
@@ -364,30 +344,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     protocol        = 'tcp'
                                 }
                             )
-                        }
-                    }
-                    return $null
-                }
-
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/applications/bf21f7e9-9d25-4da2-82ab-7fdd85049f83?*onPremisesPublishing*')
-                    {
-                        return @{
-                            id                   = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                            displayName          = 'ContosoPrivateApp'
-                            onPremisesPublishing = @{
-                                applicationType           = 'nonwebapp'
-                                isAccessibleViaZTNAClient = $true
-                                isDnsResolutionEnabled    = $false
-                            }
-                        }
-                    }
-                    elseif ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
-                    {
-                        return @{
-                            name = 'Private Access ConnectorGroup'
-                            id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
                         }
                     }
                     return $null
@@ -425,18 +381,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
                     param($Uri)
-                    if ($Uri -like '*/applications?*filter=applicationTemplateId*')
-                    {
-                        return @{
-                            value = @(
-                                @{
-                                    id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                                    displayName = 'ContosoPrivateApp'
-                                }
-                            )
-                        }
-                    }
-                    elseif ($Uri -like '*/applicationSegments*')
+                    if ($Uri -like '*/applicationSegments*')
                     {
                         throw 'Response status code does not indicate success: NotFound (Not Found).'
                     }
@@ -445,19 +390,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Invoke-MgGraphRequest -MockWith {
                     param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/applications/bf21f7e9-9d25-4da2-82ab-7fdd85049f83?*onPremisesPublishing*')
-                    {
-                        return @{
-                            id                   = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                            displayName          = 'ContosoPrivateApp'
-                            onPremisesPublishing = @{
-                                applicationType           = 'nonwebapp'
-                                isAccessibleViaZTNAClient = $true
-                                isDnsResolutionEnabled    = $false
-                            }
-                        }
-                    }
-                    elseif ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
+                    if ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
                     {
                         throw 'Response status code does not indicate success: NotFound (Not Found).'
                     }
@@ -489,19 +422,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 # applicationTemplateId matches every custom (non-gallery) application in the tenant, so the list
                 # also includes a non-Private-Access application to verify it is filtered out of the export.
-                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
-                    return @{
-                        value = @(
-                            @{
-                                id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
-                                displayName = 'ContosoPrivateApp'
-                            }
-                            @{
-                                id          = '11111111-1111-1111-1111-111111111111'
-                                displayName = 'ContosoSamlApp'
-                            }
-                        )
-                    }
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                    return @(
+                        @{
+                            id          = 'bf21f7e9-9d25-4da2-82ab-7fdd85049f83'
+                            displayName = 'ContosoPrivateApp'
+                        }
+                        @{
+                            id          = '11111111-1111-1111-1111-111111111111'
+                            displayName = 'ContosoSamlApp'
+                        }
+                    )
                 }
 
                 Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
