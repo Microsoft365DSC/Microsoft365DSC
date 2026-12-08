@@ -6,6 +6,9 @@
   * Added a note on duration schedules without a start date to the readme.
 * AzureRoleEligibilityScheduleRequest
   * Added a note on duration schedules without a start date to the readme.
+* SCComplianceTag
+  * Fixed the errors on a changed `Regulatory`, `RetentionAction` or `RetentionType`
+    using the desired value as the current one.
 
 # 2.26.1202.1
 
