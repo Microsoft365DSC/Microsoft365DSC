@@ -447,6 +447,7 @@
     'IntuneEpmElevationSettingsPolicyWindows10',
     'IntuneExploitProtectionPolicyWindows10SettingCatalog',
     'IntuneFirewallPolicySetting',
+    'IntuneEpmElevationSystemSettingsPolicyWindows10',
     'IntuneFirewallPolicyWindows10',
     'IntuneFirewallRulesHyperVPolicyWindows10',
     'IntuneFirewallRulesPolicyWindows10',
