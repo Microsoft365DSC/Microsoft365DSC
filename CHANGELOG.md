@@ -73,6 +73,8 @@
   * Added OPATH filters to the `exoMailboxes` and `exoUsers` export collections.
   * Added Filter support to several EXO and Teams resources.
   * Updated the unit test code coverage to report the resource source files.
+  * Fixed the resource generator dropping the dependent settings of settings catalog
+    choice settings and the update permissions of settings catalog resources.
 
 # 2.26.1125.1
 

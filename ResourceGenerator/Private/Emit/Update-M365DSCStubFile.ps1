@@ -144,6 +144,12 @@ function Add-M365DSCCommandStub
             continue
         }
 
+        if ($stubCommand.Parameters.Count -eq 0)
+        {
+            Write-Warning -Message "The parameters of '$($stubCommand.Name)' could not be resolved because its module '$($stubCommand.ModuleName)' $($stubCommand.Version) does not load; no stub is added for it."
+            continue
+        }
+
         $targetRegion = $RegionName
         if ([System.String]::IsNullOrEmpty($targetRegion))
         {

@@ -163,10 +163,17 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         }
 
         It 'filters read-only properties and appends Ensure and auth' {
+            $children = New-M365DSCPropertyModel -Name 'Children' -CimClassName 'MSFT_TestChild' -IsArray $true -Members @(
+                New-M365DSCPropertyModel -Name 'CreatedDateTime' -Type 'Edm.DateTimeOffset'
+                New-M365DSCPropertyModel -Name 'Thumbprint' -Type 'Edm.String' -IsReadOnly $true
+                New-M365DSCPropertyModel -Name 'Version' -Type 'Edm.String'
+            )
             $model = New-M365DSCResourceModel -ResourceName 'AADTestPolicy' -Workload 'MicrosoftGraph' `
-                -CmdletInfo $script:cmdletInfo -Properties $script:properties
+                -CmdletInfo $script:cmdletInfo -Properties (@($script:properties) + $children)
 
             $model.SchemaProperties.Name | Should -Not -Contain 'CreatedDateTime'
+            $model.ComplexTypeClasses[0].Members.Name | Should -Be @('Version')
+            $children.FakeValue.Keys | Should -Be @('Version')
             $model.Properties.Name | Should -Contain 'Ensure'
             $model.Properties.Name | Should -Contain 'Credential'
             $model.Properties.Name | Should -Contain 'AccessTokens'
@@ -223,6 +230,8 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         It 'spaces out the resource name and maps platforms' {
             (Get-M365DSCResourceDescriptor -ResourceName 'IntuneDeviceCompliancePolicyWindows10').Description |
                 Should -Be 'Intune Device Compliance Policy for Windows10'
+            (Get-M365DSCResourceDescriptor -ResourceName 'IntuneEpmElevationSettingsPolicyWindows10').Description |
+                Should -Be 'Intune Endpoint Privilege Management Elevation Settings Policy for Windows10'
         }
 
         It 'keeps acronyms whole' {
@@ -319,7 +328,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
                 Should -Be 'Third annotation wins.'
         }
 
-        It 'does not throw when a property carries several inline annotations' {
+        It 'does not throw when a property has several inline annotations' {
             $property = Get-TestProperty -Namespace 'microsoft.graph' -Type 'testRoot' -Property 'inlineMany'
             { Get-M365DSCGraphPropertyDescription -Schema $script:descriptionSchema -Property $property } |
                 Should -Not -Throw
@@ -370,7 +379,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
                 Should -Be 'Sub-namespace description.'
         }
 
-        It 'carries the declaring namespace through Get-M365DSCGraphTypeProperty' {
+        It 'keeps the declaring namespace through Get-M365DSCGraphTypeProperty' {
             $models = Get-M365DSCGraphTypeProperty -Schema $script:descriptionSchema -Entity 'testProfile'
             ($models | Where-Object { $_.Name -eq 'ProfileName' }).Description |
                 Should -Be 'Sub-namespace description.'

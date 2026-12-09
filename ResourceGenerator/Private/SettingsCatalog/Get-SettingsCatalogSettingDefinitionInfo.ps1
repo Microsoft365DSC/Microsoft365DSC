@@ -279,6 +279,7 @@ function New-SettingsCatalogSettingDefinitionSettingsFromTemplate
     $setting = [ordered]@{
         Name             = $settingName
         DisplayName      = $SettingDefinition.DisplayName
+        Description      = $SettingDefinition.Description
         Type             = $type
         DefaultValue     = $defaultValue
         Options          = $options
