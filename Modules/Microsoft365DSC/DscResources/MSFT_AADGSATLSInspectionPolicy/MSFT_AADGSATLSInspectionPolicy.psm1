@@ -93,28 +93,21 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
             $instance = $null
             if (-not $this.ExportedInstance -or $this.ExportedInstance.name -ne $this.Name)
             {
-                $baseUrl = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl
+                $policyId = $this.Id
+                $policyName = $this.Name
 
-                if (-not [System.String]::IsNullOrEmpty($this.Id))
+                if (-not [System.String]::IsNullOrEmpty($policyId))
                 {
-                    Write-Verbose -Message "Retrieving TLS Inspection Policy by Id {$($this.Id)}"
-                    try
-                    {
-                        $instance = Invoke-MgGraphRequest -Method GET `
-                            -Uri ($baseUrl + "beta/networkAccess/tlsInspectionPolicies/$($this.Id)?`$expand=policyRules") `
-                            -ErrorAction Stop
-                    }
-                    catch
-                    {
-                        # Invoke-MgGraphRequest throws a terminating error on 404 even with -ErrorAction SilentlyContinue, so fall back to the Name lookup below.
-                        $instance = $null
+                    Write-Verbose -Message "Retrieving TLS Inspection Policy by Id {$policyId}"
+                    $instance = Invoke-M365DSCCommand -SuppressNotFoundError -ScriptBlock {
+                        Get-MgBetaNetworkAccessTlInspectionPolicy -TlsInspectionPolicyId $policyId -ExpandProperty 'policyRules' -ErrorAction Stop
                     }
                 }
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Retrieving TLS Inspection Policy by Name {$($this.Name)}"
-                    $allInstances = $this.GetAllGraphPages(($baseUrl + 'beta/networkAccess/tlsInspectionPolicies?$expand=policyRules'))
-                    $instance = $allInstances | Where-Object -FilterScript { $_.name -eq $this.Name } | Select-Object -First 1
+                    Write-Verbose -Message "Retrieving TLS Inspection Policy by Name {$policyName}"
+                    $allInstances = Get-MgBetaNetworkAccessTlInspectionPolicy -ExpandProperty 'policyRules' -All
+                    $instance = $allInstances | Where-Object -FilterScript { $_.name -eq $policyName } | Select-Object -First 1
                 }
             }
             else
@@ -166,7 +159,6 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
 
         $null = $this.Connect('MicrosoftGraph')
 
-        $baseUrl = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl
         $currentInstance = $this.Get().ToHashtable()
 
         $instanceParams = @{
@@ -188,23 +180,18 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating new AAD GSA TLS Inspection Policy {$($this.Name)}"
-            $newInstance = Invoke-MgGraphRequest -Method POST `
-                -Uri ($baseUrl + 'beta/networkAccess/tlsInspectionPolicies') `
-                -Body $instanceParams
+            $newInstance = New-MgBetaNetworkAccessTlInspectionPolicy -BodyParameter $instanceParams
             $policyId = $newInstance.id
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating AAD GSA TLS Inspection Policy {$($this.Name)} with Id {$($currentInstance.Id)}"
-            Invoke-MgGraphRequest -Method PATCH `
-                -Uri ($baseUrl + "beta/networkAccess/tlsInspectionPolicies/$($currentInstance.Id)") `
-                -Body $instanceParams | Out-Null
+            Update-MgBetaNetworkAccessTlInspectionPolicy -TlsInspectionPolicyId $currentInstance.Id -BodyParameter $instanceParams | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing AAD GSA TLS Inspection Policy {$($this.Name)} with Id {$($currentInstance.Id)}"
-            Invoke-MgGraphRequest -Method DELETE `
-                -Uri ($baseUrl + "beta/networkAccess/tlsInspectionPolicies/$($currentInstance.Id)") | Out-Null
+            Remove-MgBetaNetworkAccessTlInspectionPolicy -TlsInspectionPolicyId $currentInstance.Id | Out-Null
         }
 
         if ($this.Ensure -eq 'Present' -and $null -ne $this.Rules)
@@ -246,16 +233,12 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
                 {
                     $matchedCurrentRuleIds += $matchedRule.Id
                     Write-Verbose -Message "Updating TLS Inspection Rule {$($desiredRule.Name)} with Id {$($matchedRule.Id)}"
-                    Invoke-MgGraphRequest -Method PATCH `
-                        -Uri ($baseUrl + "beta/networkAccess/tlsInspectionPolicies/$policyId/policyRules/$($matchedRule.Id)") `
-                        -Body $ruleBody | Out-Null
+                    Update-MgBetaNetworkAccessTlInspectionPolicyRule -TlsInspectionPolicyId $policyId -PolicyRuleId $matchedRule.Id -BodyParameter $ruleBody | Out-Null
                 }
                 else
                 {
                     Write-Verbose -Message "Creating new TLS Inspection Rule {$($desiredRule.Name)}"
-                    Invoke-MgGraphRequest -Method POST `
-                        -Uri ($baseUrl + "beta/networkAccess/tlsInspectionPolicies/$policyId/policyRules") `
-                        -Body $ruleBody | Out-Null
+                    New-MgBetaNetworkAccessTlInspectionPolicyRule -TlsInspectionPolicyId $policyId -BodyParameter $ruleBody | Out-Null
                 }
             }
 
@@ -264,8 +247,7 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
                 if ($currentRule.Id -notin $matchedCurrentRuleIds)
                 {
                     Write-Verbose -Message "Removing TLS Inspection Rule {$($currentRule.Name)} with Id {$($currentRule.Id)}"
-                    Invoke-MgGraphRequest -Method DELETE `
-                        -Uri ($baseUrl + "beta/networkAccess/tlsInspectionPolicies/$policyId/policyRules/$($currentRule.Id)") | Out-Null
+                    Remove-MgBetaNetworkAccessTlInspectionPolicyRule -TlsInspectionPolicyId $policyId -PolicyRuleId $currentRule.Id | Out-Null
                 }
             }
         }
@@ -300,8 +282,7 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
 
         try
         {
-            $baseUrl = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl
-            [array] $exportedInstances = $this.GetAllGraphPages(($baseUrl + 'beta/networkAccess/tlsInspectionPolicies?$expand=policyRules'))
+            [array] $exportedInstances = Get-MgBetaNetworkAccessTlInspectionPolicy -ExpandProperty 'policyRules' -All
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -385,22 +366,6 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
         }
     }
 
-    hidden [System.Object[]] GetAllGraphPages([System.String] $Uri)
-    {
-        $pageResults = @()
-        $nextUri = $Uri
-        while (-not [System.String]::IsNullOrEmpty($nextUri))
-        {
-            $response = Invoke-MgGraphRequest -Method GET -Uri $nextUri -ErrorAction Stop
-            if ($null -ne $response -and $null -ne $response.value)
-            {
-                $pageResults += $response.value
-            }
-            $nextUri = $response.'@odata.nextLink'
-        }
-        return $pageResults
-    }
-
     hidden static [System.Collections.Hashtable[]] GetRulesAsHashtable([System.Object[]] $PolicyRules)
     {
         $newPolicyRules = @()
@@ -408,8 +373,8 @@ class AADGSATLSInspectionPolicy : M365DSCResourceBase
         {
             # GSA auto-creates these two system rules on every policy. The tlsInspectionRule and
             # policyRule Graph types expose no dedicated system/read-only marker, so matching on
-            # the description and priority Microsoft currently assigns them is the only available
-            # signal. Revisit this once Graph exposes such a property.
+            # the description and priority Microsoft currently assigns them is the only available signal.
+            # TODO: revisit once Graph exposes a dedicated system/read-only marker for these rules.
             if ($rule.Description -like 'Auto-created*' -and ($rule.Priority -eq 50 -or $rule.Priority -eq 65000))
             {
                 continue

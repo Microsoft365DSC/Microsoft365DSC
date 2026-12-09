@@ -14,7 +14,9 @@
   "description": "This resource configures a Microsoft Entra Private Access application including its type, connector group, and network segments.",
   "roles": {
     "read": [],
-    "update": []
+    "update": [
+      "Application Administrator"
+    ]
   },
   "permissions": {
     "graph": {
@@ -76,9 +78,11 @@
       "module": "Microsoft.Graph.Beta.Applications",
       "cmdlets": [
         "Get-MgBetaApplication",
+        "Get-MgBetaApplicationConnectorGroup",
         "Get-MgBetaOnPremisePublishingProfileConnectorGroup",
         "Invoke-MgBetaInstantiateApplicationTemplate",
         "Remove-MgBetaApplication",
+        "Set-MgBetaApplicationConnectorGroupByRef",
         "Update-MgBetaApplication"
       ]
     },

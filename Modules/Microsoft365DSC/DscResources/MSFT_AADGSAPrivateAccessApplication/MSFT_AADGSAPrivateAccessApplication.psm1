@@ -553,9 +553,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         $resolvedConnectorGroupName = $null
         # An application with no connector group assigned returns a 404 here, which is expected.
         $connectorGroupResponse = Invoke-M365DSCCommand -SuppressNotFoundError -ScriptBlock {
-            Invoke-MgGraphRequest -Method GET `
-                -Uri ($BaseUrl + "beta/applications/$AppId/connectorGroup") `
-                -ErrorAction Stop
+            Get-MgBetaApplicationConnectorGroup -ApplicationId $AppId -ErrorAction Stop
         }
         if ($null -ne $connectorGroupResponse -and -not [System.String]::IsNullOrEmpty($connectorGroupResponse.name))
         {
@@ -637,12 +635,16 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         }
 
         $connectorGroupId = @($matchedGroups)[0].id
-        $refBody = @{
-            '@odata.id' = $BaseUrl + "beta/onPremisesPublishingProfiles/applicationproxy/connectorGroups/$connectorGroupId"
+        $odataId = $BaseUrl + "beta/onPremisesPublishingProfiles/applicationproxy/connectorGroups/$connectorGroupId"
+        $null = Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
+            Set-MgBetaApplicationConnectorGroupByRef -ApplicationId $AppId -OdataId $odataId -ErrorAction Stop
         }
-        $null = $this.InvokeGraphRequestWithRetry('PUT', ($BaseUrl + "beta/applications/$AppId/connectorGroup/`$ref"), $refBody, $null)
     }
 
+    # TODO: revisit if Microsoft.Graph.Beta.Applications adds a cmdlet for the applications/{id}/onPremisesPublishing
+    # segmentsConfiguration sub-resource. As of SDK 2.41.2 only the unrelated, tenant-wide
+    # onPremisesPublishingProfiles/{id}/applicationSegments collection has one, so AddSegment and SyncSegments below
+    # still call Invoke-MgGraphRequest and Invoke-M365DSCGraphRequest directly.
     hidden [void] AddSegment([System.String] $AppId, [System.Object] $Segment, [System.String] $BaseUrl)
     {
         $segmentBody = @{

@@ -68,15 +68,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                param($Method, $Uri, $Body)
-                if ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
-                {
-                    return @{
-                        name = 'Private Access ConnectorGroup'
-                        id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
-                    }
+            }
+
+            Mock -CommandName Get-MgBetaApplicationConnectorGroup -MockWith {
+                return @{
+                    name = 'Private Access ConnectorGroup'
+                    id   = 'daf709c2-6072-414f-b08c-bb2a80c631c'
                 }
-                return $null
             }
 
             # Graph rejects $select combined with $filter for onPremisesPublishing on the applications
@@ -388,13 +386,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/connectorGroup*')
-                    {
-                        throw 'Response status code does not indicate success: NotFound (Not Found).'
-                    }
-                    return $null
+                Mock -CommandName Get-MgBetaApplicationConnectorGroup -MockWith {
+                    throw 'Response status code does not indicate success: NotFound (Not Found).'
                 }
 
                 $testParams = @{

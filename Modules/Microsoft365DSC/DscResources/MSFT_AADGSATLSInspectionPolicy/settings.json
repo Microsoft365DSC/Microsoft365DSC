@@ -13,8 +13,16 @@
   "excludedProperties": [],
   "description": "Configures TLS Inspection Policies in Global Secure Access (Entra).",
   "roles": {
-    "read": [],
-    "update": []
+    "read": [
+      "Global Reader",
+      "Global Secure Access Log Reader",
+      "Global Secure Access Administrator",
+      "Security Administrator"
+    ],
+    "update": [
+      "Global Secure Access Administrator",
+      "Security Administrator"
+    ]
   },
   "permissions": {
     "graph": {
@@ -45,8 +53,7 @@
     }
   },
   "requiredModules": [
-    "Microsoft.Graph.Authentication",
-    "MSCloudLoginAssistant"
+    "Microsoft.Graph.Beta.NetworkAccess"
   ],
   "supportedEnvironments": [
     "Global"
@@ -54,9 +61,15 @@
   "mode": "Configuration",
   "commands": [
     {
-      "module": "Microsoft.Graph.Authentication",
+      "module": "Microsoft.Graph.Beta.NetworkAccess",
       "cmdlets": [
-        "Invoke-MgGraphRequest"
+        "Get-MgBetaNetworkAccessTlInspectionPolicy",
+        "New-MgBetaNetworkAccessTlInspectionPolicy",
+        "New-MgBetaNetworkAccessTlInspectionPolicyRule",
+        "Remove-MgBetaNetworkAccessTlInspectionPolicy",
+        "Remove-MgBetaNetworkAccessTlInspectionPolicyRule",
+        "Update-MgBetaNetworkAccessTlInspectionPolicy",
+        "Update-MgBetaNetworkAccessTlInspectionPolicyRule"
       ]
     }
   ]

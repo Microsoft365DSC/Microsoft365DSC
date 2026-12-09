@@ -39,28 +39,36 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                param($Method, $Uri, $Body)
-                if ($Method -eq 'GET' -and $Uri -like '*/tlsInspectionPolicies?*expand=policyRules*')
-                {
-                    return @{
-                        value = @(
-                            @{
-                                name        = 'Contoso TLS Inspection Policy'
-                                id          = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
-                                description = 'Default TLS inspection policy for Contoso'
-                                settings    = @{
-                                    defaultAction = 'bypass'
-                                }
-                            }
-                        )
+            Mock -CommandName Get-MgBetaNetworkAccessTlInspectionPolicy -MockWith {
+                return @(
+                    @{
+                        name        = 'Contoso TLS Inspection Policy'
+                        id          = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+                        description = 'Default TLS inspection policy for Contoso'
+                        settings    = @{
+                            defaultAction = 'bypass'
+                        }
                     }
-                }
-                if ($Method -eq 'POST' -and $Uri -like '*/tlsInspectionPolicies')
-                {
-                    return @{ id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
-                }
-                return $null
+                )
+            }
+
+            Mock -CommandName New-MgBetaNetworkAccessTlInspectionPolicy -MockWith {
+                return @{ id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
+            }
+
+            Mock -CommandName Update-MgBetaNetworkAccessTlInspectionPolicy -MockWith {
+            }
+
+            Mock -CommandName Remove-MgBetaNetworkAccessTlInspectionPolicy -MockWith {
+            }
+
+            Mock -CommandName New-MgBetaNetworkAccessTlInspectionPolicyRule -MockWith {
+            }
+
+            Mock -CommandName Update-MgBetaNetworkAccessTlInspectionPolicyRule -MockWith {
+            }
+
+            Mock -CommandName Remove-MgBetaNetworkAccessTlInspectionPolicyRule -MockWith {
             }
 
             Mock -CommandName Write-M365DSCHost -MockWith {}
@@ -80,17 +88,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential    = $Credential
                 }
 
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/tlsInspectionPolicies?*expand=policyRules*')
-                    {
-                        return @{ value = @() }
-                    }
-                    if ($Method -eq 'POST' -and $Uri -like '*/tlsInspectionPolicies')
-                    {
-                        return @{ id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
-                    }
-                    return $null
+                Mock -CommandName Get-MgBetaNetworkAccessTlInspectionPolicy -MockWith {
+                    return @()
                 }
             }
 
@@ -104,9 +103,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSATLSInspectionPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-MgGraphRequest -Exactly 1 -ParameterFilter {
-                    $Method -eq 'POST' -and $Uri -like '*/tlsInspectionPolicies'
-                }
+                Should -Invoke -CommandName New-MgBetaNetworkAccessTlInspectionPolicy -Exactly 1
             }
         }
 
@@ -118,26 +115,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential = $Credential
                 }
 
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/tlsInspectionPolicies?*expand=policyRules*')
-                    {
-                        return @{ value = @() }
-                    }
-                    if ($Method -eq 'POST' -and $Uri -like '*/tlsInspectionPolicies')
-                    {
-                        return @{ id = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' }
-                    }
-                    return $null
+                Mock -CommandName Get-MgBetaNetworkAccessTlInspectionPolicy -MockWith {
+                    return @()
                 }
             }
 
             It 'Should not send description or settings in the request body' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSATLSInspectionPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-MgGraphRequest -Exactly 1 -ParameterFilter {
-                    $Method -eq 'POST' -and $Uri -like '*/tlsInspectionPolicies' -and
-                    -not $Body.ContainsKey('description') -and
-                    -not $Body.ContainsKey('settings')
+                Should -Invoke -CommandName New-MgBetaNetworkAccessTlInspectionPolicy -Exactly 1 -ParameterFilter {
+                    -not $BodyParameter.ContainsKey('description') -and
+                    -not $BodyParameter.ContainsKey('settings')
                 }
             }
         }
@@ -163,8 +150,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSATLSInspectionPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-MgGraphRequest -Exactly 1 -ParameterFilter {
-                    $Method -eq 'DELETE' -and $Uri -like '*/tlsInspectionPolicies/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+                Should -Invoke -CommandName Remove-MgBetaNetworkAccessTlInspectionPolicy -Exactly 1 -ParameterFilter {
+                    $TlsInspectionPolicyId -eq 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
                 }
             }
         }
@@ -210,8 +197,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSATLSInspectionPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-MgGraphRequest -Exactly 1 -ParameterFilter {
-                    $Method -eq 'PATCH' -and $Uri -like '*/tlsInspectionPolicies/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+                Should -Invoke -CommandName Update-MgBetaNetworkAccessTlInspectionPolicy -Exactly 1 -ParameterFilter {
+                    $TlsInspectionPolicyId -eq 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
                 }
             }
         }
@@ -247,34 +234,27 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                 }
 
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/tlsInspectionPolicies?*expand=policyRules*')
-                    {
-                        return @{
-                            value = @(
+                Mock -CommandName Get-MgBetaNetworkAccessTlInspectionPolicy -MockWith {
+                    return @(
+                        @{
+                            name        = 'Contoso TLS Inspection Policy'
+                            id          = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+                            description = 'Default TLS inspection policy for Contoso'
+                            settings    = @{
+                                defaultAction = 'bypass'
+                            }
+                            policyRules = @(
                                 @{
-                                    name        = 'Contoso TLS Inspection Policy'
-                                    id          = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
-                                    description = 'Default TLS inspection policy for Contoso'
-                                    settings    = @{
-                                        defaultAction = 'bypass'
-                                    }
-                                    policyRules = @(
-                                        @{
-                                            id                 = 'existing-rule-id'
-                                            name               = 'test rule to remove'
-                                            priority           = 200
-                                            action             = 'bypass'
-                                            settings           = @{ status = 'enabled' }
-                                            matchingConditions = $null
-                                        }
-                                    )
+                                    id                 = 'existing-rule-id'
+                                    name               = 'test rule to remove'
+                                    priority           = 200
+                                    action             = 'bypass'
+                                    settings           = @{ status = 'enabled' }
+                                    matchingConditions = $null
                                 }
                             )
                         }
-                    }
-                    return $null
+                    )
                 }
             }
 
@@ -284,21 +264,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create the new rules and remove the stale rule from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSATLSInspectionPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-MgGraphRequest -Exactly 2 -ParameterFilter {
-                    $Method -eq 'POST' -and $Uri -like '*/tlsInspectionPolicies/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/policyRules'
+                Should -Invoke -CommandName New-MgBetaNetworkAccessTlInspectionPolicyRule -Exactly 2 -ParameterFilter {
+                    $TlsInspectionPolicyId -eq 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
                 }
-                Should -Invoke -CommandName Invoke-MgGraphRequest -Exactly 1 -ParameterFilter {
-                    $Method -eq 'DELETE' -and $Uri -like '*/policyRules/existing-rule-id'
+                Should -Invoke -CommandName Remove-MgBetaNetworkAccessTlInspectionPolicyRule -Exactly 1 -ParameterFilter {
+                    $PolicyRuleId -eq 'existing-rule-id'
                 }
             }
 
             It 'Should always send matchingConditions, even for a rule without destinations' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSATLSInspectionPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
-                    $Method -eq 'POST' -and $Uri -like '*/policyRules' -and
-                    $Body.name -eq 'System Bypass TLS inspection rule' -and
-                    $Body.ContainsKey('matchingConditions') -and
-                    $Body.matchingConditions.destinations.Count -eq 0
+                Should -Invoke -CommandName New-MgBetaNetworkAccessTlInspectionPolicyRule -ParameterFilter {
+                    $BodyParameter.name -eq 'System Bypass TLS inspection rule' -and
+                    $BodyParameter.ContainsKey('matchingConditions') -and
+                    $BodyParameter.matchingConditions.destinations.Count -eq 0
                 }
             }
         }
@@ -311,67 +290,60 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential = $Credential
                 }
 
-                Mock -CommandName Invoke-MgGraphRequest -MockWith {
-                    param($Method, $Uri, $Body)
-                    if ($Method -eq 'GET' -and $Uri -like '*/tlsInspectionPolicies?*expand=policyRules*')
-                    {
-                        return @{
-                            value = @(
+                Mock -CommandName Get-MgBetaNetworkAccessTlInspectionPolicy -MockWith {
+                    return @(
+                        @{
+                            name        = 'Contoso TLS Inspection Policy'
+                            id          = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+                            description = 'Default TLS inspection policy for Contoso'
+                            settings    = @{
+                                defaultAction = 'bypass'
+                            }
+                            policyRules = @(
                                 @{
-                                    name        = 'Contoso TLS Inspection Policy'
-                                    id          = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
-                                    description = 'Default TLS inspection policy for Contoso'
-                                    settings    = @{
-                                        defaultAction = 'bypass'
+                                    id                 = 'e0cf2cb9-29cf-4e3e-b73f-0f521b2a095c'
+                                    name               = 'test rule 01'
+                                    priority           = 100
+                                    description        = 'test rule 01 description'
+                                    action             = 'inspect'
+                                    settings           = @{ status = 'enabled' }
+                                    matchingConditions = @{
+                                        destinations = @(
+                                            @{
+                                                '@odata.type' = '#microsoft.graph.networkaccess.tlsInspectionFqdnDestination'
+                                                values        = @('contoso.com')
+                                            }
+                                        )
                                     }
-                                    policyRules = @(
-                                        @{
-                                            id                 = 'e0cf2cb9-29cf-4e3e-b73f-0f521b2a095c'
-                                            name               = 'test rule 01'
-                                            priority           = 100
-                                            description        = 'test rule 01 description'
-                                            action             = 'inspect'
-                                            settings           = @{ status = 'enabled' }
-                                            matchingConditions = @{
-                                                destinations = @(
-                                                    @{
-                                                        '@odata.type' = '#microsoft.graph.networkaccess.tlsInspectionFqdnDestination'
-                                                        values        = @('contoso.com')
-                                                    }
-                                                )
+                                },
+                                @{
+                                    id                 = '72d8838d-2b8f-4f0a-aba2-ee5302b10457'
+                                    name               = 'System Bypass TLS inspection rule'
+                                    priority           = 50
+                                    description        = 'Auto-created TLS rule for system bypass categories.'
+                                    action             = 'bypass'
+                                    settings           = @{ status = 'enabled' }
+                                    matchingConditions = $null
+                                },
+                                @{
+                                    id                 = '70c325ce-29f1-4cc5-a821-8e6e6ecd37ec'
+                                    name               = 'Recommended TLS inspection bypass categories rule'
+                                    priority           = 65000
+                                    description        = 'Auto-created TLS rule for recommended bypass categories.'
+                                    action             = 'bypass'
+                                    settings           = @{ status = 'enabled' }
+                                    matchingConditions = @{
+                                        destinations = @(
+                                            @{
+                                                '@odata.type' = '#microsoft.graph.networkaccess.tlsInspectionWebCategoryDestination'
+                                                values        = @('Education', 'Finance', 'Government', 'HealthAndMedicine')
                                             }
-                                        },
-                                        @{
-                                            id                 = '72d8838d-2b8f-4f0a-aba2-ee5302b10457'
-                                            name               = 'System Bypass TLS inspection rule'
-                                            priority           = 50
-                                            description        = 'Auto-created TLS rule for system bypass categories.'
-                                            action             = 'bypass'
-                                            settings           = @{ status = 'enabled' }
-                                            matchingConditions = $null
-                                        },
-                                        @{
-                                            id                 = '70c325ce-29f1-4cc5-a821-8e6e6ecd37ec'
-                                            name               = 'Recommended TLS inspection bypass categories rule'
-                                            priority           = 65000
-                                            description        = 'Auto-created TLS rule for recommended bypass categories.'
-                                            action             = 'bypass'
-                                            settings           = @{ status = 'enabled' }
-                                            matchingConditions = @{
-                                                destinations = @(
-                                                    @{
-                                                        '@odata.type' = '#microsoft.graph.networkaccess.tlsInspectionWebCategoryDestination'
-                                                        values        = @('Education', 'Finance', 'Government', 'HealthAndMedicine')
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    )
+                                        )
+                                    }
                                 }
                             )
                         }
-                    }
-                    return $null
+                    )
                 }
             }
 

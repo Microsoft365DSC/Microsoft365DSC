@@ -1,5 +1,8 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
+# TODO: revisit in mid-2027 to check whether Microsoft.Graph.Beta.NetworkAccess exports cmdlets for
+# webFilteringPolicy/webFilteringRule. As of SDK 2.42.0 (December 2026) only the older, unrelated
+# filteringPolicy type has cmdlets, so this resource still calls Invoke-MgGraphRequest directly.
 [DscResource()]
 class AADGSAWebContentFilteringPolicy : M365DSCResourceBase
 {
