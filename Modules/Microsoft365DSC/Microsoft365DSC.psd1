@@ -454,6 +454,7 @@
     'IntuneManagedInstallerPolicyWindows10',
     'IntuneMobileAppsAutoUpdateCatalogAppWindows10',
     'IntuneMobileAppsBuiltInStoreApp',
+    'IntuneMaintenanceWindowsPolicyWindows10',
     'IntuneMobileAppsBundleMacOS',
     'IntuneMobileAppsDefenderForEndpointMacOS',
     'IntuneMobileAppsLobAppAndroid',
