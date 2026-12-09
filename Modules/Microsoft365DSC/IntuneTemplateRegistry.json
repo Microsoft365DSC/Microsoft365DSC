@@ -24,6 +24,7 @@
   "IntuneEndpointDetectionAndResponsePolicyWindows10": "0385b795-0f2f-44ac-8602-9f65bf6adede_1",
   "IntuneEpmElevationRulesPolicyWindows10": "cff02aad-51b1-498d-83ad-81161a393f56_1",
   "IntuneEpmElevationSettingsPolicyWindows10": "e7dcaba4-959b-46ed-88f0-16ba39b14fd8_1",
+  "IntuneEpmElevationSystemSettingsPolicyWindows10": "598096f6-4121-4088-859f-b11ebfbd09bc_1",
   "IntuneExploitProtectionPolicyWindows10SettingCatalog": "d02f2162-fcac-48db-9b7b-b0a3f160d2c2_1",
   "IntuneFirewallPolicyWindows10": "6078910e-d808-4a9f-a51d-1b8a7bacb7c0_1",
   "IntuneFirewallRulesHyperVPolicyWindows10": "a5481c22-7a2a-4f59-a33e-6eee30d02f94_1",

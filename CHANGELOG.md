@@ -6,6 +6,8 @@
   * Added a note on duration schedules without a start date to the readme.
 * AzureRoleEligibilityScheduleRequest
   * Added a note on duration schedules without a start date to the readme.
+* IntuneEpmElevationSystemSettingsPolicyWindows10
+  * Initial release.
 * IntuneMaintenanceWindowsPolicyWindows10
   * Initial release.
 * SCComplianceTag
