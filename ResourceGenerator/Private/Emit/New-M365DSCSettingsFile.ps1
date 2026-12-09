@@ -31,6 +31,7 @@ function New-M365DSCSettingsFile
         $ResourceModel.Cmdlets.UpdateCmdlet
         $ResourceModel.Cmdlets.RemoveCmdlet
     )
+    $cmdletNames += @($ResourceModel.Cmdlets.AdditionalCmdlets)
 
     if ($ResourceModel.Cmdlets.HasAssignments)
     {
@@ -45,17 +46,26 @@ function New-M365DSCSettingsFile
 
     $workloadDefaults = Get-M365DSCWorkloadDefault -Workload $ResourceModel.Workload
 
+    $canFindGraphCommand = $isGraph -and $null -ne (Get-Command -Name 'Find-MgGraphCommand' -ErrorAction SilentlyContinue)
+
     $commandGroups = [ordered]@{}
     $requiredModules = @()
     foreach ($cmdletName in $cmdletNames)
     {
-        $command = Get-Command -Name $cmdletName -ErrorAction SilentlyContinue
-        if ($null -eq $command)
+        $moduleName = (Get-Command -Name $cmdletName -ErrorAction SilentlyContinue).ModuleName
+        if ([System.String]::IsNullOrEmpty($moduleName) -and $canFindGraphCommand)
+        {
+            $graphModule = (Find-MgGraphCommand -Command $cmdletName -ErrorAction SilentlyContinue | Select-Object -First 1).Module
+            if (-not [System.String]::IsNullOrEmpty($graphModule))
+            {
+                $moduleName = "Microsoft.Graph.$graphModule"
+            }
+        }
+        if ([System.String]::IsNullOrEmpty($moduleName) -or $moduleName -match '^(Microsoft365DSC|M365DSC)')
         {
             continue
         }
 
-        $moduleName = $command.ModuleName
         # Implicit remoting loads the cmdlets into a temporary proxy module such as 'tmpEXO_1a2b3c'.
         if ($moduleName -like 'tmp*' -and -not [System.String]::IsNullOrEmpty($workloadDefaults.CommandModule))
         {
@@ -104,7 +114,7 @@ function New-M365DSCSettingsFile
         resourceName          = $ResourceModel.ResourceName
         generatedFrom         = Get-M365DSCGeneratedFromBlock -ResourceModel $ResourceModel
         excludedProperties    = @(Get-M365DSCExcludedPropertyBlock -ResourceModel $ResourceModel)
-        description           = "This resource configures a $($ResourceModel.ResourceDescription)."
+        description           = "This resource configures $(Get-M365DSCIndefiniteArticle -Phrase $ResourceModel.ResourceDescription) $($ResourceModel.ResourceDescription)."
         roles                 = [ordered]@{
             read   = @($workloadDefaults.ReadRoles)
             update = @($workloadDefaults.UpdateRoles)
@@ -160,6 +170,10 @@ function Get-M365DSCGraphPermission
         $readPermissions = @($getDetails.Permissions.Name | Sort-Object -Unique)
 
         $updateDetails = Find-MgGraphCommand -Command $ResourceModel.Cmdlets.UpdateCmdlet -ApiVersion $apiVersion -ErrorAction SilentlyContinue
+        if ($null -eq $updateDetails)
+        {
+            $updateDetails = Find-MgGraphCommand -Command $ResourceModel.Cmdlets.NewCmdlet -ApiVersion $apiVersion -ErrorAction SilentlyContinue
+        }
         $updatePermissions = @($updateDetails.Permissions.Name | Sort-Object -Unique)
     }
     catch

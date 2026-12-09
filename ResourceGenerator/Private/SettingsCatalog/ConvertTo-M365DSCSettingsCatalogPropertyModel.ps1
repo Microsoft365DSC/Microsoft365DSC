@@ -40,19 +40,26 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
         return $models
     }
 
-    $description = ''
-    if (-not [System.String]::IsNullOrEmpty($TemplateSetting.DisplayName))
+    $description = $TemplateSetting.Description
+    if ([System.String]::IsNullOrEmpty($description))
     {
-        $description = ($TemplateSetting.DisplayName -replace "`r`n", '' -replace '\s+', ' ').Trim()
+        $description = $TemplateSetting.DisplayName
     }
-    if ($null -ne $TemplateSetting.Options -and $TemplateSetting.Options.Count -gt 0)
+    if (-not [System.String]::IsNullOrEmpty($description))
     {
-        $optionTexts = @($TemplateSetting.Options | ForEach-Object { "$($_.Id): $($_.Name -replace '"', "'")" })
-        $description += ' (' + ($optionTexts -join ', ') + ')'
-    }
-    if ($null -ne $TemplateSetting.ValueRestriction -and -not [System.String]::IsNullOrEmpty($TemplateSetting.ValueRestriction.Description))
-    {
-        $description += ' ' + $TemplateSetting.ValueRestriction.Description
+        $description = ($description -replace '[\u2013\u2014]', '-' -replace '\s+', ' ').Trim().TrimEnd('.')
+        if ($null -ne $TemplateSetting.Options -and $TemplateSetting.Options.Count -gt 0)
+        {
+            $optionTexts = @($TemplateSetting.Options | ForEach-Object { "$($_.Id): $($_.Name -replace '"', "'")" })
+            $description += ' (' + ($optionTexts -join ', ') + ')'
+        }
+        $description += '.'
+        if ($null -ne $TemplateSetting.ValueRestriction -and
+            -not [System.String]::IsNullOrEmpty($TemplateSetting.ValueRestriction.Description) -and
+            $description -notmatch 'must be between')
+        {
+            $description += ' ' + $TemplateSetting.ValueRestriction.Description
+        }
     }
 
     $name = Get-StringFirstCharacterToUpper -Value $TemplateSetting.Name
@@ -107,9 +114,7 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
 
         if ($isInteger)
         {
-            # Integer choice settings stay SInt32; the class needs an unquoted ValidateSet.
             $model.FakeKind = 'IntEnum'
-            $model.ValidationAttribute = "[ValidateSet($($TemplateSetting.Options.Id -join ', '))]"
         }
         else
         {
@@ -117,15 +122,28 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
             $model.FakeKind = 'Enum'
         }
     }
-    elseif ($null -ne $TemplateSetting.ValueRestriction)
+
+    $restrictedFakeValue = $null
+    $restrictedDriftValue = $null
+    $restriction = $TemplateSetting.ValueRestriction
+    if (-not $model.IsEnum -and $null -ne $restriction)
     {
-        if ($TemplateSetting.ValueRestriction.Type -like '*String')
+        if ($restriction.Type -like '*String')
         {
-            $model.ValidationAttribute = "[ValidateLength($($TemplateSetting.ValueRestriction.Min), $($TemplateSetting.ValueRestriction.Max))]"
+            $model.ValidationAttribute = "[ValidateLength($($restriction.Min), $($restriction.Max))]"
+            $length = [System.Math]::Max($restriction.Min, [System.Math]::Min($restriction.Max, 'FakeStringValue'.Length))
+            if ($null -ne $restriction.Max -and $restriction.Max -gt 0 -and
+                ('FakeStringValueDrift'.Length -gt $restriction.Max -or 'FakeStringValue'.Length -lt $restriction.Min))
+            {
+                $restrictedFakeValue = ('FakeStringValue' + ('X' * $length)).Substring(0, $length)
+                $restrictedDriftValue = ('DriftStringValue' + ('Y' * $length)).Substring(0, $length)
+            }
         }
-        elseif ($TemplateSetting.ValueRestriction.Type -like '*Integer')
+        elseif ($restriction.Type -like '*Integer' -and $null -ne $restriction.Min -and $null -ne $restriction.Max)
         {
-            $model.ValidationAttribute = "[ValidateRange($($TemplateSetting.ValueRestriction.Min), $($TemplateSetting.ValueRestriction.Max))]"
+            $model.ValidationAttribute = "[ValidateRange($($restriction.Min), $($restriction.Max))]"
+            $restrictedFakeValue = [System.Int32] $restriction.Min
+            $restrictedDriftValue = [System.Int32] $restriction.Max
         }
     }
 
@@ -140,8 +158,23 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
 
     $model.FakeValue = Get-M365DSCFakeValue -PropertyModel $model
     $model.DriftValue = Get-M365DSCFakeValue -PropertyModel $model -Drift
+    if ($null -ne $restrictedFakeValue)
+    {
+        $model.FakeValue = $restrictedFakeValue
+        $model.DriftValue = $restrictedDriftValue
+        if ($restrictedFakeValue -eq $restrictedDriftValue)
+        {
+            $model.DriftValue = $null
+        }
+    }
 
-    return @($model)
+    $models = @($model)
+    foreach ($childSetting in $TemplateSetting.ChildSettings)
+    {
+        $models += ConvertTo-M365DSCSettingsCatalogPropertyModel -TemplateSetting $childSetting
+    }
+
+    return $models
 }
 
 <#
