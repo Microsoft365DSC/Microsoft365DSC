@@ -60,7 +60,9 @@ class <ResourceName> : M365DSCResourceBase
             $result = @{
 <HashtableMappingBlock>
             }
+<#IF AssignmentsGetBlock#>
 <AssignmentsGetBlock>
+<#ENDIF AssignmentsGetBlock#>
 
             return $this.AsResult($result)
         }

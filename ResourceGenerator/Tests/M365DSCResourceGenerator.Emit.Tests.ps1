@@ -100,6 +100,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:classContent | Should -Match '\$this\.AddTelemetry\('
             $script:classContent | Should -Match '\$this\.ExportedInstance'
             $script:classContent | Should -Match '\$this\.AsResult\('
+            $script:classContent | Should -Match '\}\r?\n\r?\n[ ]+return \$this\.AsResult\(\$result\)'
             $script:classContent | Should -Not -Match '=\s*\$this\.Credential\b'
             $script:classContent | Should -Not -Match '\$Script:exportedInstance'
             $script:classContent | Should -Not -Match 'function Get-TargetResource'
@@ -108,6 +109,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         It 'wraps value types in Nullable and keys the name' {
             $script:classContent | Should -Match '\[System\.Nullable\[System\.Boolean\]\] \$IsEnabled'
             $script:classContent | Should -Match '(?s)\[DscProperty\(Key\)\]\s*\[System\.ComponentModel\.Description\(''The display name\.''\)\]\s*\[System\.String\] \$DisplayName'
+            $script:classContent | Should -Match '-Filter "displayName eq '''
         }
 
         It 'declares no conversion helper method' {
@@ -278,6 +280,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $settings = $json | ConvertFrom-Json
 
             $settings.resourceName | Should -Be 'AADTestPolicy'
+            $settings.description | Should -Be 'This resource configures an Entra ID Test Policy.'
             $settings.roles | Should -Not -BeNullOrEmpty
             $settings.mode | Should -Be 'Configuration'
             $settings.supportedEnvironments | Should -Contain 'Global'
@@ -409,7 +412,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
                 Should -Be @('GroupMember.Read.All', 'DeviceManagementConfiguration.Read.All')
         }
 
-        It 'Puts DeviceManagementRBAC.Read.All last when the resource carries RoleScopeTagIds' {
+        It 'Puts DeviceManagementRBAC.Read.All last when the resource has RoleScopeTagIds' {
             $model = [PSCustomObject] @{
                 HasAssignments   = $false
                 SchemaProperties = @([PSCustomObject] @{ Name = 'RoleScopeTagIds' })

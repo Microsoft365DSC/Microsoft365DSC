@@ -1,5 +1,21 @@
 ﻿# Change log for Microsoft365DSC
 
+# 2.26.1209.1
+
+* AzureRoleAssignmentScheduleRequest
+  * Added a note on duration schedules without a start date to the readme.
+* AzureRoleEligibilityScheduleRequest
+  * Added a note on duration schedules without a start date to the readme.
+* IntuneEpmElevationSystemSettingsPolicyWindows10
+  * Initial release.
+* IntuneMaintenanceWindowsPolicyWindows10
+  * Initial release.
+* SCComplianceTag
+  * Fixed the errors on a changed `Regulatory`, `RetentionAction` or `RetentionType`
+    using the desired value as the current one.
+* DEPENDENCIES
+  * Update M365DSC.mgx to 2.1.11.
+
 # 2.26.1202.1
 
 * AADAuthenticationRequirement
@@ -57,6 +73,8 @@
   * Added OPATH filters to the `exoMailboxes` and `exoUsers` export collections.
   * Added Filter support to several EXO and Teams resources.
   * Updated the unit test code coverage to report the resource source files.
+  * Fixed the resource generator dropping the dependent settings of settings catalog
+    choice settings and the update permissions of settings catalog resources.
 
 # 2.26.1125.1
 
