@@ -137,6 +137,33 @@ Describe 'M365DSCModuleMgmt' {
             Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Install-PSResource -Times 0 -Exactly
             Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Get-PSResource -Times 0 -Exactly
         }
+
+        It 'Warns in Windows PowerShell and still installs the missing dependency' {
+            $savedIsPowerShellCore = & $Script:ModuleMgmtModule { $Script:IsPowerShellCore }
+            & $Script:ModuleMgmtModule {
+                $Script:IsPowerShellCore = $false
+                $Script:IsPsResourceGetAvailable = $true
+            }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Install-PSResource -MockWith {}
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Remove-Module -MockWith {}
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-PSResource -MockWith { $null }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-Module -ParameterFilter { $ListAvailable } -MockWith { $null }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Test-M365DSCDependencyManifestPath -MockWith { $ModuleName -eq 'Test.Present' }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Test-M365DSCCurrentUserIsAdministrator -MockWith { $true }
+
+            try
+            {
+                Update-M365DSCDependencies -WarningVariable dependencyWarnings -WarningAction SilentlyContinue -InformationAction SilentlyContinue
+            }
+            finally
+            {
+                & $Script:ModuleMgmtModule { param ($Value) $Script:IsPowerShellCore = $Value } $savedIsPowerShellCore
+            }
+
+            $dependencyWarnings | Should -HaveCount 1
+            $dependencyWarnings[0].Message | Should -BeLike 'The dependencies are only needed in PowerShell 7.*'
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Install-PSResource -Times 1 -Exactly -ParameterFilter { $Name -eq 'Test.Missing' }
+        }
     }
 
     Context 'Remove-M365DSCInstalledModuleVersion' {
@@ -173,6 +200,27 @@ Describe 'M365DSCModuleMgmt' {
             $errors = & $Script:ModuleMgmtModule { param ($Module) Remove-M365DSCInstalledModuleVersion -Module $Module -InformationAction SilentlyContinue 2>&1 } $Script:FakeModule
 
             @($errors)[0].Exception.Message | Should -Be 'Could not uninstall Test.Fake Version 1.0.0'
+        }
+
+        It 'Warns and keeps the target of a linked module folder' {
+            $targetFolder = Join-Path -Path $TestDrive -ChildPath 'WorkingCopy/Test.Linked'
+            New-Item -Path $targetFolder -ItemType Directory -Force | Out-Null
+            New-ModuleManifest -Path (Join-Path -Path $targetFolder -ChildPath 'Test.Linked.psd1') -ModuleVersion '1.0.0'
+            $linkFolder = Join-Path -Path $TestDrive -ChildPath 'Test.Linked/1.0.0'
+            New-Item -Path (Split-Path -Path $linkFolder -Parent) -ItemType Directory -Force | Out-Null
+            $linkType = if ($IsWindows) { 'Junction' } else { 'SymbolicLink' }
+            New-Item -Path $linkFolder -ItemType $linkType -Value $targetFolder | Out-Null
+            $linkedModule = Test-ModuleManifest -Path (Join-Path -Path $linkFolder -ChildPath 'Test.Linked.psd1')
+
+            $removeWarnings = & $Script:ModuleMgmtModule {
+                param ($Module)
+                Remove-M365DSCInstalledModuleVersion -Module $Module -InformationAction SilentlyContinue 3>&1
+            } $linkedModule
+
+            $removeWarnings | Should -HaveCount 1
+            $removeWarnings[0].Message | Should -BeLike '*is a link to another folder and is not uninstalled.'
+            Join-Path -Path $targetFolder -ChildPath 'Test.Linked.psd1' | Should -Exist
+            $linkFolder | Should -Exist
         }
     }
 
@@ -303,8 +351,9 @@ Describe 'M365DSCModuleMgmt' {
         BeforeEach {
             Mock -ModuleName M365DSCModuleMgmt -CommandName Update-Module -MockWith {}
             Mock -ModuleName M365DSCModuleMgmt -CommandName Remove-Module -MockWith {}
-            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-Module -ParameterFilter { $ListAvailable } -MockWith { $null }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-Module -ParameterFilter { $ListAvailable } -MockWith {}
             Mock -ModuleName M365DSCModuleMgmt -CommandName Update-M365DSCDependencies -MockWith {}
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-M365DSCRepositoryModuleVersion -MockWith {}
         }
 
         It 'Updates only the module and warns about the dependencies in Windows PowerShell' {
@@ -318,17 +367,73 @@ Describe 'M365DSCModuleMgmt' {
             $updateWarnings[0].Message | Should -BeLike 'The dependencies are only needed in PowerShell 7.*'
         }
 
-        It 'Updates only the dependencies in PowerShell 7 when the module is installed in Windows PowerShell' {
-            & $Script:ModuleMgmtModule { $Script:IsPowerShellCore = $true }
-            Mock -ModuleName M365DSCModuleMgmt -CommandName Test-M365DSCWindowsPowerShellModuleInstalled -MockWith { $true }
+        It 'Does not update a linked module in Windows PowerShell' {
+            & $Script:ModuleMgmtModule { $Script:IsPowerShellCore = $false }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Import-Module -MockWith {}
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Test-M365DSCLinkedModulePath -MockWith { $true }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-Module -ParameterFilter { $ListAvailable -and $Name -contains 'Microsoft365DSC' } -MockWith {
+                [PSCustomObject]@{ Name = 'Microsoft365DSC'; Version = [System.Version]'1.0.0'; ModuleBase = 'C:\Program Files\WindowsPowerShell\Modules\Microsoft365DSC\1.0.0' }
+            }
 
             Update-M365DSCModule -NoUninstall -WarningVariable updateWarnings -WarningAction SilentlyContinue
 
             Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-Module -Times 0 -Exactly
             Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Remove-Module -Times 0 -Exactly
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Get-M365DSCRepositoryModuleVersion -Times 0 -Exactly
+            $updateWarnings | Should -HaveCount 2
+            $updateWarnings[0].Message | Should -Be 'Microsoft365DSC is not updated, because C:\Program Files\WindowsPowerShell\Modules\Microsoft365DSC\1.0.0 is a link to another folder.'
+        }
+
+        It 'Updates the module only when the repository has a newer version' {
+            & $Script:ModuleMgmtModule { $Script:IsPowerShellCore = $true }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Import-Module -MockWith {}
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Test-M365DSCWindowsPowerShellModuleInstalled -MockWith { $false }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Test-M365DSCLinkedModulePath -MockWith { $false }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-Module -ParameterFilter { $ListAvailable -and $Name -contains 'Microsoft365DSC' } -MockWith {
+                [PSCustomObject]@{ Name = 'Microsoft365DSC'; Version = [System.Version]'2.0.0'; ModuleBase = 'C:\Program Files\PowerShell\Modules\Microsoft365DSC\2.0.0' }
+            }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-M365DSCRepositoryModuleVersion -MockWith { [System.Version]'2.0.0' }
+
+            Update-M365DSCModule -NoUninstall
+
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-Module -Times 0 -Exactly
             Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-M365DSCDependencies -Times 1 -Exactly
-            $updateWarnings | Should -HaveCount 1
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Get-M365DSCRepositoryModuleVersion -Times 1 -Exactly -ParameterFilter { $Repository -eq 'PSGallery' }
+
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-M365DSCRepositoryModuleVersion -MockWith { [System.Version]'2.1.0' }
+
+            Update-M365DSCModule -NoUninstall
+
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-Module -Times 1 -Exactly
+        }
+
+        It 'Updates only the dependencies in PowerShell 7 when the module is installed in Windows PowerShell and warns about other dependency versions' {
+            & $Script:ModuleMgmtModule { $Script:IsPowerShellCore = $true }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Test-M365DSCWindowsPowerShellModuleInstalled -MockWith { $true }
+            Mock -ModuleName M365DSCModuleMgmt -CommandName Get-Module -ParameterFilter { $ListAvailable -and $Name -contains 'Test.Dependency' } -MockWith {
+                [PSCustomObject]@{ Name = 'Test.Dependency'; Version = [System.Version]'2.0.0'; ModuleBase = 'C:\Program Files\PowerShell\Modules\Test.Dependency\2.0.0' }
+                [PSCustomObject]@{ Name = 'Test.Dependency'; Version = [System.Version]'1.0.0'; ModuleBase = 'C:\Program Files\WindowsPowerShell\Modules\Test.Dependency\1.0.0' }
+            }
+            $saved = Set-TestDependencies -Dependencies @(
+                @{ ModuleName = 'Test.Dependency'; RequiredVersion = '2.0.0' }
+            )
+
+            try
+            {
+                Update-M365DSCModule -NoUninstall -WarningVariable updateWarnings -WarningAction SilentlyContinue
+            }
+            finally
+            {
+                Restore-TestDependencies -Saved $saved
+            }
+
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-Module -Times 0 -Exactly
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Remove-Module -Times 0 -Exactly
+            Should -Invoke -ModuleName M365DSCModuleMgmt -CommandName Update-M365DSCDependencies -Times 1 -Exactly
+            $updateWarnings | Should -HaveCount 2
             $updateWarnings[0].Message | Should -BeLike 'Microsoft365DSC is installed in Windows PowerShell*'
+            $updateWarnings[1].Message | Should -BeLike '*Test.Dependency 1.0.0 in C:\Program Files\WindowsPowerShell\Modules\Test.Dependency\1.0.0*'
+            $updateWarnings[1].Message | Should -Not -BeLike '*Test.Dependency 2.0.0*'
         }
     }
 
