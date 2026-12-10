@@ -114,10 +114,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 )
             }
 
-            Mock -CommandName Invoke-MgBetaInstantiateApplicationTemplate -MockWith {
+            Mock -CommandName Set-MgBetaApplicationConnectorGroupByRef -MockWith {
             }
 
-            Mock -CommandName Update-MgBetaApplication -MockWith {
+            Mock -CommandName Invoke-MgBetaInstantiateApplicationTemplate -MockWith {
             }
 
             Mock -CommandName Remove-MgBetaApplication -MockWith {
@@ -257,6 +257,117 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-MgBetaInstantiateApplicationTemplate
             }
+
+            It 'Should send the x-ms-command-name headers the Application Proxy backend requires to route every write of the create flow' {
+                (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-MgBetaInstantiateApplicationTemplate -ParameterFilter {
+                    $Headers['x-ms-command-name'] -eq 'ApplicationProxy - CreateAadApp'
+                }
+                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
+                    $Method -eq 'PATCH' -and $Headers['x-ms-command-name'] -eq 'ApplicationProxy - UpdateApplicationSettings'
+                }
+                Should -Invoke -CommandName Get-MgBetaOnPremisePublishingProfileConnectorGroup -ParameterFilter {
+                    $Headers['x-ms-command-name'] -eq 'ApplicationProxy - GetConnectorGroups'
+                }
+                Should -Invoke -CommandName Set-MgBetaApplicationConnectorGroupByRef -ParameterFilter {
+                    $Headers['x-ms-command-name'] -eq 'ApplicationProxy - AssignGroupToApp'
+                }
+            }
+
+            It 'Should send the x-ms-command-name header the Application Proxy backend requires for segment creation' {
+                (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
+                    $Method -eq 'POST' -and
+                    $Headers['x-ms-command-name'] -eq 'ApplicationProxy - PostApplicationSegment'
+                }
+            }
+        }
+
+        Context -Name 'The application is not yet queryable right after creation' -Fixture {
+            BeforeAll {
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                }
+
+                Mock -CommandName Invoke-MgBetaInstantiateApplicationTemplate -MockWith {
+                    return @{
+                        application = @{
+                            objectId    = 'new-app-id-9999'
+                            displayName = 'ContosoPrivateApp'
+                        }
+                    }
+                }
+
+                Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                    param($Method, $Uri)
+                    if ($Method -eq 'GET')
+                    {
+                        # The prime GET for a just-created application is a best-effort warm-up read.
+                        # Invoke-MgGraphRequest throws for a non-success status even under
+                        # -ErrorAction SilentlyContinue, so this must not surface as a Set() failure.
+                        throw 'Response status code does not indicate success: NotFound (Not Found).'
+                    }
+                    return $null
+                }
+
+                $testParams = @{
+                    DisplayName               = 'ContosoPrivateApp'
+                    ApplicationType           = 'nonwebapp'
+                    IsAccessibleViaZTNAClient = $true
+                    Ensure                    = 'Present'
+                    Credential                = $Credential
+                }
+            }
+
+            It 'Should not throw when the prime GET for onPremisesPublishing returns NotFound' {
+                { (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set() } | Should -Not -Throw
+            }
+        }
+
+        Context -Name 'A previously created application has not finished configuring onPremisesPublishing yet' -Fixture {
+            BeforeAll {
+                # Mirrors an application this resource already instantiated but whose onPremisesPublishing
+                # PATCH has not completed yet (for example interrupted mid-Set on an earlier run). Get() must
+                # still recognize it as this resource's instance, or every subsequent run creates another
+                # duplicate application instead of resuming configuration of the existing one.
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                    param($ApplicationId, $Filter)
+                    if (-not [System.String]::IsNullOrEmpty($Filter))
+                    {
+                        return @(
+                            @{
+                                id          = 'partially-configured-app-id'
+                                displayName = 'ContosoPrivateApp'
+                            }
+                        )
+                    }
+                    if ($ApplicationId -eq 'partially-configured-app-id')
+                    {
+                        return @{
+                            id                   = 'partially-configured-app-id'
+                            displayName          = 'ContosoPrivateApp'
+                            onPremisesPublishing = $null
+                        }
+                    }
+                    return $null
+                }
+
+                $testParams = @{
+                    DisplayName               = 'ContosoPrivateApp'
+                    ApplicationType           = 'nonwebapp'
+                    IsAccessibleViaZTNAClient = $true
+                    Ensure                    = 'Present'
+                    Credential                = $Credential
+                }
+            }
+
+            It 'Should return Present from the Get method instead of Absent' {
+                ((New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+            }
+
+            It 'Should not call Invoke-MgBetaInstantiateApplicationTemplate when calling Set' {
+                (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-MgBetaInstantiateApplicationTemplate -Times 0
+            }
         }
 
         Context -Name 'The onPremisesPublishing sub-resource is not immediately available after creation' -Fixture {
@@ -274,9 +385,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Update-MgBetaApplication -MockWith {
-                    param($ApplicationId)
-                    if ($ApplicationId -eq 'new-app-id-1234')
+                Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                    param($Method, $Uri)
+                    if ($Method -eq 'PATCH' -and $Uri -like '*/onPremisesPublishing')
                     {
                         $script:onPremPatchAttempts++
                         if ($script:onPremPatchAttempts -lt 3)
@@ -300,6 +411,58 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 { (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set() } | Should -Not -Throw
                 $script:onPremPatchAttempts | Should -Be 3
                 Should -Invoke -CommandName Start-Sleep -ModuleName M365DSCErrorHandler -Times 2
+            }
+        }
+
+        Context -Name 'The segmentsConfiguration sub-resource is not immediately available right after creation' -Fixture {
+            BeforeAll {
+                $script:addSegmentAttempts = 0
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                }
+
+                Mock -CommandName Invoke-MgBetaInstantiateApplicationTemplate -MockWith {
+                    return @{
+                        application = @{
+                            objectId    = 'new-app-id-5678'
+                            displayName = 'ContosoPrivateApp'
+                        }
+                    }
+                }
+
+                Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                    param($Method)
+                    if ($Method -eq 'POST')
+                    {
+                        $script:addSegmentAttempts++
+                        if ($script:addSegmentAttempts -lt 3)
+                        {
+                            throw 'Response status code does not indicate success: BadRequest (Bad Request).'
+                        }
+                    }
+                    return $null
+                }
+
+                $testParams = @{
+                    DisplayName               = 'ContosoPrivateApp'
+                    ApplicationType           = 'nonwebapp'
+                    IsAccessibleViaZTNAClient = $true
+                    Segments                  = @(
+                        [MSFT_AADGSAPrivateAccessApplicationSegment] @{
+                            DestinationHost = 'fileserver.contoso.local'
+                            DestinationType = 'fqdn'
+                            Ports           = @('3389-3389')
+                            Protocol        = 'tcp'
+                        }
+                    )
+                    Ensure                    = 'Present'
+                    Credential                = $Credential
+                }
+            }
+
+            It 'Should retry adding the segment until the segmentsConfiguration sub-resource is ready' {
+                { (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set() } | Should -Not -Throw
+                $script:addSegmentAttempts | Should -Be 3
+                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter { $Method -eq 'POST' } -Times 3
             }
         }
 

@@ -126,7 +126,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             Description       = 'Block access to social networking'
                             Status            = 'enabled'
                             HttpRequestMethod = 'get'
-                            SessionType       = 'user'
                             Destinations      = @(
                                 [MSFT_AADGSAWebContentFilteringPolicyRuleDestination] @{
                                     Type   = 'webFilteringWebCategoryDestination'
@@ -151,7 +150,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            It 'Should not throw and should not send defaultAction or action in the request bodies' {
+            It 'Should not throw and should not send defaultAction, action or sources in the request bodies' {
                 { (New-M365DSCResourceInstance -ResourceName 'AADGSAWebContentFilteringPolicy' -Property $testParams).Set() } | Should -Not -Throw
 
                 Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
@@ -161,6 +160,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
                     $Method -eq 'POST' -and $Uri -like '*/policyRules' -and
                     -not $Body.ContainsKey('action')
+                }
+                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
+                    $Method -eq 'POST' -and $Uri -like '*/policyRules' -and
+                    -not $Body.matchingConditions.ContainsKey('sources')
                 }
             }
         }
@@ -237,6 +240,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $Method -eq 'PATCH' -and $Uri -like '*/webFilteringPolicies/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
                 }
             }
+
         }
 
         Context -Name 'The instance exists and Rules are NOT in the desired state' -Fixture {
@@ -333,6 +337,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $Body.name -eq 'Block Facebook' -and
                     $Body.ContainsKey('matchingConditions') -and
                     $Body.matchingConditions.destinations.targets.Count -eq 1
+                }
+            }
+
+            It 'Should send sources with sessionType when SessionType is set' {
+                (New-M365DSCResourceInstance -ResourceName 'AADGSAWebContentFilteringPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
+                    $Method -eq 'POST' -and $Uri -like '*/policyRules' -and
+                    $Body.name -eq 'Block Facebook' -and
+                    $Body.matchingConditions.sources.sessionType -eq 'user'
                 }
             }
         }

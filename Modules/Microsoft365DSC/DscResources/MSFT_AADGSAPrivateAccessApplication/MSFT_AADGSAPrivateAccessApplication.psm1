@@ -76,7 +76,10 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
     # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
-    hidden static [System.String] $PrivateAccessTemplateId = '8adf8e6e-67b2-4cf2-a259-e3dc5476c621'
+    hidden static [System.String] GetPrivateAccessTemplateId()
+    {
+        return '8adf8e6e-67b2-4cf2-a259-e3dc5476c621'
+    }
 
     [AADGSAPrivateAccessApplication] Get()
     {
@@ -188,8 +191,9 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
             Write-Verbose -Message "Creating AAD GSA Private Access Application {$($this.DisplayName)}"
 
             $newApp = Invoke-MgBetaInstantiateApplicationTemplate `
-                -ApplicationTemplateId $([AADGSAPrivateAccessApplication]::PrivateAccessTemplateId) `
-                -DisplayName $this.DisplayName
+                -ApplicationTemplateId $([AADGSAPrivateAccessApplication]::GetPrivateAccessTemplateId()) `
+                -DisplayName $this.DisplayName `
+                -Headers @{ 'x-ms-command-name' = 'ApplicationProxy - CreateAadApp' }
 
             $appId = $newApp.application.objectId
             if ([System.String]::IsNullOrEmpty($appId))
@@ -202,10 +206,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
                 isAccessibleViaZTNAClient = $this.IsAccessibleViaZTNAClient
                 trafficRoutingMethod      = 'none'
             }
-            $null = Get-MgBetaApplication -ApplicationId $appId -ErrorAction SilentlyContinue
-            $null = Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
-                Update-MgBetaApplication -ApplicationId $appId -OnPremisesPublishing $onPremPublishingBody -ErrorAction Stop
-            }
+            $this.UpdateOnPremisesPublishingWithRetry($appId, $onPremPublishingBody, $baseUrl, $true)
 
             if (-not [System.String]::IsNullOrEmpty($this.ConnectorGroupName))
             {
@@ -225,9 +226,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
                 $dnsBody = @{
                     isDnsResolutionEnabled = $true
                 }
-                $null = Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
-                    Update-MgBetaApplication -ApplicationId $appId -OnPremisesPublishing $dnsBody -ErrorAction Stop
-                }
+                $this.UpdateOnPremisesPublishingWithRetry($appId, $dnsBody, $baseUrl, $false)
             }
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
@@ -256,9 +255,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
 
             if ($onPremUpdated)
             {
-                $null = Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
-                    Update-MgBetaApplication -ApplicationId $appId -OnPremisesPublishing $onPremBody -ErrorAction Stop
-                }
+                $this.UpdateOnPremisesPublishingWithRetry($appId, $onPremBody, $baseUrl, $false)
             }
 
             if ($this.GetBoundParameters().ContainsKey('ConnectorGroupName') -and $this.ConnectorGroupName -ne $currentInstance.ConnectorGroupName)
@@ -314,7 +311,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         try
         {
             $baseUrl = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl
-            $filterQuery = "applicationTemplateId eq '$([AADGSAPrivateAccessApplication]::PrivateAccessTemplateId)'"
+            $filterQuery = "applicationTemplateId eq '$([AADGSAPrivateAccessApplication]::GetPrivateAccessTemplateId())'"
             if (-not [System.String]::IsNullOrEmpty($this.Filter))
             {
                 $filterQuery = "$filterQuery and $($this.Filter)"
@@ -506,7 +503,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
             }
         }
 
-        $filterQuery = "applicationTemplateId eq '$([AADGSAPrivateAccessApplication]::PrivateAccessTemplateId)' and displayName eq '$($this.DisplayName -replace "'", "''")'"
+        $filterQuery = "applicationTemplateId eq '$([AADGSAPrivateAccessApplication]::GetPrivateAccessTemplateId())' and displayName eq '$($this.DisplayName -replace "'", "''")'"
         $candidateSummaries = Get-MgBetaApplication -Filter $filterQuery -Property @('id', 'appId', 'displayName') -All
         foreach ($candidateSummary in $candidateSummaries)
         {
@@ -522,14 +519,9 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
 
     hidden [System.Object] GetApplicationIfPrivateAccess([System.String] $AppId, [System.String] $BaseUrl)
     {
-        $candidate = Invoke-M365DSCCommand -SuppressNotFoundError -ScriptBlock {
+        return Invoke-M365DSCCommand -SuppressNotFoundError -ScriptBlock {
             Get-MgBetaApplication -ApplicationId $AppId -Property @('id', 'appId', 'displayName', 'onPremisesPublishing') -ErrorAction Stop
         }
-        if ($null -ne $candidate -and [AADGSAPrivateAccessApplication]::IsPrivateAccessApplicationType($candidate.onPremisesPublishing.applicationType))
-        {
-            return $candidate
-        }
-        return $null
     }
 
     hidden static [System.Boolean] IsPrivateAccessApplicationType([System.String] $ApplicationType)
@@ -572,25 +564,67 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         }
     }
 
+    hidden [void] UpdateOnPremisesPublishingWithRetry([System.String] $AppId, [System.Collections.Hashtable] $Body, [System.String] $BaseUrl, [System.Boolean] $PrimeGet)
+    {
+        $primeGetUri = $null
+        if ($PrimeGet)
+        {
+            $primeGetUri = $BaseUrl + "beta/applications/$AppId"
+        }
+
+        $null = $this.InvokeGraphRequestWithRetry('PATCH', ($BaseUrl + "beta/applications/$AppId/onPremisesPublishing"), $Body, $primeGetUri, 'ApplicationProxy - UpdateApplicationSettings')
+    }
+
     hidden [System.Object] InvokeGraphRequestWithRetry([System.String] $Method, [System.String] $Uri, [System.Collections.Hashtable] $Body, [System.String] $PrimeGetUri)
+    {
+        return $this.InvokeGraphRequestWithRetry($Method, $Uri, $Body, $PrimeGetUri, $null)
+    }
+
+    hidden [System.Object] InvokeGraphRequestWithRetry([System.String] $Method, [System.String] $Uri, [System.Collections.Hashtable] $Body, [System.String] $PrimeGetUri, [System.String] $CommandName)
     {
         if (-not [System.String]::IsNullOrEmpty($PrimeGetUri))
         {
-            $null = Invoke-MgGraphRequest -Method GET -Uri $PrimeGetUri -ErrorAction SilentlyContinue
+            try
+            {
+                $null = Invoke-MgGraphRequest -Method GET -Uri $PrimeGetUri -ErrorAction Stop
+            }
+            catch
+            {
+            }
         }
 
-        return Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
-            $requestParams = @{
-                Method      = $Method
-                Uri         = $Uri
-                ErrorAction = 'Stop'
-            }
-            if ($null -ne $Body)
+        $maxAttempts = 6
+        for ($attempt = 1; $attempt -le $maxAttempts; $attempt++)
+        {
+            try
             {
-                $requestParams.Body = $Body
+                return Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
+                    $requestParams = @{
+                        Method      = $Method
+                        Uri         = $Uri
+                        ErrorAction = 'Stop'
+                    }
+                    if ($null -ne $Body)
+                    {
+                        $requestParams.Body = $Body
+                    }
+                    if (-not [System.String]::IsNullOrEmpty($CommandName))
+                    {
+                        $requestParams.Headers = @{ 'x-ms-command-name' = $CommandName }
+                    }
+                    Invoke-MgGraphRequest @requestParams
+                }
             }
-            Invoke-MgGraphRequest @requestParams
+            catch
+            {
+                if ($attempt -ge $maxAttempts -or $_.Exception.Message -notlike '*BadRequest*')
+                {
+                    throw
+                }
+                Start-Sleep -Seconds (5 * $attempt)
+            }
         }
+        return $null
     }
 
     hidden [void] SetConnectorGroup([System.String] $AppId, [System.String] $GroupName, [System.String] $BaseUrl)
@@ -598,6 +632,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         $matchedGroups = Get-MgBetaOnPremisePublishingProfileConnectorGroup `
             -OnPremisesPublishingProfileId 'applicationProxy' `
             -Filter "name eq '$($GroupName -replace "'", "''")'" `
+            -Headers @{ 'x-ms-command-name' = 'ApplicationProxy - GetConnectorGroups' } `
             -ErrorAction Stop
 
         if ($null -eq $matchedGroups -or @($matchedGroups).Count -eq 0)
@@ -608,14 +643,11 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         $connectorGroupId = @($matchedGroups)[0].id
         $odataId = $BaseUrl + "beta/onPremisesPublishingProfiles/applicationproxy/connectorGroups/$connectorGroupId"
         $null = Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
-            Set-MgBetaApplicationConnectorGroupByRef -ApplicationId $AppId -OdataId $odataId -ErrorAction Stop
+            Set-MgBetaApplicationConnectorGroupByRef -ApplicationId $AppId -OdataId $odataId `
+                -Headers @{ 'x-ms-command-name' = 'ApplicationProxy - AssignGroupToApp' } -ErrorAction Stop
         }
     }
 
-    # TODO: revisit if Microsoft.Graph.Beta.Applications adds a cmdlet for the applications/{id}/onPremisesPublishing
-    # segmentsConfiguration sub-resource. As of SDK 2.41.2 only the unrelated, tenant-wide
-    # onPremisesPublishingProfiles/{id}/applicationSegments collection has one, so AddSegment and SyncSegments below
-    # still call Invoke-MgGraphRequest and Invoke-M365DSCGraphRequest directly.
     hidden [void] AddSegment([System.String] $AppId, [System.Object] $Segment, [System.String] $BaseUrl)
     {
         $segmentBody = @{
@@ -631,7 +663,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
             $segmentBody.protocol = $Segment.Protocol
         }
 
-        $null = $this.InvokeGraphRequestWithRetry('POST', ($BaseUrl + "beta/applications/$AppId/onPremisesPublishing/segmentsConfiguration/microsoft.graph.ipSegmentConfiguration/applicationSegments"), $segmentBody, $null)
+        $null = $this.InvokeGraphRequestWithRetry('POST', ($BaseUrl + "beta/applications/$AppId/onPremisesPublishing/segmentsConfiguration/microsoft.graph.ipSegmentConfiguration/applicationSegments"), $segmentBody, $null, 'ApplicationProxy - PostApplicationSegment')
     }
 
     hidden [void] SyncSegments([System.String] $AppId, [System.Object[]] $DesiredSegments, [System.Object[]] $CurrentSegments, [System.String] $BaseUrl)

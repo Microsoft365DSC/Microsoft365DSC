@@ -239,9 +239,12 @@ class AADGSAWebContentFilteringPolicy : M365DSCResourceBase
                             targets           = $destinationsBody
                             httpRequestMethod = $desiredRule.HttpRequestMethod
                         }
-                        sources      = @{
-                            sessionType = $desiredRule.SessionType
-                        }
+                    }
+                }
+                if (-not [System.String]::IsNullOrEmpty($desiredRule.SessionType))
+                {
+                    $ruleBody.matchingConditions.sources = @{
+                        sessionType = $desiredRule.SessionType
                     }
                 }
                 $actionBody = [AADGSAWebContentFilteringPolicy]::GetActionBody($desiredRule.Action)
