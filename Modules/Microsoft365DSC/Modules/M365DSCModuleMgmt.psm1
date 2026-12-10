@@ -298,6 +298,12 @@ function Confirm-M365DSCDependencies
     [CmdletBinding()]
     param()
 
+    if (-not $Script:IsPowerShellCore)
+    {
+        Write-Verbose -Message 'Windows PowerShell relays every resource to PowerShell 7, which validates the dependencies.'
+        return
+    }
+
     if (-not $Script:M365DSCDependenciesValidated -and ($null -eq $Global:M365DSCSkipDependenciesValidation -or -not $Global:M365DSCSkipDependenciesValidation))
     {
         Write-Verbose -Message 'Dependencies were not already validated.'
@@ -1442,10 +1448,55 @@ function Update-M365DSCDependencies
 
 <#
 .SYNOPSIS
+    Tests whether Microsoft365DSC is installed in a Windows PowerShell module path.
+
+.DESCRIPTION
+    Looks in the all users and current user module paths of Windows PowerShell for any version of
+    Microsoft365DSC. Always false outside of Windows.
+
+.FUNCTIONALITY
+    Private
+
+.OUTPUTS
+    System.Boolean
+#>
+function Test-M365DSCWindowsPowerShellModuleInstalled
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param()
+
+    if ($PSVersionTable.PSEdition -eq 'Core' -and -not $IsWindows)
+    {
+        return $false
+    }
+
+    $modulePaths = @(
+        (Join-Path -Path $env:ProgramFiles -ChildPath 'WindowsPowerShell\Modules\Microsoft365DSC')
+        (Join-Path -Path ([System.Environment]::GetFolderPath('MyDocuments')) -ChildPath 'WindowsPowerShell\Modules\Microsoft365DSC')
+    )
+
+    foreach ($modulePath in $modulePaths)
+    {
+        if ((Test-Path -Path (Join-Path -Path $modulePath -ChildPath 'Microsoft365DSC.psd1')) -or
+            (Test-Path -Path (Join-Path -Path $modulePath -ChildPath '*\Microsoft365DSC.psd1')))
+        {
+            return $true
+        }
+    }
+
+    return $false
+}
+
+<#
+.SYNOPSIS
     Updates Microsoft365DSC and refreshes dependency state.
 
 .DESCRIPTION
     Updates the Microsoft365DSC module, reloads the latest installed version, updates dependencies, and optionally removes outdated versions.
+    In Windows PowerShell, only the Microsoft365DSC module is updated, because the Local Configuration Manager
+    relays every resource to PowerShell 7. In PowerShell 7, the Microsoft365DSC module is not updated when it
+    is installed in a Windows PowerShell module path, which PowerShell 7 also reads.
 
 .PARAMETER Scope
     Specifies the installation scope used for update operations.
@@ -1506,42 +1557,63 @@ function Update-M365DSCModule
     {
         $params.Add('Proxy', $Proxy)
     }
-    try
+
+    if ($Script:IsPowerShellCore -and (Test-M365DSCWindowsPowerShellModuleInstalled))
     {
-        Update-Module -Name 'Microsoft365DSC' @Params -ErrorAction Stop
+        Write-Warning -Message 'Microsoft365DSC is installed in Windows PowerShell and is not updated in PowerShell 7. Run Update-M365DSCModule from an elevated Windows PowerShell console to update it.'
+        $unloadModule = $false
     }
-    catch
+    else
     {
-        $updateError = $_
-        if ($updateError.Exception.Message -like "*Module 'Microsoft365DSC' was not installed by using Install-Module*")
+        try
         {
-            Write-Verbose -Message "The Microsoft365DSC module might have been installed with Install-PSResource"
-            if ($Script:IsPsResourceGetAvailable)
+            Update-Module -Name 'Microsoft365DSC' @Params -ErrorAction Stop
+        }
+        catch
+        {
+            $updateError = $_
+            if ($updateError.Exception.Message -like "*Module 'Microsoft365DSC' was not installed by using Install-Module*")
             {
-                Write-Verbose -Message "Updating the Microsoft365DSC module using Update-PSResource..."
-                try
+                Write-Verbose -Message "The Microsoft365DSC module might have been installed with Install-PSResource"
+                if ($Script:IsPsResourceGetAvailable)
                 {
-                    Update-PSResource -Name 'Microsoft365DSC' -Scope $Scope `
-                        -TrustRepository -AcceptLicense -SkipDependencyCheck `
-                        -Repository $BaseRepository -ErrorAction Stop
-                }
-                catch
-                {
-                    if ($_.Exception.Message -like "*No installed packages*")
+                    Write-Verbose -Message "Updating the Microsoft365DSC module using Update-PSResource..."
+                    try
                     {
-                        Write-Verbose -Message "Microsoft365DSC was neither installed using Install-Module nor Install-PSResource. Trying to install it now..."
-                        Install-PSResource -Name 'Microsoft365DSC' -Scope $Scope `
+                        Update-PSResource -Name 'Microsoft365DSC' -Scope $Scope `
                             -TrustRepository -AcceptLicense -SkipDependencyCheck `
                             -Repository $BaseRepository -ErrorAction Stop
                     }
-                    else
+                    catch
                     {
-                        New-M365DSCLogEntry -Message 'Error Updating Module:' `
-                            -Exception $_ `
-                            -Source $($MyInvocation.MyCommand.Source)
-                        throw
+                        if ($_.Exception.Message -like "*No installed packages*")
+                        {
+                            Write-Verbose -Message "Microsoft365DSC was neither installed using Install-Module nor Install-PSResource. Trying to install it now..."
+                            Install-PSResource -Name 'Microsoft365DSC' -Scope $Scope `
+                                -TrustRepository -AcceptLicense -SkipDependencyCheck `
+                                -Repository $BaseRepository -ErrorAction Stop
+                        }
+                        else
+                        {
+                            New-M365DSCLogEntry -Message 'Error Updating Module:' `
+                                -Exception $_ `
+                                -Source $($MyInvocation.MyCommand.Source)
+                            throw
+                        }
                     }
                 }
+                else
+                {
+                    New-M365DSCLogEntry -Message 'Error Updating Module:' `
+                        -Exception $updateError `
+                        -Source $($MyInvocation.MyCommand.Source)
+                    throw $updateError
+                }
+            }
+            elseif ($updateError.Exception.Message -like "*was not updated because no valid module was found*")
+            {
+                Write-Verbose -Message "No valid module was found to update."
+                $unloadModule = $false
             }
             else
             {
@@ -1551,19 +1623,8 @@ function Update-M365DSCModule
                 throw $updateError
             }
         }
-        elseif ($updateError.Exception.Message -like "*was not updated because no valid module was found*")
-        {
-            Write-Verbose -Message "No valid module was found to update."
-            $unloadModule = $false
-        }
-        else
-        {
-            New-M365DSCLogEntry -Message 'Error Updating Module:' `
-                -Exception $updateError `
-                -Source $($MyInvocation.MyCommand.Source)
-            throw $updateError
-        }
     }
+
     try
     {
         if ($unloadModule)
@@ -1588,7 +1649,14 @@ function Update-M365DSCModule
         throw $_
     }
 
-    Update-M365DSCDependencies -Scope $Scope -Proxy $Proxy -Repository $DependencyRepository
+    if ($Script:IsPowerShellCore)
+    {
+        Update-M365DSCDependencies -Scope $Scope -Proxy $Proxy -Repository $DependencyRepository
+    }
+    else
+    {
+        Write-Warning -Message 'The dependencies are only needed in PowerShell 7. Run Update-M365DSCModule or Update-M365DSCDependencies from an elevated PowerShell 7 console as well. Microsoft365DSC is not installed again in PowerShell 7 if any version of it is installed in Windows PowerShell.'
+    }
 
     if (-not $NoUninstall)
     {

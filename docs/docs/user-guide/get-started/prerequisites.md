@@ -6,7 +6,7 @@ For Microsoft365DSC to function, you need to arrange the following components:
 
 Microsoft365DSC requires PowerShell 7.6 or higher. Every cmdlet of the module such as `Export-M365DSCConfiguration`, has to be run from a PowerShell 7 console. You can download the latest release from [aka.ms/powershell-release](https://aka.ms/powershell-release).
 
-**Please note:** Microsoft365DSC still requires to be installed in Windows PowerShell 5.1 if you want to use the Local Configuration Manager (LCM). Run `Update-M365DSCDependencies` in both Windows PowerShell and PowerShell 7 to install all dependencies.
+**Please note:** Microsoft365DSC still requires to be installed in Windows PowerShell 5.1 if you want to use the Local Configuration Manager (LCM). Its dependencies are only needed in PowerShell 7. To update the dependencies, run `Update-M365DSCDependencies` from PowerShell 7 only.
 
 Windows PowerShell 5.1 remains supported for a single scenario: applying or testing a compiled configuration through the LCM (`Start-DscConfiguration` and `Test-DscConfiguration`). The LCM only runs on Windows PowerShell, so in that case it relays the execution of every resource to a PowerShell 7 session on the same machine. This means PowerShell 7 still has to be installed, even when you drive the module through the LCM.
 
