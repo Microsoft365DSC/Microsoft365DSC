@@ -130,8 +130,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
 
             if ($null -ne $cachedNavigation)
             {
-                # Export() already resolved onPremisesPublishing, the connector group and the segments for this
-                # application through batched requests, so no further Graph calls are needed here.
                 if ($null -eq $onPremPub)
                 {
                     $onPremPub = $cachedNavigation.OnPremisesPublishing
@@ -193,7 +191,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
                 -ApplicationTemplateId $([AADGSAPrivateAccessApplication]::PrivateAccessTemplateId) `
                 -DisplayName $this.DisplayName
 
-            # The beta instantiate response exposes the application's id as 'objectId', not 'id' like v1.0 does.
             $appId = $newApp.application.objectId
             if ([System.String]::IsNullOrEmpty($appId))
             {
@@ -205,7 +202,10 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
                 isAccessibleViaZTNAClient = $this.IsAccessibleViaZTNAClient
                 trafficRoutingMethod      = 'none'
             }
-            $null = $this.UpdateOnPremisesPublishingWithRetry($appId, $onPremPublishingBody, $true)
+            $null = Get-MgBetaApplication -ApplicationId $appId -ErrorAction SilentlyContinue
+            $null = Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
+                Update-MgBetaApplication -ApplicationId $appId -OnPremisesPublishing $onPremPublishingBody -ErrorAction Stop
+            }
 
             if (-not [System.String]::IsNullOrEmpty($this.ConnectorGroupName))
             {
@@ -225,7 +225,9 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
                 $dnsBody = @{
                     isDnsResolutionEnabled = $true
                 }
-                $null = $this.UpdateOnPremisesPublishingWithRetry($appId, $dnsBody, $false)
+                $null = Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
+                    Update-MgBetaApplication -ApplicationId $appId -OnPremisesPublishing $dnsBody -ErrorAction Stop
+                }
             }
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
@@ -254,7 +256,9 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
 
             if ($onPremUpdated)
             {
-                $null = $this.UpdateOnPremisesPublishingWithRetry($appId, $onPremBody, $false)
+                $null = Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
+                    Update-MgBetaApplication -ApplicationId $appId -OnPremisesPublishing $onPremBody -ErrorAction Stop
+                }
             }
 
             if ($this.GetBoundParameters().ContainsKey('ConnectorGroupName') -and $this.ConnectorGroupName -ne $currentInstance.ConnectorGroupName)
@@ -315,14 +319,10 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
             {
                 $filterQuery = "$filterQuery and $($this.Filter)"
             }
-            # Graph rejects $select combined with $filter for onPremisesPublishing on this collection, so each
-            # candidate's onPremisesPublishing, connector group and segments are resolved in a batch below.
             [array] $candidates = Get-MgBetaApplication -Filter $filterQuery -Property @('id', 'appId', 'displayName') -All
 
             $navigationCache = $this.BuildNavigationCache($candidates, $baseUrl)
             $this.ResourceCache['NavigationCache'] = $navigationCache
-            # applicationTemplateId matches every custom (non-gallery) application in the tenant, so only the
-            # candidates confirmed as Private Access apps by the navigation cache are exported.
             [array] $exportedInstances = $candidates | Where-Object -FilterScript { $navigationCache.ContainsKey([System.String] $_.id) }
 
             $i = 1
@@ -348,9 +348,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
                     DisplayName = $config.displayName
                     ObjectId    = $config.id
                 }
-
-                # Get() resolves onPremisesPublishing, the connector group and the segments from the navigation
-                # cache built above, so no further per-application Graph calls happen here.
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
@@ -412,9 +409,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         }
         $onPremResponses = Invoke-M365DSCGraphBatchRequest -Requests $onPremRequests
 
-        # A non-200 status (most commonly 404) here means the application has no onPremisesPublishing
-        # configured at all, which is expected for the many non-Private-Access custom applications that
-        # also carry this generic template id.
         $privateAccessAppIds = @()
         $onPremisesPublishingById = @{}
         foreach ($onPremResponse in $onPremResponses)
@@ -512,9 +506,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
             }
         }
 
-        # applicationTemplateId identifies every custom (non-gallery) application in the tenant, not only
-        # Private Access ones, and Graph rejects $select of onPremisesPublishing together with $filter on this
-        # collection. The candidates are listed without it, then each is confirmed individually.
         $filterQuery = "applicationTemplateId eq '$([AADGSAPrivateAccessApplication]::PrivateAccessTemplateId)' and displayName eq '$($this.DisplayName -replace "'", "''")'"
         $candidateSummaries = Get-MgBetaApplication -Filter $filterQuery -Property @('id', 'appId', 'displayName') -All
         foreach ($candidateSummary in $candidateSummaries)
@@ -531,8 +522,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
 
     hidden [System.Object] GetApplicationIfPrivateAccess([System.String] $AppId, [System.String] $BaseUrl)
     {
-        # A 404 here means the application has no onPremisesPublishing configured at all, which is expected
-        # for the many non-Private-Access custom applications that also carry this generic template id.
         $candidate = Invoke-M365DSCCommand -SuppressNotFoundError -ScriptBlock {
             Get-MgBetaApplication -ApplicationId $AppId -Property @('id', 'appId', 'displayName', 'onPremisesPublishing') -ErrorAction Stop
         }
@@ -551,7 +540,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
     hidden [System.Collections.Hashtable] GetConnectorGroupAndSegments([System.String] $AppId, [System.String] $BaseUrl)
     {
         $resolvedConnectorGroupName = $null
-        # An application with no connector group assigned returns a 404 here, which is expected.
         $connectorGroupResponse = Invoke-M365DSCCommand -SuppressNotFoundError -ScriptBlock {
             Get-MgBetaApplicationConnectorGroup -ApplicationId $AppId -ErrorAction Stop
         }
@@ -561,7 +549,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         }
 
         $complexSegments = @()
-        # An application with no segments configured returns a 404 here, which is expected.
         $segmentsResponse = Invoke-M365DSCCommand -SuppressNotFoundError -ScriptBlock {
             Invoke-M365DSCGraphRequest -Uri ($BaseUrl + "beta/applications/$AppId/onPremisesPublishing/segmentsConfiguration/microsoft.graph.ipSegmentConfiguration/applicationSegments") -All -ErrorAction Stop
         }
@@ -589,11 +576,9 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
     {
         if (-not [System.String]::IsNullOrEmpty($PrimeGetUri))
         {
-            # The application proxy backend needs the application to have been read at least once before it accepts writes to onPremisesPublishing, matching the GSA portal's own request pattern.
             $null = Invoke-MgGraphRequest -Method GET -Uri $PrimeGetUri -ErrorAction SilentlyContinue
         }
 
-        # A newly instantiated application's onPremisesPublishing sub-resource is not immediately available and returns transient or not-found errors until provisioning completes.
         return Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
             $requestParams = @{
                 Method      = $Method
@@ -605,20 +590,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
                 $requestParams.Body = $Body
             }
             Invoke-MgGraphRequest @requestParams
-        }
-    }
-
-    hidden [System.Object] UpdateOnPremisesPublishingWithRetry([System.String] $AppId, [System.Collections.Hashtable] $OnPremisesPublishingBody, [System.Boolean] $PrimeGet)
-    {
-        if ($PrimeGet)
-        {
-            # The application proxy backend needs the application to have been read at least once before it accepts writes to onPremisesPublishing, matching the GSA portal's own request pattern.
-            $null = Get-MgBetaApplication -ApplicationId $AppId -ErrorAction SilentlyContinue
-        }
-
-        # A newly instantiated application's onPremisesPublishing sub-resource is not immediately available and returns transient or not-found errors until provisioning completes.
-        return Invoke-M365DSCCommand -RetryOnNotFoundError -ScriptBlock {
-            Update-MgBetaApplication -ApplicationId $AppId -OnPremisesPublishing $OnPremisesPublishingBody -ErrorAction Stop
         }
     }
 
@@ -719,7 +690,6 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
 
     hidden static [System.String] ConvertToDestinationTypeGraphValue([System.String] $DestinationType)
     {
-        # The Global Secure Access API accepts 'ip' on the wire for the documented 'ipAddress' value.
         if ($DestinationType -eq 'ipAddress')
         {
             return 'ip'
