@@ -1,6 +1,6 @@
 ﻿# Change log for Microsoft365DSC
 
-# UNRELEASED
+# 2.26.1209.1
 
 * AzureRoleAssignmentScheduleRequest
   * Added a note on duration schedules without a start date to the readme.
