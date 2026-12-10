@@ -177,7 +177,7 @@ function New-M365DSCGetInstanceBlock
         $keyArguments = "-Identity `$this.$primaryKey"
     }
 
-    # Class methods parse-check variable assignment; $getValue must exist unconditionally.
+    # Class methods parse-check variable assignment, so $getValue must exist unconditionally.
     $null = $builder.AppendLine("$indent`$getValue = `$null")
     $null = $builder.AppendLine("${indent}if (-not [System.String]::IsNullOrEmpty(`$this.$primaryKey))")
     $null = $builder.AppendLine("$indent{")
@@ -195,7 +195,8 @@ function New-M365DSCGetInstanceBlock
 
         if ($cmdlets.SupportsFilter)
         {
-            $filterExpression = "$alternativeKey eq '`$(`$this.$alternativeKey -replace `"'`", `"''`")'"
+            $alternativeKeyGraphName = ($ResourceModel.SchemaProperties | Where-Object -Property Name -EQ $alternativeKey).GraphName
+            $filterExpression = "$alternativeKeyGraphName eq '`$(`$this.$alternativeKey -replace `"'`", `"''`")'"
             if ($ResourceModel.IsAdditionalProperty)
             {
                 $filterExpression += " and isof('microsoft.graph.$($ResourceModel.SelectedODataType)')"

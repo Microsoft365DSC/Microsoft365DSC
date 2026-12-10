@@ -34,7 +34,7 @@ function New-M365DSCSettingsCatalogResourceModel
         New-M365DSCPropertyModel -Name 'Id' -Type 'Edm.String' -Description 'The unique identifier for an entity. Read-only.'
     )
 
-    # Alphabetical for readability; every downstream artifact renders in model order.
+    # Sorted alphabetically for readability. Every downstream artifact renders in model order.
     $schemaProperties = @(
         @($standardProperties) + @($SettingsCatalogInfo.Properties) + (Get-M365DSCAssignmentPropertyModel) |
             Sort-Object -Property Name
@@ -61,6 +61,10 @@ function New-M365DSCSettingsCatalogResourceModel
         AssignmentNoun         = 'MgBetaDeviceManagementConfigurationPolicyAssignment'
         AssignmentKeyParameter = 'DeviceManagementConfigurationPolicyId'
         AssignmentRepository   = 'deviceManagement/configurationPolicies'
+        AdditionalCmdlets      = @(
+            'Get-MgBetaDeviceManagementConfigurationPolicySetting'
+            'Get-MgBetaDeviceManagementConfigurationPolicyTemplateSettingTemplate'
+        )
     }
 
     return [PSCustomObject]@{
@@ -68,8 +72,8 @@ function New-M365DSCSettingsCatalogResourceModel
         Workload             = 'Intune'
         ResourceDescription  = $resourceDescriptor.Description
         ResourceDescriptor   = $resourceDescriptor.ShortDescriptor
-        PrimaryKey           = 'DisplayName'
-        AlternativeKey       = $null
+        PrimaryKey           = 'Id'
+        AlternativeKey       = 'DisplayName'
         SelectedODataType    = $null
         IsAdditionalProperty = $false
         IsSingleInstance     = $false
@@ -116,7 +120,12 @@ function New-M365DSCSettingsCatalogModuleFile
             $_.IsComplex -and -not (Test-M365DSCAssignmentProperty -Property $_)
         })
 
-    $noEscapeNames = @($complexSettings.Name) + 'Assignments'
+    $noEscapeNames = @()
+    foreach ($complexSetting in $complexSettings)
+    {
+        $noEscapeNames += $complexSetting.Name
+    }
+    $noEscapeNames += 'Assignments'
 
     $containsDeviceAndUserSettingsFlag = ''
     if ($ResourceModel.SettingsCatalog.ContainsDeviceAndUserSettings)
@@ -133,7 +142,7 @@ function New-M365DSCSettingsCatalogModuleFile
         Technologies                = $ResourceModel.SettingsCatalog.Technologies
         ContainsDeviceAndUserSettingsFlag = $containsDeviceAndUserSettingsFlag
         SettingsConversionBlock     = New-M365DSCSettingsConversionBlock -ComplexSettings $complexSettings
-        SettingsComplexMappingBlock = New-M365DSCSettingsComplexMappingBlock -ComplexSettings $complexSettings
+        ResultHashtableBlock        = New-M365DSCSettingsResultBlock -ComplexSettings $complexSettings
         ExportComplexToStringBlock  = New-M365DSCExportComplexToStringBlock -ResourceModel ([PSCustomObject]@{ SchemaProperties = $complexSettings })
         NoEscapeList                = "'" + ($noEscapeNames -join "', '") + "'"
         CimInstanceClassBlock       = ($cimClassBlocks -join "`r`n`r`n")
@@ -235,9 +244,9 @@ function New-M365DSCSettingsConversionBlock
 
 <#
 .SYNOPSIS
-    Renders the complex-setting entries of the Get() result hashtable.
+    Renders the entries of the Get() result hashtable, aligned on the longest key.
 #>
-function New-M365DSCSettingsComplexMappingBlock
+function New-M365DSCSettingsResultBlock
 {
     [CmdletBinding()]
     [OutputType([System.String])]
@@ -252,17 +261,23 @@ function New-M365DSCSettingsComplexMappingBlock
         $IndentCount = 16
     )
 
-    if ($ComplexSettings.Count -eq 0)
-    {
-        return ''
+    $entries = [ordered]@{
+        Description     = '$getValue.Description'
+        DisplayName     = '$getValue.Name'
+        RoleScopeTagIds = 'Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds'
+        Id              = '$getValue.Id'
     }
+    foreach ($setting in $ComplexSettings)
+    {
+        $entries[$setting.Name] = "`$complex$($setting.Name)"
+    }
+    $entries['Ensure'] = "'Present'"
 
     $indent = ' ' * $IndentCount
-    $lines = foreach ($setting in $ComplexSettings)
+    $longestName = ($entries.Keys | Measure-Object -Property Length -Maximum).Maximum
+    $lines = foreach ($entryName in $entries.Keys)
     {
-        # Aligned with the literal keys in the template (CertificateThumbprint = 21 characters).
-        $padding = ' ' * [System.Math]::Max(1, 21 - $setting.Name.Length)
-        "$indent$($setting.Name)$padding= `$complex$($setting.Name)"
+        "$indent$entryName$(' ' * ($longestName - $entryName.Length)) = $($entries[$entryName])"
     }
 
     return ($lines -join "`r`n")
@@ -273,9 +288,9 @@ function New-M365DSCSettingsComplexMappingBlock
     Builds the unit test tokens specific to the settings catalog archetype.
 
 .DESCRIPTION
-    The Get cmdlet mock returns the raw policy object; the settings values come from a mock of
+    The Get cmdlet mock returns the raw policy object. The settings values come from a mock of
     Export-IntuneSettingCatalogPolicySettings built from the model's fake values. Drift is
-    exercised through the policy's Description, which the standard drift context re-mock changes.
+    exercised through one desired state property set to its drift value.
 #>
 function Get-M365DSCSettingsCatalogUnitTestToken
 {
@@ -310,22 +325,16 @@ function Get-M365DSCSettingsCatalogUnitTestToken
         RoleScopeTagIds = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
         settings        = @()
     }
-    $driftPolicyObject = [ordered]@{
-        Id              = 'FakeStringValue'
-        Name            = 'FakeStringValue'
-        Description     = 'FakeStringValueDrift'
-        RoleScopeTagIds = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
-        settings        = @()
-    }
 
     $getMockBody = "                return $(ConvertTo-M365DSCPSLiteral -Value $policyObject -IndentCount 16)"
-    $driftGetMockBody = "                    return $(ConvertTo-M365DSCPSLiteral -Value $driftPolicyObject -IndentCount 20)"
 
     $indent = ' ' * 12
     $mockBuilder = [System.Text.StringBuilder]::new()
     $null = $mockBuilder.AppendLine('')
+    $null = $mockBuilder.AppendLine("${indent}Invoke-Command -ScriptBlock `$Global:DscHelper.InitializeRoleScopeTagCache")
+    $null = $mockBuilder.AppendLine('')
     $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicySetting -MockWith {")
-    $null = $mockBuilder.AppendLine("$indent    return @()")
+    $null = $mockBuilder.AppendLine("$indent    return @{ Id = '0' }")
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
     $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Export-IntuneSettingCatalogPolicySettings -MockWith {")
@@ -337,7 +346,7 @@ function Get-M365DSCSettingsCatalogUnitTestToken
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
     $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -MockWith {")
-    $null = $mockBuilder.AppendLine("$indent    return @($(ConvertTo-M365DSCPSLiteral -Value $policyObject -IndentCount 16))")
+    $null = $mockBuilder.AppendLine("$indent    return $($ResourceModel.Cmdlets.GetCmdlet)")
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
     $null = $mockBuilder.AppendLine("${indent}Mock -CommandName $($ResourceModel.Cmdlets.AssignmentCmdlet) -MockWith {")
@@ -354,9 +363,9 @@ function Get-M365DSCSettingsCatalogUnitTestToken
         SetCmdletName       = $ResourceModel.Cmdlets.UpdateCmdlet
         RemoveCmdletName    = $ResourceModel.Cmdlets.RemoveCmdlet
         GetMockBody         = $getMockBody
-        DriftGetMockBody    = $driftGetMockBody
         AdditionalMockBlock = $mockBuilder.ToString()
         TestParamsBlock     = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel
+        DriftParamsBlock    = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel -Drift
         KeysOnlyParamsBlock = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel -KeysOnly
         PropertyAssertions  = New-M365DSCPropertyAssertionBlock -ResourceModel $ResourceModel
     }

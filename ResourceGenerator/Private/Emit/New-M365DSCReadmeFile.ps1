@@ -20,7 +20,7 @@ function New-M365DSCReadmeFile
     $templatePath = Join-Path -Path $PSScriptRoot -ChildPath '..\..\Templates\readme.template.md'
     $tokens = @{
         ResourceFriendlyName = $ResourceModel.ResourceName
-        ResourceDescription  = "This resource configures a $($ResourceModel.ResourceDescription)."
+        ResourceDescription  = "This resource configures $(Get-M365DSCIndefiniteArticle -Phrase $ResourceModel.ResourceDescription) $($ResourceModel.ResourceDescription)."
     }
 
     if ($PSBoundParameters.ContainsKey('DestinationPath'))

@@ -78,7 +78,7 @@ function New-M365DSCClassPropertyBlock
                 $clrType += '[]'
             }
         }
-        elseif ($property.IsEnum -and $property.IsArray)
+        elseif ($property.IsEnum -and $property.IsArray -and $property.FakeKind -ne 'IntEnum')
         {
             $clrType = 'System.String[]'
         }

@@ -36,6 +36,32 @@ function Get-StringFirstCharacterToLower
 
 <#
 .SYNOPSIS
+    Returns the indefinite article that precedes the phrase.
+
+.PARAMETER Phrase
+    Specifies the phrase following the article, e.g. 'Intune Device Policy'.
+#>
+function Get-M365DSCIndefiniteArticle
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Phrase
+    )
+
+    if ($Phrase -match '^[AEIOUaeiou]')
+    {
+        return 'an'
+    }
+
+    return 'a'
+}
+
+<#
+.SYNOPSIS
     Splits an identifier into its camelCase / PascalCase word tokens.
 
 .DESCRIPTION

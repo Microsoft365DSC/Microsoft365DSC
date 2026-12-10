@@ -17,7 +17,7 @@ class <ResourceName> : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of <ResourceDescription> with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the <ResourceDescription> with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -45,7 +45,7 @@ class <ResourceName> : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find a <ResourceDescription> with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find an <ResourceDescription> with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -58,7 +58,7 @@ class <ResourceName> : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find a <ResourceDescription> with Name {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find an <ResourceDescription> with Name {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -69,7 +69,7 @@ class <ResourceName> : M365DSCResourceBase
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "A <ResourceDescription> with Id {$resolvedId} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "An <ResourceDescription> with Id {$resolvedId} and Name {$($this.DisplayName)} was found"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -84,14 +84,12 @@ class <ResourceName> : M365DSCResourceBase
             $policySettings = @{}
             $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings<ContainsDeviceAndUserSettingsFlag>
 
+<#IF SettingsConversionBlock#>
 <SettingsConversionBlock>
+
+<#ENDIF SettingsConversionBlock#>
             $result = @{
-                Description           = $getValue.Description
-                DisplayName           = $getValue.Name
-                RoleScopeTagIds       = $getValue.RoleScopeTagIds
-                Id                    = $getValue.Id
-<SettingsComplexMappingBlock>
-                Ensure                = 'Present'
+<ResultHashtableBlock>
             }
             $result += $policySettings
 
@@ -125,7 +123,7 @@ class <ResourceName> : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of <ResourceDescription> with Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the <ResourceDescription> with Name {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -138,13 +136,19 @@ class <ResourceName> : M365DSCResourceBase
             $currentInstance = $this.Get().ToHashtable()
             $BoundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
+            $resolvedRoleScopeTagIds = $this.RoleScopeTagIds
+            if ($BoundParameters.ContainsKey('RoleScopeTagIds'))
+            {
+                $resolvedRoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
+            }
+
             $templateReferenceId = '<TemplateReferenceId>'
             $platforms = '<Platforms>'
             $technologies = '<Technologies>'
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating a <ResourceDescription> with Name {$($this.DisplayName)}"
+                Write-Verbose -Message "Creating an <ResourceDescription> with Name {$($this.DisplayName)}"
                 $BoundParameters.Remove('Assignments') | Out-Null
 
                 $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -158,7 +162,7 @@ class <ResourceName> : M365DSCResourceBase
                     platforms         = $platforms
                     technologies      = $technologies
                     settings          = $settings
-                    roleScopeTagIds   = $this.RoleScopeTagIds
+                    roleScopeTagIds   = $resolvedRoleScopeTagIds
                 }
 
                 $policy = New-MgBetaDeviceManagementConfigurationPolicy -BodyParameter $createParameters
@@ -189,7 +193,7 @@ class <ResourceName> : M365DSCResourceBase
                     -Platforms $platforms `
                     -Technologies $technologies `
                     -Settings $settings `
-                    -RoleScopeTagIds $this.RoleScopeTagIds
+                    -RoleScopeTagIds $resolvedRoleScopeTagIds
 
                 if ($this.GetBoundParameters().ContainsKey('Assignments'))
                 {
@@ -219,7 +223,6 @@ class <ResourceName> : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    # Settings-catalog properties compare through the shared base shim; base Test() splats this.
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return $this.GetSettingsCatalogCompareParameters()
@@ -284,9 +287,11 @@ class <ResourceName> : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                $rawResults = $Results.Clone()
 
+<#IF ExportComplexToStringBlock#>
 <ExportComplexToStringBlock>
+
+<#ENDIF ExportComplexToStringBlock#>
                 if ($Results.Assignments)
                 {
                     $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
@@ -306,7 +311,7 @@ class <ResourceName> : M365DSCResourceBase
                     -Results $Results `
                     -Credential $this.Credential `
                     -NoEscape @(<NoEscapeList>) `
-                    -RawResults $rawResults
+                    -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

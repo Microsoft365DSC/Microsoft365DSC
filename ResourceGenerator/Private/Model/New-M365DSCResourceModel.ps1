@@ -124,6 +124,11 @@ function New-M365DSCResourceModel
             $_.Name -notin $ParametersToSkip
         })
 
+    foreach ($property in $schemaProperties)
+    {
+        Remove-M365DSCReadOnlyMember -Property $property -ExcludedGraphNames @('createdDateTime', 'deletedDateTime', 'lastModifiedDateTime')
+    }
+
     # Only polymorphic Graph resources round-trip subtype properties through AdditionalProperties.
     if (-not $IsAdditionalProperty)
     {
@@ -295,6 +300,50 @@ function New-M365DSCResourceModel
 
 <#
 .SYNOPSIS
+    Drops the read-only and service-stamped members of a complex property model, at every depth.
+
+.DESCRIPTION
+    The fake values are derived from the members, so they are rebuilt once the members change.
+
+.PARAMETER Property
+    Specifies the property model whose members are filtered in place.
+
+.PARAMETER ExcludedGraphNames
+    Specifies the Graph names of the members the service stamps on any nested type.
+#>
+function Remove-M365DSCReadOnlyMember
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $Property,
+
+        [Parameter()]
+        [System.String[]]
+        $ExcludedGraphNames = @()
+    )
+
+    if (-not $Property.IsComplex)
+    {
+        return
+    }
+
+    $Property.Members = @($Property.Members | Where-Object -FilterScript {
+            $_.GraphName -notin $ExcludedGraphNames -and -not $_.IsReadOnly
+        })
+    foreach ($member in $Property.Members)
+    {
+        Remove-M365DSCReadOnlyMember -Property $member -ExcludedGraphNames $ExcludedGraphNames
+    }
+
+    $Property.FakeValue = Get-M365DSCFakeValue -PropertyModel $Property
+    $Property.DriftValue = Get-M365DSCFakeValue -PropertyModel $Property -Drift
+}
+
+<#
+.SYNOPSIS
     Derives the human-readable resource description from the resource name.
 
 .DESCRIPTION
@@ -325,6 +374,7 @@ function Get-M365DSCResourceDescriptor
         'iOS'       = 'for iOS'
         'AAD'       = 'Entra ID'
         'Linux'     = 'for Linux'
+        'Epm'       = 'Endpoint Privilege Management'
     }
 
     # Workload prefixes run straight into the next acronym, as in 'SCDLP' or 'EXOCAS'.
