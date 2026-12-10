@@ -2,13 +2,13 @@
 
 # UNRELEASED
 
+* M365DSCModuleMgmt
+  * Updated the handling of linked module paths and PowerShell module installations.
 * MISC
   * The dependency check and the Microsoft Graph connection for telemetry no longer
     run in Windows PowerShell.
   * Errors of a resource method that runs in PowerShell 7 now stop the method in
     Windows PowerShell.
-  * `Update-M365DSCModule` only updates Microsoft365DSC in Windows PowerShell, and only the
-    dependencies in PowerShell 7 when Microsoft365DSC is installed in Windows PowerShell.
 
 # 2.26.1209.1
 

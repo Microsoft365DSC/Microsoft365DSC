@@ -965,6 +965,63 @@ function Test-M365DSCDependenciesForNewVersions
 
 <#
 .SYNOPSIS
+    Gets the newest version of Microsoft365DSC in a repository.
+
+.DESCRIPTION
+    Returns nothing when the repository cannot be queried.
+
+.PARAMETER Repository
+    Specifies the repository to query.
+
+.PARAMETER Proxy
+    Specifies the proxy server used for the query.
+
+.FUNCTIONALITY
+    Private
+
+.OUTPUTS
+    System.Version
+#>
+function Get-M365DSCRepositoryModuleVersion
+{
+    [CmdletBinding()]
+    [OutputType([System.Version])]
+    param(
+        [Parameter()]
+        [System.String]
+        $Repository = 'PSGallery',
+
+        [Parameter()]
+        [System.String]
+        $Proxy
+    )
+
+    try
+    {
+        if ($Script:IsPsResourceGetAvailable -and [System.String]::IsNullOrEmpty($Proxy))
+        {
+            $versions = (Find-PSResource -Name 'Microsoft365DSC' -Repository $Repository -ErrorAction Stop).Version
+        }
+        else
+        {
+            $params = @{}
+            if (-not [System.String]::IsNullOrEmpty($Proxy))
+            {
+                $params.Add('Proxy', $Proxy)
+            }
+            $versions = (Find-Module -Name 'Microsoft365DSC' -Repository $Repository @params -ErrorAction Stop).Version
+        }
+
+        return $versions | ForEach-Object -Process { [System.Version]$_.ToString() } | Sort-Object -Descending | Select-Object -First 1
+    }
+    catch
+    {
+        Write-Verbose -Message "Could not query the repository {$Repository} for the newest version of Microsoft365DSC: $($_.Exception.Message)"
+    }
+}
+
+<#
+.SYNOPSIS
     Validates the installed Microsoft365DSC module version.
 
 .DESCRIPTION
@@ -996,23 +1053,7 @@ function Test-M365DSCModuleValidity
         return
     }
 
-    # Check whether a newer version of the module is available on the PowerShell Gallery
-    $latestVersion = $null
-    try
-    {
-        if ($Script:IsPsResourceGetAvailable)
-        {
-            $latestVersion = (Find-PSResource -Name 'Microsoft365DSC' -Repository 'PSGallery' -ErrorAction Stop).Version | Sort-Object -Descending | Select-Object -First 1
-        }
-        else
-        {
-            $latestVersion = (Find-Module -Name 'Microsoft365DSC' -Repository 'PSGallery' -ErrorAction Stop).Version | Sort-Object -Descending | Select-Object -First 1
-        }
-    }
-    catch
-    {
-        Write-Verbose -Message "Could not check the PowerShell Gallery for a newer version of Microsoft365DSC: $($_.Exception.Message)"
-    }
+    $latestVersion = Get-M365DSCRepositoryModuleVersion
     $localVersion = (Get-Module -Name 'Microsoft365DSC').Version
 
     if ($null -ne $latestVersion -and $latestVersion -gt $localVersion)
@@ -1044,6 +1085,46 @@ function Test-M365DSCCurrentUserIsAdministrator
     $principal = [System.Security.Principal.WindowsPrincipal] [System.Security.Principal.WindowsIdentity]::GetCurrent()
     return $principal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
 }
+
+<#
+.SYNOPSIS
+    Tests whether a module folder or its parent folder is a junction or symbolic link.
+
+.DESCRIPTION
+    A linked module folder usually points to a working copy of the source code. Neither an update
+    nor a removal may write through it.
+
+.PARAMETER Path
+    Specifies the base folder of the module.
+
+.FUNCTIONALITY
+    Private
+
+.OUTPUTS
+    System.Boolean
+#>
+function Test-M365DSCLinkedModulePath
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Path
+    )
+
+    foreach ($folder in @($Path, (Split-Path -Path $Path -Parent)))
+    {
+        $item = Get-Item -LiteralPath $folder -Force -ErrorAction SilentlyContinue
+        if ($null -ne $item -and ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint))
+        {
+            return $true
+        }
+    }
+
+    return $false
+}
+
 <#
 .SYNOPSIS
     Removes one installed module version.
@@ -1067,6 +1148,12 @@ function Remove-M365DSCInstalledModuleVersion
         [System.Management.Automation.PSModuleInfo]
         $Module
     )
+
+    if (Test-M365DSCLinkedModulePath -Path $Module.ModuleBase)
+    {
+        Write-Warning -Message "$($Module.Name) Version $($Module.Version) in $($Module.ModuleBase) is a link to another folder and is not uninstalled."
+        return
+    }
 
     try
     {
@@ -1241,6 +1328,7 @@ function Test-M365DSCDependencyManifestPath
 
 .DESCRIPTION
     Validates, installs, or force-refreshes dependency modules according to manifest requirements and selected installation options.
+    Warns in Windows PowerShell, because only PowerShell 7 loads the dependencies.
 
 .PARAMETER Force
     Indicates that dependencies should be reinstalled even when required versions are present.
@@ -1315,6 +1403,11 @@ function Update-M365DSCDependencies
         $i = 0
 
         $returnValue = @()
+
+        if (-not $Script:IsPowerShellCore -and -not $ValidateOnly)
+        {
+            Write-Warning -Message 'The dependencies are only needed in PowerShell 7. Run Update-M365DSCDependencies from an elevated PowerShell 7 console instead.'
+        }
 
         $params = @{}
         if (-not [System.String]::IsNullOrEmpty($Proxy))
@@ -1490,13 +1583,50 @@ function Test-M365DSCWindowsPowerShellModuleInstalled
 
 <#
 .SYNOPSIS
+    Gets the installed dependency versions that differ from the required versions.
+
+.DESCRIPTION
+    Searches every module path. On Windows, PowerShell 7 also reads the Windows PowerShell module paths.
+
+.FUNCTIONALITY
+    Private
+
+.OUTPUTS
+    System.Management.Automation.PSModuleInfo
+#>
+function Get-M365DSCOtherDependencyVersion
+{
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.PSModuleInfo])]
+    param()
+
+    $requiredVersions = @{}
+    foreach ($dependency in $Script:M365DSCDependencies.Values)
+    {
+        $requiredVersions[$dependency.ModuleName] = $dependency.RequiredVersion
+    }
+
+    if ($requiredVersions.Count -eq 0)
+    {
+        return
+    }
+
+    Get-Module -Name @($requiredVersions.Keys) -ListAvailable | Where-Object -FilterScript {
+        $_.Version -ne $requiredVersions[$_.Name]
+    }
+}
+
+<#
+.SYNOPSIS
     Updates Microsoft365DSC and refreshes dependency state.
 
 .DESCRIPTION
     Updates the Microsoft365DSC module, reloads the latest installed version, updates dependencies, and optionally removes outdated versions.
     In Windows PowerShell, only the Microsoft365DSC module is updated, because the Local Configuration Manager
     relays every resource to PowerShell 7. In PowerShell 7, the Microsoft365DSC module is not updated when it
-    is installed in a Windows PowerShell module path, which PowerShell 7 also reads.
+    is installed in a Windows PowerShell module path, which PowerShell 7 also reads. It is also not updated when
+    the repository has no newer version, or when any installed version is a junction or symbolic link.
+    In PowerShell 7, it warns about other installed versions of the dependencies and where they are installed.
 
 .PARAMETER Scope
     Specifies the installation scope used for update operations.
@@ -1551,19 +1681,39 @@ function Update-M365DSCModule
     )
 
     $params = @{}
-    $unloadModule = $true
+    $updateModule = $true
 
     if (-not [System.String]::IsNullOrEmpty($proxy))
     {
         $params.Add('Proxy', $Proxy)
     }
 
+    $installedModules = @(Get-Module -Name 'Microsoft365DSC' -ListAvailable | Sort-Object -Property Version -Descending)
+    $linkedModule = $installedModules | Where-Object -FilterScript {
+        Test-M365DSCLinkedModulePath -Path $_.ModuleBase
+    } | Select-Object -First 1
+
     if ($Script:IsPowerShellCore -and (Test-M365DSCWindowsPowerShellModuleInstalled))
     {
         Write-Warning -Message 'Microsoft365DSC is installed in Windows PowerShell and is not updated in PowerShell 7. Run Update-M365DSCModule from an elevated Windows PowerShell console to update it.'
-        $unloadModule = $false
+        $updateModule = $false
     }
-    else
+    elseif ($null -ne $linkedModule)
+    {
+        Write-Warning -Message "Microsoft365DSC is not updated, because $($linkedModule.ModuleBase) is a link to another folder."
+        $updateModule = $false
+    }
+    elseif ($installedModules.Count -gt 0)
+    {
+        $repositoryVersion = Get-M365DSCRepositoryModuleVersion -Repository $BaseRepository -Proxy $Proxy
+        if ($null -ne $repositoryVersion -and $installedModules[0].Version -ge $repositoryVersion)
+        {
+            Write-Verbose -Message "Microsoft365DSC {$($installedModules[0].Version)} is already the newest version in {$BaseRepository}."
+            $updateModule = $false
+        }
+    }
+
+    if ($updateModule)
     {
         try
         {
@@ -1613,7 +1763,7 @@ function Update-M365DSCModule
             elseif ($updateError.Exception.Message -like "*was not updated because no valid module was found*")
             {
                 Write-Verbose -Message "No valid module was found to update."
-                $unloadModule = $false
+                $updateModule = $false
             }
             else
             {
@@ -1627,7 +1777,7 @@ function Update-M365DSCModule
 
     try
     {
-        if ($unloadModule)
+        if ($updateModule)
         {
             Write-Verbose -Message "Unloading all instances of the Microsoft365DSC module from the current PowerShell session."
             Remove-Module Microsoft365DSC -Force
@@ -1661,6 +1811,17 @@ function Update-M365DSCModule
     if (-not $NoUninstall)
     {
         Uninstall-M365DSCOutdatedDependencies
+    }
+
+    if ($Script:IsPowerShellCore)
+    {
+        $otherVersions = @(Get-M365DSCOtherDependencyVersion)
+        if ($otherVersions.Count -gt 0)
+        {
+            $moduleLines = $otherVersions | ForEach-Object -Process { "    * $($_.Name) $($_.Version) in $($_.ModuleBase)" }
+            $message = @('Other versions of the following dependencies are still installed. Run Uninstall-M365DSCOutdatedDependencies from an elevated PowerShell 7 console to remove them.') + $moduleLines
+            Write-Warning -Message ($message -join [System.Environment]::NewLine)
+        }
     }
 }
 
