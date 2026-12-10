@@ -124,7 +124,6 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [IntuneMaintenanceWindowsPolicyWindows10] Get()

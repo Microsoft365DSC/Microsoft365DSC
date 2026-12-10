@@ -2,15 +2,15 @@
     Dependencies = @(
         @{
             ModuleName      = 'Az.Accounts'
-            RequiredVersion = '5.3.2'
+            RequiredVersion = '5.5.5'
         },
         @{
             ModuleName      = 'Az.ResourceGraph'
-            RequiredVersion = '1.2.1'
+            RequiredVersion = '1.3.0'
         },
         @{
             ModuleName      = 'Az.Resources'
-            RequiredVersion = '9.0.1'
+            RequiredVersion = '10.2.3'
         },
         @{
             ModuleName      = 'Az.Subscription'
@@ -18,15 +18,15 @@
         },
         @{
             ModuleName      = 'Az.Security'
-            RequiredVersion = '1.8.0'
+            RequiredVersion = '1.10.0'
         },
         @{
             ModuleName      = 'Az.SecurityInsights'
-            RequiredVersion = '3.2.1'
+            RequiredVersion = '4.0.0'
         },
         @{
             ModuleName      = 'DSCParser'
-            RequiredVersion = '3.1.0.8'
+            RequiredVersion = '3.1.0.9'
         },
         @{
             ModuleName      = 'ExchangeOnlineManagement'
@@ -34,20 +34,20 @@
         },
         @{
             ModuleName      = 'M365DSC.mgx'
-            RequiredVersion = '2.1.11'
+            RequiredVersion = '2.1.12'
             PowerShellCore  = $true
         },
         @{
             ModuleName      = 'M365DSC.PSDesiredStateConfiguration'
-            RequiredVersion = '3.1.14'
+            RequiredVersion = '3.1.15'
         },
         @{
             ModuleName      = 'Microsoft.Graph.Authentication'
-            RequiredVersion = '2.41.2'
+            RequiredVersion = '2.42.0'
         },
         @{
             ModuleName      = 'MicrosoftTeams'
-            RequiredVersion = '8.0.0'
+            RequiredVersion = '8.1.0'
         },
         @{
             ModuleName      = "MSCloudLoginAssistant"
@@ -60,7 +60,7 @@
         },
         @{
             ModuleName      = 'ReverseDSC'
-            RequiredVersion = '3.0.0.0'
+            RequiredVersion = '3.0.0.1'
         },
         @{
             ModuleName      = 'PSParallelPipeline'
