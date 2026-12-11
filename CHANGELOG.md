@@ -4,6 +4,19 @@
 
 * M365DSCModuleMgmt
   * Updated the handling of linked module paths and PowerShell module installations.
+* DEPENDENCIES
+  * Updated Az.Accounts to version 5.5.5.
+  * Updated Az.ResourceGraph to version 1.3.0.
+  * Updated Az.Resources to version 10.2.3.
+  * Updated Az.Security to version 1.10.0.
+  * Updated Az.SecurityInsights to version 4.0.0.
+  * Updated DSCParser to version 3.1.0.9.
+  * Updated M365DSC.mgx to version 2.1.12.
+  * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.15.
+  * Updated Microsoft.Graph.Authentication to version 2.42.0.
+  * Updated MicrosoftTeams to version 8.1.0.
+  * Updated ReverseDSC to version 3.0.0.1.
+  * Updated the Microsoft Graph development dependencies to version 2.42.0.
 * MISC
   * The dependency check and the Microsoft Graph connection for telemetry no longer
     run in Windows PowerShell.

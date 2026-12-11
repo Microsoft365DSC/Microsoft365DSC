@@ -484,7 +484,7 @@ function New-M365DSCExportOnlyPropertyBlock
     $blocks = @()
     foreach ($declaration in $declarations)
     {
-        $blocks += "$indent# Export-only. Not part of the resource schema.`r`n$indent$declaration"
+        $blocks += "$indent$declaration"
     }
 
     return ($blocks -join "`r`n`r`n")
