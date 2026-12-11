@@ -173,6 +173,7 @@ class TeamsMeetingPolicy : M365DSCResourceBase
     [System.ComponentModel.Description('Determines whether real-time and/or post-meeting captions and transcriptions are allowed in a user''s meetings. Set this to TRUE to allow. Set this to FALSE to prohibit.')]
     [System.Nullable[System.Boolean]] $AllowTranscription
 
+    #TODO: Check for potential removal during the next breaking change (Currently, this parameter has no effect)
     [DscProperty()]
     [System.ComponentModel.Description('Determines what types of external meetings users can join. Enabled is able join all external meetings.')]
     [ValidateSet('Enabled', 'FederatedOnly', 'Disabled')]
@@ -335,6 +336,11 @@ class TeamsMeetingPolicy : M365DSCResourceBase
     [System.String] $IPVideoMode
 
     [DscProperty()]
+    [System.ComponentModel.Description('Specifies which meetings organized by the user can generate an AI-generated meeting knowledge file. Applies only when AllowIntelligentRecap and AllowMeetingKnowledgeGeneration are both TRUE. Possible values: AllMeetings, TranscribedMeetings, None')]
+    [ValidateSet('AllMeetings', 'TranscribedMeetings', 'None')]
+    [System.String] $KnowledgeGenerationMeetingTypes
+
+    [DscProperty()]
     [System.ComponentModel.Description('Determines whether a user should have the option to view live captions or not in a meeting.')]
     [ValidateSet('Disabled', 'DisabledUserOverride')]
     [System.String] $LiveCaptionsEnabledType
@@ -356,6 +362,11 @@ class TeamsMeetingPolicy : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('Determines the media bit rate for audio/video/app sharing transmissions in meetings.')]
     [System.Nullable[System.UInt32]] $MediaBitRateKb
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Determines whether AI, such as Copilot, Facilitator or Intelligent Recap, can be used in meetings. Must be configured together with TranscriptionWithMeetingAI. Possible values: EnabledAllowOrganizerOverride, DisabledAllowOrganizerOverride')]
+    [ValidateSet('EnabledAllowOrganizerOverride', 'DisabledAllowOrganizerOverride')]
+    [System.String] $MeetingAI
 
     [DscProperty()]
     [System.ComponentModel.Description('Determines whether or not Chat will be enabled, enabled except anonymous or disabled for meetings.')]
@@ -472,6 +483,11 @@ class TeamsMeetingPolicy : M365DSCResourceBase
     [System.ComponentModel.Description('Determines whether or not meetings created by users with this policy are able to utilize the Camera Far-End PTZ Mode.')]
     [ValidateSet('Disabled', 'AutoAcceptInTenant', 'AutoAcceptAll')]
     [System.String] $TeamsCameraFarEndPTZMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Determines whether transcription is turned on along with Copilot, which lets Copilot use meeting data after the meeting ends. Must be configured together with MeetingAI and must be DisabledAllowOrganizerOverride when MeetingAI is disabled. Possible values: EnabledAllowOrganizerOverride, DisabledAllowOrganizerOverride, EnabledNoOverride')]
+    [ValidateSet('EnabledAllowOrganizerOverride', 'DisabledAllowOrganizerOverride', 'EnabledNoOverride')]
+    [System.String] $TranscriptionWithMeetingAI
 
     [DscProperty()]
     [System.ComponentModel.Description('This policy controls who can admit from the lobby.')]
@@ -678,11 +694,13 @@ class TeamsMeetingPolicy : M365DSCResourceBase
                 IntelligentRecapDocxFileExpirationDays       = $policy.IntelligentRecapDocxFileExpirationDays
                 IPAudioMode                                  = $policy.IPAudioMode
                 IPVideoMode                                  = $policy.IPVideoMode
+                KnowledgeGenerationMeetingTypes              = $policy.KnowledgeGenerationMeetingTypes
                 LiveCaptionsEnabledType                      = $policy.LiveCaptionsEnabledType
                 LiveInterpretationEnabledType                = $policy.LiveInterpretationEnabledType
                 LiveStreamingMode                            = $policy.LiveStreamingMode
                 LobbyChat                                    = $policy.LobbyChat
                 MediaBitRateKb                               = $policy.MediaBitRateKb
+                MeetingAI                                    = $policy.MeetingAI
                 MeetingChatEnabledType                       = $policy.MeetingChatEnabledType
                 MeetingInviteLanguages                       = $policy.MeetingInviteLanguages
                 MeetingKnowledgeExpirationDays               = $policy.MeetingKnowledgeExpirationDays
@@ -707,6 +725,7 @@ class TeamsMeetingPolicy : M365DSCResourceBase
                 SyntheticMediaDetection                      = $policy.SyntheticMediaDetection
                 SyntheticMediaDetectionAppId                 = $policy.SyntheticMediaDetectionAppId
                 TeamsCameraFarEndPTZMode                     = $policy.TeamsCameraFarEndPTZMode
+                TranscriptionWithMeetingAI                   = $policy.TranscriptionWithMeetingAI
                 UsersCanAdmitFromLobby                       = $policy.UsersCanAdmitFromLobby
                 VideoFiltersMode                             = $policy.VideoFiltersMode
                 VoiceIsolation                               = $policy.VoiceIsolation
@@ -753,6 +772,16 @@ class TeamsMeetingPolicy : M365DSCResourceBase
             $SetParameters.Remove('AllowRecordingStorageOutsideRegion') | Out-Null
         }
 
+        # The service rejects a change to MeetingAI or TranscriptionWithMeetingAI unless both are sent.
+        if ($SetParameters.ContainsKey('MeetingAI') -and -not $SetParameters.ContainsKey('TranscriptionWithMeetingAI') -and $null -ne $CurrentValues.TranscriptionWithMeetingAI)
+        {
+            $SetParameters.TranscriptionWithMeetingAI = $CurrentValues.TranscriptionWithMeetingAI
+        }
+        elseif ($SetParameters.ContainsKey('TranscriptionWithMeetingAI') -and -not $SetParameters.ContainsKey('MeetingAI') -and $null -ne $CurrentValues.MeetingAI)
+        {
+            $SetParameters.MeetingAI = $CurrentValues.MeetingAI
+        }
+
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating a Teams Meeting Policy with Identity {$($this.Identity)}"
@@ -782,7 +811,6 @@ class TeamsMeetingPolicy : M365DSCResourceBase
             if ($SetParameters.AllowCloudRecording -eq $false )
             {
                 $SetParameters.Remove('AllowRecordingStorageOutsideRegion')
-                $SetParameters.Remove('RecordingStorageMode')
             }
             Set-CsTeamsMeetingPolicy @SetParameters
         }
@@ -804,7 +832,7 @@ class TeamsMeetingPolicy : M365DSCResourceBase
             ExcludedProperties = @('AllowAnonymousUsersToDialOut', 'AllowIPVideo', 'AllowUserToJoinExternalMeeting')
             CompareRules       = @(
                 @{ Type = 'RemoveWhen'; Properties = @('AllowCloudRecording'); When = @{ All = @(@{ Property = 'AllowCloudRecording'; Equals = $false }; @{ Property = 'AllowRecordingStorageOutsideRegion'; HasKey = $true }) } }
-                @{ Type = 'RemoveWhen'; Properties = @('AllowRecordingStorageOutsideRegion', 'RecordingStorageMode'); When = @{ All = @(@{ Property = 'AllowCloudRecording'; Equals = $false }; @{ Property = 'AllowRecordingStorageOutsideRegion'; NotHasKey = $true }) } }
+                @{ Type = 'RemoveWhen'; Properties = @('AllowRecordingStorageOutsideRegion'); When = @{ All = @(@{ Property = 'AllowCloudRecording'; Equals = $false }; @{ Property = 'AllowRecordingStorageOutsideRegion'; NotHasKey = $true }) } }
             )
         }
     }

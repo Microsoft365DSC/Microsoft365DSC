@@ -39,8 +39,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Get-CsTeamsUpgradeConfiguration -MockWith {
                 return @{
-                    DownloadTeams    = $True
-                    SfBMeetingJoinUx = 'NativeLimitedClient'
+                    BlockLegacyAuthorization = $False
+                    DownloadTeams            = $True
+                    SfBMeetingJoinUx         = 'NativeLimitedClient'
                 }
             }
 
@@ -55,10 +56,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'When Settings are already in the Desired State' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DownloadTeams    = $True
-                    Credential       = $Credential
-                    IsSingleInstance = 'Yes'
-                    SfBMeetingJoinUx = 'NativeLimitedClient'
+                    BlockLegacyAuthorization = $False
+                    DownloadTeams            = $True
+                    Credential               = $Credential
+                    IsSingleInstance         = 'Yes'
+                    SfBMeetingJoinUx         = 'NativeLimitedClient'
                 }
             }
 
@@ -75,10 +77,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'When Settings are NOT in the Desired State' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DownloadTeams    = $False # Drift
-                    Credential       = $Credential
-                    IsSingleInstance = 'Yes'
-                    SfBMeetingJoinUx = 'NativeLimitedClient'
+                    BlockLegacyAuthorization = $False
+                    DownloadTeams            = $False # Drift
+                    Credential               = $Credential
+                    IsSingleInstance         = 'Yes'
+                    SfBMeetingJoinUx         = 'NativeLimitedClient'
                 }
             }
 
@@ -101,7 +104,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Global:CurrentModeIsExport = $true
                 $Global:PartialExportFileName = "$(New-Guid).partial.ps1"
                 $testParams = @{
-                    Credential = $Credential
+                    Credential               = $Credential
                 }
             }
 

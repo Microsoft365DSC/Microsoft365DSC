@@ -8,6 +8,10 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
     [System.String] $Identity
 
     [DscProperty()]
+    [System.ComponentModel.Description('Enables administrators to provide explanatory text about the policy. For example, the Description might indicate the users the policy should be assigned to.')]
+    [System.String] $Description
+
+    [DscProperty()]
     [System.ComponentModel.Description('Controls if editing call answer rule settings are enabled or disabled for a user. Possible values are $true or $false.')]
     [System.Nullable[System.Boolean]] $EnableEditingCallAnswerRulesSetting
 
@@ -137,6 +141,7 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
             Write-Verbose -Message "Found Teams Online Voicemail Policy {$($this.Identity)}"
             return $this.AsResult(@{
                 Identity                            = $policy.Identity.Replace('Tag:', '')
+                Description                         = $policy.Description
                 EnableEditingCallAnswerRulesSetting = $policy.EnableEditingCallAnswerRulesSetting
                 EnableTranscription                 = $policy.EnableTranscription
                 EnableTranscriptionProfanityMasking = $policy.EnableTranscriptionProfanityMasking

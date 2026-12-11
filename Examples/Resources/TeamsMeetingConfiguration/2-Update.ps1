@@ -38,6 +38,7 @@ Configuration Example
             EnableAttributedTranscripts          = $false
             EnableGraphTranscriptAccess          = $false
             EnableQoS                            = $False
+            EnableWorkIQTranscriptAccess         = $False
             HelpURL                              = "https://contoso.com/teams/help"
             LegalURL                             = "https://contoso.com/teams/legal"
             LogoURL                              = "https://contoso.com/teams/logo.png"

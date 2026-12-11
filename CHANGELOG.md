@@ -4,6 +4,23 @@
 
 * M365DSCModuleMgmt
   * Updated the handling of linked module paths and PowerShell module installations.
+* TeamsEventsPolicy
+  * Added property `HighBitrateForTownhall`.
+* TeamsMeetingBroadcastPolicy
+  * Added property `Description`.
+* TeamsMeetingConfiguration
+  * Added property `EnableWorkIQTranscriptAccess`.
+* TeamsMeetingPolicy
+  * Added properties `KnowledgeGenerationMeetingTypes`, `MeetingAI` and
+    `TranscriptionWithMeetingAI`.
+  * Sends `MeetingAI` and `TranscriptionWithMeetingAI` together when only one of them
+    is configured.
+* TeamsMessagingConfiguration
+  * Added properties `FileTypeBlockList` and `FileTypeCustomizationSetting`.
+* TeamsOnlineVoicemailPolicy
+  * Added property `Description`.
+* TeamsUpgradeConfiguration
+  * Added property `BlockLegacyAuthorization`.
 * DEPENDENCIES
   * Updated Az.Accounts to version 5.5.5.
   * Updated Az.ResourceGraph to version 1.3.0.

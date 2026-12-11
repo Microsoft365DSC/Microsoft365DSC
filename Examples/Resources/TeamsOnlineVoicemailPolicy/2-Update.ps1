@@ -32,6 +32,7 @@ Configuration Example
             EnableVoicemailTriage               = $false;
             Ensure                              = "Present";
             Identity                            = "CorporateVoicemail";
+            Description                         = "Voicemail policy for corporate users";
             MaximumRecordingLength              = 300; # Updated Property
             PreamblePostambleMandatory          = $false;
             PrimarySystemPromptLanguage         = "en-US";

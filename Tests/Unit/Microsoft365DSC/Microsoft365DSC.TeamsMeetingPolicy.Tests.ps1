@@ -78,7 +78,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Description                                  = $null
                     FilterProfanityInTranscript                  = 'Enabled'
                     IntelligentRecapDocxFileExpirationDays       = 120
+                    KnowledgeGenerationMeetingTypes              = 'AllMeetings'
                     MediaBitRateKb                               = 50000
+                    MeetingAI                                    = 'EnabledAllowOrganizerOverride'
                     MeetingKnowledgeExpirationDays               = 365
                     ParticipantNameChange                        = 'Enabled'
                     PasscodeComplexity                           = 'NumericOnly'
@@ -89,6 +91,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SetRecordingAndTranscriptOwnership           = 'Disabled'
                     SyntheticMediaDetection                      = 'Enabled'
                     SyntheticMediaDetectionAppId                 = 'b2d4f6a8-3c5e-4a7b-9d1f-2e4c6a8b0d13'
+                    TranscriptionWithMeetingAI                   = 'EnabledAllowOrganizerOverride'
                     VoiceIsolation                               = 'Disabled'
                     WhoCanRegister                               = 'EveryoneInCompany'
                     RoomAttributeUserOverride                    = 'OFF'
@@ -142,7 +145,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ExternalBotAccessMode                        = 'RequireApprovalWhenDetected'
                     FilterProfanityInTranscript                  = 'Enabled'
                     IntelligentRecapDocxFileExpirationDays       = 120
+                    KnowledgeGenerationMeetingTypes              = 'AllMeetings'
                     MediaBitRateKb                               = 50000
+                    MeetingAI                                    = 'EnabledAllowOrganizerOverride'
                     MeetingKnowledgeExpirationDays               = 365
                     PasscodeComplexity                           = 'NumericOnly'
                     PreMeetingConsentContentIdentifier           = '6f1d2c3b-8a4e-4b7f-9c2d-1e5a7b3c9d04'
@@ -152,6 +157,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SetRecordingAndTranscriptOwnership           = 'Disabled'
                     SyntheticMediaDetection                      = 'Enabled'
                     SyntheticMediaDetectionAppId                 = 'b2d4f6a8-3c5e-4a7b-9d1f-2e4c6a8b0d13'
+                    TranscriptionWithMeetingAI                   = 'EnabledAllowOrganizerOverride'
                     WhoCanRegister                               = 'EveryoneInCompany'
                     Ensure                                       = 'Present'
                     Credential                                   = $Credential
@@ -218,7 +224,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ExternalMeetingJoin                          = 'EnabledForAnyone'
                     FilterProfanityInTranscript                  = 'Enabled'
                     IntelligentRecapDocxFileExpirationDays       = 120
+                    KnowledgeGenerationMeetingTypes              = 'AllMeetings'
                     MediaBitRateKb                               = 50000
+                    MeetingAI                                    = 'EnabledAllowOrganizerOverride'
                     MeetingKnowledgeExpirationDays               = 365
                     ParticipantNameChange                        = 'Disabled'
                     PasscodeComplexity                           = 'NumericOnly'
@@ -229,6 +237,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SetRecordingAndTranscriptOwnership           = 'Disabled'
                     SyntheticMediaDetection                      = 'Enabled'
                     SyntheticMediaDetectionAppId                 = 'b2d4f6a8-3c5e-4a7b-9d1f-2e4c6a8b0d13'
+                    TranscriptionWithMeetingAI                   = 'EnabledAllowOrganizerOverride'
                     VoiceIsolation                               = 'Enabled'
                     WhoCanRegister                               = 'EveryoneInCompany'
                     Ensure                                       = 'Present'
@@ -287,7 +296,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ExternalBotAccessMode                        = 'RequireApprovalWhenDetected'
                     FilterProfanityInTranscript                  = 'Enabled'
                     IntelligentRecapDocxFileExpirationDays       = 120
+                    KnowledgeGenerationMeetingTypes              = 'AllMeetings'
                     MediaBitRateKb                               = 50000
+                    MeetingAI                                    = 'EnabledAllowOrganizerOverride'
                     MeetingKnowledgeExpirationDays               = 365
                     PreMeetingConsentContentIdentifier           = '6f1d2c3b-8a4e-4b7f-9c2d-1e5a7b3c9d04'
                     PreventComplianceRecording                   = 'None'
@@ -296,6 +307,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SetRecordingAndTranscriptOwnership           = 'Disabled'
                     SyntheticMediaDetection                      = 'Enabled'
                     SyntheticMediaDetectionAppId                 = 'b2d4f6a8-3c5e-4a7b-9d1f-2e4c6a8b0d13'
+                    TranscriptionWithMeetingAI                   = 'EnabledAllowOrganizerOverride'
                     WhoCanRegister                               = 'EveryoneInCompany'
                     RoomAttributeUserOverride                    = 'OFF'
                     PasscodeComplexity                           = 'NumericOnly'
@@ -343,7 +355,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ExternalBotAccessMode                        = 'RequireApprovalWhenDetected'
                     FilterProfanityInTranscript                  = 'Enabled'
                     IntelligentRecapDocxFileExpirationDays       = 120
+                    KnowledgeGenerationMeetingTypes              = 'AllMeetings'
                     MediaBitRateKb                               = 50000
+                    MeetingAI                                    = 'EnabledAllowOrganizerOverride'
                     MeetingKnowledgeExpirationDays               = 365
                     PreMeetingConsentContentIdentifier           = '6f1d2c3b-8a4e-4b7f-9c2d-1e5a7b3c9d04'
                     PreventComplianceRecording                   = 'None'
@@ -352,6 +366,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SetRecordingAndTranscriptOwnership           = 'Disabled'
                     SyntheticMediaDetection                      = 'Enabled'
                     SyntheticMediaDetectionAppId                 = 'b2d4f6a8-3c5e-4a7b-9d1f-2e4c6a8b0d13'
+                    TranscriptionWithMeetingAI                   = 'EnabledAllowOrganizerOverride'
                     WhoCanRegister                               = 'EveryoneInCompany'
                     PasscodeComplexity                           = 'NumericOnly'
                     Ensure                                       = 'Absent'
