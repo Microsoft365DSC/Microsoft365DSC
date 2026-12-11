@@ -574,6 +574,11 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
             }
         }
 
+        if ($boundParameters.ContainsKey('ManagedBy') -and [System.String]::IsNullOrEmpty($boundParameters['ManagedBy']))
+        {
+            $boundParameters.Remove('ManagedBy') | Out-Null
+        }
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $createParameters = ([Hashtable]$boundParameters).Clone()
@@ -770,14 +775,24 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         {
             if (-not $recipientsCache.ContainsKey($name))
             {
-                Get-Recipient -Identity $name -ErrorAction SilentlyContinue | ForEach-Object {
-                    $recipientsCache[$_.Name] = @{
-                        PrimarySmtpAddress = $_.PrimarySmtpAddress
-                        WindowsLiveID      = $_.WindowsLiveID
+                $recipient = Get-Recipient -Identity $name -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($null -ne $recipient)
+                {
+                    $recipientsCache[$name] = @{
+                        PrimarySmtpAddress = $recipient.PrimarySmtpAddress
+                        WindowsLiveID      = $recipient.WindowsLiveID
                     }
                 }
             }
-            $addresses += $recipientsCache[$name].PrimarySmtpAddress
+
+            if ($recipientsCache.ContainsKey($name))
+            {
+                $addresses += $recipientsCache[$name].PrimarySmtpAddress
+            }
+            else
+            {
+                $addresses += $name
+            }
         }
 
         return $addresses

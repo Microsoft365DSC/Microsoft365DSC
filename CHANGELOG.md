@@ -2,6 +2,11 @@
 
 # UNRELEASED
 
+* EXODynamicDistributionGroup
+  * Recipients such as `ManagedBy` are now resolved by the identity Exchange returns,
+    keep that identity when no recipient matches, and an empty `ManagedBy` is no
+    longer sent to the cmdlets.
+    FIXES [#7711](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7711)
 * M365DSCModuleMgmt
   * Updated the handling of linked module paths and PowerShell module installations.
 * TeamsEventsPolicy
