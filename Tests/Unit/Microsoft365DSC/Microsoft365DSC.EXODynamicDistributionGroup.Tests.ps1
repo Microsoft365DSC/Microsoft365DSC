@@ -260,6 +260,83 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The ManagedBy owner is returned by GUID and its recipient Name differs' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Identity   = 'FakeStringValue'
+                    Ensure     = 'Present'
+                    Credential = $Credential
+                }
+
+                Mock -CommandName Get-DynamicDistributionGroup -MockWith {
+                    return @{
+                        Identity        = 'FakeStringValue'
+                        Name            = 'FakeStringValue'
+                        ManagedBy       = '3f2504e0-4f89-11d3-9a0c-0305e82c3301'
+                        RecipientFilter = "(Title -eq 'Architect')"
+                    }
+                }
+
+                Mock -CommandName Get-Recipient -MockWith {
+                    return @{
+                        Name               = 'John Doe'
+                        PrimarySmtpAddress = 'john.doe@contoso.com'
+                        WindowsLiveID      = 'john.doe@contoso.com'
+                    }
+                } -ParameterFilter { $Identity -eq '3f2504e0-4f89-11d3-9a0c-0305e82c3301' }
+            }
+
+            It 'Should return the owner primary SMTP address from the Get method' {
+                ((New-M365DSCResourceInstance -ResourceName 'EXODynamicDistributionGroup' -Property $testParams).Get().ToHashtable()).ManagedBy | Should -Be 'john.doe@contoso.com'
+            }
+        }
+
+        Context -Name 'The ManagedBy owner cannot be resolved to a recipient' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Identity   = 'FakeStringValue'
+                    Ensure     = 'Present'
+                    Credential = $Credential
+                }
+
+                Mock -CommandName Get-DynamicDistributionGroup -MockWith {
+                    return @{
+                        Identity        = 'FakeStringValue'
+                        Name            = 'FakeStringValue'
+                        ManagedBy       = '3f2504e0-4f89-11d3-9a0c-0305e82c3301'
+                        RecipientFilter = "(Title -eq 'Architect')"
+                    }
+                }
+
+                Mock -CommandName Get-Recipient -MockWith {
+                    return $null
+                }
+            }
+
+            It 'Should return the original owner identity from the Get method' {
+                ((New-M365DSCResourceInstance -ResourceName 'EXODynamicDistributionGroup' -Property $testParams).Get().ToHashtable()).ManagedBy | Should -Be '3f2504e0-4f89-11d3-9a0c-0305e82c3301'
+            }
+        }
+
+        Context -Name 'The desired ManagedBy is empty and another property drifts' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Identity                  = 'FakeStringValue'
+                    ManagedBy                 = ''
+                    ReportToOriginatorEnabled = $False
+                    Ensure                    = 'Present'
+                    Credential                = $Credential
+                }
+            }
+
+            It 'Should call Set-DynamicDistributionGroup without ManagedBy' {
+                (New-M365DSCResourceInstance -ResourceName 'EXODynamicDistributionGroup' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-DynamicDistributionGroup -Exactly 1 -ParameterFilter {
+                    -not $PesterBoundParameters.ContainsKey('ManagedBy')
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true
