@@ -209,6 +209,72 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Transport Rule is missing and size properties are empty. Set should create it without size conditions.' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Name                       = 'Contoso Transport Rule'
+                    SubjectContainsWords       = 'Confidential'
+                    AttachmentSizeOver         = ''
+                    ExceptIfAttachmentSizeOver = ''
+                    ExceptIfMessageSizeOver    = ''
+                    MessageSizeOver            = ''
+                    Ensure                     = 'Present'
+                    Credential                 = $Credential
+                }
+
+                Mock -CommandName Get-TransportRule -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName New-TransportRule -MockWith {
+                }
+            }
+
+            It 'Should call New-TransportRule without size parameters' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOTransportRule' -Property $testParams).Set()
+                Should -Invoke -CommandName New-TransportRule -Exactly -Times 1 -ParameterFilter {
+                    -not $PesterBoundParameters.ContainsKey('AttachmentSizeOver') -and
+                    -not $PesterBoundParameters.ContainsKey('ExceptIfAttachmentSizeOver') -and
+                    -not $PesterBoundParameters.ContainsKey('ExceptIfMessageSizeOver') -and
+                    -not $PesterBoundParameters.ContainsKey('MessageSizeOver')
+                }
+            }
+        }
+
+        Context -Name 'Transport Rule exists with a size condition and size properties are empty. Set should clear only the existing condition.' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Name                    = 'Contoso Transport Rule'
+                    SubjectContainsWords    = 'Confidential'
+                    ExceptIfMessageSizeOver = ''
+                    MessageSizeOver         = ''
+                    Ensure                  = 'Present'
+                    Credential              = $Credential
+                }
+
+                Mock -CommandName Get-TransportRule -MockWith {
+                    return @{
+                        Name                 = 'Contoso Transport Rule'
+                        SubjectContainsWords = 'Confidential'
+                        MessageSizeOver      = '10 MB (10,485,760 bytes)'
+                        State                = 'Enabled'
+                    }
+                }
+
+                Mock -CommandName Set-TransportRule -MockWith {
+                }
+            }
+
+            It 'Should call Set-TransportRule with a null MessageSizeOver and without ExceptIfMessageSizeOver' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOTransportRule' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-TransportRule -Exactly -Times 1 -ParameterFilter {
+                    $PesterBoundParameters.ContainsKey('MessageSizeOver') -and
+                    $null -eq $MessageSizeOver -and
+                    -not $PesterBoundParameters.ContainsKey('ExceptIfMessageSizeOver')
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true
