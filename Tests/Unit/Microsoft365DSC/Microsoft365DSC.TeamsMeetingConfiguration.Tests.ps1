@@ -51,6 +51,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EnableAttributedTranscripts          = $False
                     EnableGraphTranscriptAccess          = $False
                     EnableQoS                            = $False
+                    EnableWorkIQTranscriptAccess         = $False
                     HelpURL                              = $null
                     Identity                             = 'Global'
                     LegalURL                             = $null
@@ -95,6 +96,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EnableAttributedTranscripts          = $False
                     EnableGraphTranscriptAccess          = $False
                     EnableQoS                            = $False
+                    EnableWorkIQTranscriptAccess         = $False
                     Credential                           = $Credential
                     HelpURL                              = $null
                     IsSingleInstance                     = 'Yes'
@@ -135,6 +137,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EnableAttributedTranscripts          = $False
                     EnableGraphTranscriptAccess          = $False
                     EnableQoS                            = $False
+                    EnableWorkIQTranscriptAccess         = $False
                     Credential                           = $Credential
                     HelpURL                              = $null
                     IsSingleInstance                     = 'Yes'

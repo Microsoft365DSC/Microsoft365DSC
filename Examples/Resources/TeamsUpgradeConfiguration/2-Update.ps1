@@ -26,12 +26,13 @@ Configuration Example
     {
         TeamsUpgradeConfiguration 'TeamsUpgradeConfiguration-Example'
         {
-            IsSingleInstance      = "Yes"
-            DownloadTeams         = $True
-            SfBMeetingJoinUx      = "NativeLimitedClient"
-            ApplicationId         = $ApplicationId
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
+            IsSingleInstance         = "Yes"
+            BlockLegacyAuthorization = $False
+            DownloadTeams            = $True
+            SfBMeetingJoinUx         = "NativeLimitedClient"
+            ApplicationId            = $ApplicationId
+            TenantId                 = $TenantId
+            CertificateThumbprint    = $CertificateThumbprint
         }
     }
 }

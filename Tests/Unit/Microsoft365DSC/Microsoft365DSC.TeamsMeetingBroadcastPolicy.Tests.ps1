@@ -41,6 +41,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @(
                     @{
                         AllowBroadcastScheduling        = $True
+                        Description                     = 'Policy for event organizers'
                         AllowBroadcastTranscription     = $False
                         BroadcastAttendeeVisibilityMode = 'EveryoneInCompany'
                         BroadcastRecordingMode          = 'AlwaysEnabled'
@@ -70,6 +71,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AllowBroadcastScheduling        = $True
+                    Description                     = 'Policy for event organizers'
                     AllowBroadcastTranscription     = $False
                     BroadcastAttendeeVisibilityMode = 'EveryoneInCompany'
                     BroadcastRecordingMode          = 'AlwaysEnabled'
@@ -99,6 +101,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AllowBroadcastScheduling        = $True
+                    Description                     = 'Policy for event organizers'
                     AllowBroadcastTranscription     = $False
                     BroadcastAttendeeVisibilityMode = 'EveryoneInCompany'
                     BroadcastRecordingMode          = 'AlwaysDisabled'; #Drifted
@@ -126,6 +129,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AllowBroadcastScheduling        = $True
+                    Description                     = 'Policy for event organizers'
                     AllowBroadcastTranscription     = $False
                     BroadcastAttendeeVisibilityMode = 'EveryoneInCompany'
                     BroadcastRecordingMode          = 'AlwaysDisabled'; #Drifted
@@ -156,6 +160,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AllowBroadcastScheduling        = $True
+                    Description                     = 'Policy for event organizers'
                     AllowBroadcastTranscription     = $False
                     BroadcastAttendeeVisibilityMode = 'EveryoneInCompany'
                     BroadcastRecordingMode          = 'AlwaysDisabled'; #Drifted

@@ -80779,6 +80779,10 @@ function New-CsTeamsEventsPolicy
         $Description,
 
         [Parameter()]
+        [System.String]
+        $HighBitrateForTownhall,
+
+        [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force,
 
@@ -81276,7 +81280,15 @@ function New-CsTeamsMeetingPolicy
 
         [Parameter()]
         [System.String]
+        $MeetingAI,
+
+        [Parameter()]
+        [System.String]
         $TeamsCameraFarEndPTZMode,
+
+        [Parameter()]
+        [System.String]
+        $TranscriptionWithMeetingAI,
 
         [Parameter()]
         [System.String]
@@ -81349,6 +81361,10 @@ function New-CsTeamsMeetingPolicy
         [Parameter()]
         [System.String]
         $IPVideoMode,
+
+        [Parameter()]
+        [System.String]
+        $KnowledgeGenerationMeetingTypes,
 
         [Parameter()]
         [System.String]
@@ -82971,6 +82987,10 @@ function Set-CsTeamsEventsPolicy
         $Description,
 
         [Parameter()]
+        [System.String]
+        $HighBitrateForTownhall,
+
+        [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force,
 
@@ -83168,6 +83188,10 @@ function Set-CsTeamsMeetingConfiguration
         [Parameter()]
         [System.Boolean]
         $EnableQoS,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableWorkIQTranscriptAccess,
 
         [Parameter()]
         [System.Nullable`1[System.UInt32]]
@@ -83560,7 +83584,15 @@ function Set-CsTeamsMeetingPolicy
 
         [Parameter()]
         [System.String]
+        $MeetingAI,
+
+        [Parameter()]
+        [System.String]
         $TeamsCameraFarEndPTZMode,
+
+        [Parameter()]
+        [System.String]
+        $TranscriptionWithMeetingAI,
 
         [Parameter()]
         [System.String]
@@ -83629,6 +83661,10 @@ function Set-CsTeamsMeetingPolicy
         [Parameter()]
         [System.String]
         $IPVideoMode,
+
+        [Parameter()]
+        [System.String]
+        $KnowledgeGenerationMeetingTypes,
 
         [Parameter()]
         [System.String]
@@ -89457,6 +89493,14 @@ function Set-CsTeamsMessagingConfiguration
         [Parameter()]
         [System.String]
         $FileTypeCheck,
+
+        [Parameter()]
+        [System.String]
+        $FileTypeCustomizationSetting,
+
+        [Parameter()]
+        [System.String[]]
+        $FileTypeBlockList,
 
         [Parameter()]
         [System.String]
