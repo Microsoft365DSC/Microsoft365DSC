@@ -2,6 +2,22 @@
 
 # UNRELEASED
 
+* AADGSAPrivateAccessApplication
+  * Initial release
+* AADGSATLSInspectionPolicy
+  * Initial release
+* AADGSAWebContentFilteringPolicy
+  * Initial release
+* M365DSCModuleMgmt
+  * Updated the handling of linked module paths and PowerShell module installations.
+* MISC
+  * The dependency check and the Microsoft Graph connection for telemetry no longer
+    run in Windows PowerShell.
+  * Errors of a resource method that runs in PowerShell 7 now stop the method in
+    Windows PowerShell.
+
+# 2.26.1209.1
+
 * M365DSCModuleMgmt
   * Updated the handling of linked module paths and PowerShell module installations.
 * MISC

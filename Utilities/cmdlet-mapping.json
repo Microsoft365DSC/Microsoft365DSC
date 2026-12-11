@@ -7362,5 +7362,125 @@
         "ApiVersion": "v1.0"
       }
     ]
+  },
+  "Get-MgBetaNetworkAccessTlInspectionPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/tlsInspectionPolicies/{tlsInspectionPolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/tlsInspectionPolicies/{tlsInspectionPolicy-id}/policyRules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaNetworkAccessTlInspectionPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/networkAccess/tlsInspectionPolicies/{tlsInspectionPolicy-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaNetworkAccessTlInspectionPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/networkAccess/tlsInspectionPolicies/{tlsInspectionPolicy-id}/policyRules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaNetworkAccessTlInspectionPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/networkAccess/tlsInspectionPolicies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaApplicationConnectorGroup": {
+    "SourceModule": "Microsoft.Graph.Beta.Applications",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/applications/{application-id}/connectorGroup",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaNetworkAccessTlInspectionPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/tlsInspectionPolicies/{tlsInspectionPolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaNetworkAccessTlInspectionPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/tlsInspectionPolicies/{tlsInspectionPolicy-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/tlsInspectionPolicies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaNetworkAccessTlInspectionPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/networkAccess/tlsInspectionPolicies/{tlsInspectionPolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Set-MgBetaApplicationConnectorGroupByRef": {
+    "SourceModule": "Microsoft.Graph.Beta.Applications",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PUT",
+        "URI": "/applications/{application-id}/connectorGroup/$ref",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaNetworkAccessTlInspectionPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/tlsInspectionPolicies/{tlsInspectionPolicy-id}",
+        "ApiVersion": "beta"
+      }
+    ]
   }
 }
