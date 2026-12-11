@@ -2533,7 +2533,8 @@ function Get-M365DSCConfigurationConflict
     Invokes a method on a class-based DSC resource in a PowerShell 7 session.
 
 .DESCRIPTION
-    Marshals by class name plus method name plus the bound-parameter hashtable.
+    Marshals by class name plus method name plus the bound-parameter hashtable. Throws when the method
+    fails in PowerShell 7.
 
 .PARAMETER ClassName
     Specifies the name of the resource class, e.g. 'AADGroup'.
@@ -2589,9 +2590,19 @@ function Invoke-M365DSCClassResourceInPowerShellCore
         $Global:PartialExportFileName = $using:partialExportFileName
         $Global:M365DSCExportResourceInstancesCount = $using:exportResourceInstancesCount
 
-        Invoke-M365DSCResourceMethod -ResourceName $using:ClassName `
-            -MethodName $using:MethodName `
-            -Parameters $using:Parameters
+        # Invoke-Command turns a terminating error of the method into a non-terminating one in the caller.
+        try
+        {
+            Invoke-M365DSCResourceMethod -ResourceName $using:ClassName `
+                -MethodName $using:MethodName `
+                -Parameters $using:Parameters
+        }
+        catch
+        {
+            [PSCustomObject]@{
+                M365DSCRelayError = $_.Exception.Message
+            }
+        }
     }
 
     if ($null -ne $exportResourceInstancesCount)
@@ -2599,6 +2610,14 @@ function Invoke-M365DSCClassResourceInPowerShellCore
         $Global:M365DSCExportResourceInstancesCount = Invoke-Command -Session $Script:PSCoreSession -ScriptBlock {
             $Global:M365DSCExportResourceInstancesCount
         }
+    }
+
+    $relayError = @($output | Where-Object -FilterScript {
+        $null -ne $_ -and $null -ne $_.PSObject.Properties['M365DSCRelayError']
+    })
+    if ($relayError.Count -gt 0)
+    {
+        throw $relayError[-1].M365DSCRelayError
     }
 
     return $output
