@@ -277,6 +277,15 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         {
             $appId = $currentInstance.ObjectId
             Write-Verbose -Message "Removing AAD GSA Private Access Application {$($this.DisplayName)} with Id {$appId}"
+
+            if ($null -ne $currentInstance.Segments)
+            {
+                foreach ($segment in $currentInstance.Segments)
+                {
+                    $this.RemoveSegment($appId, $segment.Id, $baseUrl)
+                }
+            }
+
             Remove-MgBetaApplication -ApplicationId $appId | Out-Null
         }
     }
@@ -617,6 +626,12 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
             }
             catch
             {
+                $responseBody = $_.ErrorDetails.Message
+                if (-not [System.String]::IsNullOrEmpty($responseBody) -and $responseBody -like '*overlaps with existing segment*')
+                {
+                    throw "Could not create or update the application segment because its destination host and port are already registered on another application. Graph reported: $responseBody"
+                }
+
                 if ($attempt -ge $maxAttempts -or $_.Exception.Message -notlike '*BadRequest*')
                 {
                     throw
@@ -664,6 +679,11 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         }
 
         $null = $this.InvokeGraphRequestWithRetry('POST', ($BaseUrl + "beta/applications/$AppId/onPremisesPublishing/segmentsConfiguration/microsoft.graph.ipSegmentConfiguration/applicationSegments"), $segmentBody, $null, 'ApplicationProxy - PostApplicationSegment')
+    }
+
+    hidden [void] RemoveSegment([System.String] $AppId, [System.String] $SegmentId, [System.String] $BaseUrl)
+    {
+        $null = $this.InvokeGraphRequestWithRetry('DELETE', ($BaseUrl + "beta/applications/$AppId/onPremisesPublishing/segmentsConfiguration/microsoft.graph.ipSegmentConfiguration/applicationSegments/$SegmentId"), $null, $null, 'ApplicationProxy - DeleteApplicationSegment')
     }
 
     hidden [void] SyncSegments([System.String] $AppId, [System.Object[]] $DesiredSegments, [System.Object[]] $CurrentSegments, [System.String] $BaseUrl)
@@ -714,8 +734,7 @@ class AADGSAPrivateAccessApplication : M365DSCResourceBase
         {
             if ($current.Id -notin $matchedCurrentIds)
             {
-                Invoke-MgGraphRequest -Method DELETE `
-                    -Uri ($BaseUrl + "beta/applications/$AppId/onPremisesPublishing/segmentsConfiguration/microsoft.graph.ipSegmentConfiguration/applicationSegments/$($current.Id)") | Out-Null
+                $this.RemoveSegment($AppId, $current.Id, $BaseUrl)
             }
         }
     }

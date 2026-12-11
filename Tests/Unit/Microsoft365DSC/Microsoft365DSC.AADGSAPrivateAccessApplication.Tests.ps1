@@ -466,6 +466,59 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The segment destination host and port are already registered on another application' -Fixture {
+            BeforeAll {
+                $script:addSegmentAttempts = 0
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                }
+
+                Mock -CommandName Invoke-MgBetaInstantiateApplicationTemplate -MockWith {
+                    return @{
+                        application = @{
+                            objectId    = 'new-app-id-conflict'
+                            displayName = 'ContosoPrivateApp'
+                        }
+                    }
+                }
+
+                Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                    param($Method)
+                    if ($Method -eq 'POST')
+                    {
+                        $script:addSegmentAttempts++
+                        $exception = [System.Exception]::new('Response status code does not indicate success: BadRequest (Bad Request).')
+                        $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, 'SegmentConflict', [System.Management.Automation.ErrorCategory]::InvalidOperation, $null)
+                        $errorRecord.ErrorDetails = [System.Management.Automation.ErrorDetails]::new(
+                            '{"error":{"code":"Request_BadRequest","message":"IP address and port overlaps with existing segment on application. conflictingApplication={ \"appId\": \"7f901b40-e081-49d2-890e-104fe1160657\" }"}}')
+                        throw $errorRecord
+                    }
+                    return $null
+                }
+
+                $testParams = @{
+                    DisplayName               = 'ContosoPrivateApp'
+                    ApplicationType           = 'nonwebapp'
+                    IsAccessibleViaZTNAClient = $true
+                    Segments                  = @(
+                        [MSFT_AADGSAPrivateAccessApplicationSegment] @{
+                            DestinationHost = '192.168.0.110'
+                            DestinationType = 'ipAddress'
+                            Ports           = @('3389-3389')
+                            Protocol        = 'tcp'
+                        }
+                    )
+                    Ensure                    = 'Present'
+                    Credential                = $Credential
+                }
+            }
+
+            It 'Should fail fast with the conflicting application detail instead of retrying a deterministic conflict' {
+                { (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set() } |
+                    Should -Throw -ExpectedMessage '*already registered on another application*conflictingApplication*'
+                $script:addSegmentAttempts | Should -Be 1
+            }
+        }
+
         Context -Name 'The instance exists but should be absent' -Fixture {
             BeforeAll {
                 $testParams = @{
@@ -486,6 +539,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method to delete the application' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set()
                 Should -Invoke -CommandName Remove-MgBetaApplication
+            }
+
+            It 'Should remove existing segments individually before removing the application, so their destination host and port are not permanently reserved' {
+                (New-M365DSCResourceInstance -ResourceName 'AADGSAPrivateAccessApplication' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-MgGraphRequest -ParameterFilter {
+                    $Method -eq 'DELETE' -and
+                    $Uri -like '*/applicationSegments/2b52958c-9d0c-449d-a985-c29d488a6335' -and
+                    $Headers['x-ms-command-name'] -eq 'ApplicationProxy - DeleteApplicationSegment'
+                }
             }
         }
 
