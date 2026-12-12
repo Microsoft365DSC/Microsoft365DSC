@@ -7,7 +7,7 @@
     examples are genuinely distinct: Create uses the desired-state values, Update drifts exactly
     one of them and marks the line with '# Updated Property', and Remove keeps the keys and the
     mandatory properties with Ensure = 'Absent'. Complex properties render as DSC CIM instance
-    blocks (MSFT_Xyz { ... }).
+    blocks (MSFT_Xyz { ... }). A singleton gets 2-Update only.
 
 .PARAMETER ResourceModel
     Specifies the resource model.
@@ -36,6 +36,12 @@ function New-M365DSCExampleFile
         @{ FileName = '2-Update.ps1'; Drift = $true; Ensure = 'Present'; KeysOnly = $false }
         @{ FileName = '3-Remove.ps1'; Drift = $false; Ensure = 'Absent'; KeysOnly = $true }
     )
+
+    # A singleton can only be updated.
+    if ($ResourceModel.IsSingleInstance)
+    {
+        $examples = @($examples | Where-Object -Property FileName -EQ '2-Update.ps1')
+    }
 
     foreach ($example in $examples)
     {

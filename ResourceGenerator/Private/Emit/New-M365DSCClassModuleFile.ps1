@@ -37,33 +37,55 @@ function New-M365DSCClassModuleFile
     }
 
     $tokens = @{
-        ResourceName           = $ResourceModel.ResourceName
-        ResourceDescription    = $ResourceModel.ResourceDescription
-        PrimaryKey             = $ResourceModel.PrimaryKey
-        Workload               = Get-M365DSCConnectionWorkload -Workload $ResourceModel.Workload
-        HasEnsure              = -not $ResourceModel.IsSingleInstance
-        PropertyBlock          = New-M365DSCClassPropertyBlock -Properties $ResourceModel.Properties
-        ExportOnlyPropertyBlock = New-M365DSCExportOnlyPropertyBlock -ResourceModel $ResourceModel
-        GetInstanceBlock       = New-M365DSCGetInstanceBlock -ResourceModel $ResourceModel
-        ComplexConversionBlock = New-M365DSCComplexConversionBlock -ResourceModel $ResourceModel
-        HashtableMappingBlock  = New-M365DSCHashtableMappingBlock -ResourceModel $ResourceModel
-        SetPreambleBlock       = New-M365DSCSetPreambleBlock -ResourceModel $ResourceModel
-        NewInvocationBlock     = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'New'
-        UpdateInvocationBlock  = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'Update'
-        RemoveInvocationBlock  = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'Remove'
-        ExportGetAllBlock      = New-M365DSCExportGetAllBlock -ResourceModel $ResourceModel
-        ExportParameterBlock   = New-M365DSCExportParameterBlock -ResourceModel $ResourceModel
+        ResourceName               = $ResourceModel.ResourceName
+        ResourceDescription        = $ResourceModel.ResourceDescription
+        PrimaryKey                 = $ResourceModel.PrimaryKey
+        Workload                   = Get-M365DSCConnectionWorkload -Workload $ResourceModel.Workload
+        HasEnsure                  = -not $ResourceModel.IsSingleInstance
+        PropertyBlock              = New-M365DSCClassPropertyBlock -Properties $ResourceModel.Properties
+        ExportOnlyPropertyBlock    = New-M365DSCExportOnlyPropertyBlock -ResourceModel $ResourceModel
+        GetInstanceBlock           = New-M365DSCGetInstanceBlock -ResourceModel $ResourceModel
+        ComplexConversionBlock     = New-M365DSCComplexConversionBlock -ResourceModel $ResourceModel
+        HashtableMappingBlock      = New-M365DSCHashtableMappingBlock -ResourceModel $ResourceModel
+        SetPreambleBlock           = New-M365DSCSetPreambleBlock -ResourceModel $ResourceModel
+        NewInvocationBlock         = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'New'
+        UpdateInvocationBlock      = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'Update'
+        RemoveInvocationBlock      = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'Remove'
+        ExportGetAllBlock          = New-M365DSCExportGetAllBlock -ResourceModel $ResourceModel
+        ExportParameterBlock       = New-M365DSCExportParameterBlock -ResourceModel $ResourceModel
         ExportComplexToStringBlock = New-M365DSCExportComplexToStringBlock -ResourceModel $ResourceModel
-        ExportedInstanceLabel  = $ResourceModel.PrimaryKey
-        AssignmentsGetBlock    = New-M365DSCAssignmentsGetBlock -ResourceModel $ResourceModel
-        CompareParametersBlock = New-M365DSCCompareParametersBlock -ResourceModel $ResourceModel
-        NoEscapeArgument       = ''
-        CimInstanceClassBlock  = ($cimClassBlocks -join "`r`n`r`n")
+        ExportedInstanceLabel      = $ResourceModel.PrimaryKey
+        ExportedInstanceCondition  = "-not `$this.ExportedInstance -or `$this.ExportedInstance.$($ResourceModel.PrimaryKey) -ne `$this.$($ResourceModel.PrimaryKey)"
+        AssignmentsGetBlock        = New-M365DSCAssignmentsGetBlock -ResourceModel $ResourceModel
+        CompareParametersBlock     = New-M365DSCCompareParametersBlock -ResourceModel $ResourceModel
+        NoEscapeArgument           = ''
+        CimInstanceClassBlock      = ($cimClassBlocks -join "`r`n`r`n")
     }
 
     if ($null -ne $ResourceModel.AlternativeKey)
     {
         $tokens.ExportedInstanceLabel = $ResourceModel.AlternativeKey
+    }
+
+    if ($ResourceModel.IsSingleInstance)
+    {
+        $tokens.ExportedInstanceCondition = '-not $this.ExportedInstance'
+
+        $labelProperty = @($ResourceModel.SchemaProperties | Where-Object -Property Name -In @('Identity', 'Id') | Sort-Object -Property Name -Descending | Select-Object -First 1)
+        if ($labelProperty.Count -gt 0)
+        {
+            $tokens.ExportedInstanceLabel = $labelProperty[0].Name
+        }
+    }
+
+    # Teams lists policies as Tag:<Identity> and a singleton as its Global instance.
+    if ($ResourceModel.Workload -eq 'MicrosoftTeams' -and $ResourceModel.IsSingleInstance)
+    {
+        $tokens.ExportedInstanceLabel = 'Identity'
+    }
+    elseif ($ResourceModel.Workload -eq 'MicrosoftTeams' -and $ResourceModel.PrimaryKey -eq 'Identity')
+    {
+        $tokens.ExportedInstanceCondition = "-not `$this.ExportedInstance -or `$this.ExportedInstance.Identity.Replace('Tag:', '') -ne `$this.Identity"
     }
 
     $complexPropertyNames = @($ResourceModel.SchemaProperties | Where-Object { $_.IsComplex }).Name
@@ -118,14 +140,23 @@ function Get-M365DSCKeyArgumentString
             continue
         }
 
+        # A singleton identifies its instance by the id the service returned.
         $propertyName = $ResourceModel.PrimaryKey
+        if ($ResourceModel.IsSingleInstance)
+        {
+            $propertyName = 'Id'
+        }
 
-        $matchingProperty = $ResourceModel.SchemaProperties | Where-Object -FilterScript { $_.Name -eq $key } | Select-Object -First 1
+        $matchingProperty = $ResourceModel.SchemaProperties | Where-Object -Property Name -EQ $key | Select-Object -First 1
         if ($null -ne $matchingProperty)
         {
             $propertyName = $matchingProperty.Name
         }
-        elseif ($key -notlike '*Id')
+        elseif ($ResourceModel.IsSingleInstance -and @($ResourceModel.SchemaProperties).Name -notcontains 'Id')
+        {
+            Write-Warning -Message "Key parameter '$key' of the singleton has no Id property to read the instance id from. Review the generated code."
+        }
+        elseif ($key -notlike '*Id' -and -not $ResourceModel.IsSingleInstance)
         {
             Write-Warning -Message "Key parameter '$key' has no matching resource property; mapping it to the primary key '$($ResourceModel.PrimaryKey)'. Review the generated code."
         }
@@ -169,6 +200,12 @@ function New-M365DSCGetInstanceBlock
     if (-not $isGraph -and $cmdlets.ContainsKey('GetLookup') -and $null -ne $cmdlets.GetLookup)
     {
         return New-M365DSCGenericGetInstanceBlock -ResourceModel $ResourceModel -IndentCount $IndentCount -VariableName $VariableName
+    }
+
+    # A singleton has no key to look up
+    if ($ResourceModel.IsSingleInstance)
+    {
+        return "$indent`$$VariableName = $getCmdlet -ErrorAction SilentlyContinue"
     }
 
     $keyArguments = Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters
@@ -259,6 +296,17 @@ function New-M365DSCGenericGetInstanceBlock
     $lookup = $ResourceModel.Cmdlets.GetLookup
     $keyMatch = "Where-Object -FilterScript { `$_.$primaryKey -eq `$lookupKey } | Select-Object -First 1"
 
+    if ($lookup.Mode -eq 'Singleton')
+    {
+        $lookupArguments = ' -ErrorAction SilentlyContinue'
+        if (-not [System.String]::IsNullOrEmpty($lookup.Parameter))
+        {
+            $lookupArguments = " -$($lookup.Parameter) 'Global' -ErrorAction SilentlyContinue"
+        }
+
+        return "$indent`$$VariableName = $getCmdlet$lookupArguments"
+    }
+
     $lines = @(
         "$indent`$$VariableName = `$null"
         "${indent}if (-not [System.String]::IsNullOrEmpty(`$this.$primaryKey))"
@@ -315,11 +363,18 @@ function New-M365DSCSetInvocationBlock
         $Operation
     )
 
-    $indent = ' ' * 16
     $builder = [System.Text.StringBuilder]::new()
     $cmdlets = $ResourceModel.Cmdlets
     $isGraph = $ResourceModel.Workload -in @('MicrosoftGraph', 'Intune')
+    $isTeams = $ResourceModel.Workload -eq 'MicrosoftTeams'
     $primaryKey = $ResourceModel.PrimaryKey
+
+    # A singleton has no Ensure branches, its update sits one level less deep.
+    $indent = ' ' * 16
+    if ($ResourceModel.IsSingleInstance)
+    {
+        $indent = ' ' * 12
+    }
 
     $targetVariable = '$this'
     if ($Operation -in @('Update', 'Remove'))
@@ -331,6 +386,18 @@ function New-M365DSCSetInvocationBlock
     {
         'Remove'
         {
+            if ($isTeams -and $primaryKey -eq 'Identity' -and @($cmdlets.RemoveKeyParameters) -contains 'Identity')
+            {
+                $removeArguments = @('-Identity $this.Identity')
+                if ($cmdlets.RemoveSupportsConfirm)
+                {
+                    $removeArguments += '-Confirm:$false'
+                }
+
+                $null = $builder.AppendLine("$indent$($cmdlets.RemoveCmdlet) $($removeArguments -join ' ') | Out-Null")
+                break
+            }
+
             if (-not $isGraph -and $cmdlets.ContainsKey('RemoveKeyParameters') -and @($cmdlets.RemoveKeyParameters).Count -gt 0)
             {
                 $null = $builder.AppendLine((New-M365DSCGetInstanceBlock -ResourceModel $ResourceModel -IndentCount 16 -VariableName 'instanceToRemove'))
@@ -398,7 +465,11 @@ function New-M365DSCSetInvocationBlock
                 }
             }
 
-            if ($primaryKey -notin $updateParameterNames -and 'Identity' -in $updateParameterNames)
+            if ($isTeams -and $ResourceModel.IsSingleInstance -and 'Identity' -in $updateParameterNames)
+            {
+                $null = $builder.AppendLine("$indent`$$variableName.Identity = 'Global'")
+            }
+            elseif ($primaryKey -notin $updateParameterNames -and 'Identity' -in $updateParameterNames -and -not $ResourceModel.IsSingleInstance)
             {
                 $null = $builder.AppendLine("$indent`$$variableName.Identity = `$this.$primaryKey")
             }
@@ -469,10 +540,18 @@ function New-M365DSCExportOnlyPropertyBlock
     )
 
     $declarations = @()
+    $isTeams = $ResourceModel.Workload -eq 'MicrosoftTeams'
 
-    if ($ResourceModel.Cmdlets.SupportsFilter)
+    # A Teams singleton exports only its Global instance, no filter is required
+    if ($ResourceModel.Cmdlets.SupportsFilter -and -not ($isTeams -and $ResourceModel.IsSingleInstance))
     {
-        $declarations += '[System.String] $Filter'
+        $filterDeclaration = '[System.String] $Filter'
+        if ($isTeams)
+        {
+            $filterDeclaration += " = '*'"
+        }
+
+        $declarations += $filterDeclaration
     }
 
     if (@($ResourceModel.Properties | Where-Object { $_.Name -eq 'ApplicationSecret' }).Count -eq 0)
@@ -515,6 +594,18 @@ function New-M365DSCExportGetAllBlock
         'Get-MgBetaDeviceManagementDeviceCompliancePolicy'        = 'deviceCompliancePolicies'
         'Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration' = 'deviceEnrollmentConfigurations'
     }
+    if ($ResourceModel.Workload -eq 'MicrosoftTeams' -and $ResourceModel.IsSingleInstance)
+    {
+        $globalArgument = ''
+        if ($cmdlets.GetLookup.Mode -eq 'Singleton' -and -not [System.String]::IsNullOrEmpty($cmdlets.GetLookup.Parameter))
+        {
+            $globalArgument = " -$($cmdlets.GetLookup.Parameter) 'Global'"
+        }
+
+        return "$indent[array] `$exportedInstances = $($cmdlets.GetCmdlet)$globalArgument ``" + "`r`n" +
+        "$indent    -ErrorAction Stop"
+    }
+
     if ($ResourceModel.IsAdditionalProperty -and $cachedCollections.ContainsKey($cmdlets.GetCmdlet))
     {
         return "$indent[array] `$exportedInstances = Get-M365DSCExportCachedCollection -Collection '$($cachedCollections[$cmdlets.GetCmdlet])' ``" + "`r`n" +
@@ -657,6 +748,10 @@ function New-M365DSCExportParameterBlock
 
     $entries = [ordered]@{}
     $entries[$ResourceModel.PrimaryKey] = "`$exportedInstance.$($ResourceModel.PrimaryKey)"
+    if ($ResourceModel.Workload -eq 'MicrosoftTeams' -and $ResourceModel.PrimaryKey -eq 'Identity')
+    {
+        $entries['Identity'] = "`$exportedInstance.Identity.Replace('Tag:', '')"
+    }
     if ($ResourceModel.IsSingleInstance)
     {
         $entries['IsSingleInstance'] = "'Yes'"

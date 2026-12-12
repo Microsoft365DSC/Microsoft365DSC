@@ -202,10 +202,22 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
 
         It 'replaces the key with IsSingleInstance for singletons' {
             $model = New-M365DSCResourceModel -ResourceName 'AADTestPolicy' -Workload 'MicrosoftGraph' `
-                -CmdletInfo $script:cmdletInfo -Properties $script:properties -IsSingleInstance $true
+                -CmdletInfo (@{} + $script:cmdletInfo + @{ UpdateKeyParameters = @('TestPolicyId') }) -Properties $script:properties -IsSingleInstance $true
 
             $model.PrimaryKey | Should -Be 'IsSingleInstance'
+            $model.AlternativeKey | Should -BeNullOrEmpty
+            @($model.Properties | Where-Object -Property IsKey -EQ $true).Name | Should -Be @('IsSingleInstance')
             $model.Properties.Name | Should -Not -Contain 'Ensure'
+
+            (New-M365DSCGetInstanceBlock -ResourceModel $model).Trim() | Should -Be '$getValue = Get-MgTestPolicy -ErrorAction SilentlyContinue'
+            New-M365DSCSetInvocationBlock -ResourceModel $model -Operation 'Update' |
+                Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Update-MgTestPolicy -TestPolicyId $currentInstance.Id -BodyParameter $updateParameters'))
+
+            $exampleFolder = Join-Path -Path $TestDrive -ChildPath 'AADTestPolicySingleton'
+            New-M365DSCExampleFile -ResourceModel $model -DestinationFolder $exampleFolder
+            @(Get-ChildItem -Path $exampleFolder).Name | Should -Be @('2-Update.ps1')
+
+            New-M365DSCSetInvocationBlock -ResourceModel $model -Operation 'Update' | Should -Match '^ {12}\$updateParameters = \$boundParameters'
         }
 
         It 'honors ParametersToSkip' {
