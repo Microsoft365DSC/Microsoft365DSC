@@ -151,6 +151,13 @@ function New-M365DSCResourceModel
     }
     $schemaProperties = @($schemaProperties | Where-Object -FilterScript { $_.Name -notin $reservedNames })
 
+    # A Teams singleton always targets the Global instance, removing the need for an Identity property.
+    $isTeams = $Workload -eq 'MicrosoftTeams'
+    if ($isTeams -and $IsSingleInstance)
+    {
+        $schemaProperties = @($schemaProperties | Where-Object -Property Name -NE 'Identity')
+    }
+
     # An entity without Id that is read through one path parameter, such as a partner tenant id,
     # is identified by that parameter.
     $pathKey = $null
@@ -196,13 +203,18 @@ function New-M365DSCResourceModel
     {
         $alternativeKey = 'Name'
     }
-    if ($alternativeKey -eq $primaryKey -or $null -ne $pathKey)
+    if ($alternativeKey -eq $primaryKey -or $null -ne $pathKey -or $isTeams -or $IsSingleInstance)
     {
         $alternativeKey = $null
     }
 
     if ($IsSingleInstance)
     {
+        foreach ($property in $schemaProperties)
+        {
+            $property.IsKey = $false
+        }
+
         $schemaProperties = @(
             New-M365DSCPropertyModel -Name 'IsSingleInstance' `
                 -Description "Only valid value is 'Yes'." `
@@ -268,6 +280,21 @@ function New-M365DSCResourceModel
     foreach ($key in $CmdletInfo.Keys)
     {
         $cmdlets[$key] = $CmdletInfo[$key]
+    }
+
+    # A singleton reads its only instance, which Teams names Global.
+    if ($IsSingleInstance -and $cmdlets.ContainsKey('GetLookup') -and $cmdlets.GetLookup.Mode -ne 'None')
+    {
+        $globalParameter = $null
+        if ($isTeams -and $cmdlets.GetLookup.Mode -eq 'Direct' -and $cmdlets.GetLookup.Parameter -eq 'Identity')
+        {
+            $globalParameter = 'Identity'
+        }
+
+        $cmdlets.GetLookup = @{
+            Mode      = 'Singleton'
+            Parameter = $globalParameter
+        }
     }
 
     return [PSCustomObject]@{

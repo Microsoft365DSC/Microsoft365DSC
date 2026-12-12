@@ -21,6 +21,13 @@
   * Added property `Description`.
 * TeamsUpgradeConfiguration
   * Added property `BlockLegacyAuthorization`.
+* M365DSCResourceGenerator
+  * Fixed the resource generator writing wrong property types, duplicate keys and
+    broken Get, Set and Export logic for Teams resources.
+  * Fixed the resource generator writing create and remove examples for singleton
+    resources.
+  * Fixed the resource generator passing `Yes` as the instance id of singleton
+    resources.
 * DEPENDENCIES
   * Updated Az.Accounts to version 5.5.5.
   * Updated Az.ResourceGraph to version 1.3.0.

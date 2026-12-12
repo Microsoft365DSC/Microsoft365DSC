@@ -93,7 +93,7 @@ function New-M365DSCComplexConversionBlock
                         -IsGraph:$isGraph))
             $null = $builder.AppendLine('')
         }
-        elseif ($property.IsEnum -and $property.Name -ne 'Ensure' -and -not $isGraph)
+        elseif ($property.IsEnum -and $property.Name -ne 'Ensure' -and -not $isGraph -and $property.Name -ne 'IsSingleInstance')
         {
             if ($property.IsArray)
             {
@@ -180,6 +180,11 @@ function New-M365DSCHashtableMappingBlock
         elseif ($name -eq 'IsSingleInstance')
         {
             $value = "'Yes'"
+        }
+        elseif ($ResourceModel.Workload -eq 'MicrosoftTeams' -and $property.IsKey)
+        {
+            # Teams returns a policy Identity as Tag:<Identity>.
+            $value = "`$this.$name"
         }
         elseif ($property.IsComplex)
         {

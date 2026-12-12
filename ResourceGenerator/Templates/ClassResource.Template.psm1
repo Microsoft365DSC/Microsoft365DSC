@@ -33,7 +33,7 @@ class <ResourceName> : M365DSCResourceBase
             $nullResult.Ensure = 'Absent'
 <#ENDIF HasEnsure#>
 
-            if (-not $this.ExportedInstance -or $this.ExportedInstance.<PrimaryKey> -ne $this.<PrimaryKey>)
+            if (<ExportedInstanceCondition>)
             {
 <GetInstanceBlock>
             }

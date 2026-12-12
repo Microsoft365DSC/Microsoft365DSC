@@ -71,6 +71,11 @@ function Get-M365DSCGenericCmdletInfo
             })
     }
 
+    if ($Workload -eq 'MicrosoftTeams')
+    {
+        $commonParameters += @('Force', 'Instance', 'Body', 'InputObject', 'PassThru', 'AsJob')
+    }
+
     $parameters = @($parameters | Where-Object -FilterScript {
             $_.Name -notin $commonParameters -and -not $_.Name.StartsWith('MsftInternal')
         })
@@ -139,6 +144,12 @@ function Get-M365DSCGenericCmdletInfo
         $isKey = $parameter.Name -eq $primaryKey
 
         $parameterType = $parameter.ParameterType
+        if ($Workload -eq 'MicrosoftTeams')
+        {
+            $parameterType = Resolve-M365DSCTeamsParameterType -ParameterType $parameterType `
+                -CmdletName $cmdletName `
+                -ParameterName $parameter.Name
+        }
         $isArray = $parameterType.IsArray
         $typeName = $parameterType.FullName
         if ($isArray)
@@ -307,6 +318,74 @@ function Get-M365DSCGenericLookup
     }
 
     return @{ Mode = 'List'; Parameter = $null }
+}
+
+<#
+.SYNOPSIS
+    Resolves the type a Teams cmdlet parameter has in a configuration.
+
+.DESCRIPTION
+    Nullable[T] becomes T and PSListModifier[T] becomes T[]. The ConfigAPI wrappers declare list
+    parameters as System.Object, with their help text deciding the type.
+
+.PARAMETER ParameterType
+    Specifies the declared parameter type.
+
+.PARAMETER CmdletName
+    Specifies the cmdlet that declares the parameter.
+
+.PARAMETER ParameterName
+    Specifies the parameter name.
+
+.OUTPUTS
+    The resolved type, or the declared type when nothing applies.
+#>
+function Resolve-M365DSCTeamsParameterType
+{
+    [CmdletBinding()]
+    [OutputType([System.Type])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Type]
+        $ParameterType,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $CmdletName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ParameterName
+    )
+
+    $underlyingType = [System.Nullable]::GetUnderlyingType($ParameterType)
+    if ($null -ne $underlyingType)
+    {
+        return $underlyingType
+    }
+
+    if ($ParameterType.IsGenericType -and $ParameterType.GetGenericTypeDefinition() -eq [System.Management.Automation.PSListModifier`1])
+    {
+        return $ParameterType.GetGenericArguments()[0].MakeArrayType()
+    }
+
+    if ($ParameterType -in @([System.Object], [System.Management.Automation.PSObject]))
+    {
+        $helpTypeName = (Get-Help -Name $CmdletName -Parameter $ParameterName -ErrorAction SilentlyContinue).type.name
+
+        if ($helpTypeName -in @('PSListModifier', 'List', 'System.Collections.Generic.List'))
+        {
+            return [System.String[]]
+        }
+
+        if ($helpTypeName -in @('String', 'System.String'))
+        {
+            return [System.String]
+        }
+    }
+
+    return $ParameterType
 }
 
 <#
