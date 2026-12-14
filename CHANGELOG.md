@@ -6,6 +6,8 @@
   * Updated the handling of linked module paths and PowerShell module installations.
 * TeamsAcsFederationConfiguration
   * Initial release.
+* TeamsApplicationAccessPolicy
+  * Initial release.
 * TeamsApplicationMeetingConfiguration
   * Initial release.
 * TeamsEventsPolicy

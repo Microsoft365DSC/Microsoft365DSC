@@ -79081,6 +79081,23 @@ function Set-TenantSettings
 #endregion
 
 #region MicrosoftTeams
+function Get-CsApplicationAccessPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function Get-CsApplicationMeetingConfiguration
 {
     [CmdletBinding()]
@@ -79235,6 +79252,27 @@ function Get-CsTenantBlockedCallingNumbers
         $MsftInternalProcessingMode
     )
 }
+function New-CsApplicationAccessPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AppIds,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function New-CsOnlineApplicationInstance
 {
     [CmdletBinding()]
@@ -79316,6 +79354,19 @@ function New-CsTeamsWorkLocationDetectionPolicy
         $UserSettingsDefault
     )
 }
+function Remove-CsApplicationAccessPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function Remove-CsTeamsMediaConnectivityPolicy
 {
     [CmdletBinding()]
@@ -79353,6 +79404,27 @@ function Remove-CsTeamsWorkLocationDetectionPolicy
         [Parameter()]
         [System.String]
         $Identity
+    )
+}
+function Set-CsApplicationAccessPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AppIds,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
     )
 }
 function Set-CsApplicationMeetingConfiguration
