@@ -15,13 +15,13 @@
   "excludedProperties": [
     {
       "name": "InboundBlockedNumberPatterns",
-      "reason": "NotConfigurable",
-      "note": ""
+      "reason": "OwnedByOtherResource",
+      "note": "TeamsInboundBlockedNumberPattern manages each blocked number pattern."
     },
     {
       "name": "InboundExemptNumberPatterns",
-      "reason": "NotConfigurable",
-      "note": ""
+      "reason": "OwnedByOtherResource",
+      "note": "TeamsInboundExemptNumberPattern manages each exempt number pattern."
     }
   ],
   "description": "This resource configures the tenant blocked calling numbers setting. The blocked and exempt number patterns are managed by the TeamsInboundBlockedNumberPattern and TeamsInboundExemptNumberPattern resources.",
