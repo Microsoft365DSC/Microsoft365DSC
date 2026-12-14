@@ -1,0 +1,43 @@
+{
+  "resourceName": "TeamsAcsFederationConfiguration",
+  "generatedFrom": {
+    "workload": "MicrosoftTeams",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "CsTeamsAcsFederationConfiguration",
+    "cmdletVerb": "Set",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [],
+  "description": "This resource configures the federation between Microsoft Teams and Azure Communication Services.",
+  "roles": {
+    "read": [
+      "Teams Reader"
+    ],
+    "update": [
+      "Teams Administrator"
+    ]
+  },
+  "permissions": {},
+  "requiredModules": [
+    "MicrosoftTeams"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "MicrosoftTeams",
+      "cmdlets": [
+        "Get-CsTeamsAcsFederationConfiguration",
+        "Set-CsTeamsAcsFederationConfiguration"
+      ]
+    }
+  ]
+}
