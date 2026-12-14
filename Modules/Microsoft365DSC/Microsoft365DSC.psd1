@@ -658,6 +658,7 @@
     'TeamsTargetingPolicy',
     'TeamsTeam',
     'TeamsTemplatesPolicy',
+    'TeamsTenantBlockedCallingNumbers',
     'TeamsTenantDialPlan',
     'TeamsTenantNetworkRegion',
     'TeamsTenantNetworkSite',

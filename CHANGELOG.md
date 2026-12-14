@@ -25,6 +25,8 @@
   * Added property `Description`.
 * TeamsSipDevicesConfiguration
   * Initial release.
+* TeamsTenantBlockedCallingNumbers
+  * Initial release.
 * TeamsUpgradeConfiguration
   * Added property `BlockLegacyAuthorization`.
 * M365DSCResourceGenerator
