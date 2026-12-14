@@ -653,6 +653,7 @@
     'TeamsOrgWideAppSettings',
     'TeamsPstnUsage',
     'TeamsShiftsPolicy',
+    'TeamsSipDevicesConfiguration',
     'TeamsTargetingPolicy',
     'TeamsTeam',
     'TeamsTemplatesPolicy',

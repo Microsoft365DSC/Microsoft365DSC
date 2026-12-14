@@ -21,6 +21,8 @@
   * Added properties `FileTypeBlockList` and `FileTypeCustomizationSetting`.
 * TeamsOnlineVoicemailPolicy
   * Added property `Description`.
+* TeamsSipDevicesConfiguration
+  * Initial release.
 * TeamsUpgradeConfiguration
   * Added property `BlockLegacyAuthorization`.
 * M365DSCResourceGenerator

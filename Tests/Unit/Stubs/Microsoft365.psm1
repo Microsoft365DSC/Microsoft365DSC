@@ -79098,6 +79098,19 @@ function Get-CsApplicationMeetingConfiguration
         $MsftInternalProcessingMode
     )
 }
+function Get-CsTeamsSipDevicesConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function New-CsOnlineApplicationInstance
 {
     [CmdletBinding()]
@@ -83969,6 +83982,23 @@ function Set-CsTeamsShiftsPolicy
         [Parameter()]
         [System.Nullable`1[System.Int64]]
         $AccessGracePeriodMinutes
+    )
+}
+function Set-CsTeamsSipDevicesConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BulkSignIn,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Set-CsTeamsTemplatePermissionPolicy
