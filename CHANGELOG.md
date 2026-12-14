@@ -8,6 +8,8 @@
   * Initial release.
 * TeamsEventsPolicy
   * Added property `HighBitrateForTownhall`.
+* TeamsExternalAccessConfiguration
+  * Initial release.
 * TeamsMeetingBroadcastPolicy
   * Added property `Description`.
 * TeamsMeetingConfiguration

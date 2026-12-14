@@ -628,6 +628,7 @@
     'TeamsEmergencyCallRoutingPolicy',
     'TeamsEnhancedEncryptionPolicy',
     'TeamsEventsPolicy',
+    'TeamsExternalAccessConfiguration',
     'TeamsFederationConfiguration',
     'TeamsFeedbackPolicy',
     'TeamsFilesPolicy',

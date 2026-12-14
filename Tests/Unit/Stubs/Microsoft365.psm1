@@ -79098,6 +79098,19 @@ function Get-CsApplicationMeetingConfiguration
         $MsftInternalProcessingMode
     )
 }
+function Get-CsTeamsExternalAccessConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Get-CsTeamsMultiTenantOrganizationConfiguration
 {
     [CmdletBinding()]
@@ -83170,6 +83183,27 @@ function Set-CsTeamsEventsPolicy
         [Parameter()]
         [System.String]
         $InfoShownInReportMode
+    )
+}
+function Set-CsTeamsExternalAccessConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BlockedUsers,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $BlockExternalUserAccess,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Set-CsTeamsFeedbackPolicy
