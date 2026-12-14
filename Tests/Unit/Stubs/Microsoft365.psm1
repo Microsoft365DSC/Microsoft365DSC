@@ -79081,6 +79081,121 @@ function Set-TenantSettings
 #endregion
 
 #region MicrosoftTeams
+function Get-CsApplicationMeetingConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Get-CsPhoneNumberTenantConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+}
+function Get-CsTeamsAcsFederationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsExternalAccessConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsMultiTenantOrganizationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsSipDevicesConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTenantBlockedCallingNumbers
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function New-CsOnlineApplicationInstance
 {
     [CmdletBinding()]
@@ -79105,6 +79220,23 @@ function Get-CsOnlineApplicationInstance
         [Parameter()]
         [System.String]
         $Identity
+    )
+}
+function Set-CsApplicationMeetingConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AllowRemoveParticipantAppIds,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
     )
 }
 function Set-CsOnlineApplicationInstance
@@ -82405,6 +82537,68 @@ function Set-CsOnlineVoicemailPolicy
     )
 }
 
+function Set-CsPhoneNumberTenantConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Boolean]
+        $AllowOnPremToOnlineMigration,
+
+        [Parameter()]
+        [System.Int32]
+        $AssignmentBlockedDays,
+
+        [Parameter()]
+        [System.Boolean]
+        $AssignmentBlockedForever,
+
+        [Parameter()]
+        [System.Boolean]
+        $AssignmentEmailEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Boolean]
+        $UnassignmentEmailEnabled
+    )
+}
+function Set-CsTeamsAcsFederationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AllowedAcsResources,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableAcsUsers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $HideBannerForAllowedAcsUsers,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $LabelForAllowedAcsUsers,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $RequireAcsFederationForMeeting
+    )
+}
 function Set-CsTeamsAIPolicy
 {
     [CmdletBinding()]
@@ -83093,6 +83287,27 @@ function Set-CsTeamsEventsPolicy
         [Parameter()]
         [System.String]
         $InfoShownInReportMode
+    )
+}
+function Set-CsTeamsExternalAccessConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BlockedUsers,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $BlockExternalUserAccess,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Set-CsTeamsFeedbackPolicy
@@ -83896,6 +84111,23 @@ function Set-CsTeamsMessagingPolicy
         $AllowUserDeleteChat
     )
 }
+function Set-CsTeamsMultiTenantOrganizationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CopilotFromHomeTenant,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Set-CsTeamsShiftsPolicy
 {
     [CmdletBinding()]
@@ -83935,6 +84167,23 @@ function Set-CsTeamsShiftsPolicy
         [Parameter()]
         [System.Nullable`1[System.Int64]]
         $AccessGracePeriodMinutes
+    )
+}
+function Set-CsTeamsSipDevicesConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BulkSignIn,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Set-CsTeamsTemplatePermissionPolicy
@@ -84075,6 +84324,35 @@ function Set-CsTeamsVdiPolicy
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force
+    )
+}
+function Set-CsTenantBlockedCallingNumbers
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $InboundBlockedNumberPatterns,
+
+        [Parameter()]
+        [System.Object]
+        $InboundExemptNumberPatterns,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name
     )
 }
 function Set-Team

@@ -2,14 +2,25 @@
 
 # UNRELEASED
 
+* EXODynamicDistributionGroup
+  * Recipients such as `ManagedBy` are now resolved by the identity Exchange returns,
+    keep that identity when no recipient matches, and an empty `ManagedBy` is no
+    longer sent to the cmdlets.
+    FIXES [#7711](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7711)
 * EXOTransportRule
   * Empty size properties are no longer sent to `New-TransportRule` and
     `Set-TransportRule`, and clear an existing size condition on update.
     FIXES [#7708](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7708)
 * M365DSCModuleMgmt
   * Updated the handling of linked module paths and PowerShell module installations.
+* TeamsAcsFederationConfiguration
+  * Initial release.
+* TeamsApplicationMeetingConfiguration
+  * Initial release.
 * TeamsEventsPolicy
   * Added property `HighBitrateForTownhall`.
+* TeamsExternalAccessConfiguration
+  * Initial release.
 * TeamsMeetingBroadcastPolicy
   * Added property `Description`.
 * TeamsMeetingConfiguration
@@ -21,10 +32,25 @@
     is configured.
 * TeamsMessagingConfiguration
   * Added properties `FileTypeBlockList` and `FileTypeCustomizationSetting`.
+* TeamsMultiTenantOrganizationConfiguration
+  * Initial release.
 * TeamsOnlineVoicemailPolicy
   * Added property `Description`.
+* TeamsPhoneNumberTenantConfiguration
+  * Initial release.
+* TeamsSipDevicesConfiguration
+  * Initial release.
+* TeamsTenantBlockedCallingNumbers
+  * Initial release.
 * TeamsUpgradeConfiguration
   * Added property `BlockLegacyAuthorization`.
+* M365DSCResourceGenerator
+  * Fixed the resource generator writing wrong property types, duplicate keys and
+    broken Get, Set and Export logic for Teams resources.
+  * Fixed the resource generator writing create and remove examples for singleton
+    resources.
+  * Fixed the resource generator passing `Yes` as the instance id of singleton
+    resources.
 * DEPENDENCIES
   * Updated Az.Accounts to version 5.5.5.
   * Updated Az.ResourceGraph to version 1.3.0.
@@ -43,6 +69,8 @@
     run in Windows PowerShell.
   * Errors of a resource method that runs in PowerShell 7 now stop the method in
     Windows PowerShell.
+  * Fixed issue on docker Windows dev image where file `pwrshplugin.dll` was not
+    being found.
 
 # 2.26.1209.1
 
