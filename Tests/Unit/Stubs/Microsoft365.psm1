@@ -79115,6 +79115,23 @@ function Get-CsApplicationMeetingConfiguration
         $MsftInternalProcessingMode
     )
 }
+function Get-CsInboundBlockedNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function Get-CsInboundExemptNumberPattern
 {
     [CmdletBinding()]
@@ -79307,6 +79324,39 @@ function New-CsApplicationAccessPolicy
         $MsftInternalProcessingMode
     )
 }
+function New-CsInboundBlockedNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.String]
+        $Pattern,
+
+        [Parameter()]
+        [System.Nullable`1[System.Guid]]
+        $ResourceAccount
+    )
+}
 function New-CsInboundExemptNumberPattern
 {
     [CmdletBinding()]
@@ -79455,6 +79505,19 @@ function Remove-CsApplicationAccessPolicy
         $MsftInternalProcessingMode
     )
 }
+function Remove-CsInboundBlockedNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function Remove-CsInboundExemptNumberPattern
 {
     [CmdletBinding()]
@@ -79560,6 +79623,35 @@ function Set-CsApplicationMeetingConfiguration
         [Parameter()]
         [System.String]
         $MsftInternalProcessingMode
+    )
+}
+function Set-CsInboundBlockedNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Pattern,
+
+        [Parameter()]
+        [System.Nullable`1[System.Guid]]
+        $ResourceAccount
     )
 }
 function Set-CsInboundExemptNumberPattern

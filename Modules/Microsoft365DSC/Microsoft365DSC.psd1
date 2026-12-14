@@ -639,6 +639,7 @@
     'TeamsGuestCallingConfiguration',
     'TeamsGuestMeetingConfiguration',
     'TeamsGuestMessagingConfiguration',
+    'TeamsInboundBlockedNumberPattern',
     'TeamsInboundExemptNumberPattern',
     'TeamsIPPhonePolicy',
     'TeamsM365App',
