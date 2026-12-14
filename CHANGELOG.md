@@ -19,6 +19,8 @@
     is configured.
 * TeamsMessagingConfiguration
   * Added properties `FileTypeBlockList` and `FileTypeCustomizationSetting`.
+* TeamsMultiTenantOrganizationConfiguration
+  * Initial release.
 * TeamsOnlineVoicemailPolicy
   * Added property `Description`.
 * TeamsSipDevicesConfiguration

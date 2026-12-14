@@ -79098,6 +79098,19 @@ function Get-CsApplicationMeetingConfiguration
         $MsftInternalProcessingMode
     )
 }
+function Get-CsTeamsMultiTenantOrganizationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Get-CsTeamsSipDevicesConfiguration
 {
     [CmdletBinding()]
@@ -83941,6 +83954,23 @@ function Set-CsTeamsMessagingPolicy
         [Parameter()]
         [System.Boolean]
         $AllowUserDeleteChat
+    )
+}
+function Set-CsTeamsMultiTenantOrganizationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CopilotFromHomeTenant,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Set-CsTeamsShiftsPolicy
