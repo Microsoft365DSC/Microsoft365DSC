@@ -644,6 +644,7 @@
     'TeamsMessagingConfiguration',
     'TeamsMessagingPolicy',
     'TeamsMobilityPolicy',
+    'TeamsMultiTenantOrganizationConfiguration',
     'TeamsNetworkRoamingPolicy',
     'TeamsNotificationAndFeedsPolicy',
     'TeamsOnlineSchedule',
