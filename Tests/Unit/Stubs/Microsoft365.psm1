@@ -79081,6 +79081,23 @@ function Set-TenantSettings
 #endregion
 
 #region MicrosoftTeams
+function Get-CsApplicationMeetingConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function New-CsOnlineApplicationInstance
 {
     [CmdletBinding()]
@@ -79105,6 +79122,23 @@ function Get-CsOnlineApplicationInstance
         [Parameter()]
         [System.String]
         $Identity
+    )
+}
+function Set-CsApplicationMeetingConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AllowRemoveParticipantAppIds,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
     )
 }
 function Set-CsOnlineApplicationInstance
