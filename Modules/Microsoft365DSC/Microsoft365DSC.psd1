@@ -661,6 +661,7 @@
     'TeamsOrgWideAppSettings',
     'TeamsPhoneNumberTenantConfiguration',
     'TeamsPstnUsage',
+    'TeamsRoomVideoTeleConferencingPolicy',
     'TeamsShiftsPolicy',
     'TeamsSipDevicesConfiguration',
     'TeamsTargetingPolicy',

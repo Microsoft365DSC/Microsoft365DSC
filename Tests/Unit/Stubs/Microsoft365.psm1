@@ -79247,6 +79247,23 @@ function Get-CsTeamsMultiTenantOrganizationConfiguration
         $Identity
     )
 }
+function Get-CsTeamsRoomVideoTeleConferencingPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function Get-CsTeamsSipDevicesConfiguration
 {
     [CmdletBinding()]
@@ -79454,6 +79471,47 @@ function New-CsTeamsMediaConnectivityPolicy
         $Identity
     )
 }
+function New-CsTeamsRoomVideoTeleConferencingPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AreaCode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $PlaceExternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $PlaceInternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $ReceiveExternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $ReceiveInternalCalls
+    )
+}
 function New-CsTeamsVirtualAppointmentsPolicy
 {
     [CmdletBinding()]
@@ -79559,6 +79617,19 @@ function Remove-CsTeamsMediaConnectivityPolicy
         [Parameter()]
         [System.String]
         $Identity
+    )
+}
+function Remove-CsTeamsRoomVideoTeleConferencingPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
     )
 }
 function Remove-CsTeamsVirtualAppointmentsPolicy
@@ -84608,6 +84679,47 @@ function Set-CsTeamsMultiTenantOrganizationConfiguration
         [Parameter()]
         [System.String]
         $Identity
+    )
+}
+function Set-CsTeamsRoomVideoTeleConferencingPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AreaCode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $PlaceExternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $PlaceInternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $ReceiveExternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $ReceiveInternalCalls
     )
 }
 function Set-CsTeamsShiftsPolicy
