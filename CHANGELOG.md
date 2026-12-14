@@ -25,6 +25,8 @@
   * Initial release.
 * TeamsOnlineVoicemailPolicy
   * Added property `Description`.
+* TeamsPhoneNumberTenantConfiguration
+  * Initial release.
 * TeamsSipDevicesConfiguration
   * Initial release.
 * TeamsTenantBlockedCallingNumbers

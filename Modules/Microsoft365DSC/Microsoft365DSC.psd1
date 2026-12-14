@@ -653,6 +653,7 @@
     'TeamsOnlineVoicemailUserSettings',
     'TeamsOnlineVoiceUser',
     'TeamsOrgWideAppSettings',
+    'TeamsPhoneNumberTenantConfiguration',
     'TeamsPstnUsage',
     'TeamsShiftsPolicy',
     'TeamsSipDevicesConfiguration',
