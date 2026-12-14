@@ -58,6 +58,8 @@
     run in Windows PowerShell.
   * Errors of a resource method that runs in PowerShell 7 now stop the method in
     Windows PowerShell.
+  * Fixed issue on docker Windows dev image where file `pwrshplugin.dll` was not
+    being found.
 
 # 2.26.1209.1
 
