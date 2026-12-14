@@ -7,6 +7,10 @@
     keep that identity when no recipient matches, and an empty `ManagedBy` is no
     longer sent to the cmdlets.
     FIXES [#7711](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7711)
+* EXOTransportRule
+  * Empty size properties are no longer sent to `New-TransportRule` and
+    `Set-TransportRule`, and clear an existing size condition on update.
+    FIXES [#7708](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7708)
 * M365DSCModuleMgmt
   * Updated the handling of linked module paths and PowerShell module installations.
 * TeamsAcsFederationConfiguration
