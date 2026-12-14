@@ -79124,6 +79124,23 @@ function Get-CsTeamsSipDevicesConfiguration
         $Identity
     )
 }
+function Get-CsTenantBlockedCallingNumbers
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function New-CsOnlineApplicationInstance
 {
     [CmdletBinding()]
@@ -84169,6 +84186,35 @@ function Set-CsTeamsVdiPolicy
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force
+    )
+}
+function Set-CsTenantBlockedCallingNumbers
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $InboundBlockedNumberPatterns,
+
+        [Parameter()]
+        [System.Object]
+        $InboundExemptNumberPatterns,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name
     )
 }
 function Set-Team

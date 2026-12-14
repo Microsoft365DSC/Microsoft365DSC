@@ -1,0 +1,54 @@
+{
+  "resourceName": "TeamsTenantBlockedCallingNumbers",
+  "generatedFrom": {
+    "workload": "MicrosoftTeams",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "CsTenantBlockedCallingNumbers",
+    "cmdletVerb": "Set",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "InboundBlockedNumberPatterns",
+      "reason": "NotConfigurable",
+      "note": ""
+    },
+    {
+      "name": "InboundExemptNumberPatterns",
+      "reason": "NotConfigurable",
+      "note": ""
+    }
+  ],
+  "description": "This resource configures the tenant blocked calling numbers setting. The blocked and exempt number patterns are managed by the TeamsInboundBlockedNumberPattern and TeamsInboundExemptNumberPattern resources.",
+  "roles": {
+    "read": [
+      "Teams Reader"
+    ],
+    "update": [
+      "Teams Administrator"
+    ]
+  },
+  "permissions": {},
+  "requiredModules": [
+    "MicrosoftTeams"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "MicrosoftTeams",
+      "cmdlets": [
+        "Get-CsTenantBlockedCallingNumbers",
+        "Set-CsTenantBlockedCallingNumbers"
+      ]
+    }
+  ]
+}
