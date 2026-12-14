@@ -79205,6 +79205,19 @@ function Get-CsTeamsVirtualAppointmentsPolicy
         $Identity
     )
 }
+function Get-CsTeamsWorkLocationDetectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Get-CsTenantBlockedCallingNumbers
 {
     [CmdletBinding()]
@@ -79282,6 +79295,27 @@ function New-CsTeamsVirtualAppointmentsPolicy
         $Identity
     )
 }
+function New-CsTeamsWorkLocationDetectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableWorkLocationDetection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $UserSettingsDefault
+    )
+}
 function Remove-CsTeamsMediaConnectivityPolicy
 {
     [CmdletBinding()]
@@ -79296,6 +79330,19 @@ function Remove-CsTeamsMediaConnectivityPolicy
     )
 }
 function Remove-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsTeamsWorkLocationDetectionPolicy
 {
     [CmdletBinding()]
     param(
@@ -84444,6 +84491,27 @@ function Set-CsTeamsVirtualAppointmentsPolicy
         [Parameter()]
         [System.String]
         $Identity
+    )
+}
+function Set-CsTeamsWorkLocationDetectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableWorkLocationDetection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $UserSettingsDefault
     )
 }
 function Set-CsTenantBlockedCallingNumbers
