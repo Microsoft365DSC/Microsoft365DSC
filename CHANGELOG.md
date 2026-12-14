@@ -56,6 +56,8 @@
     run in Windows PowerShell.
   * Errors of a resource method that runs in PowerShell 7 now stop the method in
     Windows PowerShell.
+  * Fixed issue on docker Windows dev image where file `pwrshplugin.dll` was not
+    being found.
 
 # 2.26.1209.1
 
@@ -179,8 +181,6 @@
     FIXES [#7669](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7669)
   * Updated the resource generator to update the assignments of an existing policy only
     when `Assignments` is specified.
-  * Fixed issue on docker Windows dev image where file `pwrshplugin.dll` was not
-    being found.
 
 # 2.26.1118.1
 
