@@ -681,6 +681,7 @@
     'TeamsVoiceRoute',
     'TeamsVoiceRoutingPolicy',
     'TeamsWorkloadPolicy',
+    'TeamsWorkLocationDetectionPolicy',
     'VivaEngagementRoleMember'
   )
 

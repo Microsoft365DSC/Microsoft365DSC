@@ -39,6 +39,8 @@
   * Added property `BlockLegacyAuthorization`.
 * TeamsVirtualAppointmentsPolicy
   * Initial release.
+* TeamsWorkLocationDetectionPolicy
+  * Initial release.
 * M365DSCResourceGenerator
   * Fixed the resource generator writing wrong property types, duplicate keys and
     broken Get, Set and Export logic for Teams resources.
