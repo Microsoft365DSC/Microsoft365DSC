@@ -79098,6 +79098,35 @@ function Get-CsApplicationMeetingConfiguration
         $MsftInternalProcessingMode
     )
 }
+function Get-CsPhoneNumberTenantConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+}
 function Get-CsTeamsExternalAccessConfiguration
 {
     [CmdletBinding()]
@@ -82495,6 +82524,35 @@ function Set-CsOnlineVoicemailPolicy
     )
 }
 
+function Set-CsPhoneNumberTenantConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Boolean]
+        $AllowOnPremToOnlineMigration,
+
+        [Parameter()]
+        [System.Int32]
+        $AssignmentBlockedDays,
+
+        [Parameter()]
+        [System.Boolean]
+        $AssignmentBlockedForever,
+
+        [Parameter()]
+        [System.Boolean]
+        $AssignmentEmailEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Boolean]
+        $UnassignmentEmailEnabled
+    )
+}
 function Set-CsTeamsAIPolicy
 {
     [CmdletBinding()]
