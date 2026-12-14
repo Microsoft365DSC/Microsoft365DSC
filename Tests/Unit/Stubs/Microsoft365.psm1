@@ -79127,6 +79127,19 @@ function Get-CsPhoneNumberTenantConfiguration
         $ProxyUseDefaultCredentials
     )
 }
+function Get-CsTeamsAcsFederationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Get-CsTeamsExternalAccessConfiguration
 {
     [CmdletBinding()]
@@ -82551,6 +82564,39 @@ function Set-CsPhoneNumberTenantConfiguration
         [Parameter()]
         [System.Boolean]
         $UnassignmentEmailEnabled
+    )
+}
+function Set-CsTeamsAcsFederationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AllowedAcsResources,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableAcsUsers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $HideBannerForAllowedAcsUsers,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $LabelForAllowedAcsUsers,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $RequireAcsFederationForMeeting
     )
 }
 function Set-CsTeamsAIPolicy

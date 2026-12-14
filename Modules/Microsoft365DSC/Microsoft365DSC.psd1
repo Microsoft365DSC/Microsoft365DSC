@@ -606,6 +606,7 @@
     'SPOTenantSettings',
     'SPOTheme',
     'SPOUserProfileProperty',
+    'TeamsAcsFederationConfiguration',
     'TeamsAIPolicy',
     'TeamsApplicationInstance',
     'TeamsApplicationMeetingConfiguration',

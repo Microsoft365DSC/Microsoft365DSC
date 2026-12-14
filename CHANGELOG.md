@@ -4,6 +4,8 @@
 
 * M365DSCModuleMgmt
   * Updated the handling of linked module paths and PowerShell module installations.
+* TeamsAcsFederationConfiguration
+  * Initial release.
 * TeamsApplicationMeetingConfiguration
   * Initial release.
 * TeamsEventsPolicy
