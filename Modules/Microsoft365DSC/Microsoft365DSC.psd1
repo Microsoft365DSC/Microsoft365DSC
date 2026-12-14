@@ -639,6 +639,7 @@
     'TeamsGuestMessagingConfiguration',
     'TeamsIPPhonePolicy',
     'TeamsM365App',
+    'TeamsMediaConnectivityPolicy',
     'TeamsMeetingBroadcastConfiguration',
     'TeamsMeetingBroadcastPolicy',
     'TeamsMeetingConfiguration',

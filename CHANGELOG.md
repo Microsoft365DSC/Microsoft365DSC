@@ -12,6 +12,8 @@
   * Added property `HighBitrateForTownhall`.
 * TeamsExternalAccessConfiguration
   * Initial release.
+* TeamsMediaConnectivityPolicy
+  * Initial release.
 * TeamsMeetingBroadcastPolicy
   * Added property `Description`.
 * TeamsMeetingConfiguration
