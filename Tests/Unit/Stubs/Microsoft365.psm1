@@ -79179,6 +79179,19 @@ function Get-CsTeamsSipDevicesConfiguration
         $Identity
     )
 }
+function Get-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Get-CsTenantBlockedCallingNumbers
 {
     [CmdletBinding()]
@@ -79217,6 +79230,36 @@ function Get-CsOnlineApplicationInstance
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function New-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableSmsNotifications,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
         [Parameter()]
         [System.String]
         $Identity
@@ -84324,6 +84367,23 @@ function Set-CsTeamsVdiPolicy
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force
+    )
+}
+function Set-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableSmsNotifications,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Set-CsTenantBlockedCallingNumbers
