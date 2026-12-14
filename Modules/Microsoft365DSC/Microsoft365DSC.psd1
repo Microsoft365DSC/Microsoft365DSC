@@ -683,6 +683,7 @@
     'TeamsUserPolicyAssignment',
     'TeamsVdiPolicy',
     'TeamsVirtualAppointmentsPolicy',
+    'TeamsVoiceApplicationsPolicy',
     'TeamsVoiceRoute',
     'TeamsVoiceRoutingPolicy',
     'TeamsWorkloadPolicy',
