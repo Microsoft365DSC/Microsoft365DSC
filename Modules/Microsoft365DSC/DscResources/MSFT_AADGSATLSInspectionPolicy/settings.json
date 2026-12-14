@@ -1,0 +1,76 @@
+{
+  "resourceName": "AADGSATLSInspectionPolicy",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "networkaccess.tlsInspectionPolicy",
+    "odataSubtype": null,
+    "cmdletNoun": null,
+    "cmdletVerb": null,
+    "includeNavigationProperties": true,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [],
+  "description": "Configures TLS Inspection Policies in Global Secure Access (Entra).",
+  "roles": {
+    "read": [
+      "Global Reader",
+      "Global Secure Access Log Reader",
+      "Global Secure Access Administrator",
+      "Security Administrator"
+    ],
+    "update": [
+      "Global Secure Access Administrator",
+      "Security Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "NetworkAccess.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "NetworkAccess.ReadWrite.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "NetworkAccess.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "NetworkAccess.ReadWrite.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.NetworkAccess"
+  ],
+  "supportedEnvironments": [
+    "Global"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.NetworkAccess",
+      "cmdlets": [
+        "Get-MgBetaNetworkAccessTlInspectionPolicy",
+        "New-MgBetaNetworkAccessTlInspectionPolicy",
+        "New-MgBetaNetworkAccessTlInspectionPolicyRule",
+        "Remove-MgBetaNetworkAccessTlInspectionPolicy",
+        "Remove-MgBetaNetworkAccessTlInspectionPolicyRule",
+        "Update-MgBetaNetworkAccessTlInspectionPolicy",
+        "Update-MgBetaNetworkAccessTlInspectionPolicyRule"
+      ]
+    }
+  ]
+}

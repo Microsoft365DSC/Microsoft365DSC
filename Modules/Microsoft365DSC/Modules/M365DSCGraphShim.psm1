@@ -1693,6 +1693,63 @@ function Get-MgBetaApplication
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/applications" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaApplicationConnectorGroup
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ApplicationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ApplicationId') -and [System.String]::IsNullOrEmpty($ApplicationId)) { Write-Error -Message "Cannot bind argument to parameter 'ApplicationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/applications/$($ApplicationId)/connectorGroup" -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaDeviceAppManagementAndroidManagedAppProtection
 {
     [CmdletBinding()]
@@ -13528,6 +13585,199 @@ function Get-MgBetaNetworkAccessSettingCrossTenantAccess
     )
 
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/settings/crossTenantAccess" -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaNetworkAccessTlInspectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $TlsInspectionPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('TlsInspectionPolicyId') -and [System.String]::IsNullOrEmpty($TlsInspectionPolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'TlsInspectionPolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('TlsInspectionPolicyId') -and -not [System.String]::IsNullOrEmpty($TlsInspectionPolicyId)) { "/beta/networkAccess/tlsInspectionPolicies/$($TlsInspectionPolicyId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/tlsInspectionPolicies" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaNetworkAccessTlInspectionPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $TlsInspectionPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('TlsInspectionPolicyId') -and [System.String]::IsNullOrEmpty($TlsInspectionPolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'TlsInspectionPolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and -not [System.String]::IsNullOrEmpty($PolicyRuleId)) { "/beta/networkAccess/tlsInspectionPolicies/$($TlsInspectionPolicyId)/policyRules/$($PolicyRuleId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/tlsInspectionPolicies/$($TlsInspectionPolicyId)/policyRules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgBetaOnPremisePublishingProfileConnectorGroup
@@ -29529,6 +29779,147 @@ function New-MgBetaNetworkAccessForwardingPolicyRule
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/forwardingPolicies/$($ForwardingPolicyId)/policyRules" -Method 'POST' -ExtraExcludeParams @('ForwardingPolicyId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaNetworkAccessTlInspectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRules,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/tlsInspectionPolicies" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaNetworkAccessTlInspectionPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $TlsInspectionPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('TlsInspectionPolicyId') -and [System.String]::IsNullOrEmpty($TlsInspectionPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'TlsInspectionPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/tlsInspectionPolicies/$($TlsInspectionPolicyId)/policyRules" -Method 'POST' -ExtraExcludeParams @('TlsInspectionPolicyId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaOnPremisePublishingProfileConnectorGroup
 {
     [CmdletBinding()]
@@ -39068,6 +39459,125 @@ function Remove-MgBetaNetworkAccessForwardingPolicyRule
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/forwardingPolicies/$($ForwardingPolicyId)/policyRules/$($PolicyRuleId)" -ErrorAction $ErrorActionPreference
 }
 
+function Remove-MgBetaNetworkAccessTlInspectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $TlsInspectionPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('TlsInspectionPolicyId') -and [System.String]::IsNullOrEmpty($TlsInspectionPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'TlsInspectionPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/tlsInspectionPolicies/$($TlsInspectionPolicyId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaNetworkAccessTlInspectionPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $TlsInspectionPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('TlsInspectionPolicyId') -and [System.String]::IsNullOrEmpty($TlsInspectionPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'TlsInspectionPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/tlsInspectionPolicies/$($TlsInspectionPolicyId)/policyRules/$($PolicyRuleId)" -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgBetaOnPremisePublishingProfileConnectorGroup
 {
     [CmdletBinding()]
@@ -41241,6 +41751,75 @@ function Restore-MgBetaDirectoryDeletedItem
 
     if ($PSBoundParameters.ContainsKey('DirectoryObjectId') -and [System.String]::IsNullOrEmpty($DirectoryObjectId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'DirectoryObjectId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/directory/deletedItems/$($DirectoryObjectId)/restore" -Method 'POST' -ExtraExcludeParams @('DirectoryObjectId') -ErrorAction $ErrorActionPreference
+}
+
+function Set-MgBetaApplicationConnectorGroupByRef
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ApplicationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.String]
+        $OdataId,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $OdataType,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ApplicationId') -and [System.String]::IsNullOrEmpty($ApplicationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ApplicationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/applications/$($ApplicationId)/connectorGroup/`$ref" -Method 'PUT' -ExtraExcludeParams @('ApplicationId') -ErrorAction $ErrorActionPreference
 }
 
 function Set-MgBetaDeviceManagementConfigurationPolicyEnrollmentTimeDeviceMembershipTarget
@@ -51483,6 +52062,161 @@ function Update-MgBetaNetworkAccessSettingCrossTenantAccess
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/settings/crossTenantAccess" -Method 'PATCH' -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaNetworkAccessTlInspectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $TlsInspectionPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRules,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('TlsInspectionPolicyId') -and [System.String]::IsNullOrEmpty($TlsInspectionPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'TlsInspectionPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/tlsInspectionPolicies/$($TlsInspectionPolicyId)" -Method 'PATCH' -ExtraExcludeParams @('TlsInspectionPolicyId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaNetworkAccessTlInspectionPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $TlsInspectionPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('TlsInspectionPolicyId') -and [System.String]::IsNullOrEmpty($TlsInspectionPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'TlsInspectionPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/tlsInspectionPolicies/$($TlsInspectionPolicyId)/policyRules/$($PolicyRuleId)" -Method 'PATCH' -ExtraExcludeParams @('TlsInspectionPolicyId', 'PolicyRuleId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaOnPremisePublishingProfileConnectorGroup
 {
     [CmdletBinding()]
@@ -56382,6 +57116,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaAdminReportSetting',
     'Get-MgBetaAgreement',
     'Get-MgBetaApplication',
+    'Get-MgBetaApplicationConnectorGroup',
     'Get-MgBetaDeviceAppManagementAndroidManagedAppProtection',
     'Get-MgBetaDeviceAppManagementAndroidManagedAppProtectionApp',
     'Get-MgBetaDeviceAppManagementAndroidManagedAppProtectionAssignment',
@@ -56510,6 +57245,8 @@ Export-ModuleMember -Function @(
     'Get-MgBetaNetworkAccessForwardingProfilePolicy',
     'Get-MgBetaNetworkAccessSettingConditionalAccess',
     'Get-MgBetaNetworkAccessSettingCrossTenantAccess',
+    'Get-MgBetaNetworkAccessTlInspectionPolicy',
+    'Get-MgBetaNetworkAccessTlInspectionPolicyRule',
     'Get-MgBetaOnPremisePublishingProfileConnectorGroup',
     'Get-MgBetaOrganization',
     'Get-MgBetaOrganizationCertificateBasedAuthConfiguration',
@@ -56677,6 +57414,8 @@ Export-ModuleMember -Function @(
     'New-MgBetaNetworkAccessFilteringPolicyRule',
     'New-MgBetaNetworkAccessFilteringProfile',
     'New-MgBetaNetworkAccessForwardingPolicyRule',
+    'New-MgBetaNetworkAccessTlInspectionPolicy',
+    'New-MgBetaNetworkAccessTlInspectionPolicyRule',
     'New-MgBetaOnPremisePublishingProfileConnectorGroup',
     'New-MgBetaOrganizationCertificateBasedAuthConfiguration',
     'New-MgBetaPolicyActivityBasedTimeoutPolicy',
@@ -56800,6 +57539,8 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaNetworkAccessFilteringPolicyRule',
     'Remove-MgBetaNetworkAccessFilteringProfile',
     'Remove-MgBetaNetworkAccessForwardingPolicyRule',
+    'Remove-MgBetaNetworkAccessTlInspectionPolicy',
+    'Remove-MgBetaNetworkAccessTlInspectionPolicyRule',
     'Remove-MgBetaOnPremisePublishingProfileConnectorGroup',
     'Remove-MgBetaOrganizationCertificateBasedAuthConfiguration',
     'Remove-MgBetaPolicyActivityBasedTimeoutPolicy',
@@ -56837,6 +57578,7 @@ Export-ModuleMember -Function @(
     'Remove-MgPlannerTask',
     'Remove-MgUser',
     'Restore-MgBetaDirectoryDeletedItem',
+    'Set-MgBetaApplicationConnectorGroupByRef',
     'Set-MgBetaDeviceManagementConfigurationPolicyEnrollmentTimeDeviceMembershipTarget',
     'Set-MgBetaDeviceManagementDeviceEnrollmentConfiguration',
     'Set-MgBetaDeviceManagementDeviceEnrollmentConfigurationPriority',
@@ -56921,6 +57663,8 @@ Export-ModuleMember -Function @(
     'Update-MgBetaNetworkAccessForwardingProfilePolicy',
     'Update-MgBetaNetworkAccessSettingConditionalAccess',
     'Update-MgBetaNetworkAccessSettingCrossTenantAccess',
+    'Update-MgBetaNetworkAccessTlInspectionPolicy',
+    'Update-MgBetaNetworkAccessTlInspectionPolicyRule',
     'Update-MgBetaOnPremisePublishingProfileConnectorGroup',
     'Update-MgBetaOrganization',
     'Update-MgBetaOrganizationSettingItemInsight',
