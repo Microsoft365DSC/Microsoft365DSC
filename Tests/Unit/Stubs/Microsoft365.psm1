@@ -79153,6 +79153,19 @@ function Get-CsTeamsExternalAccessConfiguration
         $Identity
     )
 }
+function Get-CsTeamsMediaConnectivityPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Get-CsTeamsMultiTenantOrganizationConfiguration
 {
     [CmdletBinding()]
@@ -79235,6 +79248,23 @@ function Get-CsOnlineApplicationInstance
         $Identity
     )
 }
+function New-CsTeamsMediaConnectivityPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $DirectConnection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function New-CsTeamsVirtualAppointmentsPolicy
 {
     [CmdletBinding()]
@@ -79243,6 +79273,19 @@ function New-CsTeamsVirtualAppointmentsPolicy
         [System.Nullable`1[System.Boolean]]
         $EnableSmsNotifications,
 
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsTeamsMediaConnectivityPolicy
+{
+    [CmdletBinding()]
+    param(
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force,
@@ -83421,6 +83464,23 @@ function Set-CsTeamsFilesPolicy
         [Parameter()]
         [System.String]
         $SPChannelFilesTab
+    )
+}
+function Set-CsTeamsMediaConnectivityPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $DirectConnection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Set-CsTeamsMeetingConfiguration
