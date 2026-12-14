@@ -608,6 +608,7 @@
     'SPOUserProfileProperty',
     'TeamsAIPolicy',
     'TeamsApplicationInstance',
+    'TeamsApplicationMeetingConfiguration',
     'TeamsAppPermissionPolicy',
     'TeamsAppSetupPolicy',
     'TeamsAudioConferencingPolicy',
