@@ -608,6 +608,7 @@
     'SPOUserProfileProperty',
     'TeamsAcsFederationConfiguration',
     'TeamsAIPolicy',
+    'TeamsApplicationAccessPolicy',
     'TeamsApplicationInstance',
     'TeamsApplicationMeetingConfiguration',
     'TeamsAppPermissionPolicy',
