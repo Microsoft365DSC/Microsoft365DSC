@@ -48,6 +48,8 @@
   * Added property `Description`.
 * TeamsPhoneNumberTenantConfiguration
   * Initial release.
+* TeamsRoomVideoTeleConferencingPolicy
+  * Initial release.
 * TeamsSipDevicesConfiguration
   * Initial release.
 * TeamsTenantBlockedCallingNumbers
