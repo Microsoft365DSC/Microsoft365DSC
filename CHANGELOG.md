@@ -69,6 +69,10 @@
     resources.
   * Fixed the resource generator passing `Yes` as the instance id of singleton
     resources.
+* M365DSCUtil
+  * Applied workaround for loading `System.IO.Pipelines` separately in the PS7
+    session of the LCM only for versions prior to `7.6.7` since initial issue
+    was fixed for versions above.
 * DEPENDENCIES
   * Updated Az.Accounts to version 5.5.5.
   * Updated Az.ResourceGraph to version 1.3.0.
