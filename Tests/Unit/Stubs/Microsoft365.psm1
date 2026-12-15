@@ -79208,6 +79208,21 @@ function Get-CsTeamsCustomBannerText
         $Identity
     )
 }
+function Get-CsTeamsEducationAssignmentsAppPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+
 function Get-CsTeamsExternalAccessConfiguration
 {
     [CmdletBinding()]
@@ -83838,6 +83853,45 @@ function Set-CsTeamsCustomBannerText
         $Text
     )
 }
+function Set-CsTeamsEducationAssignmentsAppPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ParentDigestEnabledType,
+
+        [Parameter()]
+        [System.String]
+        $MakeCodeEnabledType,
+
+        [Parameter()]
+        [System.String]
+        $TurnItInEnabledType,
+
+        [Parameter()]
+        [System.String]
+        $TurnItInApiUrl,
+
+        [Parameter()]
+        [System.String]
+        $TurnItInApiKey,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-CsTeamsEmergencyCallingPolicy
 {
     [CmdletBinding()]
