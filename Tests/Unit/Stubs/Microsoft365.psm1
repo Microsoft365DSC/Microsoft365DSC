@@ -79947,6 +79947,25 @@ function Remove-CsOnlineAudioConferencingRoutingPolicy
     )
 }
 
+function Remove-CsOnlinePSTNGateway
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Remove-CsTeamsCustomBannerText
 {
     [CmdletBinding()]
@@ -83372,6 +83391,117 @@ function Set-CsOnlineAudioConferencingRoutingPolicy
         [Parameter()]
         [System.String]
         $RouteType,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-CsOnlinePSTNGateway
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $BypassMode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $FailoverResponseCodes,
+
+        [Parameter()]
+        [System.Int32]
+        $FailoverTimeSeconds,
+
+        [Parameter()]
+        [System.Boolean]
+        $ForwardCallHistory,
+
+        [Parameter()]
+        [System.Boolean]
+        $ForwardPai,
+
+        [Parameter()]
+        [System.Boolean]
+        $GatewayLbrEnabledUserOverride,
+
+        [Parameter()]
+        [System.String]
+        $GatewaySiteId,
+
+        [Parameter()]
+        [System.Boolean]
+        $GatewaySiteLbrEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $InboundPstnNumberTranslationRules,
+
+        [Parameter()]
+        [System.Object]
+        $InboundTeamsNumberTranslationRules,
+
+        [Parameter()]
+        [System.String]
+        $InviteWithReplaces,
+
+        [Parameter()]
+        [System.String]
+        $IPAddressVersion,
+
+        [Parameter()]
+        [System.Nullable`1[System.Int32]]
+        $MaxConcurrentSessions,
+
+        [Parameter()]
+        [System.Boolean]
+        $MediaBypass,
+
+        [Parameter()]
+        [System.String]
+        $MediaRelayRoutingLocationOverride,
+
+        [Parameter()]
+        [System.Object]
+        $OutboundPstnNumberTranslationRules,
+
+        [Parameter()]
+        [System.Object]
+        $OutboundTeamsNumberTranslationRules,
+
+        [Parameter()]
+        [System.Boolean]
+        $PidfLoSupported,
+
+        [Parameter()]
+        [System.String]
+        $ProxySbc,
+
+        [Parameter()]
+        [System.Boolean]
+        $SendSipOptions,
+
+        [Parameter()]
+        [System.Int32]
+        $SipSignalingPort,
 
         [Parameter()]
         [System.String]
@@ -88117,7 +88247,15 @@ function New-CsOnlinePSTNGateway
 
         [Parameter()]
         [System.Nullable`1[System.Int32]]
-        $MaxConcurrentSessions
+        $MaxConcurrentSessions,
+
+        [Parameter()]
+        [System.String]
+        $InviteWithReplaces,
+
+        [Parameter()]
+        [System.String]
+        $IPAddressVersion
     )
 }
 function New-CsOnlineVoiceRoute
