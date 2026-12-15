@@ -58,6 +58,8 @@
   * Initial release.
 * TeamsUpgradeConfiguration
   * Added property `BlockLegacyAuthorization`.
+* TeamsVideoInteropServiceProvider
+  * Initial release.
 * TeamsVirtualAppointmentsPolicy
   * Initial release.
 * TeamsVoiceApplicationsPolicy

@@ -79363,6 +79363,25 @@ function Get-CsTenantBlockedCallingNumbers
         $MsftInternalProcessingMode
     )
 }
+function Get-CsVideoInteropServiceProvider
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+
 function New-CsApplicationAccessPolicy
 {
     [CmdletBinding()]
@@ -79742,6 +79761,45 @@ function New-CsTeamsWorkLocationDetectionPolicy
         $UserSettingsDefault
     )
 }
+function New-CsVideoInteropServiceProvider
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $TenantKey,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $AadApplicationIds,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowAppGuestJoinsAsAuthenticated,
+
+        [Parameter()]
+        [System.String]
+        $InstructionUri,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Remove-CsApplicationAccessPolicy
 {
     [CmdletBinding()]
@@ -79863,6 +79921,25 @@ function Remove-CsTeamsWorkLocationDetectionPolicy
         $Identity
     )
 }
+function Remove-CsVideoInteropServiceProvider
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-CsApplicationAccessPolicy
 {
     [CmdletBinding()]
@@ -85411,6 +85488,41 @@ function Set-CsTenantBlockedCallingNumbers
         $Name
     )
 }
+function Set-CsVideoInteropServiceProvider
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $AadApplicationIds,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowAppGuestJoinsAsAuthenticated,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $InstructionUri,
+
+        [Parameter()]
+        [System.String]
+        $TenantKey,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-Team
 {
     [CmdletBinding()]
