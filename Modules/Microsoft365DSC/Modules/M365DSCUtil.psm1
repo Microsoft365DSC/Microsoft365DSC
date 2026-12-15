@@ -2780,12 +2780,16 @@ function Initialize-PowerShellCoreSession
         Invoke-Command -Session $script:PSCoreSession -ArgumentList $script:M365DSCModuleManifestPath -ErrorAction Stop -ScriptBlock {
             param ($ModuleManifestPath)
 
-            # TODO: Remove once https://github.com/PowerShell/PowerShell-Native/issues/114 and new PowerShell version is released
-            $pipelinesPath = Join-Path -Path $PSHOME -ChildPath 'System.IO.Pipelines.dll'
-            $pipelinesLoaded = [System.AppDomain]::CurrentDomain.GetAssemblies() | Where-Object -FilterScript { $_.GetName().Name -eq 'System.IO.Pipelines' }
-            if ($null -eq $pipelinesLoaded -and (Test-Path -Path $pipelinesPath))
+            # Workaround for https://github.com/PowerShell/PowerShell-Native/issues/114
+            # is already fixed but versions prior to 7.6.7 still need it
+            if ([Version]$PSVersionTable.PSVersion -lt [Version]'7.6.7')
             {
-                $null = [System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromAssemblyPath($pipelinesPath)
+                $pipelinesPath = Join-Path -Path $PSHOME -ChildPath 'System.IO.Pipelines.dll'
+                $pipelinesLoaded = [System.AppDomain]::CurrentDomain.GetAssemblies() | Where-Object -FilterScript { $_.GetName().Name -eq 'System.IO.Pipelines' }
+                if ($null -eq $pipelinesLoaded -and (Test-Path -Path $pipelinesPath))
+                {
+                    $null = [System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromAssemblyPath($pipelinesPath)
+                }
             }
 
             $previousVerbosePreference = $global:VerbosePreference
