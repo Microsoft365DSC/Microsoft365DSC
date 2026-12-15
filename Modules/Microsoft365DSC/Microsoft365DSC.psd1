@@ -656,6 +656,7 @@
     'TeamsMultiTenantOrganizationConfiguration',
     'TeamsNetworkRoamingPolicy',
     'TeamsNotificationAndFeedsPolicy',
+    'TeamsOnlineAudioConferencingRoutingPolicy',
     'TeamsOnlineSchedule',
     'TeamsOnlineVoicemailPolicy',
     'TeamsOnlineVoicemailUserSettings',

@@ -46,6 +46,8 @@
   * Added properties `FileTypeBlockList` and `FileTypeCustomizationSetting`.
 * TeamsMultiTenantOrganizationConfiguration
   * Initial release.
+* TeamsOnlineAudioConferencingRoutingPolicy
+  * Initial release.
 * TeamsOnlineVoicemailPolicy
   * Added property `Description`.
 * TeamsPhoneNumberTenantConfiguration

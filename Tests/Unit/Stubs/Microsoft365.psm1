@@ -79149,6 +79149,25 @@ function Get-CsInboundExemptNumberPattern
         $MsftInternalProcessingMode
     )
 }
+function Get-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+
 function Get-CsPhoneNumberTenantConfiguration
 {
     [CmdletBinding()]
@@ -79382,6 +79401,45 @@ function Get-CsVideoInteropServiceProvider
     )
 }
 
+function Grant-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.String]
+        $PolicyName,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Global,
+
+        [Parameter()]
+        [System.String]
+        $Group,
+
+        [Parameter()]
+        [System.Nullable`1[System.Int32]]
+        $Rank,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function New-CsApplicationAccessPolicy
 {
     [CmdletBinding()]
@@ -79491,6 +79549,37 @@ function Get-CsOnlineApplicationInstance
         $Identity
     )
 }
+function New-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Object]
+        $OnlinePstnUsages,
+
+        [Parameter()]
+        [System.String]
+        $RouteType,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function New-CsTeamsCustomBannerText
 {
     [CmdletBinding()]
@@ -79839,6 +79928,25 @@ function Remove-CsInboundExemptNumberPattern
         $MsftInternalProcessingMode
     )
 }
+function Remove-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Remove-CsTeamsCustomBannerText
 {
     [CmdletBinding()]
@@ -83241,6 +83349,37 @@ function Set-CsAutoAttendant
         [System.Management.Automation.SwitchParameter]
         $Force
 
+    )
+}
+
+function Set-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $OnlinePstnUsages,
+
+        [Parameter()]
+        [System.String]
+        $RouteType,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
     )
 }
 

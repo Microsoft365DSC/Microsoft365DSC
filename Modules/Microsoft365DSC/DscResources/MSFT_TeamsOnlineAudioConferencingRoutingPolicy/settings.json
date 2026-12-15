@@ -1,0 +1,51 @@
+{
+  "resourceName": "TeamsOnlineAudioConferencingRoutingPolicy",
+  "generatedFrom": {
+    "workload": "MicrosoftTeams",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "CsOnlineAudioConferencingRoutingPolicy",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "RouteType",
+      "reason": "NotConfigurable",
+      "note": "Reserved for internal Microsoft use."
+    }
+  ],
+  "description": "This resource configures Teams online audio conferencing routing policies.",
+  "roles": {
+    "read": [
+      "Teams Reader"
+    ],
+    "update": [
+      "Teams Administrator"
+    ]
+  },
+  "permissions": {},
+  "requiredModules": [
+    "MicrosoftTeams"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "MicrosoftTeams",
+      "cmdlets": [
+        "Get-CsOnlineAudioConferencingRoutingPolicy",
+        "New-CsOnlineAudioConferencingRoutingPolicy",
+        "Remove-CsOnlineAudioConferencingRoutingPolicy",
+        "Set-CsOnlineAudioConferencingRoutingPolicy"
+      ]
+    }
+  ]
+}
