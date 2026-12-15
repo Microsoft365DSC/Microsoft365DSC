@@ -1,0 +1,45 @@
+{
+  "resourceName": "TeamsInboundExemptNumberPattern",
+  "generatedFrom": {
+    "workload": "MicrosoftTeams",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "CsInboundExemptNumberPattern",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [],
+  "description": "This resource configures number patterns that are exempt from inbound call blocking.",
+  "roles": {
+    "read": [
+      "Teams Reader"
+    ],
+    "update": [
+      "Teams Administrator"
+    ]
+  },
+  "permissions": {},
+  "requiredModules": [
+    "MicrosoftTeams"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "MicrosoftTeams",
+      "cmdlets": [
+        "Get-CsInboundExemptNumberPattern",
+        "New-CsInboundExemptNumberPattern",
+        "Remove-CsInboundExemptNumberPattern",
+        "Set-CsInboundExemptNumberPattern"
+      ]
+    }
+  ]
+}

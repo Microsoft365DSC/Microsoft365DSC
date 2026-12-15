@@ -79115,6 +79115,23 @@ function Get-CsApplicationMeetingConfiguration
         $MsftInternalProcessingMode
     )
 }
+function Get-CsInboundExemptNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function Get-CsPhoneNumberTenantConfiguration
 {
     [CmdletBinding()]
@@ -79273,6 +79290,35 @@ function New-CsApplicationAccessPolicy
         $MsftInternalProcessingMode
     )
 }
+function New-CsInboundExemptNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.String]
+        $Pattern
+    )
+}
 function New-CsOnlineApplicationInstance
 {
     [CmdletBinding()]
@@ -79367,6 +79413,19 @@ function Remove-CsApplicationAccessPolicy
         $MsftInternalProcessingMode
     )
 }
+function Remove-CsInboundExemptNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
 function Remove-CsTeamsMediaConnectivityPolicy
 {
     [CmdletBinding()]
@@ -79442,6 +79501,31 @@ function Set-CsApplicationMeetingConfiguration
         [Parameter()]
         [System.String]
         $MsftInternalProcessingMode
+    )
+}
+function Set-CsInboundExemptNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Pattern
     )
 }
 function Set-CsOnlineApplicationInstance
