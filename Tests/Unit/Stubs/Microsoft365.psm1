@@ -79290,6 +79290,19 @@ function Get-CsTeamsVirtualAppointmentsPolicy
         $Identity
     )
 }
+function Get-CsTeamsVoiceApplicationsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Get-CsTeamsWorkLocationDetectionPolicy
 {
     [CmdletBinding()]
@@ -79529,6 +79542,155 @@ function New-CsTeamsVirtualAppointmentsPolicy
         $Identity
     )
 }
+function New-CsTeamsVoiceApplicationsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantAfterHoursGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantAfterHoursRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidayGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidayRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidaysChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantLanguageChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantTimeZoneChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueAgentOptChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueConferenceModeChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueLanguageChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueMembershipChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueMusicOnHoldChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueNoAgentSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueNoAgentsRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOptOutChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOverflowRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOverflowSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueuePresenceBasedRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueRoutingMethodChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueTimeoutRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueTimeoutSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueWelcomeGreetingChange,
+
+        [Parameter()]
+        [System.String]
+        $CallQueueAgentMonitorMode,
+
+        [Parameter()]
+        [System.String]
+        $CallQueueAgentMonitorNotificationMode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalAgentMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalAutoAttendantMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalCallQueueMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeAgentMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeAutoAttendantMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeCallQueueMetricsPermission
+    )
+}
 function New-CsTeamsWorkLocationDetectionPolicy
 {
     [CmdletBinding()]
@@ -79633,6 +79795,19 @@ function Remove-CsTeamsRoomVideoTeleConferencingPolicy
     )
 }
 function Remove-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsTeamsVoiceApplicationsPolicy
 {
     [CmdletBinding()]
     param(
@@ -84935,6 +85110,155 @@ function Set-CsTeamsVirtualAppointmentsPolicy
         [Parameter()]
         [System.String]
         $Identity
+    )
+}
+function Set-CsTeamsVoiceApplicationsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantAfterHoursGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantAfterHoursRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidayGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidayRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidaysChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantLanguageChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantTimeZoneChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueAgentOptChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueConferenceModeChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueLanguageChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueMembershipChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueMusicOnHoldChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueNoAgentSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueNoAgentsRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOptOutChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOverflowRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOverflowSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueuePresenceBasedRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueRoutingMethodChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueTimeoutRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueTimeoutSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueWelcomeGreetingChange,
+
+        [Parameter()]
+        [System.String]
+        $CallQueueAgentMonitorMode,
+
+        [Parameter()]
+        [System.String]
+        $CallQueueAgentMonitorNotificationMode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalAgentMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalAutoAttendantMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalCallQueueMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeAgentMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeAutoAttendantMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeCallQueueMetricsPermission
     )
 }
 function Set-CsTeamsWorkLocationDetectionPolicy

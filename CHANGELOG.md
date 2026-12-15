@@ -58,6 +58,8 @@
   * Added property `BlockLegacyAuthorization`.
 * TeamsVirtualAppointmentsPolicy
   * Initial release.
+* TeamsVoiceApplicationsPolicy
+  * Initial release.
 * TeamsWorkLocationDetectionPolicy
   * Initial release.
 * M365DSCResourceGenerator
