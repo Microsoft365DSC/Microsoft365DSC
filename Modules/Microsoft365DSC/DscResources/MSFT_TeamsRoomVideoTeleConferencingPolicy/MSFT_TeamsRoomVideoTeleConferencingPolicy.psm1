@@ -116,7 +116,7 @@ class TeamsRoomVideoTeleConferencingPolicy : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity             = $this.Identity
                 AreaCode             = $instance.AreaCode
                 Description          = $instance.Description
@@ -126,7 +126,9 @@ class TeamsRoomVideoTeleConferencingPolicy : M365DSCResourceBase
                 ReceiveExternalCalls = $instance.ReceiveExternalCalls
                 ReceiveInternalCalls = $instance.ReceiveInternalCalls
                 Ensure               = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

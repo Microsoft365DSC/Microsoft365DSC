@@ -69,11 +69,13 @@ class TeamsTenantBlockedCallingNumbers : M365DSCResourceBase
 
             $config = Get-CsTenantBlockedCallingNumbers -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance = 'Yes'
                 Enabled          = $config.Enabled
                 Name             = $config.Name
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

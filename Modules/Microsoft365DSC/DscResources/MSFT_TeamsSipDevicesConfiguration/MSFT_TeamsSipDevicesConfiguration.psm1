@@ -66,10 +66,12 @@ class TeamsSipDevicesConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsSipDevicesConfiguration -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance = 'Yes'
                 BulkSignIn       = $config.BulkSignIn
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

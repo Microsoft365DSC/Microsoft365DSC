@@ -228,7 +228,7 @@ class TeamsVoiceApplicationsPolicy : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity                                            = $this.Identity
                 Description                                         = $instance.Description
                 AllowAutoAttendantBusinessHoursGreetingChange       = $instance.AllowAutoAttendantBusinessHoursGreetingChange
@@ -265,7 +265,9 @@ class TeamsVoiceApplicationsPolicy : M365DSCResourceBase
                 HistoricalCallQueueMetricsPermission                = $instance.HistoricalCallQueueMetricsPermission
                 HistoricalAgentMetricsPermission                    = $instance.HistoricalAgentMetricsPermission
                 Ensure                                              = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

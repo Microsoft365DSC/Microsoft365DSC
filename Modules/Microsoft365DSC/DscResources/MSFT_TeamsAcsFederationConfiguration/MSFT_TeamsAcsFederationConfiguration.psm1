@@ -82,14 +82,16 @@ class TeamsAcsFederationConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsAcsFederationConfiguration -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance               = 'Yes'
                 AllowedAcsResources            = [System.String[]] $config.AllowedAcsResources
                 EnableAcsUsers                 = $config.EnableAcsUsers
                 HideBannerForAllowedAcsUsers   = $config.HideBannerForAllowedAcsUsers
                 LabelForAllowedAcsUsers        = $config.LabelForAllowedAcsUsers
                 RequireAcsFederationForMeeting = $config.RequireAcsFederationForMeeting
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {
