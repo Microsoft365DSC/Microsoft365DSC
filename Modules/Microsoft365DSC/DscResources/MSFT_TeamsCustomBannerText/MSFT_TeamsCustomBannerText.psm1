@@ -78,7 +78,7 @@ class TeamsCustomBannerText : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $instance = Get-CsTeamsCustomBannerText -ErrorAction Stop | Where-Object -Property Id -EQ $this.Id
+                $instance = Get-CsTeamsCustomBannerText -Id $this.Id -ErrorAction SilentlyContinue
             }
             else
             {
