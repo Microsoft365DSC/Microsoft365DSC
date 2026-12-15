@@ -625,6 +625,7 @@
     'TeamsClientConfiguration',
     'TeamsComplianceRecordingPolicy',
     'TeamsCortanaPolicy',
+    'TeamsCustomBannerText',
     'TeamsDialInConferencingTenantSettings',
     'TeamsEmergencyCallingPolicy',
     'TeamsEmergencyCallRoutingPolicy',

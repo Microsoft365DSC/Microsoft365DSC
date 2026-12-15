@@ -79174,6 +79174,23 @@ function Get-CsTeamsAcsFederationConfiguration
         $Identity
     )
 }
+function Get-CsTeamsCustomBannerText
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Get-CsTeamsExternalAccessConfiguration
 {
     [CmdletBinding()]
@@ -79345,6 +79362,31 @@ function Get-CsOnlineApplicationInstance
         $Identity
     )
 }
+function New-CsTeamsCustomBannerText
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Text
+    )
+}
 function New-CsTeamsMediaConnectivityPolicy
 {
     [CmdletBinding()]
@@ -79424,6 +79466,23 @@ function Remove-CsInboundExemptNumberPattern
         [Parameter()]
         [System.String]
         $MsftInternalProcessingMode
+    )
+}
+function Remove-CsTeamsCustomBannerText
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Remove-CsTeamsMediaConnectivityPolicy
@@ -83414,6 +83473,31 @@ function Set-CsTeamsComplianceRecordingPolicy
         [Parameter()]
         [System.Boolean]
         $Enabled
+    )
+}
+function Set-CsTeamsCustomBannerText
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Text
     )
 }
 function Set-CsTeamsEmergencyCallingPolicy

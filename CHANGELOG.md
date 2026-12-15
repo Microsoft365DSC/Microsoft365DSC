@@ -19,6 +19,8 @@
   * Initial release.
 * TeamsApplicationMeetingConfiguration
   * Initial release.
+* TeamsCustomBannerText
+  * Initial release.
 * TeamsEventsPolicy
   * Added property `HighBitrateForTownhall`.
 * TeamsExternalAccessConfiguration
