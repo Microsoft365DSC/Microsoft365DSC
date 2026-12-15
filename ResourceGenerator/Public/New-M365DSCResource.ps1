@@ -46,7 +46,10 @@
     only exists there.
 
 .PARAMETER ParametersToSkip
-    Specifies property names to leave out of the generated resource.
+    Specifies property names to leave out of the generated resource. An entry is a name, or a
+    hashtable with Name, Reason and Note that settings.json records for the left out property,
+    for example @{ Name = 'InboundBlockedNumberPatterns'; Reason = 'OwnedByOtherResource';
+    Note = 'TeamsInboundBlockedNumberPattern manages each blocked number pattern.' }.
 
 .PARAMETER CreateOnlyProperties
     Specifies property names the service accepts on create and rejects on update, such as the
@@ -119,7 +122,7 @@ function New-M365DSCResource
         $APIVersion = 'v1.0',
 
         [Parameter()]
-        [System.String[]]
+        [System.Object[]]
         $ParametersToSkip = @(),
 
         [Parameter()]

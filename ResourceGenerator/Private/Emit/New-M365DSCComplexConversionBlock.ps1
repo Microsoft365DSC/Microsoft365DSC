@@ -181,9 +181,9 @@ function New-M365DSCHashtableMappingBlock
         {
             $value = "'Yes'"
         }
-        elseif ($ResourceModel.Workload -eq 'MicrosoftTeams' -and $property.IsKey)
+        elseif ($null -ne $ResourceModel.Cmdlets.IdentityPrefix -and $property.IsKey)
         {
-            # Teams returns a policy Identity as Tag:<Identity>.
+            # The service returns the key with its prefix, such as Tag:<Identity>.
             $value = "`$this.$name"
         }
         elseif ($property.IsComplex)

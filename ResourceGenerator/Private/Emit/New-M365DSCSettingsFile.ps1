@@ -296,7 +296,7 @@ function Get-M365DSCGeneratedFromBlock
     Specifies the resource model.
 
 .OUTPUTS
-    One entry per skipped property, with the reason and an empty note.
+    One entry per skipped property, with its reason and note.
 #>
 function Get-M365DSCExcludedPropertyBlock
 {
@@ -325,10 +325,17 @@ function Get-M365DSCExcludedPropertyBlock
             $reason = $ResourceModel.ExcludedPropertyReasons[$name]
         }
 
+        $note = ''
+        if ($null -ne $ResourceModel.PSObject.Properties['ExcludedPropertyNotes'] -and
+            $ResourceModel.ExcludedPropertyNotes.ContainsKey($name))
+        {
+            $note = $ResourceModel.ExcludedPropertyNotes[$name]
+        }
+
         $entries += [ordered]@{
             name   = $name
             reason = $reason
-            note   = ''
+            note   = $note
         }
     }
 

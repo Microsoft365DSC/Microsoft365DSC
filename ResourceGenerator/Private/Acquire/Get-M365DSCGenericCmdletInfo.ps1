@@ -42,7 +42,8 @@ function Get-M365DSCGenericCmdletInfo
         'Verbose', 'Debug', 'ErrorAction', 'WarningAction', 'InformationAction', 'ErrorVariable',
         'WarningVariable', 'InformationVariable', 'OutVariable', 'OutBuffer', 'PipelineVariable',
         'WhatIf', 'Confirm', 'ProgressAction', 'Break', 'HttpPipelineAppend', 'HttpPipelinePrepend',
-        'Proxy', 'ProxyCredential', 'ProxyUseDefaultCredentials'
+        'Proxy', 'ProxyCredential', 'ProxyUseDefaultCredentials', 'Force', 'Instance', 'Body', 'InputObject',
+        'PassThru', 'AsJob'
     )
 
     $cmdletName = "$CmdLetVerb-$CmdLetNoun"
@@ -71,19 +72,25 @@ function Get-M365DSCGenericCmdletInfo
             })
     }
 
-    if ($Workload -eq 'MicrosoftTeams')
-    {
-        $commonParameters += @('Force', 'Instance', 'Body', 'InputObject', 'PassThru', 'AsJob')
-    }
-
     $parameters = @($parameters | Where-Object -FilterScript {
             $_.Name -notin $commonParameters -and -not $_.Name.StartsWith('MsftInternal')
         })
 
+    # Teams keys every instance by Identity, lists policies as Tag:<Identity> and names a singleton Global.
+    $identityPrefix = $null
+    $singletonIdentity = $null
+    $filterDefault = $null
+    if ($Workload -eq 'MicrosoftTeams')
+    {
+        $identityPrefix = 'Tag:'
+        $singletonIdentity = 'Global'
+        $filterDefault = '*'
+    }
+
     $primaryKey = ''
     $identityParameter = $parameters | Where-Object -FilterScript { $_.Name -eq 'Identity' } | Select-Object -First 1
     $nameKeyParameter = $parameters | Where-Object -FilterScript { $_.IsMandatory -and $_.Name -in @('Identity', 'Name') } | Select-Object -First 1
-    if ($Workload -eq 'MicrosoftTeams' -and $null -ne $identityParameter)
+    if ($null -ne $identityPrefix -and $null -ne $identityParameter)
     {
         $primaryKey = 'Identity'
     }
@@ -143,13 +150,9 @@ function Get-M365DSCGenericCmdletInfo
 
         $isKey = $parameter.Name -eq $primaryKey
 
-        $parameterType = $parameter.ParameterType
-        if ($Workload -eq 'MicrosoftTeams')
-        {
-            $parameterType = Resolve-M365DSCTeamsParameterType -ParameterType $parameterType `
-                -CmdletName $cmdletName `
-                -ParameterName $parameter.Name
-        }
+        $parameterType = Resolve-M365DSCParameterType -ParameterType $parameter.ParameterType `
+            -CmdletName $cmdletName `
+            -ParameterName $parameter.Name
         $isArray = $parameterType.IsArray
         $typeName = $parameterType.FullName
         if ($isArray)
@@ -166,6 +169,10 @@ function Get-M365DSCGenericCmdletInfo
         if ($elementType.IsEnum)
         {
             $enumValues = [System.String[]] [System.Enum]::GetNames($elementType)
+        }
+        elseif ($typeName -eq 'System.String' -and -not $isArray -and -not $isKey)
+        {
+            $enumValues = Get-M365DSCPossibleValue -Description $description
         }
         elseif ($typeName -notlike 'System.*' -or $typeName -in @('System.Object', 'System.Management.Automation.PSObject'))
         {
@@ -185,14 +192,17 @@ function Get-M365DSCGenericCmdletInfo
 
     # Which cmdlets exist decides what Set() can do and what the tests mock.
     $result = @{
-        Workload      = $Workload
-        PrimaryKey    = $primaryKey
-        Properties    = $models
-        GetCmdlet     = "Get-$CmdLetNoun"
-        NewCmdlet     = "New-$CmdLetNoun"
-        UpdateCmdlet  = "Set-$CmdLetNoun"
-        RemoveCmdlet  = "Remove-$CmdLetNoun"
-        Warnings      = $warnings
+        Workload          = $Workload
+        PrimaryKey        = $primaryKey
+        Properties        = $models
+        GetCmdlet         = "Get-$CmdLetNoun"
+        NewCmdlet         = "New-$CmdLetNoun"
+        UpdateCmdlet      = "Set-$CmdLetNoun"
+        RemoveCmdlet      = "Remove-$CmdLetNoun"
+        Warnings          = $warnings
+        IdentityPrefix    = $identityPrefix
+        SingletonIdentity = $singletonIdentity
+        FilterDefault     = $filterDefault
     }
 
     foreach ($operation in @('Get', 'New', 'Update', 'Remove'))
@@ -322,7 +332,7 @@ function Get-M365DSCGenericLookup
 
 <#
 .SYNOPSIS
-    Resolves the type a Teams cmdlet parameter has in a configuration.
+    Resolves the type a cmdlet parameter has in a configuration.
 
 .DESCRIPTION
     Nullable[T] becomes T and PSListModifier[T] becomes T[]. The ConfigAPI wrappers declare list
@@ -340,7 +350,7 @@ function Get-M365DSCGenericLookup
 .OUTPUTS
     The resolved type, or the declared type when nothing applies.
 #>
-function Resolve-M365DSCTeamsParameterType
+function Resolve-M365DSCParameterType
 {
     [CmdletBinding()]
     [OutputType([System.Type])]
@@ -388,6 +398,53 @@ function Resolve-M365DSCTeamsParameterType
     return $ParameterType
 }
 
+$script:M365DSCPossibleValuePattern = '(?i)\b(?:possible|supported|allowed|valid)\s+values(?:\s+are)?\s*:?\s*(?<list>.+?)(?=\.(?:\s|$)|\s+When\s|$)|\bValues?:\s*(?<list>.+?)(?=\.(?:\s|$)|$)'
+
+<#
+.SYNOPSIS
+    Reads the allowed values of a string parameter from its help text.
+
+.DESCRIPTION
+    Help lists the values in prose, for example 'Possible values are: Enabled, Disabled' or
+    'Supported values: Disabled | Monitor'. Only a list of at least two plain words counts.
+
+.PARAMETER Description
+    Specifies the plain parameter description.
+
+.OUTPUTS
+    The allowed values, or an empty array when the help text lists none.
+#>
+function Get-M365DSCPossibleValue
+{
+    [CmdletBinding()]
+    [OutputType([System.String[]])]
+    param
+    (
+        [Parameter()]
+        [AllowEmptyString()]
+        [System.String]
+        $Description
+    )
+
+    $listMatch = [System.Text.RegularExpressions.Regex]::Match($Description, $script:M365DSCPossibleValuePattern)
+    if (-not $listMatch.Success)
+    {
+        return [System.String[]] @()
+    }
+
+    $values = @([System.Text.RegularExpressions.Regex]::Split($listMatch.Groups['list'].Value, '\s*(?:,|\||\band\b|\bor\b)\s*') |
+            ForEach-Object -Process { $_.Trim(' ', "'", '`', '"') } |
+            Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
+
+    $invalidValues = @($values | Where-Object -FilterScript { $_ -notmatch '^[A-Za-z][A-Za-z0-9]*$' })
+    if ($values.Count -lt 2 -or $invalidValues.Count -gt 0)
+    {
+        return [System.String[]] @()
+    }
+
+    return [System.String[]] $values
+}
+
 <#
 .SYNOPSIS
     Returns the mandatory parameter names of a cmdlet's default parameter set.
@@ -425,7 +482,8 @@ function Get-M365DSCMandatoryParameterName
     Turns cmdlet help text into a plain one-line property description.
 
 .DESCRIPTION
-    Strips callouts and links, and turns PARAMVALUE and list items into sentences.
+    Strips callouts, links and code marks, and turns PARAMVALUE, list items and allowed values into
+    sentences.
 
 .PARAMETER Description
     Specifies the raw help text.
@@ -447,15 +505,18 @@ function ConvertTo-M365DSCPlainDescription
     }
 
     $result = $Description.Replace('"', "'")
+    $result = $result -replace '`', ''
     $result = $result -replace '>\s*\[!(NOTE|IMPORTANT|WARNING|TIP|CAUTION)\]', ''
     $result = $result -replace '\s*\(https?://[^)\s]*\)\s*', ' '
     $result = [System.Text.RegularExpressions.Regex]::Replace($result, 'PARAMVALUE:\s*([^.]+?)\s*(\.|$)', {
             param($match)
             $values = @($match.Groups[1].Value -split '\s*\|\s*' | Where-Object -FilterScript { -not [System.String]::IsNullOrWhiteSpace($_) })
-            'Possible values are ' + ($values -join ', ') + '.'
+            'Possible values are: ' + ($values -join ', ') + '.'
         })
     $result = $result -replace '(^|\s)>\s', '$1'
     $result = ($result -replace '\s+', ' ').Trim()
+    $result = $result -replace '^Applicable: Microsoft Teams ', ''
+    $result = $result -replace '^This (?:parameter|property|setting) specifies', 'Specifies'
 
     foreach ($listMarker in @('\s+\d+\.\s+(?=\S)', '\s+-\s+(?=\S)'))
     {
@@ -481,6 +542,19 @@ function ConvertTo-M365DSCPlainDescription
             $sentence
         }
         $result = $sentences -join ' '
+    }
+
+    $possibleValues = Get-M365DSCPossibleValue -Description $result
+    if ($possibleValues.Count -gt 0)
+    {
+        $listMatch = [System.Text.RegularExpressions.Regex]::Match($result, $script:M365DSCPossibleValuePattern)
+        $remainder = $result.Substring($listMatch.Index + $listMatch.Length)
+        $sentence = "Possible values are: $($possibleValues -join ', ')"
+        if (-not [System.String]::IsNullOrWhiteSpace($remainder) -and $remainder -notmatch '^\s*\.')
+        {
+            $sentence += '.'
+        }
+        $result = ($result.Substring(0, $listMatch.Index) + $sentence + $remainder).Trim()
     }
 
     return $result

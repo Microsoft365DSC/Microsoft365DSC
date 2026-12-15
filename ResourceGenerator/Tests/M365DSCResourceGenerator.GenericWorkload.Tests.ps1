@@ -164,10 +164,10 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'Members' }).ClrType | Should -Be 'System.String[]'
         }
 
-        It 'Keeps Force for a cmdlet of another workload' {
+        It 'Leaves out Force for a cmdlet of another workload too' {
             $exchangeInfo = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'M365DSCFakeWidget' -Workload 'ExchangeOnline' -WarningAction SilentlyContinue
 
-            $exchangeInfo.Properties.Name | Should -Contain 'Force'
+            $exchangeInfo.Properties.Name | Should -Not -Contain 'Force'
         }
 
         It 'Detects NameFilter as the filter parameter and -First/-Skip as paging' {
@@ -317,9 +317,9 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
                 return [PSCustomObject] @{ type = [PSCustomObject] @{ name = 'String' } }
             }
 
-            Resolve-M365DSCTeamsParameterType -ParameterType ([System.Object]) -CmdletName 'New-CsFake' -ParameterName 'AppIds' |
+            Resolve-M365DSCParameterType -ParameterType ([System.Object]) -CmdletName 'New-CsFake' -ParameterName 'AppIds' |
                 Should -Be ([System.String[]])
-            Resolve-M365DSCTeamsParameterType -ParameterType ([System.Object]) -CmdletName 'New-CsFake' -ParameterName 'Pattern' |
+            Resolve-M365DSCParameterType -ParameterType ([System.Object]) -CmdletName 'New-CsFake' -ParameterName 'Pattern' |
                 Should -Be ([System.String])
         }
     }
@@ -468,6 +468,7 @@ function Set-MgFakePartnerSync
                         GetLookup             = @{ Mode = $Mode; Parameter = $Parameter }
                         RemoveKeyParameters   = @('Id')
                         RemoveSupportsConfirm = $false
+                        SingletonIdentity     = 'Global'
                     }
                 }
             }
@@ -595,6 +596,7 @@ function Set-MgFakePartnerSync
             $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Identity    = $this.Identity'))
             $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("if (-not `$this.ExportedInstance -or `$this.ExportedInstance.Identity.Replace('Tag:', '') -ne `$this.Identity)"))
             $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("Identity = `$exportedInstance.Identity.Replace('Tag:', '')"))
+            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('return $this.AsResult($result)'))
         }
 
         It 'Removes a policy by its Identity and exports every policy by default' {
@@ -628,6 +630,43 @@ function Set-MgFakePartnerSync
             $unitTest | Should -Not -Match 'New-CsM365DSCFakeConfiguration|Remove-CsM365DSCFakeConfiguration'
             $unitTest | Should -Match 'Mock -CommandName Set-CsM365DSCFakeConfiguration'
             Get-ParseError -Content $unitTest | Should -BeNullOrEmpty
+        }
+
+        It 'Records the reason and note of a skipped property in settings.json' {
+            $policyInfo = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'CsM365DSCFakePolicy' -Workload 'MicrosoftTeams' -WarningAction SilentlyContinue
+            $model = New-M365DSCResourceModel -ResourceName 'TeamsFakePolicy' `
+                -Workload 'MicrosoftTeams' `
+                -CmdletInfo $policyInfo `
+                -Properties $policyInfo.Properties `
+                -ParametersToSkip @('Name', @{ Name = 'Description'; Reason = 'OwnedByOtherResource'; Note = 'TeamsFakeDescription manages the description.' }) `
+                -CmdLetNoun 'CsM365DSCFakePolicy' `
+                -CmdLetVerb 'New'
+
+            $model.SchemaProperties.Name | Should -Not -Contain 'Description'
+            $settings = New-M365DSCSettingsFile -ResourceModel $model | ConvertFrom-Json
+            $description = $settings.excludedProperties | Where-Object -FilterScript { $_.name -eq 'Description' }
+            $description.reason | Should -Be 'OwnedByOtherResource'
+            $description.note | Should -Be 'TeamsFakeDescription manages the description.'
+            ($settings.excludedProperties | Where-Object -FilterScript { $_.name -eq 'Name' }).reason | Should -Be 'NotConfigurable'
+        }
+    }
+
+    Describe 'Get-M365DSCPossibleValue' {
+        It 'Reads the values of <Case>' -TestCases @(
+            @{ Case = 'a sentence with a colon'; Description = 'The label. Possible values are: Unverified, External. When set to Unverified, nothing.'; Expected = @('Unverified', 'External') }
+            @{ Case = 'a list joined with and'; Description = "Indicates the mode. Possible values are Enabled and ' Disabled ."; Expected = @('Enabled', 'Disabled') }
+            @{ Case = 'a pipe separated list'; Description = 'Supported values: Disabled | Monitor | Whisper When set to Disabled, nothing.'; Expected = @('Disabled', 'Monitor', 'Whisper') }
+            @{ Case = 'a value label'; Description = 'Rooms can place calls. Value: Enabled, Disabled'; Expected = @('Enabled', 'Disabled') }
+        ) {
+            Get-M365DSCPossibleValue -Description $Description | Should -Be $Expected
+        }
+
+        It 'Reads nothing from <Case>' -TestCases @(
+            @{ Case = 'a range'; Description = 'Possible values are any number between 1 and 10.' }
+            @{ Case = 'a single value'; Description = 'Possible values are: Enabled.' }
+            @{ Case = 'text without a list'; Description = 'Specifies whether the policy is enabled.' }
+        ) {
+            Get-M365DSCPossibleValue -Description $Description | Should -BeNullOrEmpty
         }
     }
 
@@ -670,9 +709,14 @@ function Set-MgFakePartnerSync
                 Should -Be 'Enables the feature. The account needs a license.'
         }
 
-        It 'Removes link targets in parentheses' {
+        It 'Removes link targets in parentheses and code marks' {
             ConvertTo-M365DSCPlainDescription -Description 'Create it with `New-CsThing` (https://learn.microsoft.com/powershell/module/microsoftteams/new-csthing)cmdlet.' |
-                Should -Be 'Create it with `New-CsThing` cmdlet.'
+                Should -Be 'Create it with New-CsThing cmdlet.'
+        }
+
+        It 'Drops the applicability callout and starts with Specifies' {
+            ConvertTo-M365DSCPlainDescription -Description 'Applicable: Microsoft Teams This property specifies whether users can send texts.' |
+                Should -Be 'Specifies whether users can send texts.'
         }
 
         It 'Turns a numbered list into sentences' {
@@ -692,7 +736,14 @@ function Set-MgFakePartnerSync
 
         It 'Turns a PARAMVALUE list into a sentence' {
             ConvertTo-M365DSCPlainDescription -Description 'The voice to use. PARAMVALUE: Alloy | Echo | Shimmer' |
-                Should -Be 'The voice to use. Possible values are Alloy, Echo, Shimmer.'
+                Should -Be 'The voice to use. Possible values are: Alloy, Echo, Shimmer.'
+        }
+
+        It 'Writes the allowed values as one sentence' {
+            ConvertTo-M365DSCPlainDescription -Description "Indicates the mode. Possible values are Enabled and ' Disabled ." |
+                Should -Be 'Indicates the mode. Possible values are: Enabled, Disabled.'
+            ConvertTo-M365DSCPlainDescription -Description 'Supported values: Disabled | Monitor When set to Disabled, nothing.' |
+                Should -Be 'Possible values are: Disabled, Monitor. When set to Disabled, nothing.'
         }
     }
 

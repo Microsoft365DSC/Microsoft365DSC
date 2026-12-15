@@ -10,7 +10,7 @@ $script:M365DSCWorkloadAuthParameters = @{
     Intune                   = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     ExchangeOnline           = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     SecurityComplianceCenter = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'AccessTokens')
-    MicrosoftTeams           = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'ManagedIdentity', 'AccessTokens')
+    MicrosoftTeams           = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     PnP                      = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     PowerPlatforms           = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'ManagedIdentity', 'AccessTokens')
 }
