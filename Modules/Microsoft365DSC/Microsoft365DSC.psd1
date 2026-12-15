@@ -628,6 +628,7 @@
     'TeamsCustomBannerText',
     'TeamsDialInConferencingTenantSettings',
     'TeamsEducationAssignmentsAppPolicy',
+    'TeamsEducationConfiguration',
     'TeamsEmergencyCallingPolicy',
     'TeamsEmergencyCallRoutingPolicy',
     'TeamsEnhancedEncryptionPolicy',
