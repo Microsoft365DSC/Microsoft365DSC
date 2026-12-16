@@ -48,6 +48,8 @@
   * Initial release.
 * TeamsOnlineAudioConferencingRoutingPolicy
   * Initial release.
+* TeamsOnlinePSTNGateway
+  * Initial release.
 * TeamsOnlineVoicemailPolicy
   * Added property `Description`.
 * TeamsPhoneNumberTenantConfiguration

@@ -657,6 +657,7 @@
     'TeamsNetworkRoamingPolicy',
     'TeamsNotificationAndFeedsPolicy',
     'TeamsOnlineAudioConferencingRoutingPolicy',
+    'TeamsOnlinePSTNGateway',
     'TeamsOnlineSchedule',
     'TeamsOnlineVoicemailPolicy',
     'TeamsOnlineVoicemailUserSettings',
