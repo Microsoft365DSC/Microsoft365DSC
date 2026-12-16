@@ -65,10 +65,12 @@ class TeamsApplicationMeetingConfiguration : M365DSCResourceBase
 
             $config = Get-CsApplicationMeetingConfiguration -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance             = 'Yes'
                 AllowRemoveParticipantAppIds = [System.String[]] $config.AllowRemoveParticipantAppIds
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

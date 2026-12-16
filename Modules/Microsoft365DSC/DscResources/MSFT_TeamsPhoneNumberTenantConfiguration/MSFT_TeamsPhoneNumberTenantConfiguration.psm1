@@ -78,13 +78,15 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
 
             $config = Get-CsPhoneNumberTenantConfiguration -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance             = 'Yes'
                 AllowOnPremToOnlineMigration = $config.AllowOnPremToOnlineMigration
                 AssignmentBlockedDays        = $config.AssignmentBlockedDays
                 AssignmentEmailEnabled       = $config.AssignmentEmailEnabled
                 UnassignmentEmailEnabled     = $config.UnassignmentEmailEnabled
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

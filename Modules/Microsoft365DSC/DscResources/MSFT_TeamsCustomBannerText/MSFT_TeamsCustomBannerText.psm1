@@ -91,12 +91,14 @@ class TeamsCustomBannerText : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Id          = $this.Id
                 Description = $instance.Description
                 Text        = $instance.Text
                 Ensure      = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

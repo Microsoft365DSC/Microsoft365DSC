@@ -69,11 +69,13 @@ class TeamsExternalAccessConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsExternalAccessConfiguration -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance        = 'Yes'
                 BlockedUsers            = [System.String[]] $config.BlockedUsers
                 BlockExternalUserAccess = $config.BlockExternalUserAccess
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

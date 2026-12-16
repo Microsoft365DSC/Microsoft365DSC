@@ -88,11 +88,13 @@ class TeamsVirtualAppointmentsPolicy : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity               = $this.Identity
                 EnableSmsNotifications = $instance.EnableSmsNotifications
                 Ensure                 = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

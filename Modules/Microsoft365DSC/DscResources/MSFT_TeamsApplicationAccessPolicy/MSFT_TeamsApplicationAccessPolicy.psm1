@@ -92,12 +92,14 @@ class TeamsApplicationAccessPolicy : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity    = $this.Identity
                 AppIds      = [System.String[]] $instance.AppIds
                 Description = $instance.Description
                 Ensure      = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

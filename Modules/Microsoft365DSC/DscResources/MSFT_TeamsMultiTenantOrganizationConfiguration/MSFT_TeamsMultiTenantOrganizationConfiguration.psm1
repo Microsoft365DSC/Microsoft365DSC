@@ -66,10 +66,12 @@ class TeamsMultiTenantOrganizationConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsMultiTenantOrganizationConfiguration -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance      = 'Yes'
                 CopilotFromHomeTenant = $config.CopilotFromHomeTenant
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

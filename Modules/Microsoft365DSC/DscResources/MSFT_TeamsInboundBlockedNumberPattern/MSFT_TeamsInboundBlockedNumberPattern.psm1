@@ -100,14 +100,16 @@ class TeamsInboundBlockedNumberPattern : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity        = $this.Identity
                 Description     = $instance.Description
                 Enabled         = $instance.Enabled
                 Pattern         = $instance.Pattern
                 ResourceAccount = [System.String] $instance.ResourceAccount
                 Ensure          = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {
