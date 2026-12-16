@@ -79223,6 +79223,21 @@ function Get-CsTeamsEducationAssignmentsAppPolicy
     )
 }
 
+function Get-CsTeamsEducationConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+
 function Get-CsTeamsExternalAccessConfiguration
 {
     [CmdletBinding()]
@@ -83877,6 +83892,37 @@ function Set-CsTeamsEducationAssignmentsAppPolicy
         [Parameter()]
         [System.String]
         $TurnItInApiKey,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-CsTeamsEducationConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ParentGuardianPreferredContactMethod,
+
+        [Parameter()]
+        [System.String]
+        $EduGenerativeAIEnhancements,
+
+        [Parameter()]
+        [System.String]
+        $UpdateParentInformation,
 
         [Parameter()]
         [System.String]

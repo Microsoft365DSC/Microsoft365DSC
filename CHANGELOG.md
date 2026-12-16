@@ -21,6 +21,8 @@
   * Initial release.
 * TeamsEducationAssignmentsAppPolicy
   * Initial release.
+* TeamsEducationConfiguration
+  * Initial release.
 * TeamsEventsPolicy
   * Added property `HighBitrateForTownhall`.
 * TeamsExternalAccessConfiguration
