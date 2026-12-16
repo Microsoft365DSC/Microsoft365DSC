@@ -684,6 +684,7 @@
     'TeamsUserCallingSettings',
     'TeamsUserPolicyAssignment',
     'TeamsVdiPolicy',
+    'TeamsVideoInteropServiceProvider',
     'TeamsVirtualAppointmentsPolicy',
     'TeamsVoiceApplicationsPolicy',
     'TeamsVoiceRoute',
