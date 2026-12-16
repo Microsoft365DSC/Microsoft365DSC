@@ -19,6 +19,8 @@
   * Initial release.
 * TeamsCustomBannerText
   * Initial release.
+* TeamsEducationAssignmentsAppPolicy
+  * Initial release.
 * TeamsEventsPolicy
   * Added property `HighBitrateForTownhall`.
 * TeamsExternalAccessConfiguration

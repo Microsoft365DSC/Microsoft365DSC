@@ -1,0 +1,59 @@
+{
+  "resourceName": "TeamsEducationAssignmentsAppPolicy",
+  "generatedFrom": {
+    "workload": "MicrosoftTeams",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "CsTeamsEducationAssignmentsAppPolicy",
+    "cmdletVerb": "Set",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "TurnItInApiKey",
+      "reason": "Accepted",
+      "note": "Secret API key that the service never returns."
+    },
+    {
+      "name": "TurnItInApiUrl",
+      "reason": "Accepted",
+      "note": "Only used together with TurnItInApiKey and cannot be cleared once set."
+    },
+    {
+      "name": "TurnItInEnabledType",
+      "reason": "Accepted",
+      "note": "Enabled requires TurnItInApiKey, a secret this resource leaves out."
+    }
+  ],
+  "description": "This resource configures the Teams education assignments app policy.",
+  "roles": {
+    "read": [
+      "Teams Reader"
+    ],
+    "update": [
+      "Teams Administrator"
+    ]
+  },
+  "permissions": {},
+  "requiredModules": [
+    "MicrosoftTeams"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "MicrosoftTeams",
+      "cmdlets": [
+        "Get-CsTeamsEducationAssignmentsAppPolicy",
+        "Set-CsTeamsEducationAssignmentsAppPolicy"
+      ]
+    }
+  ]
+}

@@ -627,6 +627,7 @@
     'TeamsCortanaPolicy',
     'TeamsCustomBannerText',
     'TeamsDialInConferencingTenantSettings',
+    'TeamsEducationAssignmentsAppPolicy',
     'TeamsEmergencyCallingPolicy',
     'TeamsEmergencyCallRoutingPolicy',
     'TeamsEnhancedEncryptionPolicy',
