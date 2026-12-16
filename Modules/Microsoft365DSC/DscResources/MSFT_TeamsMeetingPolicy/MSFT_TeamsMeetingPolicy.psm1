@@ -617,7 +617,7 @@ class TeamsMeetingPolicy : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
             Write-Verbose -Message "Found Teams Meeting Policy {$($this.Identity)}"
-            return $this.AsResult(@{
+            $result = @{
                 Identity                                     = $this.Identity
                 Description                                  = $policy.Description
                 AIInterpreter                                = $policy.AIInterpreter
@@ -737,7 +737,9 @@ class TeamsMeetingPolicy : M365DSCResourceBase
                 WatermarkForScreenSharingPattern             = $policy.WatermarkForScreenSharingPattern
                 WhoCanRegister                               = $policy.WhoCanRegister
                 Ensure                                       = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

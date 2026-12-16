@@ -143,13 +143,15 @@ class SPOSiteGroup : M365DSCResourceBase
             {
                 $permissions += $entry.ToString()
             }
-            return $this.AsResult(@{
+            $result = @{
                 Url              = $this.Url
                 Identity         = $siteGroup.Title
                 Owner            = ([System.String]$siteGroup.Owner.LoginName).Split('|')[-1]
                 PermissionLevels = [array]$permissions
                 Ensure           = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

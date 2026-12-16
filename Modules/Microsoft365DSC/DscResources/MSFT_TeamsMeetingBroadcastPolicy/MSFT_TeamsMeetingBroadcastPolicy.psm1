@@ -103,7 +103,7 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
 
             if ($null -ne $config)
             {
-                return $this.AsResult(@{
+                $result = @{
                     Identity                        = $this.Identity
                     Description                     = $config.Description
                     AllowBroadcastScheduling        = $config.AllowBroadcastScheduling
@@ -111,7 +111,9 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
                     BroadcastAttendeeVisibilityMode = $config.BroadcastAttendeeVisibilityMode
                     BroadcastRecordingMode          = $config.BroadcastRecordingMode
                     Ensure                          = 'Present'
-                })
+                }
+
+                return $this.AsResult($result)
             }
             return $this.AsResult($nullReturn)
         }

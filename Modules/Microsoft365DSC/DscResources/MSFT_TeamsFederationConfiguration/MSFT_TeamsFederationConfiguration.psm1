@@ -144,7 +144,7 @@ class TeamsFederationConfiguration : M365DSCResourceBase
                 }
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 AllowedDomains                                      = $AllowedDomainsValues
                 BlockedDomains                                      = $BlockedDomainsValues
                 AllowedTrialTenantDomains                           = [System.String[]]@(foreach ($trialDomain in $config.AllowedTrialTenantDomains) { $trialDomain.Domain })
@@ -160,7 +160,9 @@ class TeamsFederationConfiguration : M365DSCResourceBase
                 RestrictTeamsConsumerToExternalUserProfiles         = $config.RestrictTeamsConsumerToExternalUserProfiles
                 SecurityTeamAllowBlockListDelegation                = $config.SecurityTeamAllowBlockListDelegation
                 IsSingleInstance                                    = 'Yes'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

@@ -138,7 +138,7 @@ class TeamsUserCallingSettings : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Teams User Calling Settings for {$($this.Identity)}"
-            return $this.AsResult(@{
+            $result = @{
                 Identity                  = $this.Identity
                 GroupNotificationOverride = $instance.GroupNotificationOverride
                 CallGroupOrder            = $instance.CallGroupOrder
@@ -154,7 +154,9 @@ class TeamsUserCallingSettings : M365DSCResourceBase
                 BusyOnBusyOption          = $instance.BusyOnBusyOption
                 MaximumConcurrentCalls    = $instance.MaximumConcurrentCalls
                 Ensure                    = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

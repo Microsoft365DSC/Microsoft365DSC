@@ -108,12 +108,14 @@ class TeamsTemplatesPolicy : M365DSCResourceBase
                 }
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity        = $this.Identity
                 Description     = $policy.Description
                 HiddenTemplates = $hiddenTemplatesNames
                 Ensure          = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

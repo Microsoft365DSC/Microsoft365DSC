@@ -111,7 +111,7 @@ class TeamsVoiceRoute : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Voice Route {$($this.Identity)}"
-            return $this.AsResult(@{
+            $result = @{
                 Identity                = $this.Identity
                 BridgeSourcePhoneNumber = $route.BridgeSourcePhoneNumber
                 Description             = $route.Description
@@ -120,7 +120,9 @@ class TeamsVoiceRoute : M365DSCResourceBase
                 OnlinePstnUsages        = $route.OnlinePstnUsages
                 Priority                = $route.Priority
                 Ensure                  = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

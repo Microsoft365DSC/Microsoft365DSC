@@ -189,7 +189,7 @@ class ODSettings : M365DSCResourceBase
             {
                 $ODBMembersCanShareValue = 'Unspecified'
             }
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance                              = 'Yes'
                 BlockMacSync                                  = $tenantRestrictions.BlockMacSync
                 DisableReportProblemDialog                    = $tenantRestrictions.DisableReportProblemDialog
@@ -208,7 +208,9 @@ class ODSettings : M365DSCResourceBase
                 ODBMembersCanShare                            = $ODBMembersCanShareValue
                 NotificationsInOneDriveForBusinessEnabled     = $tenant.NotificationsInOneDriveForBusinessEnabled
                 UnlicensedOneDriveAccountsActiveStoragePeriod = $tenant.UnlicensedOneDriveAccountsActiveStoragePeriod
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

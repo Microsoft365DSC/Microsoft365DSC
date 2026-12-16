@@ -163,7 +163,7 @@ class TeamsChannelsPolicy : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Teams Channel Policy {$($this.Identity)}"
-            return $this.AsResult(@{
+            $result = @{
                 Identity                                      = $this.Identity
                 Description                                   = $policy.Description
                 AllowChannelSharingToExternalUser             = $policy.AllowChannelSharingToExternalUser
@@ -185,7 +185,9 @@ class TeamsChannelsPolicy : M365DSCResourceBase
                 AllowSharingPrivateChannelWithTeamInOrg       = $policy.AllowSharingPrivateChannelWithTeamInOrg
                 DefaultChannelTypeOnCreation                  = $policy.DefaultChannelTypeOnCreation
                 Ensure                                        = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

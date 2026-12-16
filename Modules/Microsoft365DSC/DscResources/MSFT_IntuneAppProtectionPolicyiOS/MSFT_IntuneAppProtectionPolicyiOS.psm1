@@ -503,7 +503,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
                 $gracePeriodToBlockAppsDuringOffClockHoursString = [M365DSCResourceBase]::FormatDuration($policy.GracePeriodToBlockAppsDuringOffClockHours)
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Id                                             = $policy.Id
                 DisplayName                                    = $policy.DisplayName
                 Description                                    = $policy.Description
@@ -583,7 +583,9 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
                 DisableProtectionOfManagedOutboundOpenInData   = $policy.DisableProtectionOfManagedOutboundOpenInData
                 ProtectInboundDataFromUnknownSources           = $policy.ProtectInboundDataFromUnknownSources
                 Ensure                                         = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

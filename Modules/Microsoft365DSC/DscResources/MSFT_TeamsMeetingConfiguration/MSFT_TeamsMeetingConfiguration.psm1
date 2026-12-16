@@ -163,7 +163,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                 }
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance                        = 'Yes'
                 LogoURL                                = $config.LogoURL
                 LegalURL                               = $config.LegalURL
@@ -186,7 +186,9 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                 LimitPresenterRolePermissions          = $config.LimitPresenterRolePermissions
                 PublishedEntraAuthenticationContexts   = $publishedContexts
                 ReportMeeting                          = $config.ReportMeeting
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

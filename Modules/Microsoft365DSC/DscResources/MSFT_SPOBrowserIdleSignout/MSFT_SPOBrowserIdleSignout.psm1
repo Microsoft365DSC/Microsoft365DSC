@@ -86,12 +86,14 @@ class SPOBrowserIdleSignout : M365DSCResourceBase
                 $BrowserIdleSignout = $this.ExportedInstance
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance = 'Yes'
                 Enabled          = $BrowserIdleSignout.Enabled
                 SignOutAfter     = $BrowserIdleSignout.SignOutAfter.ToString()
                 WarnAfter        = $BrowserIdleSignout.WarnAfter.ToString()
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

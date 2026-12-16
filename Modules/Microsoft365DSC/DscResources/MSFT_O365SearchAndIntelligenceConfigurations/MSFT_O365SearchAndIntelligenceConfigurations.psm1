@@ -126,7 +126,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             $MeetingInsightsResponse = Invoke-M365DSCCommand -ScriptBlock { Get-MeetingInsightsSettings }
             $MeetingInsightsValue = [Boolean]::Parse($MeetingInsightsResponse.Split(':')[1].Trim())
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance                       = 'Yes'
                 ItemInsightsIsEnabledInOrganization    = $ItemInsights.IsEnabledInOrganization
                 ItemInsightsDisabledForGroup           = $itemInsightsDisabledForGroupValue
@@ -134,7 +134,9 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
                 PersonInsightsIsEnabledInOrganization  = $PersonInsights.IsEnabledInOrganization
                 PersonInsightsDisabledForGroup         = $PersonInsightsDisabledForGroupValue
                 TenantId                               = $tenantIdValue
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

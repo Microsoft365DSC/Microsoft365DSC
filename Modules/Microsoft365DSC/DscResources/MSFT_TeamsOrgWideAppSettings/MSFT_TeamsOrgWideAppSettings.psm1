@@ -67,10 +67,12 @@ class TeamsOrgWideAppSettings : M365DSCResourceBase
             #endregion
 
             $settings = Get-CsTeamsSettingsCustomApp -ErrorAction Stop
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance                   = 'Yes'
                 IsSideloadedAppsInteractionEnabled = $settings.IsSideloadedAppsInteractionEnabled
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

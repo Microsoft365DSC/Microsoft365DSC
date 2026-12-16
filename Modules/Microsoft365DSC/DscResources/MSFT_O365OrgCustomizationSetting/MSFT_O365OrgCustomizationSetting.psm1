@@ -81,10 +81,12 @@ class O365OrgCustomizationSetting : M365DSCResourceBase
 
             if ($orgConfig.IsDehydrated -eq $false)
             {
-                return $this.AsResult(@{
+                $result = @{
                     IsSingleInstance = 'Yes'
                     State            = 'Present'
-                })
+                }
+
+                return $this.AsResult($result)
             }
 
             return $this.AsResult($nullReturn)

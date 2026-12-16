@@ -101,7 +101,7 @@ class TeamsGuestMessagingConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsGuestMessagingConfiguration -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 AllowUserEditMessage   = $config.AllowUserEditMessage
                 AllowUserDeleteMessage = $config.AllowUserDeleteMessage
                 AllowUserChat          = $config.AllowUserChat
@@ -112,7 +112,9 @@ class TeamsGuestMessagingConfiguration : M365DSCResourceBase
                 AllowStickers          = $config.AllowStickers
                 AllowImmersiveReader   = $config.AllowImmersiveReader
                 IsSingleInstance       = 'Yes'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

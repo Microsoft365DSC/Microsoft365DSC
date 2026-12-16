@@ -129,7 +129,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
             {
                 $envSku = 'Teams'
             }
-            return $this.AsResult(@{
+            $result = @{
                 DisplayName       = $this.DisplayName
                 Location          = $environment.location
                 EnvironmentType   = $environment.properties.EnvironmentType
@@ -137,7 +137,9 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
                 ProvisionDatabase = $ProvisionDatabaseparam
                 LanguageName      = $LanguageNameparam
                 Ensure            = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

@@ -76,12 +76,14 @@ class TeamsUpgradeConfiguration : M365DSCResourceBase
             #endregion
 
             $settings = Get-CsTeamsUpgradeConfiguration -ErrorAction Stop
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance         = 'Yes'
                 BlockLegacyAuthorization = $settings.BlockLegacyAuthorization
                 DownloadTeams            = $settings.DownloadTeams
                 SfBMeetingJoinUx         = $settings.SfBMeetingJoinUx
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {
