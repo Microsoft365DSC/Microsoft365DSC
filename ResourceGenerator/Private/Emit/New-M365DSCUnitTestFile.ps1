@@ -29,9 +29,8 @@ function New-M365DSCUnitTestFile
         $DestinationPath
     )
 
-    # Pester refuses to mock a command that does not exist, such as New- of a Teams singleton.
-    $isTeams = $ResourceModel.Workload -eq 'MicrosoftTeams'
-
+    # Pester refuses to mock a command that does not exist, such as New- of a singleton. A Graph
+    # entity without New- is created through its Update- cmdlet, which exists.
     $tokens = @{
         ResourceName        = $ResourceModel.ResourceName
         HasEnsure           = -not $ResourceModel.IsSingleInstance
@@ -39,8 +38,8 @@ function New-M365DSCUnitTestFile
         NewCmdletName       = $ResourceModel.Cmdlets.NewCmdlet
         SetCmdletName       = $ResourceModel.Cmdlets.UpdateCmdlet
         RemoveCmdletName    = $ResourceModel.Cmdlets.RemoveCmdlet
-        MockNewCmdlet       = -not ($isTeams -and $ResourceModel.Cmdlets.SupportsNew -eq $false)
-        MockRemoveCmdlet    = -not ($isTeams -and $ResourceModel.Cmdlets.SupportsRemove -eq $false)
+        MockNewCmdlet       = $ResourceModel.Cmdlets.SupportsNew -ne $false -or $ResourceModel.Cmdlets.NewCmdlet -eq $ResourceModel.Cmdlets.UpdateCmdlet
+        MockRemoveCmdlet    = $ResourceModel.Cmdlets.SupportsRemove -ne $false
         GetMockBody         = New-M365DSCGetMockBody -ResourceModel $ResourceModel
         AdditionalMockBlock = New-M365DSCAdditionalMockBlock -ResourceModel $ResourceModel
         TestParamsBlock     = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel

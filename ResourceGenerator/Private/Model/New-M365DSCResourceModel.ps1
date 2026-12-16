@@ -19,7 +19,8 @@
     Specifies the schema property models. The auth and Ensure properties are appended here.
 
 .PARAMETER ParametersToSkip
-    Specifies property names to leave out of the generated resource.
+    Specifies property names to leave out of the generated resource, as names or as hashtables
+    with Name, Reason and Note.
 
 .PARAMETER SelectedODataType
     Specifies the concrete OData subtype for polymorphic Graph entities.
@@ -64,7 +65,7 @@ function New-M365DSCResourceModel
         $Properties,
 
         [Parameter()]
-        [System.String[]]
+        [System.Object[]]
         $ParametersToSkip = @(),
 
         [Parameter()]
@@ -118,10 +119,33 @@ function New-M365DSCResourceModel
         'retryCount', 'settingCount', 'templateReference', 'creationSource', 'version', 'supportsScopeTags'
     )
 
+    $skippedPropertyNames = @()
+    $excludedPropertyReasons = @{}
+    $excludedPropertyNotes = @{}
+    foreach ($parameterToSkip in $ParametersToSkip)
+    {
+        if ($parameterToSkip -is [System.Collections.IDictionary])
+        {
+            $skippedPropertyNames += $parameterToSkip.Name
+            if (-not [System.String]::IsNullOrEmpty($parameterToSkip.Reason))
+            {
+                $excludedPropertyReasons[$parameterToSkip.Name] = $parameterToSkip.Reason
+            }
+            if (-not [System.String]::IsNullOrEmpty($parameterToSkip.Note))
+            {
+                $excludedPropertyNotes[$parameterToSkip.Name] = $parameterToSkip.Note
+            }
+        }
+        else
+        {
+            $skippedPropertyNames += [System.String] $parameterToSkip
+        }
+    }
+
     $schemaProperties = @($Properties | Where-Object -FilterScript {
             $_.GraphName -notin $readOnlyProperties -and
             -not $_.IsReadOnly -and
-            $_.Name -notin $ParametersToSkip
+            $_.Name -notin $skippedPropertyNames
         })
 
     foreach ($property in $schemaProperties)
@@ -139,7 +163,6 @@ function New-M365DSCResourceModel
     }
 
     $warnings = @($CmdletInfo.Warnings | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
-    $excludedPropertyReasons = @{}
 
     $reservedNames = @(Get-M365DSCAuthPropertySet -Workload $Workload | ForEach-Object -Process { $_.Name }) + @('Ensure', 'IsSingleInstance')
     foreach ($property in @($schemaProperties | Where-Object -FilterScript { $_.Name -in $reservedNames }))
@@ -151,9 +174,8 @@ function New-M365DSCResourceModel
     }
     $schemaProperties = @($schemaProperties | Where-Object -FilterScript { $_.Name -notin $reservedNames })
 
-    # A Teams singleton always targets the Global instance, removing the need for an Identity property.
-    $isTeams = $Workload -eq 'MicrosoftTeams'
-    if ($isTeams -and $IsSingleInstance)
+    # A singleton that always targets a named instance needs no Identity property.
+    if ($IsSingleInstance -and $null -ne $CmdletInfo.SingletonIdentity)
     {
         $schemaProperties = @($schemaProperties | Where-Object -Property Name -NE 'Identity')
     }
@@ -203,7 +225,7 @@ function New-M365DSCResourceModel
     {
         $alternativeKey = 'Name'
     }
-    if ($alternativeKey -eq $primaryKey -or $null -ne $pathKey -or $isTeams -or $IsSingleInstance)
+    if ($alternativeKey -eq $primaryKey -or $null -ne $pathKey -or $null -ne $CmdletInfo.IdentityPrefix -or $IsSingleInstance)
     {
         $alternativeKey = $null
     }
@@ -282,11 +304,11 @@ function New-M365DSCResourceModel
         $cmdlets[$key] = $CmdletInfo[$key]
     }
 
-    # A singleton reads its only instance, which Teams names Global.
+    # A singleton reads its only instance, by name where the service names it.
     if ($IsSingleInstance -and $cmdlets.ContainsKey('GetLookup') -and $cmdlets.GetLookup.Mode -ne 'None')
     {
         $globalParameter = $null
-        if ($isTeams -and $cmdlets.GetLookup.Mode -eq 'Direct' -and $cmdlets.GetLookup.Parameter -eq 'Identity')
+        if ($null -ne $cmdlets.SingletonIdentity -and $cmdlets.GetLookup.Mode -eq 'Direct' -and $cmdlets.GetLookup.Parameter -eq 'Identity')
         {
             $globalParameter = 'Identity'
         }
@@ -313,8 +335,9 @@ function New-M365DSCResourceModel
         ComplexTypeClasses   = @(Get-M365DSCComplexTypeClass -Properties $schemaProperties)
         HasAssignments       = $hasAssignments
         AssignmentKind       = $assignmentKind
-        ExcludedProperties   = @($ParametersToSkip) + @($excludedPropertyReasons.Keys)
+        ExcludedProperties   = @($skippedPropertyNames) + @($excludedPropertyReasons.Keys)
         ExcludedPropertyReasons = $excludedPropertyReasons
+        ExcludedPropertyNotes = $excludedPropertyNotes
         Warnings             = $warnings
         CreateOnlyProperties = @($CreateOnlyProperties)
         TextPayloadProperties = @($TextPayloadProperties)

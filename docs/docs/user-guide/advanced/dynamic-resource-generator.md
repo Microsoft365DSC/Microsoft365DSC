@@ -38,7 +38,7 @@ The DRG files are located at the root of the project under the `ResourceGenerato
 | UnitTestPath | False | String | Folder receiving the unit test. Defaults to `Tests\Unit\Microsoft365DSC`. |
 | ExampleFilePath | False | String | Folder receiving the examples. Defaults to `Examples\Resources`. |
 | APIVersion | False | String. Any of: "v1.0", "beta" | The Microsoft Graph API version to use. Falls back to beta automatically when the cmdlet only exists there. |
-| ParametersToSkip | False | String[] | Property names to leave out of the generated resource. |
+| ParametersToSkip | False | Object[] | Property names to leave out of the generated resource. An entry can also be a hashtable with Name, Reason and Note, which settings.json records for the left out property, e.g. `@{ Name = 'InboundBlockedNumberPatterns'; Reason = 'OwnedByOtherResource'; Note = 'TeamsInboundBlockedNumberPattern manages each blocked number pattern.' }`. |
 | AdditionalPropertiesType | False | String | The concrete OData subtype for polymorphic Graph entities, bypassing the automatic name-based selection. |
 | FixActualType | False | String | The Graph entity type, when it cannot be derived from the cmdlet's output type. |
 | IncludeNavigationProperties | False | Boolean | Includes Graph navigation properties (relationships). Use with caution and only when a relationship carries writable properties. |

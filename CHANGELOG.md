@@ -11,8 +11,6 @@
   * Empty size properties are no longer sent to `New-TransportRule` and
     `Set-TransportRule`, and clear an existing size condition on update.
     FIXES [#7708](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7708)
-* M365DSCModuleMgmt
-  * Updated the handling of linked module paths and PowerShell module installations.
 * TeamsAcsFederationConfiguration
   * Initial release.
 * TeamsApplicationAccessPolicy
@@ -62,6 +60,8 @@
   * Initial release.
 * TeamsWorkLocationDetectionPolicy
   * Initial release.
+* M365DSCModuleMgmt
+  * Updated the handling of linked module paths and PowerShell module installations.
 * M365DSCResourceGenerator
   * Fixed the resource generator writing wrong property types, duplicate keys and
     broken Get, Set and Export logic for Teams resources.
@@ -69,6 +69,7 @@
     resources.
   * Fixed the resource generator passing `Yes` as the instance id of singleton
     resources.
+  * Fixed several issues affecting resource generation for Teams.
 * M365DSCUtil
   * Applied workaround for loading `System.IO.Pipelines` separately in the PS7
     session of the LCM only for versions prior to `7.6.7` since initial issue
