@@ -186,7 +186,7 @@ function Get-M365DSCGenericCmdletInfo
             -Description $description `
             -IsArray $isArray `
             -IsKey $isKey `
-            -IsMandatory $parameter.IsMandatory `
+            -IsMandatory ($isKey -and $parameter.IsMandatory) `
             -EnumValues $enumValues
     }
 
