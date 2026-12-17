@@ -147,10 +147,11 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:info = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'M365DSCFakeWidget' -Workload 'MicrosoftTeams' -WarningAction SilentlyContinue
         }
 
-        It 'Marks only the primary key as key when several parameters are mandatory' {
+        It 'Marks only the primary key as key and as mandatory when several parameters are mandatory' {
             $script:info.PrimaryKey | Should -Be 'Name'
             @($script:info.Properties | Where-Object -FilterScript { $_.IsKey }).Name | Should -Be @('Name')
-            ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'LanguageId' }).IsMandatory | Should -BeTrue
+            ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'Name' }).IsMandatory | Should -BeTrue
+            ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'LanguageId' }).IsMandatory | Should -BeFalse
         }
 
         It 'Leaves out the pipeline and proxy plumbing parameters' {
@@ -196,8 +197,9 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:scopeInfo.Properties.Name | Should -Contain 'RawQuery'
         }
 
-        It 'Marks a parameter mandatory only when every parameter set requires it' {
-            ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'LocationType' }).IsMandatory | Should -BeTrue
+        It 'Marks the key mandatory only when every parameter set requires it, and no other property' {
+            ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'Name' }).IsMandatory | Should -BeTrue
+            ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'LocationType' }).IsMandatory | Should -BeFalse
             ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'FilterConditions' }).IsMandatory | Should -BeFalse
             ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'RawQuery' }).IsMandatory | Should -BeFalse
         }

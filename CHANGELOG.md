@@ -80,6 +80,7 @@
   * Fixed the resource generator passing `Yes` as the instance id of singleton
     resources.
   * Fixed several issues affecting resource generation for Teams.
+  * Only key properties are marked as mandatory for cmdlet workloads.
 * M365DSCUtil
   * Applied workaround for loading `System.IO.Pipelines` separately in the PS7
     session of the LCM only for versions prior to `7.6.7` since initial issue
