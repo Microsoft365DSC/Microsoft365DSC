@@ -669,6 +669,11 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
             PostProcessing = {
                 param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
 
+                if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs))
+                {
+                    return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+                }
+
                 if ($DesiredValues.ContainsKey('HashAlgorithm'))
                 {
                     $DesiredValues.HashAlgorithm = Get-M365DSCArrayFromProperty -PropertyValue ($DesiredValues.HashAlgorithm -split ',') -ElementType ([System.String])
