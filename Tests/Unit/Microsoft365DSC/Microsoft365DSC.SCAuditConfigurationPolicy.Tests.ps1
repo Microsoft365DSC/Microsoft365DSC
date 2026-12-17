@@ -221,24 +221,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            It 'Should return false from the Test method' {
-                (New-M365DSCResourceInstance -ResourceName 'SCAuditConfigurationPolicy' -Property $testParams).Test() | Should -Be $false
+            It 'Should throw from the Test method' {
+                { (New-M365DSCResourceInstance -ResourceName 'SCAuditConfigurationPolicy' -Property $testParams).Test() } | Should -Throw
             }
 
-            It 'Should return Absent from the Get method' {
-                ((New-M365DSCResourceInstance -ResourceName 'SCAuditConfigurationPolicy' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+            It 'Should throw from the Get method' {
+                { (New-M365DSCResourceInstance -ResourceName 'SCAuditConfigurationPolicy' -Property $testParams).Get() } | Should -Throw
             }
 
             It 'Should throw from the Set method when New-AuditConfigurationPolicy is unavailable' {
                 { (New-M365DSCResourceInstance -ResourceName 'SCAuditConfigurationPolicy' -Property $testParams).Set() } | Should -Throw
             }
 
-            It 'Should skip Export gracefully when Get-AuditConfigurationPolicy is unavailable' {
+            It 'Should throw from the Export method when Get-AuditConfigurationPolicy is unavailable' {
                 $exportParams = @{
                     Credential = $Credential
                 }
-                $result = Invoke-M365DSCResourceMethod -ResourceName 'SCAuditConfigurationPolicy' -MethodName 'Export' -Parameters $exportParams
-                $result | Should -BeNullOrEmpty
+                { Invoke-M365DSCResourceMethod -ResourceName 'SCAuditConfigurationPolicy' -MethodName 'Export' -Parameters $exportParams } | Should -Throw
             }
         }
 

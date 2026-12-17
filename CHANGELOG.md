@@ -3,9 +3,9 @@
 # UNRELEASED
 
 * SCAuditConfigurationPolicy
-  * Added cmdlet availability checks so `Get()`, `Set()`, and `Export()` handle
-    missing `Get-AuditConfigurationPolicy` or `New-AuditConfigurationPolicy`
-    cmdlets gracefully instead of throwing `CommandNotFoundException`.
+  * Added cmdlet availability checks so `Get()`, `Set()`, and `Export()` throw a
+    descriptive, resource-specific error when `Get-AuditConfigurationPolicy` or
+    `New-AuditConfigurationPolicy` is unavailable in the session.
     FIXES [#7746](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7746)
 * EXODynamicDistributionGroup
   * Recipients such as `ManagedBy` are now resolved by the identity Exchange returns,

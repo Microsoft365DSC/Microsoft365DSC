@@ -74,8 +74,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
                 if ($null -eq (Get-Command -Name 'Get-AuditConfigurationPolicy' -ErrorAction SilentlyContinue))
                 {
-                    Write-Warning -Message "Command 'Get-AuditConfigurationPolicy' not found. Returning Absent for SCAuditConfigurationPolicy $($this.Workload)."
-                    return $this.AsResult($nullReturn)
+                    throw "Command 'Get-AuditConfigurationPolicy' is not available in the current Security & Compliance PowerShell session for SCAuditConfigurationPolicy $($this.Workload)."
                 }
 
                 if ($this.Workload -eq 'OneDriveForBusiness')
@@ -189,15 +188,13 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
         $this.AddTelemetry('Export')
 
-        if ($null -eq (Get-Command -Name 'Get-AuditConfigurationPolicy' -ErrorAction SilentlyContinue))
-        {
-            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant or session does not have access to the Get-AuditConfigurationPolicy cmdlet." -CommitWrite
-            $this.SkipExport('The current tenant or session does not have access to the Get-AuditConfigurationPolicy cmdlet.')
-            return ''
-        }
-
         try
         {
+            if ($null -eq (Get-Command -Name 'Get-AuditConfigurationPolicy' -ErrorAction SilentlyContinue))
+            {
+                throw "Command 'Get-AuditConfigurationPolicy' is not available in the current Security & Compliance PowerShell session for SCAuditConfigurationPolicy."
+            }
+
             [array]$policies = Get-AuditConfigurationPolicy -ErrorAction Stop
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
