@@ -11,6 +11,8 @@
   * Empty size properties are no longer sent to `New-TransportRule` and
     `Set-TransportRule`, and clear an existing size condition on update.
     FIXES [#7708](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7708)
+* IntuneDeviceConfigurationPolicyAndroidWorkProfile
+  * Added property `WorkAccountSetupConfigAuthenticationType`.
 * IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10
   * Added properties `DeadlineGracePeriodForFeatureUpdatesInDays`,
     `DeadlineGracePeriodForQualityUpdatesInDays`,

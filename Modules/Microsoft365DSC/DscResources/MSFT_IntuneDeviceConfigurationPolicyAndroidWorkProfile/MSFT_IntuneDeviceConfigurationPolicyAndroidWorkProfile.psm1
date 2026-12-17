@@ -223,6 +223,11 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
     [System.String] $WorkProfileAccountUse
 
     [DscProperty()]
+    [System.ComponentModel.Description('Authentication type required to set up the work account. Possible values are: notEnforced, googleAuthenticated.')]
+    [ValidateSet('notEnforced', 'googleAuthenticated')]
+    [System.String] $WorkAccountSetupConfigAuthenticationType
+
+    [DscProperty()]
     [System.ComponentModel.Description('Present ensures the site collection exists, absent ensures it is removed')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -358,6 +363,7 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
                 WorkProfileBlockPersonalAppInstallsFromUnknownSources     = $policy.workProfileBlockPersonalAppInstallsFromUnknownSources
                 AllowedGoogleAccountDomains                               = $policy.allowedGoogleAccountDomains
                 WorkProfileAccountUse                                     = $policy.workProfileAccountUse
+                WorkAccountSetupConfigAuthenticationType                  = $policy.workAccountSetupConfigAuthenticationType
                 Ensure                                                    = 'Present'
             }
 

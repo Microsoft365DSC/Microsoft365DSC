@@ -87,6 +87,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
+                    workAccountSetupConfigAuthenticationType                  = 'notEnforced'
                 }
             }
 
@@ -145,6 +146,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
+                    workAccountSetupConfigAuthenticationType                  = 'notEnforced'
                     Ensure                                                    = 'Present'
                     Credential                                                = $Credential
                 }
@@ -210,6 +212,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('fabrikam.com') # Updated property
                     workProfileAccountUse                                     = 'blockAll' # Updated property
+                    workAccountSetupConfigAuthenticationType                  = 'notEnforced'
                     Ensure                                                    = 'Present'
                     Credential                                                = $Credential
                 }
@@ -271,6 +274,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
+                    workAccountSetupConfigAuthenticationType                  = 'notEnforced'
                     Ensure                                                    = 'Present'
                     Credential                                                = $Credential
                 }
