@@ -438,19 +438,19 @@ function Set-MgFakePartnerSync
 
     Describe 'Get-M365DSCGenericLookup' {
         It 'Passes the key directly when the Get cmdlet has a parameter of the same name' {
-            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeWidget') -PrimaryKey 'Identity' -Workload 'MicrosoftTeams'
+            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeWidget') -PrimaryKey 'Identity'
             $lookup.Mode | Should -Be 'Direct'
             $lookup.Parameter | Should -Be 'Identity'
         }
 
-        It 'Passes a name to Identity for Exchange Online' {
-            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeWidget') -PrimaryKey 'Name' -Workload 'ExchangeOnline'
+        It 'Passes a name to Identity when the workload accepts it' {
+            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeWidget') -PrimaryKey 'Name' -IdentityTakesName
             $lookup.Mode | Should -Be 'Direct'
             $lookup.Parameter | Should -Be 'Identity'
         }
 
-        It 'Does not pass a name to Identity for Teams' {
-            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeGadget') -PrimaryKey 'Name' -Workload 'MicrosoftTeams'
+        It 'Does not pass a name to Identity otherwise' {
+            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeGadget') -PrimaryKey 'Name'
             $lookup.Mode | Should -Be 'List'
         }
     }

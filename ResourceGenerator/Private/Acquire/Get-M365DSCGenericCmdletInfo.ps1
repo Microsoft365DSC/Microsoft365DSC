@@ -1,3 +1,12 @@
+# Service conventions of the cmdlet workloads. Exchange and Security and Compliance accept a name
+# for Identity. Teams keys every instance by Identity, lists policies as Tag:<Identity>, with a
+# singleton as 'Global'.
+$script:M365DSCWorkloadCmdletConventions = @{
+    ExchangeOnline           = @{ IdentityTakesName = $true }
+    SecurityComplianceCenter = @{ IdentityTakesName = $true }
+    MicrosoftTeams           = @{ IdentityPrefix = 'Tag:'; SingletonIdentity = 'Global'; FilterDefault = '*' }
+}
+
 <#
 .SYNOPSIS
     Discovers cmdlet and property information for the non-Graph workloads.
@@ -73,24 +82,15 @@ function Get-M365DSCGenericCmdletInfo
     }
 
     $parameters = @($parameters | Where-Object -FilterScript {
-            $_.Name -notin $commonParameters -and -not $_.Name.StartsWith('MsftInternal')
-        })
+        $_.Name -notin $commonParameters -and -not $_.Name.StartsWith('MsftInternal')
+    })
 
-    # Teams keys every instance by Identity, lists policies as Tag:<Identity> and names a singleton Global.
-    $identityPrefix = $null
-    $singletonIdentity = $null
-    $filterDefault = $null
-    if ($Workload -eq 'MicrosoftTeams')
-    {
-        $identityPrefix = 'Tag:'
-        $singletonIdentity = 'Global'
-        $filterDefault = '*'
-    }
+    $workloadConventions = $script:M365DSCWorkloadCmdletConventions[$Workload]
 
     $primaryKey = ''
     $identityParameter = $parameters | Where-Object -FilterScript { $_.Name -eq 'Identity' } | Select-Object -First 1
     $nameKeyParameter = $parameters | Where-Object -FilterScript { $_.IsMandatory -and $_.Name -in @('Identity', 'Name') } | Select-Object -First 1
-    if ($null -ne $identityPrefix -and $null -ne $identityParameter)
+    if ($null -ne $workloadConventions.IdentityPrefix -and $null -ne $identityParameter)
     {
         $primaryKey = 'Identity'
     }
@@ -200,9 +200,9 @@ function Get-M365DSCGenericCmdletInfo
         UpdateCmdlet      = "Set-$CmdLetNoun"
         RemoveCmdlet      = "Remove-$CmdLetNoun"
         Warnings          = $warnings
-        IdentityPrefix    = $identityPrefix
-        SingletonIdentity = $singletonIdentity
-        FilterDefault     = $filterDefault
+        IdentityPrefix    = $workloadConventions.IdentityPrefix
+        SingletonIdentity = $workloadConventions.SingletonIdentity
+        FilterDefault     = $workloadConventions.FilterDefault
     }
 
     foreach ($operation in @('Get', 'New', 'Update', 'Remove'))
@@ -245,7 +245,7 @@ function Get-M365DSCGenericCmdletInfo
     $result.GetKeyParameters = $getKeys
     $result.GetLookup = Get-M365DSCGenericLookup -GetCommand $getCommand `
         -PrimaryKey $primaryKey `
-        -Workload $Workload `
+        -IdentityTakesName:($workloadConventions.IdentityTakesName -eq $true) `
         -FilterParameterName $result.FilterParameterName
 
     # Remove() passes the service object's own values, so only the parameter names are needed.
@@ -270,7 +270,7 @@ function Get-M365DSCGenericCmdletInfo
 
 .DESCRIPTION
     Returns Mode (Direct, NameFilter, List or None) and the Get parameter that receives the key.
-    Exchange and Security and Compliance pass names to Identity.
+    For a workload whose Get cmdlet accepts a name for Identity, it passes the key to Identity.
 
 .PARAMETER GetCommand
     Specifies the Get cmdlet, or $null when it does not exist.
@@ -278,8 +278,8 @@ function Get-M365DSCGenericCmdletInfo
 .PARAMETER PrimaryKey
     Specifies the primary key of the resource.
 
-.PARAMETER Workload
-    Specifies the workload of the resource.
+.PARAMETER IdentityTakesName
+    Indicates that the Get cmdlet accepts a name for Identity.
 
 .PARAMETER FilterParameterName
     Specifies the filter parameter of the Get cmdlet, if any.
@@ -298,9 +298,9 @@ function Get-M365DSCGenericLookup
         [System.String]
         $PrimaryKey,
 
-        [Parameter(Mandatory = $true)]
-        [System.String]
-        $Workload,
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IdentityTakesName,
 
         [Parameter()]
         [System.String]
@@ -322,7 +322,7 @@ function Get-M365DSCGenericLookup
         return @{ Mode = 'NameFilter'; Parameter = 'NameFilter' }
     }
 
-    if ($Workload -in @('ExchangeOnline', 'SecurityComplianceCenter') -and $GetCommand.Parameters.ContainsKey('Identity'))
+    if ($IdentityTakesName -and $GetCommand.Parameters.ContainsKey('Identity'))
     {
         return @{ Mode = 'Direct'; Parameter = 'Identity' }
     }
