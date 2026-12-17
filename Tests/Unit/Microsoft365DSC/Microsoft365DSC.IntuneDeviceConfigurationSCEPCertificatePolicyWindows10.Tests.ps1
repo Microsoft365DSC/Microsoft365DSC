@@ -80,8 +80,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     scepServerUrls = @("FakeStringValue")
                     renewalThresholdPercentage = 25
                     certificateValidityPeriodValue = 25
-                    hashAlgorithm = "sha1"
-                    keySize = "size1024"
+                    hashAlgorithm = "sha1,sha2"
+                    keySize = "size3072"
                     subjectNameFormatString = "FakeStringValue"
                     subjectNameFormat = "commonName"
                     certificateStore = "user"
@@ -160,9 +160,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             name = "FakeStringValue"
                         })
                     )
-                    HashAlgorithm = "sha1"
+                    HashAlgorithm = "sha384"
                     id = "FakeStringValue"
-                    KeySize = "size1024"
+                    KeySize = "size3072"
                     keyStorageProvider = "useTpmKspOtherwiseUseSoftwareKsp"
                     KeyUsage = @("keyEncipherment")
                     renewalThresholdPercentage = 25
@@ -231,9 +231,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             name = "FakeStringValue"
                         })
                     )
-                    HashAlgorithm = "sha1"
+                    HashAlgorithm = "sha384"
                     id = "FakeStringValue"
-                    KeySize = "size1024"
+                    KeySize = "size3072"
                     keyStorageProvider = "useTpmKspOtherwiseUseSoftwareKsp"
                     KeyUsage = @("keyEncipherment")
                     renewalThresholdPercentage = 25
@@ -315,9 +315,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             name = "FakeStringValue"
                         })
                     )
-                    HashAlgorithm = "sha1"
+                    HashAlgorithm = "sha384"
                     id = "FakeStringValue"
-                    KeySize = "size1024"
+                    KeySize = "size3072"
                     keyStorageProvider = "useTpmKspOtherwiseUseSoftwareKsp"
                     KeyUsage = @("keyEncipherment")
                     renewalThresholdPercentage = 25
@@ -382,9 +382,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             name = "FakeStringValue"
                         })
                     )
-                    HashAlgorithm = "sha1"
+                    HashAlgorithm = "sha1,sha2"
                     id = "FakeStringValue"
-                    KeySize = "size1024"
+                    KeySize = "size3072"
                     keyStorageProvider = "useTpmKspOtherwiseUseSoftwareKsp"
                     KeyUsage = @("keyEncipherment")
                     renewalThresholdPercentage = 25
@@ -403,6 +403,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyWindows10' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should return true from the Test method when HashAlgorithm is given as separate values' {
+                $arrayParams = $testParams.Clone()
+                $arrayParams.HashAlgorithm = @('sha2', 'sha1')
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyWindows10' -Property $arrayParams).Test() | Should -Be $true
             }
         }
 
@@ -444,9 +450,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             name = "FakeStringValue"
                         })
                     )
-                    HashAlgorithm = "sha1"
+                    HashAlgorithm = "sha384"
                     id = "FakeStringValue"
-                    KeySize = "size1024"
+                    KeySize = "size3072"
                     keyStorageProvider = "useTpmKspOtherwiseUseSoftwareKsp"
                     KeyUsage = @("keyEncipherment")
                     renewalThresholdPercentage = 7 # Updated property

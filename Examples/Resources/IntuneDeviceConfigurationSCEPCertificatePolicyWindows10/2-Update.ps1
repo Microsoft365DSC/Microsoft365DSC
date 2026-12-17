@@ -69,7 +69,7 @@ Configuration Example
                     Name             = 'Client Authentication'
                 }
             );
-            HashAlgorithm                               = "sha2";
+            HashAlgorithm                               = @("sha2");
             KeySize                                     = "size2048";
             KeyStorageProvider                          = "useTpmKspOtherwiseUseSoftwareKsp";
             KeyUsage                                    = @("digitalSignature");
