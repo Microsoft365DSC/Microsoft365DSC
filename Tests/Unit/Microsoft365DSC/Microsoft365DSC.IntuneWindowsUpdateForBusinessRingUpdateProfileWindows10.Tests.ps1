@@ -46,6 +46,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
                 return @{
                     postponeRebootUntilAfterDeadline            = $True
+                    postponeRebootUntilAfterDeadlineForFeatureUpdates = 'enabled'
+                    postponeRebootUntilAfterDeadlineForQualityUpdates = 'enabled'
                     featureUpdatesPauseExpiryDateTime           = '2023-01-01T00:00:00.0000000+00:00'
                     businessReadyUpdatesOnly                    = 'userDefined'
                     updateWeeks                                 = 'userDefined'
@@ -72,6 +74,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     engagedRestartDeadlineInDays                = 25
                     qualityUpdatesDeferralPeriodInDays          = 25
                     qualityUpdatesPaused                        = $True
+                    deadlineGracePeriodForFeatureUpdatesInDays = 25
+                    deadlineGracePeriodForQualityUpdatesInDays = 25
                     deadlineGracePeriodInDays                   = 25
                     autoRestartNotificationDismissal            = 'notConfigured'
                     installationSchedule                        = @{
@@ -131,6 +135,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BusinessReadyUpdatesOnly                    = 'userDefined'
                     DeadlineForFeatureUpdatesInDays             = 25
                     DeadlineForQualityUpdatesInDays             = 25
+                    DeadlineGracePeriodForFeatureUpdatesInDays = 25
+                    DeadlineGracePeriodForQualityUpdatesInDays = 25
                     DeadlineGracePeriodInDays                   = 25
                     DeliveryOptimizationMode                    = 'userDefined'
                     description                                 = 'FakeStringValue'
@@ -172,6 +178,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                     microsoftUpdateServiceAllowed               = $True
                     postponeRebootUntilAfterDeadline            = $True
+                    postponeRebootUntilAfterDeadlineForFeatureUpdates = 'enabled'
+                    postponeRebootUntilAfterDeadlineForQualityUpdates = 'enabled'
                     prereleaseFeatures                          = 'userDefined'
                     qualityUpdatesDeferralPeriodInDays          = 25
                     qualityUpdatesPaused                        = $True
@@ -215,6 +223,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BusinessReadyUpdatesOnly                    = 'userDefined'
                     DeadlineForFeatureUpdatesInDays             = 25
                     DeadlineForQualityUpdatesInDays             = 25
+                    DeadlineGracePeriodForFeatureUpdatesInDays = 25
+                    DeadlineGracePeriodForQualityUpdatesInDays = 25
                     DeadlineGracePeriodInDays                   = 25
                     DeliveryOptimizationMode                    = 'userDefined'
                     description                                 = 'FakeStringValue'
@@ -256,6 +266,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                     microsoftUpdateServiceAllowed               = $True
                     postponeRebootUntilAfterDeadline            = $True
+                    postponeRebootUntilAfterDeadlineForFeatureUpdates = 'enabled'
+                    postponeRebootUntilAfterDeadlineForQualityUpdates = 'enabled'
                     prereleaseFeatures                          = 'userDefined'
                     qualityUpdatesDeferralPeriodInDays          = 25
                     qualityUpdatesPaused                        = $True
@@ -298,6 +310,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BusinessReadyUpdatesOnly                    = 'userDefined'
                     DeadlineForFeatureUpdatesInDays             = 25
                     DeadlineForQualityUpdatesInDays             = 25
+                    DeadlineGracePeriodForFeatureUpdatesInDays = 25
+                    DeadlineGracePeriodForQualityUpdatesInDays = 25
                     DeadlineGracePeriodInDays                   = 25
                     DeliveryOptimizationMode                    = 'userDefined'
                     description                                 = 'FakeStringValue'
@@ -339,6 +353,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                     microsoftUpdateServiceAllowed               = $True
                     postponeRebootUntilAfterDeadline            = $True
+                    postponeRebootUntilAfterDeadlineForFeatureUpdates = 'enabled'
+                    postponeRebootUntilAfterDeadlineForQualityUpdates = 'enabled'
                     prereleaseFeatures                          = 'userDefined'
                     qualityUpdatesDeferralPeriodInDays          = 25
                     qualityUpdatesPaused                        = $True
@@ -372,6 +388,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BusinessReadyUpdatesOnly                    = 'userDefined'
                     DeadlineForFeatureUpdatesInDays             = 25
                     DeadlineForQualityUpdatesInDays             = 25
+                    DeadlineGracePeriodForFeatureUpdatesInDays = 25
+                    DeadlineGracePeriodForQualityUpdatesInDays = 25
                     DeadlineGracePeriodInDays                   = 25
                     DeliveryOptimizationMode                    = 'userDefined'
                     description                                 = 'FakeStringValue'
@@ -413,6 +431,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                     microsoftUpdateServiceAllowed               = $True
                     postponeRebootUntilAfterDeadline            = $True
+                    postponeRebootUntilAfterDeadlineForFeatureUpdates = 'enabled'
+                    postponeRebootUntilAfterDeadlineForQualityUpdates = 'enabled'
                     prereleaseFeatures                          = 'userDefined'
                     qualityUpdatesDeferralPeriodInDays          = 25
                     qualityUpdatesPaused                        = $True

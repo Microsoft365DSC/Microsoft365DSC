@@ -11,6 +11,11 @@
   * Empty size properties are no longer sent to `New-TransportRule` and
     `Set-TransportRule`, and clear an existing size condition on update.
     FIXES [#7708](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7708)
+* IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10
+  * Added properties `DeadlineGracePeriodForFeatureUpdatesInDays`,
+    `DeadlineGracePeriodForQualityUpdatesInDays`,
+    `PostponeRebootUntilAfterDeadlineForFeatureUpdates` and
+    `PostponeRebootUntilAfterDeadlineForQualityUpdates`.
 * SCAuditConfigurationPolicy
   * Removed the unsupported `Credentials` property for the resource. This would
     usually be considered breaking, but because no export with Credentials is possible,
