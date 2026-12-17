@@ -98,13 +98,15 @@ class SPOApp : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity  = $app.Title
                 Path      = $this.Path
                 Publish   = $app.Deployed
                 Overwrite = $this.Overwrite
                 Ensure    = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

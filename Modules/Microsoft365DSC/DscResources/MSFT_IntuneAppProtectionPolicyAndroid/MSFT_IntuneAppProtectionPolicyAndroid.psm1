@@ -562,7 +562,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                 $exemptedAppPackagesArray += $exemptedapppackage.Name + '|' + $exemptedapppackage.Value
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 AllowedAndroidDeviceManufacturers                  = $policy.AllowedAndroidDeviceManufacturers
                 AllowedAndroidDeviceModels                         = $policy.AllowedAndroidDeviceModels
                 AllowedDataIngestionLocations                      = [string[]]$policy.AllowedDataIngestionLocations
@@ -662,7 +662,9 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                 WarnAfterCompanyPortalUpdateDeferralInDays         = $policy.WarnAfterCompanyPortalUpdateDeferralInDays
                 WipeAfterCompanyPortalUpdateDeferralInDays         = $policy.WipeAfterCompanyPortalUpdateDeferralInDays
                 Ensure                                             = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

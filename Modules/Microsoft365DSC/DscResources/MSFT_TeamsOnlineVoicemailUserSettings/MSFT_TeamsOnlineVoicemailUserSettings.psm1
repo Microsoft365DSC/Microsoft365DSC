@@ -143,7 +143,7 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
                 $callAnswerRuleValue = $instance.CallAnswerRule
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity                                 = $this.Identity
                 CallAnswerRule                           = $callAnswerRuleValue
                 CallToActionDetectionEnabled             = $instance.CallToActionDetectionEnabled
@@ -159,7 +159,9 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
                 VoicemailEnabled                         = $instance.VoicemailEnabled
                 VoiceToTextSummaryEnabled                = $instance.VoiceToTextSummaryEnabled
                 Ensure                                   = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

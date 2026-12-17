@@ -139,7 +139,7 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Teams Online Voicemail Policy {$($this.Identity)}"
-            return $this.AsResult(@{
+            $result = @{
                 Identity                            = $policy.Identity.Replace('Tag:', '')
                 Description                         = $policy.Description
                 EnableEditingCallAnswerRulesSetting = $policy.EnableEditingCallAnswerRulesSetting
@@ -155,7 +155,9 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
                 SecondarySystemPromptLanguage       = $policy.SecondarySystemPromptLanguage
                 ShareData                           = $policy.ShareData
                 Ensure                              = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

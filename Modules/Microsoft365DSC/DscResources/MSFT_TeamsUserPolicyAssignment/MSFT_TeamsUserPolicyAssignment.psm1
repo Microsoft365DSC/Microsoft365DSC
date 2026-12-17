@@ -308,7 +308,7 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Policy Assignment for user {$($this.User)}"
-            return $this.AsResult(@{
+            $result = @{
                 User                            = $this.User
                 CallingLineIdentity             = $CallingLineIdentityValue
                 ExternalAccessPolicy            = $ExternalAccessPolicyValue
@@ -333,7 +333,9 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
                 TeamsUpdateManagementPolicy     = $TeamsUpdateManagementPolicyValue
                 TeamsUpgradePolicy              = $TeamsUpgradePolicyValue
                 TenantDialPlan                  = $TenantDialPlanValue
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

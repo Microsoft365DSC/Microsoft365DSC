@@ -184,7 +184,7 @@ class TeamsChannelTab : M365DSCResourceBase
                 $complexConfiguration = $null
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 DisplayName    = $tabInstance.DisplayName
                 TeamName       = $this.TeamName
                 TeamId         = $teamInstance.Id
@@ -193,7 +193,9 @@ class TeamsChannelTab : M365DSCResourceBase
                 Configuration  = $complexConfiguration
                 TeamsApp       = $tabInstance.teamsApp.id
                 Ensure         = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

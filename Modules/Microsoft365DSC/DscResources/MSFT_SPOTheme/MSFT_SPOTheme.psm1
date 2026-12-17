@@ -96,12 +96,14 @@ class SPOTheme : M365DSCResourceBase
             }
             $convertedPalette = $this.ConvertExistingThemePaletteToArray([System.Collections.Hashtable]$theme.Palette)
 
-            return $this.AsResult(@{
+            $result = @{
                 Name       = $theme.Name
                 IsInverted = $theme.IsInverted
                 Palette    = $convertedPalette
                 Ensure     = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

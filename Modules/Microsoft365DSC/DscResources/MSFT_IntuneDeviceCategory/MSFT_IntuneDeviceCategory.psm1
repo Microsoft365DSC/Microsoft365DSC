@@ -96,12 +96,14 @@ class IntuneDeviceCategory : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Device Category with Identity {$Identity}"
-            return $this.AsResult(@{
+            $result = @{
                 DisplayName     = $category.DisplayName
                 Description     = $category.Description
                 RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $category.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Ensure          = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

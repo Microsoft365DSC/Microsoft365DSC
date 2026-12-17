@@ -134,11 +134,13 @@ class PPTenantIsolationSettings : M365DSCResourceBase
                 }
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance = 'Yes'
                 Enabled          = ($tenantIsolationPolicy.properties.isDisabled -eq $false)
                 Rules            = $allowedTenants
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

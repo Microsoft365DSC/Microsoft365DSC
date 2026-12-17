@@ -89,11 +89,13 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
                 }
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 CDNType                              = $this.CDNType
                 ExcludeRestrictedSiteClassifications = $excludeRestrictedSiteClassificationsValue
                 IncludeFileExtensions                = $includeFileExtensionsValue
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

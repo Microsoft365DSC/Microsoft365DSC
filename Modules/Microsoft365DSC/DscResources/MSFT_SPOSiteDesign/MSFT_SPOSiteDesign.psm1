@@ -142,7 +142,7 @@ class SPOSiteDesign : M365DSCResourceBase
                 $webtemp = 'CommunicationSite'
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Title               = $siteDesign.Title
                 SiteScriptNames     = $scriptTitles
                 WebTemplate         = $webtemp
@@ -152,7 +152,9 @@ class SPOSiteDesign : M365DSCResourceBase
                 PreviewImageUrl     = $siteDesign.PreviewImageUrl
                 Version             = $siteDesign.Version
                 Ensure              = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

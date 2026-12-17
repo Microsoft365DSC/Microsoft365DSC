@@ -113,12 +113,14 @@ class SPOSiteDesignRights : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Site Design Rights User Principals = $($curUserPrincipals)"
-            return $this.AsResult(@{
+            $result = @{
                 SiteDesignTitle = $this.SiteDesignTitle
                 UserPrincipals  = $curUserPrincipals
                 Rights          = $this.Rights
                 Ensure          = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

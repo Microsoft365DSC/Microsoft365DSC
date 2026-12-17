@@ -104,12 +104,14 @@ class TeamsVoiceRoutingPolicy : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Voice Routing Policy {$($this.Identity)}"
-            return $this.AsResult(@{
+            $result = @{
                 Identity         = $this.Identity
                 OnlinePstnUsages = $policy.OnlinePstnUsages
                 Description      = $policy.Description
                 Ensure           = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

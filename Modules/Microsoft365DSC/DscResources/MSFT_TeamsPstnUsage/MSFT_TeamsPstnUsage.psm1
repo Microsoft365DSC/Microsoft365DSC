@@ -92,10 +92,12 @@ class TeamsPstnUsage : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found PSTN usage {$($this.Usage)}"
-            return $this.AsResult(@{
+            $result = @{
                 Usage  = $this.Usage
                 Ensure = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

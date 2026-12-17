@@ -253,7 +253,7 @@ class TeamsCallingPolicy : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Teams Calling Policy {$($this.Identity)}"
-            return $this.AsResult(@{
+            $result = @{
                 Identity                                   = $this.Identity
                 AIInterpreter                              = $policy.AIInterpreter
                 AllowMeetingKnowledgeGeneration            = $policy.AllowMeetingKnowledgeGeneration
@@ -293,7 +293,9 @@ class TeamsCallingPolicy : M365DSCResourceBase
                 VoicePhishingDetection                     = $policy.VoicePhishingDetection
                 VoiceSimulationInInterpreter               = $policy.VoiceSimulationInInterpreter
                 Ensure                                     = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

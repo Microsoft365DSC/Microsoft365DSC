@@ -265,7 +265,7 @@ class TeamsMessagingPolicy : M365DSCResourceBase
                 {
                     $useB2BInvitesToAddExternalUsersValue = 'Disabled'
                 }
-                return $this.AsResult(@{
+                $result = @{
                     Identity                                      = $currentPolicy
                     AllowChatWithGroup                            = $policy.AllowChatWithGroup
                     AllowCustomGroupChatAvatars                   = $policy.AllowCustomGroupChatAvatars
@@ -307,7 +307,9 @@ class TeamsMessagingPolicy : M365DSCResourceBase
                     Description                                   = $policy.Description
                     Tenant                                        = $policy.Tenant
                     Ensure                                        = 'Present'
-                })
+                }
+
+                return $this.AsResult($result)
             }
         }
         catch

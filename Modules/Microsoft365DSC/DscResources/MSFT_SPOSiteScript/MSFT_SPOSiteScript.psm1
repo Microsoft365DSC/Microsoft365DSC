@@ -115,13 +115,15 @@ class SPOSiteScript : M365DSCResourceBase
             }
             ##### End of Check
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity    = $SiteScript.Id
                 Title       = $SiteScript.Title
                 Description = $SiteScript.Description
                 Content     = $SiteScript.Content
                 Ensure      = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

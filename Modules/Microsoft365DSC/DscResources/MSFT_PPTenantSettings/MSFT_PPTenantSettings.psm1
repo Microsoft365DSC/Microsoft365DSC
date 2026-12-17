@@ -270,7 +270,7 @@ class PPTenantSettings : M365DSCResourceBase
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 '/providers/Microsoft.BusinessAppPlatform/listTenantSettings?api-version=2016-11-01'
             $PPTenantSettings = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST'
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance                                   = 'Yes'
 
                 # search
@@ -353,7 +353,9 @@ class PPTenantSettings : M365DSCResourceBase
                 DisableCapacityAllocationByEnvironmentAdmins       = $PPTenantSettings.disableCapacityAllocationByEnvironmentAdmins
                 DisableSupportTicketsVisibleByAllUsers             = $PPTenantSettings.disableSupportTicketsVisibleByAllUsers
 
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {
