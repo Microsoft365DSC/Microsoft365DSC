@@ -204,6 +204,44 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Cmdlet is not available in the session' -Fixture {
+            BeforeAll {
+                $Global:CurrentModeIsExport = $true
+                $Global:PartialExportFileName = "$(New-Guid).partial.ps1"
+                $testParams = @{
+                    Workload   = 'SharePoint'
+                    Credential = $Credential
+                    Ensure     = 'Present'
+                }
+
+                Mock -CommandName Get-Command -ParameterFilter {
+                    $Name -eq 'Get-AuditConfigurationPolicy' -or $Name -eq 'New-AuditConfigurationPolicy'
+                } -MockWith {
+                    return $null
+                }
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCAuditConfigurationPolicy' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should return Absent from the Get method' {
+                ((New-M365DSCResourceInstance -ResourceName 'SCAuditConfigurationPolicy' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+            }
+
+            It 'Should throw from the Set method when New-AuditConfigurationPolicy is unavailable' {
+                { (New-M365DSCResourceInstance -ResourceName 'SCAuditConfigurationPolicy' -Property $testParams).Set() } | Should -Throw
+            }
+
+            It 'Should skip Export gracefully when Get-AuditConfigurationPolicy is unavailable' {
+                $exportParams = @{
+                    Credential = $Credential
+                }
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'SCAuditConfigurationPolicy' -MethodName 'Export' -Parameters $exportParams
+                $result | Should -BeNullOrEmpty
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true

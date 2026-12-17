@@ -2,6 +2,11 @@
 
 # UNRELEASED
 
+* SCAuditConfigurationPolicy
+  * Added cmdlet availability checks so `Get()`, `Set()`, and `Export()` handle
+    missing `Get-AuditConfigurationPolicy` or `New-AuditConfigurationPolicy`
+    cmdlets gracefully instead of throwing `CommandNotFoundException`.
+    FIXES [#7746](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7746)
 * EXODynamicDistributionGroup
   * Recipients such as `ManagedBy` are now resolved by the identity Exchange returns,
     keep that identity when no recipient matches, and an empty `ManagedBy` is no

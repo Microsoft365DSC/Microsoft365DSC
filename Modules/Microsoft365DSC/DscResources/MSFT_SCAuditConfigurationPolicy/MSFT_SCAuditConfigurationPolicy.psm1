@@ -72,6 +72,12 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
                 $PolicyObject = $null
                 Write-Verbose -Message "Current Workload = {$($this.Workload)}"
 
+                if ($null -eq (Get-Command -Name 'Get-AuditConfigurationPolicy' -ErrorAction SilentlyContinue))
+                {
+                    Write-Warning -Message "Command 'Get-AuditConfigurationPolicy' not found. Returning Absent for SCAuditConfigurationPolicy $($this.Workload)."
+                    return $this.AsResult($nullReturn)
+                }
+
                 if ($this.Workload -eq 'OneDriveForBusiness')
                 {
                     $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -FilterScript { $_.Name -eq 'a415dcce-19a0-4153-b137-eb6fd67995b5' }
@@ -126,7 +132,14 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
-            $CreationParams = @{Workload = $this.Workload }
+            if ($null -eq (Get-Command -Name 'New-AuditConfigurationPolicy' -ErrorAction SilentlyContinue))
+            {
+                throw "Command 'New-AuditConfigurationPolicy' is not available in the current Security & Compliance PowerShell session for SCAuditConfigurationPolicy $($this.Workload)."
+            }
+
+            $CreationParams = @{
+                Workload = $this.Workload
+            }
             New-AuditConfigurationPolicy @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
@@ -175,6 +188,13 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Export')
+
+        if ($null -eq (Get-Command -Name 'Get-AuditConfigurationPolicy' -ErrorAction SilentlyContinue))
+        {
+            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant or session does not have access to the Get-AuditConfigurationPolicy cmdlet." -CommitWrite
+            $this.SkipExport('The current tenant or session does not have access to the Get-AuditConfigurationPolicy cmdlet.')
+            return ''
+        }
 
         try
         {
