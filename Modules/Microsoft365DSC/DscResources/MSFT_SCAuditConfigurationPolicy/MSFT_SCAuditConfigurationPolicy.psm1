@@ -14,10 +14,6 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Global Admin')]
-    [System.Management.Automation.PSCredential] $Credential
-
-    [DscProperty()]
     [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
     [System.String] $ApplicationId
 
@@ -74,11 +70,11 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
                 if ($this.Workload -eq 'OneDriveForBusiness')
                 {
-                    $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -FilterScript { $_.Name -eq 'a415dcce-19a0-4153-b137-eb6fd67995b5' }
+                    $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -Property Name -EQ 'a415dcce-19a0-4153-b137-eb6fd67995b5'
                 }
                 else
                 {
-                    $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -FilterScript { $_.Workload -eq $this.Workload }
+                    $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -Property Workload -EQ $this.Workload
                 }
 
                 if ($null -eq $PolicyObject)
@@ -139,11 +135,11 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
             Write-Verbose "Removing SCAuditConfigurationPolicy for Workload {$($this.Workload)}"
             if ($this.Workload -eq 'OneDriveForBusiness')
             {
-                $policy = Get-AuditConfigurationPolicy | Where-Object -FilterScript { $_.Name -eq 'a415dcce-19a0-4153-b137-eb6fd67995b5' }
+                $policy = Get-AuditConfigurationPolicy | Where-Object -Property Name -EQ 'a415dcce-19a0-4153-b137-eb6fd67995b5'
             }
             else
             {
-                $policy = Get-AuditConfigurationPolicy | Where-Object -FilterScript { $_.Workload -eq $CurrentPolicy.Workload }
+                $policy = Get-AuditConfigurationPolicy | Where-Object -Property Workload -EQ $CurrentPolicy.Workload
             }
 
             try
@@ -203,8 +199,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
+                    -Results $Results
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
