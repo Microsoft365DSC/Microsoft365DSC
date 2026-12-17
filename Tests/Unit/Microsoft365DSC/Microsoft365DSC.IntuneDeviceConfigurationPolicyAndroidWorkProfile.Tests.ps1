@@ -46,9 +46,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
                 return @{
-                    id                   = '12345-12345-12345-12345-12345'
-                    displayName          = 'Android Work Profile - Device Restrictions - Standard'
-                    description          = 'Android device configuration policy'
+                    id                                                        = '12345-12345-12345-12345-12345'
+                    displayName                                               = 'Android Work Profile - Device Restrictions - Standard'
+                    description                                               = 'Android device configuration policy'
                     '@odata.type'                                             = '#microsoft.graph.androidWorkProfileGeneralDeviceConfiguration'
                     passwordBlockFingerprintUnlock                            = $False
                     passwordBlockTrustAgents                                  = $False
