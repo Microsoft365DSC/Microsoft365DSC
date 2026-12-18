@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Microsoft365DSC.Compare
 {
@@ -10,10 +12,12 @@ namespace Microsoft365DSC.Compare
     /// </summary>
     public static class ResourceKeyResolver
     {
-        private static readonly string[] DisplayNameResources =
-        [
+        private static readonly HashSet<string> DisplayNameResources = new(StringComparer.OrdinalIgnoreCase)
+        {
             "AADGroup", "IntuneDeviceEnrollmentPlatformRestriction", "TeamsChannel", "TeamsTeam"
-        ];
+        };
+
+        private static readonly ConditionalWeakTable<SchemaIndex, KeyNameCache> Caches = new();
 
         /// <summary>
         /// Resolves the key property names for a parsed resource instance.
@@ -44,10 +48,15 @@ namespace Microsoft365DSC.Compare
 
         internal static string[] Resolve(string? resourceName, SchemaIndex schema)
         {
-            return string.IsNullOrEmpty(resourceName) ? [] : schema.GetKeyNames(resourceName!);
+            if (string.IsNullOrEmpty(resourceName))
+            {
+                return [];
+            }
+
+            return Caches.GetValue(schema, static index => new KeyNameCache(index)).Get(resourceName!);
         }
 
-        internal static string[] ResolveUncached(string resourceName, SchemaIndex schema)
+        private static string[] ResolveUncached(string resourceName, SchemaIndex schema)
         {
             if (!schema.TryGetResource(resourceName, out ClassDefinition definition))
             {
@@ -61,7 +70,7 @@ namespace Microsoft365DSC.Compare
                 return ["IsSingleInstance"];
             }
 
-            if (mandatory.Contains("DisplayName") && IsAnyOf(resourceName, DisplayNameResources))
+            if (mandatory.Contains("DisplayName") && DisplayNameResources.Contains(resourceName))
             {
                 return ResolveDisplayNameResource(resourceName, definition);
             }
@@ -179,17 +188,27 @@ namespace Microsoft365DSC.Compare
         private static bool Is(string resourceName, string expected) =>
             string.Equals(resourceName, expected, StringComparison.OrdinalIgnoreCase);
 
-        private static bool IsAnyOf(string resourceName, string[] expected)
+        private sealed class KeyNameCache
         {
-            foreach (string name in expected)
+            private readonly SchemaIndex _schema;
+            private readonly ConcurrentDictionary<string, string[]> _names = new(StringComparer.OrdinalIgnoreCase);
+            private readonly Func<string, string[]> _resolve;
+
+            public KeyNameCache(SchemaIndex schema)
             {
-                if (Is(resourceName, name))
-                {
-                    return true;
-                }
+                _schema = schema;
+                _resolve = ResolveFromSchema;
             }
 
-            return false;
+            public string[] Get(string resourceName)
+            {
+                return _names.GetOrAdd(resourceName, _resolve);
+            }
+
+            private string[] ResolveFromSchema(string resourceName)
+            {
+                return ResolveUncached(resourceName, _schema);
+            }
         }
     }
 }

@@ -91,6 +91,7 @@
   * Updated the handling of linked module paths and PowerShell module installations.
 * M365DSCReport
   * Fixed the delta report keying resources by the first instance compared.
+  * TeamsTeam now keyed by DisplayName, platform restrictions by instance name.
 * M365DSCResourceGenerator
   * Fixed the resource generator writing wrong property types, duplicate keys and
     broken Get, Set and Export logic for Teams resources.

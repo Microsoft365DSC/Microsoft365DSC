@@ -504,13 +504,30 @@ Describe 'ConfigurationComparer.Compare' {
             $short = New-Resource -ResourceName 'AADGroup' -InstanceName 'Short' -Values @{ DisplayName = 'g'; Description = 'd1' }
             $full = New-Resource -ResourceName 'AADGroup' -InstanceName 'Full' -Values @{ DisplayName = 'g'; MailNickname = 'a'; Description = 'd2' }
 
-            foreach ($source in @(@($short, $full), @($full, $short)))
+            foreach ($order in @(@($short, $full), @($full, $short)))
             {
-                $deltas = Invoke-ConfigurationCompare -Source $source -Destination @($full)
-
-                @($deltas | ForEach-Object -Process { '{0}|{1}|{2}|{3}' -f $_['ResourceInstanceName'], $_['Key'], $_['KeyValue'], $_['Properties'][0]['ParameterName'] }) |
-                    Should -Be @('Short|DisplayName\MailNickname|g\|_IsInConfiguration_')
+                foreach ($deltas in @(
+                        (Invoke-ConfigurationCompare -Source $order -Destination @($full)),
+                        (Invoke-ConfigurationCompare -Source @($full) -Destination $order)))
+                {
+                    @($deltas | ForEach-Object -Process { '{0}|{1}|{2}|{3}' -f $_['ResourceInstanceName'], $_['Key'], $_['KeyValue'], $_['Properties'][0]['ParameterName'] }) |
+                        Should -Be @('Short|DisplayName\MailNickname|g\|_IsInConfiguration_')
+                }
             }
+        }
+
+        It 'Keys a TeamsChannel without a team name by team name and display name' {
+            $short = New-Resource -ResourceName 'TeamsChannel' -InstanceName 'Short' -Values @{ DisplayName = 'c'; Description = 'd1' }
+            $other = New-Resource -ResourceName 'TeamsChannel' -InstanceName 'Other' -Values @{ DisplayName = 'c'; Description = 'd2' }
+            $full = New-Resource -ResourceName 'TeamsChannel' -InstanceName 'Full' -Values @{ TeamName = 't'; DisplayName = 'c'; Description = 'd3' }
+
+            $deltas = Invoke-ConfigurationCompare -Source @($short) -Destination @($full)
+            @($deltas | ForEach-Object -Process { '{0}|{1}|{2}' -f $_['Key'], $_['KeyValue'], $_['Properties'][0]['ParameterName'] }) |
+                Should -Be @('TeamName\DisplayName|\c|_IsInConfiguration_', 'TeamName\DisplayName|t\c|_IsInConfiguration_')
+
+            $deltas = Invoke-ConfigurationCompare -Source @($short) -Destination @($other)
+            @($deltas | ForEach-Object -Process { '{0}|{1}|{2}' -f $_['Key'], $_['KeyValue'], $_['Properties'][0]['ParameterName'] }) |
+                Should -Be @('TeamName\DisplayName|\c|Description')
         }
 
         It 'Keys an AADGroup without a mail nickname by display name and mail nickname on either side' {

@@ -20,7 +20,6 @@ namespace Microsoft365DSC.Compare
         private readonly Dictionary<string, object> _byClassName = new(StringComparer.OrdinalIgnoreCase);
         private readonly ConcurrentDictionary<string, ClassDefinition> _classes = new(StringComparer.OrdinalIgnoreCase);
         private readonly ConcurrentDictionary<string, ResourceCompareParameters?> _compareParameters = new(StringComparer.OrdinalIgnoreCase);
-        private readonly ConcurrentDictionary<string, string[]> _keyNames = new(StringComparer.OrdinalIgnoreCase);
 
         private SchemaIndex(IEnumerable<object> schema)
         {
@@ -71,19 +70,9 @@ namespace Microsoft365DSC.Compare
             return _compareParameters.GetOrAdd(resourceName, ReadCompareParameters);
         }
 
-        public string[] GetKeyNames(string resourceName)
-        {
-            return _keyNames.GetOrAdd(resourceName, ReadKeyNames);
-        }
-
         public IReadOnlyList<string> GetParameterNames(string resourceName)
         {
             return TryGetResource(resourceName, out ClassDefinition definition) ? definition.ParameterNames : [];
-        }
-
-        private string[] ReadKeyNames(string resourceName)
-        {
-            return ResourceKeyResolver.ResolveUncached(resourceName, this);
         }
 
         private ResourceCompareParameters? ReadCompareParameters(string resourceName)
