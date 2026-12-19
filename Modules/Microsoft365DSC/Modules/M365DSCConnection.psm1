@@ -350,6 +350,16 @@ function New-M365DSCConnection
         'Credentials'
         {
             $connectParams.Credential = $InboundParameters.Credential
+            if ($Workload -eq 'MicrosoftTeams' -and [System.String]::IsNullOrEmpty($InboundParameters.TenantId))
+            {
+                # The Teams PowerShell module requires TenantId for credential-based sign-in.
+                # A tenant-qualified UPN provides a stable tenant domain for that parameter.
+                $tenantDomain = $InboundParameters.Credential.Username.Split('@')[-1]
+                if ($tenantDomain -match '\.onmicrosoft\.' -or $tenantDomain -match '\.onsovcloud\.')
+                {
+                    $connectParams.TenantId = $tenantDomain
+                }
+            }
         }
         'CredentialsWithApplicationId'
         {
