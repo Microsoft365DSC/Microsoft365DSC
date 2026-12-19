@@ -2,6 +2,9 @@
 
 # UNRELEASED
 
+* Teams credential authentication now supplies the tenant domain from tenant-qualified UPNs when Teams requires a TenantId.
+  FIXES [#7749](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7749)
+
 * EXODynamicDistributionGroup
   * Recipients such as `ManagedBy` are now resolved by the identity Exchange returns,
     keep that identity when no recipient matches, and an empty `ManagedBy` is no
