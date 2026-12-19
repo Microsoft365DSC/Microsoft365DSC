@@ -30,7 +30,7 @@ BeforeAll {
     function global:Connect-M365Tenant
     {
         [CmdletBinding()]
-        param ($Workload, $EnableSearchOnlySession, $ApplicationId, $TenantId, $CertificateThumbprint, $ApplicationSecret, $AccessTokens, $Url, $SubscriptionId)
+        param ($Workload, $EnableSearchOnlySession, $ApplicationId, $TenantId, $Credential, $CertificateThumbprint, $ApplicationSecret, $AccessTokens, $Url, $SubscriptionId)
     }
 
     $Script:SpThumbprint = @{
@@ -96,6 +96,15 @@ Describe 'New-M365DSCConnection' {
 
         It 'returns the connection mode for Azure' {
             New-M365DSCConnection -Workload 'Azure' -InboundParameters $Script:SpThumbprint.Clone() | Should -Be 'ServicePrincipalWithThumbprint'
+        }
+
+        It 'passes the tenant domain for Teams credential authentication' {
+            $securePassword = ConvertTo-SecureString 'password' -AsPlainText -Force
+            $credential = [System.Management.Automation.PSCredential]::new('admin@contoso.onmicrosoft.com', $securePassword)
+            New-M365DSCConnection -Workload 'MicrosoftTeams' -InboundParameters @{ Credential = $credential } | Should -Be 'Credentials'
+            Should -Invoke -ModuleName M365DSCConnection -CommandName Connect-M365Tenant -Exactly -Times 1 -ParameterFilter {
+                $Workload -eq 'MicrosoftTeams' -and $TenantId -eq 'contoso.onmicrosoft.com'
+            }
         }
     }
 
