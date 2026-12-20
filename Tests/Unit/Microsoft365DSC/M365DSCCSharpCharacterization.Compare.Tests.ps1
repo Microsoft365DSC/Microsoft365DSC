@@ -102,6 +102,23 @@
             )
         }
         @{
+            ClassName  = 'MSFT_TeamsTeam'
+            Parameters = @(
+                @{ Name = 'DisplayName'; CIMType = 'String'; Option = 'Key' }
+                @{ Name = 'MailNickName'; CIMType = 'String'; Option = 'Write' }
+                @{ Name = 'Description'; CIMType = 'String'; Option = 'Write' }
+            )
+        }
+        @{
+            ClassName  = 'MSFT_IntuneDeviceEnrollmentPlatformRestriction'
+            Parameters = @(
+                @{ Name = 'Id'; CIMType = 'String'; Option = 'Key' }
+                @{ Name = 'DisplayName'; CIMType = 'String'; Option = 'Key' }
+                @{ Name = 'Description'; CIMType = 'String'; Option = 'Write' }
+                @{ Name = 'WindowsRestriction'; CIMType = 'String'; Option = 'Write' }
+            )
+        }
+        @{
             ClassName         = 'MSFT_TestRules'
             Parameters        = @(
                 @{ Name = 'Identity'; CIMType = 'String'; Option = 'Key' }
@@ -473,7 +490,7 @@ Describe 'ConfigurationComparer.Compare' {
             $deltas[0]['Properties'][0]['ParameterName'] | Should -Be 'Description'
         }
 
-        It 'Pairs an AADGroup by display name and mail nickname when the first instance carries one' {
+        It 'Pairs an AADGroup by display name and mail nickname' {
             $source = @(New-Resource -ResourceName 'AADGroup' -InstanceName 'S' -Values @{ DisplayName = 'g'; MailNickname = 'a' })
             $destination = @(New-Resource -ResourceName 'AADGroup' -InstanceName 'D' -Values @{ DisplayName = 'g'; MailNickname = 'b' })
             $deltas = Invoke-ConfigurationCompare -Source $source -Destination $destination
@@ -483,18 +500,95 @@ Describe 'ConfigurationComparer.Compare' {
             $deltas[0]['KeyValue'] | Should -Be 'g\a'
         }
 
-        It 'Lets the first instance of a resource decide the key for the whole comparison' {
-            $source = @(
-                New-Resource -ResourceName 'AADGroup' -InstanceName 'S1' -Values @{ DisplayName = 'first' }
-                New-Resource -ResourceName 'AADGroup' -InstanceName 'S2' -Values @{ DisplayName = 'g'; MailNickname = 'a' }
-            )
-            $destination = @(New-Resource -ResourceName 'AADGroup' -InstanceName 'D' -Values @{ DisplayName = 'g'; MailNickname = 'b' })
-            $deltas = Invoke-ConfigurationCompare -Source $source -Destination $destination
+        It 'Pairs the same instances whatever their order' {
+            $short = New-Resource -ResourceName 'AADGroup' -InstanceName 'Short' -Values @{ DisplayName = 'g'; Description = 'd1' }
+            $full = New-Resource -ResourceName 'AADGroup' -InstanceName 'Full' -Values @{ DisplayName = 'g'; MailNickname = 'a'; Description = 'd2' }
 
-            $keyed = @($deltas | Where-Object -FilterScript { $_['KeyValue'] -eq 'g' })
-            $keyed.Count | Should -Be 1
-            $keyed[0]['Key'] | Should -Be 'DisplayName'
-            $keyed[0]['Properties'][0]['ParameterName'] | Should -Be 'MailNickname'
+            foreach ($order in @(@($short, $full), @($full, $short)))
+            {
+                foreach ($deltas in @(
+                        (Invoke-ConfigurationCompare -Source $order -Destination @($full)),
+                        (Invoke-ConfigurationCompare -Source @($full) -Destination $order)))
+                {
+                    @($deltas | ForEach-Object -Process { '{0}|{1}|{2}|{3}' -f $_['ResourceInstanceName'], $_['Key'], $_['KeyValue'], $_['Properties'][0]['ParameterName'] }) |
+                        Should -Be @('Short|DisplayName\MailNickname|g\|_IsInConfiguration_')
+                }
+            }
+        }
+
+        It 'Keys a TeamsChannel without a team name by team name and display name' {
+            $short = New-Resource -ResourceName 'TeamsChannel' -InstanceName 'Short' -Values @{ DisplayName = 'c'; Description = 'd1' }
+            $other = New-Resource -ResourceName 'TeamsChannel' -InstanceName 'Other' -Values @{ DisplayName = 'c'; Description = 'd2' }
+            $full = New-Resource -ResourceName 'TeamsChannel' -InstanceName 'Full' -Values @{ TeamName = 't'; DisplayName = 'c'; Description = 'd3' }
+
+            $deltas = Invoke-ConfigurationCompare -Source @($short) -Destination @($full)
+            @($deltas | ForEach-Object -Process { '{0}|{1}|{2}' -f $_['Key'], $_['KeyValue'], $_['Properties'][0]['ParameterName'] }) |
+                Should -Be @('TeamName\DisplayName|\c|_IsInConfiguration_', 'TeamName\DisplayName|t\c|_IsInConfiguration_')
+
+            $deltas = Invoke-ConfigurationCompare -Source @($short) -Destination @($other)
+            @($deltas | ForEach-Object -Process { '{0}|{1}|{2}' -f $_['Key'], $_['KeyValue'], $_['Properties'][0]['ParameterName'] }) |
+                Should -Be @('TeamName\DisplayName|\c|Description')
+        }
+
+        It 'Keys an AADGroup without a mail nickname by display name and mail nickname on either side' {
+            $short = New-Resource -ResourceName 'AADGroup' -InstanceName 'Short' -Values @{ DisplayName = 'g'; Description = 'd1' }
+            $full = New-Resource -ResourceName 'AADGroup' -InstanceName 'Full' -Values @{ DisplayName = 'g'; MailNickname = 'a'; Description = 'd2' }
+
+            $deltas = @()
+            $deltas += Invoke-ConfigurationCompare -Source @($short) -Destination @($full)
+            $deltas += Invoke-ConfigurationCompare -Source @($full) -Destination @($short)
+
+            @($deltas | ForEach-Object -Process { '{0}|{1}|{2}' -f $_['Key'], $_['KeyValue'], $_['Properties'][0]['ParameterName'] }) |
+                Should -Be @(
+                    'DisplayName\MailNickname|g\|_IsInConfiguration_'
+                    'DisplayName\MailNickname|g\a|_IsInConfiguration_'
+                    'DisplayName\MailNickname|g\a|_IsInConfiguration_'
+                    'DisplayName\MailNickname|g\|_IsInConfiguration_'
+                )
+        }
+
+        It 'Pairs a TeamsTeam without a mail nickname by display name on either side' {
+            $short = New-Resource -ResourceName 'TeamsTeam' -InstanceName 'Short' -Values @{ DisplayName = 't'; Description = 'd1' }
+            $full = New-Resource -ResourceName 'TeamsTeam' -InstanceName 'Full' -Values @{ DisplayName = 't'; MailNickName = 'n'; Description = 'd2' }
+
+            $deltas = @()
+            $deltas += Invoke-ConfigurationCompare -Source @($short) -Destination @($full)
+            $deltas += Invoke-ConfigurationCompare -Source @($full) -Destination @($short)
+
+            $deltas.Count | Should -BeGreaterThan 0
+            @($deltas | ForEach-Object -Process { '{0}|{1}' -f $_['Key'], $_['KeyValue'] } | Select-Object -Unique) | Should -Be @('DisplayName|t')
+            @($deltas | Where-Object -FilterScript { $_['Properties'][0]['ParameterName'] -eq '_IsInConfiguration_' }).Count | Should -Be 0
+            @($deltas | Where-Object -FilterScript { $_['Properties'][0]['ParameterName'] -eq 'Description' }).Count | Should -Be 2
+        }
+
+        It 'Pairs a platform restriction by instance name with and without a restriction property' {
+            $plain = New-Resource -ResourceName 'IntuneDeviceEnrollmentPlatformRestriction' -InstanceName 'R' -Values @{ DisplayName = 'p1'; Description = 'd1' }
+            $restricted = New-Resource -ResourceName 'IntuneDeviceEnrollmentPlatformRestriction' -InstanceName 'R' -Values @{ DisplayName = 'p2'; WindowsRestriction = 'w'; Description = 'd2' }
+
+            $deltas = @()
+            $deltas += Invoke-ConfigurationCompare -Source @($plain) -Destination @($restricted)
+            $deltas += Invoke-ConfigurationCompare -Source @($restricted) -Destination @($plain)
+
+            $deltas.Count | Should -BeGreaterThan 0
+            @($deltas | ForEach-Object -Process { '{0}|{1}' -f $_['Key'], $_['KeyValue'] } | Select-Object -Unique) | Should -Be @('ResourceInstanceName|R')
+            @($deltas | Where-Object -FilterScript { $_['Properties'][0]['ParameterName'] -eq '_IsInConfiguration_' }).Count | Should -Be 0
+        }
+
+        It 'Keys an instance that lacks its mandatory Identity by Identity' {
+            $schema = [object[]]@(
+                @{
+                    ClassName  = 'MSFT_TestNamed'
+                    Parameters = @(
+                        @{ Name = 'Identity'; CIMType = 'String'; Option = 'Key' }
+                        @{ Name = 'Name'; CIMType = 'String'; Option = 'Required' }
+                    )
+                }
+            )
+            $deltas = Invoke-ConfigurationCompare -SchemaOverride $schema -Source @(New-Resource -ResourceName 'TestNamed' -InstanceName 'S' -Values @{ Name = 'n' })
+
+            $deltas.Count | Should -Be 1
+            $deltas[0]['Key'] | Should -Be 'Identity'
+            $deltas[0]['KeyValue'] | Should -Be ''
         }
     }
 
@@ -669,6 +763,24 @@ Describe 'ConfigurationComparer.Compare' {
             $deltas.Count | Should -Be 1
             $deltas[0]['Properties'][0]['ParameterName'] | Should -Be 'DisplayName'
         }
+    }
+}
+
+Describe 'ResourceKeyResolver.Resolve' {
+    It 'Resolves <ResourceName> to <Expected> by name and by an instance without properties' -ForEach @(
+        @{ ResourceName = 'AADGroup'; Expected = 'DisplayName,MailNickname' }
+        @{ ResourceName = 'TeamsTeam'; Expected = 'DisplayName' }
+        @{ ResourceName = 'TeamsChannel'; Expected = 'TeamName,DisplayName' }
+        @{ ResourceName = 'IntuneDeviceEnrollmentPlatformRestriction'; Expected = 'ResourceInstanceName' }
+        @{ ResourceName = 'TestResource'; Expected = 'Identity' }
+        @{ ResourceName = 'TestNoKeyResource'; Expected = '' }
+        @{ ResourceName = 'NotInSchema'; Expected = '' }
+    ) {
+        $byName = [Microsoft365DSC.Compare.ResourceKeyResolver]::Resolve([System.String] $ResourceName, $Script:Schema)
+        $byInstance = [Microsoft365DSC.Compare.ResourceKeyResolver]::Resolve(@{ ResourceName = $ResourceName }, $Script:Schema)
+
+        ($byName -join ',') | Should -Be $Expected
+        ($byInstance -join ',') | Should -Be $Expected
     }
 }
 

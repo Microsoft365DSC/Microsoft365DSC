@@ -54,7 +54,6 @@ namespace Microsoft365DSC.Compare
                 throw new ArgumentNullException(nameof(schema));
 
             SchemaIndex index = SchemaIndex.For(schema);
-            Dictionary<string, string[]> keysByResource = new(StringComparer.OrdinalIgnoreCase);
 
             var excludedResourceSet = new HashSet<string>(
                 excludedResources ?? [], StringComparer.OrdinalIgnoreCase);
@@ -69,14 +68,14 @@ namespace Microsoft365DSC.Compare
             List<KeyedInstance> sources = new(sourceResources.Count);
             foreach (Hashtable resource in sourceResources)
             {
-                sources.Add(KeyedInstance.From(resource, index, keysByResource));
+                sources.Add(KeyedInstance.From(resource, index));
             }
 
             List<KeyedInstance> destinations = new(destinationResources.Count);
             Dictionary<InstanceKey, Hashtable> firstDestinationByKey = [];
             foreach (Hashtable resource in destinationResources)
             {
-                KeyedInstance instance = KeyedInstance.From(resource, index, keysByResource);
+                KeyedInstance instance = KeyedInstance.From(resource, index);
                 destinations.Add(instance);
                 if (instance.Key is { } key && !firstDestinationByKey.ContainsKey(key))
                 {
@@ -269,10 +268,10 @@ namespace Microsoft365DSC.Compare
 
             public InstanceKey? Key { get; }
 
-            public static KeyedInstance From(Hashtable resource, SchemaIndex index, Dictionary<string, string[]> keysByResource)
+            public static KeyedInstance From(Hashtable resource, SchemaIndex index)
             {
                 string resourceName = resource["ResourceName"]?.ToString() ?? string.Empty;
-                string[] keys = ResourceKeyResolver.Resolve(resource, index, keysByResource);
+                string[] keys = ResourceKeyResolver.Resolve(resourceName, index);
                 InstanceKey? key = keys.Length == 0 ? null : InstanceKey.From(resource, resourceName, keys);
                 return new KeyedInstance(resource, resourceName, keys, key);
             }
