@@ -114,10 +114,25 @@ function Initialize-M365DSCModuleMgmt
         }
         $Script:CurrentConfiguration = $configAsHashtable
         $globalRequiredModules = $Script:CurrentConfiguration.requiredModules
+        $shimFunctions = $null
         foreach ($entry in $commandToModuleMap.GetEnumerator())
         {
             if (-not $Script:M365DSCDependencies.ContainsKey($entry.Key))
             {
+                # The Graph shim may define custom cmdlets the Graph SDK does not ship in any module.
+                if ($entry.Key -like 'Microsoft.Graph.*')
+                {
+                    if ($null -eq $shimFunctions)
+                    {
+                        $shimFunctions = @((Import-PowerShellDataFile -Path "$PSScriptRoot/M365DSCGraphShim.psd1").FunctionsToExport)
+                    }
+                    if (@($entry.Value | Where-Object -FilterScript { $_ -notin $shimFunctions }).Count -eq 0)
+                    {
+                        continue
+                    }
+                }
+
+
                 $resourceNames = ($moduleToResourceMap[$entry.Key] | Sort-Object -Unique) -join ', '
                 Write-Warning -Message "Module '$($entry.Key)' is referenced in the settings.json 'commands' of resource(s) {$resourceNames} but is missing from Dependencies/Manifest.psd1."
                 continue

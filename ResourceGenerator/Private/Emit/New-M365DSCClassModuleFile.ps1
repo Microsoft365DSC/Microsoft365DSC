@@ -140,6 +140,13 @@ function Get-M365DSCKeyArgumentString
             continue
         }
 
+        # A singleton with a fixed id passes that id to every key parameter.
+        if ($ResourceModel.IsSingleInstance -and -not [System.String]::IsNullOrEmpty($ResourceModel.Cmdlets.SingletonId))
+        {
+            $arguments += "-$key '$($ResourceModel.Cmdlets.SingletonId -replace "'", "''")'"
+            continue
+        }
+
         # A singleton identifies its instance by the id the service returned.
         $propertyName = $ResourceModel.PrimaryKey
         if ($ResourceModel.IsSingleInstance)
@@ -202,10 +209,16 @@ function New-M365DSCGetInstanceBlock
         return New-M365DSCGenericGetInstanceBlock -ResourceModel $ResourceModel -IndentCount $IndentCount -VariableName $VariableName
     }
 
-    # A singleton has no key to look up
+    # A singleton has no key to look up, unless it reads a fixed id.
     if ($ResourceModel.IsSingleInstance)
     {
-        return "$indent`$$VariableName = $getCmdlet -ErrorAction SilentlyContinue"
+        $singletonArguments = ''
+        if (-not [System.String]::IsNullOrEmpty($cmdlets.SingletonId))
+        {
+            $singletonArguments = ' ' + (Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters)
+        }
+
+        return "$indent`$$VariableName = $getCmdlet$singletonArguments -ErrorAction SilentlyContinue"
     }
 
     $keyArguments = Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters
@@ -602,6 +615,13 @@ function New-M365DSCExportGetAllBlock
         }
 
         return "$indent[array] `$exportedInstances = $($cmdlets.GetCmdlet)$globalArgument ``" + "`r`n" +
+        "$indent    -ErrorAction Stop"
+    }
+
+    if ($ResourceModel.IsSingleInstance -and -not [System.String]::IsNullOrEmpty($cmdlets.SingletonId))
+    {
+        $singletonArguments = Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters
+        return "$indent[array] `$exportedInstances = $($cmdlets.GetCmdlet) $singletonArguments ``" + "`r`n" +
         "$indent    -ErrorAction Stop"
     }
 

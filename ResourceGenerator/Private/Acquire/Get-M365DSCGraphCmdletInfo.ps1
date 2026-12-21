@@ -13,6 +13,7 @@
 
 .PARAMETER FixActualType
     Specifies the entity type explicitly when the cmdlet's output type name does not match it.
+    Required for a custom Graph shim cmdlet, which has no SDK output type.
 
 .PARAMETER AllowPrompt
     Indicates that interactive prompts are allowed while the scoring stays ambiguous.
@@ -59,6 +60,12 @@ function Get-M365DSCGraphCmdletInfo
 
         if (-not $commandDetails)
         {
+            # The Graph shim defines cmdlets the SDK does not have.
+            if ($null -ne (Get-M365DSCCustomShimCmdlet -Name $getCmdletName))
+            {
+                return Get-M365DSCCustomShimCmdletInfo -CmdLetNoun $CmdLetNoun -FixActualType $FixActualType
+            }
+
             throw "Cmdlet '$getCmdletName' was not found. Verify the noun and that the Microsoft.Graph modules are installed."
         }
     }
