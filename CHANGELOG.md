@@ -87,6 +87,9 @@
   * Initial release.
 * TeamsWorkLocationDetectionPolicy
   * Initial release.
+* M365DSCGraphShim
+  * Extended `cmdlet-mapping-overrides.json` to allow the definition of custom shim
+    cmdlets which the Graph SDK does not have.
 * M365DSCModuleMgmt
   * Updated the handling of linked module paths and PowerShell module installations.
 * M365DSCReport
@@ -101,6 +104,10 @@
     resources.
   * Fixed several issues affecting resource generation for Teams.
   * Only key properties are marked as mandatory for cmdlet workloads.
+  * Added the ability to generate Graph resources from custom Graph shim cmdlets.
+  * Added the parameters `ComplexPropertyType` and `SingletonId` to `New-M365DSCResource`.
+  * Updated the permission handling to remove a `ReadWrite` permission when a
+    `Read` counterpart is already present.
 * M365DSCUtil
   * Applied workaround for loading `System.IO.Pipelines` separately in the PS7
     session of the LCM only for versions prior to `7.6.7` since initial issue

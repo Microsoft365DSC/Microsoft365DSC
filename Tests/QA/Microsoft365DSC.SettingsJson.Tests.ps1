@@ -131,7 +131,7 @@ Describe -Name 'Every resource records what it was generated from' {
         $restWorkloads = @('Azure', 'AzureDevOPS', 'PowerPlatformREST', 'AdminAPI', 'DefenderForEndpoint', 'EngageHub', 'Fabric', 'Licensing', 'Tasks')
         $knownWorkloads = $graphWorkloads + $cmdletWorkloads + $restWorkloads
         $exclusionReasons = @('ReadOnly', 'NotConfigurable', 'Deprecated', 'OwnedByOtherResource', 'Deferred', 'Accepted')
-        $optionalOriginKeys = @('createOnlyProperties', 'textPayloadProperties')
+        $optionalOriginKeys = @('createOnlyProperties', 'textPayloadProperties', 'singletonId', 'complexPropertyTypes')
 
         function Test-SettingsHasCrudCommand
         {
