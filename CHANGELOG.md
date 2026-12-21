@@ -123,6 +123,8 @@
   * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.15.
   * Updated Microsoft.Graph.Authentication to version 2.42.0.
   * Updated MicrosoftTeams to version 8.1.0.
+  * Updated MSCloudLoginAssistant to version 1.2.12.
+    FIXES [#7749](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7749)
   * Updated ReverseDSC to version 3.0.0.1.
   * Updated the Microsoft Graph development dependencies to version 2.42.0.
 * MISC
