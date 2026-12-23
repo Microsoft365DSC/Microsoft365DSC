@@ -2253,12 +2253,12 @@ class MSFT_MicrosoftGraphauthenticationBehaviors
     [System.String] $BlockAzureADGraphAccess
 
     [DscProperty()]
-    [System.ComponentModel.Description('If true, enforces Cross-Origin-Opener-Policy (COOP) headers on browser-based authentication responses for the application. If false, temporarily suppresses the enforcement. Use ''Null'' to ensure the value is not configured.')]
+    [System.ComponentModel.Description('Indicates whether Cross-Origin-Opener-Policy (COOP) headers are enforced on browser-based authentication responses for the application. Set to true to enable enforcement, false to temporarily suppress enforcement, or null to use the service default. Use ''Null'' to ensure the value is not configured.')]
     [ValidateSet('True', 'False', 'Null')]
     [System.String] $CoopEnforcement
 
     [DscProperty()]
-    [System.ComponentModel.Description('If true, the maximum refresh token lifetime is unlimited. If false, the maximum refresh token lifetime is 7 days. Use ''Null'' to ensure the value is not configured.')]
+    [System.ComponentModel.Description('If true, the maximum refresh token lifetime is unlimited. Every new refresh token issued from an older refresh token receives a fresh 90-day lifetime. If false, the maximum refresh token lifetime is 7 days. After 7 days from the issuance of the first refresh token, refresh tokens can no longer extend their lifetime through re-issuance because the original request timestamp is preserved. If this flag is not set, the default behavior depends on the type: For applications, the maximum lifetime of refresh tokens is unlimited. For Agent Identities, the maximum lifetime of refresh tokens is limited to 7 days. Use ''Null'' to ensure the value is not configured.')]
     [ValidateSet('True', 'False', 'Null')]
     [System.String] $ExtendRefreshTokenLifetime
 
