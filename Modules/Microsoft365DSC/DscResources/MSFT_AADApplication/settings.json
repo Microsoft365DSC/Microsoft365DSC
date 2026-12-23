@@ -62,6 +62,21 @@
       "note": "ObjectId carries the vendor id and comparison skips both."
     },
     {
+      "name": "IdentifierUriConfiguration",
+      "reason": "Deferred",
+      "note": "Present in the beta metadata only, with no description and no documentation."
+    },
+    {
+      "name": "IdJag",
+      "reason": "Deferred",
+      "note": "Present in the beta metadata only, with no description and no documentation."
+    },
+    {
+      "name": "IsHardDeleteProtectionEnabled",
+      "reason": "Deferred",
+      "note": "Cannot be turned off once enabled and needs a permission the module does not request today."
+    },
+    {
       "name": "ManagerApplications",
       "reason": "NotConfigurable",
       "note": "The service answers that the Application feature is not supported."

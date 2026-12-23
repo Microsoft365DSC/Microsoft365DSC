@@ -93,6 +93,7 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
             #region resource generator code
             $complexRegistrationEnforcement = [ordered]@{}
             $complexAuthenticationMethodsRegistrationCampaign = [ordered]@{}
+            $complexAuthenticationMethodsRegistrationCampaign.Add('EnforceRegistrationAfterAllowedSnoozes', $getValue.registrationEnforcement.authenticationMethodsRegistrationCampaign.enforceRegistrationAfterAllowedSnoozes)
             $complexExcludeTargets = @()
             foreach ($currentExcludeTargets in $getValue.registrationEnforcement.authenticationMethodsRegistrationCampaign.excludeTargets)
             {
@@ -558,6 +559,10 @@ class MSFT_MicrosoftGraphsystemCredentialPreferences
 
 class MSFT_MicrosoftGraphAuthenticationMethodsRegistrationCampaign
 {
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether a user is required to perform registration after snoozing 3 times. If true, the user is required to register after 3 snoozes. If false, the user can snooze indefinitely. The default value is true.')]
+    [System.Nullable[System.Boolean]] $EnforceRegistrationAfterAllowedSnoozes
+
     [DscProperty()]
     [System.ComponentModel.Description('Users and groups of users that are excluded from being prompted to set up the authentication method.')]
     [MSFT_MicrosoftGraphExcludeTarget[]] $ExcludeTargets

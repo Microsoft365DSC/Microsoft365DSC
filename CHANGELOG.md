@@ -1,5 +1,21 @@
 ﻿# Change log for Microsoft365DSC
 
+# UNRELEASED
+
+* AADApplication
+  * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
+    `AuthenticationBehaviors`.
+  * Fixed an issue where `AuthenticationBehaviors` was not applied.
+* AADAuthenticationMethodPolicy
+  * Added property `EnforceRegistrationAfterAllowedSnoozes` to
+    `AuthenticationMethodsRegistrationCampaign`.
+* AADAuthenticationMethodPolicyX509
+  * Added property `X509CertificateDefaultRequiredAffinityLevel` to
+    `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
+    `Rules`.
+* AADTenantDetails
+  * Added property `DefaultUsageLocation`.
+
 # 2.26.1223.1
 
 * AADNamedLocationPolicy

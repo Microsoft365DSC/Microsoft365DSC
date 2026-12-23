@@ -32,11 +32,6 @@
       "note": "Derived from the unchangeable signup country"
     },
     {
-      "name": "DefaultUsageLocation",
-      "reason": "Deferred",
-      "note": "Not yet verified against a tenant."
-    },
-    {
       "name": "DirectorySizeQuota",
       "reason": "ReadOnly",
       "note": "Computed used and total directory object quota"

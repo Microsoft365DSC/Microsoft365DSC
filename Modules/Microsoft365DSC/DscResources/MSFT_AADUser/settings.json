@@ -262,6 +262,11 @@
       "note": "Follows from the assigned licenses and fills LicenseAssignment"
     },
     {
+      "name": "Lifecycle",
+      "reason": "ReadOnly",
+      "note": "Graph documents the lifecycle policy state as read only."
+    },
+    {
       "name": "MailboxSettings",
       "reason": "OwnedByOtherResource",
       "note": "EXOMailboxSettings and EXOMailboxAutoReplyConfiguration manage them"

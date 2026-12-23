@@ -29,6 +29,8 @@ Configuration Example
             DisplayName                       = "AppDisplayName"
             AuthenticationBehaviors           = MSFT_MicrosoftGraphauthenticationBehaviors{
                 BlockAzureADGraphAccess    = 'Null'
+                CoopEnforcement            = 'Null'
+                ExtendRefreshTokenLifetime = 'False'
                 RemoveUnverifiedEmailClaim = 'Null'
             }
             Description                       = "Application Description"

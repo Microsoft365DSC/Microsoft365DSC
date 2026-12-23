@@ -336,6 +336,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                     AuthenticationBehaviors           = [MSFT_MicrosoftGraphauthenticationBehaviors] @{
                              blockAzureADGraphAccess       = 'false'
+                             coopEnforcement               = 'true'
+                             extendRefreshTokenLifetime    = 'false'
                              removeUnverifiedEmailClaim    = 'true'
                      }
                     Api                               = [MSFT_MicrosoftGraphapiApplication] @{
@@ -486,6 +488,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         PublicClient                      = $false
                         AuthenticationBehaviors           = @{
                             blockAzureADGraphAccess       = 'false'
+                            coopEnforcement               = 'true'
+                            extendRefreshTokenLifetime    = 'false'
                             removeUnverifiedEmailClaim    = 'true'
                         }
                     }
@@ -697,6 +701,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ReplyURLs                 = 'https://app.contoso.com'
                     AuthenticationBehaviors   = [MSFT_MicrosoftGraphauthenticationBehaviors] @{
                             blockAzureADGraphAccess       = 'false'
+                            coopEnforcement               = 'true'
+                            extendRefreshTokenLifetime    = 'false'
                             removeUnverifiedEmailClaim    = 'true'
                     }
                     IsDeviceOnlyAuthSupported = $false

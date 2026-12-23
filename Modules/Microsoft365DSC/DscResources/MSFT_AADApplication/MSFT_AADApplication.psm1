@@ -288,11 +288,21 @@ class AADApplication : M365DSCResourceBase
 
             $complexAuthenticationBehaviors = @{
                 BlockAzureADGraphAccess    = 'Null'
+                CoopEnforcement            = 'Null'
+                ExtendRefreshTokenLifetime = 'Null'
                 RemoveUnverifiedEmailClaim = 'Null'
             }
             if ($null -ne $AADApp.authenticationBehaviors.blockAzureADGraphAccess)
             {
                 $complexAuthenticationBehaviors.BlockAzureADGraphAccess = $AADApp.authenticationBehaviors.blockAzureADGraphAccess.ToString()
+            }
+            if ($null -ne $AADApp.authenticationBehaviors.coopEnforcement)
+            {
+                $complexAuthenticationBehaviors.CoopEnforcement = $AADApp.authenticationBehaviors.coopEnforcement.ToString()
+            }
+            if ($null -ne $AADApp.authenticationBehaviors.extendRefreshTokenLifetime)
+            {
+                $complexAuthenticationBehaviors.ExtendRefreshTokenLifetime = $AADApp.authenticationBehaviors.extendRefreshTokenLifetime.ToString()
             }
             if ($null -ne $AADApp.authenticationBehaviors.removeUnverifiedEmailClaim)
             {
@@ -1327,15 +1337,18 @@ class AADApplication : M365DSCResourceBase
             Write-Verbose -Message "Current App Id: $($currentAADApp.AppId)"
 
             $IAuthenticationBehaviors = @{}
-            if ($this.AuthenticationBehaviors.BlockAzureADGraphAccess -ne $currentAADApp.AuthenticationBehaviors.BlockAzureADGraphAccess)
+            foreach ($behavior in @('blockAzureADGraphAccess', 'coopEnforcement', 'extendRefreshTokenLifetime', 'removeUnverifiedEmailClaim'))
             {
-                $blockAzureADGraphAccessValue = if ($this.AuthenticationBehaviors.BlockAzureADGraphAccess -eq "Null") { $null } else { $this.AuthenticationBehaviors.BlockAzureADGraphAccess }
-                $IAuthenticationBehaviors.Add('blockAzureADGraphAccess', $blockAzureADGraphAccessValue)
-            }
-            if ($this.AuthenticationBehaviors.RemoveUnverifiedEmailClaim -ne $currentAADApp.AuthenticationBehaviors.RemoveUnverifiedEmailClaim)
-            {
-                $removeUnverifiedEmailClaimValue = if ($this.AuthenticationBehaviors.RemoveUnverifiedEmailClaim -eq "Null") { $null } else { $this.AuthenticationBehaviors.RemoveUnverifiedEmailClaim }
-                $IAuthenticationBehaviors.Add('removeUnverifiedEmailClaim', $removeUnverifiedEmailClaimValue)
+                $desiredBehavior = $this.AuthenticationBehaviors.$behavior
+                if (-not [System.String]::IsNullOrEmpty($desiredBehavior) -and $desiredBehavior -ne $currentAADApp.AuthenticationBehaviors.$behavior)
+                {
+                    $behaviorValue = $null
+                    if ($desiredBehavior -ne 'Null')
+                    {
+                        $behaviorValue = [System.Boolean]::Parse($desiredBehavior)
+                    }
+                    $IAuthenticationBehaviors.Add($behavior, $behaviorValue)
+                }
             }
 
             if ($IAuthenticationBehaviors.Keys.Count -gt 0)
@@ -1343,7 +1356,7 @@ class AADApplication : M365DSCResourceBase
                  Write-Verbose -Message "Updating AuthenticationBehaviors for Azure AD Application {$($currentAADApp.DisplayName)} with values:`r`n$($IAuthenticationBehaviors | Out-String)"
                 Update-MgBetaApplication -ApplicationId $currentAADApp.ObjectId -BodyParameter @{
                     authenticationBehaviors = $IAuthenticationBehaviors
-                } -ErrorAction SilentlyContinue
+                } | Out-Null
             }
         }
 
@@ -2238,6 +2251,16 @@ class MSFT_MicrosoftGraphauthenticationBehaviors
     [System.ComponentModel.Description('If false, allows the app to have extended access to Azure AD Graph until June 30, 2025 when Azure AD Graph is fully retired. For more information on Azure AD retirement updates, see June 2024 update on Azure AD Graph API retirement. Use ''Null'' to ensure the value is not configured.')]
     [ValidateSet('True', 'False', 'Null')]
     [System.String] $BlockAzureADGraphAccess
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Indicates whether Cross-Origin-Opener-Policy (COOP) headers are enforced on browser-based authentication responses for the application. Set to true to enable enforcement, false to temporarily suppress enforcement, or null to use the service default. Use ''Null'' to ensure the value is not configured.')]
+    [ValidateSet('True', 'False', 'Null')]
+    [System.String] $CoopEnforcement
+
+    [DscProperty()]
+    [System.ComponentModel.Description('If true, the maximum refresh token lifetime is unlimited. Every new refresh token issued from an older refresh token receives a fresh 90-day lifetime. If false, the maximum refresh token lifetime is 7 days. After 7 days from the issuance of the first refresh token, refresh tokens can no longer extend their lifetime through re-issuance because the original request timestamp is preserved. If this flag is not set, the default behavior depends on the type: For applications, the maximum lifetime of refresh tokens is unlimited. For Agent Identities, the maximum lifetime of refresh tokens is limited to 7 days. Use ''Null'' to ensure the value is not configured.')]
+    [ValidateSet('True', 'False', 'Null')]
+    [System.String] $ExtendRefreshTokenLifetime
 
     [DscProperty()]
     [System.ComponentModel.Description('If true, removes the email claim from tokens sent to an application when the email address''s domain can''t be verified. Use ''Null'' to ensure the value is not configured.')]

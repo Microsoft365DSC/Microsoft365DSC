@@ -136,6 +136,10 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
                     {
                         $myRules.Add('X509CertificateAuthenticationMode', $currentRules.x509CertificateAuthenticationMode)
                     }
+                    if ($null -ne $currentRules.x509CertificateRequiredAffinityLevel)
+                    {
+                        $myRules.Add('X509CertificateRequiredAffinityLevel', $currentRules.x509CertificateRequiredAffinityLevel)
+                    }
                     if ($null -ne $currentRules.x509CertificateRuleType)
                     {
                         $myRules.Add('X509CertificateRuleType', $currentRules.x509CertificateRuleType)
@@ -151,6 +155,10 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
             if ($null -ne $getValue.authenticationModeConfiguration.x509CertificateAuthenticationDefaultMode)
             {
                 $complexAuthenticationModeConfiguration.Add('X509CertificateAuthenticationDefaultMode', $getValue.authenticationModeConfiguration.x509CertificateAuthenticationDefaultMode)
+            }
+            if ($null -ne $getValue.authenticationModeConfiguration.x509CertificateDefaultRequiredAffinityLevel)
+            {
+                $complexAuthenticationModeConfiguration.Add('X509CertificateDefaultRequiredAffinityLevel', $getValue.authenticationModeConfiguration.x509CertificateDefaultRequiredAffinityLevel)
             }
             if ($complexAuthenticationModeConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
             {
@@ -564,6 +572,11 @@ class MSFT_MicrosoftGraphx509CertificateAuthenticationModeConfiguration
     [System.ComponentModel.Description('The type of strong authentication mode. The possible values are: x509CertificateSingleFactor, x509CertificateMultiFactor, unknownFutureValue.')]
     [ValidateSet('x509CertificateSingleFactor', 'x509CertificateMultiFactor', 'unknownFutureValue')]
     [System.String] $X509CertificateAuthenticationDefaultMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Determines the default value for the tenant affinity binding level. The possible values are: low, high.')]
+    [ValidateSet('low', 'high')]
+    [System.String] $X509CertificateDefaultRequiredAffinityLevel
 }
 
 class MSFT_MicrosoftGraphx509CertificateAuthorityScope
@@ -654,6 +667,11 @@ class MSFT_MicrosoftGraphX509CertificateRule
     [System.ComponentModel.Description('The type of strong authentication mode. The possible values are: x509CertificateSingleFactor, x509CertificateMultiFactor, unknownFutureValue. Required.')]
     [ValidateSet('x509CertificateSingleFactor', 'x509CertificateMultiFactor', 'unknownFutureValue')]
     [System.String] $X509CertificateAuthenticationMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The possible values are: low, high.')]
+    [ValidateSet('low', 'high')]
+    [System.String] $X509CertificateRequiredAffinityLevel
 
     [DscProperty()]
     [System.ComponentModel.Description('The type of the X.509 certificate mode configuration rule. The possible values are: issuerSubject, policyOID, unknownFutureValue. Required.')]

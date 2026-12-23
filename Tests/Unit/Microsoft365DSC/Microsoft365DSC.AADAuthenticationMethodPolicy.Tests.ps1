@@ -53,6 +53,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             )
                             State = "default"
                             SnoozeDurationInDays = 25
+                            EnforceRegistrationAfterAllowedSnoozes = $true
                             ExcludeTargets = @(
                                 @{
                                     TargetType = "user"
@@ -127,6 +128,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             )
                             State = "default"
                             SnoozeDurationInDays = 25
+                            EnforceRegistrationAfterAllowedSnoozes = $true
                             ExcludeTargets = @(
                                 ([MSFT_MicrosoftGraphExcludeTarget] @{
                                     TargetType = "user"
@@ -189,6 +191,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             )
                             State = "default"
                             SnoozeDurationInDays = 25
+                            EnforceRegistrationAfterAllowedSnoozes = $true
                             ExcludeTargets = @(
                                 ([MSFT_MicrosoftGraphExcludeTarget] @{
                                     TargetType = "user"
@@ -245,6 +248,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             )
                             State = "default"
                             SnoozeDurationInDays = 25
+                            EnforceRegistrationAfterAllowedSnoozes = $true
                             ExcludeTargets = @(
                                 ([MSFT_MicrosoftGraphExcludeTarget] @{
                                     TargetType = "user"
