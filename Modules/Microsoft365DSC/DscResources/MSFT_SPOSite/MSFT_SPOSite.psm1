@@ -200,6 +200,67 @@ class SPOSite : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $OverrideTenantAnonymousLinkExpirationPolicy
 
     [DscProperty()]
+    [System.ComponentModel.Description('Blocks or limits access to SharePoint and OneDrive content from un-managed devices. Possible values: AllowFullAccess - Allows full access from desktop apps, mobile apps, and the web. AllowLimitedAccess - Allows limited, web-only access. BlockAccess - Blocks Access. AuthenticationContext - Assign a Microsoft Entra authentication context. Must add the AuthenticationContextName.')]
+    [ValidateSet('AllowFullAccess', 'AllowLimitedAccess', 'BlockAccess', 'AuthenticationContext')]
+    [System.String] $ConditionalAccessPolicy
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The conditional access authentication context name. Only applies if ConditionalAccessPolicy is set to AuthenticationContext.')]
+    [System.String] $AuthenticationContextName
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Prevents users from editing Office files in the browser and copying and pasting Office file contents out of the browser window. Only applies if ConditionalAccessPolicy is set to AllowLimitedAccess.')]
+    [System.Nullable[System.Boolean]] $AllowEditing
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The following parameters can be used with ConditionalAccessPolicy AllowLimitedAccess for both the organization-wide setting and the site-level setting. OfficeOnlineFilesOnly - Allows users to preview only Office files in the browser. This option increases security but may be a barrier to user productivity. WebPreviewableFiles (default) - Allows users to preview Office files and other file types (such as PDF files and images) in the browser. This option optimizes for user productivity but offers less security for files that aren''t Office files. OtherFiles - Allows users to download files that can''t be previewed, such as .zip and .exe. This option offers less security.')]
+    [ValidateSet('OfficeOnlineFilesOnly', 'WebPreviewableFiles', 'OtherFiles')]
+    [System.String] $LimitedAccessFileType
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The valid values are: WebPreviewableFiles, ServerRenderedFilesOnly. The site value is compared with the tenant level setting and the stricter one wins.')]
+    [ValidateSet('WebPreviewableFiles', 'ServerRenderedFilesOnly')]
+    [System.String] $BlockDownloadLinksFileType
+
+    [DscProperty()]
+    [System.ComponentModel.Description('When set to TRUE, the DefaultSharingLinkType will be overridden and the default sharing link will be a People with Existing Access link (which does not modify permissions). When set to FALSE (the default), the DefaultSharingLinkType parameter controls the default sharing link type.')]
+    [System.Nullable[System.Boolean]] $DefaultLinkToExistingAccess
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The valid values are: True - Version history limits for new versions created on new document libraries in the site will be managed automatically. False - Version history limits for new versions created on new document libraries in the site will be managed manually by setting limits to the number of major versions (MajorVersionLimit) and time set (ExpireVersionsAfterDays). MajorVersionLimit and ExpireVersionsAfterDays are both required parameters when version history limits are managed manually. Cannot be combined with InheritVersionPolicyFromTenant set to true. Existing document libraries keep their limits.')]
+    [System.Nullable[System.Boolean]] $EnableAutoExpirationVersionTrim
+
+    [DscProperty()]
+    [System.ComponentModel.Description('When version history limits are managed manually (EnableAutoExpirationVersionTrim $false), admins will need to set the limits to the number of major versions (MajorVersionLimit) and the time period the versions are stored (ExpireVersionsAfterDays). Accepts values of 0 to Never Expire or values >= 30 to delete versions that exceed that time period.')]
+    [System.Nullable[System.Int32]] $ExpireVersionsAfterDays
+
+    [DscProperty()]
+    [System.ComponentModel.Description('When version history limits are managed manually (EnableAutoExpirationVersionTrim $false), admins will need to set the limits to the number of major versions (MajorVersionLimit) and the time period the versions are stored (ExpireVersionsAfterDays). Accepts values from 1 through 50,000 (inclusive).')]
+    [System.Nullable[System.Int32]] $MajorVersionLimit
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies all external user expiration which will expire after the set number of days. Only applies if OverrideTenantExternalUserExpirationPolicy is set to true. The maximum value is 730. To remove the expiration requirement, set the value to zero (0).')]
+    [System.Nullable[System.Int32]] $ExternalUserExpirationInDays
+
+    [DscProperty()]
+    [System.ComponentModel.Description('False - Respect the organization-level policy for external user expiration. True - Override the organization-level policy for external user expiration (can be more or less restrictive).')]
+    [System.Nullable[System.Boolean]] $OverrideTenantExternalUserExpirationPolicy
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Sets the lock state on a site. Valid values are: NoAccess, ReadOnly and Unlock. When the lock state of a site is ReadOnly, a message will appear on the site stating that the site is under maintenance and it is read-only. When the lock state of a site is NoAccess, all traffic to the site will be blocked. It isn''t possible to set the lock state on the root site collection. Other properties of a locked site can only be changed together with the value Unlock.')]
+    [ValidateSet('Unlock', 'NoAccess', 'ReadOnly')]
+    [System.String] $LockState
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Choose whether to override the Block User Info Visibility policy on this site. OrganizationDefault (default) - Respect the organization-level Block User Info Visibility policy. ApplyToNoUsers - No users are prevented from accessing User Info when they have Limited Access permission only on the site. ApplyToAllUsers - All users (internal or external) are prevented from accessing User Info if they have Limited Access permission only on the site. ApplyToGuestAndExternalUsers - Only external or guest users are prevented from accessing User Info if they have Limited Access permission only on the site. ApplyToInternalUsers - Only internal users are prevented from accessing User Info if they have Limited Access permission only on the site.')]
+    [ValidateSet('OrganizationDefault', 'ApplyToNoUsers', 'ApplyToAllUsers', 'ApplyToGuestAndExternalUsers', 'ApplyToInternalUsers')]
+    [System.String] $OverrideBlockUserInfoVisibility
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Used to specify the unique identifier (GUID) of the SensitivityLabel. Use an empty string to remove the label.')]
+    [System.String] $SensitivityLabel
+
+    [DscProperty()]
     [System.ComponentModel.Description('Present ensures the site collection exists, absent ensures it is removed')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -319,6 +380,39 @@ class SPOSite : M365DSCResourceBase
                 $RequestFilesLinkExpirationInDaysValue = $null
             }
 
+            $authenticationContextNameValue = $null
+            if ($site.ConditionalAccessPolicy -eq 'AuthenticationContext')
+            {
+                $siteProperties = Invoke-PnPSPRestMethod -Method Post `
+                    -Url "$((Get-MSCloudLoginConnectionProfile -Workload PnP).AdminUrl)/_api/SPO.Tenant/GetSitePropertiesByUrl" `
+                    -Content @{
+                        url           = $this.Url
+                        includeDetail = $true
+                    }
+                $authenticationContextNameValue = $siteProperties.AuthenticationContextName
+            }
+
+            # SharePoint returns an invalid value while the lock state is NoAccess
+            $blockDownloadLinksFileTypeValue = $null
+            if ($site.LockState -ne 'NoAccess')
+            {
+                $blockDownloadLinksFileTypeValue = $site.BlockDownloadLinksFileType
+            }
+
+            # The limits contain default values unless the site manages them itself
+            $enableAutoExpirationVersionTrimValue = $null
+            $expireVersionsAfterDaysValue = $null
+            $majorVersionLimitValue = $null
+            if (-not $site.InheritVersionPolicyFromTenant)
+            {
+                $enableAutoExpirationVersionTrimValue = $site.EnableAutoExpirationVersionTrim
+                if ($enableAutoExpirationVersionTrimValue -eq $false)
+                {
+                    $expireVersionsAfterDaysValue = $site.ExpireVersionsAfterDays
+                    $majorVersionLimitValue = $site.MajorVersionLimit
+                }
+            }
+
             $siteOwnerEmail = $site.OwnerEmail
             if ($null -eq $siteOwnerEmail)
             {
@@ -374,6 +468,20 @@ class SPOSite : M365DSCResourceBase
                 ShowPeoplePickerSuggestionsForGuestUsers                       = $site.ShowPeoplePickerSuggestionsForGuestUsers
                 AnonymousLinkExpirationInDays                                  = $site.AnonymousLinkExpirationInDays
                 OverrideTenantAnonymousLinkExpirationPolicy                    = $site.OverrideTenantAnonymousLinkExpirationPolicy
+                ConditionalAccessPolicy                                        = $site.ConditionalAccessPolicy
+                AuthenticationContextName                                      = $authenticationContextNameValue
+                AllowEditing                                                   = $site.AllowEditing
+                LimitedAccessFileType                                          = $site.LimitedAccessFileType
+                BlockDownloadLinksFileType                                     = $blockDownloadLinksFileTypeValue
+                DefaultLinkToExistingAccess                                    = $site.DefaultLinkToExistingAccess
+                EnableAutoExpirationVersionTrim                                = $enableAutoExpirationVersionTrimValue
+                ExpireVersionsAfterDays                                        = $expireVersionsAfterDaysValue
+                MajorVersionLimit                                              = $majorVersionLimitValue
+                ExternalUserExpirationInDays                                   = $site.ExternalUserExpirationInDays
+                OverrideTenantExternalUserExpirationPolicy                     = $site.OverrideTenantExternalUserExpirationPolicy
+                LockState                                                      = $site.LockState
+                OverrideBlockUserInfoVisibility                                = $site.OverrideBlockUserInfoVisibility
+                SensitivityLabel                                               = $site.SensitivityLabel
                 Ensure                                                         = 'Present'
             }
 
@@ -477,11 +585,23 @@ class SPOSite : M365DSCResourceBase
                     $this.LogError($_, $Message)
                     throw $Message
                 }
+                throw
             }
         }
         if ($this.Ensure -ne 'Absent')
         {
             Write-Verbose -Message "Site {$($this.Url)} already exists, updating its settings"
+
+            $isLocked = $CurrentValues.Ensure -eq 'Present' -and $CurrentValues.LockState -in @('NoAccess', 'ReadOnly')
+            if ($isLocked -and -not [System.String]::IsNullOrEmpty($this.LockState))
+            {
+                Set-PnPTenantSite -Identity $this.Url -LockState $this.LockState -ErrorAction Stop
+                if ($this.LockState -ne 'Unlock')
+                {
+                    Write-Warning -Message "The site {$($this.Url)} is locked. Its other properties can only be changed when LockState is set to Unlock."
+                    return
+                }
+            }
 
             $DisableFlowsValue = 'NotDisabled'
             if ($this.DisableFlows)
@@ -540,10 +660,42 @@ class SPOSite : M365DSCResourceBase
                 SharingDomainRestrictionMode                = $this.SharingDomainRestrictionMode
                 AnonymousLinkExpirationInDays               = $this.AnonymousLinkExpirationInDays
                 OverrideTenantAnonymousLinkExpirationPolicy = $this.OverrideTenantAnonymousLinkExpirationPolicy
+                ConditionalAccessPolicy                     = $this.ConditionalAccessPolicy
+                ProtectionLevelName                         = $this.AuthenticationContextName
+                BlockDownloadLinksFileType                  = $this.BlockDownloadLinksFileType
+                DefaultLinkToExistingAccess                 = $this.DefaultLinkToExistingAccess
+                EnableAutoExpirationVersionTrim             = $this.EnableAutoExpirationVersionTrim
+                ExpireVersionsAfterDays                     = $this.ExpireVersionsAfterDays
+                MajorVersionLimit                           = $this.MajorVersionLimit
+                ExternalUserExpirationInDays                = $this.ExternalUserExpirationInDays
+                OverrideTenantExternalUserExpirationPolicy  = $this.OverrideTenantExternalUserExpirationPolicy
+                OverrideBlockUserInfoVisibility             = $this.OverrideBlockUserInfoVisibility
+                SensitivityLabel                            = $this.SensitivityLabel
                 DenyAddAndCustomizePages                    = $deny
                 Title                                       = $this.Title
             }
+            if ($this.ConditionalAccessPolicy -eq 'AllowLimitedAccess')
+            {
+                $UpdateParams.Add('AllowEditing', $this.AllowEditing)
+                $UpdateParams.Add('LimitedAccessFileType', $this.LimitedAccessFileType)
+            }
             $UpdateParams = Remove-NullEntriesFromHashtable -Hash $UpdateParams
+
+            if ($this.DefaultLinkToExistingAccess -eq $false)
+            {
+                $UpdateParams.Add('DefaultLinkToExistingAccessReset', $true)
+            }
+
+            if ($null -ne $this.EnableAutoExpirationVersionTrim)
+            {
+                $UpdateParams.Add('ApplyToNewDocumentLibraries', $true)
+            }
+
+            if ($this.GetBoundParameters().ContainsKey('SensitivityLabel') -and [System.String]::IsNullOrEmpty($this.SensitivityLabel) -and
+                -not [System.String]::IsNullOrEmpty($CurrentValues.SensitivityLabel))
+            {
+                $UpdateParams.Add('RemoveLabel', $true)
+            }
 
             if ($this.GetBoundParameters().ContainsKey('RestrictedAccessControlGroups'))
             {
@@ -579,7 +731,7 @@ class SPOSite : M365DSCResourceBase
             $UpdateParams.Add('Identity', $this.Url)
             $UpdateParams.Remove('Url') | Out-Null
 
-            Set-PnPTenantSite @UpdateParams -ErrorAction Stop
+            Set-PnPTenantSite @UpdateParams -Force -ErrorAction Stop
 
             $UpdateParams = @{
                 HidePeoplePreviewingFiles    = $this.HidePeoplePreviewingFiles
@@ -588,7 +740,7 @@ class SPOSite : M365DSCResourceBase
             }
             $UpdateParams = Remove-NullEntriesFromHashtable -Hash $UpdateParams
 
-            if ($UpdateParams)
+            if ($UpdateParams.Count -gt 0)
             {
                 $null = $this.Connect('PnP', $this.Url)
                 Write-Verbose -Message "Updating props via Set-PNPSite on $($this.Url) with parameters:`r`n$(Convert-M365DscHashtableToString -Hashtable $UpdateParams)"
@@ -648,12 +800,28 @@ class SPOSite : M365DSCResourceBase
                             'the site collection Url')
                 }
             }
+
+            if ($this.LockState -in @('NoAccess', 'ReadOnly'))
+            {
+                Set-PnPTenantSite -Identity $this.Url -LockState $this.LockState -ErrorAction Stop
+            }
         }
     }
 
     [bool] Test()
     {
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            CompareRules = @(
+                @{ Type = 'RemoveWhen'; Properties = @('AllowEditing', 'LimitedAccessFileType'); When = @{ Property = 'ConditionalAccessPolicy'; NotEquals = 'AllowLimitedAccess' }; AlsoFromDesired = $true }
+                # SharePoint only returns reliable values for these properties while the lock state is NoAccess
+                @{ Type = 'RemoveWhen'; PropertyPattern = '^(?!(Url|LockState|Ensure)$)'; When = @{ Property = 'LockState'; Equals = 'NoAccess' }; AlsoFromDesired = $true }
+            )
+        }
     }
 
     [string] Export()
@@ -738,6 +906,10 @@ class SPOSite : M365DSCResourceBase
                         if ([System.String]::IsNullOrEmpty($Results.SharingBlockedDomainList))
                         {
                             $Results.Remove('SharingBlockedDomainList') | Out-Null
+                        }
+                        if ([System.String]::IsNullOrEmpty($Results.SensitivityLabel))
+                        {
+                            $Results.Remove('SensitivityLabel') | Out-Null
                         }
                         # Removing the HubUrl parameter if the value is equal to the Url parameter.
                         # This is to prevent issues if the site col has just been created and not yet

@@ -95250,7 +95250,27 @@ function Set-PnPTenantSite
 
         [Parameter()]
         [System.Guid[]]
-        $RestrictedAccessControlGroups
+        $RestrictedAccessControlGroups,
+
+        [Parameter()]
+        [System.Boolean]
+        $EnableAutoExpirationVersionTrim,
+
+        [Parameter()]
+        [System.Int32]
+        $ExpireVersionsAfterDays,
+
+        [Parameter()]
+        [System.Int32]
+        $MajorVersionLimit,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ApplyToNewDocumentLibraries,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force
     )
 }
 function Set-PnPTenantSyncClientRestriction
