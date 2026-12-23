@@ -46,6 +46,8 @@
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
 * EXORetentionPolicyTag
   * Added properties `LocalizedComment` and `LocalizedRetentionPolicyTagName`.
+* EXOTeamsProtectionPolicyRule
+  * Initial release.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
 * SCDLPComplianceRule

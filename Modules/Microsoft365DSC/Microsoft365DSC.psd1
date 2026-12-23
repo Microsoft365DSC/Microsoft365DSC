@@ -348,6 +348,7 @@
     'EXOSmtpDaneInbound',
     'EXOSweepRule',
     'EXOTeamsProtectionPolicy',
+    'EXOTeamsProtectionPolicyRule',
     'EXOTenantAllowBlockListItems',
     'EXOTenantAllowBlockListSpoofItems',
     'EXOTransportConfig',
