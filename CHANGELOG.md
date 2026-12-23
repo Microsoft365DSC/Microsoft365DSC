@@ -9,6 +9,8 @@
 * AADAuthenticationMethodPolicy
   * Added property `EnforceRegistrationAfterAllowedSnoozes` to
     `AuthenticationMethodsRegistrationCampaign`.
+* AADAuthenticationMethodPolicyPassword
+  * Initial release.
 * AADAuthenticationMethodPolicyX509
   * Added property `X509CertificateDefaultRequiredAffinityLevel` to
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
