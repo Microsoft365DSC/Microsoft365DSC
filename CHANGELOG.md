@@ -66,6 +66,10 @@
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
     `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.
+* TeamsComplianceRecordingPolicy
+  * Added property `CustomBanner`.
+* TeamsPhoneNumberTenantConfiguration
+  * Added property `AssignmentBlockedForever`.
 
 # 2.26.1223.1
 

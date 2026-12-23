@@ -49,6 +49,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Set-CsPhoneNumberTenantConfiguration -MockWith {
             }
 
+            Mock -CommandName Remove-CsPhoneNumberTenantConfiguration -MockWith {
+            }
+
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
             $Script:exportedInstances = $null
@@ -81,7 +84,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     IsSingleInstance             = 'Yes'
                     AllowOnPremToOnlineMigration = $true # Drift
-                    AssignmentBlockedDays        = 30
+                    AssignmentBlockedForever     = $true # Drift
                     AssignmentEmailEnabled       = $true
                     UnassignmentEmailEnabled     = $true
                     Credential                   = $Credential
@@ -94,7 +97,37 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'TeamsPhoneNumberTenantConfiguration' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-CsPhoneNumberTenantConfiguration -Exactly 1
+                Should -Invoke -CommandName Remove-CsPhoneNumberTenantConfiguration -Exactly 1 -ParameterFilter { $AssignmentBlockedDays }
+                Should -Invoke -CommandName Set-CsPhoneNumberTenantConfiguration -Exactly 1 -ParameterFilter { $AssignmentBlockedForever }
+            }
+        }
+
+        Context -Name 'When an indefinite assignment block is replaced by a number of days' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    IsSingleInstance         = 'Yes'
+                    AssignmentBlockedDays    = 30
+                    AssignmentBlockedForever = $false # Drift
+                    Credential               = $Credential
+                }
+
+                Mock -CommandName Get-CsPhoneNumberTenantConfiguration -MockWith {
+                    return @{
+                        AssignmentBlockedForever = $true
+                    }
+                }
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'TeamsPhoneNumberTenantConfiguration' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should remove the indefinite block before setting the days' {
+                (New-M365DSCResourceInstance -ResourceName 'TeamsPhoneNumberTenantConfiguration' -Property $testParams).Set()
+                Should -Invoke -CommandName Remove-CsPhoneNumberTenantConfiguration -Exactly 1 -ParameterFilter { $AssignmentBlockedForever }
+                Should -Invoke -CommandName Set-CsPhoneNumberTenantConfiguration -Exactly 1 -ParameterFilter {
+                    $AssignmentBlockedDays -eq 30 -and -not $PSBoundParameters.ContainsKey('AssignmentBlockedForever')
+                }
             }
         }
         Context -Name 'ReverseDSC Tests' -Fixture {

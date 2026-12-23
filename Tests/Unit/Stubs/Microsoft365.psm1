@@ -12174,6 +12174,10 @@ function Set-AcceptedDomain
     param(
         [Parameter()]
         [System.Boolean]
+        $SendingToDomainDisabled,
+
+        [Parameter()]
+        [System.Boolean]
         $CanHaveCloudCache,
 
         [Parameter()]
@@ -12183,10 +12187,6 @@ function Set-AcceptedDomain
         [Parameter()]
         [System.Boolean]
         $OutboundOnly,
-
-        [Parameter()]
-        [System.Boolean]
-        $SendingToDomainDisabled,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
@@ -16514,18 +16514,6 @@ function Set-OrganizationConfig
     param(
         [Parameter()]
         [System.Boolean]
-        $FindTimeLockPollForAttendeesEnabled,
-
-        [Parameter()]
-        [System.Boolean]
-        $ConnectorsEnabledForYammer,
-
-        [Parameter()]
-        [System.Boolean]
-        $PublicFolderShowClientControl,
-
-        [Parameter()]
-        [System.Boolean]
         $RecipientDelimiters,
 
         [Parameter()]
@@ -16551,6 +16539,18 @@ function Set-OrganizationConfig
         [Parameter()]
         [System.Boolean]
         $DefaultFolderPermissionRestricted,
+
+        [Parameter()]
+        [System.Boolean]
+        $FindTimeLockPollForAttendeesEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $ConnectorsEnabledForYammer,
+
+        [Parameter()]
+        [System.Boolean]
+        $PublicFolderShowClientControl,
 
         [Parameter()]
         [System.Boolean]
@@ -17131,16 +17131,16 @@ function Set-OutboundConnector
     [CmdletBinding()]
     param(
         [Parameter()]
-        [System.Boolean]
-        $RouteAllMessagesViaOnPremises,
-
-        [Parameter()]
         [System.Object]
         $SmtpDaneMode,
 
         [Parameter()]
         [System.Object]
         $MtaStsMode,
+
+        [Parameter()]
+        [System.Boolean]
+        $RouteAllMessagesViaOnPremises,
 
         [Parameter()]
         [System.Object]
@@ -17228,12 +17228,12 @@ function Set-OwaMailboxPolicy
     [CmdletBinding()]
     param(
         [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $Confirm,
-
-        [Parameter()]
         [System.Object]
         $ExternalContentSettingsAllowed,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm,
 
         [Parameter()]
         [System.Int32]
@@ -83663,6 +83663,31 @@ function Set-CsOnlineVoicemailPolicy
     )
 }
 
+function Remove-CsPhoneNumberTenantConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AllowOnPremToOnlineMigration,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AssignmentBlockedDays,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AssignmentBlockedForever,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AssignmentEmailEnabled,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UnassignmentEmailEnabled
+    )
+}
 function Set-CsPhoneNumberTenantConfiguration
 {
     [CmdletBinding()]

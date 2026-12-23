@@ -12,6 +12,10 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
     [MSFT_TeamsComplianceRecordingApplication[]] $ComplianceRecordingApplications
 
     [DscProperty()]
+    [System.ComponentModel.Description('References the Custom Banner text in the storage. The value is the Id of a TeamsCustomBannerText resource.')]
+    [System.String] $CustomBanner
+
+    [DscProperty()]
     [System.ComponentModel.Description('Enables administrators to provide explanatory text to accompany a Teams recording policy. For example, the Description might include information about the users the policy should be assigned to.')]
     [System.String] $Description
 
@@ -127,6 +131,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
             $results = @{
                 Identity                                            = $instance.Identity
                 ComplianceRecordingApplications                     = $ComplexComplianceRecordingApplications
+                CustomBanner                                        = $instance.CustomBanner
                 Description                                         = $instance.Description
                 DisableComplianceRecordingAudioNotificationForCalls = $instance.DisableComplianceRecordingAudioNotificationForCalls
                 Enabled                                             = $instance.Enabled

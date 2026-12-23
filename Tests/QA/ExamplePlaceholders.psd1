@@ -169,6 +169,12 @@
             Properties = @('ComplianceRecordingPairedApplications')
         }
         @{
+            Name       = '<custom-banner-text-id>'
+            Meaning    = 'ID of a custom banner text that already exists in the tenant.'
+            Sample     = '2f8d4b16-7a5c-4e93-b0d1-6c9e3a7f5b28'
+            Properties = @('CustomBanner')
+        }
+        @{
             Name       = '<defender-machine-id>'
             Meaning    = 'Defender for Endpoint device ID of a machine already onboarded in the tenant.'
             Sample     = '55c636a37ff1a21a3241437eb6ce158812a4f9c1'
