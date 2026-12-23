@@ -18433,6 +18433,199 @@ function Get-MgDirectoryCustomSecurityAttributeDefinition
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/directory/customSecurityAttributeDefinitions" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and -not [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityDetailId,
+
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('CertificateAuthorityDetailId') -and [System.String]::IsNullOrEmpty($CertificateAuthorityDetailId)) { Write-Error -Message "Cannot bind argument to parameter 'CertificateAuthorityDetailId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('CertificateAuthorityDetailId') -and -not [System.String]::IsNullOrEmpty($CertificateAuthorityDetailId)) { "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities/$($CertificateAuthorityDetailId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgDirectoryRole
 {
     [CmdletBinding()]
@@ -32517,6 +32710,191 @@ function New-MgDirectoryAdministrativeUnitScopedRoleMember
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/administrativeUnits/$($AdministrativeUnitId)/scopedRoleMembers" -Method 'POST' -ExtraExcludeParams @('AdministrativeUnitId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $CertificateAuthorities,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Status,
+
+        [Parameter()]
+        [System.String]
+        $StatusDetails,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityType,
+
+        [Parameter()]
+        [System.String]
+        $CertificateInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CertificateRevocationListUrl,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DeltaCertificateRevocationListUrl,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.DateTime]
+        $ExpirationDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsIssuerHintEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Issuer,
+
+        [Parameter()]
+        [System.String]
+        $IssuerSubjectKeyIdentifier,
+
+        [Parameter()]
+        [System.String]
+        $Thumbprint,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities" -Method 'POST' -ExtraExcludeParams @('CertificateBasedAuthPkiId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgDirectoryRole
 {
     [CmdletBinding()]
@@ -40836,6 +41214,125 @@ function Remove-MgDirectoryAdministrativeUnitScopedRoleMember
     if ($PSBoundParameters.ContainsKey('AdministrativeUnitId') -and [System.String]::IsNullOrEmpty($AdministrativeUnitId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AdministrativeUnitId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('ScopedRoleMembershipId') -and [System.String]::IsNullOrEmpty($ScopedRoleMembershipId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ScopedRoleMembershipId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/administrativeUnits/$($AdministrativeUnitId)/scopedRoleMembers/$($ScopedRoleMembershipId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityDetailId,
+
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('CertificateAuthorityDetailId') -and [System.String]::IsNullOrEmpty($CertificateAuthorityDetailId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateAuthorityDetailId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities/$($CertificateAuthorityDetailId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgGroup
@@ -55063,6 +55560,205 @@ function Update-MgDirectoryAdministrativeUnit
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/administrativeUnits/$($AdministrativeUnitId)" -Method 'PATCH' -ExtraExcludeParams @('AdministrativeUnitId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $CertificateAuthorities,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Status,
+
+        [Parameter()]
+        [System.String]
+        $StatusDetails,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)" -Method 'PATCH' -ExtraExcludeParams @('CertificateBasedAuthPkiId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityDetailId,
+
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityType,
+
+        [Parameter()]
+        [System.String]
+        $CertificateInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CertificateRevocationListUrl,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DeltaCertificateRevocationListUrl,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.DateTime]
+        $ExpirationDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsIssuerHintEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Issuer,
+
+        [Parameter()]
+        [System.String]
+        $IssuerSubjectKeyIdentifier,
+
+        [Parameter()]
+        [System.String]
+        $Thumbprint,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('CertificateAuthorityDetailId') -and [System.String]::IsNullOrEmpty($CertificateAuthorityDetailId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateAuthorityDetailId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities/$($CertificateAuthorityDetailId)" -Method 'PATCH' -ExtraExcludeParams @('CertificateBasedAuthPkiId', 'CertificateAuthorityDetailId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgGroupLifecyclePolicy
 {
     [CmdletBinding()]
@@ -56569,6 +57265,8 @@ Export-ModuleMember -Function @(
     'Get-MgDirectoryAdministrativeUnitMember',
     'Get-MgDirectoryAdministrativeUnitScopedRoleMember',
     'Get-MgDirectoryCustomSecurityAttributeDefinition',
+    'Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
+    'Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Get-MgDirectoryRole',
     'Get-MgDirectoryRoleTemplate',
     'Get-MgGroup',
@@ -56709,6 +57407,8 @@ Export-ModuleMember -Function @(
     'New-MgDirectoryAdministrativeUnit',
     'New-MgDirectoryAdministrativeUnitMemberByRef',
     'New-MgDirectoryAdministrativeUnitScopedRoleMember',
+    'New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
+    'New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'New-MgDirectoryRole',
     'New-MgGroup',
     'New-MgGroupLifecyclePolicy',
@@ -56830,6 +57530,8 @@ Export-ModuleMember -Function @(
     'Remove-MgDirectoryAdministrativeUnit',
     'Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef',
     'Remove-MgDirectoryAdministrativeUnitScopedRoleMember',
+    'Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
+    'Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Remove-MgGroup',
     'Remove-MgGroupLifecyclePolicy',
     'Remove-MgGroupMemberDirectoryObjectByRef',
@@ -56959,6 +57661,8 @@ Export-ModuleMember -Function @(
     'Update-MgBetaTeamChannelTab',
     'Update-MgBetaUserAuthenticationRequirement',
     'Update-MgDirectoryAdministrativeUnit',
+    'Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
+    'Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Update-MgGroupLifecyclePolicy',
     'Update-MgPlannerPlan',
     'Update-MgPlannerTask',

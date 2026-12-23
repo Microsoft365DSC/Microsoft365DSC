@@ -2962,6 +2962,38 @@
       }
     ]
   },
+  "Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities/{certificateAuthorityDetail-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Get-MgDirectoryRole": {
     "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
     "ApiVersion": "v1.0",
@@ -4547,6 +4579,28 @@
       }
     ]
   },
+  "New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "New-MgDirectoryRole": {
     "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
     "ApiVersion": "v1.0",
@@ -5874,6 +5928,28 @@
       {
         "Method": "DELETE",
         "URI": "/directory/administrativeUnits/{administrativeUnit-id}/scopedRoleMembers/{scopedRoleMembership-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities/{certificateAuthorityDetail-id}",
         "ApiVersion": "v1.0"
       }
     ]
@@ -7293,6 +7369,28 @@
       {
         "Method": "PATCH",
         "URI": "/directory/administrativeUnits/{administrativeUnit-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities/{certificateAuthorityDetail-id}",
         "ApiVersion": "v1.0"
       }
     ]

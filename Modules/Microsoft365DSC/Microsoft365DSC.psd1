@@ -210,6 +210,7 @@
     'AADPasswordRuleSettings',
     'AADPermissionGrantPolicy',
     'AADPIMGroupSetting',
+    'AADPublicKeyInfrastructureCertificateBasedAuthConfiguration',
     'AADRemoteNetwork',
     'AADRoleAssignmentScheduleRequest',
     'AADRoleDefinition',
