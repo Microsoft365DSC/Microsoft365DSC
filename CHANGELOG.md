@@ -2,6 +2,10 @@
 
 # UNRELEASED
 
+* AADNamedLocationPolicy
+  * Fixed issue where these policies might break the export if one of them
+    included service tags.
+  * Fixed number of policies being exported if only one was present.
 * EXODynamicDistributionGroup
   * Recipients such as `ManagedBy` are now resolved by the identity Exchange returns,
     keep that identity when no recipient matches, and an empty `ManagedBy` is no
