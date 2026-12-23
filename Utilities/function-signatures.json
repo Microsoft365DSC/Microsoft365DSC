@@ -16479,6 +16479,92 @@
       "Type": "System.String"
     }
   ],
+  "Get-MgOrganizationBrandingLocalization": [
+    {
+      "Name": "OrganizationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "OrganizationalBrandingLocalizationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ExpandProperty",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Property",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Filter",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Search",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Skip",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Sort",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Top",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "PageSize",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "All",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "CountVariable",
+      "Type": "System.String"
+    }
+  ],
   "Get-MgPlannerPlanBucket": [
     {
       "Name": "PlannerPlanId",
@@ -29985,6 +30071,184 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "New-MgOrganizationBrandingLocalization": [
+    {
+      "Name": "OrganizationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "BackgroundColor",
+      "Type": "System.String"
+    },
+    {
+      "Name": "BackgroundImageInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "BackgroundImageRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "BannerLogoInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "BannerLogoRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CdnList",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "ContentCustomization",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "CustomAccountResetCredentialsUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomCannotAccessYourAccountText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomCannotAccessYourAccountUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomCssInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomCssRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomForgotMyPasswordText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomPrivacyAndCookiesText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomPrivacyAndCookiesUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomResetItNowText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomTermsOfUseText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomTermsOfUseUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "FaviconInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "FaviconRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "HeaderBackgroundColor",
+      "Type": "System.String"
+    },
+    {
+      "Name": "HeaderLogoInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "HeaderLogoRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "LoginPageLayoutConfiguration",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "LoginPageTextVisibilitySettings",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "SignInPageText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "SquareLogoDarkInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "SquareLogoDarkRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "SquareLogoInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "SquareLogoRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "UsernameHintText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "New-MgPlannerBucket": [
     {
       "Name": "BodyParameter",
@@ -37290,6 +37554,60 @@
     },
     {
       "Name": "GroupId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "IfMatch",
+      "Type": "System.String"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "PassThru",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
+  "Remove-MgOrganizationBrandingLocalization": [
+    {
+      "Name": "OrganizationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "OrganizationalBrandingLocalizationId",
       "Type": "System.String"
     },
     {
@@ -50954,6 +51272,188 @@
     },
     {
       "Name": "ManagedGroupTypes",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
+  "Update-MgOrganizationBrandingLocalization": [
+    {
+      "Name": "OrganizationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "OrganizationalBrandingLocalizationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "BackgroundColor",
+      "Type": "System.String"
+    },
+    {
+      "Name": "BackgroundImageInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "BackgroundImageRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "BannerLogoInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "BannerLogoRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CdnList",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "ContentCustomization",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "CustomAccountResetCredentialsUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomCannotAccessYourAccountText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomCannotAccessYourAccountUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomCssInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomCssRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomForgotMyPasswordText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomPrivacyAndCookiesText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomPrivacyAndCookiesUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomResetItNowText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomTermsOfUseText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CustomTermsOfUseUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "FaviconInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "FaviconRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "HeaderBackgroundColor",
+      "Type": "System.String"
+    },
+    {
+      "Name": "HeaderLogoInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "HeaderLogoRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "LoginPageLayoutConfiguration",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "LoginPageTextVisibilitySettings",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "SignInPageText",
+      "Type": "System.String"
+    },
+    {
+      "Name": "SquareLogoDarkInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "SquareLogoDarkRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "SquareLogoInputFile",
+      "Type": "System.String"
+    },
+    {
+      "Name": "SquareLogoRelativeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "UsernameHintText",
       "Type": "System.String"
     },
     {

@@ -19,6 +19,8 @@
   * Initial release.
 * AADNetworkAccessThreatIntelligencePolicy
   * Initial release.
+* AADOrganizationalBranding
+  * Initial release.
 * AADPublicKeyInfrastructureCertificateBasedAuthConfiguration
   * Initial release.
 * AADTenantDetails

@@ -19775,6 +19775,105 @@ function Get-MgGroupPlannerPlanTask
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/groups/$($GroupId)/planner/plans/$($PlannerPlanId)/tasks" -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationalBrandingLocalizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and -not [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/organization/$($OrganizationId)/branding/localizations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgPlannerPlanBucket
 {
     [CmdletBinding()]
@@ -34213,6 +34312,191 @@ function New-MgGroupOwnerByRef
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/groups/$($GroupId)/owners/`$ref" -Method 'POST' -ExtraExcludeParams @('GroupId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String[]]
+        $CdnList,
+
+        [Parameter()]
+        [System.Object]
+        $ContentCustomization,
+
+        [Parameter()]
+        [System.String]
+        $CustomAccountResetCredentialsUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountText,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomForgotMyPasswordText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomResetItNowText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseUrl,
+
+        [Parameter()]
+        [System.String]
+        $FaviconInputFile,
+
+        [Parameter()]
+        [System.String]
+        $FaviconRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $HeaderBackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LoginPageLayoutConfiguration,
+
+        [Parameter()]
+        [System.Object]
+        $LoginPageTextVisibilitySettings,
+
+        [Parameter()]
+        [System.String]
+        $SignInPageText,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $UsernameHintText,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations" -Method 'POST' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgPlannerBucket
 {
     [CmdletBinding()]
@@ -42481,6 +42765,68 @@ function Remove-MgGroupOwnerDirectoryObjectByRef
     if ($PSBoundParameters.ContainsKey('GroupId') -and [System.String]::IsNullOrEmpty($GroupId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'GroupId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('DirectoryObjectId') -and [System.String]::IsNullOrEmpty($DirectoryObjectId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'DirectoryObjectId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/groups/$($GroupId)/owners/$($DirectoryObjectId)/`$ref" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationalBrandingLocalizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgPlannerTask
@@ -57052,6 +57398,196 @@ function Update-MgGroupLifecyclePolicy
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/groupLifecyclePolicies/$($GroupLifecyclePolicyId)" -Method 'PATCH' -ExtraExcludeParams @('GroupLifecyclePolicyId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String[]]
+        $CdnList,
+
+        [Parameter()]
+        [System.Object]
+        $ContentCustomization,
+
+        [Parameter()]
+        [System.String]
+        $CustomAccountResetCredentialsUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountText,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomForgotMyPasswordText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomResetItNowText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseUrl,
+
+        [Parameter()]
+        [System.String]
+        $FaviconInputFile,
+
+        [Parameter()]
+        [System.String]
+        $FaviconRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $HeaderBackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LoginPageLayoutConfiguration,
+
+        [Parameter()]
+        [System.Object]
+        $LoginPageTextVisibilitySettings,
+
+        [Parameter()]
+        [System.String]
+        $SignInPageText,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $UsernameHintText,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationalBrandingLocalizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" -Method 'PATCH' -ExtraExcludeParams @('OrganizationId', 'OrganizationalBrandingLocalizationId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgPlannerPlan
 {
     [CmdletBinding()]
@@ -58495,6 +59031,7 @@ Export-ModuleMember -Function @(
     'Get-MgGroupOwner',
     'Get-MgGroupPlannerPlan',
     'Get-MgGroupPlannerPlanTask',
+    'Get-MgOrganizationBrandingLocalization',
     'Get-MgPlannerPlanBucket',
     'Get-MgPlannerPlanDetail',
     'Get-MgPlannerTask',
@@ -58638,6 +59175,7 @@ Export-ModuleMember -Function @(
     'New-MgGroupLifecyclePolicy',
     'New-MgGroupMemberByRef',
     'New-MgGroupOwnerByRef',
+    'New-MgOrganizationBrandingLocalization',
     'New-MgPlannerBucket',
     'New-MgPlannerPlan',
     'New-MgPlannerTask',
@@ -58764,6 +59302,7 @@ Export-ModuleMember -Function @(
     'Remove-MgGroupLifecyclePolicy',
     'Remove-MgGroupMemberDirectoryObjectByRef',
     'Remove-MgGroupOwnerDirectoryObjectByRef',
+    'Remove-MgOrganizationBrandingLocalization',
     'Remove-MgPlannerTask',
     'Remove-MgUser',
     'Restore-MgBetaDirectoryDeletedItem',
@@ -58896,6 +59435,7 @@ Export-ModuleMember -Function @(
     'Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
     'Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Update-MgGroupLifecyclePolicy',
+    'Update-MgOrganizationBrandingLocalization',
     'Update-MgPlannerPlan',
     'Update-MgPlannerTask',
     'Update-MgPlannerTaskDetail',
