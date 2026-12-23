@@ -37,6 +37,7 @@ Configuration Example
                     RequiredDuringMeeting                 = $True
                 }
             );
+            CustomBanner                                        = "<custom-banner-text-id>";
             Description                                         = "Records calls and meetings of the trading floor and sales desk staff"; # Updated Property
             DisableComplianceRecordingAudioNotificationForCalls = $False;
             Enabled                                             = $True;
