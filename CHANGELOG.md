@@ -17,6 +17,8 @@
     `Rules`.
 * AADNetworkAccessCloudFirewallPolicy
   * Initial release.
+* AADNetworkAccessThreatIntelligencePolicy
+  * Initial release.
 * AADPublicKeyInfrastructureCertificateBasedAuthConfiguration
   * Initial release.
 * AADTenantDetails

@@ -207,6 +207,7 @@
     'AADNetworkAccessForwardingProfile',
     'AADNetworkAccessSettingConditionalAccess',
     'AADNetworkAccessSettingCrossTenantAccess',
+    'AADNetworkAccessThreatIntelligencePolicy',
     'AADOnPremisesPublishingProfilesSettings',
     'AADOrganizationCertificateBasedAuthConfiguration',
     'AADPasswordRuleSettings',
