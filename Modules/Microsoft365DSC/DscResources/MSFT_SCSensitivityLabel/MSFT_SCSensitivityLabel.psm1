@@ -54,6 +54,10 @@ class SCSensitivityLabel : M365DSCResourceBase
     [System.String] $ApplyContentMarkingFooterFontColor
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ApplyContentMarkingFooterFontName parameter specifies the font of the footer text. This parameter is meaningful only when the ApplyContentMarkingFooterEnabled parameter value is either $true or $false. This parameter is supported only by the Azure Information Protection unified labeling client and not by Office apps and services that support built-in labeling.')]
+    [System.String] $ApplyContentMarkingFooterFontName
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ApplyContentMarkingFooterFontSize parameter specifies the font size (in points) of the footer text.')]
     [System.Nullable[System.Int32]] $ApplyContentMarkingFooterFontSize
 
@@ -79,6 +83,10 @@ class SCSensitivityLabel : M365DSCResourceBase
     [System.String] $ApplyContentMarkingHeaderFontColor
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ApplyContentMarkingHeaderFontName parameter specifies the font of the header text. This parameter is meaningful only when the ApplyContentMarkingHeaderEnabled parameter value is either $true or $false.')]
+    [System.String] $ApplyContentMarkingHeaderFontName
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ApplyContentMarkingHeaderFontSize parameter specifies the font size (in points) of the header text.')]
     [System.Nullable[System.Int32]] $ApplyContentMarkingHeaderFontSize
 
@@ -97,6 +105,10 @@ class SCSensitivityLabel : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The ApplyWaterMarkingFontColor parameter specifies the color of the watermark text. This parameter accepts a hexadecimal color code value in the format #xxxxxx.')]
     [System.String] $ApplyWaterMarkingFontColor
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ApplyWaterMarkingFontName parameter specifies the font of the watermark text. This parameter is meaningful only when the ApplyWaterMarkingEnabled parameter value is either $true or $false.')]
+    [System.String] $ApplyWaterMarkingFontName
 
     [DscProperty()]
     [System.ComponentModel.Description('The ApplyWaterMarkingFontSize parameter specifies the font size (in points) of the watermark text.')]
@@ -684,18 +696,21 @@ class SCSensitivityLabel : M365DSCResourceBase
                 ApplyContentMarkingFooterAlignment             = ($footer | Where-Object { $_.Key -eq 'alignment' }).Value
                 ApplyContentMarkingFooterEnabled               = $footerEnabledValue
                 ApplyContentMarkingFooterFontColor             = ($footer | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyContentMarkingFooterFontName              = ($footer | Where-Object { $_.Key -eq 'fontname' }).Value
                 ApplyContentMarkingFooterFontSize              = ($footer | Where-Object { $_.Key -eq 'fontsize' }).Value
                 ApplyContentMarkingFooterMargin                = ($footer | Where-Object { $_.Key -eq 'margin' }).Value
                 ApplyContentMarkingFooterText                  = $ApplyContentMarkingFooterTextValue
                 ApplyContentMarkingHeaderAlignment             = ($header | Where-Object { $_.Key -eq 'alignment' }).Value
                 ApplyContentMarkingHeaderEnabled               = $headerEnabledValue
                 ApplyContentMarkingHeaderFontColor             = ($header | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyContentMarkingHeaderFontName              = ($header | Where-Object { $_.Key -eq 'fontname' }).Value
                 ApplyContentMarkingHeaderFontSize              = ($header | Where-Object { $_.Key -eq 'fontsize' }).Value
                 ApplyContentMarkingHeaderMargin                = ($header | Where-Object { $_.Key -eq 'margin' }).Value
                 #TODO ADD HEADER PLACEMENT?
                 ApplyContentMarkingHeaderText                  = $ApplyContentMarkingHeaderTextValue
                 ApplyWaterMarkingEnabled                       = $watermarkEnabledValue
                 ApplyWaterMarkingFontColor                     = ($watermark | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyWaterMarkingFontName                      = ($watermark | Where-Object { $_.Key -eq 'fontname' }).Value
                 ApplyWaterMarkingFontSize                      = ($watermark | Where-Object { $_.Key -eq 'fontsize' }).Value
                 ApplyWaterMarkingLayout                        = ($watermark | Where-Object { $_.Key -eq 'layout' }).Value
                 ApplyWaterMarkingText                          = $ApplyWaterMarkingTextValue
