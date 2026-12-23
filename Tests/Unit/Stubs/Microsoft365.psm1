@@ -9755,6 +9755,10 @@ function New-QuarantinePolicy
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Boolean]
+        $IncludeMessagesFromBlockedSenderAddress,
+
+        [Parameter()]
         [System.Object]
         $MultiLanguageCustomDisclaimer,
 
@@ -17836,6 +17840,10 @@ function Set-QuarantinePolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Boolean]
+        $IncludeMessagesFromBlockedSenderAddress,
+
         [Parameter()]
         [System.Object]
         $MultiLanguageCustomDisclaimer,

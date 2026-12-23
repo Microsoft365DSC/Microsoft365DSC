@@ -55,11 +55,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Get-QuarantinePolicy -MockWith {
                 return @{
-                    Identity                    = 'TestQuarantinePolicy'
-                    Name                        = 'TestQuarantinePolicy'
-                    QuarantinePolicyType        = 'PolicyQuarantineTag'
-                    OrganizationBrandingEnabled = $True
-                    ESNEnabled                  = $False
+                    Identity                                = 'TestQuarantinePolicy'
+                    Name                                    = 'TestQuarantinePolicy'
+                    QuarantinePolicyType                    = 'PolicyQuarantineTag'
+                    OrganizationBrandingEnabled             = $True
+                    ESNEnabled                              = $False
+                    IncludeMessagesFromBlockedSenderAddress = $False
                 }
             }
 
@@ -74,12 +75,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'QuarantinePolicy creation.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Ensure                      = 'Present'
-                    Credential                  = $Credential
-                    Identity                    = 'contoso.onmicrosoft.com\TestQuarantinePolicy'
-                    QuarantinePolicyType        = 'PolicyQuarantineTag'
-                    OrganizationBrandingEnabled = $False
-                    ESNEnabled                  = $False
+                    Ensure                                  = 'Present'
+                    Credential                              = $Credential
+                    Identity                                = 'contoso.onmicrosoft.com\TestQuarantinePolicy'
+                    QuarantinePolicyType                    = 'PolicyQuarantineTag'
+                    OrganizationBrandingEnabled             = $False
+                    ESNEnabled                              = $False
+                    IncludeMessagesFromBlockedSenderAddress = $False
                 }
 
                 Mock -CommandName Get-QuarantinePolicy -MockWith {
@@ -104,12 +106,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'QuarantinePolicy update not required.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Ensure                      = 'Present'
-                    Credential                  = $Credential
-                    Identity                    = 'TestQuarantinePolicy'
-                    QuarantinePolicyType        = 'PolicyQuarantineTag'
-                    OrganizationBrandingEnabled = $True
-                    ESNEnabled                  = $False
+                    Ensure                                  = 'Present'
+                    Credential                              = $Credential
+                    Identity                                = 'TestQuarantinePolicy'
+                    QuarantinePolicyType                    = 'PolicyQuarantineTag'
+                    OrganizationBrandingEnabled             = $True
+                    ESNEnabled                              = $False
+                    IncludeMessagesFromBlockedSenderAddress = $False
                 }
             }
 
@@ -121,11 +124,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'QuarantinePolicy update needed.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Ensure                      = 'Present'
-                    Credential                  = $Credential
-                    Identity                    = 'TestQuarantinePolicy'
-                    OrganizationBrandingEnabled = $True
-                    ESNEnabled                  = $True
+                    Ensure                                  = 'Present'
+                    Credential                              = $Credential
+                    Identity                                = 'TestQuarantinePolicy'
+                    OrganizationBrandingEnabled             = $True
+                    ESNEnabled                              = $True
+                    IncludeMessagesFromBlockedSenderAddress = $False
                 }
             }
 
