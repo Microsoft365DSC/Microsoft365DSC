@@ -512,6 +512,17 @@ function Get-AppRetentionComplianceRule
     )
 }
 
+function Get-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Name
+    )
+}
+
 function Get-PhishSimOverridePolicy
 {
     [CmdletBinding()]
@@ -757,6 +768,45 @@ function New-AppRetentionComplianceRule
         [Parameter()]
         [System.Object]
         $RetentionDurationDisplayHint,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function New-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $DoNotPersistDictionary,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $DoNotPersistKeywords,
+
+        [Parameter()]
+        [System.Byte[]]
+        $FileData,
+
+        [Parameter()]
+        [System.String]
+        $MatchStyle,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $Organization,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
@@ -1037,6 +1087,21 @@ function Remove-AppRetentionComplianceRule
     )
 }
 
+function Remove-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Remove-TenantAllowBlockListItems
 {
     [CmdletBinding()]
@@ -1298,6 +1363,41 @@ function Set-AppRetentionComplianceRule
         [Parameter()]
         [System.Object]
         $RetentionDurationDisplayHint,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $DoNotPersistKeywords,
+
+        [Parameter()]
+        [System.Byte[]]
+        $FileData,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MatchStyle,
+
+        [Parameter()]
+        [System.String]
+        $Name,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]

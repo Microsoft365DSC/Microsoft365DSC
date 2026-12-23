@@ -71,6 +71,8 @@
     `SenderIPRanges`, `SentTo`, `UnscannableDocumentExtensionIs` and `WithImportance`.
   * Fixed an issue where values in `SetHeader` were cut off at a colon.
   * Conditions that are part of `AdvancedRule` are no longer exported separately.
+* SCDLPKeywordDictionary
+  * Initial release.
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
     `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.

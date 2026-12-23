@@ -1,0 +1,79 @@
+{
+  "resourceName": "SCDLPKeywordDictionary",
+  "generatedFrom": {
+    "workload": "SecurityComplianceCenter",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "DlpKeywordDictionary",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "DoNotPersistDictionary",
+      "reason": "NotConfigurable",
+      "note": "The switch controls a single call and the service returns no value for it."
+    },
+    {
+      "name": "DoNotPersistKeywords",
+      "reason": "NotConfigurable",
+      "note": "The switch controls a single call and the service returns no value for it."
+    },
+    {
+      "name": "FileData",
+      "reason": "Accepted",
+      "note": "Exposed as Keywords, which holds the terms as text."
+    },
+    {
+      "name": "Organization",
+      "reason": "NotConfigurable",
+      "note": "Microsoft reserves the parameter for internal use."
+    }
+  ],
+  "description": "This resource configures a DLP keyword dictionary in Microsoft Purview.",
+  "roles": {
+    "read": [
+      "Compliance Administrator"
+    ],
+    "update": [
+      "Compliance Administrator"
+    ]
+  },
+  "permissions": {
+    "Office 365 Exchange Online": {
+      "application": {
+        "read": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ],
+        "update": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "ExchangeOnlineManagement",
+      "cmdlets": [
+        "Get-DlpKeywordDictionary",
+        "New-DlpKeywordDictionary",
+        "Remove-DlpKeywordDictionary",
+        "Set-DlpKeywordDictionary"
+      ]
+    }
+  ]
+}
