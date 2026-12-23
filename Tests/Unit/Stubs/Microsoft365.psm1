@@ -17228,6 +17228,10 @@ function Set-OwaMailboxPolicy
         $Confirm,
 
         [Parameter()]
+        [System.Object]
+        $ExternalContentSettingsAllowed,
+
+        [Parameter()]
         [System.Int32]
         $DefaultClientLanguage,
 
