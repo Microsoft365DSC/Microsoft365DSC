@@ -42,6 +42,30 @@
   * Added properties `LocalizedComment` and `LocalizedRetentionPolicyTagName`.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
+* SCDLPComplianceRule
+  * Added properties `DocumentMatchesPatterns`, `DocumentSizeOver`,
+    `EncryptRMSTemplate`, `EvaluateRulePerComponent`, `ExceptIfAccessScope`,
+    `ExceptIfDocumentContainsWords`, `ExceptIfDocumentMatchesPatterns`,
+    `ExceptIfDocumentSizeOver`, `ExceptIfFrom`, `ExceptIfFromMemberOf`,
+    `ExceptIfHeaderContainsWords`, `ExceptIfHeaderMatchesPatterns`,
+    `ExceptIfMessageSizeOver`, `ExceptIfRecipientADAttributeContainsWords`,
+    `ExceptIfRecipientADAttributeMatchesPatterns`,
+    `ExceptIfSenderADAttributeContainsWords`,
+    `ExceptIfSenderADAttributeMatchesPatterns`, `ExceptIfSentToMemberOf`,
+    `ExceptIfUnscannableDocumentExtensionIs`, `ExceptIfWithImportance`, `From`,
+    `FromMemberOf`, `HeaderContainsWords`, `HeaderMatchesPatterns`, `MessageSizeOver`,
+    `NonBifurcatingAccessScope`, `NotifyEmailCustomSubject`,
+    `NotifyPolicyTipCustomTextTranslations`, `NotifyPolicyTipDisplayOption`,
+    `NotifyPolicyTipUrl`, `NotifyUserType`, `PrependSubject`,
+    `RecipientADAttributeContainsWords`, `RecipientADAttributeMatchesPatterns`,
+    `RedirectMessageTo`, `RemoveHeader`, `SenderADAttributeContainsWords`,
+    `SenderADAttributeMatchesPatterns`, `SenderAddressLocation`, `SenderDomainIs`,
+    `SenderIPRanges`, `SentTo`, `UnscannableDocumentExtensionIs` and `WithImportance`.
+  * Fixed an issue where values in `SetHeader` were cut off at a colon.
+  * Conditions that are part of `AdvancedRule` are no longer exported separately.
+* SCSensitivityLabel
+  * Added properties `ApplyContentMarkingFooterFontName`,
+    `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.
 
 # 2.26.1223.1
 
