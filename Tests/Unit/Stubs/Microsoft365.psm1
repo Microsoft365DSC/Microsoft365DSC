@@ -75452,6 +75452,73 @@ function Get-MgDirectoryRoleTemplate
         $ResponseHeadersVariable
     )
 }
+function Get-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
 function New-MgDevice
 {
     [CmdletBinding()]
@@ -76168,6 +76235,169 @@ function New-MgDirectoryRole
         $RoleTemplateId
     )
 }
+function New-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String[]]
+        $CdnList,
+
+        [Parameter()]
+        [PSObject]
+        $ContentCustomization,
+
+        [Parameter()]
+        [System.String]
+        $CustomAccountResetCredentialsUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountText,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomForgotMyPasswordText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomResetItNowText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseUrl,
+
+        [Parameter()]
+        [System.String]
+        $FaviconInputFile,
+
+        [Parameter()]
+        [System.String]
+        $FaviconRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $HeaderBackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [PSObject]
+        $LoginPageLayoutConfiguration,
+
+        [Parameter()]
+        [PSObject]
+        $LoginPageTextVisibilitySettings,
+
+        [Parameter()]
+        [System.String]
+        $SignInPageText,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $UsernameHintText,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Remove-MgDirectoryAdministrativeUnit
 {
     [CmdletBinding()]
@@ -76390,6 +76620,41 @@ function Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurat
         [Parameter()]
         [System.String]
         $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
 
         [Parameter()]
         [PSObject]
@@ -76746,6 +77011,173 @@ function Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurat
         [Parameter()]
         [System.String]
         $Thumbprint,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Update-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String[]]
+        $CdnList,
+
+        [Parameter()]
+        [PSObject]
+        $ContentCustomization,
+
+        [Parameter()]
+        [System.String]
+        $CustomAccountResetCredentialsUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountText,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomForgotMyPasswordText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomResetItNowText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseUrl,
+
+        [Parameter()]
+        [System.String]
+        $FaviconInputFile,
+
+        [Parameter()]
+        [System.String]
+        $FaviconRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $HeaderBackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [PSObject]
+        $LoginPageLayoutConfiguration,
+
+        [Parameter()]
+        [PSObject]
+        $LoginPageTextVisibilitySettings,
+
+        [Parameter()]
+        [System.String]
+        $SignInPageText,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $UsernameHintText,
 
         [Parameter()]
         [System.Collections.IDictionary]

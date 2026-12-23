@@ -209,6 +209,7 @@
     'AADNetworkAccessSettingCrossTenantAccess',
     'AADNetworkAccessThreatIntelligencePolicy',
     'AADOnPremisesPublishingProfilesSettings',
+    'AADOrganizationalBranding',
     'AADOrganizationCertificateBasedAuthConfiguration',
     'AADPasswordRuleSettings',
     'AADPermissionGrantPolicy',

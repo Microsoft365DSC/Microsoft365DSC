@@ -79,6 +79,36 @@
             Properties = @('NextSigningCertificate')
         }
         @{
+            Name       = '<base64-encoded-banner-logo>'
+            Meaning    = 'Base64 banner logo shown on the sign-in page.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAAPUAAAAkCAYAAABonw22AAAACXBIWXMAAAsTAAALEwEAmpwY...'
+            Properties = @('BannerLogo')
+        }
+        @{
+            Name       = '<base64-encoded-favicon>'
+            Meaning    = 'Base64 icon shown in the browser tab of the sign-in page.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwY...'
+            Properties = @('Favicon')
+        }
+        @{
+            Name       = '<base64-encoded-header-logo>'
+            Meaning    = 'Base64 logo shown in the header of the sign-in page.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAAPUAAAAkCAYAAABonw22AAAACXBIWXMAAA7EAAAOxAGVKw4b...'
+            Properties = @('HeaderLogo')
+        }
+        @{
+            Name       = '<base64-encoded-square-logo>'
+            Meaning    = 'Base64 square logo shown during the Windows device setup.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAAACXBIWXMAAAsTAAALEwEAmpwY...'
+            Properties = @('SquareLogo')
+        }
+        @{
+            Name       = '<base64-encoded-square-logo-dark>'
+            Meaning    = 'Base64 square logo for dark backgrounds, shown during the Windows device setup.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAAACXBIWXMAAA7EAAAOxAGVKw4b...'
+            Properties = @('SquareLogoDark')
+        }
+        @{
             Name       = '<base64-encoded-default-associations>'
             Meaning    = 'Base64 of the Windows default application associations XML a policy deploys.'
             Sample     = 'PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48RGVmYXVsdEFzc29jaWF0aW9ucz4...'

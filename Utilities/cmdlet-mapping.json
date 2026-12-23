@@ -3171,6 +3171,22 @@
       }
     ]
   },
+  "Get-MgOrganizationBrandingLocalization": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/organization/{organization-id}/branding/localizations",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Get-MgPlannerPlanBucket": {
     "SourceModule": "Microsoft.Graph.Planner",
     "ApiVersion": "v1.0",
@@ -4764,6 +4780,17 @@
       }
     ]
   },
+  "New-MgOrganizationBrandingLocalization": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/organization/{organization-id}/branding/localizations",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "New-MgPlannerBucket": {
     "SourceModule": "Microsoft.Graph.Planner",
     "ApiVersion": "v1.0",
@@ -6146,6 +6173,17 @@
       {
         "Method": "DELETE",
         "URI": "/groups/{group-id}/owners/{directoryObject-id}/$ref",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Remove-MgOrganizationBrandingLocalization": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
         "ApiVersion": "v1.0"
       }
     ]
@@ -7598,6 +7636,17 @@
       {
         "Method": "PATCH",
         "URI": "/groupLifecyclePolicies/{groupLifecyclePolicy-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgOrganizationBrandingLocalization": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
         "ApiVersion": "v1.0"
       }
     ]

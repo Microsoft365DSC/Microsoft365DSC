@@ -1,0 +1,158 @@
+{
+  "resourceName": "AADOrganizationalBranding",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "v1.0",
+    "entityType": "organizationalBrandingLocalization",
+    "odataSubtype": null,
+    "cmdletNoun": "MgOrganizationBrandingLocalization",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "BackgroundImage",
+      "reason": "NotConfigurable",
+      "note": "The image can add several hundred kilobytes to a configuration."
+    },
+    {
+      "name": "BackgroundImageRelativeUrl",
+      "reason": "ReadOnly",
+      "note": "The service returns the address of the uploaded file."
+    },
+    {
+      "name": "BannerLogoRelativeUrl",
+      "reason": "ReadOnly",
+      "note": "The service returns the address of the uploaded file."
+    },
+    {
+      "name": "CdnList",
+      "reason": "ReadOnly",
+      "note": "The service returns the content delivery addresses."
+    },
+    {
+      "name": "ContentCustomization",
+      "reason": "NotConfigurable",
+      "note": "Graph supports the property in external tenants only."
+    },
+    {
+      "name": "CustomCannotAccessYourAccountUrl",
+      "reason": "Deprecated",
+      "note": "Graph documents CustomAccountResetCredentialsUrl as the replacement."
+    },
+    {
+      "name": "CustomCSSRelativeUrl",
+      "reason": "ReadOnly",
+      "note": "The service returns the address of the uploaded file."
+    },
+    {
+      "name": "CustomResetItNowText",
+      "reason": "NotConfigurable",
+      "note": "Graph documents the customization of this text as not supported."
+    },
+    {
+      "name": "FaviconRelativeUrl",
+      "reason": "ReadOnly",
+      "note": "The service returns the address of the uploaded file."
+    },
+    {
+      "name": "HeaderLogoRelativeUrl",
+      "reason": "ReadOnly",
+      "note": "The service returns the address of the uploaded file."
+    },
+    {
+      "name": "SquareLogoDarkRelativeUrl",
+      "reason": "ReadOnly",
+      "note": "The service returns the address of the uploaded file."
+    },
+    {
+      "name": "SquareLogoRelativeUrl",
+      "reason": "ReadOnly",
+      "note": "The service returns the address of the uploaded file."
+    }
+  ],
+  "description": "This resource configures the company branding of the Entra ID sign-in page for one locale.",
+  "roles": {
+    "read": [
+      "Global Reader"
+    ],
+    "update": [
+      "Organizational Branding Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Organization.Read.All"
+          },
+          {
+            "name": "OrganizationalBranding.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Organization.Read.All"
+          },
+          {
+            "name": "OrganizationalBranding.ReadWrite.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Organization.Read.All"
+          },
+          {
+            "name": "OrganizationalBranding.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Organization.Read.All"
+          },
+          {
+            "name": "OrganizationalBranding.ReadWrite.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "Microsoft.Graph.Identity.DirectoryManagement"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Authentication",
+      "cmdlets": [
+        "Invoke-MgGraphRequest"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgBetaOrganization"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgOrganizationBrandingLocalization",
+        "New-MgOrganizationBrandingLocalization",
+        "Remove-MgOrganizationBrandingLocalization",
+        "Update-MgOrganizationBrandingLocalization"
+      ]
+    }
+  ]
+}
