@@ -18678,6 +18678,10 @@ function Set-TransportConfig
     param(
         [Parameter()]
         [System.Boolean]
+        $PreventDuplicateJournalingEnabled,
+
+        [Parameter()]
+        [System.Boolean]
         $InternalDelayDsnEnabled,
 
         [Parameter()]

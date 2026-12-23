@@ -66,6 +66,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     JournalingReportNdrTo                   = '<>'
                     JournalMessageExpirationDays            = 0
                     MaxRecipientEnvelopeLimit               = 'Unlimited'
+                    MessageExpiration                       = '0.18:00:00'
+                    PreventDuplicateJournalingEnabled       = $False
                     ReplyAllStormBlockDurationHours         = 6
                     ReplyAllStormDetectionMinimumRecipients = 2500
                     ReplyAllStormDetectionMinimumReplies    = 10
@@ -91,6 +93,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         JournalingReportNdrTo                   = '<>'
                         JournalMessageExpirationDays            = 0
                         MaxRecipientEnvelopeLimit               = 'Unlimited'
+                        MessageExpiration                       = '18:00:00'
+                        PreventDuplicateJournalingEnabled       = $False
                         ReplyAllStormBlockDurationHours         = 6
                         ReplyAllStormDetectionMinimumRecipients = 2500
                         ReplyAllStormDetectionMinimumReplies    = 10
@@ -129,6 +133,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     JournalingReportNdrTo                   = '<>'
                     JournalMessageExpirationDays            = 0
                     MaxRecipientEnvelopeLimit               = 'Unlimited'
+                    MessageExpiration                       = '1.00:00:00'
+                    PreventDuplicateJournalingEnabled       = $False
                     ReplyAllStormBlockDurationHours         = 6
                     ReplyAllStormDetectionMinimumRecipients = 2500
                     ReplyAllStormDetectionMinimumReplies    = 10
@@ -154,6 +160,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         JournalingReportNdrTo                   = '<>'
                         JournalMessageExpirationDays            = 0
                         MaxRecipientEnvelopeLimit               = 'Unlimited'
+                        MessageExpiration                       = '1.00:00:00'
+                        PreventDuplicateJournalingEnabled       = $False
                         ReplyAllStormBlockDurationHours         = 4
                         ReplyAllStormDetectionMinimumRecipients = 2500
                         ReplyAllStormDetectionMinimumReplies    = 10
@@ -198,6 +206,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     JournalingReportNdrTo                   = '<>'
                     JournalMessageExpirationDays            = 0
                     MaxRecipientEnvelopeLimit               = 'Unlimited'
+                    MessageExpiration                       = '1.00:00:00'
+                    PreventDuplicateJournalingEnabled       = $False
                     ReplyAllStormBlockDurationHours         = 6
                     ReplyAllStormDetectionMinimumRecipients = 2500
                     ReplyAllStormDetectionMinimumReplies    = 10
@@ -251,6 +261,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         JournalingReportNdrTo                   = '<>'
                         JournalMessageExpirationDays            = 0
                         MaxRecipientEnvelopeLimit               = 'Unlimited'
+                        MessageExpiration                       = '1.00:00:00'
+                        PreventDuplicateJournalingEnabled       = $False
                         ReplyAllStormBlockDurationHours         = 6
                         ReplyAllStormDetectionMinimumRecipients = 2500
                         ReplyAllStormDetectionMinimumReplies    = 10
