@@ -12667,6 +12667,199 @@ function Get-MgBetaIdentityUserFlowAttribute
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identity/userFlowAttributes" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and -not [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/cloudFirewallPolicies" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and -not [System.String]::IsNullOrEmpty($PolicyRuleId)) { "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules/$($PolicyRuleId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaNetworkAccessConnectivityRemoteNetwork
 {
     [CmdletBinding()]
@@ -29251,6 +29444,147 @@ function New-MgBetaIdentityUserFlowAttribute
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/userFlowAttributes" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRules,
+
+        [Parameter()]
+        [System.Object]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules" -Method 'POST' -ExtraExcludeParams @('CloudFirewallPolicyId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaNetworkAccessConnectivityRemoteNetwork
 {
     [CmdletBinding()]
@@ -39087,6 +39421,125 @@ function Remove-MgBetaIdentityUserFlowAttribute
 
     if ($PSBoundParameters.ContainsKey('IdentityUserFlowAttributeId') -and [System.String]::IsNullOrEmpty($IdentityUserFlowAttributeId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'IdentityUserFlowAttributeId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/userFlowAttributes/$($IdentityUserFlowAttributeId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules/$($PolicyRuleId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaNetworkAccessConnectivityRemoteNetwork
@@ -51526,6 +51979,161 @@ function Update-MgBetaIdentityUserFlowAttribute
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/userFlowAttributes/$($IdentityUserFlowAttributeId)" -Method 'PATCH' -ExtraExcludeParams @('IdentityUserFlowAttributeId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRules,
+
+        [Parameter()]
+        [System.Object]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)" -Method 'PATCH' -ExtraExcludeParams @('CloudFirewallPolicyId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules/$($PolicyRuleId)" -Method 'PATCH' -ExtraExcludeParams @('CloudFirewallPolicyId', 'PolicyRuleId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaNetworkAccessFilteringPolicy
 {
     [CmdletBinding()]
@@ -57196,6 +57804,8 @@ Export-ModuleMember -Function @(
     'Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule',
     'Get-MgBetaIdentityProvider',
     'Get-MgBetaIdentityUserFlowAttribute',
+    'Get-MgBetaNetworkAccessCloudFirewallPolicy',
+    'Get-MgBetaNetworkAccessCloudFirewallPolicyRule',
     'Get-MgBetaNetworkAccessConnectivityRemoteNetwork',
     'Get-MgBetaNetworkAccessFilteringPolicy',
     'Get-MgBetaNetworkAccessFilteringPolicyRule',
@@ -57369,6 +57979,8 @@ Export-ModuleMember -Function @(
     'New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest',
     'New-MgBetaIdentityProvider',
     'New-MgBetaIdentityUserFlowAttribute',
+    'New-MgBetaNetworkAccessCloudFirewallPolicy',
+    'New-MgBetaNetworkAccessCloudFirewallPolicyRule',
     'New-MgBetaNetworkAccessConnectivityRemoteNetwork',
     'New-MgBetaNetworkAccessConnectivityRemoteNetworkDeviceLink',
     'New-MgBetaNetworkAccessFilteringPolicy',
@@ -57494,6 +58106,8 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaIdentityGovernanceLifecycleWorkflowCustomTaskExtension',
     'Remove-MgBetaIdentityProvider',
     'Remove-MgBetaIdentityUserFlowAttribute',
+    'Remove-MgBetaNetworkAccessCloudFirewallPolicy',
+    'Remove-MgBetaNetworkAccessCloudFirewallPolicyRule',
     'Remove-MgBetaNetworkAccessConnectivityRemoteNetwork',
     'Remove-MgBetaNetworkAccessConnectivityRemoteNetworkDeviceLink',
     'Remove-MgBetaNetworkAccessFilteringPolicy',
@@ -57617,6 +58231,8 @@ Export-ModuleMember -Function @(
     'Update-MgBetaIdentityGovernanceLifecycleWorkflowSetting',
     'Update-MgBetaIdentityProvider',
     'Update-MgBetaIdentityUserFlowAttribute',
+    'Update-MgBetaNetworkAccessCloudFirewallPolicy',
+    'Update-MgBetaNetworkAccessCloudFirewallPolicyRule',
     'Update-MgBetaNetworkAccessFilteringPolicy',
     'Update-MgBetaNetworkAccessFilteringPolicyRule',
     'Update-MgBetaNetworkAccessForwardingProfile',
