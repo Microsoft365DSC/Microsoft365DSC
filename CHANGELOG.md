@@ -15,6 +15,8 @@
   * Added property `X509CertificateDefaultRequiredAffinityLevel` to
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
     `Rules`.
+* AADNetworkAccessCloudFirewallPolicy
+  * Initial release.
 * AADPublicKeyInfrastructureCertificateBasedAuthConfiguration
   * Initial release.
 * AADTenantDetails

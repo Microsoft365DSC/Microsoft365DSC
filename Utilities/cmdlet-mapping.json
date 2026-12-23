@@ -1953,6 +1953,38 @@
       }
     ]
   },
+  "Get-MgBetaNetworkAccessCloudFirewallPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/cloudFirewallPolicies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaNetworkAccessCloudFirewallPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaNetworkAccessConnectivityRemoteNetwork": {
     "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
     "ApiVersion": "beta",
@@ -4161,6 +4193,28 @@
       }
     ]
   },
+  "New-MgBetaNetworkAccessCloudFirewallPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/networkAccess/cloudFirewallPolicies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaNetworkAccessCloudFirewallPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaNetworkAccessConnectivityRemoteNetwork": {
     "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
     "ApiVersion": "beta",
@@ -5536,6 +5590,28 @@
       }
     ]
   },
+  "Remove-MgBetaNetworkAccessCloudFirewallPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaNetworkAccessCloudFirewallPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Remove-MgBetaNetworkAccessConnectivityRemoteNetwork": {
     "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
     "ApiVersion": "beta",
@@ -6885,6 +6961,28 @@
       {
         "Method": "PATCH",
         "URI": "/identity/userFlowAttributes/{identityUserFlowAttribute-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaNetworkAccessCloudFirewallPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaNetworkAccessCloudFirewallPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules/{policyRule-id}",
         "ApiVersion": "beta"
       }
     ]
