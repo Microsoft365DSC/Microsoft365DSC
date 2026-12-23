@@ -1,0 +1,93 @@
+{
+  "resourceName": "AADAuthenticationMethodPolicyPassword",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "authenticationMethodConfiguration",
+    "odataSubtype": "passwordAuthenticationMethodConfiguration",
+    "cmdletNoun": "MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "singletonId": "Password",
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "ExcludeTargets",
+      "reason": "NotConfigurable",
+      "note": "The password method applies to the whole tenant and returns no targets."
+    },
+    {
+      "name": "Id",
+      "reason": "ReadOnly",
+      "note": "The method always has the identifier Password."
+    },
+    {
+      "name": "State",
+      "reason": "NotConfigurable",
+      "note": "Graph documents only the password change setting as updatable."
+    }
+  ],
+  "description": "This resource configures the password authentication method in Entra ID.",
+  "roles": {
+    "read": [
+      "Security Reader"
+    ],
+    "update": [
+      "Authentication Policy Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Policy.Read.All"
+          },
+          {
+            "name": "Policy.Read.AuthenticationMethod"
+          }
+        ],
+        "update": [
+          {
+            "name": "Policy.ReadWrite.AuthenticationMethod"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Policy.Read.All"
+          },
+          {
+            "name": "Policy.Read.AuthenticationMethod"
+          }
+        ],
+        "update": [
+          {
+            "name": "Policy.ReadWrite.AuthenticationMethod"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Identity.SignIns"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Identity.SignIns",
+      "cmdlets": [
+        "Get-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration",
+        "Update-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration"
+      ]
+    }
+  ]
+}

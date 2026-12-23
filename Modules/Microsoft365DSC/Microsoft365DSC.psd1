@@ -149,6 +149,7 @@
     'AADAuthenticationMethodPolicyExternal',
     'AADAuthenticationMethodPolicyFido2',
     'AADAuthenticationMethodPolicyHardware',
+    'AADAuthenticationMethodPolicyPassword',
     'AADAuthenticationMethodPolicyQRCodeImage',
     'AADAuthenticationMethodPolicySms',
     'AADAuthenticationMethodPolicySoftware',
