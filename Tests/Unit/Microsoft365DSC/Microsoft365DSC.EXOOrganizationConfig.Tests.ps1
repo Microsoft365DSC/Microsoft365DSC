@@ -42,24 +42,34 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Get-OrganizationConfig -MockWith {
                 return @{
-                    DefaultPublicFolderProhibitPostQuota              = '13 KB (13,312 bytes)'
-                    VisibleMeetingUpdateProperties                    = 'Location,AllProperties:15'
-                    DefaultPublicFolderIssueWarningQuota              = '13 KB (13,312 bytes)'
-                    ConnectorsEnabledForYammer                        = $True
-                    DefaultPublicFolderMaxItemSize                    = '13 KB (13,312 bytes)'
-                    MailTipsLargeAudienceThreshold                    = 25
-                    PublicFoldersEnabled                              = 'Local'
-                    WebPushNotificationsDisabled                      = $False
-                    MailTipsGroupMetricsEnabled                       = $True
-                    DefaultPublicFolderMovedItemRetention             = '06.00:00:00'
-                    DefaultPublicFolderDeletedItemRetention           = '30.00:00:00'
-                    ByteEncoderTypeFor7BitCharsets                    = 0
-                    SendFromAliasEnabled                              = $false
-                    ActivityBasedAuthenticationTimeoutInterval        = '06:00:00'
-                    DefaultGroupAccessType                            = 'Private'
-                    DelayedDelicensingEnabledState                    = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
-                    EndUserMailNotificationForDelayedDelicensingState = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
-                    TenantAdminNotificationForDelayedDelicensingState = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
+                    DefaultPublicFolderProhibitPostQuota                = '13 KB (13,312 bytes)'
+                    VisibleMeetingUpdateProperties                      = 'Location,AllProperties:15'
+                    DefaultPublicFolderIssueWarningQuota                = '13 KB (13,312 bytes)'
+                    ConnectorsEnabledForYammer                          = $True
+                    DefaultPublicFolderMaxItemSize                      = '13 KB (13,312 bytes)'
+                    MailTipsLargeAudienceThreshold                      = 25
+                    PublicFoldersEnabled                                = 'Local'
+                    WebPushNotificationsDisabled                        = $False
+                    MailTipsGroupMetricsEnabled                         = $True
+                    AutoEnableArchiveMailbox                            = $True
+                    DefaultFolderPermissionRestricted                   = $False
+                    DLPWaitOnSendEnabled                                = $False
+                    DLPWaitOnSendTimeout                                = 9999
+                    HybridRSVPEnabled                                   = $True
+                    MessageRecallAlertRecipientsEnabled                 = $False
+                    MessageRecallAlertRecipientsReadMessagesOnlyEnabled = $False
+                    MessageRecallMaxRecallableAge                       = '365.00:00:00'
+                    PostponeRoamingSignaturesUntilLater                 = $False
+                    RecipientDelimiters                                 = $True
+                    DefaultPublicFolderMovedItemRetention               = '06.00:00:00'
+                    DefaultPublicFolderDeletedItemRetention             = '30.00:00:00'
+                    ByteEncoderTypeFor7BitCharsets                      = 0
+                    SendFromAliasEnabled                                = $false
+                    ActivityBasedAuthenticationTimeoutInterval          = '06:00:00'
+                    DefaultGroupAccessType                              = 'Private'
+                    DelayedDelicensingEnabledState                      = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
+                    EndUserMailNotificationForDelayedDelicensingState   = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
+                    TenantAdminNotificationForDelayedDelicensingState   = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
                 }
             }
 
@@ -74,23 +84,33 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Values are already in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    IsSingleInstance                           = 'Yes'
-                    DefaultPublicFolderProhibitPostQuota       = '13 KB (13,312 bytes)'
-                    VisibleMeetingUpdateProperties             = 'Location,AllProperties:15'
-                    DefaultPublicFolderIssueWarningQuota       = '13 KB (13,312 bytes)'
-                    Credential                                 = $Credential
-                    ConnectorsEnabledForYammer                 = $True
-                    DefaultPublicFolderMaxItemSize             = '13 KB (13,312 bytes)'
-                    MailTipsLargeAudienceThreshold             = 25
-                    PublicFoldersEnabled                       = 'Local'
-                    WebPushNotificationsDisabled               = $False
-                    MailTipsGroupMetricsEnabled                = $True
-                    DefaultPublicFolderMovedItemRetention      = '06.00:00:00'
-                    DefaultPublicFolderDeletedItemRetention    = '30.00:00:00'
-                    ByteEncoderTypeFor7BitCharsets             = 0
-                    ActivityBasedAuthenticationTimeoutInterval = '06:00:00'
-                    SendFromAliasEnabled                       = $false
-                    DefaultGroupAccessType                     = 'Private'
+                    IsSingleInstance                                    = 'Yes'
+                    DefaultPublicFolderProhibitPostQuota                = '13 KB (13,312 bytes)'
+                    VisibleMeetingUpdateProperties                      = 'Location,AllProperties:15'
+                    DefaultPublicFolderIssueWarningQuota                = '13 KB (13,312 bytes)'
+                    Credential                                          = $Credential
+                    ConnectorsEnabledForYammer                          = $True
+                    DefaultPublicFolderMaxItemSize                      = '13 KB (13,312 bytes)'
+                    MailTipsLargeAudienceThreshold                      = 25
+                    PublicFoldersEnabled                                = 'Local'
+                    WebPushNotificationsDisabled                        = $False
+                    MailTipsGroupMetricsEnabled                         = $True
+                    AutoEnableArchiveMailbox                            = $True
+                    DefaultFolderPermissionRestricted                   = $False
+                    DLPWaitOnSendEnabled                                = $False
+                    DLPWaitOnSendTimeout                                = 9999
+                    HybridRSVPEnabled                                   = $True
+                    MessageRecallAlertRecipientsEnabled                 = $False
+                    MessageRecallAlertRecipientsReadMessagesOnlyEnabled = $False
+                    MessageRecallMaxRecallableAge                       = '365.00:00:00'
+                    PostponeRoamingSignaturesUntilLater                 = $False
+                    RecipientDelimiters                                 = $True
+                    DefaultPublicFolderMovedItemRetention               = '06.00:00:00'
+                    DefaultPublicFolderDeletedItemRetention             = '30.00:00:00'
+                    ByteEncoderTypeFor7BitCharsets                      = 0
+                    ActivityBasedAuthenticationTimeoutInterval          = '06:00:00'
+                    SendFromAliasEnabled                                = $false
+                    DefaultGroupAccessType                              = 'Private'
                 }
             }
 
@@ -106,23 +126,33 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Values are not in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    IsSingleInstance                           = 'Yes'
-                    DefaultPublicFolderProhibitPostQuota       = '13 KB (13,312 bytes)'
-                    VisibleMeetingUpdateProperties             = 'Location,AllProperties:15'
-                    DefaultPublicFolderIssueWarningQuota       = '13 KB (13,312 bytes)'
-                    Credential                                 = $Credential
-                    ConnectorsEnabledForYammer                 = $False
-                    DefaultPublicFolderMaxItemSize             = '13 KB (13,312 bytes)'
-                    MailTipsLargeAudienceThreshold             = 25
-                    PublicFoldersEnabled                       = 'Local'
-                    WebPushNotificationsDisabled               = $False
-                    MailTipsGroupMetricsEnabled                = $False
-                    DefaultPublicFolderMovedItemRetention      = '07.00:00:00' # Drift
-                    DefaultPublicFolderDeletedItemRetention    = '30.00:00:00'
-                    ByteEncoderTypeFor7BitCharsets             = 0
-                    ActivityBasedAuthenticationTimeoutInterval = '06:00:00'
-                    SendFromAliasEnabled                       = $false
-                    DefaultGroupAccessType                     = 'Public'
+                    IsSingleInstance                                    = 'Yes'
+                    DefaultPublicFolderProhibitPostQuota                = '13 KB (13,312 bytes)'
+                    VisibleMeetingUpdateProperties                      = 'Location,AllProperties:15'
+                    DefaultPublicFolderIssueWarningQuota                = '13 KB (13,312 bytes)'
+                    Credential                                          = $Credential
+                    ConnectorsEnabledForYammer                          = $False
+                    DefaultPublicFolderMaxItemSize                      = '13 KB (13,312 bytes)'
+                    MailTipsLargeAudienceThreshold                      = 25
+                    PublicFoldersEnabled                                = 'Local'
+                    WebPushNotificationsDisabled                        = $False
+                    MailTipsGroupMetricsEnabled                         = $False
+                    AutoEnableArchiveMailbox                            = $True
+                    DefaultFolderPermissionRestricted                   = $False
+                    DLPWaitOnSendEnabled                                = $False
+                    DLPWaitOnSendTimeout                                = 9999
+                    HybridRSVPEnabled                                   = $True
+                    MessageRecallAlertRecipientsEnabled                 = $False
+                    MessageRecallAlertRecipientsReadMessagesOnlyEnabled = $False
+                    MessageRecallMaxRecallableAge                       = '365.00:00:00'
+                    PostponeRoamingSignaturesUntilLater                 = $False
+                    RecipientDelimiters                                 = $True
+                    DefaultPublicFolderMovedItemRetention               = '07.00:00:00' # Drift
+                    DefaultPublicFolderDeletedItemRetention             = '30.00:00:00'
+                    ByteEncoderTypeFor7BitCharsets                      = 0
+                    ActivityBasedAuthenticationTimeoutInterval          = '06:00:00'
+                    SendFromAliasEnabled                                = $false
+                    DefaultGroupAccessType                              = 'Public'
                 }
             }
 
@@ -144,25 +174,35 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Invalid properties are passed' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    IsSingleInstance                           = 'Yes'
-                    DefaultPublicFolderProhibitPostQuota       = '13 KB (13,312 bytes)'
-                    VisibleMeetingUpdateProperties             = 'Location,AllProperties:15'
-                    DefaultPublicFolderIssueWarningQuota       = '13 KB (13,312 bytes)'
-                    Credential                                 = $Credential
-                    ConnectorsEnabledForYammer                 = $False
-                    DefaultPublicFolderMaxItemSize             = '13 KB (13,312 bytes)'
-                    MailTipsLargeAudienceThreshold             = 25
-                    PublicFoldersEnabled                       = 'Local'
-                    WebPushNotificationsDisabled               = $False
-                    MailTipsGroupMetricsEnabled                = $False
-                    DefaultPublicFolderMovedItemRetention      = '06.00:00:00'
-                    DefaultPublicFolderDeletedItemRetention    = '30.00:00:00'
-                    ByteEncoderTypeFor7BitCharsets             = 0
-                    ActivityBasedAuthenticationTimeoutInterval = '06:00:00'
-                    DefaultGroupAccessType                     = 'Public'
-                    EWSAllowList                               = @('111')
-                    EWSBlockList                               = @('222')
-                    SendFromAliasEnabled                       = $false
+                    IsSingleInstance                                    = 'Yes'
+                    DefaultPublicFolderProhibitPostQuota                = '13 KB (13,312 bytes)'
+                    VisibleMeetingUpdateProperties                      = 'Location,AllProperties:15'
+                    DefaultPublicFolderIssueWarningQuota                = '13 KB (13,312 bytes)'
+                    Credential                                          = $Credential
+                    ConnectorsEnabledForYammer                          = $False
+                    DefaultPublicFolderMaxItemSize                      = '13 KB (13,312 bytes)'
+                    MailTipsLargeAudienceThreshold                      = 25
+                    PublicFoldersEnabled                                = 'Local'
+                    WebPushNotificationsDisabled                        = $False
+                    MailTipsGroupMetricsEnabled                         = $False
+                    AutoEnableArchiveMailbox                            = $True
+                    DefaultFolderPermissionRestricted                   = $False
+                    DLPWaitOnSendEnabled                                = $False
+                    DLPWaitOnSendTimeout                                = 9999
+                    HybridRSVPEnabled                                   = $True
+                    MessageRecallAlertRecipientsEnabled                 = $False
+                    MessageRecallAlertRecipientsReadMessagesOnlyEnabled = $False
+                    MessageRecallMaxRecallableAge                       = '365.00:00:00'
+                    PostponeRoamingSignaturesUntilLater                 = $False
+                    RecipientDelimiters                                 = $True
+                    DefaultPublicFolderMovedItemRetention               = '06.00:00:00'
+                    DefaultPublicFolderDeletedItemRetention             = '30.00:00:00'
+                    ByteEncoderTypeFor7BitCharsets                      = 0
+                    ActivityBasedAuthenticationTimeoutInterval          = '06:00:00'
+                    DefaultGroupAccessType                              = 'Public'
+                    EWSAllowList                                        = @('111')
+                    EWSBlockList                                        = @('222')
+                    SendFromAliasEnabled                                = $false
                 }
             }
 

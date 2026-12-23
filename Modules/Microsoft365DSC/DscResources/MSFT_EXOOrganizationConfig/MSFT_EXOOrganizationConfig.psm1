@@ -38,6 +38,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $AutodiscoverPartialDirSync
 
     [DscProperty()]
+    [System.ComponentModel.Description('The AutoEnableArchiveMailbox specifies whether an archive mailbox is automatically provisioned when the primary mailbox reaches 90% of the size quota if the following statements are both true: Archiving is included in the Microsoft 365 subscription. The user isn''t synchronized from the on-premises organization (the IsDirSynced property should be False). Valid values are: $true: An archive mailbox is automatically provisioned. $false: An archive mailbox isn''t automatically provisioned.')]
+    [System.Nullable[System.Boolean]] $AutoEnableArchiveMailbox
+
+    [DscProperty()]
     [System.ComponentModel.Description('The AutoExpandingArchive switch enables the unlimited archiving feature (called auto-expanding archiving) in an Exchange Online organization. You don''t need to specify a value with this switch.')]
     [System.Nullable[System.Boolean]] $AutoExpandingArchive
 
@@ -158,6 +162,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.String] $DefaultAuthenticationPolicy
 
     [DscProperty()]
+    [System.ComponentModel.Description('The DefaultFolderPermissionRestricted parameter specifies whether to restrict the Default and Anonymous permission entries on mailbox folders to the None permission level across the organization. Valid values are: $true: Users and administrators can set Default and Anonymous permission entries only to None. Existing permissions aren''t automatically changed when you enable this restriction. However, subsequent changes to Default or Anonymous permission entries can set them only to None. Attempts to set these entries to any other permission level are blocked. $false: This setting doesn''t restrict the permission levels that users and administrators can assign to Default and Anonymous permission entries on mailbox folders. This is the default value. This setting doesn''t affect Owner permissions or permissions explicitly granted to specific users.')]
+    [System.Nullable[System.Boolean]] $DefaultFolderPermissionRestricted
+
+    [DscProperty()]
     [System.ComponentModel.Description('The DefaultGroupAccessType parameter specifies the default access type for Office 365 groups.')]
     [ValidateSet('Private', 'Public')]
     [System.String] $DefaultGroupAccessType
@@ -226,6 +234,15 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The DLPViaDcsEnabled parameter specifies if Data Loss Prevention policies are evaluated using Exchange or Data Classification Services (DCS) policy evaluation.')]
     [System.Nullable[System.Boolean]] $DLPViaDcsEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DLPWaitOnSendEnabled specifies whether mail sent from Outlook for Windows is evaluated by data loss prevention (DLP). Valid values are: $true: Mail sent from Outlook for Windows to Exchange is evaluated by DLP. $false: Mail sent from Outlook for Windows to Exchange isn''t evaluated by DLP. This value is the default. To set the timeout value, use the DLPWaitOnSendTimeout parameter. This parameter also applies to Outlook on the web if the value of the DLPViaDcsEnabled parameter is $true.')]
+    [System.Nullable[System.Boolean]] $DLPWaitOnSendEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DLPWaitOnSendTimeout parameter specifies how long in seconds Outlook for Windows waits for data loss prevention (DLP) evaluation to complete on a new message before offering an override. A valid value is an integer from 0 to 9999. The default value is 9999. The value 0 means the user immediately sees ''Send Anyway'' in the infobar of messages they''re creating. A value from 1 to 9998 means Outlook waits for the specified number of seconds before it allows the user to override and send the message without completing DLP evaluation. The DLP evaluation doesn''t stop after the specified time; it just means users are allowed to override the evaluation. The value 9999 means the user can''t send the message unless the DLP evaluation is complete. The value of this parameter is meaningful only when the value of the DLPWaitOnSendEnabled parameter is $true. This parameter also applies to Outlook on the web if the value of the DLPViaDcsEnabled parameter is $true.')]
+    [ValidateRange(0, 9999)]
+    [System.Nullable[System.UInt32]] $DLPWaitOnSendTimeout
 
     [DscProperty()]
     [System.ComponentModel.Description('The ElcProcessingDisabled parameter specifies whether to enable or disable the processing of mailboxes by the Managed Folder Assistant.')]
@@ -309,6 +326,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.String] $HierarchicalAddressBookRoot
 
     [DscProperty()]
+    [System.ComponentModel.Description('The HybridRSVPEnabled parameter enables or disables Hybrid RSVP for your organization. Hybrid RSVP allows users the option to indicate if they will attend a meeting in-person or virtually when responding to a meeting invitation on Outlook. Valid values are: $true: Hybrid RSVP is enabled (this is the default value). $false: Hybrid RSVP is disabled.')]
+    [System.Nullable[System.Boolean]] $HybridRSVPEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('The IPListBlocked parameter specifies the blocked IP addresses that aren''t allowed to connect to Exchange Online organization. These settings affect client connections that use Basic authentication where on-premises Active Directory Federation Services (ADFS) servers federate authentication with Azure Active Directory. Note that the new settings might take up to 4 hours to fully propagate across the service.')]
     [System.String[]] $IPListBlocked
 
@@ -361,8 +382,20 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $MessageHighlightsEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('Enables or disables message recall notifications for recipients. Setting this parameter to $True enables notifications, while setting it to $False (default) disables them.')]
+    [System.Nullable[System.Boolean]] $MessageRecallAlertRecipientsEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Once the MessageRecallAlertRecipientsEnabled parameter is set to $True, specifies if recall notifications should be sent only for read messages. Setting this parameter to $True enables notifications only for read messages, while $False (default) enables notifications for read and unread messages.')]
+    [System.Nullable[System.Boolean]] $MessageRecallAlertRecipientsReadMessagesOnlyEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('The MessageRecallEnabled parameter enables or disables the message recall feature in the organization.')]
     [System.Nullable[System.Boolean]] $MessageRecallEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Maximum Recallable Message Age setting restricts recalling older messages, with a default setting of 365 days. Tenant admins can configure it between 5 minutes and 10 years. The value uses the format DDDD.HH:MM:SS.')]
+    [System.String] $MessageRecallMaxRecallableAge
 
     [DscProperty()]
     [System.ComponentModel.Description('The MessageRemindersEnabled parameter enables or disables the message reminders feature in the organization.')]
@@ -397,6 +430,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $OutlookTextPredictionDisabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The PostponeRoamingSignaturesUntilLater parameter controls whether roaming signatures are enabled or disabled in Outlook on the web (formerly known as Outlook Web App or OWA) and the new Outlook for Windows. Valid values are: $true: Roaming signatures are disabled for Outlook on the web and the new Outlook for Windows. $false: Roaming signatures are enabled for Outlook on the web and the new Outlook for Windows. This value is the default.')]
+    [System.Nullable[System.Boolean]] $PostponeRoamingSignaturesUntilLater
+
+    [DscProperty()]
     [System.ComponentModel.Description('The PublicComputersDetectionEnabled parameter specifies whether Outlook on the web will detect when a user signs from a public or private computer or network, and then enforces the attachment handling settings from public networks. The default is $false. However, if you set this parameter to $true, Outlook on the web will determine if the user is signing in from a public computer, and all public attachment handling rules will be applied and enforced.')]
     [System.Nullable[System.Boolean]] $PublicComputersDetectionEnabled
 
@@ -416,6 +453,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('No description available for RecallReadMessagesEnabled.')]
     [System.Nullable[System.Boolean]] $RecallReadMessagesEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RecipientDelimiters parameter specifies the organization-wide default for the Mail Compose and Reply setting that controls whether commas are used to separate recipients. Valid values are: $true: Commas are used to separate recipients by default. This value is the default. $false: Commas aren''t used to separate recipients by default.')]
+    [System.Nullable[System.Boolean]] $RecipientDelimiters
 
     [DscProperty()]
     [System.ComponentModel.Description('The RemotePublicFolderMailboxes parameter specifies the identities of the public folder objects (represented as mail user objects locally) corresponding to the public folder mailboxes created in the remote forest. The public folder values set here are used only if the public folder deployment is a remote deployment.')]
@@ -592,6 +633,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 AsyncSendEnabled                                          = $ConfigSettings.AsyncSendEnabled
                 AuditDisabled                                             = $ConfigSettings.AuditDisabled
                 AutodiscoverPartialDirSync                                = $ConfigSettings.AutodiscoverPartialDirSync
+                AutoEnableArchiveMailbox                                  = $ConfigSettings.AutoEnableArchiveMailbox
                 AutoExpandingArchive                                      = $ConfigSettings.AutoExpandingArchiveEnabled
                 BlockMoveMessagesForGroupFolders                          = $ConfigSettings.BlockMoveMessagesForGroupFolders
                 BookingsAddressEntryRestricted                            = $ConfigSettings.BookingsAddressEntryRestricted
@@ -622,6 +664,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 ConnectorsEnabledForYammer                                = $ConfigSettings.ConnectorsEnabledForYammer
                 CustomerLockboxEnabled                                    = $ConfigSettings.CustomerLockboxEnabled
                 DefaultAuthenticationPolicy                               = $ConfigSettings.DefaultAuthenticationPolicy
+                DefaultFolderPermissionRestricted                         = $ConfigSettings.DefaultFolderPermissionRestricted
                 DefaultGroupAccessType                                    = $ConfigSettings.DefaultGroupAccessType
                 DefaultMinutesToReduceLongEventsBy                        = $ConfigSettings.DefaultMinutesToReduceLongEventsBy
                 DefaultMinutesToReduceShortEventsBy                       = $ConfigSettings.DefaultMinutesToReduceShortEventsBy
@@ -638,6 +681,8 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 DistributionGroupNameBlockedWordsList                     = $ConfigSettings.DistributionGroupNameBlockedWordsList
                 DistributionGroupNamingPolicy                             = $ConfigSettings.DistributionGroupNamingPolicy
                 DLPViaDcsEnabled                                          = $ConfigSettings.DLPViaDcsEnabled
+                DLPWaitOnSendEnabled                                      = $ConfigSettings.DLPWaitOnSendEnabled
+                DLPWaitOnSendTimeout                                      = $ConfigSettings.DLPWaitOnSendTimeout
                 ElcProcessingDisabled                                     = $ConfigSettings.ElcProcessingDisabled
                 EnableOutlookEvents                                       = $ConfigSettings.EnableOutlookEvents
                 EndUserDLUpgradeFlowsDisabled                             = $ConfigSettings.EndUserDLUpgradeFlowsDisabled
@@ -658,6 +703,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 FindTimeOnlineMeetingOptionDisabled                       = $ConfigSettings.FindTimeOnlineMeetingOptionDisabled
                 FocusedInboxOn                                            = $ConfigSettings.FocusedInboxOn
                 HierarchicalAddressBookRoot                               = $ConfigSettings.HierarchicalAddressBookRoot
+                HybridRSVPEnabled                                         = $ConfigSettings.HybridRSVPEnabled
                 IPListBlocked                                             = $ConfigSettings.IPListBlocked
                 IsGroupFoldersAndRulesEnabled                             = $ConfigSettings.IsGroupFoldersAndRulesEnabled
                 IsGroupMemberAllowedToEditContent                         = $ConfigSettings.IsGroupMemberAllowedToEditContent
@@ -671,7 +717,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 MaskClientIpInReceivedHeadersEnabled                      = $ConfigSettings.MaskClientIpInReceivedHeadersEnabled
                 MatchSenderOrganizerProperties                            = $ConfigSettings.MatchSenderOrganizerProperties
                 MessageHighlightsEnabled                                  = $ConfigSettings.MessageHighlightsEnabled
+                MessageRecallAlertRecipientsEnabled                       = $ConfigSettings.MessageRecallAlertRecipientsEnabled
+                MessageRecallAlertRecipientsReadMessagesOnlyEnabled       = $ConfigSettings.MessageRecallAlertRecipientsReadMessagesOnlyEnabled
                 MessageRecallEnabled                                      = $ConfigSettings.MessageRecallEnabled
+                MessageRecallMaxRecallableAge                             = $ConfigSettings.MessageRecallMaxRecallableAge
                 MessageRemindersEnabled                                   = $ConfigSettings.MessageRemindersEnabled
                 MobileAppEducationEnabled                                 = $ConfigSettings.MobileAppEducationEnabled
                 OAuth2ClientProfileEnabled                                = $ConfigSettings.OAuth2ClientProfileEnabled
@@ -680,11 +729,13 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 OutlookGifPickerDisabled                                  = $ConfigSettings.OutlookGifPickerDisabled
                 OutlookPayEnabled                                         = $ConfigSettings.OutlookPayEnabled
                 OutlookTextPredictionDisabled                             = $ConfigSettings.OutlookTextPredictionDisabled
+                PostponeRoamingSignaturesUntilLater                       = $ConfigSettings.PostponeRoamingSignaturesUntilLater
                 PublicComputersDetectionEnabled                           = $ConfigSettings.PublicComputersDetectionEnabled
                 PublicFoldersEnabled                                      = $ConfigSettings.PublicFoldersEnabled
                 PublicFolderShowClientControl                             = $ConfigSettings.PublicFolderShowClientControl
                 ReadTrackingEnabled                                       = $ConfigSettings.ReadTrackingEnabled
                 RecallReadMessagesEnabled                                 = $ConfigSettings.RecallReadMessagesEnabled
+                RecipientDelimiters                                       = $ConfigSettings.RecipientDelimiters
                 RejectDirectSend                                          = $ConfigSettings.RejectDirectSend
                 RemotePublicFolderMailboxes                               = $ConfigSettings.RemotePublicFolderMailboxes
                 SendFromAliasEnabled                                      = $ConfigSettings.SendFromAliasEnabled

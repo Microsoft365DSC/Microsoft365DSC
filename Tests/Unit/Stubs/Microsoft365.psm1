@@ -16514,6 +16514,34 @@ function Set-OrganizationConfig
 
         [Parameter()]
         [System.Boolean]
+        $RecipientDelimiters,
+
+        [Parameter()]
+        [System.Object]
+        $MessageRecallMaxRecallableAge,
+
+        [Parameter()]
+        [System.Boolean]
+        $MessageRecallAlertRecipientsReadMessagesOnlyEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $MessageRecallAlertRecipientsEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $DLPWaitOnSendTimeout,
+
+        [Parameter()]
+        [System.Boolean]
+        $DLPWaitOnSendEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $DefaultFolderPermissionRestricted,
+
+        [Parameter()]
+        [System.Boolean]
         $MailTipsGroupMetricsEnabled,
 
         [Parameter()]
