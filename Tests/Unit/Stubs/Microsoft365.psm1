@@ -12173,6 +12173,10 @@ function Set-AcceptedDomain
         $OutboundOnly,
 
         [Parameter()]
+        [System.Boolean]
+        $SendingToDomainDisabled,
+
+        [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Confirm,
 

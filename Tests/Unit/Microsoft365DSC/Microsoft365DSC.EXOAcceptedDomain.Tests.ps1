@@ -81,12 +81,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "Verified domain doesn't exist in the tenant." -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DomainType     = 'Authoritative'
-                    Ensure         = 'Absent'
-                    MatchSubDomains = $false
-                    OutboundOnly   = $false
-                    Credential     = $Credential
-                    Identity       = 'contoso.com'
+                    DomainType                = 'Authoritative'
+                    Ensure                    = 'Absent'
+                    MatchSubDomains           = $false
+                    OutboundOnly              = $false
+                    SendingFromDomainDisabled = $false
+                    SendingToDomainDisabled   = $false
+                    Credential                = $Credential
+                    Identity                  = 'contoso.com'
                 }
 
                 Mock -CommandName Get-AcceptedDomain -MockWith {
@@ -102,20 +104,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Authoritative Accepted Domain should exist.  Domain exists. Test should pass.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DomainType     = 'Authoritative'
-                    Ensure         = 'Present'
-                    MatchSubDomains = $false
-                    OutboundOnly   = $false
-                    Credential     = $Credential
-                    Identity       = 'contoso.com'
+                    DomainType                = 'Authoritative'
+                    Ensure                    = 'Present'
+                    MatchSubDomains           = $false
+                    OutboundOnly              = $false
+                    SendingFromDomainDisabled = $false
+                    SendingToDomainDisabled   = $false
+                    Credential                = $Credential
+                    Identity                  = 'contoso.com'
                 }
 
                 Mock -CommandName Get-AcceptedDomain -MockWith {
                     return @{
-                        DomainType      = 'Authoritative'
-                        Identity        = 'contoso.com'
-                        MatchSubDomains = $false
-                        OutboundOnly    = $false
+                        DomainType                = 'Authoritative'
+                        Identity                  = 'contoso.com'
+                        MatchSubDomains           = $false
+                        OutboundOnly              = $false
+                        SendingFromDomainDisabled = $false
+                        SendingToDomainDisabled   = $false
                     }
                 }
             }
@@ -140,10 +146,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-AcceptedDomain -MockWith {
                     return @{
-                        DomainType      = 'InternalRelay'
-                        Identity        = 'contoso.com'
-                        MatchSubDomains = $true
-                        OutboundOnly    = $false
+                        DomainType                = 'InternalRelay'
+                        Identity                  = 'contoso.com'
+                        MatchSubDomains           = $true
+                        OutboundOnly              = $false
+                        SendingFromDomainDisabled = $false
+                        SendingToDomainDisabled   = $false
                     }
                 }
                 Mock -CommandName Set-AcceptedDomain -MockWith {
@@ -174,17 +182,21 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $acceptedDomain1 = @{
-                    DomainType      = 'Authoritative'
-                    Identity        = 'different1.tailspin.com'
-                    MatchSubDomains = $false
-                    OutboundOnly    = $false
+                    DomainType                = 'Authoritative'
+                    Identity                  = 'different1.tailspin.com'
+                    MatchSubDomains           = $false
+                    OutboundOnly              = $false
+                    SendingFromDomainDisabled = $false
+                    SendingToDomainDisabled   = $false
                 }
 
                 $acceptedDomain2 = @{
-                    DomainType      = 'Authoritative'
-                    Identity        = 'different2.tailspin.com'
-                    MatchSubDomains = $false
-                    OutboundOnly    = $false
+                    DomainType                = 'Authoritative'
+                    Identity                  = 'different2.tailspin.com'
+                    MatchSubDomains           = $false
+                    OutboundOnly              = $false
+                    SendingFromDomainDisabled = $false
+                    SendingToDomainDisabled   = $false
                 }
             }
 
