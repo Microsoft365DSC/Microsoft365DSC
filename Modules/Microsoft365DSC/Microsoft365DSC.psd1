@@ -561,6 +561,7 @@
     'SCDeviceConfigurationRule',
     'SCDLPCompliancePolicy',
     'SCDLPComplianceRule',
+    'SCDLPKeywordDictionary',
     'SCDLPSensitiveInformationType',
     'SCDLPSensitiveInformationTypeRulePackage',
     'SCFilePlanPropertyAuthority',
