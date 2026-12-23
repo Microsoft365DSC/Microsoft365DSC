@@ -89,7 +89,7 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
             $config = Get-CsTeamsMeetingBroadcastConfiguration -ExposeSDNConfigurationJsonBlob:$true `
                 -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 AllowSdnProviderForBroadcastMeeting = $config.AllowSdnProviderForBroadcastMeeting
                 SdnProviderName                     = $config.SdnName
                 SdnLicenseId                        = $config.SdnLicenseId
@@ -97,7 +97,9 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
                 SdnApiToken                         = $config.SdnApiToken
                 SupportURL                          = $config.SupportURL
                 IsSingleInstance                    = 'Yes'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

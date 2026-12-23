@@ -34,13 +34,15 @@ The DRG files are located at the root of the project under the `ResourceGenerato
 | CmdLetNoun | **True** | String | The noun part of the cmdlet associated with the resource. E.g., for the AADDomain resource, the associated cmdlet is Get-MgBetaDomain, so the value is 'MgBetaDomain'. |
 | CmdLetVerb | False | String | Non-Graph workloads only: the verb of the cmdlet whose parameters describe the resource. Defaults to 'New'. |
 | IsSingleInstance | False | Switch | Generates a singleton resource with an IsSingleInstance key and no Ensure property. |
+| SingletonId | False | String | Graph singletons only: the fixed id passed to the key parameter of the Get and Update cmdlets, e.g. 'microsoft.copilot.allowwebsearch'. Requires IsSingleInstance. |
+| ComplexPropertyType | False | Hashtable | Graph only: maps a property name to the concrete complex type the resource models, e.g. `@{ valueObject = 'copilotPolicySettingAgentUserAccessValueObject' }`. Narrows an abstract complex type to one subtype. |
 | Path | False | String | Folder receiving the resource folder. Defaults to the repository's `Modules\Microsoft365DSC\DscResources`. |
 | UnitTestPath | False | String | Folder receiving the unit test. Defaults to `Tests\Unit\Microsoft365DSC`. |
 | ExampleFilePath | False | String | Folder receiving the examples. Defaults to `Examples\Resources`. |
 | APIVersion | False | String. Any of: "v1.0", "beta" | The Microsoft Graph API version to use. Falls back to beta automatically when the cmdlet only exists there. |
-| ParametersToSkip | False | String[] | Property names to leave out of the generated resource. |
+| ParametersToSkip | False | Object[] | Property names to leave out of the generated resource. An entry can also be a hashtable with Name, Reason and Note, which settings.json records for the left out property, e.g. `@{ Name = 'InboundBlockedNumberPatterns'; Reason = 'OwnedByOtherResource'; Note = 'TeamsInboundBlockedNumberPattern manages each blocked number pattern.' }`. |
 | AdditionalPropertiesType | False | String | The concrete OData subtype for polymorphic Graph entities, bypassing the automatic name-based selection. |
-| FixActualType | False | String | The Graph entity type, when it cannot be derived from the cmdlet's output type. |
+| FixActualType | False | String | The Graph entity type, when it cannot be derived from the cmdlet's output type. Required for a custom Graph shim cmdlet, which is defined by an entry marked `Custom` in `Utilities\cmdlet-mapping-overrides.json`. |
 | IncludeNavigationProperties | False | Boolean | Includes Graph navigation properties (relationships). Use with caution and only when a relationship carries writable properties. |
 | SettingsCatalogTemplateId | False | String | Generates an Intune settings catalog resource from a configuration policy template, e.g. '4cfd164c-5e8a-4ea9-b15d-9aa71e4ffff4_1'. The setting templates, platforms, technologies and template reference are fetched from Graph automatically - an authenticated Microsoft Graph connection (Connect-MgGraph) is required. |
 | SettingsCatalogSettingTemplates | False | Array | Already-fetched setting templates (with expanded settingDefinitions); optional alternative to letting the generator fetch them. |

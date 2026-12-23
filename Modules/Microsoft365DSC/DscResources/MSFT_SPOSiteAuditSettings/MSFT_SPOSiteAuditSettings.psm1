@@ -76,10 +76,12 @@ class SPOSiteAuditSettings : M365DSCResourceBase
             {
                 $auditFlag = 'None'
             }
-            return $this.AsResult(@{
+            $result = @{
                 Url        = $this.Url
                 AuditFlags = $auditFlag
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

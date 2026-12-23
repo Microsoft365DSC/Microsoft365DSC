@@ -26,6 +26,7 @@ Configuration Example
         TeamsMeetingBroadcastPolicy 'TeamsMeetingBroadcastPolicy-Example'
         {
             Identity                        = "Town Hall Broadcasts"
+            Description                     = "Policy for town hall organizers"
             AllowBroadcastScheduling        = $True
             AllowBroadcastTranscription     = $False
             BroadcastAttendeeVisibilityMode = "EveryoneInCompany"

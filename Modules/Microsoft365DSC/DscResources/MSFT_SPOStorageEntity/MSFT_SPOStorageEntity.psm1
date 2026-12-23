@@ -118,7 +118,7 @@ class SPOStorageEntity : M365DSCResourceBase
 
             Write-Verbose -Message "Found storage entity $($Entity.Key)"
 
-            return $this.AsResult(@{
+            $result = @{
                 Key         = $Entity.Key
                 Value       = $Entity.Value
                 EntityScope = $this.EntityScope
@@ -126,7 +126,9 @@ class SPOStorageEntity : M365DSCResourceBase
                 Comment     = $Entity.Comment
                 Ensure      = 'Present'
                 SiteUrl     = $this.SiteUrl
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

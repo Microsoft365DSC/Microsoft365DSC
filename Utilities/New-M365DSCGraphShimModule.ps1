@@ -10,12 +10,16 @@
 
     The cmdlet list comes from the commands declared in every resource settings.json,
     plus the Graph cmdlets called from the helper modules and the resource base classes.
+    Custom cmdlets can be added through an entry in cmdlet-mapping-overrides.json.
 
     The generated module depends ONLY on Microsoft.Graph.Authentication and
     eliminates the need to install/import the ~22 heavy Graph SDK sub-modules.
 
 .PARAMETER CmdletMappingPath
     Path to the cmdlet-mapping.json produced by Build-CmdletMapping.ps1.
+
+.PARAMETER CmdletMappingOverridesPath
+    Path to cmdlet-mapping-overrides.json, which corrects SDK routes and defines custom cmdlets.
 
 .PARAMETER FunctionSignaturesPath
     Path to the function-signatures.json produced by Extract-FunctionSignatures.ps1.
@@ -143,6 +147,17 @@ foreach ($reference in $hiddenReferences.GetEnumerator())
     Write-Host "Adding $($reference.Key) from $($reference.Value) ($($map[$reference.Key]))."
 }
 
+# Custom cmdlets have no SDK counterpart for the mapping and signature builders to resolve.
+if (Test-Path -Path $CmdletMappingOverridesPath)
+{
+    $customOverrides = (Get-Content $CmdletMappingOverridesPath -Raw | ConvertFrom-Json).PSObject.Properties |
+        Where-Object -FilterScript { $_.Value.Custom -eq $true }
+    foreach ($customOverride in $customOverrides)
+    {
+        $map.Remove($customOverride.Name)
+    }
+}
+
 $map | ConvertTo-Json -Depth 10 | Out-File -FilePath "$PSScriptRoot\cmdlet-source-modules.json" -Encoding UTF8
 
 if (-not $SkipCmdletMappingGeneration) {
@@ -159,12 +174,29 @@ if (-not $SkipFunctionSignatureGeneration) {
 Write-Host 'Loading cmdlet mapping...'
 $cmdletMapping = Get-Content $CmdletMappingPath -Raw | ConvertFrom-Json
 
+Write-Host 'Loading function signatures...'
+$functionSignatures = Get-Content $FunctionSignaturesPath -Raw | ConvertFrom-Json
+
 if (Test-Path -Path $CmdletMappingOverridesPath)
 {
     Write-Host 'Applying cmdlet mapping overrides...'
     $mappingOverrides = Get-Content $CmdletMappingOverridesPath -Raw | ConvertFrom-Json
     foreach ($override in $mappingOverrides.PSObject.Properties)
     {
+        # A custom entry defines a cmdlet the Graph SDK does not have, with its own routes and parameters.
+        if ($override.Value.Custom -eq $true)
+        {
+            $customMapping = [PSCustomObject]@{
+                SourceModule = $override.Value.SourceModule
+                ApiVersion   = $override.Value.ApiVersion
+                Variants     = $override.Value.Variants
+            }
+            $cmdletMapping | Add-Member -MemberType NoteProperty -Name $override.Name -Value $customMapping -Force
+            $functionSignatures | Add-Member -MemberType NoteProperty -Name $override.Name -Value @($override.Value.Parameters) -Force
+            Write-Host "  $($override.Name) (custom): $($override.Value.Reason)"
+            continue
+        }
+
         $entry = $cmdletMapping.PSObject.Properties[$override.Name]
         if ($null -eq $entry)
         {
@@ -176,9 +208,6 @@ if (Test-Path -Path $CmdletMappingOverridesPath)
         Write-Host "  $($override.Name): $($override.Value.Reason)"
     }
 }
-
-Write-Host 'Loading function signatures...'
-$functionSignatures = Get-Content $FunctionSignaturesPath -Raw | ConvertFrom-Json
 
 $cmdletNames = @($cmdletMapping.PSObject.Properties.Name | Sort-Object)
 Write-Host "  $($cmdletNames.Count) cmdlets in mapping"

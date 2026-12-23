@@ -200,7 +200,7 @@ class SPOSearchManagedProperty : M365DSCResourceBase
                 $fixedSortable = 'Yes'
             }
             Write-Verbose -Message 'Retrieved Property'
-            return $this.AsResult(@{
+            $result = @{
                 Name                        = [System.String] $property.Value.Name
                 Type                        = [System.String] $property.Value.ManagedType
                 Description                 = [System.String] $property.Value.Description
@@ -221,7 +221,9 @@ class SPOSearchManagedProperty : M365DSCResourceBase
                 MappedCrawledProperties     = $mappings
                 CompanyNameExtraction       = $companyNameExtractionValue
                 Ensure                      = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

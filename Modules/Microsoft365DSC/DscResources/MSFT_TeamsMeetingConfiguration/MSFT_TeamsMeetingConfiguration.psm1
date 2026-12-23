@@ -45,6 +45,10 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $EnableQoS
 
     [DscProperty()]
+    [System.ComponentModel.Description('Determines whether WorkIQ can access real-time transcript data in the tenant. Set this to TRUE to allow WorkIQ to request real-time transcript data and FALSE to block it.')]
+    [System.Nullable[System.Boolean]] $EnableWorkIQTranscriptAccess
+
+    [DscProperty()]
     [System.ComponentModel.Description('Determines if anonymous participants receive surveys to provide feedback about their meeting experience. Set to Disabled to disable anonymous meeting participants to receive surveys. Set to Enabled to allow anonymous meeting participants to receive surveys. Possible values: Enabled, Disabled')]
     [ValidateSet('Disabled', 'Enabled')]
     [System.String] $FeedbackSurveyForAnonymousUsers
@@ -159,7 +163,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                 }
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance                        = 'Yes'
                 LogoURL                                = $config.LogoURL
                 LegalURL                               = $config.LegalURL
@@ -169,6 +173,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                 EnableAttributedTranscripts            = $config.EnableAttributedTranscripts
                 EnableGraphTranscriptAccess            = $config.EnableGraphTranscriptAccess
                 EnableQoS                              = $config.EnableQoS
+                EnableWorkIQTranscriptAccess           = $config.EnableWorkIQTranscriptAccess
                 ClientAudioPort                        = $config.ClientAudioPort
                 ClientAudioPortRange                   = $config.ClientAudioPortRange
                 ClientVideoPort                        = $config.ClientVideoPort
@@ -181,7 +186,9 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                 LimitPresenterRolePermissions          = $config.LimitPresenterRolePermissions
                 PublishedEntraAuthenticationContexts   = $publishedContexts
                 ReportMeeting                          = $config.ReportMeeting
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

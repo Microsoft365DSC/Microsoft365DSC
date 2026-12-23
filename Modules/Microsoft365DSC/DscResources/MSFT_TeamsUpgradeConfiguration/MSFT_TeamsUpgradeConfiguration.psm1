@@ -9,6 +9,10 @@ class TeamsUpgradeConfiguration : M365DSCResourceBase
     [System.String] $IsSingleInstance
 
     [DscProperty()]
+    [System.ComponentModel.Description('This setting forces Teams clients to enforce session revocation for core messaging, calling and meeting scenarios. If turned on, session revocation is enforced for calls, chats and meetings for opted-in users.')]
+    [System.Nullable[System.Boolean]] $BlockLegacyAuthorization
+
+    [DscProperty()]
     [System.ComponentModel.Description('The DownloadTeams property allows admins to control whether the Skype for Business client should automatically download Teams in the background. This Boolean setting is only honored on Windows clients, and only for certain values of the user''s TeamsUpgradePolicy. If NotifySfbUser=true or if Mode=TeamsOnly in TeamsUpgradePolicy, this setting is honored. Otherwise it is ignored.')]
     [System.Nullable[System.Boolean]] $DownloadTeams
 
@@ -72,11 +76,14 @@ class TeamsUpgradeConfiguration : M365DSCResourceBase
             #endregion
 
             $settings = Get-CsTeamsUpgradeConfiguration -ErrorAction Stop
-            return $this.AsResult(@{
-                IsSingleInstance = 'Yes'
-                DownloadTeams    = $settings.DownloadTeams
-                SfBMeetingJoinUx = $settings.SfBMeetingJoinUx
-            })
+            $result = @{
+                IsSingleInstance         = 'Yes'
+                BlockLegacyAuthorization = $settings.BlockLegacyAuthorization
+                DownloadTeams            = $settings.DownloadTeams
+                SfBMeetingJoinUx         = $settings.SfBMeetingJoinUx
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

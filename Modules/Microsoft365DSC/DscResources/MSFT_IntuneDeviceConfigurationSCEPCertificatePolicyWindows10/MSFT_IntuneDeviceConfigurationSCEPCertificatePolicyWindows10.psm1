@@ -8,14 +8,15 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
     [ValidateSet('user', 'machine')]
     [System.String] $CertificateStore
 
+    #TODO: Remove the combined value 'sha1,sha2' during the next breaking change
     [DscProperty()]
-    [System.ComponentModel.Description('SCEP Hash Algorithm. Possible values are: sha1, sha2.')]
-    [ValidateSet('sha1', 'sha2', 'sha1,sha2')]
-    [System.String] $HashAlgorithm
+    [System.ComponentModel.Description('SCEP Hash Algorithms. Possible values are: sha1, sha2, sha384, sha512.')]
+    [ValidateSet('sha1', 'sha2', 'sha384', 'sha512', 'sha1,sha2')]
+    [System.String[]] $HashAlgorithm
 
     [DscProperty()]
-    [System.ComponentModel.Description('SCEP Key Size. Possible values are: size1024, size2048, size4096.')]
-    [ValidateSet('size1024', 'size2048', 'size4096')]
+    [System.ComponentModel.Description('SCEP Key Size. Possible values are: size1024, size2048, size4096, size3072.')]
+    [ValidateSet('size1024', 'size2048', 'size4096', 'size3072')]
     [System.String] $KeySize
 
     [DscProperty()]
@@ -275,7 +276,7 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
             $results = @{
                 #region resource generator code
                 CertificateStore                            = $getValue.certificateStore
-                HashAlgorithm                               = $getValue.hashAlgorithm
+                HashAlgorithm                               = Get-M365DSCArrayFromProperty -PropertyValue ($getValue.hashAlgorithm -split ',') -ElementType ([System.String])
                 KeySize                                     = $getValue.keySize
                 KeyUsage                                    = $getValue.keyUsage.Split(',')
                 ScepServerUrls                              = $getValue.scepServerUrls
@@ -357,7 +358,13 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
             $createParameters.Remove('RootCertificateDisplayName') | Out-Null
 
             $createParameters.Remove('Id') | Out-Null
-            $createParameters['keyUsage'] = $createParameters['keyUsage'] -join ','
+            foreach ($flagsProperty in @('hashAlgorithm', 'keyUsage'))
+            {
+                if ($createParameters.ContainsKey($flagsProperty))
+                {
+                    $createParameters[$flagsProperty] = $createParameters[$flagsProperty] -join ','
+                }
+            }
 
             $rootCertificateIdValue = $this.RootCertificateId
             $RootCertificate = $null
@@ -414,7 +421,13 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
             $updateParameters.Remove('RootCertificateDisplayName') | Out-Null
 
             $updateParameters.Remove('Id') | Out-Null
-            $updateParameters['keyUsage'] = $updateParameters['keyUsage'] -join ','
+            foreach ($flagsProperty in @('hashAlgorithm', 'keyUsage'))
+            {
+                if ($updateParameters.ContainsKey($flagsProperty))
+                {
+                    $updateParameters[$flagsProperty] = $updateParameters[$flagsProperty] -join ','
+                }
+            }
 
             #region resource generator code
             $updateParameters.Add('@odata.type', '#microsoft.graph.windows81SCEPCertificateProfile')
@@ -653,6 +666,21 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
             CompareRules = @(
                 @{ Type = 'RemoveWhen'; Properties = @('RootCertificateId'); When = @{ Property = 'RootCertificateDisplayName'; NotNullOrEmpty = $true } }
             )
+            PostProcessing = {
+                param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
+
+                if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs))
+                {
+                    return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+                }
+
+                if ($DesiredValues.ContainsKey('HashAlgorithm'))
+                {
+                    $DesiredValues.HashAlgorithm = Get-M365DSCArrayFromProperty -PropertyValue ($DesiredValues.HashAlgorithm -split ',') -ElementType ([System.String])
+                    $ValuesToCheck.HashAlgorithm = $DesiredValues.HashAlgorithm
+                }
+                return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+            }
         }
     }
 

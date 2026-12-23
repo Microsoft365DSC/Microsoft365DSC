@@ -24,19 +24,16 @@ class <ResourceName> : M365DSCResourceBase
         {
             $null = $this.Connect('<Workload>')
 
-            #Ensure the proper dependencies are installed in the current environment.
             Confirm-M365DSCDependencies
 
-            #region Telemetry
             $this.AddTelemetry('Get')
-            #endregion
 
             $nullResult = $this.GetBoundParameters()
 <#IF HasEnsure#>
             $nullResult.Ensure = 'Absent'
 <#ENDIF HasEnsure#>
 
-            if (-not $this.ExportedInstance -or $this.ExportedInstance.<PrimaryKey> -ne $this.<PrimaryKey>)
+            if (<ExportedInstanceCondition>)
             {
 <GetInstanceBlock>
             }

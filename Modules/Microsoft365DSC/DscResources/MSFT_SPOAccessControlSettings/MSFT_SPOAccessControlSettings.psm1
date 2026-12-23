@@ -149,7 +149,7 @@ class SPOAccessControlSettings : M365DSCResourceBase
             $response = Invoke-PnPSPRestMethod -Method Get `
                 -Url "$((Get-MSCloudLoginConnectionProfile -Workload PnP).AdminUrl)/_api/SPO.Tenant?`$select=DelegateRestrictedAccessControlConfiguration,DelegateRestrictedContentDiscoveryConfiguration"
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance                                   = 'Yes'
                 AppOnlyBypassPeoplePickerPolicies                  = $SPOAccessControlSettings.AppOnlyBypassPeoplePickerPolicies
                 BlockAppAccessWithAuthenticationContext            = $SPOAccessControlSettings.BlockAppAccessWithAuthenticationContext
@@ -169,7 +169,9 @@ class SPOAccessControlSettings : M365DSCResourceBase
                 RestrictedAccessControlForOneDriveErrorHelpLink    = $SPOAccessControlSettings.RestrictedAccessControlForOneDriveErrorHelpLink
                 RestrictResourceAccountAccess                      = $SPOAccessControlSettings.RestrictResourceAccountAccess
                 EnableRestrictedAccessControl                      = $SPOAccessControlSettings.EnableRestrictedAccessControl
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

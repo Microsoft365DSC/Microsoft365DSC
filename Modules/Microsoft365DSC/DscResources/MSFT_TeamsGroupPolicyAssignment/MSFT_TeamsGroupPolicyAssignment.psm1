@@ -137,14 +137,16 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
             $Message = "Found GroupPolicyAssignment with PolicyType {$($GroupPolicyAssignment.PolicyType)}, " + `
                 "PolicyName {$($GroupPolicyAssignment.PolicyName)} and Priority {$($GroupPolicyAssignment.Priority)} for Group {$($Group.Displayname)}"
             Write-Verbose -Message $Message
-            return $this.AsResult(@{
+            $result = @{
                 GroupId          = $Group.Id
                 GroupDisplayName = $Group.DisplayName
                 PolicyType       = $GroupPolicyAssignment.PolicyType
                 PolicyName       = $GroupPolicyAssignment.PolicyName
                 Priority         = $priorityValue
                 Ensure           = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

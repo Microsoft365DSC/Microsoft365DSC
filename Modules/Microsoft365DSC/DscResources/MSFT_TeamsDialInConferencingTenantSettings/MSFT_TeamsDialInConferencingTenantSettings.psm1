@@ -113,7 +113,7 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
 
             $instance = Get-CsOnlineDialInConferencingTenantSettings -ErrorAction Stop
 
-            return $this.AsResult(@{
+            $result = @{
                 IsSingleInstance                       = 'Yes'
                 AllowPSTNOnlyMeetingsByDefault         = $instance.AllowPSTNOnlyMeetingsByDefault
                 AutomaticallyMigrateUserMeetings       = $instance.AutomaticallyMigrateUserMeetings
@@ -127,7 +127,9 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
                 MigrateServiceNumbersOnCrossForestMove = $instance.MigrateServiceNumbersOnCrossForestMove
                 PinLength                              = $instance.PinLength
                 UseUniqueConferenceIds                 = $instance.UseUniqueConferenceIds
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

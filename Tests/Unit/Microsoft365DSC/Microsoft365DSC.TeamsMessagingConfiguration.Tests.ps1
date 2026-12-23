@@ -51,7 +51,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ContentBasedPhishingCheck         = "Disabled"
                     MessagingNotes                    = "Enabled"
                     ReportIncorrectSecurityDetections = "Disabled"
+                    FileTypeBlockList                 = @('exe', 'js')
                     FileTypeCheck                     = "Disabled"
+                    FileTypeCustomizationSetting      = "CustomBlockList"
                     Identity                          = "Global"
                     UrlReputationCheck                = "Disabled"
                     Communities                       = "Enabled"
@@ -79,7 +81,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ContentBasedPhishingCheck         = "Disabled"
                     MessagingNotes                    = "Enabled"
                     ReportIncorrectSecurityDetections = "Disabled"
+                    FileTypeBlockList                 = @('exe', 'js')
                     FileTypeCheck                     = "Disabled"
+                    FileTypeCustomizationSetting      = "CustomBlockList"
                     UrlReputationCheck                = "Disabled"
                     Communities                       = "Enabled"
                     IsSingleInstance = 'Yes'
@@ -102,7 +106,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ContentBasedPhishingCheck         = "Disabled"
                     MessagingNotes                    = "Enabled"
                     ReportIncorrectSecurityDetections = "Disabled"
+                    FileTypeBlockList                 = @('exe', 'js')
                     FileTypeCheck                     = "Disabled"
+                    FileTypeCustomizationSetting      = "CustomBlockList"
                     UrlReputationCheck                = "Disabled"
                     Communities                       = "Enabled"
                     IsSingleInstance = 'Yes'
@@ -121,6 +127,35 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'TeamsMessagingConfiguration' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-CsTeamsMessagingConfiguration -Exactly 1
+            }
+        }
+
+        Context -Name "The TeamsMessagingConfiguration uses the Microsoft recommended block list and FileTypeBlockList is ignored" -Fixture {
+            BeforeAll {
+                Mock -CommandName Get-CsTeamsMessagingConfiguration -MockWith {
+                    return @{
+                        FileTypeBlockList            = @('ace', 'ani', 'apk')
+                        FileTypeCheck                = "Enabled"
+                        FileTypeCustomizationSetting = "MicrosoftRecommendedBlockList"
+                        Identity                     = "Global"
+                    }
+                }
+
+                $testParams = @{
+                    FileTypeBlockList            = @('exe', 'js')
+                    FileTypeCheck                = "Enabled"
+                    FileTypeCustomizationSetting = "MicrosoftRecommendedBlockList"
+                    IsSingleInstance             = 'Yes'
+                    Credential                   = $Credential
+                }
+            }
+
+            It 'Should not return the Microsoft recommended block list from the Get method' {
+                ((New-M365DSCResourceInstance -ResourceName 'TeamsMessagingConfiguration' -Property $testParams).Get().ToHashtable()).FileTypeBlockList | Should -BeNullOrEmpty
+            }
+
+            It 'Should return true from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'TeamsMessagingConfiguration' -Property $testParams).Test() | Should -Be $true
             }
         }
 

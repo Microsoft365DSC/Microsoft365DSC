@@ -62,6 +62,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BackroomChat                            = "Enabled";
                     BroadcastPremiumApps                    = "Enabled";
                     ExternalPresenterJoinVerification       = "eOTP";
+                    HighBitrateForTownhall                  = "Disabled";
                     ImmersiveEvents                         = "Enabled";
                     InfoShownInReportMode                   = "FullInformation";
                     RecordingForTownhall                    = "Enabled";
@@ -103,6 +104,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BackroomChat                            = "Enabled";
                     BroadcastPremiumApps                    = "Enabled";
                     ExternalPresenterJoinVerification       = "eOTP";
+                    HighBitrateForTownhall                  = "Disabled";
                     ImmersiveEvents                         = "Enabled";
                     InfoShownInReportMode                   = "FullInformation";
                     RecordingForTownhall                    = "Enabled";
@@ -154,6 +156,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BackroomChat                            = "Enabled";
                     BroadcastPremiumApps                    = "Enabled";
                     ExternalPresenterJoinVerification       = "eOTP";
+                    HighBitrateForTownhall                  = "Disabled";
                     ImmersiveEvents                         = "Enabled";
                     InfoShownInReportMode                   = "FullInformation";
                     RecordingForTownhall                    = "Enabled";
@@ -202,6 +205,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BackroomChat                            = "Enabled";
                     BroadcastPremiumApps                    = "Enabled";
                     ExternalPresenterJoinVerification       = "eOTP";
+                    HighBitrateForTownhall                  = "Disabled";
                     ImmersiveEvents                         = "Enabled";
                     InfoShownInReportMode                   = "FullInformation";
                     RecordingForTownhall                    = "Enabled";
@@ -244,6 +248,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BackroomChat                            = "Enabled";
                     BroadcastPremiumApps                    = "Enabled";
                     ExternalPresenterJoinVerification       = "eOTP";
+                    HighBitrateForTownhall                  = "Disabled";
                     ImmersiveEvents                         = "Enabled";
                     InfoShownInReportMode                   = "FullInformation";
                     RecordingForTownhall                    = "Enabled";

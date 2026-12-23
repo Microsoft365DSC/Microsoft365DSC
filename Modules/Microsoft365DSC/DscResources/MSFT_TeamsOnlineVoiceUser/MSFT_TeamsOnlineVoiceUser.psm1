@@ -109,12 +109,14 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
                 $locationValue = $numberAssignment.LocationId
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Identity        = $this.Identity
                 LocationID      = $locationValue
                 TelephoneNumber = $telephoneNumberValue
                 Ensure          = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

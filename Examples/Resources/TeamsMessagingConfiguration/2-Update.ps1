@@ -31,7 +31,9 @@ Configuration Example
             CustomEmojis                      = $True;
             EnableInOrganizationChatControl   = $False;
             EnableVideoMessageCaptions        = $True;
+            FileTypeBlockList                 = @('exe', 'js');
             FileTypeCheck                     = "Disabled";
+            FileTypeCustomizationSetting      = "CustomBlockList";
             IsSingleInstance                  = "Yes";
             MessagingNotes                    = "Enabled";
             ReportIncorrectSecurityDetections = "Disabled";

@@ -362,6 +362,8 @@ function Get-M365DSCSettingsCatalogUnitTestToken
         NewCmdletName       = $ResourceModel.Cmdlets.NewCmdlet
         SetCmdletName       = $ResourceModel.Cmdlets.UpdateCmdlet
         RemoveCmdletName    = $ResourceModel.Cmdlets.RemoveCmdlet
+        MockNewCmdlet       = $true
+        MockRemoveCmdlet    = $true
         GetMockBody         = $getMockBody
         AdditionalMockBlock = $mockBuilder.ToString()
         TestParamsBlock     = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel

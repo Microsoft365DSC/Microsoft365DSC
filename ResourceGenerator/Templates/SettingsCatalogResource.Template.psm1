@@ -5,7 +5,6 @@ class <ResourceName> : M365DSCResourceBase
 {
 <PropertyBlock>
 
-    # Export-only. Not part of the resource schema.
     [System.String] $Filter
 
     [<ResourceName>] Get()

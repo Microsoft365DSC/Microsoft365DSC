@@ -53,6 +53,14 @@ function New-M365DSCSettingsFile
     foreach ($cmdletName in $cmdletNames)
     {
         $moduleName = (Get-Command -Name $cmdletName -ErrorAction SilentlyContinue).ModuleName
+        if ($isGraph)
+        {
+            $customShimCmdlet = Get-M365DSCCustomShimCmdlet -Name $cmdletName
+            if ($null -ne $customShimCmdlet)
+            {
+                $moduleName = $customShimCmdlet.SourceModule
+            }
+        }
         if ([System.String]::IsNullOrEmpty($moduleName) -and $canFindGraphCommand)
         {
             $graphModule = (Find-MgGraphCommand -Command $cmdletName -ErrorAction SilentlyContinue | Select-Object -First 1).Module
@@ -166,15 +174,24 @@ function Get-M365DSCGraphPermission
             $apiVersion = 'v1.0'
         }
 
-        $getDetails = Find-MgGraphCommand -Command $ResourceModel.Cmdlets.GetCmdlet -ApiVersion $apiVersion -ErrorAction SilentlyContinue
-        $readPermissions = @($getDetails.Permissions.Name | Sort-Object -Unique)
-
-        $updateDetails = Find-MgGraphCommand -Command $ResourceModel.Cmdlets.UpdateCmdlet -ApiVersion $apiVersion -ErrorAction SilentlyContinue
-        if ($null -eq $updateDetails)
+        if ($ResourceModel.Cmdlets.IsCustomShim)
         {
-            $updateDetails = Find-MgGraphCommand -Command $ResourceModel.Cmdlets.NewCmdlet -ApiVersion $apiVersion -ErrorAction SilentlyContinue
+            # Custom Graph shim cmdlets declare their permissions in cmdlet-mapping-overrides.json.
+            $readPermissions = @((Get-M365DSCCustomShimCmdlet -Name $ResourceModel.Cmdlets.GetCmdlet).Permissions | Sort-Object -Unique)
+            $updatePermissions = @((Get-M365DSCCustomShimCmdlet -Name $ResourceModel.Cmdlets.UpdateCmdlet).Permissions | Sort-Object -Unique)
         }
-        $updatePermissions = @($updateDetails.Permissions.Name | Sort-Object -Unique)
+        else
+        {
+            $getDetails = Find-MgGraphCommand -Command $ResourceModel.Cmdlets.GetCmdlet -ApiVersion $apiVersion -ErrorAction SilentlyContinue
+            $readPermissions = @($getDetails.Permissions.Name | Sort-Object -Unique)
+
+            $updateDetails = Find-MgGraphCommand -Command $ResourceModel.Cmdlets.UpdateCmdlet -ApiVersion $apiVersion -ErrorAction SilentlyContinue
+            if ($null -eq $updateDetails)
+            {
+                $updateDetails = Find-MgGraphCommand -Command $ResourceModel.Cmdlets.NewCmdlet -ApiVersion $apiVersion -ErrorAction SilentlyContinue
+            }
+            $updatePermissions = @($updateDetails.Permissions.Name | Sort-Object -Unique)
+        }
     }
     catch
     {
@@ -274,7 +291,7 @@ function Get-M365DSCGeneratedFromBlock
         $generatorVersion = $generatorModule.Version.ToString()
     }
 
-    return [ordered]@{
+    $origin = [ordered]@{
         workload                    = $ResourceModel.Workload
         apiVersion                  = $apiVersion
         entityType                  = $entityType
@@ -284,8 +301,25 @@ function Get-M365DSCGeneratedFromBlock
         includeNavigationProperties = [System.Boolean] $ResourceModel.IncludeNavigationProperties
         createOnlyProperties        = @($ResourceModel.CreateOnlyProperties | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) } | Sort-Object -Unique)
         textPayloadProperties       = @($ResourceModel.TextPayloadProperties | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) } | Sort-Object -Unique)
-        generatorVersion            = $generatorVersion
     }
+
+    if ($isGraph -and -not [System.String]::IsNullOrEmpty($ResourceModel.Cmdlets.SingletonId))
+    {
+        $origin['singletonId'] = $ResourceModel.Cmdlets.SingletonId
+    }
+
+    if ($isGraph -and $null -ne $ResourceModel.Cmdlets.ComplexPropertyType -and $ResourceModel.Cmdlets.ComplexPropertyType.Count -gt 0)
+    {
+        $complexPropertyTypes = [ordered]@{}
+        foreach ($name in ($ResourceModel.Cmdlets.ComplexPropertyType.Keys | Sort-Object))
+        {
+            $complexPropertyTypes[$name] = $ResourceModel.Cmdlets.ComplexPropertyType[$name]
+        }
+        $origin['complexPropertyTypes'] = $complexPropertyTypes
+    }
+
+    $origin['generatorVersion'] = $generatorVersion
+    return $origin
 }
 
 <#
@@ -296,7 +330,7 @@ function Get-M365DSCGeneratedFromBlock
     Specifies the resource model.
 
 .OUTPUTS
-    One entry per skipped property, with the reason and an empty note.
+    One entry per skipped property, with its reason and note.
 #>
 function Get-M365DSCExcludedPropertyBlock
 {
@@ -325,10 +359,17 @@ function Get-M365DSCExcludedPropertyBlock
             $reason = $ResourceModel.ExcludedPropertyReasons[$name]
         }
 
+        $note = ''
+        if ($null -ne $ResourceModel.PSObject.Properties['ExcludedPropertyNotes'] -and
+            $ResourceModel.ExcludedPropertyNotes.ContainsKey($name))
+        {
+            $note = $ResourceModel.ExcludedPropertyNotes[$name]
+        }
+
         $entries += [ordered]@{
             name   = $name
             reason = $reason
-            note   = ''
+            note   = $note
         }
     }
 
@@ -412,7 +453,7 @@ function Select-M365DSCReadPermission
 
     $kept = foreach ($name in $names)
     {
-        if ($name -match '^(?<prefix>.+)\.ReadWrite(?<suffix>\..+)$' -and
+        if ($name -match '^(?<prefix>.+)\.ReadWrite(?<suffix>(\..+)?)$' -and
             $all.Contains("$($Matches['prefix']).Read$($Matches['suffix'])"))
         {
             continue

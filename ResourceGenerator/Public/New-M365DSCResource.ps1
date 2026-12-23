@@ -31,6 +31,15 @@
 .PARAMETER IsSingleInstance
     Indicates a singleton resource: it gets an IsSingleInstance key and no Ensure property.
 
+.PARAMETER SingletonId
+    Specifies the fixed id a singleton Graph resource reads and updates through the Get cmdlet's key
+    parameter, e.g. 'microsoft.copilot.allowwebsearch'. Requires -IsSingleInstance.
+
+.PARAMETER ComplexPropertyType
+    Specifies a map of Graph property name to the concrete complex type the resource models instead
+    of the declared one, e.g. @{ valueObject = 'copilotPolicySettingAgentUserAccessValueObject' }.
+    Narrows an abstract complex type to the one subtype the resource carries.
+
 .PARAMETER Path
     Specifies the folder receiving the MSFT_<ResourceName> resource folder.
     Defaults to the repository's DscResources folder.
@@ -46,7 +55,10 @@
     only exists there.
 
 .PARAMETER ParametersToSkip
-    Specifies property names to leave out of the generated resource.
+    Specifies property names to leave out of the generated resource. An entry is a name, or a
+    hashtable with Name, Reason and Note that settings.json records for the left out property,
+    for example @{ Name = 'InboundBlockedNumberPatterns'; Reason = 'OwnedByOtherResource';
+    Note = 'TeamsInboundBlockedNumberPattern manages each blocked number pattern.' }.
 
 .PARAMETER CreateOnlyProperties
     Specifies property names the service accepts on create and rejects on update, such as the
@@ -103,6 +115,14 @@ function New-M365DSCResource
 
         [Parameter()]
         [System.String]
+        $SingletonId,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $ComplexPropertyType = @{},
+
+        [Parameter()]
+        [System.String]
         $Path,
 
         [Parameter()]
@@ -119,7 +139,7 @@ function New-M365DSCResource
         $APIVersion = 'v1.0',
 
         [Parameter()]
-        [System.String[]]
+        [System.Object[]]
         $ParametersToSkip = @(),
 
         [Parameter()]
@@ -175,6 +195,11 @@ function New-M365DSCResource
             'An authenticated Microsoft Graph connection is required.')
     }
 
+    if (-not [System.String]::IsNullOrEmpty($SingletonId) -and -not $IsSingleInstance.IsPresent)
+    {
+        throw '-SingletonId requires -IsSingleInstance.'
+    }
+
     $repositoryRoot = Join-Path -Path $PSScriptRoot -ChildPath '..\..' -Resolve
 
     if ([System.String]::IsNullOrEmpty($Path))
@@ -213,6 +238,16 @@ function New-M365DSCResource
             -FixActualType $FixActualType `
             -AllowPrompt $allowPrompt
 
+        if (-not [System.String]::IsNullOrEmpty($SingletonId))
+        {
+            if (@($cmdletInfo.GetKeyParameters).Count -eq 0)
+            {
+                throw "Cmdlet '$($cmdletInfo.GetCmdlet)' has no key parameter to pass the singleton id '$SingletonId' to."
+            }
+            $cmdletInfo.SingletonId = $SingletonId
+        }
+        $cmdletInfo.ComplexPropertyType = $ComplexPropertyType
+
         $schema = Get-M365DSCGraphCsdlMetadata -APIVersion $cmdletInfo.APIVersion
 
         $subtypeInfo = Resolve-M365DSCGraphODataSubtype -Schema $schema `
@@ -235,7 +270,8 @@ function New-M365DSCResource
         $properties = @(Get-M365DSCGraphTypeProperty -Schema $schema `
                 -Entity $subtypeInfo.SelectedODataType `
                 -IncludeNavigationProperties $IncludeNavigationProperties `
-                -ExistingCimClassNames $existingCimClasses)
+                -ExistingCimClassNames $existingCimClasses `
+                -ComplexPropertyType $ComplexPropertyType)
 
         # An app assignment carries the settings of its own app type.
         $assignmentSettings = @()
@@ -359,6 +395,10 @@ function New-M365DSCResource
         if (Test-Path -Path $stubFilePath)
         {
             $stubRegion = (Get-M365DSCWorkloadDefault -Workload $Workload).StubRegion
+            if ($null -ne $cmdletInfo -and $cmdletInfo.IsCustomShim)
+            {
+                $stubRegion = $cmdletInfo.GraphModule
+            }
             Update-M365DSCStubFile -CmdletNoun $CmdLetNoun -StubFilePath $stubFilePath -RegionName $stubRegion
         }
 

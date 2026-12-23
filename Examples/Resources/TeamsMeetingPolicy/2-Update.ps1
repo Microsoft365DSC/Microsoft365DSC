@@ -101,11 +101,13 @@ Configuration Example
             IntelligentRecapDocxFileExpirationDays       = 120
             IPAudioMode                                  = "EnabledOutgoingIncoming"
             IPVideoMode                                  = "EnabledOutgoingIncoming"
+            KnowledgeGenerationMeetingTypes              = "AllMeetings"
             LiveCaptionsEnabledType                      = "DisabledUserOverride"
             LiveInterpretationEnabledType                = "DisabledUserOverride"
             LiveStreamingMode                            = "Enabled"
             LobbyChat                                    = "Enabled"
             MediaBitRateKb                               = 50000
+            MeetingAI                                    = "EnabledAllowOrganizerOverride"
             MeetingChatEnabledType                       = "Enabled"
             MeetingInviteLanguages                       = "en-US"
             MeetingKnowledgeExpirationDays               = 365
@@ -128,6 +130,7 @@ Configuration Example
             StreamingAttendeeMode                        = "Enabled"
             SyntheticMediaDetection                      = "Enabled"
             TeamsCameraFarEndPTZMode                     = "AutoAcceptInTenant"
+            TranscriptionWithMeetingAI                   = "EnabledAllowOrganizerOverride"
             UsersCanAdmitFromLobby                       = "OrganizerAndCoOrganizersOnly"
             VideoFiltersMode                             = "BlurAndDefaultBackgrounds"
             VoiceIsolation                               = "Enabled"

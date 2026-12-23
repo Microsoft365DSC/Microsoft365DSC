@@ -44,6 +44,7 @@ Configuration Example
             SecurityRequireVerifyApps                                 = $true
             VpnAlwaysOnPackageIdentifier                              = "com.microsoft.scmx"
             VpnEnableAlwaysOnLockdownMode                             = $false
+            WorkAccountSetupConfigAuthenticationType                  = "googleAuthenticated"
             WorkProfileAccountUse                                     = "allowAllExceptGoogleAccounts"
             WorkProfileAllowAppInstallsFromUnknownSources             = $false
             WorkProfileAllowWidgets                                   = $true

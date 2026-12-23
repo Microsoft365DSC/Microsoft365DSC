@@ -8,6 +8,10 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
     [System.String] $Identity
 
     [DscProperty()]
+    [System.ComponentModel.Description('Enables administrators to provide additional text about the policy. For example, the Description might indicate the users the policy should be assigned to.')]
+    [System.String] $Description
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specifies whether this user can create broadcast events in Teams. This setting impacts broadcasts that use both self-service and external encoder production methods.')]
     [System.Nullable[System.Boolean]] $AllowBroadcastScheduling
 
@@ -99,14 +103,17 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
 
             if ($null -ne $config)
             {
-                return $this.AsResult(@{
+                $result = @{
                     Identity                        = $this.Identity
+                    Description                     = $config.Description
                     AllowBroadcastScheduling        = $config.AllowBroadcastScheduling
                     AllowBroadcastTranscription     = $config.AllowBroadcastTranscription
                     BroadcastAttendeeVisibilityMode = $config.BroadcastAttendeeVisibilityMode
                     BroadcastRecordingMode          = $config.BroadcastRecordingMode
                     Ensure                          = 'Present'
-                })
+                }
+
+                return $this.AsResult($result)
             }
             return $this.AsResult($nullReturn)
         }

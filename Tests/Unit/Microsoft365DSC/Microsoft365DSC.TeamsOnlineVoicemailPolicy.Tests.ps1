@@ -50,6 +50,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{
                     EnableEditingCallAnswerRulesSetting = $True
                     EnableTranscription                 = $True
+                    Description                         = 'Voicemail policy for sales'
                     EnableTranscriptionProfanityMasking = $False
                     EnableTranscriptionTranslation      = $True
                     EnableVoicemailTriage               = $False
@@ -73,6 +74,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                          = $Credential
                     EnableEditingCallAnswerRulesSetting = $True
                     EnableTranscription                 = $True
+                    Description                         = 'Voicemail policy for sales'
                     EnableTranscriptionProfanityMasking = $False
                     EnableTranscriptionTranslation      = $True
                     EnableVoicemailTriage               = $False
@@ -110,6 +112,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                          = $Credential
                     EnableEditingCallAnswerRulesSetting = $True
                     EnableTranscription                 = $True
+                    Description                         = 'Voicemail policy for sales'
                     EnableTranscriptionProfanityMasking = $False
                     EnableTranscriptionTranslation      = $True
                     EnableVoicemailTriage               = $False
@@ -144,6 +147,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                          = $Credential
                     EnableEditingCallAnswerRulesSetting = $True
                     EnableTranscription                 = $True
+                    Description                         = 'Voicemail policy for sales'
                     EnableTranscriptionProfanityMasking = $False
                     EnableTranscriptionTranslation      = $True
                     EnableVoicemailTriage               = $False
@@ -169,6 +173,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                          = $Credential
                     EnableEditingCallAnswerRulesSetting = $True
                     EnableTranscription                 = $True
+                    Description                         = 'Voicemail policy for sales'
                     EnableTranscriptionProfanityMasking = $False
                     EnableTranscriptionTranslation      = $True
                     EnableVoicemailTriage               = $False

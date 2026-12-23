@@ -36,7 +36,19 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
 
                 [Parameter()]
                 [System.Management.Automation.PSObject]
-                $Menu
+                $Menu,
+
+                [Parameter()]
+                [System.Nullable[System.Boolean]]
+                $Enabled,
+
+                [Parameter()]
+                [System.Management.Automation.PSListModifier[System.String]]
+                $Members,
+
+                [Parameter()]
+                [System.Management.Automation.SwitchParameter]
+                $Force
             )
         }
 
@@ -135,15 +147,28 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:info = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'M365DSCFakeWidget' -Workload 'MicrosoftTeams' -WarningAction SilentlyContinue
         }
 
-        It 'Marks only the primary key as key when several parameters are mandatory' {
+        It 'Marks only the primary key as key and as mandatory when several parameters are mandatory' {
             $script:info.PrimaryKey | Should -Be 'Name'
             @($script:info.Properties | Where-Object -FilterScript { $_.IsKey }).Name | Should -Be @('Name')
-            ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'LanguageId' }).IsMandatory | Should -BeTrue
+            ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'Name' }).IsMandatory | Should -BeTrue
+            ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'LanguageId' }).IsMandatory | Should -BeFalse
         }
 
         It 'Leaves out the pipeline and proxy plumbing parameters' {
             $script:info.Properties.Name | Should -Not -Contain 'HttpPipelinePrepend'
             $script:info.Properties.Name | Should -Not -Contain 'Break'
+            $script:info.Properties.Name | Should -Not -Contain 'Force'
+        }
+
+        It 'Unwraps Nullable and PSListModifier parameters of a Teams cmdlet' {
+            ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'Enabled' }).ClrType | Should -Be 'System.Nullable[System.Boolean]'
+            ($script:info.Properties | Where-Object -FilterScript { $_.Name -eq 'Members' }).ClrType | Should -Be 'System.String[]'
+        }
+
+        It 'Leaves out Force for a cmdlet of another workload too' {
+            $exchangeInfo = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'M365DSCFakeWidget' -Workload 'ExchangeOnline' -WarningAction SilentlyContinue
+
+            $exchangeInfo.Properties.Name | Should -Not -Contain 'Force'
         }
 
         It 'Detects NameFilter as the filter parameter and -First/-Skip as paging' {
@@ -172,8 +197,9 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:scopeInfo.Properties.Name | Should -Contain 'RawQuery'
         }
 
-        It 'Marks a parameter mandatory only when every parameter set requires it' {
-            ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'LocationType' }).IsMandatory | Should -BeTrue
+        It 'Marks the key mandatory only when every parameter set requires it, and no other property' {
+            ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'Name' }).IsMandatory | Should -BeTrue
+            ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'LocationType' }).IsMandatory | Should -BeFalse
             ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'FilterConditions' }).IsMandatory | Should -BeFalse
             ($script:scopeInfo.Properties | Where-Object -FilterScript { $_.Name -eq 'RawQuery' }).IsMandatory | Should -BeFalse
         }
@@ -254,6 +280,21 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             Get-ParseError -Content $block | Should -BeNullOrEmpty
         }
 
+        It 'Never passes IsSingleInstance as the Identity of a singleton' {
+            $cmdletInfo = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'M365DSCFakeProxyScope' -CmdLetVerb 'Set' -Workload 'SecurityComplianceCenter' -WarningAction SilentlyContinue
+            $singletonModel = New-M365DSCResourceModel -ResourceName 'SCFakeProxySetting' `
+                -Workload 'SecurityComplianceCenter' `
+                -CmdletInfo $cmdletInfo `
+                -Properties $cmdletInfo.Properties `
+                -IsSingleInstance $true `
+                -CmdLetNoun 'M365DSCFakeProxyScope' `
+                -CmdLetVerb 'Set'
+
+            @($singletonModel.SchemaProperties | Where-Object -Property IsKey -EQ $true).Name | Should -Be @('IsSingleInstance')
+            New-M365DSCGetInstanceBlock -ResourceModel $singletonModel | Should -Not -Match 'IsSingleInstance'
+            New-M365DSCSetInvocationBlock -ResourceModel $singletonModel -Operation 'Update' | Should -Not -Match 'Identity ='
+        }
+
         It 'Keeps Confirm in the stub of a cmdlet that supports it' {
             $stub = Get-M365DSCCommandStub -Command (Get-Command -Name 'Remove-M365DSCFakeProxyScope')
 
@@ -268,6 +309,20 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $info = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'M365DSCFakeWidget' -Workload 'MicrosoftTeams' -WarningAction SilentlyContinue
             @($info.Warnings | Where-Object -FilterScript { $_ -like "Parameter 'Menu'*" }).Count | Should -Be 1
             @($info.Warnings | Where-Object -FilterScript { $_ -like "Parameter 'Name'*" }).Count | Should -Be 0
+        }
+
+        It 'Takes the type of a Teams parameter declared as System.Object from its help' {
+            Mock -CommandName Get-Help -ParameterFilter { $Parameter -eq 'AppIds' } -MockWith {
+                return [PSCustomObject] @{ type = [PSCustomObject] @{ name = 'PSListModifier' } }
+            }
+            Mock -CommandName Get-Help -ParameterFilter { $Parameter -eq 'Pattern' } -MockWith {
+                return [PSCustomObject] @{ type = [PSCustomObject] @{ name = 'String' } }
+            }
+
+            Resolve-M365DSCParameterType -ParameterType ([System.Object]) -CmdletName 'New-CsFake' -ParameterName 'AppIds' |
+                Should -Be ([System.String[]])
+            Resolve-M365DSCParameterType -ParameterType ([System.Object]) -CmdletName 'New-CsFake' -ParameterName 'Pattern' |
+                Should -Be ([System.String])
         }
     }
 
@@ -383,19 +438,19 @@ function Set-MgFakePartnerSync
 
     Describe 'Get-M365DSCGenericLookup' {
         It 'Passes the key directly when the Get cmdlet has a parameter of the same name' {
-            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeWidget') -PrimaryKey 'Identity' -Workload 'MicrosoftTeams'
+            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeWidget') -PrimaryKey 'Identity'
             $lookup.Mode | Should -Be 'Direct'
             $lookup.Parameter | Should -Be 'Identity'
         }
 
-        It 'Passes a name to Identity for Exchange Online' {
-            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeWidget') -PrimaryKey 'Name' -Workload 'ExchangeOnline'
+        It 'Passes a name to Identity when the workload accepts it' {
+            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeWidget') -PrimaryKey 'Name' -IdentityTakesName
             $lookup.Mode | Should -Be 'Direct'
             $lookup.Parameter | Should -Be 'Identity'
         }
 
-        It 'Does not pass a name to Identity for Teams' {
-            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeGadget') -PrimaryKey 'Name' -Workload 'MicrosoftTeams'
+        It 'Does not pass a name to Identity otherwise' {
+            $lookup = Get-M365DSCGenericLookup -GetCommand (Get-Command -Name 'Get-M365DSCFakeGadget') -PrimaryKey 'Name'
             $lookup.Mode | Should -Be 'List'
         }
     }
@@ -415,6 +470,7 @@ function Set-MgFakePartnerSync
                         GetLookup             = @{ Mode = $Mode; Parameter = $Parameter }
                         RemoveKeyParameters   = @('Id')
                         RemoveSupportsConfirm = $false
+                        SingletonIdentity     = 'Global'
                     }
                 }
             }
@@ -441,6 +497,178 @@ function Set-MgFakePartnerSync
             $block | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Remove-M365DSCFakeWidget -Id $instanceToRemove.Id | Out-Null'))
             $block | Should -Not -Match 'Confirm'
             Get-ParseError -Content $block | Should -BeNullOrEmpty
+        }
+
+        It 'Reads the only instance of a singleton without a key, and the Global one for Teams' {
+            $block = New-M365DSCGetInstanceBlock -ResourceModel (New-FakeModel -Mode 'Singleton')
+            $block.Trim() | Should -Be '$getValue = Get-M365DSCFakeGadget -ErrorAction SilentlyContinue'
+
+            $block = New-M365DSCGetInstanceBlock -ResourceModel (New-FakeModel -Mode 'Singleton' -Parameter 'Identity')
+            $block.Trim() | Should -Be "`$getValue = Get-M365DSCFakeGadget -Identity 'Global' -ErrorAction SilentlyContinue"
+        }
+    }
+
+    Describe 'A Teams policy and a Teams singleton' {
+        BeforeAll {
+            New-Module -Name 'M365DSCFakeTeams' -ScriptBlock {
+                function Get-CsM365DSCFakePolicy
+                {
+                    [CmdletBinding()]
+                    param([System.String] $Identity, [System.String] $Filter)
+                }
+
+                function New-CsM365DSCFakePolicy
+                {
+                    [CmdletBinding()]
+                    param(
+                        [Parameter(Mandatory = $true)] [System.String] $Identity,
+                        [System.String] $Name,
+                        [System.String] $Description,
+                        [System.Nullable[System.Boolean]] $Enabled,
+                        [System.Management.Automation.SwitchParameter] $Force
+                    )
+                }
+
+                function Set-CsM365DSCFakePolicy
+                {
+                    [CmdletBinding()]
+                    param(
+                        [Parameter(Mandatory = $true)] [System.String] $Identity,
+                        [System.String] $Name,
+                        [System.String] $Description,
+                        [System.Nullable[System.Boolean]] $Enabled,
+                        [System.Management.Automation.SwitchParameter] $Force
+                    )
+                }
+
+                function Remove-CsM365DSCFakePolicy
+                {
+                    [CmdletBinding(SupportsShouldProcess = $true)]
+                    param([Parameter(Mandatory = $true)] [System.String] $Identity)
+                }
+
+                function Get-CsM365DSCFakeConfiguration
+                {
+                    [CmdletBinding()]
+                    param([System.String] $Identity, [System.String] $Filter)
+                }
+
+                function Set-CsM365DSCFakeConfiguration
+                {
+                    [CmdletBinding()]
+                    param(
+                        [Parameter(Mandatory = $true)] [System.String] $Identity,
+                        [System.Management.Automation.PSListModifier[System.String]] $BlockedUsers,
+                        [System.Nullable[System.Boolean]] $Enabled,
+                        [System.Management.Automation.SwitchParameter] $Force
+                    )
+                }
+            } | Import-Module -Global
+
+            $policyInfo = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'CsM365DSCFakePolicy' -Workload 'MicrosoftTeams' -WarningAction SilentlyContinue
+            $script:policyModel = New-M365DSCResourceModel -ResourceName 'TeamsFakePolicy' `
+                -Workload 'MicrosoftTeams' `
+                -CmdletInfo $policyInfo `
+                -Properties $policyInfo.Properties `
+                -CmdLetNoun 'CsM365DSCFakePolicy' `
+                -CmdLetVerb 'New'
+            $script:policyModule = New-M365DSCClassModuleFile -ResourceModel $script:policyModel
+
+            $configurationInfo = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'CsM365DSCFakeConfiguration' -CmdLetVerb 'Set' -Workload 'MicrosoftTeams' -WarningAction SilentlyContinue
+            $script:configurationModel = New-M365DSCResourceModel -ResourceName 'TeamsFakeConfiguration' `
+                -Workload 'MicrosoftTeams' `
+                -CmdletInfo $configurationInfo `
+                -Properties $configurationInfo.Properties `
+                -IsSingleInstance $true `
+                -CmdLetNoun 'CsM365DSCFakeConfiguration' `
+                -CmdLetVerb 'Set'
+            $script:configurationModule = New-M365DSCClassModuleFile -ResourceModel $script:configurationModel
+        }
+
+        AfterAll {
+            Remove-Module -Name 'M365DSCFakeTeams' -Force -ErrorAction SilentlyContinue
+        }
+
+        It 'Keys a policy on Identity alone, also when it has a Name' {
+            @($script:policyModel.SchemaProperties | Where-Object -FilterScript { $_.IsKey }).Name | Should -Be @('Identity')
+            $script:policyModel.AlternativeKey | Should -BeNullOrEmpty
+        }
+
+        It 'Reports the desired Identity and compares the exported one without its Tag prefix' {
+            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Identity    = $this.Identity'))
+            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("if (-not `$this.ExportedInstance -or `$this.ExportedInstance.Identity.Replace('Tag:', '') -ne `$this.Identity)"))
+            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("Identity = `$exportedInstance.Identity.Replace('Tag:', '')"))
+            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('return $this.AsResult($result)'))
+        }
+
+        It 'Removes a policy by its Identity and exports every policy by default' {
+            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Remove-CsM365DSCFakePolicy -Identity $this.Identity -Confirm:$false | Out-Null'))
+            $script:policyModule | Should -Not -Match 'instanceToRemove'
+            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("[System.String] `$Filter = '*'"))
+            @(Get-ParseError -Content $script:policyModule | Where-Object -FilterScript { $_.Message -notlike '*M365DSCResourceBase*' }) | Should -BeNullOrEmpty
+        }
+
+        It 'Gives a singleton the IsSingleInstance key and no Identity' {
+            @($script:configurationModel.SchemaProperties | Where-Object -FilterScript { $_.IsKey }).Name | Should -Be @('IsSingleInstance')
+            $script:configurationModel.SchemaProperties.Name | Should -Not -Contain 'Identity'
+            ($script:configurationModel.SchemaProperties | Where-Object -FilterScript { $_.Name -eq 'BlockedUsers' }).ClrType | Should -Be 'System.String[]'
+        }
+
+        It 'Reads, updates and exports the Global instance of a singleton' {
+            $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("`$getValue = Get-CsM365DSCFakeConfiguration -Identity 'Global' -ErrorAction SilentlyContinue"))
+            $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("`r`n            `$updateParameters.Identity = 'Global'`r`n"))
+            $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("[array] `$exportedInstances = Get-CsM365DSCFakeConfiguration -Identity 'Global' ``"))
+            $script:configurationModule | Should -Not -Match '\$Filter|enumIsSingleInstance'
+            @(Get-ParseError -Content $script:configurationModule | Where-Object -FilterScript { $_.Message -notlike '*M365DSCResourceBase*' }) | Should -BeNullOrEmpty
+        }
+
+        It 'Writes only the update example and mocks only existing cmdlets for a singleton' {
+            $exampleFolder = Join-Path -Path $TestDrive -ChildPath 'TeamsFakeConfiguration'
+            New-M365DSCExampleFile -ResourceModel $script:configurationModel -DestinationFolder $exampleFolder
+
+            @(Get-ChildItem -Path $exampleFolder).Name | Should -Be @('2-Update.ps1')
+
+            $unitTest = New-M365DSCUnitTestFile -ResourceModel $script:configurationModel
+            $unitTest | Should -Not -Match 'New-CsM365DSCFakeConfiguration|Remove-CsM365DSCFakeConfiguration'
+            $unitTest | Should -Match 'Mock -CommandName Set-CsM365DSCFakeConfiguration'
+            Get-ParseError -Content $unitTest | Should -BeNullOrEmpty
+        }
+
+        It 'Records the reason and note of a skipped property in settings.json' {
+            $policyInfo = Get-M365DSCGenericCmdletInfo -CmdLetNoun 'CsM365DSCFakePolicy' -Workload 'MicrosoftTeams' -WarningAction SilentlyContinue
+            $model = New-M365DSCResourceModel -ResourceName 'TeamsFakePolicy' `
+                -Workload 'MicrosoftTeams' `
+                -CmdletInfo $policyInfo `
+                -Properties $policyInfo.Properties `
+                -ParametersToSkip @('Name', @{ Name = 'Description'; Reason = 'OwnedByOtherResource'; Note = 'TeamsFakeDescription manages the description.' }) `
+                -CmdLetNoun 'CsM365DSCFakePolicy' `
+                -CmdLetVerb 'New'
+
+            $model.SchemaProperties.Name | Should -Not -Contain 'Description'
+            $settings = New-M365DSCSettingsFile -ResourceModel $model | ConvertFrom-Json
+            $description = $settings.excludedProperties | Where-Object -FilterScript { $_.name -eq 'Description' }
+            $description.reason | Should -Be 'OwnedByOtherResource'
+            $description.note | Should -Be 'TeamsFakeDescription manages the description.'
+            ($settings.excludedProperties | Where-Object -FilterScript { $_.name -eq 'Name' }).reason | Should -Be 'NotConfigurable'
+        }
+    }
+
+    Describe 'Get-M365DSCPossibleValue' {
+        It 'Reads the values of <Case>' -TestCases @(
+            @{ Case = 'a sentence with a colon'; Description = 'The label. Possible values are: Unverified, External. When set to Unverified, nothing.'; Expected = @('Unverified', 'External') }
+            @{ Case = 'a list joined with and'; Description = "Indicates the mode. Possible values are Enabled and ' Disabled ."; Expected = @('Enabled', 'Disabled') }
+            @{ Case = 'a pipe separated list'; Description = 'Supported values: Disabled | Monitor | Whisper When set to Disabled, nothing.'; Expected = @('Disabled', 'Monitor', 'Whisper') }
+            @{ Case = 'a value label'; Description = 'Rooms can place calls. Value: Enabled, Disabled'; Expected = @('Enabled', 'Disabled') }
+        ) {
+            Get-M365DSCPossibleValue -Description $Description | Should -Be $Expected
+        }
+
+        It 'Reads nothing from <Case>' -TestCases @(
+            @{ Case = 'a range'; Description = 'Possible values are any number between 1 and 10.' }
+            @{ Case = 'a single value'; Description = 'Possible values are: Enabled.' }
+            @{ Case = 'text without a list'; Description = 'Specifies whether the policy is enabled.' }
+        ) {
+            Get-M365DSCPossibleValue -Description $Description | Should -BeNullOrEmpty
         }
     }
 
@@ -483,9 +711,14 @@ function Set-MgFakePartnerSync
                 Should -Be 'Enables the feature. The account needs a license.'
         }
 
-        It 'Removes link targets in parentheses' {
+        It 'Removes link targets in parentheses and code marks' {
             ConvertTo-M365DSCPlainDescription -Description 'Create it with `New-CsThing` (https://learn.microsoft.com/powershell/module/microsoftteams/new-csthing)cmdlet.' |
-                Should -Be 'Create it with `New-CsThing` cmdlet.'
+                Should -Be 'Create it with New-CsThing cmdlet.'
+        }
+
+        It 'Drops the applicability callout and starts with Specifies' {
+            ConvertTo-M365DSCPlainDescription -Description 'Applicable: Microsoft Teams This property specifies whether users can send texts.' |
+                Should -Be 'Specifies whether users can send texts.'
         }
 
         It 'Turns a numbered list into sentences' {
@@ -505,7 +738,14 @@ function Set-MgFakePartnerSync
 
         It 'Turns a PARAMVALUE list into a sentence' {
             ConvertTo-M365DSCPlainDescription -Description 'The voice to use. PARAMVALUE: Alloy | Echo | Shimmer' |
-                Should -Be 'The voice to use. Possible values are Alloy, Echo, Shimmer.'
+                Should -Be 'The voice to use. Possible values are: Alloy, Echo, Shimmer.'
+        }
+
+        It 'Writes the allowed values as one sentence' {
+            ConvertTo-M365DSCPlainDescription -Description "Indicates the mode. Possible values are Enabled and ' Disabled ." |
+                Should -Be 'Indicates the mode. Possible values are: Enabled, Disabled.'
+            ConvertTo-M365DSCPlainDescription -Description 'Supported values: Disabled | Monitor When set to Disabled, nothing.' |
+                Should -Be 'Possible values are: Disabled, Monitor. When set to Disabled, nothing.'
         }
     }
 

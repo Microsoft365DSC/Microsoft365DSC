@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Microsoft365DSC.Compare
 {
@@ -10,123 +12,130 @@ namespace Microsoft365DSC.Compare
     /// </summary>
     public static class ResourceKeyResolver
     {
-        private static readonly string[] DisplayNameResources =
-        [
+        private static readonly HashSet<string> DisplayNameResources = new(StringComparer.OrdinalIgnoreCase)
+        {
             "AADGroup", "IntuneDeviceEnrollmentPlatformRestriction", "TeamsChannel", "TeamsTeam"
-        ];
+        };
+
+        private static readonly ConditionalWeakTable<SchemaIndex, KeyNameCache> Caches = new();
 
         /// <summary>
         /// Resolves the key property names for a parsed resource instance.
         /// </summary>
-        /// <param name="resource">
-        /// A parsed resource, including its ResourceName. Its shape decides branches the schema
-        /// alone cannot, such as whether an AADGroup carries a MailNickname.
-        /// </param>
+        /// <param name="resource">A parsed resource, including its ResourceName.</param>
         /// <param name="schema">The deserialized SchemaDefinition.json.</param>
         /// <returns>The key property names, or an empty array when the resource declares none.</returns>
         public static string[] Resolve(Hashtable resource, IEnumerable<object> schema)
         {
-            return Resolve(resource, SchemaIndex.For(schema), new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase));
+            if (resource is null)
+            {
+                throw new ArgumentNullException(nameof(resource));
+            }
+
+            return Resolve(resource["ResourceName"]?.ToString(), schema);
         }
 
-        internal static string[] Resolve(Hashtable resource, SchemaIndex schema, Dictionary<string, string[]> keysByResource)
+        /// <summary>
+        /// Resolves the key property names for a resource type.
+        /// </summary>
+        /// <param name="resourceName">The resource name without the MSFT_ prefix.</param>
+        /// <param name="schema">The deserialized SchemaDefinition.json.</param>
+        /// <returns>The key property names, or an empty array when the resource declares none.</returns>
+        public static string[] Resolve(string? resourceName, IEnumerable<object> schema)
         {
-            string? resourceName = resource["ResourceName"]?.ToString();
+            return [.. Resolve(resourceName, SchemaIndex.For(schema))];
+        }
+
+        internal static string[] Resolve(string? resourceName, SchemaIndex schema)
+        {
             if (string.IsNullOrEmpty(resourceName))
             {
                 return [];
             }
 
-            if (!keysByResource.TryGetValue(resourceName!, out string[] keys))
-            {
-                keys = ResolveUncached(resource, resourceName!, schema);
-                keysByResource[resourceName!] = keys;
-            }
-
-            return keys;
+            return Caches.GetValue(schema, static index => new KeyNameCache(index)).Get(resourceName!);
         }
 
-        private static string[] ResolveUncached(Hashtable resource, string resourceName, SchemaIndex schema)
+        private static string[] ResolveUncached(string resourceName, SchemaIndex schema)
         {
-            MandatoryParameters mandatory = schema.GetMandatory(resourceName);
-
-            if (Has(resource, "IsSingleInstance") && mandatory.Contains("IsSingleInstance"))
-            {
-                return ["IsSingleInstance"];
-            }
-
-            if (Has(resource, "DisplayName") && mandatory.Contains("DisplayName") &&
-                Array.IndexOf(DisplayNameResources, resourceName) > -1)
-            {
-                return ResolveDisplayNameResource(resource, resourceName);
-            }
-
-            if (Has(resource, "Identity") && mandatory.Contains("Identity"))
-            {
-                return ["Identity"];
-            }
-
-            if (Has(resource, "Name") && mandatory.Contains("Name"))
-            {
-                return ["Name"];
-            }
-
-            if (Has(resource, "Url") && mandatory.Contains("Url"))
-            {
-                return ["Url"];
-            }
-
-            if (Has(resource, "Organization") && mandatory.Contains("Organization"))
-            {
-                return ["Organization"];
-            }
-
-            if (Has(resource, "CDNType") && mandatory.Contains("CDNType"))
-            {
-                return ["CDNType"];
-            }
-
-            if (Has(resource, "Action") && resourceName == "SCComplianceSearchAction" && mandatory.Contains("Action"))
-            {
-                return ["SearchName", "Action"];
-            }
-
-            if (Has(resource, "Workload") && resourceName == "SCAuditConfigurationPolicy" && mandatory.Contains("Workload"))
-            {
-                return ["Workload"];
-            }
-
-            if (Has(resource, "Title") && resourceName == "SPOSiteDesign" && mandatory.Contains("Title"))
-            {
-                return ["Title"];
-            }
-
-            if (Has(resource, "SiteDesignTitle") && mandatory.Contains("SiteDesignTitle"))
-            {
-                return ["SiteDesignTitle"];
-            }
-
-            if (Has(resource, "Key") && resourceName == "SPOStorageEntity" && mandatory.Contains("Key"))
-            {
-                return ["Key"];
-            }
-
-            if (Has(resource, "Usage") && mandatory.Contains("Usage"))
-            {
-                return ["Usage"];
-            }
-
-            if (Has(resource, "OrgWideAccount") && mandatory.Contains("OrgWideAccount"))
-            {
-                return ["OrgWideAccount"];
-            }
-
-            if (mandatory.Count == 0)
+            if (!schema.TryGetResource(resourceName, out ClassDefinition definition))
             {
                 return [];
             }
 
-            if (resourceName == "EXOTenantAllowBlockListItems")
+            MandatoryParameters mandatory = definition.Mandatory;
+
+            if (mandatory.Contains("IsSingleInstance"))
+            {
+                return ["IsSingleInstance"];
+            }
+
+            if (mandatory.Contains("DisplayName") && DisplayNameResources.Contains(resourceName))
+            {
+                return ResolveDisplayNameResource(resourceName, definition);
+            }
+
+            if (mandatory.Contains("Identity"))
+            {
+                return ["Identity"];
+            }
+
+            if (mandatory.Contains("Name"))
+            {
+                return ["Name"];
+            }
+
+            if (mandatory.Contains("Url"))
+            {
+                return ["Url"];
+            }
+
+            if (mandatory.Contains("Organization"))
+            {
+                return ["Organization"];
+            }
+
+            if (mandatory.Contains("CDNType"))
+            {
+                return ["CDNType"];
+            }
+
+            if (Is(resourceName, "SCComplianceSearchAction") && mandatory.Contains("Action"))
+            {
+                return ["SearchName", "Action"];
+            }
+
+            if (Is(resourceName, "SCAuditConfigurationPolicy") && mandatory.Contains("Workload"))
+            {
+                return ["Workload"];
+            }
+
+            if (Is(resourceName, "SPOSiteDesign") && mandatory.Contains("Title"))
+            {
+                return ["Title"];
+            }
+
+            if (mandatory.Contains("SiteDesignTitle"))
+            {
+                return ["SiteDesignTitle"];
+            }
+
+            if (Is(resourceName, "SPOStorageEntity") && mandatory.Contains("Key"))
+            {
+                return ["Key"];
+            }
+
+            if (mandatory.Contains("Usage"))
+            {
+                return ["Usage"];
+            }
+
+            if (mandatory.Contains("OrgWideAccount"))
+            {
+                return ["OrgWideAccount"];
+            }
+
+            if (Is(resourceName, "EXOTenantAllowBlockListItems"))
             {
                 List<string> names = [];
                 foreach (string name in mandatory.Names)
@@ -143,43 +152,63 @@ namespace Microsoft365DSC.Compare
             return [.. mandatory.Names];
         }
 
-        private static string[] ResolveDisplayNameResource(Hashtable resource, string resourceName)
+        private static string[] ResolveDisplayNameResource(string resourceName, ClassDefinition definition)
         {
-            switch (resourceName)
+            if (Is(resourceName, "AADGroup") && definition.TryGetParameter("MailNickname", out _))
             {
-                case "AADGroup" when HasValue(resource, "MailNickname"):
-                    return ["DisplayName", "MailNickname"];
-
-                case "IntuneDeviceEnrollmentPlatformRestriction" when HasKeyLike(resource, "Restriction"):
-                    return ["ResourceInstanceName"];
-
-                case "TeamsChannel" when HasValue(resource, "TeamName"):
-                    return ["TeamName", "DisplayName"];
-
-                case "TeamsTeam" when HasValue(resource, "MailNickName"):
-                    return ["MailNickName", "DisplayName"];
-
-                default:
-                    return ["DisplayName"];
+                return ["DisplayName", "MailNickname"];
             }
+
+            if (Is(resourceName, "IntuneDeviceEnrollmentPlatformRestriction") && DeclaresRestriction(definition))
+            {
+                return ["ResourceInstanceName"];
+            }
+
+            if (Is(resourceName, "TeamsChannel") && definition.TryGetParameter("TeamName", out _))
+            {
+                return ["TeamName", "DisplayName"];
+            }
+
+            return ["DisplayName"];
         }
 
-        private static bool Has(Hashtable resource, string name) => resource.ContainsKey(name);
-
-        private static bool HasValue(Hashtable resource, string name) =>
-            resource.ContainsKey(name) && !string.IsNullOrEmpty(resource[name]?.ToString());
-
-        private static bool HasKeyLike(Hashtable resource, string suffix)
+        private static bool DeclaresRestriction(ClassDefinition definition)
         {
-            foreach (object key in resource.Keys)
+            foreach (string name in definition.ParameterNames)
             {
-                if (key?.ToString()?.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) == true)
+                if (name.EndsWith("Restriction", StringComparison.OrdinalIgnoreCase))
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        private static bool Is(string resourceName, string expected) =>
+            string.Equals(resourceName, expected, StringComparison.OrdinalIgnoreCase);
+
+        private sealed class KeyNameCache
+        {
+            private readonly SchemaIndex _schema;
+            private readonly ConcurrentDictionary<string, string[]> _names = new(StringComparer.OrdinalIgnoreCase);
+            private readonly Func<string, string[]> _resolve;
+
+            public KeyNameCache(SchemaIndex schema)
+            {
+                _schema = schema;
+                _resolve = ResolveFromSchema;
+            }
+
+            public string[] Get(string resourceName)
+            {
+                return _names.GetOrAdd(resourceName, _resolve);
+            }
+
+            private string[] ResolveFromSchema(string resourceName)
+            {
+                return ResolveUncached(resourceName, _schema);
+            }
         }
     }
 }

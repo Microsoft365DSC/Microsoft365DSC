@@ -79081,6 +79081,448 @@ function Set-TenantSettings
 #endregion
 
 #region MicrosoftTeams
+function Get-CsApplicationAccessPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Get-CsApplicationMeetingConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Get-CsInboundBlockedNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Get-CsInboundExemptNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Get-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+
+function Get-CsPhoneNumberTenantConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+}
+function Get-CsTeamsAcsFederationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsCustomBannerText
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsEducationAssignmentsAppPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+
+function Get-CsTeamsEducationConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+
+function Get-CsTeamsExternalAccessConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsMediaConnectivityPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsMultiTenantOrganizationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsRoomVideoTeleConferencingPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Get-CsTeamsSipDevicesConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsVoiceApplicationsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTeamsWorkLocationDetectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Get-CsTenantBlockedCallingNumbers
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Get-CsVideoInteropServiceProvider
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+
+function Grant-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.String]
+        $PolicyName,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Global,
+
+        [Parameter()]
+        [System.String]
+        $Group,
+
+        [Parameter()]
+        [System.Nullable`1[System.Int32]]
+        $Rank,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function New-CsApplicationAccessPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AppIds,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function New-CsInboundBlockedNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.String]
+        $Pattern,
+
+        [Parameter()]
+        [System.Nullable`1[System.Guid]]
+        $ResourceAccount
+    )
+}
+function New-CsInboundExemptNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.String]
+        $Pattern
+    )
+}
 function New-CsOnlineApplicationInstance
 {
     [CmdletBinding()]
@@ -79105,6 +79547,616 @@ function Get-CsOnlineApplicationInstance
         [Parameter()]
         [System.String]
         $Identity
+    )
+}
+function New-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Object]
+        $OnlinePstnUsages,
+
+        [Parameter()]
+        [System.String]
+        $RouteType,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function New-CsTeamsCustomBannerText
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Text
+    )
+}
+function New-CsTeamsMediaConnectivityPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $DirectConnection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function New-CsTeamsRoomVideoTeleConferencingPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AreaCode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $PlaceExternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $PlaceInternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $ReceiveExternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $ReceiveInternalCalls
+    )
+}
+function New-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableSmsNotifications,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function New-CsTeamsVoiceApplicationsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantAfterHoursGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantAfterHoursRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidayGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidayRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidaysChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantLanguageChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantTimeZoneChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueAgentOptChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueConferenceModeChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueLanguageChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueMembershipChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueMusicOnHoldChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueNoAgentSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueNoAgentsRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOptOutChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOverflowRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOverflowSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueuePresenceBasedRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueRoutingMethodChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueTimeoutRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueTimeoutSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueWelcomeGreetingChange,
+
+        [Parameter()]
+        [System.String]
+        $CallQueueAgentMonitorMode,
+
+        [Parameter()]
+        [System.String]
+        $CallQueueAgentMonitorNotificationMode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalAgentMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalAutoAttendantMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalCallQueueMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeAgentMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeAutoAttendantMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeCallQueueMetricsPermission
+    )
+}
+function New-CsTeamsWorkLocationDetectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableWorkLocationDetection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $UserSettingsDefault
+    )
+}
+function New-CsVideoInteropServiceProvider
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $TenantKey,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $AadApplicationIds,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowAppGuestJoinsAsAuthenticated,
+
+        [Parameter()]
+        [System.String]
+        $InstructionUri,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-CsApplicationAccessPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Remove-CsInboundBlockedNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Remove-CsInboundExemptNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Remove-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-CsOnlinePSTNGateway
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-CsTeamsCustomBannerText
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsTeamsMediaConnectivityPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsTeamsRoomVideoTeleConferencingPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Remove-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsTeamsVoiceApplicationsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsTeamsWorkLocationDetectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Remove-CsVideoInteropServiceProvider
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-CsApplicationAccessPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AppIds,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Set-CsApplicationMeetingConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AllowRemoveParticipantAppIds,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode
+    )
+}
+function Set-CsInboundBlockedNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Pattern,
+
+        [Parameter()]
+        [System.Nullable`1[System.Guid]]
+        $ResourceAccount
+    )
+}
+function Set-CsInboundExemptNumberPattern
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Pattern
     )
 }
 function Set-CsOnlineApplicationInstance
@@ -80779,6 +81831,10 @@ function New-CsTeamsEventsPolicy
         $Description,
 
         [Parameter()]
+        [System.String]
+        $HighBitrateForTownhall,
+
+        [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force,
 
@@ -81276,7 +82332,15 @@ function New-CsTeamsMeetingPolicy
 
         [Parameter()]
         [System.String]
+        $MeetingAI,
+
+        [Parameter()]
+        [System.String]
         $TeamsCameraFarEndPTZMode,
+
+        [Parameter()]
+        [System.String]
+        $TranscriptionWithMeetingAI,
 
         [Parameter()]
         [System.String]
@@ -81349,6 +82413,10 @@ function New-CsTeamsMeetingPolicy
         [Parameter()]
         [System.String]
         $IPVideoMode,
+
+        [Parameter()]
+        [System.String]
+        $KnowledgeGenerationMeetingTypes,
 
         [Parameter()]
         [System.String]
@@ -82303,6 +83371,148 @@ function Set-CsAutoAttendant
     )
 }
 
+function Set-CsOnlineAudioConferencingRoutingPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $OnlinePstnUsages,
+
+        [Parameter()]
+        [System.String]
+        $RouteType,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-CsOnlinePSTNGateway
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $BypassMode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $FailoverResponseCodes,
+
+        [Parameter()]
+        [System.Int32]
+        $FailoverTimeSeconds,
+
+        [Parameter()]
+        [System.Boolean]
+        $ForwardCallHistory,
+
+        [Parameter()]
+        [System.Boolean]
+        $ForwardPai,
+
+        [Parameter()]
+        [System.Boolean]
+        $GatewayLbrEnabledUserOverride,
+
+        [Parameter()]
+        [System.String]
+        $GatewaySiteId,
+
+        [Parameter()]
+        [System.Boolean]
+        $GatewaySiteLbrEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $InboundPstnNumberTranslationRules,
+
+        [Parameter()]
+        [System.Object]
+        $InboundTeamsNumberTranslationRules,
+
+        [Parameter()]
+        [System.String]
+        $InviteWithReplaces,
+
+        [Parameter()]
+        [System.String]
+        $IPAddressVersion,
+
+        [Parameter()]
+        [System.Nullable`1[System.Int32]]
+        $MaxConcurrentSessions,
+
+        [Parameter()]
+        [System.Boolean]
+        $MediaBypass,
+
+        [Parameter()]
+        [System.String]
+        $MediaRelayRoutingLocationOverride,
+
+        [Parameter()]
+        [System.Object]
+        $OutboundPstnNumberTranslationRules,
+
+        [Parameter()]
+        [System.Object]
+        $OutboundTeamsNumberTranslationRules,
+
+        [Parameter()]
+        [System.Boolean]
+        $PidfLoSupported,
+
+        [Parameter()]
+        [System.String]
+        $ProxySbc,
+
+        [Parameter()]
+        [System.Boolean]
+        $SendSipOptions,
+
+        [Parameter()]
+        [System.Int32]
+        $SipSignalingPort,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-CsOnlineSchedule
 {
     [CmdletBinding()]
@@ -82389,6 +83599,68 @@ function Set-CsOnlineVoicemailPolicy
     )
 }
 
+function Set-CsPhoneNumberTenantConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Boolean]
+        $AllowOnPremToOnlineMigration,
+
+        [Parameter()]
+        [System.Int32]
+        $AssignmentBlockedDays,
+
+        [Parameter()]
+        [System.Boolean]
+        $AssignmentBlockedForever,
+
+        [Parameter()]
+        [System.Boolean]
+        $AssignmentEmailEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Boolean]
+        $UnassignmentEmailEnabled
+    )
+}
+function Set-CsTeamsAcsFederationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $AllowedAcsResources,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableAcsUsers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $HideBannerForAllowedAcsUsers,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $LabelForAllowedAcsUsers,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $RequireAcsFederationForMeeting
+    )
+}
 function Set-CsTeamsAIPolicy
 {
     [CmdletBinding()]
@@ -82917,6 +84189,101 @@ function Set-CsTeamsComplianceRecordingPolicy
         $Enabled
     )
 }
+function Set-CsTeamsCustomBannerText
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Text
+    )
+}
+function Set-CsTeamsEducationAssignmentsAppPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ParentDigestEnabledType,
+
+        [Parameter()]
+        [System.String]
+        $MakeCodeEnabledType,
+
+        [Parameter()]
+        [System.String]
+        $TurnItInEnabledType,
+
+        [Parameter()]
+        [System.String]
+        $TurnItInApiUrl,
+
+        [Parameter()]
+        [System.String]
+        $TurnItInApiKey,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-CsTeamsEducationConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ParentGuardianPreferredContactMethod,
+
+        [Parameter()]
+        [System.String]
+        $EduGenerativeAIEnhancements,
+
+        [Parameter()]
+        [System.String]
+        $UpdateParentInformation,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-CsTeamsEmergencyCallingPolicy
 {
     [CmdletBinding()]
@@ -82969,6 +84336,10 @@ function Set-CsTeamsEventsPolicy
         [Parameter()]
         [System.String]
         $Description,
+
+        [Parameter()]
+        [System.String]
+        $HighBitrateForTownhall,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
@@ -83075,6 +84446,27 @@ function Set-CsTeamsEventsPolicy
         $InfoShownInReportMode
     )
 }
+function Set-CsTeamsExternalAccessConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BlockedUsers,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $BlockExternalUserAccess,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Set-CsTeamsFeedbackPolicy
 {
     [CmdletBinding()]
@@ -83145,6 +84537,23 @@ function Set-CsTeamsFilesPolicy
         $SPChannelFilesTab
     )
 }
+function Set-CsTeamsMediaConnectivityPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $DirectConnection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
 function Set-CsTeamsMeetingConfiguration
 {
     [CmdletBinding()]
@@ -83168,6 +84577,10 @@ function Set-CsTeamsMeetingConfiguration
         [Parameter()]
         [System.Boolean]
         $EnableQoS,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableWorkIQTranscriptAccess,
 
         [Parameter()]
         [System.Nullable`1[System.UInt32]]
@@ -83560,7 +84973,15 @@ function Set-CsTeamsMeetingPolicy
 
         [Parameter()]
         [System.String]
+        $MeetingAI,
+
+        [Parameter()]
+        [System.String]
         $TeamsCameraFarEndPTZMode,
+
+        [Parameter()]
+        [System.String]
+        $TranscriptionWithMeetingAI,
 
         [Parameter()]
         [System.String]
@@ -83629,6 +85050,10 @@ function Set-CsTeamsMeetingPolicy
         [Parameter()]
         [System.String]
         $IPVideoMode,
+
+        [Parameter()]
+        [System.String]
+        $KnowledgeGenerationMeetingTypes,
 
         [Parameter()]
         [System.String]
@@ -83860,6 +85285,64 @@ function Set-CsTeamsMessagingPolicy
         $AllowUserDeleteChat
     )
 }
+function Set-CsTeamsMultiTenantOrganizationConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CopilotFromHomeTenant,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Set-CsTeamsRoomVideoTeleConferencingPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AreaCode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $PlaceExternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $PlaceInternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $ReceiveExternalCalls,
+
+        [Parameter()]
+        [System.String]
+        $ReceiveInternalCalls
+    )
+}
 function Set-CsTeamsShiftsPolicy
 {
     [CmdletBinding()]
@@ -83899,6 +85382,23 @@ function Set-CsTeamsShiftsPolicy
         [Parameter()]
         [System.Nullable`1[System.Int64]]
         $AccessGracePeriodMinutes
+    )
+}
+function Set-CsTeamsSipDevicesConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BulkSignIn,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
     )
 }
 function Set-CsTeamsTemplatePermissionPolicy
@@ -84041,6 +85541,257 @@ function Set-CsTeamsVdiPolicy
         $Force
     )
 }
+function Set-CsTeamsVirtualAppointmentsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableSmsNotifications,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity
+    )
+}
+function Set-CsTeamsVoiceApplicationsPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantAfterHoursGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantAfterHoursRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantBusinessHoursRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidayGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidayRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantHolidaysChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantLanguageChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowAutoAttendantTimeZoneChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueAgentOptChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueConferenceModeChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueLanguageChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueMembershipChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueMusicOnHoldChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueNoAgentSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueNoAgentsRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOptOutChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOverflowRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueOverflowSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueuePresenceBasedRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueRoutingMethodChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueTimeoutRoutingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueTimeoutSharedVoicemailGreetingChange,
+
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $AllowCallQueueWelcomeGreetingChange,
+
+        [Parameter()]
+        [System.String]
+        $CallQueueAgentMonitorMode,
+
+        [Parameter()]
+        [System.String]
+        $CallQueueAgentMonitorNotificationMode,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalAgentMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalAutoAttendantMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $HistoricalCallQueueMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeAgentMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeAutoAttendantMetricsPermission,
+
+        [Parameter()]
+        [System.String]
+        $RealTimeCallQueueMetricsPermission
+    )
+}
+function Set-CsTeamsWorkLocationDetectionPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Nullable`1[System.Boolean]]
+        $EnableWorkLocationDetection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $UserSettingsDefault
+    )
+}
+function Set-CsTenantBlockedCallingNumbers
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $InboundBlockedNumberPatterns,
+
+        [Parameter()]
+        [System.Object]
+        $InboundExemptNumberPatterns,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.String]
+        $Name
+    )
+}
+function Set-CsVideoInteropServiceProvider
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $AadApplicationIds,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowAppGuestJoinsAsAuthenticated,
+
+        [Parameter()]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $InstructionUri,
+
+        [Parameter()]
+        [System.String]
+        $TenantKey,
+
+        [Parameter()]
+        [System.String]
+        $MsftInternalProcessingMode,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-Team
 {
     [CmdletBinding()]
@@ -86496,7 +88247,15 @@ function New-CsOnlinePSTNGateway
 
         [Parameter()]
         [System.Nullable`1[System.Int32]]
-        $MaxConcurrentSessions
+        $MaxConcurrentSessions,
+
+        [Parameter()]
+        [System.String]
+        $InviteWithReplaces,
+
+        [Parameter()]
+        [System.String]
+        $IPAddressVersion
     )
 }
 function New-CsOnlineVoiceRoute
@@ -89457,6 +91216,14 @@ function Set-CsTeamsMessagingConfiguration
         [Parameter()]
         [System.String]
         $FileTypeCheck,
+
+        [Parameter()]
+        [System.String]
+        $FileTypeCustomizationSetting,
+
+        [Parameter()]
+        [System.String[]]
+        $FileTypeBlockList,
 
         [Parameter()]
         [System.String]

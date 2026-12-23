@@ -10,7 +10,13 @@
     "includeNavigationProperties": false,
     "generatorVersion": "2.0.0"
   },
-  "excludedProperties": [],
+  "excludedProperties": [
+    {
+      "name": "KeyAlgorithm",
+      "reason": "Deferred",
+      "note": "The service accepts the value on PATCH but does not store it yet."
+    }
+  ],
   "description": "This resource configures an Intune Device Configuration Pkcs Certificate Policy for Windows10.",
   "permissions": {
     "graph": {

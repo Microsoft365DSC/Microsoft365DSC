@@ -26,6 +26,10 @@
 
 .PARAMETER Qualified
     Indicates that Entity may carry a sub-namespace. Bare names collide across sub-namespaces.
+
+.PARAMETER ComplexPropertyType
+    Specifies a map of property name to the concrete complex type that replaces the declared one,
+    such as one subtype of an abstract complex type. Applies to the properties of Entity only.
 #>
 function Get-M365DSCGraphTypeProperty
 {
@@ -59,7 +63,11 @@ function Get-M365DSCGraphTypeProperty
 
         [Parameter()]
         [switch]
-        $Qualified
+        $Qualified,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $ComplexPropertyType = @{}
     )
 
     if ($null -eq $Visited)
@@ -138,10 +146,16 @@ function Get-M365DSCGraphTypeProperty
                     -GraphName $rawProperty.Name `
                     -Description $description `
                     -IsArray $isArray `
-                    -EnumValues ([System.String[]] @($enumType.Member.Name)) `
+                    -EnumValues @($enumType.Member.Name) `
                     -IsFromAdditionalProperties $isFromAdditionalProperties `
                     -IsReadOnly $isReadOnly
                 continue
+            }
+
+            $isNarrowed = $ComplexPropertyType.ContainsKey($rawProperty.Name)
+            if ($isNarrowed)
+            {
+                $typeName = $ComplexPropertyType[$rawProperty.Name]
             }
 
             if ($Visited.Contains($typeName))
@@ -162,6 +176,15 @@ function Get-M365DSCGraphTypeProperty
             {
                 Write-Warning -Message "Skipping property '$($rawProperty.Name)' on '$Entity': complex type '$typeName' has no usable members."
                 continue
+            }
+
+            # A narrowed polymorphic property still sends its subtype, which Graph needs to bind it.
+            if ($isNarrowed -and $members.Name -notcontains 'ODataType')
+            {
+                $members += New-M365DSCPropertyModel -Name 'ODataType' `
+                    -GraphName '@odata.type' `
+                    -Description 'The type of the entity.' `
+                    -EnumValues @("#microsoft.graph.$typeName")
             }
 
             $cimClassName = Get-M365DSCUniqueCimClassName -TypeName $typeName -ExistingCimClassNames $ExistingCimClassNames

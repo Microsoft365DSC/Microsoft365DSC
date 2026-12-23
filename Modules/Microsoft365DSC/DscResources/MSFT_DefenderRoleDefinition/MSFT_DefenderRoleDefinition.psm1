@@ -122,13 +122,15 @@ class DefenderRoleDefinition : M365DSCResourceBase
                 )
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Id              = $definition.Id
                 DisplayName     = $definition.DisplayName
                 Description     = $definition.Description
                 RolePermissions = $rolePermissionsValue
                 Ensure          = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

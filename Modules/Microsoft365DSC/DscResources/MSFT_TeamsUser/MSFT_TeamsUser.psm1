@@ -117,12 +117,14 @@ class TeamsUser : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found team user $($myUser.User) with role:$($myUser.Role)"
-            return $this.AsResult(@{
+            $result = @{
                 User     = $myUser.User
                 Role     = $myUser.Role
                 TeamName = $this.TeamName
                 Ensure   = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

@@ -46,9 +46,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
                 return @{
-                    id                   = '12345-12345-12345-12345-12345'
-                    displayName          = 'Android Work Profile - Device Restrictions - Standard'
-                    description          = 'Android device configuration policy'
+                    id                                                        = '12345-12345-12345-12345-12345'
+                    displayName                                               = 'Android Work Profile - Device Restrictions - Standard'
+                    description                                               = 'Android device configuration policy'
                     '@odata.type'                                             = '#microsoft.graph.androidWorkProfileGeneralDeviceConfiguration'
                     passwordBlockFingerprintUnlock                            = $False
                     passwordBlockTrustAgents                                  = $False
@@ -87,6 +87,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
+                    workAccountSetupConfigAuthenticationType                  = 'notEnforced'
                 }
             }
 
@@ -145,6 +146,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
+                    workAccountSetupConfigAuthenticationType                  = 'notEnforced'
                     Ensure                                                    = 'Present'
                     Credential                                                = $Credential
                 }
@@ -210,6 +212,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('fabrikam.com') # Updated property
                     workProfileAccountUse                                     = 'blockAll' # Updated property
+                    workAccountSetupConfigAuthenticationType                  = 'notEnforced'
                     Ensure                                                    = 'Present'
                     Credential                                                = $Credential
                 }
@@ -271,6 +274,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
+                    workAccountSetupConfigAuthenticationType                  = 'notEnforced'
                     Ensure                                                    = 'Present'
                     Credential                                                = $Credential
                 }

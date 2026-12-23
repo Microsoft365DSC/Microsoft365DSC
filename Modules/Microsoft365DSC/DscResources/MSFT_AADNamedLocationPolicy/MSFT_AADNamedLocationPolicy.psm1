@@ -5,7 +5,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Specifies the Odata Type of a Named Location object in Azure Active Directory')]
-    [ValidateSet('#microsoft.graph.CountryNamedLocation', '#microsoft.graph.ipNamedLocation', '#microsoft.graph.compliantNetworkNamedLocation')]
+    [ValidateSet('#microsoft.graph.compliantNetworkNamedLocation', '#microsoft.graph.countryNamedLocation', '#microsoft.graph.ipNamedLocation', '#microsoft.graph.serviceTagNamedLocation')]
     [System.String] $OdataType
 
     [DscProperty()]
@@ -36,6 +36,10 @@ class AADNamedLocationPolicy : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('Specifies the includeUnknownCountriesAndRegions value for the Named Location in Azure Active Directory')]
     [System.Nullable[System.Boolean]] $IncludeUnknownCountriesAndRegions
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the service tags for the Named Location in Azure Active Directory')]
+    [System.String[]] $ServiceTags
 
     [DscProperty()]
     [System.ComponentModel.Description('Specify if the Azure AD Named Location should exist or not.')]
@@ -147,6 +151,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
                 CountriesAndRegions               = [String[]]$NamedLocation.countriesAndRegions
                 CountryLookupMethod               = $NamedLocation.countryLookupMethod
                 IncludeUnknownCountriesAndRegions = $NamedLocation.includeUnknownCountriesAndRegions
+                ServiceTags                       = $NamedLocation.serviceTags
                 Ensure                            = 'Present'
             }
 
@@ -222,11 +227,15 @@ class AADNamedLocationPolicy : M365DSCResourceBase
                 $desiredValues.Add('ipRanges', $IpRangesValue)
             }
         }
-        elseif ($this.OdataType -eq '#microsoft.graph.CountryNamedLocation')
+        elseif ($this.OdataType -eq '#microsoft.graph.countryNamedLocation')
         {
             $desiredValues.Add('includeUnknownCountriesAndRegions', $this.IncludeUnknownCountriesAndRegions)
             $desiredValues.Add('countriesAndRegions', $this.CountriesAndRegions)
             $desiredValues.Add('countryLookupMethod', $this.CountryLookupMethod)
+        }
+        elseif ($this.OdataType -eq '#microsoft.graph.serviceTagNamedLocation')
+        {
+            $desiredValues.Add('serviceTags', $this.ServiceTags)
         }
 
         # Named Location should exist but it doesn't
@@ -304,7 +313,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
         try
         {
-            $AADNamedLocations = Get-MgBetaIdentityConditionalAccessNamedLocation -Filter $this.Filter -All -ErrorAction Stop
+            [array] $AADNamedLocations = @(Get-MgBetaIdentityConditionalAccessNamedLocation -Filter $this.Filter -All -ErrorAction Stop)
             if ($AADNamedLocations.Length -eq 0)
             {
                 Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite

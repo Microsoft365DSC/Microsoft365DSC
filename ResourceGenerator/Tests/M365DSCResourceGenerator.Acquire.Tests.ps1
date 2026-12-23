@@ -86,8 +86,16 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         <Property Name="createdDateTime" Type="Edm.DateTimeOffset" />
         <Property Name="state" Type="graph.testState" />
         <Property Name="rules" Type="Collection(graph.testRule)" />
+        <Property Name="setting" Type="graph.testSettingBase" />
         <NavigationProperty Name="linkedThing" Type="graph.testPolicy" />
       </EntityType>
+      <ComplexType Name="testSettingBase" Abstract="true" />
+      <ComplexType Name="testSettingAlpha" BaseType="graph.testSettingBase">
+        <Property Name="alpha" Type="Edm.Boolean" />
+      </ComplexType>
+      <ComplexType Name="testSettingBeta" BaseType="graph.testSettingBase">
+        <Property Name="beta" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="testRule">
         <Property Name="name" Type="Edm.String">
           <Annotation Term="Org.OData.Core.V1.Description" String="Rule name." />
@@ -138,6 +146,23 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             # The self-reference is skipped, everything else survives.
             $models.Name | Should -Not -Contain 'LinkedThing'
             $models.Name | Should -Contain 'DisplayName'
+        }
+
+        It 'merges every subtype of an abstract complex type into one class' {
+            $models = Get-M365DSCGraphTypeProperty -Schema $script:schema -Entity 'testPolicy'
+            $setting = $models | Where-Object { $_.Name -eq 'Setting' }
+            $setting.CimClassName | Should -Be 'MSFT_MicrosoftGraphTestSettingBase'
+            $setting.Members.Name | Should -Contain 'Alpha'
+            $setting.Members.Name | Should -Contain 'Beta'
+        }
+
+        It 'narrows an abstract complex property to the given subtype' {
+            $models = Get-M365DSCGraphTypeProperty -Schema $script:schema -Entity 'testPolicy' `
+                -ComplexPropertyType @{ setting = 'testSettingAlpha' }
+            $setting = $models | Where-Object { $_.Name -eq 'Setting' }
+            $setting.CimClassName | Should -Be 'MSFT_MicrosoftGraphTestSettingAlpha'
+            $setting.Members.Name | Should -Be @('Alpha', 'ODataType')
+            ($setting.Members | Where-Object { $_.Name -eq 'ODataType' }).EnumValues | Should -Be @('#microsoft.graph.testSettingAlpha')
         }
 
         It 'suffixes CIM class names that collide with shipped classes' {
@@ -202,10 +227,22 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
 
         It 'replaces the key with IsSingleInstance for singletons' {
             $model = New-M365DSCResourceModel -ResourceName 'AADTestPolicy' -Workload 'MicrosoftGraph' `
-                -CmdletInfo $script:cmdletInfo -Properties $script:properties -IsSingleInstance $true
+                -CmdletInfo (@{} + $script:cmdletInfo + @{ UpdateKeyParameters = @('TestPolicyId') }) -Properties $script:properties -IsSingleInstance $true
 
             $model.PrimaryKey | Should -Be 'IsSingleInstance'
+            $model.AlternativeKey | Should -BeNullOrEmpty
+            @($model.Properties | Where-Object -Property IsKey -EQ $true).Name | Should -Be @('IsSingleInstance')
             $model.Properties.Name | Should -Not -Contain 'Ensure'
+
+            (New-M365DSCGetInstanceBlock -ResourceModel $model).Trim() | Should -Be '$getValue = Get-MgTestPolicy -ErrorAction SilentlyContinue'
+            New-M365DSCSetInvocationBlock -ResourceModel $model -Operation 'Update' |
+                Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Update-MgTestPolicy -TestPolicyId $currentInstance.Id -BodyParameter $updateParameters'))
+
+            $exampleFolder = Join-Path -Path $TestDrive -ChildPath 'AADTestPolicySingleton'
+            New-M365DSCExampleFile -ResourceModel $model -DestinationFolder $exampleFolder
+            @(Get-ChildItem -Path $exampleFolder).Name | Should -Be @('2-Update.ps1')
+
+            New-M365DSCSetInvocationBlock -ResourceModel $model -Operation 'Update' | Should -Match '^ {12}\$updateParameters = \$boundParameters'
         }
 
         It 'honors ParametersToSkip' {
@@ -390,6 +427,96 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             @{ Case = 'an empty collection'; Value = @() }
         ) {
             Get-M365DSCGraphAnnotationDescription -Annotation $Value | Should -Be ''
+        }
+    }
+
+    Describe 'Get-M365DSCCustomShimCmdletInfo' {
+        BeforeAll {
+            $script:overridesPath = Join-Path -Path $TestDrive -ChildPath 'cmdlet-mapping-overrides.json'
+            @'
+{
+  "Get-MgBetaTestAdminSetting": {
+    "Reason": "Test.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.Test",
+    "ApiVersion": "beta",
+    "Permissions": [ "TestSettings.Read" ],
+    "Variants": [ { "Method": "GET", "URI": "/test/admin/settings/{testSetting-id}", "ApiVersion": "beta" } ],
+    "Parameters": [ { "Name": "TestSettingId", "Type": "System.String" } ]
+  },
+  "Update-MgBetaTestAdminSetting": {
+    "Reason": "Test.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.Test",
+    "ApiVersion": "beta",
+    "Permissions": [ "TestSettings.ReadWrite" ],
+    "Variants": [ { "Method": "PATCH", "URI": "/test/admin/settings/{testSetting-id}", "ApiVersion": "beta" } ],
+    "Parameters": [ { "Name": "TestSettingId", "Type": "System.String" }, { "Name": "BodyParameter", "Type": "System.Object" } ]
+  },
+  "Get-MgBetaTestCorrected": {
+    "Reason": "Route correction only.",
+    "Variants": [ { "Method": "GET", "URI": "/test/corrected", "ApiVersion": "beta" } ]
+  }
+}
+'@ | Set-Content -Path $script:overridesPath
+
+            Mock -CommandName Import-M365DSCCustomShimCmdlet -MockWith {
+            }
+        }
+
+        It 'returns only entries marked Custom' {
+            Get-M365DSCCustomShimCmdlet -Name 'Get-MgBetaTestAdminSetting' -OverridesPath $script:overridesPath | Should -Not -BeNullOrEmpty
+            Get-M365DSCCustomShimCmdlet -Name 'Get-MgBetaTestCorrected' -OverridesPath $script:overridesPath | Should -BeNullOrEmpty
+            Get-M365DSCCustomShimCmdlet -Name 'Get-MgBetaUnknown' -OverridesPath $script:overridesPath | Should -BeNullOrEmpty
+        }
+
+        It 'reads the routes, the update verb and the key parameters from the custom entries' {
+            $info = Get-M365DSCCustomShimCmdletInfo -CmdLetNoun 'MgBetaTestAdminSetting' -FixActualType 'TestSetting' -OverridesPath $script:overridesPath
+
+            $info.IsCustomShim | Should -BeTrue
+            $info.APIVersion | Should -Be 'beta'
+            $info.GraphModule | Should -Be 'Microsoft.Graph.Beta.Test'
+            $info.ActualType | Should -Be 'testSetting'
+            $info.UpdateCmdlet | Should -Be 'Update-MgBetaTestAdminSetting'
+            $info.GetKeyParameters | Should -Be @('TestSettingId')
+            $info.UpdateKeyParameters | Should -Be @('TestSettingId')
+            $info.SupportsNew | Should -BeFalse
+            $info.NewCmdlet | Should -Be 'Update-MgBetaTestAdminSetting'
+            $info.SupportsAll | Should -BeFalse
+            Should -Invoke -CommandName Import-M365DSCCustomShimCmdlet -ParameterFilter {
+                ($Name -join ',') -eq 'Get-MgBetaTestAdminSetting,Update-MgBetaTestAdminSetting'
+            }
+        }
+
+        It 'requires the entity type' {
+            { Get-M365DSCCustomShimCmdletInfo -CmdLetNoun 'MgBetaTestAdminSetting' -OverridesPath $script:overridesPath } |
+                Should -Throw -ExpectedMessage '*-FixActualType*'
+        }
+
+        It 'is reached by Get-M365DSCGraphCmdletInfo when the SDK has no such cmdlet' {
+            if ($null -eq (Get-Command -Name 'Find-MgGraphCommand' -ErrorAction SilentlyContinue))
+            {
+                Set-Item -Path 'Function:\global:Find-MgGraphCommand' -Value ([System.Management.Automation.ScriptBlock]::Create('param($Command, $ApiVersion)'))
+            }
+            Mock -CommandName Find-MgGraphCommand -MockWith {
+                return $null
+            }
+            Mock -CommandName Get-M365DSCCustomShimCmdlet -MockWith {
+                return [PSCustomObject] @{ Custom = $true }
+            }
+            Mock -CommandName Get-M365DSCCustomShimCmdletInfo -MockWith {
+                return @{ IsCustomShim = $true; Noun = $CmdLetNoun; Type = $FixActualType }
+            }
+
+            $info = Get-M365DSCGraphCmdletInfo -CmdLetNoun 'MgBetaTestAdminSetting' -FixActualType 'testSetting' -AllowPrompt $false
+
+            $info.IsCustomShim | Should -BeTrue
+            $info.Noun | Should -Be 'MgBetaTestAdminSetting'
+            $info.Type | Should -Be 'testSetting'
+        }
+
+        It 'converts a route placeholder to the shim parameter name' {
+            ConvertTo-M365DSCShimParameterName -Placeholder 'copilotPolicySetting-id' | Should -Be 'CopilotPolicySettingId'
         }
     }
 }

@@ -13,7 +13,7 @@ In that case, the resources do not execute on Windows PowerShell. Each resource 
 Two things have to be in place for the relay to work:
 
 * WinRM has to be configured, and the `PowerShell.7` session configuration has to be registered. Run `Enable-PSRemoting -Force -SkipNetworkProfileCheck` from an elevated **PowerShell 7** console to register it.
-* The LCM resolves the module through the Windows PowerShell module path. If you drive the module through the LCM, Microsoft365DSC has to be available under `C:\Program Files\WindowsPowerShell\Modules\Microsoft365DSC` as well.
+* The LCM resolves the module through the Windows PowerShell module path. If you drive the module through the LCM, Microsoft365DSC has to be available under `C:\Program Files\WindowsPowerShell\Modules\Microsoft365DSC` as well. Its dependencies are only needed in PowerShell 7.
 
 Everything else, including `Export-M365DSCConfiguration`, `Update-M365DSCDependencies`, `New-M365DSCDeltaReport` and `Assert-M365DSCBlueprint`, runs directly on PowerShell 7 and needs no Windows PowerShell at all.
 
@@ -22,17 +22,18 @@ Everything else, including `Export-M365DSCConfiguration`, `Update-M365DSCDepende
 
 ## Installing the module and its dependencies
 
-Install Microsoft365DSC and its prerequisites from an elevated Windows PowerShell console:
+If you plan to use the LCM, install Microsoft365DSC from an elevated Windows PowerShell console. Installed for all users, the module is found by both Windows PowerShell and PowerShell 7:
 
 ```powershell
-Install-Module Microsoft365DSC -Force
+Install-Module Microsoft365DSC -Scope AllUsers -Force
+```
+
+Without the LCM, you can install the module from an elevated PowerShell 7 console instead.
+
+Then install the dependencies from an elevated PowerShell 7 console:
+
+```powershell
 Update-M365DSCDependencies
 ```
 
-Then, in a second elevated PowerShell 7 console, run the same command to make sure the module is available in that edition as well:
-
-```powershell
-Update-M365DSCDependencies
-```
-
-`Update-M365DSCDependencies` reads the dependency list that ships with the module and installs the pinned versions. Run it after every update of the module. If you plan to use the LCM, install the module for all users so that both PowerShell 7 and Windows PowerShell can resolve it.
+`Update-M365DSCDependencies` reads the dependency list that ships with the module and installs the pinned versions. Run it after every update of the module. The dependencies are not needed in Windows PowerShell, so you don't have to run it there.

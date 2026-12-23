@@ -43,15 +43,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PSSession -MockWith {
             }
 
+<#IF MockNewCmdlet#>
             Mock -CommandName <NewCmdletName> -MockWith {
             }
 
+<#ENDIF MockNewCmdlet#>
             Mock -CommandName <SetCmdletName> -MockWith {
             }
 
+<#IF MockRemoveCmdlet#>
             Mock -CommandName <RemoveCmdletName> -MockWith {
             }
 
+<#ENDIF MockRemoveCmdlet#>
             Mock -CommandName <GetCmdletName> -MockWith {
 <GetMockBody>
             }

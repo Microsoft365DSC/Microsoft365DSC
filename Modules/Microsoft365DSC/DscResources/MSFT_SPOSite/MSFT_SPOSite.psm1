@@ -325,7 +325,7 @@ class SPOSite : M365DSCResourceBase
                 $siteOwnerEmail = $site.Owner
             }
 
-            return $this.AsResult(@{
+            $result = @{
                 Url                                                            = $this.Url
                 Title                                                          = $site.Title
                 Template                                                       = $site.Template
@@ -375,7 +375,9 @@ class SPOSite : M365DSCResourceBase
                 AnonymousLinkExpirationInDays                                  = $site.AnonymousLinkExpirationInDays
                 OverrideTenantAnonymousLinkExpirationPolicy                    = $site.OverrideTenantAnonymousLinkExpirationPolicy
                 Ensure                                                         = 'Present'
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

@@ -36,6 +36,15 @@ class TeamsMessagingConfiguration : M365DSCResourceBase
     [System.String] $FileTypeCheck
 
     [DscProperty()]
+    [System.ComponentModel.Description('This setting determines which list of file types weaponizable file detection uses to block files in Teams messages. Applies only when FileTypeCheck is Enabled. Not available in GCC, GCCH and DoD. Possible Values: MicrosoftRecommendedBlockList, CustomBlockList')]
+    [ValidateSet('MicrosoftRecommendedBlockList', 'CustomBlockList')]
+    [System.String] $FileTypeCustomizationSetting
+
+    [DscProperty()]
+    [System.ComponentModel.Description('This setting specifies the file types weaponizable file detection blocks in Teams messages. Applies only when FileTypeCustomizationSetting is CustomBlockList and must then contain at least one file type. Not available in GCC, GCCH and DoD.')]
+    [System.String[]] $FileTypeBlockList
+
+    [DscProperty()]
     [System.ComponentModel.Description('This setting enables malicious URL detection in Teams messages in the tenant. Possible Values: Enabled, Disabled')]
     [ValidateSet('Disabled', 'Enabled')]
     [System.String] $UrlReputationCheck
@@ -118,13 +127,23 @@ class TeamsMessagingConfiguration : M365DSCResourceBase
             }
 
             Write-Verbose -Message 'A Teams Messaging Configuration with Identity {Global} was found'
+
+            # With MicrosoftRecommendedBlockList the service returns the Microsoft-managed list, which is not configurable.
+            $customFileTypeBlockList = $null
+            if ($instance.FileTypeCustomizationSetting -eq 'CustomBlockList')
+            {
+                $customFileTypeBlockList = [System.String[]] $instance.FileTypeBlockList
+            }
+
             $results = @{
                 Communities                       = $instance.Communities
                 ContentBasedPhishingCheck         = $instance.ContentBasedPhishingCheck
                 CustomEmojis                      = $instance.CustomEmojis
                 EnableInOrganizationChatControl   = $instance.EnableInOrganizationChatControl
                 EnableVideoMessageCaptions        = $instance.EnableVideoMessageCaptions
+                FileTypeBlockList                 = $customFileTypeBlockList
                 FileTypeCheck                     = $instance.FileTypeCheck
+                FileTypeCustomizationSetting      = $instance.FileTypeCustomizationSetting
                 MessagingNotes                    = $instance.MessagingNotes
                 ReportIncorrectSecurityDetections = $instance.ReportIncorrectSecurityDetections
                 Storyline                         = $instance.Storyline
@@ -165,6 +184,15 @@ class TeamsMessagingConfiguration : M365DSCResourceBase
     [bool] Test()
     {
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            CompareRules = @(
+                @{ Type = 'RemoveWhen'; Properties = @('FileTypeBlockList'); When = @{ Property = 'FileTypeCustomizationSetting'; Equals = 'MicrosoftRecommendedBlockList' }; AlsoFromDesired = $true }
+            )
+        }
     }
 
     [string] Export()

@@ -84,12 +84,14 @@ class TeamsUpgradePolicy : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found Teams Upgrade Policy with Identity {$($this.Identity)}"
-            return $this.AsResult(@{
+            $result = @{
                 Identity               = $this.Identity
                 #DEPRECATED
                 #Users                  = $usersList
                 MigrateMeetingsToTeams = $this.MigrateMeetingsToTeams
-            })
+            }
+
+            return $this.AsResult($result)
         }
         catch
         {

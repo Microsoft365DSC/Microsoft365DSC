@@ -1,0 +1,45 @@
+{
+  "resourceName": "TeamsVirtualAppointmentsPolicy",
+  "generatedFrom": {
+    "workload": "MicrosoftTeams",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "CsTeamsVirtualAppointmentsPolicy",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [],
+  "description": "This resource configures Teams virtual appointments policies.",
+  "roles": {
+    "read": [
+      "Teams Reader"
+    ],
+    "update": [
+      "Teams Administrator"
+    ]
+  },
+  "permissions": {},
+  "requiredModules": [
+    "MicrosoftTeams"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "MicrosoftTeams",
+      "cmdlets": [
+        "Get-CsTeamsVirtualAppointmentsPolicy",
+        "New-CsTeamsVirtualAppointmentsPolicy",
+        "Remove-CsTeamsVirtualAppointmentsPolicy",
+        "Set-CsTeamsVirtualAppointmentsPolicy"
+      ]
+    }
+  ]
+}

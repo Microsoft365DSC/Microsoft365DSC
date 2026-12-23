@@ -66,6 +66,11 @@ class TeamsEventsPolicy : M365DSCResourceBase
     [System.String] $ExternalPresenterJoinVerification
 
     [DscProperty()]
+    [System.ComponentModel.Description('This policy controls whether high-bitrate streaming is enabled for events optimized for a large audience. Cannot be Enabled when TownhallMaxResolution is MicrosoftManaged. Possible values are: Enabled, Disabled')]
+    [ValidateSet('Enabled', 'Disabled')]
+    [System.String] $HighBitrateForTownhall
+
+    [DscProperty()]
     [System.ComponentModel.Description('This setting governs if a user can create Immersive Events using Teams Events.')]
     [ValidateSet('Enabled', 'Disabled')]
     [System.String] $ImmersiveEvents
@@ -212,6 +217,7 @@ class TeamsEventsPolicy : M365DSCResourceBase
                 BroadcastPremiumApps                    = $policy.BroadcastPremiumApps
                 EventAccessType                         = $policy.EventAccessType
                 ExternalPresenterJoinVerification       = $policy.ExternalPresenterJoinVerification
+                HighBitrateForTownhall                  = $policy.HighBitrateForTownhall
                 AllowEmailEditing                       = $policy.AllowEmailEditing
                 AllowEngagementReport                   = $policy.AllowEngagementReport
                 AllowEventIntegrations                  = $policy.AllowEventIntegrations

@@ -1,5 +1,144 @@
 ﻿# Change log for Microsoft365DSC
 
+# 2.26.1223.1
+
+* AADNamedLocationPolicy
+  * Fixed issue where these policies might break the export if one of them
+    included service tags.
+  * Fixed number of policies being exported if only one was present.
+* EXODynamicDistributionGroup
+  * Recipients such as `ManagedBy` are now resolved by the identity Exchange returns,
+    keep that identity when no recipient matches, and an empty `ManagedBy` is no
+    longer sent to the cmdlets.
+    FIXES [#7711](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7711)
+* EXOTransportRule
+  * Empty size properties are no longer sent to `New-TransportRule` and
+    `Set-TransportRule`, and clear an existing size condition on update.
+    FIXES [#7708](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7708)
+* IntuneDeviceConfigurationPolicyAndroidWorkProfile
+  * Added property `WorkAccountSetupConfigAuthenticationType`.
+* IntuneDeviceConfigurationSCEPCertificatePolicyWindows10
+  * Changed the type of `HashAlgorithm` to a string array and added the allowed values
+    `sha384` and `sha512`.
+  * Added `size3072` to the allowed values of `KeySize`.
+  * Fixed `Set()` sending an empty `KeyUsage` when the property is not configured.
+* IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10
+  * Added properties `DeadlineGracePeriodForFeatureUpdatesInDays`,
+    `DeadlineGracePeriodForQualityUpdatesInDays`,
+    `PostponeRebootUntilAfterDeadlineForFeatureUpdates` and
+    `PostponeRebootUntilAfterDeadlineForQualityUpdates`.
+* SCAuditConfigurationPolicy
+  * Removed the unsupported `Credentials` property for the resource. This would
+    usually be considered breaking, but because no export with Credentials is possible,
+    no existing configuration should be using it.
+    FIXES [#7746](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7746)
+* TeamsAcsFederationConfiguration
+  * Initial release.
+* TeamsApplicationAccessPolicy
+  * Initial release.
+* TeamsApplicationMeetingConfiguration
+  * Initial release.
+* TeamsCustomBannerText
+  * Initial release.
+* TeamsEducationAssignmentsAppPolicy
+  * Initial release.
+* TeamsEducationConfiguration
+  * Initial release.
+* TeamsEventsPolicy
+  * Added property `HighBitrateForTownhall`.
+* TeamsExternalAccessConfiguration
+  * Initial release.
+* TeamsInboundBlockedNumberPattern
+  * Initial release.
+* TeamsInboundExemptNumberPattern
+  * Initial release.
+* TeamsMediaConnectivityPolicy
+  * Initial release.
+* TeamsMeetingBroadcastPolicy
+  * Added property `Description`.
+* TeamsMeetingConfiguration
+  * Added property `EnableWorkIQTranscriptAccess`.
+* TeamsMeetingPolicy
+  * Added properties `KnowledgeGenerationMeetingTypes`, `MeetingAI` and
+    `TranscriptionWithMeetingAI`.
+  * Sends `MeetingAI` and `TranscriptionWithMeetingAI` together when only one of them
+    is configured.
+* TeamsMessagingConfiguration
+  * Added properties `FileTypeBlockList` and `FileTypeCustomizationSetting`.
+* TeamsMultiTenantOrganizationConfiguration
+  * Initial release.
+* TeamsOnlineAudioConferencingRoutingPolicy
+  * Initial release.
+* TeamsOnlinePSTNGateway
+  * Initial release.
+* TeamsOnlineVoicemailPolicy
+  * Added property `Description`.
+* TeamsPhoneNumberTenantConfiguration
+  * Initial release.
+* TeamsRoomVideoTeleConferencingPolicy
+  * Initial release.
+* TeamsSipDevicesConfiguration
+  * Initial release.
+* TeamsTenantBlockedCallingNumbers
+  * Initial release.
+* TeamsUpgradeConfiguration
+  * Added property `BlockLegacyAuthorization`.
+* TeamsVideoInteropServiceProvider
+  * Initial release.
+* TeamsVirtualAppointmentsPolicy
+  * Initial release.
+* TeamsVoiceApplicationsPolicy
+  * Initial release.
+* TeamsWorkLocationDetectionPolicy
+  * Initial release.
+* M365DSCGraphShim
+  * Extended `cmdlet-mapping-overrides.json` to allow the definition of custom shim
+    cmdlets which the Graph SDK does not have.
+* M365DSCModuleMgmt
+  * Updated the handling of linked module paths and PowerShell module installations.
+* M365DSCReport
+  * Fixed the delta report keying resources by the first instance compared.
+  * TeamsTeam now keyed by DisplayName, platform restrictions by instance name.
+* M365DSCResourceGenerator
+  * Fixed the resource generator writing wrong property types, duplicate keys and
+    broken Get, Set and Export logic for Teams resources.
+  * Fixed the resource generator writing create and remove examples for singleton
+    resources.
+  * Fixed the resource generator passing `Yes` as the instance id of singleton
+    resources.
+  * Fixed several issues affecting resource generation for Teams.
+  * Only key properties are marked as mandatory for cmdlet workloads.
+  * Added the ability to generate Graph resources from custom Graph shim cmdlets.
+  * Added the parameters `ComplexPropertyType` and `SingletonId` to `New-M365DSCResource`.
+  * Updated the permission handling to remove a `ReadWrite` permission when a
+    `Read` counterpart is already present.
+* M365DSCUtil
+  * Applied workaround for loading `System.IO.Pipelines` separately in the PS7
+    session of the LCM only for versions prior to `7.6.7` since initial issue
+    was fixed for versions above.
+* DEPENDENCIES
+  * Updated Az.Accounts to version 5.5.5.
+  * Updated Az.ResourceGraph to version 1.3.0.
+  * Updated Az.Resources to version 10.2.3.
+  * Updated Az.Security to version 1.10.0.
+  * Updated Az.SecurityInsights to version 4.0.0.
+  * Updated DSCParser to version 3.1.0.9.
+  * Updated M365DSC.mgx to version 2.1.12.
+  * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.15.
+  * Updated Microsoft.Graph.Authentication to version 2.42.0.
+  * Updated MicrosoftTeams to version 8.1.0.
+  * Updated MSCloudLoginAssistant to version 1.2.12.
+    FIXES [#7749](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7749)
+  * Updated ReverseDSC to version 3.0.0.1.
+  * Updated the Microsoft Graph development dependencies to version 2.42.0.
+* MISC
+  * The dependency check and the Microsoft Graph connection for telemetry no longer
+    run in Windows PowerShell.
+  * Errors of a resource method that runs in PowerShell 7 now stop the method in
+    Windows PowerShell.
+  * Fixed issue on docker Windows dev image where file `pwrshplugin.dll` was not
+    being found.
+
 # 2.26.1209.1
 
 * AzureRoleAssignmentScheduleRequest

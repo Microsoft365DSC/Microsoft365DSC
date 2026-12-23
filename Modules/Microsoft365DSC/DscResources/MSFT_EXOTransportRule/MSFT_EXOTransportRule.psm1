@@ -976,7 +976,9 @@ class EXOTransportRule : M365DSCResourceBase
             $nullKeysToRemove = @()
             foreach ($key in $newTransportRuleParams.Keys)
             {
-                if ($newTransportRuleParams.$key.GetType().Name -eq 'String[]' -and $newTransportRuleParams.$key.Length -eq 0)
+                $value = $newTransportRuleParams.$key
+                if (($value -is [System.String[]] -and $value.Length -eq 0) -or
+                    ($key -in [EXOTransportRule]::GetSizePropertyNames() -and [System.String]::IsNullOrEmpty($value)))
                 {
                     $nullKeysToRemove += $key
                 }
@@ -1092,6 +1094,21 @@ class EXOTransportRule : M365DSCResourceBase
                 else
                 {
                     $SetTransportRuleParams.ExceptIfHeaderMatchesPatterns = @()
+                }
+            }
+
+            foreach ($sizeProperty in [EXOTransportRule]::GetSizePropertyNames())
+            {
+                if ($SetTransportRuleParams.ContainsKey($sizeProperty) -and [System.String]::IsNullOrEmpty($SetTransportRuleParams.$sizeProperty))
+                {
+                    if ([System.String]::IsNullOrEmpty($currentTransportRuleConfig.$sizeProperty))
+                    {
+                        $SetTransportRuleParams.Remove($sizeProperty) | Out-Null
+                    }
+                    else
+                    {
+                        $SetTransportRuleParams.$sizeProperty = $null
+                    }
                 }
             }
 

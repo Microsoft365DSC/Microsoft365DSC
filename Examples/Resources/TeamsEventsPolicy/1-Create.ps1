@@ -38,6 +38,7 @@ Configuration Example
             BackroomChat                            = "Enabled"
             BroadcastPremiumApps                    = "Enabled"
             ExternalPresenterJoinVerification       = "eOTP"
+            HighBitrateForTownhall                  = "Disabled"
             ImmersiveEvents                         = "Enabled"
             InfoShownInReportMode                   = "IdentityOnly"
             RecordingForTownhall                    = "Enabled"

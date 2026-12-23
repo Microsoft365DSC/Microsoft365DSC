@@ -15,6 +15,51 @@
       "name": "DisplayName",
       "reason": "NotConfigurable",
       "note": "The mobileThreatDefenseConnector entity carries no display name and the resource hard codes the partner label."
+    },
+    {
+      "name": "PartnerDisplayName",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
+    },
+    {
+      "name": "PartnerMinimumSupportedAndroidVersion",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
+    },
+    {
+      "name": "PartnerMinimumSupportedIosVersion",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
+    },
+    {
+      "name": "PartnerMinimumSupportedMacVersion",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
+    },
+    {
+      "name": "PartnerMinimumSupportedWindowsVersion",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
+    },
+    {
+      "name": "PartnerSupportsAndroidMam",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
+    },
+    {
+      "name": "PartnerSupportsIosCertificateSync",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
+    },
+    {
+      "name": "PartnerSupportsIosMam",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
+    },
+    {
+      "name": "PartnerSupportsWindowsMam",
+      "reason": "ReadOnly",
+      "note": "Partner metadata the service fills in. A PATCH succeeds and keeps the stored value."
     }
   ],
   "description": "This resource configures a connection to Mobile Threat Defense partner.",

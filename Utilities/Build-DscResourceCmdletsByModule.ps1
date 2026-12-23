@@ -8,6 +8,7 @@
     Collects every command a resource module invokes through the AST and groups them by the module
     that ships them. Exchange Online and Security and Compliance names are proxies that exist only
     after a connection. They come from the unit test stub file and fill the commands section alone.
+    Custom Graph shim cmdlets take their module from cmdlet-mapping-overrides.json.
 
 .PARAMETER ResourceFilter
     One or more wildcards on the resource module file name, for example 'MSFT_EXO*'.
@@ -91,7 +92,7 @@ function Get-StubCmdletModule
 
 $MaximumFunctionCount = 32767
 
-$sessionIntruders = @(Get-Module | Where-Object { $_.Name -eq 'M365DSCGraphShim' -or $_.Name -like 'tmpEXO_*' -or $_.Name -like 'tmp_*' })
+$sessionIntruders = @(Get-Module | Where-Object -FilterScript { $_.Name -eq 'M365DSCGraphShim' -or $_.Name -like 'tmpEXO_*' -or $_.Name -like 'tmp_*' })
 if ($sessionIntruders.Count -gt 0)
 {
     throw "Run this script from a fresh session: the loaded module(s) $($sessionIntruders.Name -join ', ') would shadow the dependency modules in Get-Command."
@@ -106,6 +107,20 @@ if ([System.String]::IsNullOrEmpty($StubFilePath))
     $StubFilePath = Join-Path -Path $workingDir -ChildPath 'Tests\Unit\Stubs\Microsoft365.psm1'
 }
 $stubModuleByCmdlet = Get-StubCmdletModule -Path $StubFilePath
+
+$customShimModuleByCmdlet = @{}
+$overridesPath = Join-Path -Path $PSScriptRoot -ChildPath 'cmdlet-mapping-overrides.json'
+if (Test-Path -Path $overridesPath)
+{
+    $overridesContent = Get-Content -Path $overridesPath -Raw | ConvertFrom-Json
+    foreach ($override in $overridesContent.PSObject.Properties)
+    {
+        if ($override.Value.Custom -eq $true)
+        {
+            $customShimModuleByCmdlet[$override.Name] = $override.Value.SourceModule
+        }
+    }
+}
 
 $resourceFiles = @(foreach ($filter in $ResourceFilter)
     {
@@ -183,21 +198,37 @@ foreach ($file in $resourceFiles)
     if ($resourceCmdlets.Count -gt 0)
     {
         $foundCommands = @(Get-Command -Name $resourceCmdlets -ErrorAction SilentlyContinue)
-        $commands = @($foundCommands | Where-Object { $_.ModuleName -in $m365dscModules })
-        $commandsNotFunctionOrCmdlet = @($commands | Where-Object { $_.CommandType -ne 'Function' -and $_.CommandType -ne 'Cmdlet' })
+        $commands = @($foundCommands | Where-Object -FilterScript { $_.ModuleName -in $m365dscModules })
+        $commandsNotFunctionOrCmdlet = @($commands | Where-Object -FilterScript { $_.CommandType -ne 'Function' -and $_.CommandType -ne 'Cmdlet' })
         if ($commandsNotFunctionOrCmdlet.Count -gt 0)
         {
             Write-Warning -Message "$($file.Name): the following commands are not functions or cmdlets: $($commandsNotFunctionOrCmdlet.Name -join ', ')"
         }
         $resolvedGroups += @(($commands | Group-Object -Property Source -AsHashTable)?.GetEnumerator() |
                 Sort-Object -Property Key |
-                ForEach-Object { [ordered]@{ module = $_.Key; cmdlets = @($_.Value.Name | Sort-Object -Unique) } })
+                ForEach-Object { [ordered]@{
+                    module = $_.Key
+                    cmdlets = @($_.Value.Name | Sort-Object -Unique)
+                }
+            })
 
-        $notFound = @($resourceCmdlets | Where-Object { $_ -notin @($foundCommands.Name) })
-        $stubGroups += @($notFound | Where-Object { $stubModuleByCmdlet.ContainsKey($_) } |
+        $notFound = @($resourceCmdlets | Where-Object -FilterScript { $_ -notin @($foundCommands.Name) })
+        $resolvedGroups += @($notFound | Where-Object -FilterScript { $customShimModuleByCmdlet.ContainsKey($_) } |
+                Group-Object -Property { $customShimModuleByCmdlet[$_] } |
+                Sort-Object -Property Name |
+                ForEach-Object { [ordered]@{
+                    module = $_.Name
+                    cmdlets = @($_.Group | Sort-Object -Unique)
+                }
+            })
+        $stubGroups += @($notFound | Where-Object -FilterScript { $stubModuleByCmdlet.ContainsKey($_) } |
                 Group-Object -Property { $stubModuleByCmdlet[$_] } |
                 Sort-Object -Property Name |
-                ForEach-Object { [ordered]@{ module = $_.Name; cmdlets = @($_.Group | Sort-Object -Unique) } })
+                ForEach-Object { [ordered]@{
+                    module = $_.Name
+                    cmdlets = @($_.Group | Sort-Object -Unique)
+                }
+            })
     }
 
     $mergedGroups = [ordered]@{}
@@ -213,7 +244,10 @@ foreach ($file in $resourceFiles)
         }
         $mergedGroups[$group.module] = @(@($mergedGroups[$group.module]) + @($group.cmdlets) | Sort-Object -Unique)
     }
-    $resourceCmdletsGrouped = @($mergedGroups.Keys | Sort-Object | ForEach-Object { [ordered]@{ module = $_; cmdlets = @($mergedGroups[$_]) } })
+    $resourceCmdletsGrouped = @($mergedGroups.Keys | Sort-Object | ForEach-Object { [ordered]@{
+        module = $_
+        cmdlets = @($mergedGroups[$_])
+    } })
 
     $settingsRaw = Get-Content -Path $settingsFilePath -Raw
     $settingsJson = $settingsRaw | ConvertFrom-Json -AsHashtable
@@ -240,7 +274,7 @@ foreach ($file in (Get-ChildItem -Path "$workingDir\Modules\Microsoft365DSC\Modu
     if ($resourceCmdlets.Count -gt 0)
     {
         $commands = Get-Command $resourceCmdlets -ErrorAction SilentlyContinue
-        $commandsNotFunctionOrCmdlet = $commands | Where-Object { $_.CommandType -ne 'Function' -and $_.CommandType -ne 'Cmdlet' }
+        $commandsNotFunctionOrCmdlet = $commands | Where-Object -FilterScript { $_.CommandType -ne 'Function' -and $_.CommandType -ne 'Cmdlet' }
         if ($commandsNotFunctionOrCmdlet.Count -gt 0)
         {
             Write-Warning -Message "$($file.Name): the following commands are not functions or cmdlets: $($commandsNotFunctionOrCmdlet.Name -join ', ')"

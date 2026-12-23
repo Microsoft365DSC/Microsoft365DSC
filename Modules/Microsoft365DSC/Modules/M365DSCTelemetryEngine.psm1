@@ -368,66 +368,70 @@ function Add-M365DSCTelemetryEvent
             }
         }
 
-        try
+        # The resources relay to PowerShell 7, which has the modules to connect to Microsoft Graph.
+        if ($PSVersionTable.PSEdition -eq 'Core')
         {
-            $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
-            if ($null -eq $telemetryParameters -or $telemetryParameters.Count -eq 0)
+            try
             {
-                $null = New-M365DSCConnection -Workload 'MicrosoftGraph' -InboundParameters $Data.PSBoundParameters
-            }
-
-            if ($null -ne $dataNew.ConnectionMode -and `
-                ($dataNew.ConnectionMode.StartsWith('Credential') -or $dataNew.ConnectionMode.StartsWith('ServicePrincipal')))
-            {
-                if (-not $Script:M365DSCCurrentRolesResolved)
+                $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
+                if ($null -eq $telemetryParameters -or $telemetryParameters.Count -eq 0)
                 {
-                    $Script:M365DSCCurrentRoles = @()
-                    $Script:M365DSCCurrentRolesResolved = $true
+                    $null = New-M365DSCConnection -Workload 'MicrosoftGraph' -InboundParameters $Data.PSBoundParameters
+                }
 
-                    try
+                if ($null -ne $dataNew.ConnectionMode -and `
+                    ($dataNew.ConnectionMode.StartsWith('Credential') -or $dataNew.ConnectionMode.StartsWith('ServicePrincipal')))
+                {
+                    if (-not $Script:M365DSCCurrentRolesResolved)
                     {
-                        $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
-                        Connect-M365Tenant -Workload 'MicrosoftGraph' @telemetryParameters -ErrorAction Stop
+                        $Script:M365DSCCurrentRoles = @()
+                        $Script:M365DSCCurrentRolesResolved = $true
 
-                        if ($dataNew.ConnectionMode.StartsWith('Credential'))
+                        try
                         {
-                            $uri = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + 'v1.0/me?$select=id'
-                            $principalId = (Invoke-MgGraphRequest -Uri $uri -Method GET).id
-                        }
-                        else
-                        {
-                            $principalId = (Get-MgServicePrincipal -Filter "AppId eq '$($telemetryParameters.ApplicationId)'" `
-                                    -ErrorAction 'SilentlyContinue').Id
-                        }
+                            $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
+                            Connect-M365Tenant -Workload 'MicrosoftGraph' @telemetryParameters -ErrorAction Stop
 
-                        if (-not [System.String]::IsNullOrEmpty($principalId))
-                        {
-                            $assignments = Get-MgBetaRoleManagementDirectoryRoleAssignment -Filter "principalId eq '$principalId'" `
-                                -Property @('RoleDefinitionId', 'DirectoryScopeId') -ExpandProperty 'roleDefinition($select=displayName)' -All -ErrorAction 'SilentlyContinue'
-                            foreach ($assignment in $assignments)
+                            if ($dataNew.ConnectionMode.StartsWith('Credential'))
                             {
-                                if ($null -ne $assignment.RoleDefinition)
+                                $uri = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + 'v1.0/me?$select=id'
+                                $principalId = (Invoke-MgGraphRequest -Uri $uri -Method GET).id
+                            }
+                            else
+                            {
+                                $principalId = (Get-MgServicePrincipal -Filter "AppId eq '$($telemetryParameters.ApplicationId)'" `
+                                        -ErrorAction 'SilentlyContinue').Id
+                            }
+
+                            if (-not [System.String]::IsNullOrEmpty($principalId))
+                            {
+                                $assignments = Get-MgBetaRoleManagementDirectoryRoleAssignment -Filter "principalId eq '$principalId'" `
+                                    -Property @('RoleDefinitionId', 'DirectoryScopeId') -ExpandProperty 'roleDefinition($select=displayName)' -All -ErrorAction 'SilentlyContinue'
+                                foreach ($assignment in $assignments)
                                 {
-                                    $Script:M365DSCCurrentRoles += $assignment.RoleDefinition.DisplayName + '|' + $assignment.DirectoryScopeId
+                                    if ($null -ne $assignment.RoleDefinition)
+                                    {
+                                        $Script:M365DSCCurrentRoles += $assignment.RoleDefinition.DisplayName + '|' + $assignment.DirectoryScopeId
+                                    }
                                 }
                             }
                         }
+                        catch
+                        {
+                            Write-Verbose -Message $_
+                        }
                     }
-                    catch
-                    {
-                        Write-Verbose -Message $_
-                    }
-                }
 
-                if ($Script:M365DSCCurrentRoles.Count -gt 0)
-                {
-                    $dataNew.Add('M365DSCCurrentRoles', $Script:M365DSCCurrentRoles -join ',')
+                    if ($Script:M365DSCCurrentRoles.Count -gt 0)
+                    {
+                        $dataNew.Add('M365DSCCurrentRoles', $Script:M365DSCCurrentRoles -join ',')
+                    }
                 }
             }
-        }
-        catch
-        {
-            Write-Verbose -Message $_
+            catch
+            {
+                Write-Verbose -Message $_
+            }
         }
 
         try

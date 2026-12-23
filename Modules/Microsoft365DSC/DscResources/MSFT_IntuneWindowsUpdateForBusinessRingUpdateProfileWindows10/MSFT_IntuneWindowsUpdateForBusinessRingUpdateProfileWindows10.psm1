@@ -43,6 +43,14 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
     [System.Nullable[System.UInt32]] $DeadlineForQualityUpdatesInDays
 
     [DscProperty()]
+    [System.ComponentModel.Description('Number of days after the feature update deadline until restarts occur automatically. Returned by default. Query parameters are not supported.')]
+    [System.Nullable[System.UInt32]] $DeadlineGracePeriodForFeatureUpdatesInDays
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Number of days after the quality update deadline until restarts occur automatically. Returned by default. Query parameters are not supported.')]
+    [System.Nullable[System.UInt32]] $DeadlineGracePeriodForQualityUpdatesInDays
+
+    [DscProperty()]
     [System.ComponentModel.Description('Number of days after deadline until restarts occur automatically with valid range from 0 to 7 days. Returned by default. Query parameters are not supported.')]
     [System.Nullable[System.UInt32]] $DeadlineGracePeriodInDays
 
@@ -118,6 +126,16 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
     [DscProperty()]
     [System.ComponentModel.Description('When TRUE the device should wait until deadline for rebooting outside of active hours. When FALSE the device should not wait until deadline for rebooting outside of active hours. Returned by default. Query parameters are not supported.')]
     [System.Nullable[System.Boolean]] $PostponeRebootUntilAfterDeadline
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether the device waits until the feature update deadline before it restarts outside of active hours. Returned by default. Query parameters are not supported. Possible values are: notConfigured, enabled, disabled.')]
+    [ValidateSet('notConfigured', 'enabled', 'disabled')]
+    [System.String] $PostponeRebootUntilAfterDeadlineForFeatureUpdates
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether the device waits until the quality update deadline before it restarts outside of active hours. Returned by default. Query parameters are not supported. Possible values are: notConfigured, enabled, disabled.')]
+    [ValidateSet('notConfigured', 'enabled', 'disabled')]
+    [System.String] $PostponeRebootUntilAfterDeadlineForQualityUpdates
 
     [DscProperty()]
     [System.ComponentModel.Description('The Pre-Release Features. Possible values are: UserDefined, SettingsOnly, SettingsAndExperimentations, NotAllowed. UserDefined is the default value, no intent. Returned by default. Query parameters are not supported. Possible values are: userDefined, settingsOnly, settingsAndExperimentations, notAllowed.')]
@@ -384,50 +402,54 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
 
             $results = @{
                 #region resource generator code
-                AllowWindows11Upgrade                       = $getValue.allowWindows11Upgrade
-                AutomaticUpdateMode                         = $getValue.automaticUpdateMode
-                AutoRestartNotificationDismissal            = $getValue.autoRestartNotificationDismissal
-                BusinessReadyUpdatesOnly                    = $getValue.businessReadyUpdatesOnly
-                DeadlineForFeatureUpdatesInDays             = $getValue.deadlineForFeatureUpdatesInDays
-                DeadlineForQualityUpdatesInDays             = $getValue.deadlineForQualityUpdatesInDays
-                DeadlineGracePeriodInDays                   = $getValue.deadlineGracePeriodInDays
-                DeliveryOptimizationMode                    = $getValue.deliveryOptimizationMode
-                DeviceManagementApplicabilityRuleDeviceMode = $complexDeviceManagementApplicabilityRuleDeviceMode
-                DeviceManagementApplicabilityRuleOsEdition  = $complexDeviceManagementApplicabilityRuleOsEdition
-                DeviceManagementApplicabilityRuleOsVersion  = $complexDeviceManagementApplicabilityRuleOsVersion
-                DriversExcluded                             = $getValue.driversExcluded
-                EngagedRestartDeadlineInDays                = $getValue.engagedRestartDeadlineInDays
-                EngagedRestartSnoozeScheduleInDays          = $getValue.engagedRestartSnoozeScheduleInDays
-                EngagedRestartTransitionScheduleInDays      = $getValue.engagedRestartTransitionScheduleInDays
-                FeatureUpdatesDeferralPeriodInDays          = $getValue.featureUpdatesDeferralPeriodInDays
-                FeatureUpdatesPaused                        = $getValue.featureUpdatesPaused
-                FeatureUpdatesPauseExpiryDateTime           = $dateFeatureUpdatesPauseExpiryDateTime
-                FeatureUpdatesPauseStartDate                = $dateFeatureUpdatesPauseStartDate
-                FeatureUpdatesRollbackStartDateTime         = $dateFeatureUpdatesRollbackStartDateTime
-                FeatureUpdatesRollbackWindowInDays          = $getValue.featureUpdatesRollbackWindowInDays
-                FeatureUpdatesWillBeRolledBack              = $getValue.featureUpdatesWillBeRolledBack
-                InstallationSchedule                        = $complexInstallationSchedule
-                MicrosoftUpdateServiceAllowed               = $getValue.microsoftUpdateServiceAllowed
-                PostponeRebootUntilAfterDeadline            = $getValue.postponeRebootUntilAfterDeadline
-                PrereleaseFeatures                          = $getValue.prereleaseFeatures
-                QualityUpdatesDeferralPeriodInDays          = $getValue.qualityUpdatesDeferralPeriodInDays
-                QualityUpdatesPaused                        = $getValue.qualityUpdatesPaused
-                QualityUpdatesPauseExpiryDateTime           = $dateQualityUpdatesPauseExpiryDateTime
-                QualityUpdatesPauseStartDate                = $dateQualityUpdatesPauseStartDate
-                QualityUpdatesRollbackStartDateTime         = $dateQualityUpdatesRollbackStartDateTime
-                QualityUpdatesWillBeRolledBack              = $getValue.qualityUpdatesWillBeRolledBack
-                ScheduleImminentRestartWarningInMinutes     = $getValue.scheduleImminentRestartWarningInMinutes
-                ScheduleRestartWarningInHours               = $getValue.scheduleRestartWarningInHours
-                SkipChecksBeforeRestart                     = $getValue.skipChecksBeforeRestart
-                UpdateNotificationLevel                     = $getValue.updateNotificationLevel
-                UpdateWeeks                                 = $getValue.updateWeeks
-                UserPauseAccess                             = $getValue.userPauseAccess
-                UserWindowsUpdateScanAccess                 = $getValue.userWindowsUpdateScanAccess
-                Description                                 = $getValue.Description
-                DisplayName                                 = $getValue.DisplayName
-                Id                                          = $getValue.Id
-                RoleScopeTagIds                             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
-                Ensure                                      = 'Present'
+                AllowWindows11Upgrade                             = $getValue.allowWindows11Upgrade
+                AutomaticUpdateMode                               = $getValue.automaticUpdateMode
+                AutoRestartNotificationDismissal                  = $getValue.autoRestartNotificationDismissal
+                BusinessReadyUpdatesOnly                          = $getValue.businessReadyUpdatesOnly
+                DeadlineForFeatureUpdatesInDays                   = $getValue.deadlineForFeatureUpdatesInDays
+                DeadlineForQualityUpdatesInDays                   = $getValue.deadlineForQualityUpdatesInDays
+                DeadlineGracePeriodForFeatureUpdatesInDays        = $getValue.deadlineGracePeriodForFeatureUpdatesInDays
+                DeadlineGracePeriodForQualityUpdatesInDays        = $getValue.deadlineGracePeriodForQualityUpdatesInDays
+                DeadlineGracePeriodInDays                         = $getValue.deadlineGracePeriodInDays
+                DeliveryOptimizationMode                          = $getValue.deliveryOptimizationMode
+                DeviceManagementApplicabilityRuleDeviceMode       = $complexDeviceManagementApplicabilityRuleDeviceMode
+                DeviceManagementApplicabilityRuleOsEdition        = $complexDeviceManagementApplicabilityRuleOsEdition
+                DeviceManagementApplicabilityRuleOsVersion        = $complexDeviceManagementApplicabilityRuleOsVersion
+                DriversExcluded                                   = $getValue.driversExcluded
+                EngagedRestartDeadlineInDays                      = $getValue.engagedRestartDeadlineInDays
+                EngagedRestartSnoozeScheduleInDays                = $getValue.engagedRestartSnoozeScheduleInDays
+                EngagedRestartTransitionScheduleInDays            = $getValue.engagedRestartTransitionScheduleInDays
+                FeatureUpdatesDeferralPeriodInDays                = $getValue.featureUpdatesDeferralPeriodInDays
+                FeatureUpdatesPaused                              = $getValue.featureUpdatesPaused
+                FeatureUpdatesPauseExpiryDateTime                 = $dateFeatureUpdatesPauseExpiryDateTime
+                FeatureUpdatesPauseStartDate                      = $dateFeatureUpdatesPauseStartDate
+                FeatureUpdatesRollbackStartDateTime               = $dateFeatureUpdatesRollbackStartDateTime
+                FeatureUpdatesRollbackWindowInDays                = $getValue.featureUpdatesRollbackWindowInDays
+                FeatureUpdatesWillBeRolledBack                    = $getValue.featureUpdatesWillBeRolledBack
+                InstallationSchedule                              = $complexInstallationSchedule
+                MicrosoftUpdateServiceAllowed                     = $getValue.microsoftUpdateServiceAllowed
+                PostponeRebootUntilAfterDeadline                  = $getValue.postponeRebootUntilAfterDeadline
+                PostponeRebootUntilAfterDeadlineForFeatureUpdates = $getValue.postponeRebootUntilAfterDeadlineForFeatureUpdates
+                PostponeRebootUntilAfterDeadlineForQualityUpdates = $getValue.postponeRebootUntilAfterDeadlineForQualityUpdates
+                PrereleaseFeatures                                = $getValue.prereleaseFeatures
+                QualityUpdatesDeferralPeriodInDays                = $getValue.qualityUpdatesDeferralPeriodInDays
+                QualityUpdatesPaused                              = $getValue.qualityUpdatesPaused
+                QualityUpdatesPauseExpiryDateTime                 = $dateQualityUpdatesPauseExpiryDateTime
+                QualityUpdatesPauseStartDate                      = $dateQualityUpdatesPauseStartDate
+                QualityUpdatesRollbackStartDateTime               = $dateQualityUpdatesRollbackStartDateTime
+                QualityUpdatesWillBeRolledBack                    = $getValue.qualityUpdatesWillBeRolledBack
+                ScheduleImminentRestartWarningInMinutes           = $getValue.scheduleImminentRestartWarningInMinutes
+                ScheduleRestartWarningInHours                     = $getValue.scheduleRestartWarningInHours
+                SkipChecksBeforeRestart                           = $getValue.skipChecksBeforeRestart
+                UpdateNotificationLevel                           = $getValue.updateNotificationLevel
+                UpdateWeeks                                       = $getValue.updateWeeks
+                UserPauseAccess                                   = $getValue.userPauseAccess
+                UserWindowsUpdateScanAccess                       = $getValue.userWindowsUpdateScanAccess
+                Description                                       = $getValue.Description
+                DisplayName                                       = $getValue.DisplayName
+                Id                                                = $getValue.Id
+                RoleScopeTagIds                                   = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
+                Ensure                                            = 'Present'
                 #endregion
             }
 
