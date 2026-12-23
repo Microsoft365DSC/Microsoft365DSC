@@ -67,11 +67,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     authenticationModeConfiguration = @{
                         x509CertificateAuthenticationDefaultMode = "x509CertificateSingleFactor"
+                        x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             @{
                                 x509CertificateRuleType = "issuerSubject"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
+                                x509CertificateRequiredAffinityLevel = "high"
                             }
                         )
                     }
@@ -109,11 +111,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     authenticationModeConfiguration = ([MSFT_MicrosoftGraphx509CertificateAuthenticationModeConfiguration] @{
                         x509CertificateAuthenticationDefaultMode = "x509CertificateSingleFactor"
+                        x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             ([MSFT_MicrosoftGraphX509CertificateRule] @{
                                 x509CertificateRuleType = "issuerSubject"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
+                                x509CertificateRequiredAffinityLevel = "high"
                             })
                         )
                     })
@@ -178,11 +182,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     authenticationModeConfiguration = ([MSFT_MicrosoftGraphx509CertificateAuthenticationModeConfiguration] @{
                         x509CertificateAuthenticationDefaultMode = "x509CertificateSingleFactor"
+                        x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             ([MSFT_MicrosoftGraphX509CertificateRule] @{
                                 x509CertificateRuleType = "issuerSubject"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
+                                x509CertificateRequiredAffinityLevel = "high"
                             })
                         )
                     })
@@ -245,11 +251,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     authenticationModeConfiguration = ([MSFT_MicrosoftGraphx509CertificateAuthenticationModeConfiguration] @{
                         x509CertificateAuthenticationDefaultMode = "x509CertificateSingleFactor"
+                        x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             ([MSFT_MicrosoftGraphX509CertificateRule] @{
                                 x509CertificateRuleType = "issuerSubject"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
+                                x509CertificateRequiredAffinityLevel = "high"
                             })
                         )
                     })
@@ -305,11 +313,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     authenticationModeConfiguration = ([MSFT_MicrosoftGraphx509CertificateAuthenticationModeConfiguration] @{
                         x509CertificateAuthenticationDefaultMode = "x509CertificateSingleFactor"
+                        x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             ([MSFT_MicrosoftGraphX509CertificateRule] @{
                                 x509CertificateRuleType = "issuerSubject"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
+                                x509CertificateRequiredAffinityLevel = "high"
                             })
                         )
                     })

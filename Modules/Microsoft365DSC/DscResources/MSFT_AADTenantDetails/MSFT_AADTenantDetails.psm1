@@ -17,6 +17,10 @@ class AADTenantDetails : M365DSCResourceBase
     [System.String] $City
 
     [DscProperty()]
+    [System.ComponentModel.Description('Two-letter ISO 3166 country code indicating the default service usage location of an organization.')]
+    [System.String] $DefaultUsageLocation
+
+    [DscProperty()]
     [System.ComponentModel.Description('Email-addresses from the people who should receive Marketing Notifications')]
     [System.String[]] $MarketingNotificationEmails
 
@@ -140,6 +144,7 @@ class AADTenantDetails : M365DSCResourceBase
                 IsSingleInstance                     = 'Yes'
                 BusinessPhones                       = $aadTenantDetails.BusinessPhones
                 City                                 = $aadTenantDetails.City
+                DefaultUsageLocation                 = $aadTenantDetails.DefaultUsageLocation
                 MarketingNotificationEmails          = $aadTenantDetails.MarketingNotificationEmails
                 PostalCode                           = $aadTenantDetails.PostalCode
                 PreferredLanguage                    = $aadTenantDetails.PreferredLanguage
