@@ -9603,6 +9603,14 @@ function New-OutboundConnector
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $SmtpDaneMode,
+
+        [Parameter()]
+        [System.Object]
+        $MtaStsMode,
+
+        [Parameter()]
         [System.Boolean]
         $RouteAllMessagesViaOnPremises,
 
@@ -17121,6 +17129,14 @@ function Set-OutboundConnector
         [Parameter()]
         [System.Boolean]
         $RouteAllMessagesViaOnPremises,
+
+        [Parameter()]
+        [System.Object]
+        $SmtpDaneMode,
+
+        [Parameter()]
+        [System.Object]
+        $MtaStsMode,
 
         [Parameter()]
         [System.Object]
