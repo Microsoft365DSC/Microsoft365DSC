@@ -12,6 +12,14 @@ class EXORetentionPolicyTag : M365DSCResourceBase
     [System.String] $Comment
 
     [DscProperty()]
+    [System.ComponentModel.Description('The LocalizedComment parameter specifies the localized comment and language for the retention policy tag. This comment is displayed in Microsoft Outlook based on the user''s locale.')]
+    [System.String[]] $LocalizedComment
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The LocalizedRetentionPolicyTagName parameter specifies a localized name for the retention policy tag. This name is displayed in Outlook based on the user''s locale.')]
+    [System.String[]] $LocalizedRetentionPolicyTagName
+
+    [DscProperty()]
     [System.ComponentModel.Description('The AgeLimitForRetention parameter specifies the age at which retention is enforced on an item. The age limit corresponds to the number of days from the date the item was delivered, or the date an item was created if it wasn''t delivered. If this parameter isn''t present and the RetentionEnabled parameter is set to $true, an error is returned.')]
     [System.Nullable[System.UInt32]] $AgeLimitForRetention
 
@@ -113,14 +121,16 @@ class EXORetentionPolicyTag : M365DSCResourceBase
             Write-Verbose -Message "Found existing instance of retention policy tag {$($this.Identity)}"
 
             $results = @{
-                Identity                  = $instance.Identity
-                Comment                   = $instance.Comment
-                MessageClass              = $instance.MessageClass
-                MustDisplayCommentEnabled = $instance.MustDisplayCommentEnabled
-                RetentionAction           = $instance.RetentionAction
-                RetentionEnabled          = $instance.RetentionEnabled
-                Type                      = $instance.Type
-                Ensure                    = 'Present'
+                Identity                        = $instance.Identity
+                Comment                         = $instance.Comment
+                LocalizedComment                = $instance.LocalizedComment
+                LocalizedRetentionPolicyTagName = $instance.LocalizedRetentionPolicyTagName
+                MessageClass                    = $instance.MessageClass
+                MustDisplayCommentEnabled       = $instance.MustDisplayCommentEnabled
+                RetentionAction                 = $instance.RetentionAction
+                RetentionEnabled                = $instance.RetentionEnabled
+                Type                            = $instance.Type
+                Ensure                          = 'Present'
             }
             if (-not [System.String]::IsNullOrEmpty($instance.AgeLimitForRetention))
             {

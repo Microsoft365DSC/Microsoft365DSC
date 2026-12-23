@@ -119,6 +119,11 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $ExplicitLogonEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ExternalContentSettingsAllowed parameter specifies the external content visibility options that are available to users in Outlook on the web and the new Outlook for Windows at Settings > Mail > Junk email > External content visibility. Valid values are: LoadWhenSafe: Users can select Show when safe. BlockAll: Users can select Always block. LoadAll: Users can select Always allow. The default value is blank ($null). When no values are specified, users can select only Show when safe and Always block.')]
+    [ValidateSet('LoadWhenSafe', 'BlockAll', 'LoadAll')]
+    [System.String[]] $ExternalContentSettingsAllowed
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ExternalImageProxyEnabled parameter specifies whether to load all external images through the Outlook external image proxy.')]
     [System.Nullable[System.Boolean]] $ExternalImageProxyEnabled
 
@@ -545,6 +550,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
                 DisplayPhotosEnabled                                 = $OwaMailboxPolicy.DisplayPhotosEnabled
                 EmptyStateEnabled                                    = $OwaMailboxPolicy.EmptyStateEnabled
                 ExplicitLogonEnabled                                 = $OwaMailboxPolicy.ExplicitLogonEnabled
+                ExternalContentSettingsAllowed                       = $OwaMailboxPolicy.ExternalContentSettingsAllowed
                 ExternalImageProxyEnabled                            = $OwaMailboxPolicy.ExternalImageProxyEnabled
                 ExternalSPMySiteHostURL                              = $OwaMailboxPolicy.ExternalSPMySiteHostURL
                 FeedbackEnabled                                      = $OwaMailboxPolicy.FeedbackEnabled

@@ -43,6 +43,7 @@ Configuration Example
             DirectFileAccessOnPublicComputersEnabled             = $False # Updated Property
             DisplayPhotosEnabled                                 = $True
             ExplicitLogonEnabled                                 = $True
+            ExternalContentSettingsAllowed                       = @("LoadWhenSafe", "BlockAll")
             ExternalImageProxyEnabled                            = $True
             ForceSaveAttachmentFilteringEnabled                  = $False
             ForceSaveFileTypes                                   = @(".vsmacros",".ps2xml",".ps1xml",".mshxml",".gadget",".psc2",".psc1",".aspx",".wsh",".wsf",".wsc",".vsw",".vst",".vss",".vbs",".vbe",".url",".tmp",".swf",".spl",".shs",".shb",".sct",".scr",".scf",".reg",".pst",".ps2",".ps1",".prg",".prf",".plg",".pif",".pcd",".ops",".mst",".msp",".msi",".msh",".msc",".mdz",".mdw",".mdt",".mde",".mdb",".mda",".maw",".mav",".mau",".mat",".mas",".mar",".maq",".mam",".mag",".maf",".mad",".lnk",".ksh",".jse",".its",".isp",".ins",".inf",".hta",".hlp",".fxp",".exe",".dir",".dcr",".csh",".crt",".cpl",".com",".cmd",".chm",".cer",".bat",".bas",".asx",".asp",".app",".adp",".ade",".ws",".vb",".js")

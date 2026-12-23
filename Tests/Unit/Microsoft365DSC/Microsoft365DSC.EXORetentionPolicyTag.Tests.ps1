@@ -46,14 +46,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Get-RetentionPolicyTag -MockWith {
                 return @{
-                    Identity                  = "MyTag"
-                    Name                      = "MyTag"
-                    Comment                   = "This is my test";
-                    MessageClass              = "*";
-                    MustDisplayCommentEnabled = $False;
-                    RetentionAction           = "MoveToArchive";
-                    RetentionEnabled          = $False;
-                    Type                      = "Personal";
+                    Identity                        = "MyTag"
+                    Name                            = "MyTag"
+                    Comment                         = "This is my test";
+                    LocalizedComment                = @('DE:Testkommentar');
+                    LocalizedRetentionPolicyTagName = @('DE:Testmarkierung');
+                    MessageClass                    = "*";
+                    MustDisplayCommentEnabled       = $False;
+                    RetentionAction                 = "MoveToArchive";
+                    RetentionEnabled                = $False;
+                    Type                            = "Personal";
                 }
             }
 
@@ -67,15 +69,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The instance should exist but it DOES NOT" -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Comment                   = "This is my test";
-                    Ensure                    = "Present";
-                    Identity                  = "MyTag";
-                    MessageClass              = "*";
-                    MustDisplayCommentEnabled = $False;
-                    RetentionAction           = "MoveToArchive";
-                    RetentionEnabled          = $False;
-                    Type                      = "Personal";
-                    Credential                = $Credential;
+                    Comment                         = "This is my test";
+                    LocalizedComment                = @('DE:Testkommentar');
+                    LocalizedRetentionPolicyTagName = @('DE:Testmarkierung');
+                    Ensure                          = "Present";
+                    Identity                        = "MyTag";
+                    MessageClass                    = "*";
+                    MustDisplayCommentEnabled       = $False;
+                    RetentionAction                 = "MoveToArchive";
+                    RetentionEnabled                = $False;
+                    Type                            = "Personal";
+                    Credential                      = $Credential;
                 }
 
                 Mock -CommandName Get-RetentionPolicyTag -MockWith {
@@ -98,15 +102,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The instance exists but it SHOULD NOT" -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Comment                   = "This is my test";
-                    Ensure                    = "Absent";
-                    Identity                  = "MyTag";
-                    MessageClass              = "*";
-                    MustDisplayCommentEnabled = $False;
-                    RetentionAction           = "MoveToArchive";
-                    RetentionEnabled          = $False;
-                    Type                      = "Personal";
-                    Credential                = $Credential;
+                    Comment                         = "This is my test";
+                    LocalizedComment                = @('DE:Testkommentar');
+                    LocalizedRetentionPolicyTagName = @('DE:Testmarkierung');
+                    Ensure                          = "Absent";
+                    Identity                        = "MyTag";
+                    MessageClass                    = "*";
+                    MustDisplayCommentEnabled       = $False;
+                    RetentionAction                 = "MoveToArchive";
+                    RetentionEnabled                = $False;
+                    Type                            = "Personal";
+                    Credential                      = $Credential;
                 }
             }
             It 'Should return Values from the Get method' {
@@ -125,15 +131,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The instance exists and values are already in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Comment                   = "This is my test";
-                    Ensure                    = "Present";
-                    Identity                  = "MyTag";
-                    MessageClass              = "*";
-                    MustDisplayCommentEnabled = $False;
-                    RetentionAction           = "MoveToArchive";
-                    RetentionEnabled          = $False;
-                    Type                      = "Personal";
-                    Credential                = $Credential;
+                    Comment                         = "This is my test";
+                    LocalizedComment                = @('DE:Testkommentar');
+                    LocalizedRetentionPolicyTagName = @('DE:Testmarkierung');
+                    Ensure                          = "Present";
+                    Identity                        = "MyTag";
+                    MessageClass                    = "*";
+                    MustDisplayCommentEnabled       = $False;
+                    RetentionAction                 = "MoveToArchive";
+                    RetentionEnabled                = $False;
+                    Type                            = "Personal";
+                    Credential                      = $Credential;
                 }
             }
 
@@ -145,15 +153,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The instance exists and values are NOT in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Comment                   = "This is my test";
-                    Ensure                    = "Present";
-                    Identity                  = "MyTag";
-                    MessageClass              = "*";
-                    MustDisplayCommentEnabled = $true; # Drift
-                    RetentionAction           = "MoveToArchive";
-                    RetentionEnabled          = $False;
-                    Type                      = "Personal";
-                    Credential                = $Credential;
+                    Comment                         = "This is my test";
+                    LocalizedComment                = @('DE:Testkommentar');
+                    LocalizedRetentionPolicyTagName = @('DE:Testmarkierung');
+                    Ensure                          = "Present";
+                    Identity                        = "MyTag";
+                    MessageClass                    = "*";
+                    MustDisplayCommentEnabled       = $true; # Drift
+                    RetentionAction                 = "MoveToArchive";
+                    RetentionEnabled                = $False;
+                    Type                            = "Personal";
+                    Credential                      = $Credential;
                 }
             }
 

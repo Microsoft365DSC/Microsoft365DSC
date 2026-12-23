@@ -26,14 +26,15 @@ Configuration Example
     {
         EXOQuarantinePolicy 'EXOQuarantinePolicy-Example'
         {
-            EndUserQuarantinePermissionsValue        = 87;
-            ESNEnabled                               = $True; # Updated Property
-            Identity                                 = "$TenantId\CorporateQuarantinePolicy";
-            QuarantinePolicyType                     = "PolicyQuarantineTag";
-            Ensure                                   = "Present"
-            ApplicationId                            = $ApplicationId
-            TenantId                                 = $TenantId
-            CertificateThumbprint                    = $CertificateThumbprint
+            EndUserQuarantinePermissionsValue       = 87;
+            ESNEnabled                              = $True; # Updated Property
+            IncludeMessagesFromBlockedSenderAddress = $False;
+            Identity                                = "$TenantId\CorporateQuarantinePolicy";
+            QuarantinePolicyType                    = "PolicyQuarantineTag";
+            Ensure                                  = "Present"
+            ApplicationId                           = $ApplicationId
+            TenantId                                = $TenantId
+            CertificateThumbprint                   = $CertificateThumbprint
         }
     }
 }

@@ -27,6 +27,14 @@ class EXOAcceptedDomain : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $OutboundOnly
 
     [DscProperty()]
+    [System.ComponentModel.Description('The SendingFromDomainDisabled parameter specifies whether to allow email to be sent from addresses in the domain. Valid values are: $true: Email can''t be sent from addresses in the domain. $false: Email can be sent from addresses in the domain.')]
+    [System.Nullable[System.Boolean]] $SendingFromDomainDisabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SendingToDomainDisabled specifies whether to prevent delivery of messages sent to recipients in the domain. Valid values are: $true: Email sent to recipients in the domain is blocked. $false: Email sent to recipients in the domain isn''t blocked.')]
+    [System.Nullable[System.Boolean]] $SendingToDomainDisabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
     [System.Management.Automation.PSCredential] $Credential
 
@@ -99,11 +107,13 @@ class EXOAcceptedDomain : M365DSCResourceBase
             Write-Verbose -Message "Found AcceptedDomain configuration for $($this.Identity)"
 
             $result = @{
-                DomainType      = $AcceptedDomain.DomainType
-                Ensure          = 'Present'
-                Identity        = $AcceptedDomain.Identity
-                MatchSubDomains = $AcceptedDomain.MatchSubDomains
-                OutboundOnly    = $AcceptedDomain.OutboundOnly
+                DomainType                = $AcceptedDomain.DomainType
+                Ensure                    = 'Present'
+                Identity                  = $AcceptedDomain.Identity
+                MatchSubDomains           = $AcceptedDomain.MatchSubDomains
+                OutboundOnly              = $AcceptedDomain.OutboundOnly
+                SendingFromDomainDisabled = $AcceptedDomain.SendingFromDomainDisabled
+                SendingToDomainDisabled   = $AcceptedDomain.SendingToDomainDisabled
             }
 
             return $this.AsResult($result)
@@ -143,10 +153,12 @@ class EXOAcceptedDomain : M365DSCResourceBase
         $null = $this.Connect('ExchangeOnline')
 
         $AcceptedDomainParams = @{
-            DomainType      = $this.DomainType
-            Identity        = $this.Identity
-            MatchSubDomains = $this.MatchSubDomains
-            OutboundOnly    = $this.OutboundOnly
+            DomainType                = $this.DomainType
+            Identity                  = $this.Identity
+            MatchSubDomains           = $this.MatchSubDomains
+            OutboundOnly              = $this.OutboundOnly
+            SendingFromDomainDisabled = $this.SendingFromDomainDisabled
+            SendingToDomainDisabled   = $this.SendingToDomainDisabled
         }
         $AcceptedDomainParams = Remove-NullEntriesFromHashtable -Hash $AcceptedDomainParams
 

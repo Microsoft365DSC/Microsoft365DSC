@@ -16,6 +16,10 @@ class EXOQuarantinePolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $ESNEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The IncludeMessagesFromBlockedSenderAddress parameter specifies whether to send quarantine notifications for quarantined messages from blocked sender addresses. Valid values are: $true: Recipients get quarantine notifications for affected messages from blocked senders. $false: Recipients don''t get quarantine notifications for affected messages from blocked senders. This value is the default.')]
+    [System.Nullable[System.Boolean]] $IncludeMessagesFromBlockedSenderAddress
+
+    [DscProperty()]
     [System.ComponentModel.Description('The MultiLanguageCustomDisclaimer parameter specifies the custom disclaimer text to use near the bottom of quarantine notifications.')]
     [System.String[]] $MultiLanguageCustomDisclaimer
 
@@ -238,15 +242,16 @@ class EXOQuarantinePolicy : M365DSCResourceBase
                     [int]$EndUserQuarantinePermissionsValueDecimal = [System.Convert]::ToByte($EndUserQuarantinePermissionsBinary, 2)
                 }
                 $result = @{
-                    Identity                          = $this.Identity
-                    QuarantinePolicyType              = $QuarantinePolicy.QuarantinePolicyType
-                    EndUserQuarantinePermissionsValue = $EndUserQuarantinePermissionsValueDecimal
-                    ESNEnabled                        = $QuarantinePolicy.ESNEnabled
-                    MultiLanguageCustomDisclaimer     = $QuarantinePolicy.MultiLanguageCustomDisclaimer
-                    MultiLanguageSenderName           = $QuarantinePolicy.MultiLanguageSenderName
-                    MultiLanguageSetting              = $QuarantinePolicy.MultiLanguageSetting
-                    OrganizationBrandingEnabled       = $QuarantinePolicy.OrganizationBrandingEnabled
-                    Ensure                            = 'Present'
+                    Identity                                = $this.Identity
+                    QuarantinePolicyType                    = $QuarantinePolicy.QuarantinePolicyType
+                    EndUserQuarantinePermissionsValue       = $EndUserQuarantinePermissionsValueDecimal
+                    ESNEnabled                              = $QuarantinePolicy.ESNEnabled
+                    IncludeMessagesFromBlockedSenderAddress = $QuarantinePolicy.IncludeMessagesFromBlockedSenderAddress
+                    MultiLanguageCustomDisclaimer           = $QuarantinePolicy.MultiLanguageCustomDisclaimer
+                    MultiLanguageSenderName                 = $QuarantinePolicy.MultiLanguageSenderName
+                    MultiLanguageSetting                    = $QuarantinePolicy.MultiLanguageSetting
+                    OrganizationBrandingEnabled             = $QuarantinePolicy.OrganizationBrandingEnabled
+                    Ensure                                  = 'Present'
                 }
             }
 

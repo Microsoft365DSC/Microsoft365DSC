@@ -9603,6 +9603,14 @@ function New-OutboundConnector
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $SmtpDaneMode,
+
+        [Parameter()]
+        [System.Object]
+        $MtaStsMode,
+
+        [Parameter()]
         [System.Boolean]
         $RouteAllMessagesViaOnPremises,
 
@@ -9746,6 +9754,10 @@ function New-QuarantinePolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Boolean]
+        $IncludeMessagesFromBlockedSenderAddress,
+
         [Parameter()]
         [System.Object]
         $MultiLanguageCustomDisclaimer,
@@ -12171,6 +12183,10 @@ function Set-AcceptedDomain
         [Parameter()]
         [System.Boolean]
         $OutboundOnly,
+
+        [Parameter()]
+        [System.Boolean]
+        $SendingToDomainDisabled,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
@@ -16510,6 +16526,34 @@ function Set-OrganizationConfig
 
         [Parameter()]
         [System.Boolean]
+        $RecipientDelimiters,
+
+        [Parameter()]
+        [System.Object]
+        $MessageRecallMaxRecallableAge,
+
+        [Parameter()]
+        [System.Boolean]
+        $MessageRecallAlertRecipientsReadMessagesOnlyEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $MessageRecallAlertRecipientsEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $DLPWaitOnSendTimeout,
+
+        [Parameter()]
+        [System.Boolean]
+        $DLPWaitOnSendEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $DefaultFolderPermissionRestricted,
+
+        [Parameter()]
+        [System.Boolean]
         $MailTipsGroupMetricsEnabled,
 
         [Parameter()]
@@ -17092,6 +17136,14 @@ function Set-OutboundConnector
 
         [Parameter()]
         [System.Object]
+        $SmtpDaneMode,
+
+        [Parameter()]
+        [System.Object]
+        $MtaStsMode,
+
+        [Parameter()]
+        [System.Object]
         $RecipientDomains,
 
         [Parameter()]
@@ -17178,6 +17230,10 @@ function Set-OwaMailboxPolicy
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Confirm,
+
+        [Parameter()]
+        [System.Object]
+        $ExternalContentSettingsAllowed,
 
         [Parameter()]
         [System.Int32]
@@ -17784,6 +17840,10 @@ function Set-QuarantinePolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Boolean]
+        $IncludeMessagesFromBlockedSenderAddress,
+
         [Parameter()]
         [System.Object]
         $MultiLanguageCustomDisclaimer,
@@ -18616,6 +18676,10 @@ function Set-TransportConfig
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Boolean]
+        $PreventDuplicateJournalingEnabled,
+
         [Parameter()]
         [System.Boolean]
         $InternalDelayDsnEnabled,

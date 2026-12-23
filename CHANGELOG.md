@@ -17,6 +17,31 @@
   * Initial release.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
+* EXOAcceptedDomain
+  * Added properties `SendingFromDomainDisabled` and `SendingToDomainDisabled`.
+* EXODistributionGroup
+  * Added properties `ExtensionCustomAttribute1` to `ExtensionCustomAttribute5`,
+    `MailTip`, `MailTipTranslations`, `ReportToManagerEnabled`,
+    `ReportToOriginatorEnabled` and `SimpleDisplayName`.
+* EXOInboundConnector
+  * Added property `TrustedOrganizations`.
+* EXOOrganizationConfig
+  * Added properties `AutoEnableArchiveMailbox`, `DefaultFolderPermissionRestricted`,
+    `DLPWaitOnSendEnabled`, `DLPWaitOnSendTimeout`, `HybridRSVPEnabled`,
+    `MessageRecallAlertRecipientsEnabled`,
+    `MessageRecallAlertRecipientsReadMessagesOnlyEnabled`,
+    `MessageRecallMaxRecallableAge`, `PostponeRoamingSignaturesUntilLater` and
+    `RecipientDelimiters`.
+* EXOOutboundConnector
+  * Added properties `MtaStsMode` and `SmtpDaneMode`.
+* EXOOwaMailboxPolicy
+  * Added property `ExternalContentSettingsAllowed`.
+* EXOQuarantinePolicy
+  * Added property `IncludeMessagesFromBlockedSenderAddress`.
+* EXORetentionPolicyTag
+  * Added properties `LocalizedComment` and `LocalizedRetentionPolicyTagName`.
+* EXOTransportConfig
+  * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
 
 # 2.26.1223.1
 
