@@ -173,6 +173,74 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The Service Tag Named Location exists and values are already in the desired state' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    DisplayName = 'Azure Service Tags'
+                    Ensure      = 'Present'
+                    OdataType   = '#microsoft.graph.serviceTagNamedLocation'
+                    ServiceTags = @('AzureCloud', 'AzureFrontDoor.Backend')
+                    Credential  = $Credential
+                }
+
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessNamedLocation -MockWith {
+                    return @{
+                        DisplayName   = 'Azure Service Tags'
+                        Id            = '2e3d4c5b-6f7a-8b9c-0d1e-2f3a4b5c6d7e'
+                        '@odata.type' = '#microsoft.graph.serviceTagNamedLocation'
+                        serviceTags   = @('AzureCloud', 'AzureFrontDoor.Backend')
+                    }
+                }
+            }
+
+            It 'Should return the service tags from the get method' {
+                $result = (New-M365DSCResourceInstance -ResourceName 'AADNamedLocationPolicy' -Property $testParams).Get().ToHashtable()
+                $result.ServiceTags | Should -Be @('AzureCloud', 'AzureFrontDoor.Backend')
+            }
+
+            It 'Should return true from the test method' {
+                (New-M365DSCResourceInstance -ResourceName 'AADNamedLocationPolicy' -Property $testParams).Test() | Should -Be $true
+            }
+        }
+
+        Context -Name 'The Service Tag Named Location values are not in the desired state' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    DisplayName = 'Azure Service Tags'
+                    Ensure      = 'Present'
+                    OdataType   = '#microsoft.graph.serviceTagNamedLocation'
+                    ServiceTags = @('AzureCloud', 'AzureFrontDoor.Backend')
+                    Credential  = $Credential
+                }
+
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessNamedLocation -MockWith {
+                    return @{
+                        DisplayName   = 'Azure Service Tags'
+                        Id            = '2e3d4c5b-6f7a-8b9c-0d1e-2f3a4b5c6d7e'
+                        '@odata.type' = '#microsoft.graph.serviceTagNamedLocation'
+                        serviceTags   = @('AzureCloud')
+                    }
+                }
+            }
+
+            It 'Should return values from the get method' {
+                (New-M365DSCResourceInstance -ResourceName 'AADNamedLocationPolicy' -Property $testParams).Get().ToHashtable()
+                Should -Invoke -CommandName 'Get-MgBetaIdentityConditionalAccessNamedLocation' -Exactly 1
+            }
+
+            It 'Should return false from the test method' {
+                (New-M365DSCResourceInstance -ResourceName 'AADNamedLocationPolicy' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should update the service tags from the set method' {
+                (New-M365DSCResourceInstance -ResourceName 'AADNamedLocationPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName 'Update-MgBetaIdentityConditionalAccessNamedLocation' -ParameterFilter {
+                    $BodyParameter.serviceTags -contains 'AzureFrontDoor.Backend' -and
+                    $BodyParameter.serviceTags.Count -eq 2
+                } -Exactly 1
+            }
+        }
+
         Context -Name 'Policies with duplicate names exist' -Fixture {
             BeforeAll {
                 $testParams = @{
