@@ -22,6 +22,11 @@
       "note": "Undocumented companion of LegacyBrowserAuthProtocolsEnabled, which the resource configures."
     },
     {
+      "name": "AnyoneLinkTrackUsers",
+      "reason": "Deferred",
+      "note": "Set-PnPTenant accepts the value but the setting stays unchanged."
+    },
+    {
       "name": "AppAccessInformationBarriersAllowList",
       "reason": "Deferred",
       "note": "Not rolled out yet. Set-PnPTenant fails with an unexpected error."
@@ -30,6 +35,11 @@
       "name": "BlockUserInfoVisibility",
       "reason": "Deferred",
       "note": "Not rolled out to production yet and has no documented values."
+    },
+    {
+      "name": "BusinessConnectivityServiceDisabled",
+      "reason": "Deprecated",
+      "note": "Business Connectivity Services were retired in September 2024."
     },
     {
       "name": "CopilotSearchOptIn",
@@ -42,9 +52,34 @@
       "note": "Can only be set once and requires a Syntex license."
     },
     {
+      "name": "DelayContentSecurityPolicyEnforcement",
+      "reason": "Deprecated",
+      "note": "The delay ended on June 1, 2026."
+    },
+    {
+      "name": "DelayDenyAddAndCustomizePagesEnforcementOnClassicPublishingSites",
+      "reason": "Deferred",
+      "note": "Experimental feature that is not supported in the current environment."
+    },
+    {
+      "name": "InformationBarriersSuspension",
+      "reason": "Deferred",
+      "note": "Not verified because it switches information barriers for the whole tenant."
+    },
+    {
       "name": "IsSharePointAddInsBlocked",
       "reason": "Deprecated",
       "note": "SharePoint Add-ins are retired and the service keeps them blocked."
+    },
+    {
+      "name": "KnowledgeAgentScope",
+      "reason": "Deprecated",
+      "note": "Set-PnPTenant fails because the feature is no longer available."
+    },
+    {
+      "name": "NotifyOwnersWhenInvitationsAccepted",
+      "reason": "Deferred",
+      "note": "Set-PnPTenant accepts the value but the setting stays unchanged."
     },
     {
       "name": "PermissiveBrowserFileHandlingOverride",
@@ -65,6 +100,11 @@
       "name": "StopNew2010Workflows",
       "reason": "Deprecated",
       "note": "SharePoint 2010 workflows are retired and the service keeps new ones stopped."
+    },
+    {
+      "name": "StopNew2013Workflows",
+      "reason": "Deprecated",
+      "note": "SharePoint 2013 workflows are retired and new ones stay stopped."
     },
     {
       "name": "SyncPrivacyProfileProperties",

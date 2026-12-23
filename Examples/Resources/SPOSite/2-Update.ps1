@@ -57,7 +57,7 @@ Configuration Example
             RestrictedAccessControl                                        = $false
             RestrictContentOrgWideSearch                                   = $false
             RestrictedToRegion                                             = "NoRestriction"
-            InheritVersionPolicyFromTenant                                 = $true
+            InheritVersionPolicyFromTenant                                 = $false
             AllowFileArchive                                               = $false
             AllowSelfServiceUpgrade                                        = $true
             DenyAddAndCustomizePages                                       = $true
@@ -66,6 +66,18 @@ Configuration Example
             HidePeoplePreviewingFiles                                      = $false
             HidePeopleWhoHaveListsOpen                                     = $false
             SocialBarOnSitePagesDisabled                                   = $false
+            ConditionalAccessPolicy                                        = "AllowLimitedAccess"
+            AllowEditing                                                   = $false
+            LimitedAccessFileType                                          = "OfficeOnlineFilesOnly"
+            BlockDownloadLinksFileType                                     = "WebPreviewableFiles"
+            DefaultLinkToExistingAccess                                    = $false
+            EnableAutoExpirationVersionTrim                                = $false
+            ExpireVersionsAfterDays                                        = 180
+            MajorVersionLimit                                              = 500
+            ExternalUserExpirationInDays                                   = 90
+            OverrideTenantExternalUserExpirationPolicy                     = $true
+            LockState                                                      = "Unlock"
+            OverrideBlockUserInfoVisibility                                = "OrganizationDefault"
             Ensure                                                         = "Present"
             ApplicationId                                                  = $ApplicationId
             TenantId                                                       = $TenantId

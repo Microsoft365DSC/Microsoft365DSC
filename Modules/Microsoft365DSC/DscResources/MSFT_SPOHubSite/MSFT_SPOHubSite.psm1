@@ -32,6 +32,18 @@ class SPOHubSite : M365DSCResourceBase
     [System.String] $SiteDesignId
 
     [DscProperty()]
+    [System.ComponentModel.Description('Whether to enable permission sync to the associated sites.')]
+    [System.Nullable[System.Boolean]] $EnablePermissionsSync
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Hides the name of the hub site in the navigation.')]
+    [System.Nullable[System.Boolean]] $HideNameInNavigation
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The URL of the parent hub site. Use an empty string to remove the association.')]
+    [System.String] $ParentHubSiteUrl
+
+    [DscProperty()]
     [System.ComponentModel.Description('Present ensures the site collection is registered as hub site, absent ensures it is unregistered')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -153,15 +165,28 @@ class SPOHubSite : M365DSCResourceBase
                 $configuredLogo = ([System.Uri]$hubSite.LogoUrl).AbsolutePath
             }
 
+            $parentHubSiteUrlValue = ''
+            if ($null -ne $hubSite.ParentHubSiteId -and $hubSite.ParentHubSiteId -ne [System.Guid]::Empty)
+            {
+                if ($null -eq $this.ResourceCache['PnPHubSites'])
+                {
+                    $this.ResourceCache['PnPHubSites'] = Get-PnPHubSite
+                }
+                $parentHubSiteUrlValue = ($this.ResourceCache['PnPHubSites'] | Where-Object -Property ID -EQ $hubSite.ParentHubSiteId).SiteUrl
+            }
+
             $result = @{
-                Url                  = $this.Url
-                Title                = $hubSite.Title
-                Description          = $hubSite.Description
-                LogoUrl              = $configuredLogo
-                RequiresJoinApproval = $hubSite.RequiresJoinApproval
-                AllowedToJoin        = $principals
-                SiteDesignId         = $hubSite.SiteDesignId
-                Ensure               = 'Present'
+                Url                   = $this.Url
+                Title                 = $hubSite.Title
+                Description           = $hubSite.Description
+                LogoUrl               = $configuredLogo
+                RequiresJoinApproval  = $hubSite.RequiresJoinApproval
+                AllowedToJoin         = $principals
+                SiteDesignId          = $hubSite.SiteDesignId
+                EnablePermissionsSync = $hubSite.EnablePermissionsSync
+                HideNameInNavigation  = $hubSite.HideNameInNavigation
+                ParentHubSiteUrl      = $parentHubSiteUrlValue
+                Ensure                = 'Present'
             }
             return $this.AsResult($result)
         }
@@ -239,6 +264,21 @@ class SPOHubSite : M365DSCResourceBase
                 $params.SiteDesignId = $this.SiteDesignId
             }
 
+            if ($this.GetBoundParameters().ContainsKey('EnablePermissionsSync') -eq $true)
+            {
+                $params.EnablePermissionsSync = $this.EnablePermissionsSync
+            }
+
+            if ($this.GetBoundParameters().ContainsKey('HideNameInNavigation') -eq $true)
+            {
+                $params.HideNameInNavigation = $this.HideNameInNavigation
+            }
+
+            if (-not [System.String]::IsNullOrEmpty($this.ParentHubSiteUrl))
+            {
+                $params.ParentHubSiteId = (Get-PnPHubSite -Identity $this.ParentHubSiteUrl -ErrorAction Stop).ID
+            }
+
             if ($params.Count -ne 1)
             {
                 Write-Verbose -Message 'Updating Hub Site properties'
@@ -305,6 +345,28 @@ class SPOHubSite : M365DSCResourceBase
                 $currentValues.SiteDesignId -ne $this.SiteDesignId)
             {
                 $params.SiteDesignId = $this.SiteDesignId
+            }
+
+            if ($this.GetBoundParameters().ContainsKey('EnablePermissionsSync') -eq $true -and
+                $currentValues.EnablePermissionsSync -ne $this.EnablePermissionsSync)
+            {
+                $params.EnablePermissionsSync = $this.EnablePermissionsSync
+            }
+
+            if ($this.GetBoundParameters().ContainsKey('HideNameInNavigation') -eq $true -and
+                $currentValues.HideNameInNavigation -ne $this.HideNameInNavigation)
+            {
+                $params.HideNameInNavigation = $this.HideNameInNavigation
+            }
+
+            if ($this.GetBoundParameters().ContainsKey('ParentHubSiteUrl') -eq $true -and
+                $currentValues.ParentHubSiteUrl -ne $this.ParentHubSiteUrl)
+            {
+                $params.ParentHubSiteId = [System.Guid]::Empty
+                if (-not [System.String]::IsNullOrEmpty($this.ParentHubSiteUrl))
+                {
+                    $params.ParentHubSiteId = (Get-PnPHubSite -Identity $this.ParentHubSiteUrl -ErrorAction Stop).ID
+                }
             }
 
             if ($params.Count -ne 1)
@@ -436,6 +498,10 @@ class SPOHubSite : M365DSCResourceBase
 
                 $this.ExportedInstance = $hub
                 $Results = $this.GetForExport($Params)
+                if ([System.String]::IsNullOrEmpty($Results.ParentHubSiteUrl))
+                {
+                    $Results.Remove('ParentHubSiteUrl') | Out-Null
+                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `

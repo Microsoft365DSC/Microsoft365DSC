@@ -84,6 +84,7 @@
         "Get-PnPHubSite",
         "Get-PnPTenantSite",
         "Get-PnPWeb",
+        "Invoke-PnPSPRestMethod",
         "New-PnPTenantSite",
         "Remove-PnPHubSiteAssociation",
         "Remove-PnPTenantSite",

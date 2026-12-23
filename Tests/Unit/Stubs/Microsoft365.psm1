@@ -94983,7 +94983,63 @@ function Set-PnPTenant
 
         [Parameter()]
         [System.Guid[]]
-        $WhoCanShareAuthenticatedGuestAllowList
+        $WhoCanShareAuthenticatedGuestAllowList,
+
+        [Parameter()]
+        [System.Boolean]
+        $AIBuilderEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowClassicPublishingSiteCreation,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowEveryoneExceptExternalUsersClaimInPrivateSite,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowOverrideForBlockUserInfoVisibility,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowSensitivityLabelOnRecords,
+
+        [Parameter()]
+        [System.String]
+        $BlockUserInfoVisibilityInOneDrive,
+
+        [Parameter()]
+        [System.String]
+        $BlockUserInfoVisibilityInSharePoint,
+
+        [Parameter()]
+        [System.Boolean]
+        $EnableSiteArchive,
+
+        [Parameter()]
+        [System.Boolean]
+        $ESignatureEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $ExtendPermissionsToUnprotectedFiles,
+
+        [Parameter()]
+        [System.String]
+        $LabelMismatchEmailHelpLink,
+
+        [Parameter()]
+        [System.Boolean]
+        $SelfServiceSiteCreationDisabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $KnowledgeAgentEnabled,
+
+        [Parameter()]
+        [System.String[]]
+        $KnowledgeAgentSelectedSitesList
     )
 }
 function Set-PnPTenantCdnEnabled
@@ -95250,7 +95306,27 @@ function Set-PnPTenantSite
 
         [Parameter()]
         [System.Guid[]]
-        $RestrictedAccessControlGroups
+        $RestrictedAccessControlGroups,
+
+        [Parameter()]
+        [System.Boolean]
+        $EnableAutoExpirationVersionTrim,
+
+        [Parameter()]
+        [System.Int32]
+        $ExpireVersionsAfterDays,
+
+        [Parameter()]
+        [System.Int32]
+        $MajorVersionLimit,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ApplyToNewDocumentLibraries,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force
     )
 }
 function Set-PnPTenantSyncClientRestriction
