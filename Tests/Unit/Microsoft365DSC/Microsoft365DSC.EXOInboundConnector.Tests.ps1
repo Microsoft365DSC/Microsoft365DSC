@@ -63,6 +63,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SenderIPAddresses            = @('192.168.2.11')
                     TlsSenderCertificateName     = '*.contoso.com'
                     TreatMessagesAsInternal      = $true
+                    TrustedOrganizations         = @('smtp:fabrikam.onmicrosoft.com;1')
                 }
             }
 
@@ -93,6 +94,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SenderIPAddresses            = '192.168.2.11'
                     TlsSenderCertificateName     = '*.contoso.com'
                     TreatMessagesAsInternal      = $true
+                    TrustedOrganizations         = @('fabrikam.onmicrosoft.com')
                 }
 
                 Mock -CommandName Get-InboundConnector -MockWith {
@@ -134,6 +136,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SenderIPAddresses            = @('192.168.2.11')
                     TlsSenderCertificateName     = '*.contoso.com'
                     TreatMessagesAsInternal      = $true
+                    TrustedOrganizations         = @('fabrikam.onmicrosoft.com')
                 }
             }
 
@@ -161,6 +164,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SenderIPAddresses            = '192.168.2.11'
                     TlsSenderCertificateName     = '*.contoso.com'
                     TreatMessagesAsInternal      = $true
+                    TrustedOrganizations         = @('fabrikam.onmicrosoft.com')
                 }
             }
 
