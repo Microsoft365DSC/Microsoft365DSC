@@ -490,6 +490,76 @@ class SPOTenantSettings : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $StopAlerts
 
     [DscProperty()]
+    [System.ComponentModel.Description('Enables or disables AI Builder.')]
+    [System.Nullable[System.Boolean]] $AIBuilderEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('This parameter allows creation of classic publishing site collections (for example, using the BLANKINTERNETCONTAINER#0 template) and activation of classic publishing features in sites. The valid values are: False (default) - Classic publishing site collections cannot be created and the publishing features cannot be activated in sites. True - Classic publishing site collections can be created and the publishing features can be activated in sites.')]
+    [System.Nullable[System.Boolean]] $AllowClassicPublishingSiteCreation
+
+    [DscProperty()]
+    [System.ComponentModel.Description('When this parameter is true, the "Everyone except external users" claim is available in the People Picker of a private site. Set it to false to disable this feature.')]
+    [System.Nullable[System.Boolean]] $AllowEveryoneExceptExternalUsersClaimInPrivateSite
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow organization level policy for Block User Info Visibility to be overridden for a SharePoint site or OneDrive. The valid values are: False (default) - Do not allow the Block User Info Visibility policy to be overridden for a SharePoint site or OneDrive. True - Allow the Block User Info Visibility policy to be overridden for a SharePoint site or OneDrive.')]
+    [System.Nullable[System.Boolean]] $AllowOverrideForBlockUserInfoVisibility
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether sensitivity labels can be applied to records. The valid values are: False (default) - Do not allow the application of sensitivity labels to records. True - Allow the application of sensitivity labels to records.')]
+    [System.Nullable[System.Boolean]] $AllowSensitivityLabelOnRecords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Blocks users from accessing User Info if they have Limited Access permission only to the OneDrive. The policy applies to all OneDrives in the organization. The valid values are: ApplyToNoUsers - No users are prevented from accessing User Info when they have Limited Access permission only. ApplyToAllUsers - All users (internal or external) are prevented from accessing User Info if they have Limited Access permission only. ApplyToGuestAndExternalUsers (default) - Only external or guest users are prevented from accessing User Info if they have Limited Access permission only. ApplyToInternalUsers - Only internal users are prevented from accessing User Info if they have Limited Access permission only.')]
+    [ValidateSet('ApplyToNoUsers', 'ApplyToAllUsers', 'ApplyToGuestAndExternalUsers', 'ApplyToInternalUsers')]
+    [System.String] $BlockUserInfoVisibilityInOneDrive
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Blocks users from accessing User Info if they have Limited Access permission only to a SharePoint site. The policy applies to all SharePoint sites in the organization. The valid values are: ApplyToNoUsers (default) - No users are prevented from accessing User Info when they have Limited Access permission only to a SharePoint site. ApplyToAllUsers - All users (internal or external) are prevented from accessing User Info if they have Limited Access permission only to a SharePoint site. ApplyToGuestAndExternalUsers - Only external or guest users are prevented from accessing User Info if they have Limited Access permission only to a SharePoint site. ApplyToInternalUsers - Only internal users are prevented from accessing User Info if they have Limited Access permission only to a SharePoint site.')]
+    [ValidateSet('ApplyToNoUsers', 'ApplyToAllUsers', 'ApplyToGuestAndExternalUsers', 'ApplyToInternalUsers')]
+    [System.String] $BlockUserInfoVisibilityInSharePoint
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disables or enables commenting functionality on the files.')]
+    [System.Nullable[System.Boolean]] $CommentsOnFilesDisabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disables or enables commenting functionality on list items.')]
+    [System.Nullable[System.Boolean]] $CommentsOnListItemsDisabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enables or disables the link "Return to classic SharePoint" on modern SharePoint list and library pages.')]
+    [System.Nullable[System.Boolean]] $DisableBackToClassic
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable or disable auto news digest.')]
+    [System.Nullable[System.Boolean]] $EnableAutoNewsDigest
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enables or disables site archive.')]
+    [System.Nullable[System.Boolean]] $EnableSiteArchive
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enables or disables eSignature.')]
+    [System.Nullable[System.Boolean]] $ESignatureEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('This property can be used to turn on/off the capability called "Extended SharePoint permissions to unprotected files".')]
+    [System.Nullable[System.Boolean]] $ExtendPermissionsToUnprotectedFiles
+
+    [DscProperty()]
+    [System.ComponentModel.Description('This parameter allows tenant admins to customize the "Help Link" in email with the subject "Incompatible sensitivity label detected." The value can be any valid URL.')]
+    [System.String] $LabelMismatchEmailHelpLink
+
+    [DscProperty()]
+    [System.ComponentModel.Description('When set to True, users cannot create sites from SharePoint, OneDrive, the PnP PowerShell cmdlet, and the REST API. When set to False (the default), users can create sites from SharePoint, OneDrive, the PnP PowerShell cmdlet, and the REST API.')]
+    [System.Nullable[System.Boolean]] $SelfServiceSiteCreationDisabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enables or disables the ability to use View in Explorer in Microsoft Edge (93) or above. The valid values are: False (default) - Disables View In Explorer command to become visible in Edge. True - Enables View In Explorer command to become visible in Edge.')]
+    [System.Nullable[System.Boolean]] $ViewInFileExplorerEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
@@ -721,6 +791,23 @@ class SPOTenantSettings : M365DSCResourceBase
                 UsePersistentCookiesForExplorerView                            = $SPOTenantSettings.UsePersistentCookiesForExplorerView
                 ViewersCanCommentOnMediaDisabled                               = $SPOTenantSettings.ViewersCanCommentOnMediaDisabled
                 Workflow2010Disabled                                           = $SPOTenantSettings.Workflow2010Disabled
+                AIBuilderEnabled                                               = $SPOTenantSettings.AIBuilderEnabled
+                AllowClassicPublishingSiteCreation                             = $SPOTenantSettings.AllowClassicPublishingSiteCreation
+                AllowEveryoneExceptExternalUsersClaimInPrivateSite             = $SPOTenantSettings.AllowEveryoneExceptExternalUsersClaimInPrivateSite
+                AllowOverrideForBlockUserInfoVisibility                        = $SPOTenantSettings.AllowOverrideForBlockUserInfoVisibility
+                AllowSensitivityLabelOnRecords                                 = $SPOTenantSettings.AllowSensitivityLabelOnRecords
+                BlockUserInfoVisibilityInOneDrive                              = $SPOTenantSettings.BlockUserInfoVisibilityInOneDrive
+                BlockUserInfoVisibilityInSharePoint                            = $SPOTenantSettings.BlockUserInfoVisibilityInSharePoint
+                CommentsOnFilesDisabled                                        = $SPOTenantSettings.CommentsOnFilesDisabled
+                CommentsOnListItemsDisabled                                    = $SPOTenantSettings.CommentsOnListItemsDisabled
+                DisableBackToClassic                                           = $SPOTenantSettings.DisableBackToClassic
+                EnableAutoNewsDigest                                           = $SPOTenantSettings.EnableAutoNewsDigest
+                EnableSiteArchive                                              = $SPOTenantSettings.EnableSiteArchive
+                ESignatureEnabled                                              = $SPOTenantSettings.ESignatureEnabled
+                ExtendPermissionsToUnprotectedFiles                            = $SPOTenantSettings.ExtendPermissionsToUnprotectedFiles
+                LabelMismatchEmailHelpLink                                     = $SPOTenantSettings.LabelMismatchEmailHelpLink
+                SelfServiceSiteCreationDisabled                                = $SPOTenantSettings.SelfServiceSiteCreationDisabled
+                ViewInFileExplorerEnabled                                      = $SPOTenantSettings.ViewInFileExplorerEnabled
                 IsSharePointNewsfeedEnabled                                    = $SPOTenantGraphSettings.IsSharePointNewsfeedEnabled
                 IsSiteCreationEnabled                                          = $SPOTenantGraphSettings.IsSiteCreationEnabled
                 IsSiteCreationUiEnabled                                        = $SPOTenantGraphSettings.IsSiteCreationUiEnabled
@@ -823,8 +910,58 @@ class SPOTenantSettings : M365DSCResourceBase
             $null = Update-MgAdminSharepointSetting -BodyParameter $spoGraphParametersSplat -ErrorAction Stop
         }
 
+        $dependentParameters = @(
+            'AllowAppsBypassOfUnmanagedDevicePolicy',
+            'AppBypassInformationBarriers',
+            'DefaultOneDriveInformationBarrierMode',
+            'ExcludedBlockDownloadGroupIds',
+            'KnowledgeAgentEnabled',
+            'KnowledgeAgentSelectedSitesList',
+            'RestrictedAccessControlforSitesErrorHelpLink'
+        )
+        $dependentParametersSplat = @{}
+        foreach ($param in $dependentParameters)
+        {
+            if ($CurrentParameters.ContainsKey($param))
+            {
+                $dependentParametersSplat.Add($param, $CurrentParameters[$param])
+                $CurrentParameters.Remove($param) | Out-Null
+            }
+        }
+
         $null = $this.Connect('PNP')
+
+        # Set-PnPTenant switches the tenant to limited access when it receives one of these parameters
+        if (($CurrentParameters.ContainsKey('AllowEditing') -or $CurrentParameters.ContainsKey('AllowDownloadingNonWebViewableFiles')) -and
+            (Get-PnPTenant -ErrorAction Stop).ConditionalAccessPolicy -ne 'AllowLimitedAccess')
+        {
+            Write-Verbose -Message 'The ConditionalAccessPolicy of the tenant is not AllowLimitedAccess. AllowEditing and AllowDownloadingNonWebViewableFiles are not updated.'
+            $CurrentParameters.Remove('AllowEditing') | Out-Null
+            $CurrentParameters.Remove('AllowDownloadingNonWebViewableFiles') | Out-Null
+        }
+
         $null = Set-PnPTenant @CurrentParameters -Force
+
+        # A missing license or feature makes these parameters fail together with all others in the same call
+        $dependencyMessages = 'SharePoint Advanced Management|required license|no longer available|haven''t been enabled|first enable BlockDownloadFileTypePolicy'
+        foreach ($param in $dependentParametersSplat.Keys)
+        {
+            $dependentParameter = @{
+                $param = $dependentParametersSplat[$param]
+            }
+            try
+            {
+                $null = Set-PnPTenant @dependentParameter -Force -ErrorAction Stop
+            }
+            catch
+            {
+                if ($_.Exception.Message -notmatch $dependencyMessages)
+                {
+                    throw
+                }
+                Write-Warning -Message "The setting $param was not updated. $($_.Exception.Message)"
+            }
+        }
 
         # Updating via REST
         try

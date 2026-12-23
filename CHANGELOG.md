@@ -78,6 +78,32 @@
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
     `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.
+* SPOHubSite
+  * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
+    `ParentHubSiteUrl`.
+* SPOSite
+  * Added properties `AllowEditing`, `AuthenticationContextName`,
+    `BlockDownloadLinksFileType`, `ConditionalAccessPolicy`,
+    `DefaultLinkToExistingAccess`, `EnableAutoExpirationVersionTrim`,
+    `ExpireVersionsAfterDays`, `ExternalUserExpirationInDays`, `LimitedAccessFileType`,
+    `LockState`, `MajorVersionLimit`, `OverrideBlockUserInfoVisibility`,
+    `OverrideTenantExternalUserExpirationPolicy` and `SensitivityLabel`.
+  * Fixed an issue where `Set()` did not report an error when a site could not be deleted.
+  * Fixed an issue where `Set()` failed when `HidePeoplePreviewingFiles`,
+    `HidePeopleWhoHaveListsOpen` and `SocialBarOnSitePagesDisabled` were not configured.
+* SPOTenantSettings
+  * Added properties `AIBuilderEnabled`, `AllowClassicPublishingSiteCreation`,
+    `AllowEveryoneExceptExternalUsersClaimInPrivateSite`,
+    `AllowOverrideForBlockUserInfoVisibility`, `AllowSensitivityLabelOnRecords`,
+    `BlockUserInfoVisibilityInOneDrive`, `BlockUserInfoVisibilityInSharePoint`,
+    `CommentsOnFilesDisabled`, `CommentsOnListItemsDisabled`, `DisableBackToClassic`,
+    `EnableAutoNewsDigest`, `EnableSiteArchive`, `ESignatureEnabled`,
+    `ExtendPermissionsToUnprotectedFiles`, `LabelMismatchEmailHelpLink`,
+    `SelfServiceSiteCreationDisabled` and `ViewInFileExplorerEnabled`.
+  * Fixed an issue where `AllowEditing` and `AllowDownloadingNonWebViewableFiles` changed
+    the `ConditionalAccessPolicy` of the tenant to `AllowLimitedAccess`.
+  * Settings that require a missing license or feature no longer prevent the update of the
+    other settings.
 * TeamsComplianceRecordingPolicy
   * Added property `CustomBanner`.
 * TeamsPhoneNumberTenantConfiguration
