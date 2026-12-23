@@ -13,6 +13,8 @@
   * Added property `X509CertificateDefaultRequiredAffinityLevel` to
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
     `Rules`.
+* AADPublicKeyInfrastructureCertificateBasedAuthConfiguration
+  * Initial release.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
 
