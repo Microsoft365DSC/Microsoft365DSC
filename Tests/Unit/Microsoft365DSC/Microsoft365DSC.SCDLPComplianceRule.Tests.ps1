@@ -40,6 +40,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-DLPComplianceRule -MockWith {
             }
 
+            Mock -CommandName Set-DLPComplianceRule -MockWith {
+            }
+
             Mock -CommandName New-DLPComplianceRule -MockWith {
                 return @{
 
@@ -184,6 +187,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BlockAccess                         = $False
                     SentToMemberOf                      = @('finance@contoso.com')
                     FromAddressContainsWords            = @('payroll')
+                    DocumentSizeOver                    = '10MB'
+                    HeaderMatchesPatterns               = @('X-Ticket:FIN:[0-9]{6}')
+                    NotifyUserType                      = 'Email,PolicyTip'
+                    SenderDomainIs                      = @('contoso.com')
+                    SetHeader                           = @('X-Reviewed:true')
                     Name                                = 'TestPolicy'
                     Credential                          = $Credential
                 }
@@ -198,6 +206,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         SentToMemberOf                      = @('finance@contoso.com')
                         FromAddressMatchesPatterns          = @('^alerts@')
                         FromAddressContainsWords            = @('payroll')
+                        DocumentSizeOver                    = '10 MB'
+                        HeaderMatchesPatterns               = @{ 'X-Ticket' = 'FIN:[0-9]{6}' }
+                        NotifyUserType                      = 'Email, PolicyTip'
+                        SenderDomainIs                      = @('contoso.com')
+                        SetHeader                           = @{ 'X-Reviewed' = 'true' }
                     }
                 }
             }
@@ -208,6 +221,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should recreate from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCDLPComplianceRule' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-DLPComplianceRule -Exactly 1 -ParameterFilter {
+                    $HeaderMatchesPatterns['X-Ticket'] -eq 'FIN:[0-9]{6}' -and $SetHeader['X-Reviewed'] -eq 'true'
+                }
             }
 
             It 'Should return Present from the Get method' {
@@ -521,8 +537,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Script:EndpointDlpRestrictionsPassedToSet = $null
                 Mock -CommandName Get-DLPComplianceRule -MockWith {
                     return @{
-                        Name                    = 'TestPolicy'
-                        ParentPolicyName        = 'MyParentPolicy'
+                        Name                = 'TestPolicy'
+                        ParentPolicyName    = 'MyParentPolicy'
                         EndpointDlpRestrictions = @(
                             @{Setting = 'Print'; Value = 'Block' },
                             @{Setting = 'UnallowedApps'; Value = 'notepad'; Value2 = 'Microsoft Notepad' }
@@ -712,6 +728,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result | Should -Not -BeNullOrEmpty
                 $result | Should -Match 'EndpointDlpRestrictions'
                 $result | Should -Match 'SCDLPEndpointDlpRestriction'
+            }
+
+            It 'Should not export conditions that are part of the AdvancedRule' {
+                Mock -CommandName Get-DLPComplianceRule -MockWith {
+                    return @{
+                        Name                = 'TestPolicy'
+                        ParentPolicyName    = 'MyParentPolicy'
+                        AdvancedRule        = '{ "Version": "1.0", "Condition": { "Operator": "And", "SubConditions": [ { "ConditionName": "HeaderContainsWords", "Value": { "X-Class": "Secret" } } ] } }'
+                        HeaderContainsWords = @{ 'X-Class' = 'Secret' }
+                        NotifyPolicyTipUrl  = 'https://contoso.com/policy'
+                    }
+                }
+
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'SCDLPComplianceRule' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Match 'AdvancedRule'
+                $result | Should -Match 'NotifyPolicyTipUrl'
+                $result | Should -Not -Match 'HeaderContainsWords +='
             }
         }
     }
