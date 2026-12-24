@@ -25,6 +25,8 @@
 * AADCertificateBasedApplicationConfiguration
   * Fixed an issue where the configuration could not be created when `Issuer` or
     `IssuerSubjectKeyIdentifier` was specified.
+  * Deprecated the properties `Issuer` and `IssuerSubjectKeyIdentifier` of
+    `TrustedCertificateAuthorities`.
 * AADEntitlementManagementAccessPackageCatalogResource
   * Fixed an issue where `RegexPattern` was not returned and `IsSingleLine` was neither
     returned nor applied.

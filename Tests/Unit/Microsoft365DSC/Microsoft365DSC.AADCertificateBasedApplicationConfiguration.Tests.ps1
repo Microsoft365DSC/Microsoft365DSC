@@ -140,6 +140,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                 }
 
+                Mock -CommandName Write-Warning -MockWith {
+                }
+
                 $script:expectedCert = [System.Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes("publickeydata"))
             }
 
@@ -151,6 +154,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $BodyParameter.trustedCertificateAuthorities[0].isRootAuthority -eq $true -and
                     $BodyParameter.trustedCertificateAuthorities[0].Keys.Count -eq 2
                 }
+                Should -Invoke -CommandName Write-Warning -Exactly 2 -ParameterFilter { $Message -like '*is deprecated*' }
             }
         }
 
