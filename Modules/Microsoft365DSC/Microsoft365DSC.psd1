@@ -535,6 +535,7 @@
     'O365Group',
     'O365OrgCustomizationSetting',
     'O365OrgSettings',
+    'O365PeopleSettings',
     'O365SearchAndIntelligenceConfigurations',
     'ODSettings',
     'PlannerBucket',
