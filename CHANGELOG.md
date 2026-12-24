@@ -117,6 +117,8 @@
   * Added property `IsAppInventoryCollectionEnabled`.
 * O365ExternalConnection
   * Added property `EnabledContentExperiences`.
+* O365PeopleSettings
+  * Initial release.
 * SCAutoSensitivityLabelPolicy
   * Added property `ExternalMailRightsManagementOwner`.
 * SCAutoSensitivityLabelRule

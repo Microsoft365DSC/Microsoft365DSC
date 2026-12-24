@@ -97,6 +97,39 @@
       }
     ]
   },
+  "Get-MgBetaAdminPeopleNamePronunciation": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/people/namePronunciation",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaAdminPeoplePhotoUpdateSetting": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/people/photoUpdateSettings",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaAdminPeoplePronoun": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/people/pronouns",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaAdminReportSetting": {
     "SourceModule": "Microsoft.Graph.Beta.Reports",
     "ApiVersion": "beta",
@@ -6388,6 +6421,39 @@
         "Method": "PATCH",
         "URI": "/applications/{application-id}/federatedIdentityCredentials/{federatedIdentityCredential-id}",
         "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgBetaAdminPeopleNamePronunciation": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/people/namePronunciation",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaAdminPeoplePhotoUpdateSetting": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/people/photoUpdateSettings",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaAdminPeoplePronoun": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/people/pronouns",
+        "ApiVersion": "beta"
       }
     ]
   },
