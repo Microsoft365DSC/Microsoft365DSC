@@ -39,6 +39,10 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     [System.String] $ContentExtensionMatchesWords
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ContentPropertyContainsWords parameter specifies a condition for the auto-labeling policy rule that''s based on a property match in content. The rule is applied to content that contains the specified property. This parameter accepts values in the format: Property1:Value1,Value2.')]
+    [System.String[]] $ContentPropertyContainsWords
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Disabled parameter specifies whether the auto-labeling policy rule is enabled or disabled.')]
     [System.Nullable[System.Boolean]] $Disabled
 
@@ -49,6 +53,14 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The DocumentIsUnsupported parameter specifies a condition for the auto-labeling policy rule that looks for files that can''t be scanned.')]
     [System.Nullable[System.Boolean]] $DocumentIsUnsupported
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DocumentNameMatchesWords parameter specifies a condition for the auto-labeling policy rule that looks for whole word matches in the name of message attachments.')]
+    [System.String[]] $DocumentNameMatchesWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DocumentSizeOver parameter specifies a condition for the auto-labeling policy rule that looks for messages where any attachment is greater than the specified size. You can use this condition in auto-labeling policy rules that are scoped only to Exchange.')]
+    [System.String] $DocumentSizeOver
 
     [DscProperty()]
     [System.ComponentModel.Description('The ExceptIfAccessScopeAccessScope parameter specifies an exception for the auto-labeling policy rule that''s based on the access scope of the content. The rule isn''t applied to content that matches the specified access scope. Valid values are: InOrganization, NotInOrganization, None')]
@@ -74,12 +86,24 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     [System.String[]] $ExceptIfContentExtensionMatchesWords
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfContentPropertyContainsWords parameter specifies an exception for the auto-labeling policy rule that''s based on a property match in content. The rule is not applied to content that contains the specified property. This parameter accepts values in the format: Property1:Value1,Value2.')]
+    [System.String[]] $ExceptIfContentPropertyContainsWords
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ExceptIfDocumentIsPasswordProtected parameter specifies an exception for the auto-labeling policy rule that looks for password protected files (because the contents of the file can''t be inspected). Password detection only works for Office documents and .zip files. ')]
     [System.Nullable[System.Boolean]] $ExceptIfDocumentIsPasswordProtected
 
     [DscProperty()]
     [System.ComponentModel.Description('The ExceptIfDocumentIsUnsupported parameter specifies an exception for the auto-labeling policy rule that looks for files that can''t be scanned.')]
     [System.Nullable[System.Boolean]] $ExceptIfDocumentIsUnsupported
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfDocumentNameMatchesWords parameter specifies an exception for the auto-labeling policy rule that looks for words or phrases in the name of message attachments.')]
+    [System.String[]] $ExceptIfDocumentNameMatchesWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfDocumentSizeOver parameter specifies an exception for the auto-labeling policy rule that looks for messages where any attachment is greater than the specified size. You can use this exception in auto-labeling policy rules that are scoped only to Exchange.')]
+    [System.String] $ExceptIfDocumentSizeOver
 
     [DscProperty()]
     [System.ComponentModel.Description('The ExceptIfFrom parameter specifies an exception for the auto-labeling policy rule that looks for messages from specific senders. You can use any value that uniquely identifies the sender.')]
@@ -296,16 +320,22 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
                 Comment                                      = $PolicyRule.Comment
                 ContentContainsSensitiveInformation          = $this.ConvertToContainsSensitiveInformation($PolicyRule.ContentContainsSensitiveInformation)
                 ContentExtensionMatchesWords                 = $contentExtensionMatchesWordsValue
+                ContentPropertyContainsWords                 = $PolicyRule.ContentPropertyContainsWords
                 Disabled                                     = $PolicyRule.Disabled
                 DocumentIsPasswordProtected                  = $PolicyRule.DocumentIsPasswordProtected
                 DocumentIsUnsupported                        = $PolicyRule.DocumentIsUnsupported
+                DocumentNameMatchesWords                     = $PolicyRule.DocumentNameMatchesWords
+                DocumentSizeOver                             = $PolicyRule.DocumentSizeOver
                 ExceptIfAccessScope                          = $PolicyRule.ExceptIfAccessScope
                 ExceptIfAnyOfRecipientAddressContainsWords   = $PolicyRule.ExceptIfAnyOfRecipientAddressContainsWords
                 ExceptIfAnyOfRecipientAddressMatchesPatterns = $PolicyRule.ExceptIfAnyOfRecipientAddressMatchesPatterns
                 ExceptIfContentContainsSensitiveInformation  = $this.ConvertToContainsSensitiveInformation($PolicyRule.ExceptIfContentContainsSensitiveInformation)
                 ExceptIfContentExtensionMatchesWords         = $exceptIfContentExtensionMatchesWordsValue
+                ExceptIfContentPropertyContainsWords         = $PolicyRule.ExceptIfContentPropertyContainsWords
                 ExceptIfDocumentIsPasswordProtected          = $PolicyRule.ExceptIfDocumentIsPasswordProtected
                 ExceptIfDocumentIsUnsupported                = $PolicyRule.ExceptIfDocumentIsUnsupported
+                ExceptIfDocumentNameMatchesWords             = $PolicyRule.ExceptIfDocumentNameMatchesWords
+                ExceptIfDocumentSizeOver                     = $PolicyRule.ExceptIfDocumentSizeOver
                 ExceptIfFrom                                 = $PolicyRule.ExceptIfFrom
                 ExceptIfFromAddressContainsWords             = $PolicyRule.ExceptIfFromAddressContainsWords
                 ExceptIfFromAddressMatchesPatterns           = $PolicyRule.ExceptIfFromAddressMatchesPatterns
@@ -477,6 +507,14 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
                 $UpdateParams.ExceptIfContentContainsSensitiveInformation = $value
             }
 
+            foreach ($key in @('DocumentSizeOver', 'ExceptIfDocumentSizeOver'))
+            {
+                if ($UpdateParams.ContainsKey($key) -and [System.String]::IsNullOrEmpty($UpdateParams.$key))
+                {
+                    $UpdateParams.$key = $null
+                }
+            }
+
             $UpdateParams.Remove('Name') | Out-Null
             $UpdateParams.Remove('Policy') | Out-Null
             $UpdateParams.Add('Identity', $this.Name)
@@ -514,6 +552,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     {
         return @{
             CompareRules = @(
+                @{ Type = 'Normalize'; Paths = @('DocumentSizeOver', 'ExceptIfDocumentSizeOver'); Using = 'FormatSize' }
                 @{ Type = 'CustomCompare'; Name = 'SCAutoSensitivityLabelRule' }
             )
         }

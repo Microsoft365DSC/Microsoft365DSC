@@ -105,6 +105,10 @@
   * Added property `EnabledContentExperiences`.
 * SCAutoSensitivityLabelPolicy
   * Added property `ExternalMailRightsManagementOwner`.
+* SCAutoSensitivityLabelRule
+  * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
+    `DocumentSizeOver`, `ExceptIfContentPropertyContainsWords`,
+    `ExceptIfDocumentNameMatchesWords` and `ExceptIfDocumentSizeOver`.
 * SCDLPComplianceRule
   * Added properties `DocumentMatchesPatterns`, `DocumentSizeOver`,
     `EncryptRMSTemplate`, `EvaluateRulePerComponent`, `ExceptIfAccessScope`,
