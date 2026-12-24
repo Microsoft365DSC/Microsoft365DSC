@@ -477,6 +477,46 @@ class SCDLPComplianceRule : M365DSCResourceBase
     [System.String] $NotifyUserType
 
     [DscProperty()]
+    [System.ComponentModel.Description('The AddRecipients parameter specifies an action for the DLP rule that adds the specified recipients to email messages. You can use this action in DLP policies that are scoped only to Exchange.')]
+    [MSFT_SCDLPAddRecipients] $AddRecipients
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ApplyBrandingTemplate parameter specifies an action for the DLP rule that applies a custom branding template for messages encrypted by Microsoft Purview Message Encryption. You identify the custom branding template by name.')]
+    [System.String] $ApplyBrandingTemplate
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ApplyHtmlDisclaimer parameter specifies an action for the rule that adds disclaimer text to messages. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [MSFT_SCDLPHtmlDisclaimer] $ApplyHtmlDisclaimer
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The EnforcePortalAccess parameter specifies whether external recipients are required to view encrypted mail using the encrypted message portal when the ApplyBrandingTemplate action is also specified.')]
+    [System.Nullable[System.Boolean]] $EnforcePortalAccess
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Moderate parameter specifies an action for the DLP rule that sends the email message to a moderator. You can use this action in DLP policies that are scoped only to Exchange.')]
+    [MSFT_SCDLPModerate] $Moderate
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ModifySubject parameter uses regular expressions to find text patterns in the subject of the email message, and then modifies the subject with the text that you specify.')]
+    [MSFT_SCDLPModifySubject] $ModifySubject
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RestrictAccess parameter specifies an action for the DLP rule that restricts an activity on content that matches the rule.')]
+    [MSFT_SCDLPRestrictAccess[]] $RestrictAccess
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RestrictWebGrounding parameter specifies an action for the DLP rule that blocks web grounding.')]
+    [System.Nullable[System.Boolean]] $RestrictWebGrounding
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DocumentCreatedBy parameter specifies a condition for the DLP rule that looks for documents that are created by the specified identity. This parameter applies to SharePoint and OneDrive workloads.')]
+    [System.String[]] $DocumentCreatedBy
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SharedByIRMUserRisk parameter specifies the risk category of the user performing the violating action. Valid values are: FCB9FA93-6269-4ACF-A756-832E79B36A2A (Elevated Risk Level), 797C4446-5C73-484F-8E58-0CCA08D6DF6C (Moderate Risk Level), 75A4318B-94A2-4323-BA42-2CA6DB29AAFE (Minor Risk Level). This parameter applies to the Exchange, Teams, devices and Applications workloads.')]
+    [System.String[]] $SharedByIRMUserRisk
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specify if this rule should exist or not.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -730,6 +770,16 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 NotifyPolicyTipDisplayOption                 = $PolicyRule.NotifyPolicyTipDisplayOption
                 NotifyPolicyTipUrl                           = $PolicyRule.NotifyPolicyTipUrl
                 NotifyUserType                               = $notifyUserTypeValue
+                AddRecipients                                = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.AddRecipients, @('AddManagerAsRecipientType', 'AddToRecipients', 'BlindCopyTo', 'CopyTo'))
+                ApplyBrandingTemplate                        = $PolicyRule.ApplyBrandingTemplate
+                ApplyHtmlDisclaimer                          = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.ApplyHtmlDisclaimer, @('FallbackAction', 'Location', 'Text'))
+                EnforcePortalAccess                          = $PolicyRule.EnforcePortalAccess
+                Moderate                                     = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.Moderate, @('ModerateMessageByManager', 'ModerateMessageByUser'))
+                ModifySubject                                = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.ModifySubject, @('Patterns', 'ReplaceStrategy', 'SubjectText'))
+                RestrictAccess                               = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($PolicyRule.RestrictAccess)
+                RestrictWebGrounding                         = $PolicyRule.RestrictWebGrounding
+                DocumentCreatedBy                            = $PolicyRule.DocumentCreatedBy
+                SharedByIRMUserRisk                          = $PolicyRule.SharedByIRMUserRisk
             }
 
             $paramsToRemove = @()
@@ -809,6 +859,27 @@ class SCDLPComplianceRule : M365DSCResourceBase
             {
                 $boundParameters[$propertyName] = [SCDLPComplianceRule]::ConvertToKeyValueTable($boundParameters[$propertyName])
             }
+        }
+
+        foreach ($propertyName in @('AddRecipients', 'ApplyHtmlDisclaimer', 'Moderate', 'ModifySubject'))
+        {
+            if ($null -ne $boundParameters[$propertyName])
+            {
+                $boundParameters[$propertyName] = [SCDLPComplianceRule]::ConvertToActionTable($this.$propertyName)
+            }
+        }
+
+        if ($null -ne $boundParameters.RestrictAccess)
+        {
+            $restrictAccessValue = @()
+            foreach ($restriction in $this.RestrictAccess)
+            {
+                $restrictAccessValue += @{
+                    setting = $restriction.Setting
+                    value   = $restriction.Value
+                }
+            }
+            $boundParameters.RestrictAccess = $restrictAccessValue
         }
 
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
@@ -1084,12 +1155,30 @@ class SCDLPComplianceRule : M365DSCResourceBase
                     }
                 }
 
+                $actionClasses = @{
+                    AddRecipients       = 'SCDLPAddRecipients'
+                    ApplyHtmlDisclaimer = 'SCDLPHtmlDisclaimer'
+                    Moderate            = 'SCDLPModerate'
+                    ModifySubject       = 'SCDLPModifySubject'
+                    RestrictAccess      = 'SCDLPRestrictAccess'
+                }
+                foreach ($action in $actionClasses.Keys)
+                {
+                    if ($null -ne $Results.$action)
+                    {
+                        $Results.$action = Get-M365DSCDRGComplexTypeToString `
+                            -ComplexObject $Results.$action `
+                            -CIMInstanceName $actionClasses.$action `
+                            -IsArray:($action -eq 'RestrictAccess')
+                    }
+                }
+
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ContentContainsSensitiveInformation', 'EndpointDlpRestrictions', 'ExceptIfContentContainsSensitiveInformation') `
+                    -NoEscape (@('ContentContainsSensitiveInformation', 'EndpointDlpRestrictions', 'ExceptIfContentContainsSensitiveInformation') + $actionClasses.Keys) `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)
@@ -1419,6 +1508,46 @@ class SCDLPComplianceRule : M365DSCResourceBase
         return $table
     }
 
+    hidden static [System.Collections.Hashtable] ConvertFromActionTable([System.Object] $Action, [System.String[]] $PropertyNames)
+    {
+        if ($null -eq $Action)
+        {
+            return $null
+        }
+
+        $values = @{}
+        foreach ($propertyName in $PropertyNames)
+        {
+            $values[$propertyName] = $Action[$propertyName]
+            if ($propertyName -in @('AddToRecipients', 'BlindCopyTo', 'CopyTo', 'ModerateMessageByUser'))
+            {
+                $values[$propertyName] = @($Action[$propertyName] -split ',' -ne '')
+            }
+        }
+
+        return $values
+    }
+
+    hidden static [System.Collections.Hashtable] ConvertToActionTable([System.Object] $Action)
+    {
+        $values = @{}
+        foreach ($property in $Action.PSObject.Properties)
+        {
+            if ([System.String]::IsNullOrEmpty($property.Value))
+            {
+                continue
+            }
+
+            $values[$property.Name] = $property.Value
+            if ($property.Name -in @('AddToRecipients', 'BlindCopyTo', 'CopyTo', 'ModerateMessageByUser'))
+            {
+                $values[$property.Name] = $property.Value -join ','
+            }
+        }
+
+        return $values
+    }
+
     hidden static [System.String] FormatJson([System.String] $json)
     {
         $indent = 0
@@ -1609,4 +1738,80 @@ class MSFT_SCDLPLabel
     [DscProperty()]
     [System.ComponentModel.Description('Type of the Sensitive Information label')]
     [System.String] $type
+}
+
+class MSFT_SCDLPAddRecipients
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('Adds the sender''s manager as the specified recipient type.')]
+    [ValidateSet('To', 'Cc', 'Bcc')]
+    [System.String] $AddManagerAsRecipientType
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The email addresses to add to the To field.')]
+    [System.String[]] $AddToRecipients
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The email addresses to add to the Bcc field.')]
+    [System.String[]] $BlindCopyTo
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The email addresses to add to the Cc field.')]
+    [System.String[]] $CopyTo
+}
+
+class MSFT_SCDLPHtmlDisclaimer
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies what to do if the HTML disclaimer can''t be added to a message.')]
+    [ValidateSet('Wrap', 'Ignore', 'Reject')]
+    [System.String] $FallbackAction
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies where to insert the HTML disclaimer text in the body of messages.')]
+    [ValidateSet('Append', 'Prepend')]
+    [System.String] $Location
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies the disclaimer text to add. Disclaimer text can include HTML tags and inline cascading style sheet (CSS) tags. You can add images using the IMG tag.')]
+    [System.String] $Text
+}
+
+class MSFT_SCDLPModerate
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('Sends the message to the sender''s manager for moderation.')]
+    [System.Nullable[System.Boolean]] $ModerateMessageByManager
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The email addresses of the moderators.')]
+    [System.String[]] $ModerateMessageByUser
+}
+
+class MSFT_SCDLPModifySubject
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The regular expressions to find in the subject. The maximum individual regular expression length is 128 characters. The maximum number of regular expressions is 10.')]
+    [System.String[]] $Patterns
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies whether the SubjectText value replaces the regular expression matches or is inserted at the beginning or the end of the subject.')]
+    [ValidateSet('Replace', 'Append', 'Prepend')]
+    [System.String] $ReplaceStrategy
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The text to insert into the subject.')]
+    [System.String] $SubjectText
+}
+
+class MSFT_SCDLPRestrictAccess
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The activity to restrict, for example UploadText.')]
+    [System.String] $Setting
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The restriction to apply to the activity.')]
+    [ValidateSet('Audit', 'Block', 'None', 'Warn')]
+    [System.String] $Value
 }

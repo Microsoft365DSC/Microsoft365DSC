@@ -35,6 +35,14 @@ Configuration Example
             AnyOfRecipientAddressMatchesPatterns         = @("@fabrikam[.]com")
             Comment                                      = "Applies to payment card data shared outside the finance and payroll departments" # Updated Property
             DisplayName                                  = "Low volume EU Sensitive content found"
+            AddRecipients                                = MSFT_SCDLPAddRecipients{
+                BlindCopyTo = @("AdeleV@$TenantId")
+            }
+            ApplyHtmlDisclaimer                          = MSFT_SCDLPHtmlDisclaimer{
+                FallbackAction = "Wrap"
+                Location       = "Append"
+                Text           = "<p>This message contains payment card data. Do not forward it.</p>"
+            }
             ContentCharacterSetContainsWords             = @("utf-8")
             ContentContainsSensitiveInformation          = MSFT_SCDLPContainsSensitiveInformation{
                 SensitiveInformation = @(
@@ -126,6 +134,11 @@ Configuration Example
             IncidentReportContent                        = @("DocumentLastModifier", "Detections", "Severity", "DetectionDetails", "OriginalContent")
             MessageSizeOver                              = "10MB"
             MessageTypeMatches                           = @("Signed")
+            ModifySubject                                = MSFT_SCDLPModifySubject{
+                Patterns        = @("card number [0-9]{4}")
+                ReplaceStrategy = "Replace"
+                SubjectText     = "[card number removed]"
+            }
             NonBifurcatingAccessScope                    = "HasExternal"
             NotifyAllowOverride                          = @("WithJustification")
             NotifyEmailCustomSubject                     = "Payment card data found in your message"

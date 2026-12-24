@@ -98410,6 +98410,14 @@ function New-DlpComplianceRule
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $RestrictAccess,
+
+        [Parameter()]
+        [System.Boolean]
+        $RestrictWebGrounding,
+
+        [Parameter()]
         [System.String]
         $DisplayName,
 
@@ -101513,6 +101521,14 @@ function Set-DlpComplianceRule
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $RestrictAccess,
+
+        [Parameter()]
+        [System.Boolean]
+        $RestrictWebGrounding,
+
         [Parameter()]
         [System.String]
         $DisplayName,
