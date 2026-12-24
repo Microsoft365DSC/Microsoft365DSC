@@ -164,6 +164,16 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
+
+        #TODO: Remove during the next breaking change
+        foreach ($propertyName in @('Issuer', 'IssuerSubjectKeyIdentifier'))
+        {
+            if ($this.TrustedCertificateAuthorities | Where-Object -Property $propertyName)
+            {
+                Write-Warning -Message "The property '$propertyName' of 'TrustedCertificateAuthorities' is deprecated and will be ignored. It will be removed in a future release."
+            }
+        }
+
         Write-Verbose -Message "SET: Resolving current instance state"
         $currentInstance = $this.Get().ToHashtable()
         Write-Verbose -Message "SET: Current instance Ensure = $($currentInstance.Ensure)"
@@ -193,16 +203,6 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                         $caParams = @{
                             certificate     = $normalizedCertificate
                             isRootAuthority = $ca.IsRootAuthority
-                        }
-
-                        if (-not [System.String]::IsNullOrEmpty($ca.Issuer))
-                        {
-                            $caParams.issuer = $ca.Issuer
-                        }
-
-                        if (-not [System.String]::IsNullOrEmpty($ca.IssuerSubjectKeyIdentifier))
-                        {
-                            $caParams.issuerSubjectKeyIdentifier = $ca.IssuerSubjectKeyIdentifier
                         }
 
                         $params.trustedCertificateAuthorities += $caParams
@@ -574,11 +574,13 @@ class MSFT_AADCertificateBasedApplicationConfigurationTrustedCertificateAuthorit
     [System.ComponentModel.Description('Indicates if the certificate is a root authority.')]
     [System.Nullable[System.Boolean]] $IsRootAuthority
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
-    [System.ComponentModel.Description('The issuer of the certificate.')]
+    [System.ComponentModel.Description('The issuer of the certificate. Deprecated, this property has no effect.')]
     [System.String] $Issuer
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
-    [System.ComponentModel.Description('The subject key identifier of the issuer.')]
+    [System.ComponentModel.Description('The subject key identifier of the issuer. Deprecated, this property has no effect.')]
     [System.String] $IssuerSubjectKeyIdentifier
 }
