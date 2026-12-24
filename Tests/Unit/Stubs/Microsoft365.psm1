@@ -13641,7 +13641,39 @@ function Set-Contact
 
         [Parameter()]
         [System.String]
+        $AssistantName,
+
+        [Parameter()]
+        [System.String]
+        $City,
+
+        [Parameter()]
+        [System.String]
+        $Company,
+
+        [Parameter()]
+        [System.Object]
+        $CountryOrRegion,
+
+        [Parameter()]
+        [System.String]
+        $Department,
+
+        [Parameter()]
+        [System.String]
+        $Fax,
+
+        [Parameter()]
+        [System.String]
         $FirstName,
+
+        [Parameter()]
+        [System.Object]
+        $GeoCoordinates,
+
+        [Parameter()]
+        [System.String]
+        $HomePhone,
 
         [Parameter()]
         [System.String]
@@ -13649,7 +13681,83 @@ function Set-Contact
 
         [Parameter()]
         [System.String]
-        $LastName
+        $LastName,
+
+        [Parameter()]
+        [System.Object]
+        $Manager,
+
+        [Parameter()]
+        [System.String]
+        $MobilePhone,
+
+        [Parameter()]
+        [System.String]
+        $Notes,
+
+        [Parameter()]
+        [System.String]
+        $Office,
+
+        [Parameter()]
+        [System.Object]
+        $OtherFax,
+
+        [Parameter()]
+        [System.Object]
+        $OtherHomePhone,
+
+        [Parameter()]
+        [System.Object]
+        $OtherTelephone,
+
+        [Parameter()]
+        [System.String]
+        $Pager,
+
+        [Parameter()]
+        [System.String]
+        $Phone,
+
+        [Parameter()]
+        [System.String]
+        $PhoneticDisplayName,
+
+        [Parameter()]
+        [System.String]
+        $PostalCode,
+
+        [Parameter()]
+        [System.Object]
+        $PostOfficeBox,
+
+        [Parameter()]
+        [System.Object]
+        $SeniorityIndex,
+
+        [Parameter()]
+        [System.String]
+        $SimpleDisplayName,
+
+        [Parameter()]
+        [System.String]
+        $StateOrProvince,
+
+        [Parameter()]
+        [System.String]
+        $StreetAddress,
+
+        [Parameter()]
+        [System.String]
+        $TelephoneAssistant,
+
+        [Parameter()]
+        [System.String]
+        $Title,
+
+        [Parameter()]
+        [System.String]
+        $WebPage
     )
 }
 function Set-DataClassification

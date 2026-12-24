@@ -67,6 +67,15 @@
     `RulesQuota`, `SendModerationNotifications`, `SimpleDisplayName`,
     `SingleItemRecoveryEnabled` and `TimeFormat`.
   * Fixed an issue where `AuditEnabled` was not applied.
+* EXOMailContact
+  * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AssistantName`, `City`,
+    `Company`, `CountryOrRegion`, `Department`, `Fax`, `GeoCoordinates`,
+    `GrantSendOnBehalfTo`, `HiddenFromAddressListsEnabled`, `HomePhone`, `MailTip`,
+    `MailTipTranslations`, `Manager`, `MobilePhone`, `Notes`, `Office`, `OtherFax`,
+    `OtherHomePhone`, `OtherTelephone`, `Pager`, `Phone`, `PostalCode`, `PostOfficeBox`,
+    `RequireSenderAuthenticationEnabled`, `SeniorityIndex`, `SimpleDisplayName`,
+    `StateOrProvince`, `StreetAddress`, `TelephoneAssistant`, `Title`,
+    `UseMapiRichTextFormat` and `WebPage`.
 * EXOOrganizationConfig
   * Added properties `AutoEnableArchiveMailbox`, `DefaultFolderPermissionRestricted`,
     `DLPWaitOnSendEnabled`, `DLPWaitOnSendTimeout`, `HybridRSVPEnabled`,
