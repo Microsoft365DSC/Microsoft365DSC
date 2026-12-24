@@ -113,6 +113,10 @@ class AADApplication : M365DSCResourceBase
     [MSFT_AADApplicationRequestSignatureVerification] $RequestSignatureVerification
 
     [DscProperty()]
+    [System.ComponentModel.Description('Specifies parental control settings for an application.')]
+    [MSFT_MicrosoftGraphParentalControlSettings] $ParentalControlSettings
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specifies whether this application is a public client (such as an installed application running on a mobile device). Default is false.')]
     [System.Nullable[System.Boolean]] $PublicClient
 
@@ -152,6 +156,10 @@ class AADApplication : M365DSCResourceBase
     [System.ComponentModel.Description('Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount')]
     [ValidateSet('AzureADandPersonalMicrosoftAccount', 'AzureADMultipleOrgs', 'AzureADMyOrg', 'PersonalMicrosoftAccount')]
     [System.String] $SignInAudience
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies restrictions on the supported account types where signInAudience is AzureADMultipleOrgs.')]
+    [MSFT_MicrosoftGraphSignInAudienceRestrictions] $SignInAudienceRestrictions
 
     [DscProperty()]
     [System.ComponentModel.Description('Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search.')]
@@ -214,7 +222,7 @@ class AADApplication : M365DSCResourceBase
 
     AADApplication() : base()
     {
-        $this.ResourceCache['PropertiesToRetrieve'] = 'appRoles, defaultRedirectUri, info, identifierUris, displayName, description, groupMembershipClaims, optionalClaims, web, api, id, appId, spa, applicationTemplateId, serviceManagementReference, signInAudience, authenticationBehaviors, isFallbackPublicClient, publicClient, keyCredentials, passwordCredentials, requiredResourceAccess, isDeviceOnlyAuthSupported, isDisabled, nativeAuthenticationApisEnabled, notes, samlMetadataUrl, tags, tokenEncryptionKeyId, servicePrincipalLockConfiguration, requestSignatureVerification'
+        $this.ResourceCache['PropertiesToRetrieve'] = 'appRoles, defaultRedirectUri, info, identifierUris, displayName, description, groupMembershipClaims, optionalClaims, web, api, id, appId, spa, applicationTemplateId, serviceManagementReference, signInAudience, authenticationBehaviors, isFallbackPublicClient, publicClient, keyCredentials, passwordCredentials, requiredResourceAccess, isDeviceOnlyAuthSupported, isDisabled, nativeAuthenticationApisEnabled, notes, samlMetadataUrl, tags, tokenEncryptionKeyId, servicePrincipalLockConfiguration, requestSignatureVerification, parentalControlSettings, signInAudienceRestrictions'
     }
 
     [AADApplication] Get()
@@ -683,6 +691,25 @@ class AADApplication : M365DSCResourceBase
                 }
             }
 
+            $complexParentalControlSettings = $null
+            if ($null -ne $AADApp.parentalControlSettings)
+            {
+                $complexParentalControlSettings = @{
+                    CountriesBlockedForMinors = $AADApp.parentalControlSettings.countriesBlockedForMinors
+                    LegalAgeGroupRule         = $AADApp.parentalControlSettings.legalAgeGroupRule
+                }
+            }
+
+            $complexSignInAudienceRestrictions = $null
+            if ($null -ne $AADApp.signInAudienceRestrictions)
+            {
+                $complexSignInAudienceRestrictions = @{
+                    AllowedTenantIds    = $AADApp.signInAudienceRestrictions.allowedTenantIds
+                    IsHomeTenantAllowed = $AADApp.signInAudienceRestrictions.isHomeTenantAllowed
+                    odataType           = $AADApp.signInAudienceRestrictions.'@odata.type'
+                }
+            }
+
             $result = @{
                 Api                               = $complexApi
                 AppId                             = $AADApp.AppId
@@ -711,6 +738,7 @@ class AADApplication : M365DSCResourceBase
                 OnPremisesPublishing              = $onPremisesPublishingValue
                 OptionalClaims                    = $complexOptionalClaims
                 Owners                            = $OwnersValues
+                ParentalControlSettings           = $complexParentalControlSettings
                 PasswordCredentials               = $complexPasswordCredentials
                 RequiredResourceAccess            = $permissionsObj
                 PublicClient                      = $isPublicClient
@@ -721,6 +749,7 @@ class AADApplication : M365DSCResourceBase
                 ServiceManagementReference        = $AADApp.ServiceManagementReference
                 ServicePrincipalLockConfiguration = $complexServicePrincipalLockConfiguration
                 SignInAudience                    = $AADApp.SignInAudience
+                SignInAudienceRestrictions        = $complexSignInAudienceRestrictions
                 Spa                               = $spaValue
                 Tags                              = $TagsValue
                 TokenEncryptionKeyId              = $AADApp.TokenEncryptionKeyId
@@ -1807,12 +1836,42 @@ class AADApplication : M365DSCResourceBase
                             }
                         }
 
+                        if ($null -ne $Results.ParentalControlSettings)
+                        {
+                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
+                                -ComplexObject $Results.ParentalControlSettings `
+                                -CIMInstanceName 'MicrosoftGraphParentalControlSettings'
+                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
+                            {
+                                $Results.ParentalControlSettings = $complexTypeStringResult
+                            }
+                            else
+                            {
+                                $Results.Remove('ParentalControlSettings') | Out-Null
+                            }
+                        }
+
+                        if ($null -ne $Results.SignInAudienceRestrictions)
+                        {
+                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
+                                -ComplexObject $Results.SignInAudienceRestrictions `
+                                -CIMInstanceName 'MicrosoftGraphSignInAudienceRestrictions'
+                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
+                            {
+                                $Results.SignInAudienceRestrictions = $complexTypeStringResult
+                            }
+                            else
+                            {
+                                $Results.Remove('SignInAudienceRestrictions') | Out-Null
+                            }
+                        }
+
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('Api', 'Info', 'RequiredResourceAccess', 'OptionalClaims', 'OnPremisesPublishing', 'AuthenticationBehaviors', 'KeyCredentials', 'PasswordCredentials', 'AppRoles', 'Spa', 'ServicePrincipalLockConfiguration', 'RequestSignatureVerification') `
+                            -NoEscape @('Api', 'Info', 'RequiredResourceAccess', 'OptionalClaims', 'OnPremisesPublishing', 'AuthenticationBehaviors', 'KeyCredentials', 'PasswordCredentials', 'AppRoles', 'Spa', 'ServicePrincipalLockConfiguration', 'RequestSignatureVerification', 'ParentalControlSettings', 'SignInAudienceRestrictions') `
                             -RawResults $this.RawExportResults
 
                         [void]$dscContent.Append($currentDSCBlock)
@@ -2477,6 +2536,34 @@ class MSFT_AADApplicationRequestSignatureVerification
     [System.ComponentModel.Description('Specifies which weak algorithms are allowed. The possible value is: rsaSha1.')]
     [ValidateSet('rsaSha1')]
     [System.String] $AllowedWeakAlgorithms
+}
+
+class MSFT_MicrosoftGraphParentalControlSettings
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the two-letter ISO country codes. Access to the application will be blocked for minors from the countries specified in this list.')]
+    [System.String[]] $CountriesBlockedForMinors
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the legal age group rule that applies to users of the app.')]
+    [ValidateSet('Allow', 'RequireConsentForPrivacyServices', 'RequireConsentForMinors', 'RequireConsentForKids', 'BlockMinors')]
+    [System.String] $LegalAgeGroupRule
+}
+
+class MSFT_MicrosoftGraphSignInAudienceRestrictions
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('The list of Entra tenant IDs where the application can be used as either a client application or a resource application (API). Applies only to the allowedTenantsAudience type.')]
+    [System.String[]] $AllowedTenantIds
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Whether the tenant where the application is registered is allowed. Currently, only true is supported.')]
+    [System.Nullable[System.Boolean]] $IsHomeTenantAllowed
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The type of the entity.')]
+    [ValidateSet('#microsoft.graph.allowedTenantsAudience', '#microsoft.graph.unrestrictedAudience')]
+    [System.String] $odataType
 }
 
 class MSFT_AADApplicationSpa

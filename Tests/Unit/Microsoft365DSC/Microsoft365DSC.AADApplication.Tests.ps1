@@ -362,6 +362,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         AllProperties    = $true
                         EnforcementScope = 'everywhere'
                     }
+                    ParentalControlSettings           = [MSFT_MicrosoftGraphParentalControlSettings] @{
+                        CountriesBlockedForMinors = @('CH')
+                        LegalAgeGroupRule         = 'BlockMinors'
+                    }
+                    SignInAudienceRestrictions        = [MSFT_MicrosoftGraphSignInAudienceRestrictions] @{
+                        AllowedTenantIds = @('72f988bf-86f1-41af-91ab-2d7cd011db47')
+                        odataType        = '#microsoft.graph.allowedTenantsAudience'
+                    }
                     RequestSignatureVerification      = [MSFT_AADApplicationRequestSignatureVerification] @{
                         IsSignedRequestRequired = $true
                         AllowedWeakAlgorithms   = 'rsaSha1'
@@ -384,6 +392,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             identifierUris             = $null
                             tokenEncryptionKeyId       = $null
                             enforcementScope           = 'everywhere'
+                        }
+                        parentalControlSettings           = @{
+                            countriesBlockedForMinors = @('CH')
+                            legalAgeGroupRule         = 'BlockMinors'
+                        }
+                        signInAudienceRestrictions        = @{
+                            '@odata.type'       = '#microsoft.graph.allowedTenantsAudience'
+                            allowedTenantIds    = @('72f988bf-86f1-41af-91ab-2d7cd011db47')
+                            isHomeTenantAllowed = $true
                         }
                         requestSignatureVerification      = @{
                             isSignedRequestRequired = $true
@@ -548,6 +565,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         AllProperties    = $true
                         EnforcementScope = 'everywhere'
                     }
+                    ParentalControlSettings           = [MSFT_MicrosoftGraphParentalControlSettings] @{
+                        CountriesBlockedForMinors = @('CH')
+                        LegalAgeGroupRule         = 'BlockMinors'
+                    }
+                    SignInAudienceRestrictions        = [MSFT_MicrosoftGraphSignInAudienceRestrictions] @{
+                        AllowedTenantIds = @('72f988bf-86f1-41af-91ab-2d7cd011db47')
+                        odataType        = '#microsoft.graph.allowedTenantsAudience'
+                    }
                     RequestSignatureVerification      = [MSFT_AADApplicationRequestSignatureVerification] @{
                         IsSignedRequestRequired = $true
                         AllowedWeakAlgorithms   = 'rsaSha1'
@@ -573,6 +598,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             isEnabled        = $true
                             allProperties    = $true
                             enforcementScope = 'foreignTenantOnly'
+                        }
+                        parentalControlSettings           = @{
+                            countriesBlockedForMinors = @('CH')
+                            legalAgeGroupRule         = 'Allow'
+                        }
+                        signInAudienceRestrictions        = @{
+                            '@odata.type'       = '#microsoft.graph.unrestrictedAudience'
+                            allowedTenantIds    = @('72f988bf-86f1-41af-91ab-2d7cd011db47')
+                            isHomeTenantAllowed = $true
                         }
                         requestSignatureVerification      = @{
                             isSignedRequestRequired = $false
@@ -628,6 +662,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName 'Update-MgBetaApplication' -ParameterFilter {
                     $BodyParameter.servicePrincipalLockConfiguration.enforcementScope -eq 'everywhere' -and
                     $BodyParameter.requestSignatureVerification.isSignedRequestRequired -eq $true -and
+                    $BodyParameter.parentalControlSettings.legalAgeGroupRule -eq 'BlockMinors' -and
+                    $BodyParameter.signInAudienceRestrictions.'@odata.type' -eq '#microsoft.graph.allowedTenantsAudience' -and
                     $BodyParameter.web.implicitGrantSettings.enableIdTokenIssuance -eq $false -and
                     $BodyParameter.web.implicitGrantSettings.enableAccessTokenIssuance -eq $true -and
                     $BodyParameter.api.PreAuthorizedApplications.permissionIds -contains '6a5b2c1d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'

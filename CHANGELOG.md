@@ -3,6 +3,7 @@
 # UNRELEASED
 
 * AADApplication
+  * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
     `AuthenticationBehaviors`.
   * Fixed an issue where `AuthenticationBehaviors` was not applied.

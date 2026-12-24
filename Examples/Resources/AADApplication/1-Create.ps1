@@ -68,6 +68,10 @@ Configuration Example
                 AllProperties              = $true
                 EnforcementScope           = "everywhere"
             }
+            ParentalControlSettings           = MSFT_MicrosoftGraphParentalControlSettings{
+                CountriesBlockedForMinors = @('CH')
+                LegalAgeGroupRule         = 'RequireConsentForMinors'
+            }
             RequestSignatureVerification      = MSFT_AADApplicationRequestSignatureVerification{
                 IsSignedRequestRequired    = $true
             }
