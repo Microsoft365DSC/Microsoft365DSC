@@ -12,6 +12,10 @@ class AADAuthenticationMethodPolicySms : M365DSCResourceBase
     [MSFT_AADAuthenticationMethodPolicySmsIncludeTarget[]] $IncludeTargets
 
     [DscProperty()]
+    [System.ComponentModel.Description('Configuration for routing SMS authentication traffic through a telecom provider integration.')]
+    [MSFT_MicrosoftGraphTelecomProviderSettings] $TelecomProviderSettings
+
+    [DscProperty()]
     [System.ComponentModel.Description('The state of the policy. Possible values are: enabled, disabled.')]
     [ValidateSet('enabled', 'disabled')]
     [System.String] $State
@@ -164,13 +168,26 @@ class AADAuthenticationMethodPolicySms : M365DSCResourceBase
                     $complexIncludeTargets += $myIncludeTargets
                 }
             }
+
+            $complexTelecomProviderSettings = $null
+            if ($null -ne $getValue.telecomProviderSettings)
+            {
+                $complexTelecomProviderSettings = @{
+                    AppId                   = $getValue.telecomProviderSettings.appId
+                    IsEvaluationModeEnabled = $getValue.telecomProviderSettings.isEvaluationModeEnabled
+                    MigrationPercentage     = $getValue.telecomProviderSettings.migrationPercentage
+                    Url                     = $getValue.telecomProviderSettings.url
+                }
+            }
+
             $results = @{
                 #region resource generator code
-                ExcludeTargets = $complexExcludeTargets
-                IncludeTargets = $complexIncludeTargets
-                State          = $getValue.State
-                Id             = $getValue.Id
-                Ensure         = 'Present'
+                ExcludeTargets          = $complexExcludeTargets
+                IncludeTargets          = $complexIncludeTargets
+                TelecomProviderSettings = $complexTelecomProviderSettings
+                State                   = $getValue.State
+                Id                      = $getValue.Id
+                Ensure                  = 'Present'
                 #endregion
             }
 
@@ -309,12 +326,27 @@ class AADAuthenticationMethodPolicySms : M365DSCResourceBase
                     }
                 }
 
+                if ($null -ne $Results.TelecomProviderSettings)
+                {
+                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
+                        -ComplexObject $Results.TelecomProviderSettings `
+                        -CIMInstanceName 'MicrosoftGraphTelecomProviderSettings'
+                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
+                    {
+                        $Results.TelecomProviderSettings = $complexTypeStringResult
+                    }
+                    else
+                    {
+                        $Results.Remove('TelecomProviderSettings') | Out-Null
+                    }
+                }
+
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ExcludeTargets', 'IncludeTargets')
+                    -NoEscape @('ExcludeTargets', 'IncludeTargets', 'TelecomProviderSettings')
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
@@ -354,4 +386,23 @@ class MSFT_AADAuthenticationMethodPolicySmsIncludeTarget
     [System.ComponentModel.Description('The type of the authentication method target. Possible values are: group and unknownFutureValue.')]
     [ValidateSet('group', 'unknownFutureValue')]
     [System.String] $TargetType
+}
+
+class MSFT_MicrosoftGraphTelecomProviderSettings
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('The application (client) ID used to authenticate to the telecom provider.')]
+    [System.String] $AppId
+
+    [DscProperty()]
+    [System.ComponentModel.Description('true to run the telecom provider integration in evaluation (nonenforcing) mode; otherwise, false.')]
+    [System.Nullable[System.Boolean]] $IsEvaluationModeEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The percentage of authentication traffic routed to the telecom provider. Valid values range from 0 through 100.')]
+    [System.Nullable[System.Int32]] $MigrationPercentage
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The endpoint URL of the telecom provider integration.')]
+    [System.String] $Url
 }

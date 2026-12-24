@@ -52,6 +52,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Id = "Voice"
                     State = "enabled"
+                    telecomProviderSettings = @{
+                        url                     = 'https://contoso.azurewebsites.net/api/SendOtp'
+                        appId                   = '11111111-1111-1111-1111-111111111111'
+                        isEvaluationModeEnabled = $true
+                        migrationPercentage     = 5
+                    }
                 }
             }
 
@@ -170,6 +176,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     State = "enabled"
                     Ensure = 'Present'
                     Credential = $Credential;
+                    TelecomProviderSettings = ([MSFT_MicrosoftGraphTelecomProviderSettings] @{
+                        Url                     = 'https://contoso.azurewebsites.net/api/SendOtp'
+                        AppId                   = '11111111-1111-1111-1111-111111111111'
+                        IsEvaluationModeEnabled = $true
+                        MigrationPercentage     = 5
+                    })
                 }
             }
 
@@ -200,6 +212,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     State = "enabled"
                     Ensure = 'Present'
                     Credential = $Credential;
+                    TelecomProviderSettings = ([MSFT_MicrosoftGraphTelecomProviderSettings] @{
+                        Url                     = 'https://contoso.azurewebsites.net/api/SendOtp'
+                        AppId                   = '11111111-1111-1111-1111-111111111111'
+                        IsEvaluationModeEnabled = $true
+                        MigrationPercentage     = 10 # Drift
+                    })
                 }
             }
 
@@ -213,7 +231,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADAuthenticationMethodPolicyVoice' -Property $testParams).Set()
-                Should -Invoke -CommandName Update-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -Exactly 1
+                Should -Invoke -CommandName Update-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -Exactly 1 -ParameterFilter { $BodyParameter.telecomProviderSettings.migrationPercentage -eq 10 }
             }
         }
 

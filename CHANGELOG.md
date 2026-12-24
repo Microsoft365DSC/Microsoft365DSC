@@ -3,6 +3,7 @@
 # UNRELEASED
 
 * AADApplication
+  * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
     `AuthenticationBehaviors`.
   * Fixed an issue where `AuthenticationBehaviors` was not applied.
@@ -11,6 +12,10 @@
     `AuthenticationMethodsRegistrationCampaign`.
 * AADAuthenticationMethodPolicyPassword
   * Initial release.
+* AADAuthenticationMethodPolicySms
+  * Added property `TelecomProviderSettings`.
+* AADAuthenticationMethodPolicyVoice
+  * Added property `TelecomProviderSettings`.
 * AADAuthenticationMethodPolicyX509
   * Added property `X509CertificateDefaultRequiredAffinityLevel` to
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
