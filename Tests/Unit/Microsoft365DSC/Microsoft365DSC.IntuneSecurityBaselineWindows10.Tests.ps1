@@ -310,7 +310,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 SettingInstanceTemplateId = '3d6107c2-c307-4399-8070-6542f1760309'
                             }
                             '@odata.type' = "#microsoft.graph.deviceManagementConfigurationGroupSettingCollectionInstance"
-                            groupSettingCollectionValue = @{
+                            groupSettingCollectionValue = @(@{
                                 children = @(
                                     @{
                                         '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
@@ -321,7 +321,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                         }
                                     }
                                 )
-                            }
+                            })
                         }
                     }
                 )

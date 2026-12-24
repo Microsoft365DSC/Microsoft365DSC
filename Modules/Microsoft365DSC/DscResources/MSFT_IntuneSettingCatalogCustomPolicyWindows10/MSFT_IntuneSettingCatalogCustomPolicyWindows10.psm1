@@ -306,7 +306,7 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('TemplateReference')
+            ExcludedProperties = @('TemplateReference', 'useTemplateDefault')
         }
     }
 

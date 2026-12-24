@@ -10,6 +10,8 @@
 * AADAuthenticationMethodPolicy
   * Added property `EnforceRegistrationAfterAllowedSnoozes` to
     `AuthenticationMethodsRegistrationCampaign`.
+  * Fixed an issue where user targets of `SystemCredentialPreferences` were returned
+    without `Id`.
 * AADAuthenticationMethodPolicyPassword
   * Initial release.
 * AADAuthenticationMethodPolicySms
@@ -20,8 +22,13 @@
   * Added property `X509CertificateDefaultRequiredAffinityLevel` to
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
     `Rules`.
+* AADEntitlementManagementAccessPackageCatalogResource
+  * Fixed an issue where `RegexPattern` was not returned and `IsSingleLine` was neither
+    returned nor applied.
 * AADNetworkAccessCloudFirewallPolicy
   * Initial release.
+* AADNetworkAccessForwardingPolicy
+  * Fixed an issue where rules of the Microsoft 365 forwarding policy were not updated.
 * AADNetworkAccessThreatIntelligencePolicy
   * Initial release.
 * AADOrganizationalBranding
@@ -140,6 +147,9 @@
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
     `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.
+* SentinelAlertRule
+  * Fixed an issue where `alertSeverityColumnName` and `alertTacticsColumnName` were not
+    applied and not returned.
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
@@ -170,6 +180,11 @@
   * Added property `CustomBanner`.
 * TeamsPhoneNumberTenantConfiguration
   * Added property `AssignmentBlockedForever`.
+* MISC
+  * Fixed an issue where changes of mandatory arrays and complex values in array elements
+    were not reported as drift.
+  * Fixed an issue where nested values that are set in the configuration and missing in the
+    tenant were not reported as drift.
 
 # 2.26.1223.1
 

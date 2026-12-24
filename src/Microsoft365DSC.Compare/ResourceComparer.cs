@@ -166,7 +166,7 @@ namespace Microsoft365DSC.Compare
                         : string.Empty;
 
                     List<string> primaryKeyNames = schema.TryGetClass(cimName, out ClassDefinition elementDef)
-                        ? elementDef.Mandatory.Names
+                        ? PrimaryKeyPairing.KeysFor(elementDef, desiredArray, currentArray)
                         : [];
                     bool isIntunePolicyAssignment = IsIntunePolicyAssignmentType(cimName);
 

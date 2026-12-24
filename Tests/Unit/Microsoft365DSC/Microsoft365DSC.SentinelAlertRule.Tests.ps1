@@ -60,8 +60,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AlertDetailsOverride  = ([MSFT_SentinelAlertRuleAlertDetailsOverride] @{
-                        alertDescriptionFormat = 'This is an example of the alert content'
-                        alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                        alertDescriptionFormat  = 'This is an example of the alert content'
+                        alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                        alertSeverityColumnName = 'Severity'
                     })
                     CustomDetails         = @(
                         ([MSFT_SentinelAlertRuleCustomDetails] @{
@@ -123,8 +124,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AlertDetailsOverride  = ([MSFT_SentinelAlertRuleAlertDetailsOverride] @{
-                        alertDescriptionFormat = 'This is an example of the alert content'
-                        alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                        alertDescriptionFormat  = 'This is an example of the alert content'
+                        alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                        alertSeverityColumnName = 'Severity'
                     })
                     CustomDetails         = @(
                         ([MSFT_SentinelAlertRuleCustomDetails] @{
@@ -176,8 +178,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName           = "TestDSC1";
                             Enabled               = $True;
                             AlertDetailsOverride  = @{
-                                alertDescriptionFormat = 'This is an example of the alert content'
-                                alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                                alertDescriptionFormat  = 'This is an example of the alert content'
+                                alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                                alertSeverityColumnName = 'Severity'
                             }
                             CustomDetails         = @(
                                 @{
@@ -230,8 +233,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AlertDetailsOverride  = ([MSFT_SentinelAlertRuleAlertDetailsOverride] @{
-                        alertDescriptionFormat = 'This is an example of the alert content'
-                        alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                        alertDescriptionFormat  = 'This is an example of the alert content'
+                        alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                        alertSeverityColumnName = 'Severity'
                     })
                     CustomDetails         = @(
                         ([MSFT_SentinelAlertRuleCustomDetails] @{
@@ -283,8 +287,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName           = "TestDSC1";
                             Enabled               = $True;
                             AlertDetailsOverride  = @{
-                                alertDescriptionFormat = 'This is an example of the alert content'
-                                alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                                alertDescriptionFormat  = 'This is an example of the alert content'
+                                alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                                alertSeverityColumnName = 'Severity'
                             }
                             CustomDetails         =
                                 [PSCustomObject]@{
@@ -329,8 +334,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AlertDetailsOverride  = ([MSFT_SentinelAlertRuleAlertDetailsOverride] @{
-                        alertDescriptionFormat = 'This is an example of the alert content'
-                        alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                        alertDescriptionFormat  = 'This is an example of the alert content'
+                        alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                        alertSeverityColumnName = 'Severity'
                     })
                     CustomDetails         = @(
                         ([MSFT_SentinelAlertRuleCustomDetails] @{
@@ -382,8 +388,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName           = "TestDSC1";
                             Enabled               = $True;
                             AlertDetailsOverride  = @{
-                                alertDescriptionFormat = 'This is an example of the alert content'
-                                alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                                alertDescriptionFormat  = 'This is an example of the alert content'
+                                alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                                alertSeverityColumnName = 'Severity'
                             }
                             CustomDetails         = @(
                                 @{
@@ -456,8 +463,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName           = "TestDSC1";
                             Enabled               = $True;
                             AlertDetailsOverride  = @{
-                                alertDescriptionFormat = 'This is an example of the alert content'
-                                alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                                alertDescriptionFormat  = 'This is an example of the alert content'
+                                alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                                alertSeverityColumnName = 'Severity'
                             }
                             CustomDetails         = @(
                                 @{

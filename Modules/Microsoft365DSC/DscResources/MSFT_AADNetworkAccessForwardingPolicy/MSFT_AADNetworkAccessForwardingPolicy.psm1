@@ -157,11 +157,11 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
                 $testResult = $false
                 foreach ($currentRule in $currentPolicy.PolicyRules)
                 {
-                    $currentRuleHashtable = $this.GetMicrosoftGraphNetworkAccessForwardingPolicyRules(@($currentRule))
+                    $currentRuleHashtable = $this.GetMicrosoftGraphNetworkAccessForwardingPolicyRules(@($currentRule))[0]
                     $currentRuleHashtable.Remove('ActionValue')
                     $testResult = Compare-M365DSCComplexObject `
-                        -Source ($currentRuleHashtable) `
-                        -Target ($desiredRuleHashtable) `
+                        -Source ($desiredRuleHashtable) `
+                        -Target ($currentRuleHashtable) `
                         -PropertyName 'PolicyRules'
                     if ($testResult)
                     {

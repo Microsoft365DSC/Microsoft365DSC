@@ -817,6 +817,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
     {
         return @{
             CompareRules = @(
+                @{ Type = 'IgnoreNested'; Paths = @('CustomExtensionHandlers[].Id') }
                 @{ Type = 'SameInstant'; Path = 'AccessReviewSettings.StartDateTime' }
                 @{ Type = 'IgnoreWhenPast'; Path = 'AccessReviewSettings.StartDateTime' }
             )

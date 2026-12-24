@@ -307,6 +307,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     CustomExtensionHandlers           = @(
                             ([MSFT_MicrosoftGraphcustomextensionhandler] @{
                             CustomExtensionId = 'MyCustomExtensionId'
+                            Id              = 'MyCustomExtensionHandlersId'
                             Stage           = 'assignmentRequestCreated'
                         })
                     )

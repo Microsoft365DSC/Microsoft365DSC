@@ -211,7 +211,7 @@ namespace Microsoft365DSC.Compare
 
                 if (leftArray.Length > 0 && rightArray.Length > 0 &&
                     !(leftArray.GetValue(0) is CimInstance firstLeft && IsIntuneAssignmentClass(firstLeft.CimSystemProperties.ClassName)) &&
-                    TryGetPrimaryKeys(elementClassName, out List<string> primaryKeyNames) &&
+                    TryGetPrimaryKeys(elementClassName, AsObjectArray(leftArray), AsObjectArray(rightArray), out List<string> primaryKeyNames) &&
                     PrimaryKeyPairing.CanPair(AsObjectArray(leftArray), primaryKeyNames) &&
                     PrimaryKeyPairing.CanPair(AsObjectArray(rightArray), primaryKeyNames))
                 {
@@ -343,7 +343,7 @@ namespace Microsoft365DSC.Compare
                 return result;
             }
 
-            private bool TryGetPrimaryKeys(string? className, out List<string> primaryKeyNames)
+            private bool TryGetPrimaryKeys(string? className, object[] desired, object[] current, out List<string> primaryKeyNames)
             {
                 primaryKeyNames = [];
                 if (_schema is null || string.IsNullOrEmpty(className) || !_schema.TryGetClass(className, out ClassDefinition definition))
@@ -351,7 +351,7 @@ namespace Microsoft365DSC.Compare
                     return false;
                 }
 
-                primaryKeyNames = definition.Mandatory.Names;
+                primaryKeyNames = PrimaryKeyPairing.KeysFor(definition, desired, current);
                 return primaryKeyNames.Count > 0;
             }
 
@@ -384,12 +384,13 @@ namespace Microsoft365DSC.Compare
                         continue;
                     }
 
-                    if (!HasKey(right, key))
+                    // Graph omits the type of an object that has the declared type of its property
+                    object? sourceValue = GetValue(frame.Left!, key);
+                    if (!HasKey(right, key) && (right is CimInstance || IsEmptyValue(sourceValue) || string.Equals(key, "odataType", StringComparison.OrdinalIgnoreCase)))
                     {
                         continue;
                     }
 
-                    object? sourceValue = GetValue(frame.Left!, key);
                     object? targetValue = GetValue(right, key);
 
                     if (RuleValues.IsNullOrEmptyCollection(sourceValue) && RuleValues.IsNullOrEmptyCollection(targetValue))
@@ -624,6 +625,25 @@ namespace Microsoft365DSC.Compare
             }
 
             return [];
+        }
+
+        /// <summary>
+        /// True for a desired value that a service may leave out of its response.
+        /// </summary>
+        private static bool IsEmptyValue(object? value)
+        {
+            if (value is PSObject psObject)
+            {
+                value = psObject.BaseObject;
+            }
+
+            return value switch
+            {
+                bool flag => !flag,
+                string text => text.Length == 0,
+                IDictionary dictionary => dictionary.Values.Cast<object?>().All(IsEmptyValue),
+                _ => RuleValues.IsNullOrEmptyCollection(value),
+            };
         }
 
         private static bool HasKey(object? obj, string key)

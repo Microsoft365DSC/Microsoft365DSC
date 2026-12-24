@@ -258,9 +258,11 @@ class SentinelAlertRule : M365DSCResourceBase
             {
                 $info = $instance.properties.alertDetailsOverride
                 $AlertDetailsOverrideValue = @{
-                    alertDisplayNameFormat = $info.alertDisplayNameFormat
-                    alertDescriptionFormat = $info.alertDescriptionFormat
-                    alertDynamicProperties = @()
+                    alertDisplayNameFormat  = $info.alertDisplayNameFormat
+                    alertDescriptionFormat  = $info.alertDescriptionFormat
+                    alertSeverityColumnName = $info.alertSeverityColumnName
+                    alertTacticsColumnName  = $info.alertTacticsColumnName
+                    alertDynamicProperties  = @()
                 }
 
                 foreach ($propertyEntry in $info.alertDynamicProperties)
@@ -403,9 +405,11 @@ class SentinelAlertRule : M365DSCResourceBase
                     }
                     customDetails             = @{}
                     alertDetailsOverride      = @{
-                        alertDisplayNameFormat = $this.AlertDetailsOverride.alertDisplayNameFormat
-                        alertDescriptionFormat = $this.AlertDetailsOverride.alertDescriptionFormat
-                        alertDynamicProperties = @()
+                        alertDisplayNameFormat  = $this.AlertDetailsOverride.alertDisplayNameFormat
+                        alertDescriptionFormat  = $this.AlertDetailsOverride.alertDescriptionFormat
+                        alertSeverityColumnName = $this.AlertDetailsOverride.alertSeverityColumnName
+                        alertTacticsColumnName  = $this.AlertDetailsOverride.alertTacticsColumnName
+                        alertDynamicProperties  = @()
                     }
                     entityMappings            = @()
                     incidentConfiguration     = @{
@@ -481,9 +485,11 @@ class SentinelAlertRule : M365DSCResourceBase
                         aggregationKind = $this.EventGroupingSettings.aggregationKind
                     }
                     alertDetailsOverride  = @{
-                        alertDisplayNameFormat = $this.AlertDetailsOverride.alertDisplayNameFormat
-                        alertDescriptionFormat = $this.AlertDetailsOverride.alertDescriptionFormat
-                        alertDynamicProperties = @()
+                        alertDisplayNameFormat  = $this.AlertDetailsOverride.alertDisplayNameFormat
+                        alertDescriptionFormat  = $this.AlertDetailsOverride.alertDescriptionFormat
+                        alertSeverityColumnName = $this.AlertDetailsOverride.alertSeverityColumnName
+                        alertTacticsColumnName  = $this.AlertDetailsOverride.alertTacticsColumnName
+                        alertDynamicProperties  = @()
                     }
                     entityMappings        = @()
                     customDetails         = @{}
