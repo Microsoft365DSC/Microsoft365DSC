@@ -330,6 +330,8 @@
   "Update-MgBetaRoleManagementDirectoryRoleDefinition": "Microsoft.Graph.Beta.Identity.Governance",
   "Get-MgBetaRoleManagementDirectoryRoleEligibilitySchedule": "Microsoft.Graph.Beta.Identity.Governance",
   "New-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest": "Microsoft.Graph.Beta.Identity.Governance",
+  "Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration": "Microsoft.Graph.Beta.Identity.Governance",
+  "Update-MgBetaIdentityGovernanceRoleManagementAlertConfiguration": "Microsoft.Graph.Beta.Identity.Governance",
   "Get-MgBetaPolicyRoleManagementPolicy": "Microsoft.Graph.Beta.Identity.SignIns",
   "Get-MgBetaPolicyIdentitySecurityDefaultEnforcementPolicy": "Microsoft.Graph.Beta.Identity.SignIns",
   "Update-MgBetaPolicyIdentitySecurityDefaultEnforcementPolicy": "Microsoft.Graph.Beta.Identity.SignIns",

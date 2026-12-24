@@ -31,6 +31,8 @@
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
 * AADPublicKeyInfrastructureCertificateBasedAuthConfiguration
   * Initial release.
+* AADRoleManagementAlertConfiguration
+  * Initial release.
 * AADRoleSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
