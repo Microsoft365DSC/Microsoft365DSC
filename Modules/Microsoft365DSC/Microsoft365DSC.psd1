@@ -219,6 +219,7 @@
     'AADRoleAssignmentScheduleRequest',
     'AADRoleDefinition',
     'AADRoleEligibilityScheduleRequest',
+    'AADRoleManagementAlertConfiguration',
     'AADRoleManagementPolicyRule',
     'AADRoleSetting',
     'AADSecurityDefaults',

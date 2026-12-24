@@ -1921,6 +1921,22 @@
       }
     ]
   },
+  "Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/identityGovernance/roleManagementAlerts/alertConfigurations/{unifiedRoleManagementAlertConfiguration-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/identityGovernance/roleManagementAlerts/alertConfigurations",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaIdentityProvider": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
     "ApiVersion": "beta",
@@ -7053,6 +7069,17 @@
       {
         "Method": "PATCH",
         "URI": "/identityGovernance/lifecycleWorkflows/settings",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaIdentityGovernanceRoleManagementAlertConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/identityGovernance/roleManagementAlerts/alertConfigurations/{unifiedRoleManagementAlertConfiguration-id}",
         "ApiVersion": "beta"
       }
     ]

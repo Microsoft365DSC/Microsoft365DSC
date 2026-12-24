@@ -12479,6 +12479,104 @@ function Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identityGovernance/privilegedAccess/group/eligibilitySchedules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertConfigurationId,
+
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('UnifiedRoleManagementAlertConfigurationId') -and [System.String]::IsNullOrEmpty($UnifiedRoleManagementAlertConfigurationId)) { Write-Error -Message "Cannot bind argument to parameter 'UnifiedRoleManagementAlertConfigurationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('UnifiedRoleManagementAlertConfigurationId') -and -not [System.String]::IsNullOrEmpty($UnifiedRoleManagementAlertConfigurationId)) { "/beta/identityGovernance/roleManagementAlerts/alertConfigurations/$($UnifiedRoleManagementAlertConfigurationId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identityGovernance/roleManagementAlerts/alertConfigurations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaIdentityProvider
 {
     [CmdletBinding()]
@@ -52636,6 +52734,87 @@ function Update-MgBetaIdentityGovernanceLifecycleWorkflowSetting
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/lifecycleWorkflows/settings" -Method 'PATCH' -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaIdentityGovernanceRoleManagementAlertConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertConfigurationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $AlertDefinition,
+
+        [Parameter()]
+        [System.String]
+        $AlertDefinitionId,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabled,
+
+        [Parameter()]
+        [System.String]
+        $ScopeId,
+
+        [Parameter()]
+        [System.String]
+        $ScopeType,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('UnifiedRoleManagementAlertConfigurationId') -and [System.String]::IsNullOrEmpty($UnifiedRoleManagementAlertConfigurationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'UnifiedRoleManagementAlertConfigurationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/roleManagementAlerts/alertConfigurations/$($UnifiedRoleManagementAlertConfigurationId)" -Method 'PATCH' -ExtraExcludeParams @('UnifiedRoleManagementAlertConfigurationId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaIdentityProvider
 {
     [CmdletBinding()]
@@ -58946,6 +59125,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowSetting',
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowTask',
     'Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule',
+    'Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration',
     'Get-MgBetaIdentityProvider',
     'Get-MgBetaIdentityUserFlowAttribute',
     'Get-MgBetaNetworkAccessCloudFirewallPolicy',
@@ -59382,6 +59562,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaIdentityCustomAuthenticationExtension',
     'Update-MgBetaIdentityGovernanceLifecycleWorkflowCustomTaskExtension',
     'Update-MgBetaIdentityGovernanceLifecycleWorkflowSetting',
+    'Update-MgBetaIdentityGovernanceRoleManagementAlertConfiguration',
     'Update-MgBetaIdentityProvider',
     'Update-MgBetaIdentityUserFlowAttribute',
     'Update-MgBetaNetworkAccessCloudFirewallPolicy',
