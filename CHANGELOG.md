@@ -103,6 +103,8 @@
   * Added property `IsAppInventoryCollectionEnabled`.
 * O365ExternalConnection
   * Added property `EnabledContentExperiences`.
+* SCAutoSensitivityLabelPolicy
+  * Added property `ExternalMailRightsManagementOwner`.
 * SCDLPComplianceRule
   * Added properties `DocumentMatchesPatterns`, `DocumentSizeOver`,
     `EncryptRMSTemplate`, `EvaluateRulePerComponent`, `ExceptIfAccessScope`,

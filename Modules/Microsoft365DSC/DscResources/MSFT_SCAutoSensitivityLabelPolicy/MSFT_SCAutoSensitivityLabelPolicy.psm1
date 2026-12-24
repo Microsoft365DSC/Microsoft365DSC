@@ -49,6 +49,10 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
     [System.String[]] $RemoveExchangeLocation
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ExternalMailRightsManagementOwner parameter specifies the email address of a user mailbox that''s used to encrypt incoming email messages from external senders using RMS. This parameter works only on Exchange locations, and the policy must apply a label that has an encryption action.')]
+    [System.String] $ExternalMailRightsManagementOwner
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Mode parameter specifies the action and notification level of the auto-labeling policy.')]
     [ValidateSet('Enable', 'Disable', 'TestWithNotifications', 'TestWithoutNotifications')]
     [System.String] $Mode
@@ -189,6 +193,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
                 ExchangeLocation                  = $policy.ExchangeLocation.Name
                 AddExchangeLocation               = $policy.AddExchangeLocation
                 RemoveExchangeLocation            = $policy.RemoveExchangeLocation
+                ExternalMailRightsManagementOwner = $policy.ExternalMailRightsManagementOwner
                 Mode                              = $policy.Mode
                 OneDriveLocation                  = $policy.OneDriveLocation.Name
                 AddOneDriveLocation               = $policy.AddOneDriveLocation
@@ -244,6 +249,11 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
                 Write-Verbose 'SharePoint or OneDrive location has been specified. Changing Mode to TestWithoutNotifications.'
                 $boundParameters.Mode = 'TestWithoutNotifications'
             }
+        }
+
+        if ($boundParameters.ContainsKey('ExternalMailRightsManagementOwner') -and [System.String]::IsNullOrEmpty($this.ExternalMailRightsManagementOwner))
+        {
+            $boundParameters.ExternalMailRightsManagementOwner = $null
         }
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
