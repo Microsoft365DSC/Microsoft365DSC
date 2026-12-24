@@ -128,6 +128,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
         }
 
         It 'records the version of the module instead of the proxy version' {
+            Mock -CommandName Get-Module -MockWith { }
             Mock -CommandName Get-Module -ParameterFilter { $Name -eq 'ExchangeOnlineManagement' -and -not $ListAvailable } -MockWith {
                 [PSCustomObject]@{ Name = 'ExchangeOnlineManagement'; Version = [System.Version] '3.9.2' }
                 [PSCustomObject]@{ Name = 'ExchangeOnlineManagement'; Version = [System.Version] '3.11.1' }
