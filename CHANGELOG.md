@@ -101,6 +101,8 @@
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
+* O365ExternalConnection
+  * Added property `EnabledContentExperiences`.
 * SCDLPComplianceRule
   * Added properties `DocumentMatchesPatterns`, `DocumentSizeOver`,
     `EncryptRMSTemplate`, `EvaluateRulePerComponent`, `ExceptIfAccessScope`,
