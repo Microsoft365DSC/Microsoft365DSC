@@ -452,8 +452,6 @@ class AADRoleSetting : M365DSCResourceBase
 
     [void] Set()
     {
-        $primaryApprovers = $null
-        $params = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -489,494 +487,199 @@ class AADRoleSetting : M365DSCResourceBase
         $roles = Get-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $Policy.PolicyId `
             -ErrorAction SilentlyContinue
 
+        $boundParameters = $this.GetBoundParameters()
+        $notificationPrefixes = @{
+            'Notification_Admin_Admin_Eligibility'      = 'EligibleAlertNotification'
+            'Notification_Requestor_Admin_Eligibility'  = 'EligibleAssigneeNotification'
+            'Notification_Approver_Admin_Eligibility'   = 'EligibleApproveNotification'
+            'Notification_Admin_Admin_Assignment'       = 'ActiveAlertNotification'
+            'Notification_Requestor_Admin_Assignment'   = 'ActiveAssigneeNotification'
+            'Notification_Approver_Admin_Assignment'    = 'ActiveApproveNotification'
+            'Notification_Admin_EndUser_Assignment'     = 'EligibleAssignmentAlertNotification'
+            'Notification_Requestor_EndUser_Assignment' = 'EligibleAssignmentAssigneeNotification'
+        }
+        $enablementProperties = @{
+            'Enablement_EndUser_Assignment' = @{
+                Justification             = 'ActivationReqJustification'
+                Ticketing                 = 'ActivationReqTicket'
+                MultiFactorAuthentication = 'ActivationReqMFA'
+            }
+            'Enablement_Admin_Assignment'   = @{
+                Justification             = 'AssignmentReqJustification'
+                MultiFactorAuthentication = 'AssignmentReqMFA'
+            }
+            'Enablement_Admin_Eligibility'  = @{
+                Justification             = 'EligibilityAssignmentReqJustification'
+                MultiFactorAuthentication = 'EligibilityAssignmentReqMFA'
+            }
+        }
+        $expirationProperties = @{
+            'Expiration_EndUser_Assignment' = @{
+                maximumDuration = 'ActivationMaxDuration'
+            }
+            'Expiration_Admin_Eligibility'  = @{
+                isExpirationRequired = 'PermanentEligibleAssignmentisExpirationRequired'
+                maximumDuration      = 'ExpireEligibleAssignment'
+            }
+            'Expiration_Admin_Assignment'   = @{
+                isExpirationRequired = 'PermanentActiveAssignmentisExpirationRequired'
+                maximumDuration      = 'ExpireActiveAssignment'
+            }
+        }
+
         foreach ($role in $roles)
         {
-            $odatatype = $role.'@odata.type'
-            if ($role.id -match 'Notification_Admin_Admin_Eligibility')
+            $ruleValues = @{}
+            if ($notificationPrefixes.ContainsKey($role.Id))
             {
-                if ($this.GetBoundParameters().ContainsKey('EligibleAlertNotificationOnlyCritical') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleAlertNotificationDefaultRecipient') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleAlertNotificationAdditionalRecipient'))
+                $prefix = $notificationPrefixes[$role.Id]
+                $isRuleConfigured = $boundParameters.ContainsKey("$($prefix)OnlyCritical") `
+                    -or $boundParameters.ContainsKey("$($prefix)DefaultRecipient") `
+                    -or $boundParameters.ContainsKey("$($prefix)AdditionalRecipient")
+                if ($isRuleConfigured)
                 {
-                    Write-Verbose -Message 'Handle Send notifications when members are assigned as eligible to this role: Role assignment alert'
-                    $notificationLevel = if ($this.EligibleAlertNotificationOnlyCritical -eq 'True')
-                    {
-                        'Critical'
+                    $ruleValues = @{
+                        recipientType              = $role.recipientType
+                        notificationType           = 'Email'
+                        notificationLevel          = $role.notificationLevel
+                        isDefaultRecipientsEnabled = $role.isDefaultRecipientsEnabled
+                        notificationRecipients     = @($role.notificationRecipients)
                     }
-                    else
+                    if ($boundParameters.ContainsKey("$($prefix)OnlyCritical"))
                     {
-                        'All'
+                        $ruleValues.notificationLevel = if ($boundParameters["$($prefix)OnlyCritical"]) { 'Critical' } else { 'All' }
                     }
-                    $isDefaultRecipientsEnabled = $this.EligibleAlertNotificationDefaultRecipient
-                    $notificationRecipients = @($this.EligibleAlertNotificationAdditionalRecipient)
-                    $params = @{
-                        '@odata.type'                = $odatatype
-                        'recipientType'              = 'Admin'
-                        'notificationType'           = 'Email'
-                        'notificationLevel'          = $notificationLevel
-                        'isDefaultRecipientsEnabled' = $isDefaultRecipientsEnabled
-                        'notificationRecipients'     = $notificationRecipients
-                        target                       = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
+                    if ($boundParameters.ContainsKey("$($prefix)DefaultRecipient"))
+                    {
+                        $ruleValues.isDefaultRecipientsEnabled = $boundParameters["$($prefix)DefaultRecipient"]
+                    }
+                    if ($boundParameters.ContainsKey("$($prefix)AdditionalRecipient"))
+                    {
+                        $ruleValues.notificationRecipients = @($boundParameters["$($prefix)AdditionalRecipient"])
                     }
                 }
             }
-            elseif ($role.id -match 'Notification_Requestor_Admin_Eligibility')
+            elseif ($enablementProperties.ContainsKey($role.Id))
             {
-                if ($this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationOnlyCritical') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationDefaultRecipient') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationAdditionalRecipient'))
+                $properties = $enablementProperties[$role.Id]
+                $configuredRules = @($properties.Keys | Where-Object -FilterScript { $boundParameters.ContainsKey($properties[$_]) })
+                if ($configuredRules.Count -gt 0)
                 {
-                    Write-Verbose -Message 'Handle Send notifications when members are assigned as eligible to this role: Notification to the assigned user (assignee)'
-                    $notificationLevel = if ($this.EligibleAssigneeNotificationOnlyCritical -eq 'True')
-                    {
-                        'Critical'
-                    }
-                    else
-                    {
-                        'All'
-                    }
-                    $isDefaultRecipientsEnabled = $this.EligibleAssigneeNotificationDefaultRecipient
-                    $notificationRecipients = @($this.EligibleAssigneeNotificationAdditionalRecipient)
-                    $params = @{
-                        '@odata.type'                = $odatatype
-                        'recipientType'              = 'Requestor'
-                        'notificationType'           = 'Email'
-                        'notificationLevel'          = $notificationLevel
-                        'isDefaultRecipientsEnabled' = $isDefaultRecipientsEnabled
-                        'notificationRecipients'     = $notificationRecipients
-                        target                       = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
+                    $enabledRules = @($role.enabledRules | Where-Object -FilterScript { $_ -notin $configuredRules })
+                    $enabledRules += @($configuredRules | Where-Object -FilterScript { $boundParameters[$properties[$_]] })
+                    $ruleValues = @{
+                        enabledRules = [System.String[]]$enabledRules
                     }
                 }
             }
-            elseif ($role.id -match 'Notification_Approver_Admin_Eligibility')
+            elseif ($expirationProperties.ContainsKey($role.Id))
             {
-                if ($this.GetBoundParameters().ContainsKey('EligibleApproveNotificationOnlyCritical') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleApproveNotificationDefaultRecipient') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleApproveNotificationAdditionalRecipient'))
+                $properties = $expirationProperties[$role.Id]
+                $configuredValues = @($properties.Keys | Where-Object -FilterScript { $boundParameters.ContainsKey($properties[$_]) })
+                if ($configuredValues.Count -gt 0)
                 {
-                    Write-Verbose -Message 'Handle Send notifications when members are assigned as eligible to this role: Request to approve a role assignment renewal/extension'
-                    $notificationLevel = if ($this.EligibleApproveNotificationOnlyCritical -eq 'True')
+                    foreach ($name in $properties.Keys)
                     {
-                        'Critical'
-                    }
-                    else
-                    {
-                        'All'
-                    }
-                    $isDefaultRecipientsEnabled = $this.EligibleApproveNotificationDefaultRecipient
-                    $notificationRecipients = @($this.EligibleApproveNotificationAdditionalRecipient)
-                    $params = @{
-                        '@odata.type'                = $odatatype
-                        'recipientType'              = 'Approver'
-                        'notificationType'           = 'Email'
-                        'notificationLevel'          = $notificationLevel
-                        'isDefaultRecipientsEnabled' = $isDefaultRecipientsEnabled
-                        'notificationRecipients'     = $notificationRecipients
-                        target                       = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
+                        $ruleValues[$name] = if ($name -in $configuredValues) { $boundParameters[$properties[$name]] } else { $role.$name }
                     }
                 }
             }
-            elseif ($role.id -match 'Notification_Admin_Admin_Assignment')
+            elseif ($role.Id -eq 'Approval_EndUser_Assignment')
             {
-                if ($this.GetBoundParameters().ContainsKey('ActiveAlertNotificationOnlyCritical') `
-                        -and $this.GetBoundParameters().ContainsKey('ActiveAlertNotificationDefaultRecipient') `
-                        -and $this.GetBoundParameters().ContainsKey('ActiveAlertNotificationAdditionalRecipient'))
+                if ($boundParameters.ContainsKey('ApprovaltoActivate') -or $boundParameters.ContainsKey('ActivateApprover'))
                 {
-                    Write-Verbose -Message 'Handle Send notifications when members are assigned as active to this role: Role assignment alert'
-                    $notificationLevel = if ($this.ActiveAlertNotificationOnlyCritical -eq 'True')
+                    $isApprovalRequired = $role.setting.isApprovalRequired
+                    if ($boundParameters.ContainsKey('ApprovaltoActivate'))
                     {
-                        'Critical'
+                        $isApprovalRequired = $this.ApprovaltoActivate
                     }
-                    else
-                    {
-                        'All'
-                    }
-                    $isDefaultRecipientsEnabled = $this.ActiveAlertNotificationDefaultRecipient
-                    $notificationRecipients = @($this.ActiveAlertNotificationAdditionalRecipient)
-                    $params = @{
-                        '@odata.type'                = $odatatype
-                        'recipientType'              = 'Admin'
-                        'notificationType'           = 'Email'
-                        'notificationLevel'          = $notificationLevel
-                        'isDefaultRecipientsEnabled' = $isDefaultRecipientsEnabled
-                        'notificationRecipients'     = $notificationRecipients
-                        target                       = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
-            elseif ($role.id -match 'Notification_Requestor_Admin_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationOnlyCritical') `
-                        -and $this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationDefaultRecipient') `
-                        -and $this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationAdditionalRecipient'))
-                {
-                    Write-Verbose -Message 'Handle Send notifications when members are assigned as active to this role: Notification to the assigned user (assignee)'
-                    $notificationLevel = if ($this.ActiveAssigneeNotificationOnlyCritical -eq 'True')
-                    {
-                        'Critical'
-                    }
-                    else
-                    {
-                        'All'
-                    }
-                    $isDefaultRecipientsEnabled = $this.ActiveAssigneeNotificationDefaultRecipient
-                    $notificationRecipients = @($this.ActiveAssigneeNotificationAdditionalRecipient)
-                    $params = @{
-                        '@odata.type'                = $odatatype
-                        'recipientType'              = 'Requestor'
-                        'notificationType'           = 'Email'
-                        'notificationLevel'          = $notificationLevel
-                        'isDefaultRecipientsEnabled' = $isDefaultRecipientsEnabled
-                        'notificationRecipients'     = $notificationRecipients
-                        target                       = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
-            elseif ($role.id -match 'Notification_Approver_Admin_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('ActiveApproveNotificationOnlyCritical') `
-                        -and $this.GetBoundParameters().ContainsKey('ActiveApproveNotificationDefaultRecipient') `
-                        -and $this.GetBoundParameters().ContainsKey('ActiveApproveNotificationAdditionalRecipient'))
-                {
-                    Write-Verbose -Message 'Handle Send notifications when members are assigned as active to this role: Request to approve a role assignment renewal/extension'
-                    $notificationLevel = if ($this.ActiveApproveNotificationOnlyCritical -eq 'True')
-                    {
-                        'Critical'
-                    }
-                    else
-                    {
-                        'All'
-                    }
-                    $isDefaultRecipientsEnabled = $this.ActiveApproveNotificationDefaultRecipient
-                    $notificationRecipients = @($this.ActiveApproveNotificationAdditionalRecipient)
-                    $params = @{
-                        '@odata.type'                = $odatatype
-                        'recipientType'              = 'Approver'
-                        'notificationType'           = 'Email'
-                        'notificationLevel'          = $notificationLevel
-                        'isDefaultRecipientsEnabled' = $isDefaultRecipientsEnabled
-                        'notificationRecipients'     = $notificationRecipients
-                        target                       = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
-            elseif ($role.id -match 'Notification_Admin_EndUser_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('EligibleAssignmentAlertNotificationOnlyCritical') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleAssignmentAlertNotificationDefaultRecipient') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleAssignmentAlertNotificationAdditionalRecipient'))
-                {
-                    Write-Verbose -Message 'Handle Send notifications when eligible members activate this role: Role activation alert'
-                    $notificationLevel = if ($this.EligibleAssignmentAlertNotificationOnlyCritical -eq 'True')
-                    {
-                        'Critical'
-                    }
-                    else
-                    {
-                        'All'
-                    }
-                    $isDefaultRecipientsEnabled = $this.EligibleAssignmentAlertNotificationDefaultRecipient
-                    $notificationRecipients = @($this.EligibleAssignmentAlertNotificationAdditionalRecipient)
-                    $params = @{
-                        '@odata.type'                = $odatatype
-                        'recipientType'              = 'Admin'
-                        'notificationType'           = 'Email'
-                        'notificationLevel'          = $notificationLevel
-                        'isDefaultRecipientsEnabled' = $isDefaultRecipientsEnabled
-                        'notificationRecipients'     = $notificationRecipients
-                        target                       = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
-            elseif ($role.id -match 'Notification_Requestor_EndUser_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('EligibleAssignmentAssigneeNotificationOnlyCritical') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleAssignmentAssigneeNotificationDefaultRecipient') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibleAssignmentAssigneeNotificationAdditionalRecipient'))
-                {
-                    Write-Verbose -Message 'Handle Send notifications when eligible members activate this role: Notification to activated user (requestor)'
-                    $notificationLevel = if ($this.EligibleAssignmentAssigneeNotificationOnlyCritical -eq 'True')
-                    {
-                        'Critical'
-                    }
-                    else
-                    {
-                        'All'
-                    }
-                    $isDefaultRecipientsEnabled = $this.EligibleAssignmentAssigneeNotificationDefaultRecipient
-                    $notificationRecipients = @($this.EligibleAssignmentAssigneeNotificationAdditionalRecipient)
-                    $params = @{
-                        '@odata.type'                = $odatatype
-                        'recipientType'              = 'Requestor'
-                        'notificationType'           = 'Email'
-                        'notificationLevel'          = $notificationLevel
-                        'isDefaultRecipientsEnabled' = $isDefaultRecipientsEnabled
-                        'notificationRecipients'     = $notificationRecipients
-                        target                       = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
 
-            elseif ($role.id -match 'Expiration_EndUser_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('ActivationMaxDuration'))
-                {
-                    Write-Verbose -Message 'Handle Activation: Activation maximum duration (hours)'
-                    $params = @{
-                        '@odata.type'     = $odatatype
-                        'id'              = $role.Id
-                        'maximumDuration' = $this.ActivationMaxDuration
-                        target            = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
-            elseif ($role.id -match 'Enablement_EndUser_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('ActivationReqJustification') `
-                        -and $this.GetBoundParameters().ContainsKey('ActivationReqTicket') `
-                        -and $this.GetBoundParameters().ContainsKey('ActivationReqMFA'))
-                {
-                    Write-Verbose -Message 'Handle Activation: Require justification on activation'
-                    [String[]]$enabledrules = @()
-                    if ($this.ActivationReqJustification)
+                    $primaryApprovers = @($role.setting.approvalStages.primaryApprovers | Where-Object -FilterScript { $null -ne $_ })
+                    if ($boundParameters.ContainsKey('ActivateApprover'))
                     {
-                        $enabledrules += 'Justification'
+                        $primaryApprovers = @($this.ActivateApprover | ForEach-Object -Process { $this.GetApprover($_) })
                     }
-                    if ($this.ActivationReqTicket)
-                    {
-                        $enabledrules += 'Ticketing'
-                    }
-                    if ($this.ActivationReqMFA)
-                    {
-                        $enabledrules += 'MultiFactorAuthentication'
-                    }
-                    $params = @{
-                        '@odata.type'  = $odatatype
-                        'id'           = $role.Id
-                        'enabledRules' = $enabledrules
-                        target         = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
 
-            elseif ($role.Id -match 'Approval_EndUser_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('ApprovaltoActivate') `
-                        -and $this.GetBoundParameters().ContainsKey('ActivateApprover'))
-                {
-                    Write-Verbose -Message 'Handle Activation: Require approval to activate / Approvers'
-                    $isApprovalRequired = $this.ApprovaltoActivate
-                    if ($this.ActivateApprover.Count -gt 0)
-                    {
-                        $primaryApprovers = @()
-                        foreach ($item in $this.ActivateApprover)
-                        {
-                            #is not a guid try with user
-                            $userFilter = "UserPrincipalName eq '" + $item + "'"
-                            $user = Get-MgUser -Filter $userFilter
-                            if ($null -ne $user)
-                            {
-                                $ActivateApprovers = @{}
-                                $ActivateApprovers.Add('@odata.type', '#microsoft.graph.singleUser')
-                                $ActivateApprovers.Add('userId', $user.Id)
-                                $primaryApprovers += $ActivateApprovers
-                                $user = $null
-                            }
-                            else
-                            {
-                                Write-Verbose -Message "User '$item' not found, trying with group"
-
-                                $groupFilter = "displayName eq '" + $item + "'"
-                                $group = Get-MgGroup -Filter $groupFilter
-                                if ($null -ne $group)
-                                {
-                                    $ActivateApprovers = @{}
-                                    $ActivateApprovers.Add('@odata.type', '#microsoft.graph.groupMembers')
-                                    $ActivateApprovers.Add('groupId', $group.Id)
-                                    $primaryApprovers += $ActivateApprovers
-                                    $group = $null
+                    $ruleValues = @{
+                        setting = @{
+                            isApprovalRequired               = $isApprovalRequired
+                            isApprovalRequiredForExtension   = $false
+                            isRequestorJustificationRequired = $true
+                            approvalMode                     = 'SingleStage'
+                            approvalStages                   = @(
+                                @{
+                                    approvalStageTimeOutInDays      = 1
+                                    isApproverJustificationRequired = $true
+                                    escalationTimeInMinutes         = 0
+                                    isEscalationEnabled             = $false
+                                    primaryApprovers                = $primaryApprovers
+                                    escalationApprovers             = @()
                                 }
-                                else
-                                {
-                                    throw "Group '$item' not found. Cannot add as approver."
-                                }
-                            }
-                        }
-                    }
-                    $approvalStages = @{}
-                    $approvalStages.Add('approvalStageTimeOutInDays', '1')
-                    $approvalStages.Add('isApproverJustificationRequired', 'true')
-                    $approvalStages.Add('escalationTimeInMinutes', '0')
-                    $approvalStages.Add('isEscalationEnabled', 'False')
-
-                    if ($primaryApprovers.Count -gt 0)
-                    {
-                        $approvalStages.Add('primaryApprovers', @($primaryApprovers))
-                    }
-                    else
-                    {
-                        $approvalStages.Add('primaryApprovers', @())
-                    }
-                    $approvalStages.Add('escalationApprovers', @())
-
-                    $setting = @{}
-                    $setting.Add('isApprovalRequired', $isApprovalRequired)
-                    $setting.Add('isApprovalRequiredForExtension', 'false')
-                    $setting.Add('isRequestorJustificationRequired', 'true')
-                    $setting.Add('approvalMode', 'SingleStage')
-                    $setting.Add('approvalStages', @($approvalStages))
-
-                    $params = @{
-                        '@odata.type' = $odatatype
-                        'id'          = $role.Id
-                        'setting'     = $setting
-                        target        = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
+                            )
                         }
                     }
                 }
             }
-
-            elseif ($role.id -match 'Expiration_Admin_Eligibility')
+            elseif ($role.Id -eq 'AuthenticationContext_EndUser_Assignment')
             {
-                if ($this.GetBoundParameters().ContainsKey('PermanentEligibleAssignmentisExpirationRequired') `
-                        -and $this.GetBoundParameters().ContainsKey('ExpireEligibleAssignment'))
+                if ($boundParameters.ContainsKey('AuthenticationContextRequired') -or $boundParameters.ContainsKey('AuthenticationContextId'))
                 {
-                    Write-Verbose -Message 'Handle Assignment: Allow permanent eligible assignment / Expire eligible assignments after'
-                    $params = @{
-                        '@odata.type'          = $odatatype
-                        'id'                   = $role.Id
-                        'isExpirationRequired' = $this.PermanentEligibleAssignmentisExpirationRequired
-                        'maximumDuration'      = $this.ExpireEligibleAssignment
-                        target                 = @{
-                            '@odata.type' = 'microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
+                    $ruleValues = @{
+                        isEnabled  = $role.isEnabled
+                        claimValue = $role.claimValue
+                    }
+                    if ($boundParameters.ContainsKey('AuthenticationContextRequired'))
+                    {
+                        $ruleValues.isEnabled = $this.AuthenticationContextRequired
+                    }
+                    if ($boundParameters.ContainsKey('AuthenticationContextId'))
+                    {
+                        $ruleValues.claimValue = $this.AuthenticationContextId
                     }
                 }
             }
 
-            elseif ($role.id -match 'Expiration_Admin_Assignment')
+            if ($ruleValues.Count -gt 0)
             {
-                if ($this.GetBoundParameters().ContainsKey('PermanentActiveAssignmentisExpirationRequired') `
-                        -and $this.GetBoundParameters().ContainsKey('ExpireActiveAssignment'))
-                {
-                    Write-Verbose -Message 'Handle Assignment: Allow permanent active assignment / Expire active assignments after'
-                    $params = @{
-                        '@odata.type'          = $odatatype
-                        'id'                   = $role.Id
-                        'isExpirationRequired' = $this.PermanentActiveAssignmentisExpirationRequired
-                        'maximumDuration'      = $this.ExpireActiveAssignment
-                        target                 = @{
-                            '@odata.type' = 'microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
+                Write-Verbose -Message "Updating rule {$($role.Id)} of role {$($this.DisplayName)}"
+                $params = @{
+                    '@odata.type' = $role.'@odata.type'
+                    id            = $role.Id
+                    target        = @{
+                        '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
                     }
                 }
+                Update-MgBetaPolicyRoleManagementPolicyRule `
+                    -UnifiedRoleManagementPolicyId $Policy.PolicyId `
+                    -UnifiedRoleManagementPolicyRuleId $role.Id `
+                    -BodyParameter ($params + $ruleValues) `
+                    -ErrorAction Stop
             }
+        }
+    }
 
-            elseif ($role.id -match 'Enablement_Admin_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('AssignmentReqJustification') `
-                        -and $this.GetBoundParameters().ContainsKey('AssignmentReqMFA'))
-                {
-                    Write-Verbose -Message 'Handle Assignment: Require Azure Multi-Factor Authentication on active assignment / Require justification on active assignment'
-                    [String[]]$enabledrules = @()
-                    if ($this.AssignmentReqJustification)
-                    {
-                        $enabledrules += 'Justification'
-                    }
-                    if ($this.AssignmentReqMFA)
-                    {
-                        $enabledrules += 'MultiFactorAuthentication'
-                    }
-                    $params = @{
-                        '@odata.type'  = $odatatype
-                        'id'           = $role.Id
-                        'enabledRules' = $enabledrules
-                        target         = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
+    hidden [System.Collections.Hashtable] GetApprover([System.String] $Name)
+    {
+        $escapedName = $Name -replace "'", "''"
+        $user = Get-MgUser -Filter "UserPrincipalName eq '$escapedName'"
+        if ($null -ne $user)
+        {
+            return @{
+                '@odata.type' = '#microsoft.graph.singleUser'
+                userId        = $user.Id
             }
+        }
 
-            elseif ($role.id -match 'Enablement_Admin_Eligibility')
-            {
-                if ($this.GetBoundParameters().ContainsKey('EligibilityAssignmentReqJustification') `
-                        -and $this.GetBoundParameters().ContainsKey('EligibilityAssignmentReqMFA'))
-                {
-                    Write-Verbose -Message 'Handle Assignment: Require Azure Multi-Factor Authentication on eligibility / Require justification on eligibility'
-                    [String[]]$enabledrules = @()
-                    if ($this.EligibilityAssignmentReqJustification)
-                    {
-                        $enabledrules += 'Justification'
-                    }
-                    if ($this.EligibilityAssignmentReqMFA)
-                    {
-                        $enabledrules += 'MultiFactorAuthentication'
-                    }
-                    $params = @{
-                        '@odata.type'  = $odatatype
-                        'id'           = $role.Id
-                        'enabledRules' = $enabledrules
-                        target         = @{
-                            '@odata.type' = '#microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
-            elseif ($role.Id -match 'AuthenticationContext_EndUser_Assignment')
-            {
-                if ($this.GetBoundParameters().ContainsKey('AuthenticationContextRequired') `
-                        -and $this.GetBoundParameters().ContainsKey('AuthenticationContextId'))
-                {
-                    $params = @{
-                        '@odata.type' = $odatatype
-                        'id'          = $role.Id
-                        'isEnabled'   = $true
-                        'claimValue'  = $this.AuthenticationContextId
-                        target        = @{
-                            '@odata.type' = 'microsoft.graph.unifiedRoleManagementPolicyRuleTarget'
-                        }
-                    }
-                }
-            }
+        Write-Verbose -Message "User '$Name' not found, trying with group"
+        $group = Get-MgGroup -Filter "displayName eq '$escapedName'"
+        if ($null -eq $group)
+        {
+            throw "Group '$Name' not found. Cannot add as approver."
+        }
 
-            if ($params.Count -gt 0)
-            {
-                try
-                {
-                    Update-MgBetaPolicyRoleManagementPolicyRule `
-                        -UnifiedRoleManagementPolicyId $Policy.Policyid `
-                        -UnifiedRoleManagementPolicyRuleId $role.id `
-                        -BodyParameter $params `
-                        -ErrorAction Stop
-                }
-                catch
-                {
-                    throw $_
-                }
-                $params = @{}
-            }
+        return @{
+            '@odata.type' = '#microsoft.graph.groupMembers'
+            groupId       = $group.Id
         }
     }
 
