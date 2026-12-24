@@ -89,6 +89,18 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
     ```
 
 25. **Changing a resource's property set means updating its examples.** The files under `Examples/Resources/<ResourceName>/` must configure every configurable non-authentication property. Read [.github/instructions/m365dsc-examples.instructions.md](./.github/instructions/m365dsc-examples.instructions.md) in full before editing anything under `Examples/`, and verify with `Utilities/Measure-M365DSCExampleCoverage.ps1` and the Pester gates in `Tests/QA/`.
+26. **Deprecate a property before removing it.** Removing a property breaks existing configurations and is only allowed in a breaking change release, see [breaking-changes.md](./docs/docs/concepts/breaking-changes.md). When the service no longer accepts a property, keep it in the class and stop sending it. Put the TODO line above its declaration, state the deprecation in its description, and write a warning in `Set()` when it is specified. Exclude it from the comparison and remove it from the examples.
+
+    ```powershell
+    #TODO: Remove during the next breaking change
+    [DscProperty()]
+    [System.ComponentModel.Description('The issuer of the certificate. Deprecated, this property has no effect.')]
+    [System.String] $Issuer
+    ```
+
+    ```powershell
+    Write-Warning -Message "The property 'Issuer' is deprecated and will be ignored. It will be removed in a future release."
+    ```
 
 Quick checklist:
 
