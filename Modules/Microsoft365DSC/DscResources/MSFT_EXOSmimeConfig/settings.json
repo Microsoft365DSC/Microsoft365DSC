@@ -1,0 +1,83 @@
+{
+  "resourceName": "EXOSmimeConfig",
+  "generatedFrom": {
+    "workload": "ExchangeOnline",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "SmimeConfig",
+    "cmdletVerb": "Set",
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "OWACopyRecipientHeaders",
+      "reason": "NotConfigurable",
+      "note": "Microsoft reserves this parameter for internal use."
+    },
+    {
+      "name": "SMIMECertificateIssuingCA",
+      "reason": "Deferred",
+      "note": "Takes a certificate store file as a byte array."
+    }
+  ],
+  "description": "This resource configures the S/MIME settings for Outlook on the web and new Outlook for Windows.",
+  "roles": {
+    "read": [
+      "Global Reader"
+    ],
+    "update": [
+      "Exchange Administrator"
+    ]
+  },
+  "permissions": {
+    "Office 365 Exchange Online": {
+      "application": {
+        "read": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ],
+        "update": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ]
+      }
+    },
+    "exchange": {
+      "requiredRoles": {
+        "read": [
+          "View-Only Configuration"
+        ],
+        "update": [
+          "Organization Configuration"
+        ]
+      },
+      "requiredRoleGroups": {
+        "read": [
+          "View-Only Organization Management"
+        ],
+        "update": [
+          "Organization Management"
+        ]
+      }
+    }
+  },
+  "requiredModules": [],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "ExchangeOnlineManagement",
+      "cmdlets": [
+        "Get-SmimeConfig",
+        "Set-SmimeConfig"
+      ]
+    }
+  ]
+}

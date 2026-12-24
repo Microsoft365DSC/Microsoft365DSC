@@ -348,6 +348,7 @@
     'EXOServicePrincipal',
     'EXOSharedMailbox',
     'EXOSharingPolicy',
+    'EXOSmimeConfig',
     'EXOSmtpDaneInbound',
     'EXOSweepRule',
     'EXOTeamsProtectionPolicy',
