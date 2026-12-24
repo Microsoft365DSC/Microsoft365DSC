@@ -779,7 +779,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     KioskCustomizationSystemErrorWarnings                    = $True
                     KioskCustomizationSystemNavigation                       = 'notConfigured'
                     KioskModeAppOrderEnabled                                 = $True
-                    KioskModeAppPositions                                    = @()
+                    KioskModeAppPositions                                    = @(
+                        ([MSFT_MicrosoftGraphandroiddeviceownerkioskmodeapppositionitem] @{
+                            position = 1
+                            item     = ([MSFT_MicrosoftGraphandroiddeviceownerkioskmodehomescreenitem] @{
+                                odataType     = '#microsoft.graph.androidDeviceOwnerKioskModeApp'
+                                package       = 'com.contoso.app'
+                                className     = 'com.contoso.app.Main'
+                            })
+                        })
+                        ([MSFT_MicrosoftGraphandroiddeviceownerkioskmodeapppositionitem] @{
+                            position = 2
+                            item     = ([MSFT_MicrosoftGraphandroiddeviceownerkioskmodehomescreenitem] @{
+                                odataType        = '#microsoft.graph.androidDeviceOwnerKioskModeManagedFolderReference'
+                                folderIdentifier = 'tools'
+                                folderName       = 'Tools'
+                            })
+                        })
+                    )
                     KioskModeApps                                            = @(
                             ([MSFT_MicrosoftGraphapplistitem] @{
                             appId       = 'FakeStringValue'
@@ -799,7 +816,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     KioskModeGridWidth                                       = 25
                     KioskModeIconSize                                        = 'notConfigured'
                     KioskModeLockHomeScreen                                  = $True
-                    KioskModeManagedFolders                                  = @()
+                    KioskModeManagedFolders                                  = @(
+                        ([MSFT_MicrosoftGraphandroiddeviceownerkioskmodemanagedfolder] @{
+                            folderIdentifier = 'tools'
+                            folderName       = 'Tools'
+                            items            = @(
+                                ([MSFT_MicrosoftGraphandroiddeviceownerkioskmodefolderitem] @{
+                                    odataType     = '#microsoft.graph.androidDeviceOwnerKioskModeWeblink'
+                                    label         = 'Handbook'
+                                    link          = 'https://contoso.com/handbook'
+                                })
+                            )
+                        })
+                    )
                     KioskModeManagedHomeScreenAppSettings                    = @(
                             ([MSFT_MicrosoftGraphandroiddeviceownerkioskmodeapp] @{
                             className                 = 'FakeStringValue'
@@ -1048,7 +1077,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         KioskModeLockHomeScreen                                  = $True
                         KioskModeShowAppNotificationBadge                        = $True
                         SystemWindowsBlocked                                     = $True
-                        KioskModeAppPositions                                    = @()
+                        KioskModeAppPositions                                    = @(
+                            @{
+                                position = 1
+                                item     = @{
+                                    '@odata.type' = '#microsoft.graph.androidDeviceOwnerKioskModeApp'
+                                    package       = 'com.contoso.app'
+                                    className     = 'com.contoso.app.Main'
+                                }
+                            }
+                            @{
+                                position = 2
+                                item     = @{
+                                    '@odata.type'    = '#microsoft.graph.androidDeviceOwnerKioskModeManagedFolderReference'
+                                    folderIdentifier = 'tools'
+                                    folderName       = 'Tools'
+                                }
+                            }
+                        )
                         AzureAdSharedDeviceDataClearApps                         = @(
                             @{
                                 name          = 'FakeStringValue'
@@ -1069,7 +1115,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         PasswordExpirationDays                                   = 25
                         WorkProfilePasswordMinimumNonLetterCharacters            = 25
                         WorkProfilePasswordSignInFailureCountBeforeFactoryReset  = 25
-                        KioskModeManagedFolders                                  = @()
+                        KioskModeManagedFolders                                  = @(
+                            @{
+                                folderIdentifier = 'tools'
+                                folderName       = 'Tools'
+                                items            = @(
+                                    @{
+                                        '@odata.type' = '#microsoft.graph.androidDeviceOwnerKioskModeWeblink'
+                                        label         = 'Handbook'
+                                        link          = 'https://contoso.com/handbook'
+                                    }
+                                )
+                            }
+                        )
                         KioskModeManagedHomeScreenAppSettings                    = @(
                             @{
                                 className                 = 'FakeStringValue'

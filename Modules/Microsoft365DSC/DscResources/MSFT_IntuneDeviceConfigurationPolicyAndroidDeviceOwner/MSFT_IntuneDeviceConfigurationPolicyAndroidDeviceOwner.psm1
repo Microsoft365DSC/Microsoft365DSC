@@ -810,6 +810,34 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 $complexGlobalProxy = $null
             }
 
+            $complexKioskModeAppPositions = @()
+            foreach ($currentValue in $getValue.kioskModeAppPositions)
+            {
+                $complexItem = [ordered]@{}
+                $complexItem.Add('odataType', $currentValue.item.'@odata.type')
+                $complexItem.Add('folderIdentifier', $currentValue.item.folderIdentifier)
+                $complexItem.Add('folderName', $currentValue.item.folderName)
+                $complexItem.Add('className', $currentValue.item.className)
+                $complexItem.Add('package', $currentValue.item.package)
+                $complexItem.Add('label', $currentValue.item.label)
+                $complexItem.Add('link', $currentValue.item.link)
+
+                $currentHash = [ordered]@{}
+                $currentHash.Add('item', $complexItem)
+                $currentHash.Add('position', $currentValue.position)
+                $complexKioskModeAppPositions += $currentHash
+            }
+
+            $complexKioskModeManagedFolders = @()
+            foreach ($currentValue in $getValue.kioskModeManagedFolders)
+            {
+                $currentHash = [ordered]@{}
+                $currentHash.Add('folderIdentifier', $currentValue.folderIdentifier)
+                $currentHash.Add('folderName', $currentValue.folderName)
+                $currentHash.Add('items', $this.GetKioskModeFolderItems($currentValue.items))
+                $complexKioskModeManagedFolders += $currentHash
+            }
+
             $complexKioskModeApps = @()
             $currentValueArray = $getValue.kioskModeApps
             if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
@@ -934,7 +962,7 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 KioskCustomizationSystemErrorWarnings                    = $getValue.kioskCustomizationSystemErrorWarnings
                 KioskCustomizationSystemNavigation                       = $getValue.kioskCustomizationSystemNavigation
                 KioskModeAppOrderEnabled                                 = $getValue.kioskModeAppOrderEnabled
-                KioskModeAppPositions                                    = $getValue.kioskModeAppPositions
+                KioskModeAppPositions                                    = $complexKioskModeAppPositions
                 KioskModeApps                                            = $complexKioskModeApps
                 KioskModeAppsInFolderOrderedByName                       = $getValue.kioskModeAppsInFolderOrderedByName
                 KioskModeBluetoothConfigurationEnabled                   = $getValue.kioskModeBluetoothConfigurationEnabled
@@ -946,7 +974,7 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 KioskModeGridWidth                                       = $getValue.kioskModeGridWidth
                 KioskModeIconSize                                        = $getValue.kioskModeIconSize
                 KioskModeLockHomeScreen                                  = $getValue.kioskModeLockHomeScreen
-                KioskModeManagedFolders                                  = $getValue.kioskModeManagedFolders
+                KioskModeManagedFolders                                  = $complexKioskModeManagedFolders
                 KioskModeManagedHomeScreenAppSettings                    = $complexKioskModeManagedHomeScreenAppSettings
                 KioskModeManagedHomeScreenAutoSignout                    = $getValue.kioskModeManagedHomeScreenAutoSignout
                 KioskModeManagedHomeScreenInactiveSignOutDelayInSeconds  = $getValue.kioskModeManagedHomeScreenInactiveSignOutDelayInSeconds
@@ -1542,6 +1570,23 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
         # Every code path must return in a method with a declared return type.
         return ''
     }
+
+    hidden [System.Object[]] GetKioskModeFolderItems([System.Object[]] $FolderItems)
+    {
+        $complexItems = @()
+        foreach ($folderItem in $FolderItems)
+        {
+            $currentHash = [ordered]@{}
+            $currentHash.Add('odataType', $folderItem.'@odata.type')
+            $currentHash.Add('className', $folderItem.className)
+            $currentHash.Add('package', $folderItem.package)
+            $currentHash.Add('label', $folderItem.label)
+            $currentHash.Add('link', $folderItem.link)
+            $complexItems += $currentHash
+        }
+
+        return $complexItems
+    }
 }
 
 class MSFT_MicrosoftGraphandroiddeviceownerdelegatedscopeappsetting
@@ -1727,7 +1772,7 @@ class MSFT_MicrosoftGraphandroiddeviceownerkioskmodehomescreenitem
 {
     [DscProperty()]
     [System.ComponentModel.Description('Type of the item.')]
-    [ValidateSet('#microsoft.graph.androidDeviceOwnerKioskModeApp', '#microsoft.graph.androidDeviceOwnerKioskModeWeblink', '#microsoft.graph.androidDeviceOwnerKioskModeManagedFolder')]
+    [ValidateSet('#microsoft.graph.androidDeviceOwnerKioskModeApp', '#microsoft.graph.androidDeviceOwnerKioskModeWeblink', '#microsoft.graph.androidDeviceOwnerKioskModeManagedFolder', '#microsoft.graph.androidDeviceOwnerKioskModeManagedFolderReference')]
     [System.String] $odataType
 
     [DscProperty()]

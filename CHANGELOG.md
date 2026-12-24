@@ -108,6 +108,11 @@
   * Initial release.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
+* IntuneDeviceConfigurationPolicyAndroidDeviceOwner
+  * Fixed an issue where policies with `KioskModeAppPositions` or
+    `KioskModeManagedFolders` could not be retrieved.
+  * Added the item type `#microsoft.graph.androidDeviceOwnerKioskModeManagedFolderReference`
+    to `KioskModeAppPositions`.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
 * O365ExternalConnection
