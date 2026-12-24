@@ -579,10 +579,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Values are not in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    ActivateApprover                                          = @()
                     ActivationMaxDuration                                     = 'PT8H'
                     ActivationReqJustification                                = $False
-                    ActivationReqMFA                                          = $True
                     ActivationReqTicket                                       = $False
                     ActiveAlertNotificationAdditionalRecipient                = @()
                     ActiveAlertNotificationDefaultRecipient                   = $True
@@ -603,7 +601,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EligibilityAssignmentReqMFA                               = $False
                     EligibleAlertNotificationAdditionalRecipient              = @()
                     EligibleAlertNotificationDefaultRecipient                 = $True
-                    EligibleAlertNotificationOnlyCritical                     = $False
                     EligibleApproveNotificationAdditionalRecipient            = @()
                     EligibleApproveNotificationDefaultRecipient               = $True
                     EligibleApproveNotificationOnlyCritical                   = $False
@@ -617,7 +614,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EligibleAssignmentAssigneeNotificationDefaultRecipient    = $True
                     EligibleAssignmentAssigneeNotificationOnlyCritical        = $False
                     ExpireActiveAssignment                                    = 'P180D'
-                    ExpireEligibleAssignment                                  = 'P365D'
                     Id                                                        = 'Group_81c3d8db-c61c-4dd7-bf63-a9a184f04e50_7aa8de6e-dc91-434d-a18b-b67ce4d9bc45_owner'
                     PermanentActiveAssignmentisExpirationRequired             = $False
                     PermanentEligibleAssignmentisExpirationRequired           = $False
@@ -634,6 +630,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADPIMGroupSetting' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Update-MgBetaPolicyRoleManagementPolicyRule' -Exactly 15
+                Should -Invoke -CommandName 'Update-MgBetaPolicyRoleManagementPolicyRule' -Exactly 1 -ParameterFilter {
+                    $UnifiedRoleManagementPolicyRuleId -eq 'Enablement_EndUser_Assignment' -and
+                    ($BodyParameter.enabledRules -join ',') -eq 'MultiFactorAuthentication'
+                }
                 Should -Invoke -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Invoke-M365DSCGraphBatchRequest -Exactly 1
             }
