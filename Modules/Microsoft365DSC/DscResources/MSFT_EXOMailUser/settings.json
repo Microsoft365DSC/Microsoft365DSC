@@ -1,0 +1,117 @@
+{
+  "resourceName": "EXOMailUser",
+  "generatedFrom": {
+    "workload": "ExchangeOnline",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "MailUser",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "BypassModerationFromSendersOrMembers",
+      "reason": "NotConfigurable",
+      "note": "Exchange Online keeps the previous senders when the list is emptied."
+    },
+    {
+      "name": "FirstName",
+      "reason": "OwnedByOtherResource",
+      "note": "AADUser manages the personal details of the user."
+    },
+    {
+      "name": "Initials",
+      "reason": "OwnedByOtherResource",
+      "note": "AADUser manages the personal details of the user."
+    },
+    {
+      "name": "JournalArchiveAddress",
+      "reason": "NotConfigurable",
+      "note": "Exchange Online rejects a change once an address is set."
+    },
+    {
+      "name": "LastName",
+      "reason": "OwnedByOtherResource",
+      "note": "AADUser manages the personal details of the user."
+    },
+    {
+      "name": "MailboxRegion",
+      "reason": "NotConfigurable",
+      "note": "Only accepts the regions the tenant is licensed for."
+    },
+    {
+      "name": "RecipientLimits",
+      "reason": "NotConfigurable",
+      "note": "Only takes effect in Exchange Server."
+    },
+    {
+      "name": "RejectMessagesFromSendersOrMembers",
+      "reason": "NotConfigurable",
+      "note": "Exchange Online keeps the previous senders when the list is emptied."
+    }
+  ],
+  "description": "This resource configures the mail users in Exchange Online.",
+  "roles": {
+    "read": [
+      "Global Reader"
+    ],
+    "update": [
+      "Exchange Administrator"
+    ]
+  },
+  "permissions": {
+    "Office 365 Exchange Online": {
+      "application": {
+        "read": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ],
+        "update": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ]
+      }
+    },
+    "exchange": {
+      "requiredRoles": {
+        "read": [
+          "View-Only Recipients"
+        ],
+        "update": [
+          "Mail Recipient Creation",
+          "Mail Recipients"
+        ]
+      },
+      "requiredRoleGroups": {
+        "read": [
+          "View-Only Organization Management"
+        ],
+        "update": [
+          "Recipient Management"
+        ]
+      }
+    }
+  },
+  "requiredModules": [],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Data",
+  "commands": [
+    {
+      "module": "ExchangeOnlineManagement",
+      "cmdlets": [
+        "Get-MailUser",
+        "Get-Recipient",
+        "New-MailUser",
+        "Remove-MailUser",
+        "Set-MailUser"
+      ]
+    }
+  ]
+}

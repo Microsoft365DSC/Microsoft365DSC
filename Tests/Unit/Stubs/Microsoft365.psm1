@@ -523,6 +523,49 @@ function Get-DlpKeywordDictionary
     )
 }
 
+function Get-MailUser
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Anr,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $HVEAccount,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $OrganizationalUnit,
+
+        [Parameter()]
+        [System.Object]
+        $ResultSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $SharedWithMailUser,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $SoftDeletedMailUser,
+
+        [Parameter()]
+        [System.String]
+        $SortBy
+    )
+}
+
 function Get-PhishSimOverridePolicy
 {
     [CmdletBinding()]
@@ -866,6 +909,109 @@ function New-DlpSensitiveInformationType
         $FileData
     )
 }
+function New-MailUser
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Alias,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $ExternalEmailAddress,
+
+        [Parameter()]
+        [System.String]
+        $FederatedIdentity,
+
+        [Parameter()]
+        [System.String]
+        $FirstName,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $HVEAccount,
+
+        [Parameter()]
+        [System.String]
+        $ImmutableId,
+
+        [Parameter()]
+        [System.String]
+        $Initials,
+
+        [Parameter()]
+        [System.String]
+        $LastName,
+
+        [Parameter()]
+        [System.Object]
+        $MacAttachmentFormat,
+
+        [Parameter()]
+        [System.String]
+        $MailboxRegion,
+
+        [Parameter()]
+        [System.Object]
+        $MessageBodyFormat,
+
+        [Parameter()]
+        [System.Object]
+        $MessageFormat,
+
+        [Parameter()]
+        [System.Object]
+        $MicrosoftOnlineServicesID,
+
+        [Parameter()]
+        [System.Object]
+        $ModeratedBy,
+
+        [Parameter()]
+        [System.Boolean]
+        $ModerationEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $OrganizationalUnit,
+
+        [Parameter()]
+        [System.Security.SecureString]
+        $Password,
+
+        [Parameter()]
+        [System.Object]
+        $PrimarySmtpAddress,
+
+        [Parameter()]
+        [System.Boolean]
+        $RemotePowerShellEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $SendModerationNotifications,
+
+        [Parameter()]
+        [System.Boolean]
+        $UsePreferMessageFormat,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function New-PhishSimOverridePolicy
 {
     [CmdletBinding()]
@@ -1106,6 +1252,25 @@ function Remove-DlpKeywordDictionary
         [Parameter()]
         [System.Object]
         $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MailUser
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PermanentlyDelete,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
@@ -1546,6 +1711,325 @@ function Remove-DlpSensitiveInformationTypeRulePackage
         [Parameter()]
         [System.Object]
         $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-MailUser
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $AcceptMessagesOnlyFrom,
+
+        [Parameter()]
+        [System.Object]
+        $AcceptMessagesOnlyFromDLMembers,
+
+        [Parameter()]
+        [System.Object]
+        $AcceptMessagesOnlyFromSendersOrMembers,
+
+        [Parameter()]
+        [System.String]
+        $Alias,
+
+        [Parameter()]
+        [System.Guid]
+        $ArchiveGuid,
+
+        [Parameter()]
+        [System.Object]
+        $BypassModerationFromSendersOrMembers,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute1,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute10,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute11,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute12,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute13,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute14,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute15,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute2,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute3,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute4,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute5,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute6,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute7,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute8,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute9,
+
+        [Parameter()]
+        [System.Object]
+        $DataEncryptionPolicy,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $EmailAddresses,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $EnableLitigationHoldForMigration,
+
+        [Parameter()]
+        [System.Guid]
+        $ExchangeGuid,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ExcludeFromAllHolds,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ExcludeFromAllOrgHolds,
+
+        [Parameter()]
+        [System.String[]]
+        $ExcludeFromOrgHolds,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute1,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute2,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute3,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute4,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute5,
+
+        [Parameter()]
+        [System.Object]
+        $ExternalEmailAddress,
+
+        [Parameter()]
+        [System.String]
+        $FederatedIdentity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ForceUpgrade,
+
+        [Parameter()]
+        [System.Object]
+        $GrantSendOnBehalfTo,
+
+        [Parameter()]
+        [System.Boolean]
+        $HiddenFromAddressListsEnabled,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $HVEAccount,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $ImmutableId,
+
+        [Parameter()]
+        [System.Object]
+        $JournalArchiveAddress,
+
+        [Parameter()]
+        [System.Object]
+        $MacAttachmentFormat,
+
+        [Parameter()]
+        [System.String]
+        $MailboxRegion,
+
+        [Parameter()]
+        [System.String]
+        $MailTip,
+
+        [Parameter()]
+        [System.Object]
+        $MailTipTranslations,
+
+        [Parameter()]
+        [System.Object]
+        $MaxReceiveSize,
+
+        [Parameter()]
+        [System.Object]
+        $MaxSendSize,
+
+        [Parameter()]
+        [System.Object]
+        $MessageBodyFormat,
+
+        [Parameter()]
+        [System.Object]
+        $MessageFormat,
+
+        [Parameter()]
+        [System.Object]
+        $MicrosoftOnlineServicesID,
+
+        [Parameter()]
+        [System.Object]
+        $ModeratedBy,
+
+        [Parameter()]
+        [System.Boolean]
+        $ModerationEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PrimarySmtpAddress,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RecalculateInactiveMailUser,
+
+        [Parameter()]
+        [System.Object]
+        $RecipientLimits,
+
+        [Parameter()]
+        [System.Object]
+        $RejectMessagesFrom,
+
+        [Parameter()]
+        [System.Object]
+        $RejectMessagesFromDLMembers,
+
+        [Parameter()]
+        [System.Object]
+        $RejectMessagesFromSendersOrMembers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveComplianceTagHoldApplied,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveDelayHoldApplied,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveDelayReleaseHoldApplied,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveDisabledArchive,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveLitigationHoldEnabled,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveMailboxProvisioningConstraint,
+
+        [Parameter()]
+        [System.String[]]
+        $RemoveOrphanedHolds,
+
+        [Parameter()]
+        [System.Boolean]
+        $RequireSenderAuthenticationEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $SendModerationNotifications,
+
+        [Parameter()]
+        [System.String]
+        $SimpleDisplayName,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UnblockForwardSyncPostCrossTenantMigration,
+
+        [Parameter()]
+        [System.Object]
+        $UseMapiRichTextFormat,
+
+        [Parameter()]
+        [System.Boolean]
+        $UsePreferMessageFormat,
+
+        [Parameter()]
+        [System.Object]
+        $UserCertificate,
+
+        [Parameter()]
+        [System.Object]
+        $UserSMimeCertificate,
+
+        [Parameter()]
+        [System.Object]
+        $WindowsEmailAddress,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]

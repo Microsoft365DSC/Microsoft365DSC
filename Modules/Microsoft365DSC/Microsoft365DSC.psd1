@@ -308,6 +308,7 @@
     'EXOMailboxPlan',
     'EXOMailboxSettings',
     'EXOMailContact',
+    'EXOMailUser',
     'EXOMalwareFilterPolicy',
     'EXOMalwareFilterRule',
     'EXOManagementRole',
