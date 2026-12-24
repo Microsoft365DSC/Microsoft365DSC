@@ -98237,6 +98237,14 @@ function New-DlpCompliancePolicy
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $EnforcementPlanes,
+
+        [Parameter()]
+        [System.Object]
+        $Locations,
+
+        [Parameter()]
         [System.String]
         $DisplayName,
 
@@ -101268,6 +101276,14 @@ function Set-DlpCompliancePolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $EnforcementPlanes,
+
+        [Parameter()]
+        [System.Object]
+        $Locations,
+
         [Parameter()]
         [System.String]
         $DisplayName,

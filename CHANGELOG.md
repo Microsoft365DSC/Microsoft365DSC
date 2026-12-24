@@ -109,6 +109,8 @@
   * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
     `DocumentSizeOver`, `ExceptIfContentPropertyContainsWords`,
     `ExceptIfDocumentNameMatchesWords` and `ExceptIfDocumentSizeOver`.
+* SCDLPCompliancePolicy
+  * Added properties `EnforcementPlanes` and `Locations`.
 * SCDLPComplianceRule
   * Added properties `DocumentMatchesPatterns`, `DocumentSizeOver`,
     `EncryptRMSTemplate`, `EvaluateRulePerComponent`, `ExceptIfAccessScope`,
