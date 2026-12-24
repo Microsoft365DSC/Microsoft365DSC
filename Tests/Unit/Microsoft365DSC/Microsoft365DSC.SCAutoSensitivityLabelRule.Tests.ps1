@@ -139,6 +139,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     DocumentIsUnsupported                = $False
                     Ensure                               = 'Present'
                     ExceptIfDocumentIsPasswordProtected  = $False
+                    DocumentNameMatchesWords             = @('invoice', 'payroll')
+                    DocumentSizeOver                     = '10MB'
                     ExceptIfDocumentIsUnsupported        = $False
                     ExceptIfHeaderMatchesPatterns        = [MSFT_SCHeaderPattern] @{ Name = 'X-Contoso-Approval'; Value = 'Approved' }
                     ExceptIfProcessingLimitExceeded      = $False
@@ -169,6 +171,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         DocumentIsPasswordProtected          = $False
                         DocumentIsUnsupported                = $False
                         ExceptIfDocumentIsPasswordProtected  = $False
+                        DocumentNameMatchesWords             = @('payroll', 'invoice')
+                        DocumentSizeOver                     = '10 MB'
                         ExceptIfDocumentIsUnsupported        = $False
                         ExceptIfHeaderMatchesPatterns        = @{ 'X-Contoso-Approval' = 'Approved' }
                         ExceptIfProcessingLimitExceeded      = $False
@@ -206,6 +210,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     DocumentIsUnsupported               = $False
                     Ensure                              = 'Present'
                     ExceptIfDocumentIsPasswordProtected = $False
+                    DocumentNameMatchesWords            = @('invoice')
+                    DocumentSizeOver                    = '20MB'
                     ExceptIfDocumentIsUnsupported       = $False
                     ExceptIfProcessingLimitExceeded     = $False
                     Name                                = 'TestRule'
@@ -233,6 +239,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         DocumentIsPasswordProtected         = $False
                         DocumentIsUnsupported               = $False
                         ExceptIfDocumentIsPasswordProtected = $True; # Drift
+                        DocumentNameMatchesWords            = @('payroll')
+                        DocumentSizeOver                    = '10 MB'
                         ExceptIfDocumentIsUnsupported       = $False
                         ExceptIfProcessingLimitExceeded     = $False
                         Name                                = 'TestRule'

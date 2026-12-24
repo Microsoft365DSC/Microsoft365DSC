@@ -98237,6 +98237,14 @@ function New-DlpCompliancePolicy
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $EnforcementPlanes,
+
+        [Parameter()]
+        [System.Object]
+        $Locations,
+
+        [Parameter()]
         [System.String]
         $DisplayName,
 
@@ -98401,6 +98409,14 @@ function New-DlpComplianceRule
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $RestrictAccess,
+
+        [Parameter()]
+        [System.Boolean]
+        $RestrictWebGrounding,
+
         [Parameter()]
         [System.String]
         $DisplayName,
@@ -101269,6 +101285,14 @@ function Set-DlpCompliancePolicy
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $EnforcementPlanes,
+
+        [Parameter()]
+        [System.Object]
+        $Locations,
+
+        [Parameter()]
         [System.String]
         $DisplayName,
 
@@ -101497,6 +101521,14 @@ function Set-DlpComplianceRule
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $RestrictAccess,
+
+        [Parameter()]
+        [System.Boolean]
+        $RestrictWebGrounding,
+
         [Parameter()]
         [System.String]
         $DisplayName,

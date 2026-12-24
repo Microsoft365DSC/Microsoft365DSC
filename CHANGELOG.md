@@ -103,25 +103,36 @@
   * Added property `IsAppInventoryCollectionEnabled`.
 * O365ExternalConnection
   * Added property `EnabledContentExperiences`.
+* SCAutoSensitivityLabelPolicy
+  * Added property `ExternalMailRightsManagementOwner`.
+* SCAutoSensitivityLabelRule
+  * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
+    `DocumentSizeOver`, `ExceptIfContentPropertyContainsWords`,
+    `ExceptIfDocumentNameMatchesWords` and `ExceptIfDocumentSizeOver`.
+* SCDLPCompliancePolicy
+  * Added properties `EnforcementPlanes` and `Locations`.
 * SCDLPComplianceRule
-  * Added properties `DocumentMatchesPatterns`, `DocumentSizeOver`,
-    `EncryptRMSTemplate`, `EvaluateRulePerComponent`, `ExceptIfAccessScope`,
-    `ExceptIfDocumentContainsWords`, `ExceptIfDocumentMatchesPatterns`,
-    `ExceptIfDocumentSizeOver`, `ExceptIfFrom`, `ExceptIfFromMemberOf`,
-    `ExceptIfHeaderContainsWords`, `ExceptIfHeaderMatchesPatterns`,
-    `ExceptIfMessageSizeOver`, `ExceptIfRecipientADAttributeContainsWords`,
+  * Added properties `AddRecipients`, `ApplyBrandingTemplate`, `ApplyHtmlDisclaimer`,
+    `DocumentCreatedBy`, `DocumentMatchesPatterns`, `DocumentSizeOver`,
+    `EncryptRMSTemplate`, `EnforcePortalAccess`, `EvaluateRulePerComponent`,
+    `ExceptIfAccessScope`, `ExceptIfDocumentContainsWords`,
+    `ExceptIfDocumentMatchesPatterns`, `ExceptIfDocumentSizeOver`, `ExceptIfFrom`,
+    `ExceptIfFromMemberOf`, `ExceptIfHeaderContainsWords`,
+    `ExceptIfHeaderMatchesPatterns`, `ExceptIfMessageSizeOver`,
+    `ExceptIfRecipientADAttributeContainsWords`,
     `ExceptIfRecipientADAttributeMatchesPatterns`,
-    `ExceptIfSenderADAttributeContainsWords`,
-    `ExceptIfSenderADAttributeMatchesPatterns`, `ExceptIfSentToMemberOf`,
-    `ExceptIfUnscannableDocumentExtensionIs`, `ExceptIfWithImportance`, `From`,
-    `FromMemberOf`, `HeaderContainsWords`, `HeaderMatchesPatterns`, `MessageSizeOver`,
+    `ExceptIfSenderADAttributeContainsWords`, `ExceptIfSenderADAttributeMatchesPatterns`,
+    `ExceptIfSentToMemberOf`, `ExceptIfUnscannableDocumentExtensionIs`,
+    `ExceptIfWithImportance`, `From`, `FromMemberOf`, `HeaderContainsWords`,
+    `HeaderMatchesPatterns`, `MessageSizeOver`, `Moderate`, `ModifySubject`,
     `NonBifurcatingAccessScope`, `NotifyEmailCustomSubject`,
     `NotifyPolicyTipCustomTextTranslations`, `NotifyPolicyTipDisplayOption`,
     `NotifyPolicyTipUrl`, `NotifyUserType`, `PrependSubject`,
     `RecipientADAttributeContainsWords`, `RecipientADAttributeMatchesPatterns`,
-    `RedirectMessageTo`, `RemoveHeader`, `SenderADAttributeContainsWords`,
-    `SenderADAttributeMatchesPatterns`, `SenderAddressLocation`, `SenderDomainIs`,
-    `SenderIPRanges`, `SentTo`, `UnscannableDocumentExtensionIs` and `WithImportance`.
+    `RedirectMessageTo`, `RemoveHeader`, `RestrictAccess`, `RestrictWebGrounding`,
+    `SenderADAttributeContainsWords`, `SenderADAttributeMatchesPatterns`,
+    `SenderAddressLocation`, `SenderDomainIs`, `SenderIPRanges`, `SentTo`,
+    `SharedByIRMUserRisk`, `UnscannableDocumentExtensionIs` and `WithImportance`.
   * Fixed an issue where values in `SetHeader` were cut off at a colon.
   * Conditions that are part of `AdvancedRule` are no longer exported separately.
 * SCDLPKeywordDictionary

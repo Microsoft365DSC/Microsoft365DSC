@@ -43,6 +43,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-DLPCompliancePolicy -MockWith {
             }
 
+            Mock -CommandName Set-DLPCompliancePolicy -MockWith {
+            }
+
             Mock -CommandName New-DLPCompliancePolicy -MockWith {
                 return @{
 
@@ -215,6 +218,88 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should update location from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams).Set()
+            }
+        }
+
+        Context -Name 'Policy for Microsoft 365 Copilot' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Name              = 'CopilotPolicy'
+                    EnforcementPlanes = @('CopilotExperiences')
+                    Locations         = @(
+                        [MSFT_SCDLPPolicyLocation] @{
+                            Workload   = 'Applications'
+                            Location   = 'Copilot.M365'
+                            Inclusions = @(
+                                [MSFT_SCDLPPolicyLocationMember] @{ Type = 'Group'; Identity = 'Contoso Group' }
+                            )
+                            Exclusions = @(
+                                [MSFT_SCDLPPolicyLocationMember] @{ Type = 'IndividualResource'; Identity = 'john.smith@contoso.com' }
+                            )
+                        }
+                    )
+                    Ensure            = 'Present'
+                    Credential        = $Credential
+                }
+
+                Mock -CommandName Get-MgGroup -MockWith {
+                    return @{
+                        Id = '19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc'
+                    }
+                }
+            }
+
+            It 'Should create the policy with all members' {
+                Mock -CommandName Get-DLPCompliancePolicy -MockWith {
+                    return $null
+                }
+                (New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName New-DLPCompliancePolicy -Exactly 1 -ParameterFilter {
+                    $location = $Locations | ConvertFrom-Json
+                    $location.Inclusions.Identity -eq '19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc' -and $location.Exclusions.Identity -eq 'john.smith@contoso.com'
+                }
+            }
+
+            It 'Should return true from the Test method when the members match' {
+                Mock -CommandName Get-DLPCompliancePolicy -MockWith {
+                    return @{
+                        Name              = 'CopilotPolicy'
+                        EnforcementPlanes = @('CopilotExperiences')
+                        Locations         = '[{"Workload":"Applications","Location":"Copilot.M365","Inclusions":[{"Type":"Group","Identity":"19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc","DisplayName":"Contoso Group","Name":"group@contoso.com"}],"Exclusions":[{"Type":"IndividualResource","Identity":"8866f85b-ad8c-472a-abcb-4d90ce655daa","DisplayName":"John Smith","Name":"john.smith@contoso.com"}]}]'
+                    }
+                }
+                (New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should return false from the Test method when only the exclusions are missing' {
+                Mock -CommandName Get-DLPCompliancePolicy -MockWith {
+                    return @{
+                        Name              = 'CopilotPolicy'
+                        EnforcementPlanes = @('CopilotExperiences')
+                        Locations         = '[{"Workload":"Applications","Location":"Copilot.M365","Inclusions":[{"Type":"Group","Identity":"19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc","DisplayName":"Contoso Group","Name":"group@contoso.com"}]}]'
+                    }
+                }
+                (New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should add and remove members of an existing policy' {
+                Mock -CommandName Get-DLPCompliancePolicy -MockWith {
+                    return @{
+                        Name              = 'CopilotPolicy'
+                        EnforcementPlanes = @('CopilotExperiences')
+                        Locations         = '[{"Workload":"Applications","Location":"Copilot.M365","Inclusions":[{"Type":"IndividualResource","Identity":"8866f85b-ad8c-472a-abcb-4d90ce655daa","DisplayName":"Jane Doe","Name":"jane.doe@contoso.com"}]}]'
+                    }
+                }
+                $instance = New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams
+                $instance.Test() | Should -Be $false
+                $instance.Set()
+                Should -Invoke -CommandName Set-DLPCompliancePolicy -Exactly 1 -ParameterFilter {
+                    $location = $Locations | ConvertFrom-Json
+                    $location.AddInclusions.Type -eq 'Group' -and
+                    $location.RemoveInclusions.Identity -eq 'jane.doe@contoso.com' -and
+                    $location.AddExclusions.Identity -eq 'john.smith@contoso.com' -and
+                    $null -eq $location.RemoveExclusions
+                }
             }
         }
 

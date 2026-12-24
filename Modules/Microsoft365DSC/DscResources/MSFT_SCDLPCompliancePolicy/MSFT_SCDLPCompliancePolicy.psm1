@@ -109,6 +109,15 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
     [System.String[]] $TeamsLocationException
 
     [DscProperty()]
+    [System.ComponentModel.Description('The EnforcementPlanes parameter defines the layer where policy actions are run. Browser is for use with policies applied to unmanaged cloud apps in Edge for Business. Application is for use with policies applied to Entra-registered enterprise applications in the organization. Microsoft 365 Copilot only supports CopilotExperiences.')]
+    [ValidateSet('Application', 'Browser', 'CopilotExperiences', 'Network')]
+    [System.String[]] $EnforcementPlanes
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Locations parameter specifies to whom, what, and where the DLP policy applies.')]
+    [MSFT_SCDLPPolicyLocation[]] $Locations
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specify if this policy should exist or not.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -267,6 +276,8 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 TeamsLocationException                = $PolicyObject.TeamsLocationException
                 ThirdPartyAppDlpLocation              = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ThirdPartyAppDlpLocation.Name -ElementType ([System.String])
                 ThirdPartyAppDlpLocationException     = $PolicyObject.ThirdPartyAppDlpLocationException
+                EnforcementPlanes                     = $PolicyObject.EnforcementPlanes
+                Locations                             = $this.ConvertFromPolicyLocations($PolicyObject.Locations)
             }
 
             return $this.AsResult($result)
@@ -344,6 +355,11 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             Write-Warning -Message "The Security & Compliance cmdlets no longer accept EndpointDlpLocation and EndpointDlpLocationException. Both are ignored for policy {$($this.Name)}."
             $boundParameters.Remove('EndpointDlpLocation') | Out-Null
             $boundParameters.Remove('EndpointDlpLocationException') | Out-Null
+        }
+
+        if ($this.Locations.Length -gt 0)
+        {
+            $boundParameters.Locations = $this.ConvertToPolicyLocations($CurrentPolicy)
         }
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
@@ -753,11 +769,32 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport(@{ Name = $policy.Name })
+                if ($null -ne $Results.Locations)
+                {
+                    $complexTypeMapping = @(
+                        @{
+                            Name            = 'Inclusions'
+                            CimInstanceName = 'SCDLPPolicyLocationMember'
+                            IsArray         = $true
+                        },
+                        @{
+                            Name            = 'Exclusions'
+                            CimInstanceName = 'SCDLPPolicyLocationMember'
+                            IsArray         = $true
+                        }
+                    )
+                    $Results.Locations = Get-M365DSCDRGComplexTypeToString `
+                        -ComplexObject $Results.Locations `
+                        -CIMInstanceName 'SCDLPPolicyLocation' `
+                        -ComplexTypeMapping $complexTypeMapping `
+                        -IsArray
+                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
-                    -Credential $this.Credential
+                    -Credential $this.Credential `
+                    -NoEscape @('Locations')
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
@@ -773,4 +810,140 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             throw
         }
     }
+
+    hidden [System.Object[]] ConvertFromPolicyLocations([System.String] $PolicyLocations)
+    {
+        if ([System.String]::IsNullOrEmpty($PolicyLocations))
+        {
+            return $null
+        }
+
+        $values = @()
+        foreach ($policyLocation in ($PolicyLocations | ConvertFrom-Json))
+        {
+            $value = @{
+                Workload = $policyLocation.Workload
+                Location = $policyLocation.Location
+            }
+            foreach ($scope in @('Inclusions', 'Exclusions'))
+            {
+                $members = @()
+                foreach ($member in $policyLocation.$scope)
+                {
+                    $identity = $member.Name
+                    if ($member.Type -eq 'Group')
+                    {
+                        $identity = $member.DisplayName
+                    }
+                    $members += @{
+                        Type     = $member.Type
+                        Identity = $identity
+                    }
+                }
+                $value.Add($scope, $members)
+            }
+            $values += $value
+        }
+
+        return $values
+    }
+
+    hidden [System.String] ConvertToPolicyLocations([System.Collections.Hashtable] $CurrentPolicy)
+    {
+        $values = @()
+        foreach ($policyLocation in $this.Locations)
+        {
+            $value = @{
+                Workload = $policyLocation.Workload
+                Location = $policyLocation.Location
+            }
+
+            if ($CurrentPolicy.Ensure -eq 'Absent')
+            {
+                $value.Add('Inclusions', @($this.ResolveLocationMembers($policyLocation.Inclusions)))
+                if ($policyLocation.Exclusions.Length -gt 0)
+                {
+                    $value.Add('Exclusions', @($this.ResolveLocationMembers($policyLocation.Exclusions)))
+                }
+                $values += $value
+                continue
+            }
+
+            $currentLocation = $CurrentPolicy.Locations | Where-Object -Property Location -EQ $policyLocation.Location
+            foreach ($scope in @('Inclusions', 'Exclusions'))
+            {
+                $desiredKeys = @()
+                foreach ($member in $policyLocation.$scope)
+                {
+                    $desiredKeys += "$($member.Type)|$($member.Identity)"
+                }
+                $toRemove = $currentLocation.$scope | Where-Object -FilterScript { "$($_.Type)|$($_.Identity)" -notin $desiredKeys }
+                if ($policyLocation.$scope.Length -gt 0)
+                {
+                    $value.Add("Add$scope", @($this.ResolveLocationMembers($policyLocation.$scope)))
+                }
+                if ($null -ne $toRemove -and $null -ne $policyLocation.$scope)
+                {
+                    $value.Add("Remove$scope", @($this.ResolveLocationMembers($toRemove)))
+                }
+            }
+            $values += $value
+        }
+
+        return ConvertTo-Json -InputObject $values -Depth 5 -Compress
+    }
+
+    hidden [System.Object[]] ResolveLocationMembers([System.Object[]] $Members)
+    {
+        $values = @()
+        foreach ($member in $Members)
+        {
+            $identity = $member.Identity
+            if ($member.Type -eq 'Group')
+            {
+                $identity = (Get-MgGroup -Filter "displayName eq '$($member.Identity -replace "'", "''")'" -Property Id -ErrorAction Stop).Id
+                if ($null -eq $identity)
+                {
+                    throw "Failed to find group with display name '$($member.Identity)' to add to Locations. Ensure the group exists and the display name is correct."
+                }
+            }
+            $values += @{
+                Type     = $member.Type
+                Identity = $identity
+            }
+        }
+
+        return $values
+    }
+}
+
+class MSFT_SCDLPPolicyLocation
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Where the DLP policy applies. For Microsoft 365 Copilot, use the value Copilot.M365.')]
+    [System.String] $Location
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('What the DLP policy applies to. Use the value Applications.')]
+    [System.String] $Workload
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Who the DLP policy applies to.')]
+    [MSFT_SCDLPPolicyLocationMember[]] $Inclusions
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Exclude security groups, distribution groups, or users from the scope of this DLP policy.')]
+    [MSFT_SCDLPPolicyLocationMember[]] $Exclusions
+}
+
+class MSFT_SCDLPPolicyLocationMember
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The email address of the user or the display name of the group. For the entire tenant, use All.')]
+    [System.String] $Identity
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The type of the member. Use IndividualResource for a user.')]
+    [ValidateSet('Group', 'IndividualResource', 'Tenant')]
+    [System.String] $Type
 }
