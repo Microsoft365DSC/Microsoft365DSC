@@ -189,6 +189,14 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
                         $newComplexIncludeTarget.Add('Id', $includeTargetDisplayName)
                     }
                 }
+                elseif ($getValue.ReportSuspiciousActivitySettings.IncludeTarget.targetType -eq 'User')
+                {
+                    $includeTargetUserPrincipalName = Get-M365DSCUserPrincipalNameById -UserId $getValue.ReportSuspiciousActivitySettings.IncludeTarget.Id
+                    if ($null -ne $includeTargetUserPrincipalName)
+                    {
+                        $newComplexIncludeTarget.Add('Id', $includeTargetUserPrincipalName)
+                    }
+                }
             }
             else
             {
@@ -229,6 +237,15 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
                         }
                         $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
                     }
+                    elseif ($currentExcludeTargets.targetType -eq 'User')
+                    {
+                        $myExcludeTargetsUserPrincipalName = Get-M365DSCUserPrincipalNameById -UserId $currentExcludeTargets.Id
+                        if ($null -eq $myExcludeTargetsUserPrincipalName)
+                        {
+                            continue
+                        }
+                        $myExcludeTargets.Add('Id', $myExcludeTargetsUserPrincipalName)
+                    }
                 }
                 else
                 {
@@ -258,6 +275,15 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
                             continue
                         }
                         $myIncludeTargets.Add('Id', $myIncludeTargetsDisplayName)
+                    }
+                    elseif ($currentIncludeTargets.targetType -eq 'User')
+                    {
+                        $myIncludeTargetsUserPrincipalName = Get-M365DSCUserPrincipalNameById -UserId $currentIncludeTargets.Id
+                        if ($null -eq $myIncludeTargetsUserPrincipalName)
+                        {
+                            continue
+                        }
+                        $myIncludeTargets.Add('Id', $myIncludeTargetsUserPrincipalName)
                     }
                 }
                 else

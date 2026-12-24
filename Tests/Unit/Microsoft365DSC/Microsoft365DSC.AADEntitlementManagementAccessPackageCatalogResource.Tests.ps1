@@ -47,6 +47,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{
                     AddedBy             = 'myAdmin'
                     AddedOn             = '25/10/2022 18:47:28'
+                    Attributes          = @(
+                        @{
+                            id                             = 'FakeAttributeId'
+                            attributeName                  = 'extensionAttribute1'
+                            isEditable                     = $true
+                            isPersistedOnAssignmentRemoval = $true
+                            attributeSource                = @{
+                                question = @{
+                                    '@odata.type' = '#microsoft.graph.accessPackageTextInputQuestion'
+                                    id            = 'FakeQuestionId'
+                                    isRequired    = $true
+                                    isSingleLine  = $true
+                                    regexPattern  = '[a-z]+'
+                                    sequence      = 0
+                                }
+                            }
+                        }
+                    )
                     CatalogId           = 'f34c2d92-9e9d-4703-ba9b-955b6ac8dcb3'
                     Description         = 'https://001q1.sharepoint.com/'
                     DisplayName         = 'Communication site'
@@ -150,6 +168,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     AddedBy             = 'myAdmin'
                     AddedOn             = '25/10/2022 18:47:28'
+                    Attributes          = @(
+                        [MSFT_MicrosoftGraphaccesspackageresourceattribute] @{
+                            Id                             = 'FakeAttributeId'
+                            AttributeName                  = 'extensionAttribute1'
+                            IsEditable                     = $true
+                            IsPersistedOnAssignmentRemoval = $true
+                            AttributeSource                = [MSFT_MicrosoftGraphaccesspackageresourceattributesource] @{
+                                odataType = '#microsoft.graph.accessPackageResourceAttributeQuestion'
+                                Question  = [MSFT_MicrosoftGraphaccessPackageResourceAttributeQuestion] @{
+                                    odataType        = '#microsoft.graph.accessPackageTextInputQuestion'
+                                    Id               = 'FakeQuestionId'
+                                    IsRequired       = $true
+                                    IsSingleLine     = $true
+                                    RegexPattern     = '[a-z]+'
+                                    SequencePosition = 0
+                                }
+                            }
+                        }
+                    )
                     CatalogId           = 'MyCatalog'
                     Description         = 'https://001q1.sharepoint.com/'
                     DisplayName         = 'Communication site'

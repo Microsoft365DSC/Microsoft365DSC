@@ -314,6 +314,13 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
             throw
         }
     }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            ExcludedProperties = @('QueryRoot')
+        }
+    }
 }
 
 class MSFT_AADAdminConsentRequestPolicyReviewer

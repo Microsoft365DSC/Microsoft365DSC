@@ -304,14 +304,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     @{
                                         SettingDefinitionId = 'device_vendor_msft_policy_config_deviceinstallation_preventinstallationofmatchingdevicesetupclasses_deviceinstall_classes_deny_list'
                                         '@odata.type' = "#microsoft.graph.deviceManagementConfigurationGroupSettingCollectionInstance"
-                                        groupSettingCollectionValue = @{
+                                        groupSettingCollectionValue = @(@{
                                             children = @(
                                                 @{
                                                     '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance'
                                                     settingDefinitionId = 'device_vendor_msft_policy_config_deviceinstallation_preventinstallationofmatchingdevicesetupclasses_deviceinstall_classes_deny_list'
-                                                    simpleSettingCollectionValue = @{
+                                                    simpleSettingCollectionValue = @(@{
                                                         value = '{d48179be-ec20-11d1-b6b8-00c04fa372a7}'
-                                                    }
+                                                    })
                                                 },
                                                 @{
                                                     '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
@@ -322,7 +322,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                                     }
                                                 }
                                             )
-                                        }
+                                        })
                                     }
                                 )
                                 value = "device_vendor_msft_policy_config_deviceinstallation_preventinstallationofmatchingdevicesetupclasses_1"

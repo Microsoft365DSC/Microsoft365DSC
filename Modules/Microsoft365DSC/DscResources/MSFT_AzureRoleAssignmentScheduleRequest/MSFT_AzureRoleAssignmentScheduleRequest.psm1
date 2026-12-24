@@ -681,7 +681,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('Justification', 'SubscriptionId')
+            ExcludedProperties = @('Justification', 'recurrence', 'SubscriptionId')
             CompareRules       = @(
                 @{ Type = 'IgnoreWhenPast'; Path = 'ScheduleInfo.StartDateTime' }
             )

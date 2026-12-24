@@ -973,6 +973,35 @@ Describe 'ResourceComparer.Compare complex properties' {
         $result.DriftInfo[0].PropertyName | Should -Be $Property
     }
 
+    It 'Reports a <Label> that is missing in the current nested value' -ForEach @(
+        @{ Label = 'string'; Value = 'group' }
+        @{ Label = 'switch that is on'; Value = $true }
+        @{ Label = 'array'; Value = @('a') }
+        @{ Label = 'complex value'; Value = @{ TargetType = 'group' } }
+    ) {
+        $desired = @{ Identity = 'a'; Nesting = @{ Name = 'one'; Extra = $Value } }
+        $current = @{ Identity = 'a'; Nesting = @{ Name = 'one' } }
+
+        $result = Invoke-ResourceCompare -Desired $desired -Current $current
+
+        $result.TestResult | Should -BeFalse
+        $result.DriftInfo.Count | Should -Be 1
+        $result.DriftInfo[0].PropertyName | Should -Be 'Nesting.Extra'
+    }
+
+    It 'Accepts a missing current nested value for <Label>' -ForEach @(
+        @{ Label = 'null'; Value = $null }
+        @{ Label = 'an empty string'; Value = '' }
+        @{ Label = 'a switch that is off'; Value = $false }
+        @{ Label = 'an empty array'; Value = @() }
+        @{ Label = 'a complex value without values'; Value = @{ TargetType = ''; IsOn = $false } }
+    ) {
+        $desired = @{ Identity = 'a'; Nesting = @{ Name = 'one'; Extra = $Value } }
+        $current = @{ Identity = 'a'; Nesting = @{ Name = 'one' } }
+
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+    }
+
     It 'Matches elements in any order when only a mandatory array tells them apart' {
         $desired = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('a') }, @{ Name = 'one'; Values = @('b') }) }
         $current = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('b') }, @{ Name = 'one'; Values = @('a') }) }
@@ -1274,8 +1303,8 @@ Describe 'ComplexObjectComparer.Compare drift shapes' {
         $result.Item1[0]['DeltaValue'] | Should -Be '<= b; => c'
     }
 
-    It 'Skips source keys that the target does not have and ignores extra target keys' {
-        (Invoke-ComplexCompare -Source @{ A = 1; B = 2 } -Target @{ A = 1 }).Item2 | Should -BeTrue
+    It 'Reports source keys that the target does not have and ignores extra target keys' {
+        (Invoke-ComplexCompare -Source @{ A = 1; B = 2 } -Target @{ A = 1 }).Item2 | Should -BeFalse
         (Invoke-ComplexCompare -Source @{ A = 1 } -Target @{ A = 1; C = 3 }).Item2 | Should -BeTrue
     }
 

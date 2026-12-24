@@ -384,12 +384,12 @@ namespace Microsoft365DSC.Compare
                         continue;
                     }
 
-                    if (!HasKey(right, key))
+                    object? sourceValue = GetValue(frame.Left!, key);
+                    if (!HasKey(right, key) && (right is CimInstance || IsEmptyValue(sourceValue)))
                     {
                         continue;
                     }
 
-                    object? sourceValue = GetValue(frame.Left!, key);
                     object? targetValue = GetValue(right, key);
 
                     if (RuleValues.IsNullOrEmptyCollection(sourceValue) && RuleValues.IsNullOrEmptyCollection(targetValue))
@@ -624,6 +624,25 @@ namespace Microsoft365DSC.Compare
             }
 
             return [];
+        }
+
+        /// <summary>
+        /// True for a desired value that a service may leave out of its response.
+        /// </summary>
+        private static bool IsEmptyValue(object? value)
+        {
+            if (value is PSObject psObject)
+            {
+                value = psObject.BaseObject;
+            }
+
+            return value switch
+            {
+                bool flag => !flag,
+                string text => text.Length == 0,
+                IDictionary dictionary => dictionary.Values.Cast<object?>().All(IsEmptyValue),
+                _ => RuleValues.IsNullOrEmptyCollection(value),
+            };
         }
 
         private static bool HasKey(object? obj, string key)

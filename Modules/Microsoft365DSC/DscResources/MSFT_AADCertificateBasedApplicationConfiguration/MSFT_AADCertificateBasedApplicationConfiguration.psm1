@@ -535,6 +535,13 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
         }
     }
 
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            ExcludedProperties = @('Issuer', 'IssuerSubjectKeyIdentifier')
+        }
+    }
+
     # Returns [System.Object] rather than [System.String] on purpose: the trailing branch hands back
     # $CertificateValue unchanged, which may be $null, and a [System.String]-typed method would
     # convert that $null to an empty string.

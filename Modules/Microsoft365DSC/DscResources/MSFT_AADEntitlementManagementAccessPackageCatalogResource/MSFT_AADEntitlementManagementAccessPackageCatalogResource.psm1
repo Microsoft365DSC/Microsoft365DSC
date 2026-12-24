@@ -191,6 +191,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                             IsRequired              = $attribute.attributeSource.question.isRequired
                             SequencePosition        = $attribute.attributeSource.question.sequence
                             IsSingleLine            = $attribute.attributeSource.question.isSingleLine
+                            RegexPattern            = $attribute.attributeSource.question.regexPattern
                             QuestionText            = Get-M365DSCDRGComplexTypeToHashtable -ComplexObject ($attribute.attributeSource.question.text)
                             AllowsMultipleSelection = $attribute.attributeSource.question.allowsMultipleSelection
                             Choices                 = Get-M365DSCDRGComplexTypeToHashtable -ComplexObject ([Array]$attribute.attributeSource.question.choices)
@@ -521,6 +522,9 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
     {
         return @{
             ExcludedProperties = @('AddedBy', 'AddedOn', 'IsPendingOnboarding')
+            CompareRules       = @(
+                @{ Type = 'IgnoreNested'; Paths = @('Attributes[].Id') }
+            )
             PostProcessing     = {
                 param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
                 if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs) -or
