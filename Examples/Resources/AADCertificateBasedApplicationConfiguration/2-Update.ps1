@@ -30,16 +30,12 @@ Configuration Example
             Ensure                        = "Present";
             TrustedCertificateAuthorities = @(
                 MSFT_AADCertificateBasedApplicationConfigurationTrustedCertificateAuthority{
-                    Certificate                = "<base64-encoded-certificate>"
-                    IsRootAuthority            = $true
-                    Issuer                     = "CN=Contoso Root CA, O=Contoso, C=US"
-                    IssuerSubjectKeyIdentifier = "1234567890ABCDEF"
+                    Certificate     = "<base64-encoded-certificate>"
+                    IsRootAuthority = $true
                 }
                 MSFT_AADCertificateBasedApplicationConfigurationTrustedCertificateAuthority{
-                    Certificate                = "<base64-encoded-certificate>"
-                    IsRootAuthority            = $false
-                    Issuer                     = "CN=Contoso Intermediate CA, O=Contoso, C=US"
-                    IssuerSubjectKeyIdentifier = "ABCDEF1234567890"
+                    Certificate     = "<base64-encoded-certificate>"
+                    IsRootAuthority = $false
                 }
             );
             ApplicationId                 = $ApplicationId;

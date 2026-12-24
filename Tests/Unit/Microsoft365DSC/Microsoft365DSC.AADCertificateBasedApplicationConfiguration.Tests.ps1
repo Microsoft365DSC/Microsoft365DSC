@@ -136,7 +136,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Ensure = 'Present'
                     Credential = $Credential
                     TrustedCertificateAuthorities = @(
-                        (New-TestTrustedCA -CertificateBytes ([System.Text.Encoding]::UTF8.GetBytes("publickeydata")) -IsRoot $true)
+                        (New-TestTrustedCA -CertificateBytes ([System.Text.Encoding]::UTF8.GetBytes("publickeydata")) -IsRoot $true -Issuer "CN=Contoso Root CA" -IssuerSubjectKeyIdentifier "ABC123")
                     )
                 }
 
@@ -148,7 +148,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -Exactly 1 -ParameterFilter {
                     $BodyParameter.trustedCertificateAuthorities.Count -eq 1 -and
                     $BodyParameter.trustedCertificateAuthorities[0].certificate -eq $script:expectedCert -and
-                    $BodyParameter.trustedCertificateAuthorities[0].isRootAuthority -eq $true
+                    $BodyParameter.trustedCertificateAuthorities[0].isRootAuthority -eq $true -and
+                    $BodyParameter.trustedCertificateAuthorities[0].Keys.Count -eq 2
                 }
             }
         }

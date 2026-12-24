@@ -195,16 +195,6 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                             isRootAuthority = $ca.IsRootAuthority
                         }
 
-                        if (-not [System.String]::IsNullOrEmpty($ca.Issuer))
-                        {
-                            $caParams.issuer = $ca.Issuer
-                        }
-
-                        if (-not [System.String]::IsNullOrEmpty($ca.IssuerSubjectKeyIdentifier))
-                        {
-                            $caParams.issuerSubjectKeyIdentifier = $ca.IssuerSubjectKeyIdentifier
-                        }
-
                         $params.trustedCertificateAuthorities += $caParams
                     }
                 }

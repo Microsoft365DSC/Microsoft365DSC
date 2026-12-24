@@ -22,6 +22,9 @@
   * Added property `X509CertificateDefaultRequiredAffinityLevel` to
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
     `Rules`.
+* AADCertificateBasedApplicationConfiguration
+  * Fixed an issue where the configuration could not be created when `Issuer` or
+    `IssuerSubjectKeyIdentifier` was specified.
 * AADEntitlementManagementAccessPackageCatalogResource
   * Fixed an issue where `RegexPattern` was not returned and `IsSingleLine` was neither
     returned nor applied.
