@@ -91,6 +91,10 @@
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
 * EXORetentionPolicyTag
   * Added properties `LocalizedComment` and `LocalizedRetentionPolicyTagName`.
+* EXORoleGroup
+  * Added property `ManagedBy`.
+  * Fixed an issue where role groups managed by other users could not be updated
+    or removed.
 * EXOTeamsProtectionPolicyRule
   * Initial release.
 * EXOTransportConfig

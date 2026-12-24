@@ -99758,6 +99758,10 @@ function New-RoleGroup
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $ManagedBy,
+
+        [Parameter()]
         [System.String]
         $Description,
 
@@ -100368,6 +100372,10 @@ function Remove-RoleGroup
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $BypassSecurityGroupManagerCheck,
+
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force,
@@ -102873,6 +102881,14 @@ function Set-RoleGroup
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $ManagedBy,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $BypassSecurityGroupManagerCheck,
+
+        [Parameter()]
         [System.String]
         $Description,
 
@@ -103185,6 +103201,10 @@ function Update-RoleGroupMember
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $BypassSecurityGroupManagerCheck,
+
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Confirm,
