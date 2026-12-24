@@ -170,6 +170,9 @@
   * Added property `CustomBanner`.
 * TeamsPhoneNumberTenantConfiguration
   * Added property `AssignmentBlockedForever`.
+* MISC
+  * Fixed an issue where changes of mandatory arrays and complex values in array elements
+    were not reported as drift.
 
 # 2.26.1223.1
 

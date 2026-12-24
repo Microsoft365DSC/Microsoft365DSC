@@ -13,6 +13,7 @@
                 @{ Name = 'Ensure'; CIMType = 'String'; Option = 'Write' }
                 @{ Name = 'Credential'; CIMType = 'PSCredential'; Option = 'Write' }
                 @{ Name = 'Items'; CIMType = 'MSFT_TestItem[]'; Option = 'Write' }
+                @{ Name = 'Rules'; CIMType = 'MSFT_TestRule[]'; Option = 'Write' }
                 @{ Name = 'Plain'; CIMType = 'MSFT_TestNoKeyItem[]'; Option = 'Write' }
                 @{ Name = 'Assignments'; CIMType = 'MSFT_IntuneTestPolicyAssignments[]'; Option = 'Write' }
                 @{ Name = 'Id'; CIMType = 'String'; Option = 'Write' }
@@ -34,6 +35,15 @@
                 @{ Name = 'Target'; CIMType = 'MSFT_TestTarget'; Option = 'Write' }
                 @{ Name = 'Targets'; CIMType = 'MSFT_TestTarget[]'; Option = 'Write' }
                 @{ Name = 'KeyedTargets'; CIMType = 'MSFT_TestKeyedTarget[]'; Option = 'Write' }
+                @{ Name = 'Rules'; CIMType = 'MSFT_TestRule[]'; Option = 'Write' }
+            )
+        }
+        @{
+            ClassName  = 'MSFT_TestRule'
+            Parameters = @(
+                @{ Name = 'Name'; CIMType = 'String'; Option = 'Required' }
+                @{ Name = 'Values'; CIMType = 'String[]'; Option = 'Required' }
+                @{ Name = 'Target'; CIMType = 'MSFT_TestTarget'; Option = 'Required' }
             )
         }
         @{
@@ -940,6 +950,36 @@ Describe 'ResourceComparer.Compare complex properties' {
         $desired = @{ Identity = 'a'; Nesting = @{ KeyedTargets = @(@{ Id = '1'; Value = 'a' }) } }
 
         (Invoke-ResourceCompare -Desired $desired -Current $desired).TestResult | Should -BeTrue
+    }
+
+    It 'Reports a drift in the mandatory <Label> of a paired <Level> element' -ForEach @(
+        @{ Label = 'array'; Level = 'top-level'; Values = @('b'); TargetType = 'user'; Property = 'Rules[0].Values' }
+        @{ Label = 'complex value'; Level = 'top-level'; Values = @('a'); TargetType = 'group'; Property = 'Rules[0].Target.TargetType' }
+        @{ Label = 'array'; Level = 'nested'; Values = @('b'); TargetType = 'user'; Property = 'Nesting.Rules[0].Values' }
+        @{ Label = 'complex value'; Level = 'nested'; Values = @('a'); TargetType = 'group'; Property = 'Nesting.Rules[0].Target.TargetType' }
+    ) {
+        $desired = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('a'); Target = @{ TargetType = 'user' } }) }
+        $current = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = $Values; Target = @{ TargetType = $TargetType } }) }
+        if ($Level -eq 'nested')
+        {
+            $desired = @{ Identity = 'a'; Nesting = @{ Rules = $desired.Rules } }
+            $current = @{ Identity = 'a'; Nesting = @{ Rules = $current.Rules } }
+        }
+
+        $result = Invoke-ResourceCompare -Desired $desired -Current $current
+
+        $result.TestResult | Should -BeFalse
+        $result.DriftInfo.Count | Should -Be 1
+        $result.DriftInfo[0].PropertyName | Should -Be $Property
+    }
+
+    It 'Matches elements in any order when only a mandatory array tells them apart' {
+        $desired = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('a') }, @{ Name = 'one'; Values = @('b') }) }
+        $current = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('b') }, @{ Name = 'one'; Values = @('a') }) }
+
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+        $current.Rules[1].Values = @('c')
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeFalse
     }
 
     It 'Reports the simple array drift text and delta' {

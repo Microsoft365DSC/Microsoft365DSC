@@ -15,6 +15,35 @@ namespace Microsoft365DSC.Compare
         private const char KeySeparator = (char)31;
         private static readonly string NullKeyMarker = ((char)1).ToString();
 
+        /// <summary>
+        /// Returns the names that pair the elements, or none when the scalar keys of a class
+        /// that also declares mandatory arrays or complex values do not identify an element.
+        /// </summary>
+        public static List<string> KeysFor(ClassDefinition definition, object[] desired, object[] current)
+        {
+            List<string> keys = definition.PairingKeys;
+            if (keys.Count == definition.Mandatory.Names.Count || (AreUnique(desired, keys) && AreUnique(current, keys)))
+            {
+                return keys;
+            }
+
+            return [];
+        }
+
+        private static bool AreUnique(object[] items, List<string> keys)
+        {
+            HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+            foreach (object item in items)
+            {
+                if (item is Hashtable hash && !seen.Add(PrimaryKeyOf(hash, keys)))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         public static bool CanPair(object[] items, List<string> primaryKeyNames)
         {
             foreach (object item in items)

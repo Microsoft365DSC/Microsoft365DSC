@@ -211,7 +211,7 @@ namespace Microsoft365DSC.Compare
 
                 if (leftArray.Length > 0 && rightArray.Length > 0 &&
                     !(leftArray.GetValue(0) is CimInstance firstLeft && IsIntuneAssignmentClass(firstLeft.CimSystemProperties.ClassName)) &&
-                    TryGetPrimaryKeys(elementClassName, out List<string> primaryKeyNames) &&
+                    TryGetPrimaryKeys(elementClassName, AsObjectArray(leftArray), AsObjectArray(rightArray), out List<string> primaryKeyNames) &&
                     PrimaryKeyPairing.CanPair(AsObjectArray(leftArray), primaryKeyNames) &&
                     PrimaryKeyPairing.CanPair(AsObjectArray(rightArray), primaryKeyNames))
                 {
@@ -343,7 +343,7 @@ namespace Microsoft365DSC.Compare
                 return result;
             }
 
-            private bool TryGetPrimaryKeys(string? className, out List<string> primaryKeyNames)
+            private bool TryGetPrimaryKeys(string? className, object[] desired, object[] current, out List<string> primaryKeyNames)
             {
                 primaryKeyNames = [];
                 if (_schema is null || string.IsNullOrEmpty(className) || !_schema.TryGetClass(className, out ClassDefinition definition))
@@ -351,7 +351,7 @@ namespace Microsoft365DSC.Compare
                     return false;
                 }
 
-                primaryKeyNames = definition.Mandatory.Names;
+                primaryKeyNames = PrimaryKeyPairing.KeysFor(definition, desired, current);
                 return primaryKeyNames.Count > 0;
             }
 
