@@ -14,6 +14,8 @@
   * Initial release.
 * AADAuthenticationMethodPolicySms
   * Added property `TelecomProviderSettings`.
+* AADAuthenticationMethodPolicyVoice
+  * Added property `TelecomProviderSettings`.
 * AADAuthenticationMethodPolicyX509
   * Added property `X509CertificateDefaultRequiredAffinityLevel` to
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
