@@ -102,6 +102,8 @@
   * Added property `ManagedBy`.
   * Fixed an issue where role groups managed by other users could not be updated
     or removed.
+* EXOSmimeConfig
+  * Initial release.
 * EXOTeamsProtectionPolicyRule
   * Initial release.
 * EXOTransportConfig

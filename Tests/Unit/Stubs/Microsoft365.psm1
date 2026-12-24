@@ -543,6 +543,17 @@ function Get-SecOpsOverridePolicy
     )
 }
 
+function Get-SmimeConfig
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity
+    )
+}
+
 function Get-TeamsProtectionPolicyRule
 {
     [CmdletBinding()]
@@ -1569,6 +1580,125 @@ function Set-SecOpsOverridePolicy
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force
+    )
+}
+
+function Set-SmimeConfig
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Boolean]
+        $NoSignOnReply,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAAllowUserChoiceOfSigningCertificate,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAAlwaysEncrypt,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAAlwaysSign,
+
+        [Parameter()]
+        [System.UInt32]
+        $OWABCCEncryptedEmailForking,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWACheckCRLOnSend,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAClearSign,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWACopyRecipientHeaders,
+
+        [Parameter()]
+        [System.UInt32]
+        $OWACRLConnectionTimeout,
+
+        [Parameter()]
+        [System.UInt32]
+        $OWACRLRetrievalTimeout,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWADisableCRLCheck,
+
+        [Parameter()]
+        [System.UInt32]
+        $OWADLExpansionTimeout,
+
+        [Parameter()]
+        [System.String]
+        $OWAEncryptionAlgorithms,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAEncryptTemporaryBuffers,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAForceSMIMEClientUpgrade,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAIncludeCertificateChainAndRootCertificate,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAIncludeCertificateChainWithoutRootCertificate,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAIncludeSMIMECapabilitiesInMessage,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAOnlyUseSmartCard,
+
+        [Parameter()]
+        [System.String]
+        $OWASenderCertificateAttributesToDisplay,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWASignedEmailCertificateInclusion,
+
+        [Parameter()]
+        [System.String]
+        $OWASigningAlgorithms,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWATripleWrapSignedEncryptedMail,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAUseKeyIdentifier,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAUseSecondaryProxiesWhenFindingCertificates,
+
+        [Parameter()]
+        [System.Byte[]]
+        $SMIMECertificateIssuingCA,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
     )
 }
 
