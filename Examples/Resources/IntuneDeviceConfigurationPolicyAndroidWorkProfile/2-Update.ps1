@@ -41,6 +41,7 @@ Configuration Example
             PasswordSignInFailureCountBeforeFactoryReset              = 10
             PasswordRequiredType                                      = "atLeastNumeric"
             RequiredPasswordComplexity                                = "medium"
+            IsAppInventoryCollectionEnabled                           = $true
             SecurityRequireVerifyApps                                 = $true
             VpnAlwaysOnPackageIdentifier                              = "com.microsoft.scmx"
             VpnEnableAlwaysOnLockdownMode                             = $false
