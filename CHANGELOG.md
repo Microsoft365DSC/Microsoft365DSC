@@ -38,6 +38,8 @@
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
+* DefenderCustomDetectionRule
+  * Initial release.
 * EXOAcceptedDomain
   * Added properties `SendingFromDomainDisabled` and `SendingToDomainDisabled`.
 * EXODistributionGroup

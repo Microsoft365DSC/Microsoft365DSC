@@ -250,6 +250,7 @@
     'AzureSubscription',
     'AzureVerifiedIdFaceCheck',
     'CommerceSelfServicePurchase',
+    'DefenderCustomDetectionRule',
     'DefenderDeviceAuthenticatedScanDefinition',
     'DefenderRoleDefinition',
     'DefenderSubscriptionPlan',
