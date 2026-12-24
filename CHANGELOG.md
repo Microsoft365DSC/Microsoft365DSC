@@ -83,6 +83,8 @@
     `RequireSenderAuthenticationEnabled`, `SeniorityIndex`, `SimpleDisplayName`,
     `StateOrProvince`, `StreetAddress`, `TelephoneAssistant`, `Title`,
     `UseMapiRichTextFormat` and `WebPage`.
+* EXOMailUser
+  * Initial release.
 * EXOOrganizationConfig
   * Added properties `AutoEnableArchiveMailbox`, `DefaultFolderPermissionRestricted`,
     `DLPWaitOnSendEnabled`, `DLPWaitOnSendTimeout`, `HybridRSVPEnabled`,
