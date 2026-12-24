@@ -21,6 +21,10 @@ class EXORoleGroup : M365DSCResourceBase
     [System.String[]] $Roles
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ManagedBy parameter specifies the users or USG who can modify the configuration of a role group or add or remove members to or from a role group. The list you specify with this parameter overwrites the existing ManagedBy list. Use the primary SMTP address of the user or the name of the role group.')]
+    [System.String[]] $ManagedBy
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specify if the Role Group should exist or not.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -118,11 +122,26 @@ class EXORoleGroup : M365DSCResourceBase
                     $roleGroupMembersValue += $member.DisplayName
                 }
             }
+
+            $managedByValue = @()
+            foreach ($manager in $RoleGroup.ManagedBy)
+            {
+                if ([System.Guid]::TryParse($manager, [ref][System.Guid]::Empty))
+                {
+                    $managedByValue += (Get-Recipient -Identity $manager).PrimarySmtpAddress
+                }
+                else
+                {
+                    $managedByValue += $manager
+                }
+            }
+
             $result = @{
                 Name        = $RoleGroup.Name
                 Description = $RoleGroup.Description
                 Members     = $roleGroupMembersValue
                 Roles       = $RoleGroup.Roles
+                ManagedBy   = $managedByValue
                 Ensure      = 'Present'
             }
 
@@ -178,13 +197,17 @@ class EXORoleGroup : M365DSCResourceBase
             {
                 $NewRoleGroupParams.Add('Members', $this.Members)
             }
+            if ($this.ManagedBy.Length -gt 0)
+            {
+                $NewRoleGroupParams.Add('ManagedBy', $this.ManagedBy)
+            }
             New-RoleGroup @NewRoleGroupParams
         }
         # CASE: Role Group exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentRoleGroupConfig.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Role Group '$($this.Name)' exists but it shouldn't. Remove it."
-            Remove-RoleGroup -Identity $this.Name -Confirm:$false -Force
+            Remove-RoleGroup -Identity $this.Name -BypassSecurityGroupManagerCheck -Confirm:$false -Force
         }
         # CASE: Role Group exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentRoleGroupConfig.Ensure -eq 'Present')
@@ -194,13 +217,19 @@ class EXORoleGroup : M365DSCResourceBase
             if ($boundParameters.ContainsKey('Description') -and $this.Description -ne $currentRoleGroupConfig.Description)
             {
                 Write-Verbose -Message "Updating Role Group $($this.Name) description to '$($this.Description)'"
-                Set-RoleGroup -Identity $this.Name -Description $this.Description -Confirm:$false
+                Set-RoleGroup -Identity $this.Name -Description $this.Description -BypassSecurityGroupManagerCheck -Confirm:$false
+            }
+
+            if ($this.ManagedBy.Length -gt 0 -and $null -ne (Compare-Object -ReferenceObject $currentRoleGroupConfig.ManagedBy -DifferenceObject $this.ManagedBy))
+            {
+                Write-Verbose -Message "Updating Role Group $($this.Name) managers with values: $($this.ManagedBy -join ', ')"
+                Set-RoleGroup -Identity $this.Name -ManagedBy $this.ManagedBy -BypassSecurityGroupManagerCheck -Confirm:$false
             }
 
             if ($boundParameters.ContainsKey('Members') -and $null -ne (Compare-Object -ReferenceObject @($currentRoleGroupConfig.Members | Select-Object) -DifferenceObject @($this.Members | Select-Object)))
             {
                 Write-Verbose -Message "Updating Role Group $($this.Name) members with values: $($this.Members -join ', ')"
-                Update-RoleGroupMember -Identity $this.Name -Members $this.Members -Confirm:$false
+                Update-RoleGroupMember -Identity $this.Name -Members $this.Members -BypassSecurityGroupManagerCheck -Confirm:$false
             }
 
             if ($boundParameters.ContainsKey('Roles'))

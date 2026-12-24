@@ -150,6 +150,139 @@ class EXOMailContact : M365DSCResourceBase
     [System.String[]] $ExtensionCustomAttribute5
 
     [DscProperty()]
+    [System.ComponentModel.Description('The AcceptMessagesOnlyFromSendersOrMembers parameter specifies who is allowed to send messages to this recipient. Messages from other senders are rejected. Valid values for this parameter are individual senders and groups in your organization. Use the primary SMTP addresses.')]
+    [System.String[]] $AcceptMessagesOnlyFromSendersOrMembers
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The AssistantName parameter specifies the name of the contact''s assistant.')]
+    [System.String] $AssistantName
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The City parameter specifies the contact''s city.')]
+    [System.String] $City
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Company parameter specifies the contact''s company.')]
+    [System.String] $Company
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The CountryOrRegion parameter specifies the contact''s country or region. Use the friendly name for the country, for example Switzerland.')]
+    [System.String] $CountryOrRegion
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Department parameter specifies the contact''s department.')]
+    [System.String] $Department
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Fax parameter specifies the contact''s fax number.')]
+    [System.String] $Fax
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The GeoCoordinates parameter specifies the contact''s location in latitude, longitude and (optionally) altitude coordinates.')]
+    [System.String] $GeoCoordinates
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The GrantSendOnBehalfTo parameter specifies who can send on behalf of this mail contact. Use the primary SMTP addresses.')]
+    [System.String[]] $GrantSendOnBehalfTo
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The HiddenFromAddressListsEnabled parameter specifies whether this recipient is visible in address lists.')]
+    [System.Nullable[System.Boolean]] $HiddenFromAddressListsEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The HomePhone parameter specifies the contact''s home telephone number.')]
+    [System.String] $HomePhone
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The MailTip parameter specifies the custom MailTip text for this recipient. The MailTip is shown to senders when they start drafting an email message to this recipient.')]
+    [System.String] $MailTip
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The MailTipTranslations parameter specifies additional languages for the custom MailTip text that''s defined by the MailTip parameter.')]
+    [System.String[]] $MailTipTranslations
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Manager parameter specifies the contact''s manager. Use the primary SMTP address.')]
+    [System.String] $Manager
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The MobilePhone parameter specifies the contact''s primary mobile phone number.')]
+    [System.String] $MobilePhone
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Notes parameters specifies additional information about the object.')]
+    [System.String] $Notes
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Office parameter specifies the user''s physical office name or number.')]
+    [System.String] $Office
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The OtherFax parameter specifies the contact''s alternative fax number.')]
+    [System.String[]] $OtherFax
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The OtherHomePhone parameter specifies the contact''s alternative home telephone number.')]
+    [System.String[]] $OtherHomePhone
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The OtherTelephone parameter specifies the contact''s alternative office telephone number.')]
+    [System.String[]] $OtherTelephone
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Pager parameter specifies the contact''s pager number.')]
+    [System.String] $Pager
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Phone parameter specifies the contact''s office telephone number.')]
+    [System.String] $Phone
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The PostalCode parameter specifies the contact''s postal code.')]
+    [System.String] $PostalCode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The PostOfficeBox parameter specifies the contact''s post office box number.')]
+    [System.String[]] $PostOfficeBox
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RequireSenderAuthenticationEnabled parameter specifies whether to accept messages only from authenticated (internal) senders.')]
+    [System.Nullable[System.Boolean]] $RequireSenderAuthenticationEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SeniorityIndex parameter specifies the order in which this contact displays in a hierarchical address book. A contact with a value of 2 displays higher in an address book than a contact with a value of 1.')]
+    [System.Nullable[System.Int32]] $SeniorityIndex
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SimpleDisplayName parameter is used to display an alternative description of the object when only a limited set of characters is permitted.')]
+    [System.String] $SimpleDisplayName
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The StateOrProvince parameter specifies the contact''s state or province.')]
+    [System.String] $StateOrProvince
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The StreetAddress parameter specifies the contact''s physical address.')]
+    [System.String] $StreetAddress
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The TelephoneAssistant parameter specifies the telephone number of the contact''s assistant.')]
+    [System.String] $TelephoneAssistant
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Title parameter specifies the contact''s title.')]
+    [System.String] $Title
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The UseMapiRichTextFormat parameter specifies what to do with messages that are sent to the mail user or mail contact in MAPI rich text format, also known as Outlook Rich Text or Transport Neutral Encapsulation Format (TNEF).')]
+    [ValidateSet('Always', 'Never', 'UseDefaultSettings')]
+    [System.String] $UseMapiRichTextFormat
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The WebPage parameter specifies the contact''s web page.')]
+    [System.String] $WebPage
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specifies if this Contact should exist.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -194,6 +327,9 @@ class EXOMailContact : M365DSCResourceBase
                           'ExtensionCustomAttribute3', 'ExtensionCustomAttribute4', 'ExtensionCustomAttribute5', 'ExternalEmailAddress', 'ForceUpgrade', 'GrantSendOnBehalfTo', 'HiddenFromAddressListsEnabled', 'Identity', 'MacAttachmentFormat', 'MailTip', 'MailTipTranslations', 'MessageBodyFormat',
                           'MessageFormat', 'ModeratedBy', 'ModerationEnabled', 'Name', 'RejectMessagesFrom', 'RejectMessagesFromDLMembers', 'RejectMessagesFromSendersOrMembers', 'RequireSenderAuthenticationEnabled', 'SendModerationNotifications', 'SimpleDisplayName', 'UseMapiRichTextFormat',
                           'UsePreferMessageFormat', 'UserCertificate', 'UserSMimeCertificate', 'WindowsEmailAddress')
+        $this.ResourceCache['ContactParameters'] = @('AssistantName', 'City', 'Company', 'CountryOrRegion', 'Department', 'Fax', 'FirstName', 'GeoCoordinates', 'HomePhone', 'Initials', 'LastName', 'Manager', 'MobilePhone', 'Notes', 'Office', 'OtherFax',
+                          'OtherHomePhone', 'OtherTelephone', 'Pager', 'Phone', 'PostalCode', 'PostOfficeBox', 'SeniorityIndex', 'StateOrProvince', 'StreetAddress', 'TelephoneAssistant', 'Title', 'WebPage')
+        $this.ResourceCache['RecipientAddresses'] = @{}
     }
 
     [System.String] $Filter
@@ -246,23 +382,65 @@ class EXOMailContact : M365DSCResourceBase
                 $contactDetails = Get-Contact -Identity ([System.String]$contact.Identity) -ErrorAction SilentlyContinue
             }
 
+            $mailTipTranslationsValue = @()
+            foreach ($mailTipTranslation in $contact.MailTipTranslations)
+            {
+                if (-not $mailTipTranslation.StartsWith('default:'))
+                {
+                    $mailTipTranslationsValue += [EXOMailContact]::RemoveMailTipHtml($mailTipTranslation)
+                }
+            }
+
             $result = @{
-                Name                        = $this.Name
-                ExternalEmailAddress        = $contact.ExternalEmailAddress
-                Alias                       = $contact.Alias
-                DisplayName                 = $contact.DisplayName
-                FirstName                   = $contactDetails.FirstName
-                Initials                    = $contactDetails.Initials
-                LastName                    = $contactDetails.LastName
-                MacAttachmentFormat         = $contact.MacAttachmentFormat
-                MessageBodyFormat           = $contact.MessageBodyFormat
-                MessageFormat               = $contact.MessageFormat
-                ModeratedBy                 = $contact.ModeratedBy
-                ModerationEnabled           = $contact.ModerationEnabled
-                OrganizationalUnit          = $contact.OrganizationalUnit
-                SendModerationNotifications = $contact.SendModerationNotifications
-                UsePreferMessageFormat      = $contact.UsePreferMessageFormat
-                Ensure                      = 'Present'
+                Name                                   = $this.Name
+                ExternalEmailAddress                   = $contact.ExternalEmailAddress
+                Alias                                  = $contact.Alias
+                DisplayName                            = $contact.DisplayName
+                FirstName                              = $contactDetails.FirstName
+                Initials                               = $contactDetails.Initials
+                LastName                               = $contactDetails.LastName
+                MacAttachmentFormat                    = $contact.MacAttachmentFormat
+                MessageBodyFormat                      = $contact.MessageBodyFormat
+                MessageFormat                          = $contact.MessageFormat
+                ModeratedBy                            = $contact.ModeratedBy
+                ModerationEnabled                      = $contact.ModerationEnabled
+                OrganizationalUnit                     = $contact.OrganizationalUnit
+                SendModerationNotifications            = $contact.SendModerationNotifications
+                UsePreferMessageFormat                 = $contact.UsePreferMessageFormat
+                AcceptMessagesOnlyFromSendersOrMembers = $this.GetRecipientAddresses($contact.AcceptMessagesOnlyFromSendersOrMembers)
+                AssistantName                          = $contactDetails.AssistantName
+                City                                   = $contactDetails.City
+                Company                                = $contactDetails.Company
+                CountryOrRegion                        = $contactDetails.CountryOrRegion
+                Department                             = $contactDetails.Department
+                Fax                                    = $contactDetails.Fax
+                GeoCoordinates                         = $contactDetails.GeoCoordinates
+                GrantSendOnBehalfTo                    = $this.GetRecipientAddresses($contact.GrantSendOnBehalfTo)
+                HiddenFromAddressListsEnabled          = $contact.HiddenFromAddressListsEnabled
+                HomePhone                              = $contactDetails.HomePhone
+                MailTip                                = [EXOMailContact]::RemoveMailTipHtml($contact.MailTip)
+                MailTipTranslations                    = $mailTipTranslationsValue
+                Manager                                = [System.String]$this.GetRecipientAddresses($contactDetails.Manager)
+                MobilePhone                            = $contactDetails.MobilePhone
+                Notes                                  = $contactDetails.Notes
+                Office                                 = $contactDetails.Office
+                OtherFax                               = $contactDetails.OtherFax
+                OtherHomePhone                         = $contactDetails.OtherHomePhone
+                OtherTelephone                         = $contactDetails.OtherTelephone
+                Pager                                  = $contactDetails.Pager
+                Phone                                  = $contactDetails.Phone
+                PostalCode                             = $contactDetails.PostalCode
+                PostOfficeBox                          = $contactDetails.PostOfficeBox
+                RequireSenderAuthenticationEnabled     = $contact.RequireSenderAuthenticationEnabled
+                SeniorityIndex                         = $contactDetails.SeniorityIndex
+                SimpleDisplayName                      = $contact.SimpleDisplayName
+                StateOrProvince                        = $contactDetails.StateOrProvince
+                StreetAddress                          = $contactDetails.StreetAddress
+                TelephoneAssistant                     = $contactDetails.TelephoneAssistant
+                Title                                  = $contactDetails.Title
+                UseMapiRichTextFormat                  = $contact.UseMapiRichTextFormat
+                WebPage                                = $contactDetails.WebPage
+                Ensure                                 = 'Present'
             }
 
             foreach ($i in (1..15))
@@ -342,6 +520,12 @@ class EXOMailContact : M365DSCResourceBase
             }
 
             Set-MailContact @updateParameters -ErrorAction Stop
+
+            $contactParameters = $this.GetContactParameters(@{})
+            if ($contactParameters.Count -gt 0)
+            {
+                Set-Contact -Identity $this.Name @contactParameters -ErrorAction Stop
+            }
         }
         elseif ($this.Ensure -eq 'Present' -and $currentContact.Ensure -eq 'Present')
         {
@@ -357,14 +541,7 @@ class EXOMailContact : M365DSCResourceBase
             $updateParameters.Add('Identity', $this.Name)
             Set-MailContact @updateParameters
 
-            $contactParameters = @{}
-            foreach ($param in @('FirstName', 'Initials', 'LastName'))
-            {
-                if ($boundParameters.ContainsKey($param) -and $this.$param -ne $currentContact.$param)
-                {
-                    $contactParameters.Add($param, $this.$param)
-                }
-            }
+            $contactParameters = $this.GetContactParameters($currentContact)
             if ($contactParameters.Count -gt 0)
             {
                 Set-Contact -Identity $this.Name @contactParameters
@@ -459,5 +636,49 @@ class EXOMailContact : M365DSCResourceBase
         return @{
             ExcludedProperties = @('OrganizationalUnit')
         }
+    }
+
+    hidden [System.Collections.Hashtable] GetContactParameters([System.Collections.Hashtable] $CurrentValues)
+    {
+        $boundParameters = $this.GetBoundParameters()
+        $contactParameters = @{}
+        foreach ($param in $this.ResourceCache['ContactParameters'])
+        {
+            if ($boundParameters.ContainsKey($param) -and [System.String]$this.$param -ne [System.String]$CurrentValues.$param)
+            {
+                $contactParameters.Add($param, $null)
+                if (-not [System.String]::IsNullOrEmpty($this.$param))
+                {
+                    $contactParameters[$param] = $this.$param
+                }
+            }
+        }
+
+        return $contactParameters
+    }
+
+    hidden [System.String[]] GetRecipientAddresses([System.String[]] $Identities)
+    {
+        $addresses = @()
+        foreach ($identity in $Identities)
+        {
+            if (-not $this.ResourceCache['RecipientAddresses'].ContainsKey($identity))
+            {
+                $this.ResourceCache['RecipientAddresses'][$identity] = (Get-Recipient -Identity $identity).PrimarySmtpAddress
+            }
+            $addresses += $this.ResourceCache['RecipientAddresses'][$identity]
+        }
+
+        return $addresses
+    }
+
+    hidden static [System.String] RemoveMailTipHtml([System.String] $Value)
+    {
+        if ([System.String]::IsNullOrEmpty($Value))
+        {
+            return $Value
+        }
+
+        return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
     }
 }

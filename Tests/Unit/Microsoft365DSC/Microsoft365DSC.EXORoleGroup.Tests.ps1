@@ -48,6 +48,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Members     = 'Exchange Administrator'
                     Roles       = 'Address Lists'
                     Description = 'This is the Contoso Role Group'
+                    ManagedBy   = @('Organization Management', 'd1c43071-85e2-4ade-a8eb-f92d322d83c0')
+                }
+            }
+
+            Mock -CommandName Get-Recipient -MockWith {
+                return @{
+                    PrimarySmtpAddress = 'JohnSmith@contoso.com'
                 }
             }
 
@@ -103,6 +110,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Members     = 'ExchangeAdministrator@contoso.com'
                     Roles       = 'Address Lists'
                     Description = 'This is the Contoso Role Group'
+                    ManagedBy   = @('Organization Management', 'JohnSmith@contoso.com')
                     Ensure      = 'Present'
                     Credential  = $Credential
                 }
@@ -118,7 +126,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXORoleGroup' -Property $testParams).Set()
-                Should -Invoke -CommandName New-RoleGroup -Exactly 1
+                Should -Invoke -CommandName New-RoleGroup -Exactly 1 -ParameterFilter { $ManagedBy -contains 'JohnSmith@contoso.com' }
             }
         }
 
@@ -129,6 +137,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Members     = 'ExchangeAdministrator@contoso.com'
                     Roles       = 'Address Lists'
                     Description = 'This is the Contoso Role Group'
+                    ManagedBy   = @('Organization Management', 'JohnSmith@contoso.com')
                     Ensure      = 'Present'
                     Credential  = $Credential
                 }
@@ -150,6 +159,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Members     = 'DriftAdministrator@contoso.com' # Drift
                     Roles       = 'Address Lists'
                     Description = 'Manages address lists for the messaging team' # Drift
+                    ManagedBy   = @('Organization Management') # Drift
                     Ensure      = 'Present'
                     Credential  = $Credential
                 }
@@ -167,6 +177,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'EXORoleGroup' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-RoleGroupMember -Exactly 1
                 Should -Invoke -CommandName Set-RoleGroup -Exactly 1 -ParameterFilter { $Description -eq 'Manages address lists for the messaging team' }
+                Should -Invoke -CommandName Set-RoleGroup -Exactly 1 -ParameterFilter { $ManagedBy -eq 'Organization Management' }
             }
         }
         Context -Name 'Role Group exists and it SHOULD NOT.' -Fixture {

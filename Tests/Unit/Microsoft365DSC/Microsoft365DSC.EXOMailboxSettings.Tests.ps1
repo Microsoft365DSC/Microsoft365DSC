@@ -37,15 +37,36 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-Mailbox -MockWith {
                 return @(
                     @{
-                        Name = 'John.Smith'
+                        Name                          = 'John.Smith'
+                        AuditEnabled                  = $true
+                        ForwardingAddress             = 'd1c43071-85e2-4ade-a8eb-f92d322d83c0'
+                        ForwardingSmtpAddress         = 'smtp:john@fabrikam.com'
+                        GrantSendOnBehalfTo           = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
+                        HiddenFromAddressListsEnabled = $true
+                        MailTip                       = "<html>`r`n<body>`r`nOn leave`r`n</body>`r`n</html>`r`n"
+                        MaxSendSize                   = '35 MB (36,700,160 bytes)'
+                        CustomAttribute1              = 'Finance'
+                        ExtensionCustomAttribute1     = @('Zurich', 'Bern')
+                        EmailAddresses                = @('SMTP:john@contoso.com', 'smtp:john.smith@contoso.com', 'SIP:john@contoso.com')
+                        MailTipTranslations           = @("default:<html>`r`n<body>`r`nOn leave`r`n</body>`r`n</html>`r`n", "DE:<html>`r`n<body>`r`nAbwesend`r`n</body>`r`n</html>`r`n")
+                        ModeratedBy                   = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
+                        ModerationEnabled             = $true
+                        RulesQuota                    = '128 KB (131,072 bytes)'
                     }
                 )
             }
 
+            Mock -CommandName Get-Recipient -MockWith {
+                return @{
+                    PrimarySmtpAddress = 'JaneDoe@contoso.com'
+                }
+            }
+
             Mock -CommandName Get-MailboxRegionalConfiguration -MockWith {
                 return @{
-                    TimeZone = 'Eastern Standard Time'
-                    Language = @{
+                    TimeZone   = 'Eastern Standard Time'
+                    DateFormat = 'M/d/yyyy'
+                    Language   = @{
                         Name = 'en-US'
                     }
                 }
@@ -96,16 +117,66 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Specified Parameters are all valid' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DisplayName = 'Admin@contoso.com'
-                    TimeZone    = 'Eastern Standard Time'
-                    Locale      = 'en-US'
-                    Ensure      = 'Present'
-                    Credential  = $Credential
+                    DisplayName                   = 'Admin@contoso.com'
+                    TimeZone                      = 'Eastern Standard Time'
+                    Locale                        = 'en-US'
+                    AuditEnabled                  = $true
+                    DateFormat                    = 'M/d/yyyy'
+                    ForwardingAddress             = 'JaneDoe@contoso.com'
+                    ForwardingSmtpAddress         = 'john@fabrikam.com'
+                    GrantSendOnBehalfTo           = @('JaneDoe@contoso.com')
+                    HiddenFromAddressListsEnabled = $true
+                    MailTip                       = 'On leave'
+                    MaxSendSize                   = '35MB'
+                    CustomAttribute1              = 'Finance'
+                    ExtensionCustomAttribute1     = @('Bern', 'Zurich')
+                    EmailAddresses                = @('john.smith@contoso.com')
+                    MailTipTranslations           = @('DE:Abwesend')
+                    ModeratedBy                   = @('JaneDoe@contoso.com')
+                    ModerationEnabled             = $true
+                    RulesQuota                    = '128KB'
+                    Ensure                        = 'Present'
+                    Credential                    = $Credential
                 }
             }
 
             It 'Should return True from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOMailboxSettings' -Property $testParams).Test() | Should -Be $True
+            }
+        }
+
+        Context -Name 'Mailbox settings are NOT in the desired state' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    DisplayName                   = 'Admin@contoso.com'
+                    AuditEnabled                  = $false # Drift
+                    DateFormat                    = 'yyyy-MM-dd' # Drift
+                    ForwardingAddress             = '' # Drift
+                    ForwardingSmtpAddress         = 'jane@fabrikam.com' # Drift
+                    HiddenFromAddressListsEnabled = $false # Drift
+                    CustomAttribute1              = '' # Drift
+                    EmailAddresses                = @('j.smith@contoso.com') # Drift
+                    Ensure                        = 'Present'
+                    Credential                    = $Credential
+                }
+            }
+
+            It 'Should return False from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOMailboxSettings' -Property $testParams).Test() | Should -Be $False
+            }
+
+            It 'Should update the configured settings from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOMailboxSettings' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-MailboxRegionalConfiguration -Exactly 1 -ParameterFilter { $DateFormat -eq 'yyyy-MM-dd' -and -not $PesterBoundParameters.ContainsKey('Language') }
+                Should -Invoke -CommandName Set-Mailbox -Exactly 1 -ParameterFilter {
+                    $AuditEnabled -eq $false -and
+                    $HiddenFromAddressListsEnabled -eq $false -and
+                    $null -eq $ForwardingAddress -and
+                    $ForwardingSmtpAddress -eq 'jane@fabrikam.com' -and
+                    $CustomAttribute1 -eq '' -and
+                    ($EmailAddresses -join ',') -ceq 'SMTP:john@contoso.com,SIP:john@contoso.com,j.smith@contoso.com' -and
+                    -not $PesterBoundParameters.ContainsKey('MaxSendSize')
+                }
             }
         }
 

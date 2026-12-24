@@ -65,6 +65,7 @@
       "module": "ExchangeOnlineManagement",
       "cmdlets": [
         "Get-Group",
+        "Get-Recipient",
         "Get-RoleGroup",
         "Get-RoleGroupMember",
         "Get-User",
@@ -72,6 +73,7 @@
         "New-RoleGroup",
         "Remove-ManagementRoleAssignment",
         "Remove-RoleGroup",
+        "Set-RoleGroup",
         "Update-RoleGroupMember"
       ]
     }

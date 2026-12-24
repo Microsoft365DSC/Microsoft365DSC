@@ -48,6 +48,34 @@
     `ReportToOriginatorEnabled` and `SimpleDisplayName`.
 * EXOInboundConnector
   * Added property `TrustedOrganizations`.
+* EXOMailboxSettings
+  * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AuditLogAgeLimit`,
+    `CalendarRepairDisabled`, `CalendarVersionStoreDisabled`, `CustomAttribute1`,
+    `CustomAttribute2`, `CustomAttribute3`, `CustomAttribute4`, `CustomAttribute5`,
+    `CustomAttribute6`, `CustomAttribute7`, `CustomAttribute8`, `CustomAttribute9`,
+    `CustomAttribute10`, `CustomAttribute11`, `CustomAttribute12`, `CustomAttribute13`,
+    `CustomAttribute14`, `CustomAttribute15`, `DateFormat`, `DeliverToMailboxAndForward`,
+    `ElcProcessingDisabled`, `EmailAddresses`, `ExtensionCustomAttribute1`,
+    `ExtensionCustomAttribute2`, `ExtensionCustomAttribute3`, `ExtensionCustomAttribute4`,
+    `ExtensionCustomAttribute5`, `ExternalOofOptions`, `ForwardingAddress`,
+    `ForwardingSmtpAddress`, `GrantSendOnBehalfTo`, `HiddenFromAddressListsEnabled`,
+    `MailTip`, `MailTipTranslations`, `MaxReceiveSize`, `MaxSendSize`,
+    `MessageCopyForSendOnBehalfEnabled`, `MessageCopyForSentAsEnabled`,
+    `MessageCopyForSMTPClientSubmissionEnabled`, `MessageTrackingReadStatusEnabled`,
+    `ModeratedBy`, `ModerationEnabled`, `RecipientLimits`,
+    `RequireSenderAuthenticationEnabled`, `RetainDeletedItemsFor`, `RetentionHoldEnabled`,
+    `RulesQuota`, `SendModerationNotifications`, `SimpleDisplayName`,
+    `SingleItemRecoveryEnabled` and `TimeFormat`.
+  * Fixed an issue where `AuditEnabled` was not applied.
+* EXOMailContact
+  * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AssistantName`, `City`,
+    `Company`, `CountryOrRegion`, `Department`, `Fax`, `GeoCoordinates`,
+    `GrantSendOnBehalfTo`, `HiddenFromAddressListsEnabled`, `HomePhone`, `MailTip`,
+    `MailTipTranslations`, `Manager`, `MobilePhone`, `Notes`, `Office`, `OtherFax`,
+    `OtherHomePhone`, `OtherTelephone`, `Pager`, `Phone`, `PostalCode`, `PostOfficeBox`,
+    `RequireSenderAuthenticationEnabled`, `SeniorityIndex`, `SimpleDisplayName`,
+    `StateOrProvince`, `StreetAddress`, `TelephoneAssistant`, `Title`,
+    `UseMapiRichTextFormat` and `WebPage`.
 * EXOOrganizationConfig
   * Added properties `AutoEnableArchiveMailbox`, `DefaultFolderPermissionRestricted`,
     `DLPWaitOnSendEnabled`, `DLPWaitOnSendTimeout`, `HybridRSVPEnabled`,
@@ -63,6 +91,10 @@
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
 * EXORetentionPolicyTag
   * Added properties `LocalizedComment` and `LocalizedRetentionPolicyTagName`.
+* EXORoleGroup
+  * Added property `ManagedBy`.
+  * Fixed an issue where role groups managed by other users could not be updated
+    or removed.
 * EXOTeamsProtectionPolicyRule
   * Initial release.
 * EXOTransportConfig

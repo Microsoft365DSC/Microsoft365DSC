@@ -64,9 +64,12 @@
     {
       "module": "ExchangeOnlineManagement",
       "cmdlets": [
+        "Get-Contact",
         "Get-MailContact",
+        "Get-Recipient",
         "New-MailContact",
         "Remove-MailContact",
+        "Set-Contact",
         "Set-MailContact"
       ]
     }

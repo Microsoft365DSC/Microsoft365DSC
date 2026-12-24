@@ -51,28 +51,40 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Get-Contact -MockWith {
                 return @{
-                    Identity  = 'My Test Contact'
-                    FirstName = 'Alberto'
-                    Initials  = 'R'
-                    LastName  = 'Pereira'
+                    Identity       = 'My Test Contact'
+                    FirstName      = 'Alberto'
+                    Initials       = 'R'
+                    LastName       = 'Pereira'
+                    City           = 'Seattle'
+                    Manager        = 'd1c43071-85e2-4ade-a8eb-f92d322d83c0'
+                    OtherTelephone = @('+1 206 555 0111', '+1 206 555 0110')
                 }
             }
 
             Mock -CommandName Get-MailContact -MockWith {
                 return @{
-                    Identity                    = 'My Test Contact'
-                    Alias                       = 'TestMailContact'
-                    DisplayName                 = 'My Test Contact'
-                    ExternalEmailAddress        = 'SMTP:test@tailspintoys.com'
-                    MacAttachmentFormat         = 'BinHex'
-                    MessageBodyFormat           = 'TextAndHtml'
-                    MessageFormat               = 'Mime'
-                    ModeratedBy                 = @()
-                    ModerationEnabled           = $False
-                    Name                        = 'My Test Contact'
-                    OrganizationalUnit          = 'nampr03a010.prod.outlook.com/Microsoft Exchange Hosted Organizations/tailspintoys.com'
-                    SendModerationNotifications = 'Always'
-                    UsePreferMessageFormat      = $True
+                    Identity                      = 'My Test Contact'
+                    Alias                         = 'TestMailContact'
+                    DisplayName                   = 'My Test Contact'
+                    ExternalEmailAddress          = 'SMTP:test@tailspintoys.com'
+                    MacAttachmentFormat           = 'BinHex'
+                    MessageBodyFormat             = 'TextAndHtml'
+                    MessageFormat                 = 'Mime'
+                    ModeratedBy                   = @()
+                    ModerationEnabled             = $False
+                    Name                          = 'My Test Contact'
+                    OrganizationalUnit            = 'nampr03a010.prod.outlook.com/Microsoft Exchange Hosted Organizations/tailspintoys.com'
+                    SendModerationNotifications   = 'Always'
+                    UsePreferMessageFormat        = $True
+                    MailTip                       = "<html>`r`n<body>`r`nOrders only`r`n</body>`r`n</html>`r`n"
+                    MailTipTranslations           = @("default:<html>`r`n<body>`r`nOrders only`r`n</body>`r`n</html>`r`n", "de:<html>`r`n<body>`r`nNur Bestellungen`r`n</body>`r`n</html>`r`n")
+                    HiddenFromAddressListsEnabled = $true
+                }
+            }
+
+            Mock -CommandName Get-Recipient -MockWith {
+                return @{
+                    PrimarySmtpAddress = 'JohnSmith@contoso.com'
                 }
             }
 
@@ -90,20 +102,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "Instance should exist but doesn't." -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Alias                       = 'TestMailContact'
-                    Credential                  = $Credential
-                    DisplayName                 = 'My Test Contact'
-                    Ensure                      = 'Present'
-                    ExternalEmailAddress        = 'SMTP:test@tailspintoys.com'
-                    MacAttachmentFormat         = 'BinHex'
-                    MessageBodyFormat           = 'TextAndHtml'
-                    MessageFormat               = 'Mime'
-                    ModeratedBy                 = @()
-                    ModerationEnabled           = $False
-                    Name                        = 'My Test Contact'
-                    OrganizationalUnit          = 'nampr03a010.prod.outlook.com/Microsoft Exchange Hosted Organizations/tailspintoys.com'
-                    SendModerationNotifications = 'Always'
-                    UsePreferMessageFormat      = $True
+                    Alias                         = 'TestMailContact'
+                    Credential                    = $Credential
+                    DisplayName                   = 'My Test Contact'
+                    Ensure                        = 'Present'
+                    ExternalEmailAddress          = 'SMTP:test@tailspintoys.com'
+                    MacAttachmentFormat           = 'BinHex'
+                    MessageBodyFormat             = 'TextAndHtml'
+                    MessageFormat                 = 'Mime'
+                    ModeratedBy                   = @()
+                    ModerationEnabled             = $False
+                    Name                          = 'My Test Contact'
+                    OrganizationalUnit            = 'nampr03a010.prod.outlook.com/Microsoft Exchange Hosted Organizations/tailspintoys.com'
+                    SendModerationNotifications   = 'Always'
+                    UsePreferMessageFormat        = $True
+                    City                          = 'Seattle'
+                    Manager                       = 'JohnSmith@contoso.com'
+                    OtherTelephone                = @('+1 206 555 0110', '+1 206 555 0111')
+                    MailTip                       = 'Orders only'
+                    MailTipTranslations           = @('de:Nur Bestellungen')
+                    HiddenFromAddressListsEnabled = $true
                 }
 
                 Mock -CommandName Get-MailContact -MockWith {
@@ -134,7 +152,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName New-MailContact -Exactly 1
                 Should -Invoke -CommandName Get-MailContact -Exactly 3 -ParameterFilter { $Identity -eq 'My Test Contact' }
                 Should -Invoke -CommandName Start-Sleep -ModuleName M365DSCErrorHandler -Exactly 0
-                Should -Invoke -CommandName Set-MailContact -Exactly 1 -ParameterFilter { $Identity -eq 'My Test Contact' }
+                Should -Invoke -CommandName Set-MailContact -Exactly 1 -ParameterFilter { $Identity -eq 'My Test Contact' -and $MailTip -eq 'Orders only' }
+                Should -Invoke -CommandName Set-Contact -Exactly 1 -ParameterFilter { $City -eq 'Seattle' -and $Manager -eq 'JohnSmith@contoso.com' }
             }
 
             It 'Should return Absent from the Get method' {
@@ -145,22 +164,28 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Instance already exists but is NOT in the desired state.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Alias                       = 'TestMailContact'
-                    Credential                  = $Credential
-                    DisplayName                 = 'My Test Contact'
-                    Ensure                      = 'Present'
-                    ExternalEmailAddress        = 'SMTP:test@tailspintoys.com'
-                    FirstName                   = 'Alberto'
-                    LastName                    = 'Ferreira' # Drift
-                    MacAttachmentFormat         = 'BinHex'
-                    MessageBodyFormat           = 'Text' # Drift
-                    MessageFormat               = 'Mime'
-                    ModeratedBy                 = @()
-                    ModerationEnabled           = $False
-                    Name                        = 'My Test Contact'
-                    OrganizationalUnit          = 'nampr03a010.prod.outlook.com/Microsoft Exchange Hosted Organizations/tailspintoys.com'
-                    SendModerationNotifications = 'Always'
-                    UsePreferMessageFormat      = $True
+                    Alias                         = 'TestMailContact'
+                    Credential                    = $Credential
+                    DisplayName                   = 'My Test Contact'
+                    Ensure                        = 'Present'
+                    ExternalEmailAddress          = 'SMTP:test@tailspintoys.com'
+                    FirstName                     = 'Alberto'
+                    LastName                      = 'Ferreira' # Drift
+                    MacAttachmentFormat           = 'BinHex'
+                    MessageBodyFormat             = 'Text' # Drift
+                    MessageFormat                 = 'Mime'
+                    ModeratedBy                   = @()
+                    ModerationEnabled             = $False
+                    Name                          = 'My Test Contact'
+                    OrganizationalUnit            = 'nampr03a010.prod.outlook.com/Microsoft Exchange Hosted Organizations/tailspintoys.com'
+                    SendModerationNotifications   = 'Always'
+                    UsePreferMessageFormat        = $True
+                    City                          = 'Redmond' # Drift
+                    Manager                       = 'JohnSmith@contoso.com'
+                    OtherTelephone                = @('+1 206 555 0110', '+1 206 555 0111')
+                    MailTip                       = 'Orders only'
+                    MailTipTranslations           = @('de:Nur Bestellungen')
+                    HiddenFromAddressListsEnabled = $true
                 }
             }
 
@@ -175,30 +200,36 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOMailContact' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-MailContact -Exactly 1
-                Should -Invoke -CommandName Set-Contact -Exactly 1 -ParameterFilter { $LastName -eq 'Ferreira' -and -not $PesterBoundParameters.ContainsKey('FirstName') }
+                Should -Invoke -CommandName Set-Contact -Exactly 1 -ParameterFilter { $LastName -eq 'Ferreira' -and $City -eq 'Redmond' -and -not $PesterBoundParameters.ContainsKey('FirstName') -and -not $PesterBoundParameters.ContainsKey('Manager') }
             }
         }
 
         Context -Name 'Instance already exists and is in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Alias                       = 'TestMailContact'
-                    Credential                  = $Credential
-                    DisplayName                 = 'My Test Contact'
-                    Ensure                      = 'Present'
-                    ExternalEmailAddress        = 'SMTP:test@tailspintoys.com'
-                    MacAttachmentFormat         = 'BinHex'
-                    MessageBodyFormat           = 'TextAndHtml'
-                    MessageFormat               = 'Mime'
-                    ModeratedBy                 = @()
-                    ModerationEnabled           = $False
-                    Name                        = 'My Test Contact'
-                    OrganizationalUnit          = 'nampr03a010.prod.outlook.com/Microsoft Exchange Hosted Organizations/tailspintoys.com'
-                    SendModerationNotifications = 'Always'
-                    UsePreferMessageFormat      = $True
-                    FirstName                   = 'Alberto'
-                    Initials                    = 'R'
-                    LastName                    = 'Pereira'
+                    Alias                         = 'TestMailContact'
+                    Credential                    = $Credential
+                    DisplayName                   = 'My Test Contact'
+                    Ensure                        = 'Present'
+                    ExternalEmailAddress          = 'SMTP:test@tailspintoys.com'
+                    MacAttachmentFormat           = 'BinHex'
+                    MessageBodyFormat             = 'TextAndHtml'
+                    MessageFormat                 = 'Mime'
+                    ModeratedBy                   = @()
+                    ModerationEnabled             = $False
+                    Name                          = 'My Test Contact'
+                    OrganizationalUnit            = 'nampr03a010.prod.outlook.com/Microsoft Exchange Hosted Organizations/tailspintoys.com'
+                    SendModerationNotifications   = 'Always'
+                    UsePreferMessageFormat        = $True
+                    FirstName                     = 'Alberto'
+                    Initials                      = 'R'
+                    LastName                      = 'Pereira'
+                    City                          = 'Seattle'
+                    Manager                       = 'JohnSmith@contoso.com'
+                    OtherTelephone                = @('+1 206 555 0110', '+1 206 555 0111')
+                    MailTip                       = 'Orders only'
+                    MailTipTranslations           = @('de:Nur Bestellungen')
+                    HiddenFromAddressListsEnabled = $true
                 }
             }
 
@@ -210,6 +241,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = (New-M365DSCResourceInstance -ResourceName 'EXOMailContact' -Property $testParams).Get().ToHashtable()
                 $result.Ensure | Should -Be 'Present'
                 $result.LastName | Should -Be 'Pereira'
+                $result.Manager | Should -Be 'JohnSmith@contoso.com'
+                $result.MailTip | Should -Be 'Orders only'
+                $result.MailTipTranslations | Should -Be @('de:Nur Bestellungen')
             }
         }
 
