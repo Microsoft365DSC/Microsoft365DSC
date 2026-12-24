@@ -64,19 +64,19 @@ function Get-GraphCmdletSurface
             }
 
             $variants += [ordered]@{
-                method     = [System.String] $variant.Method
-                uri        = [System.String] $variant.URI
-                apiVersion = [System.String] $variant.ApiVersion
+                method     = $variant.Method
+                uri        = $variant.URI
+                apiVersion = $variant.ApiVersion
             }
         }
 
-        $module = [System.String] $entry.SourceModule
+        $module = $entry.SourceModule
 
         $cmdlets[$name] = [ordered]@{
             workload      = 'MicrosoftGraph'
             module        = $module
             moduleVersion = $ModuleVersion[$module]
-            apiVersion    = [System.String] $entry.ApiVersion
+            apiVersion    = $entry.ApiVersion
             variants      = @(Get-OrderedVariant -Variant $variants)
             parameters    = ConvertTo-ParameterMap -Signature $signatures.PSObject.Properties[$name].Value
         }
@@ -97,14 +97,14 @@ function Get-GraphCmdletSurface
                 }
 
                 $variants += [ordered]@{
-                    method     = [System.String] $variant.Method
-                    uri        = [System.String] $variant.URI
-                    apiVersion = [System.String] $variant.ApiVersion
+                    method     = $variant.Method
+                    uri        = $variant.URI
+                    apiVersion = $variant.ApiVersion
                 }
             }
 
             $overrides[$property.Name] = [ordered]@{
-                reason   = [System.String] $property.Value.Reason
+                reason   = $property.Value.Reason
                 variants = @(Get-OrderedVariant -Variant $variants)
             }
         }
@@ -177,7 +177,7 @@ function ConvertTo-ParameterMap
             continue
         }
 
-        $parameters[[System.String] $item.Name] = [System.String] $item.Type
+        $parameters[$item.Name] = $item.Type
     }
 
     return ConvertTo-M365DSCOrderedMap -Map $parameters

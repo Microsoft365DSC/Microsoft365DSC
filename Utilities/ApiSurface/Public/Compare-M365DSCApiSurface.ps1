@@ -128,12 +128,12 @@ function Compare-M365DSCApiSurface
 
     $findings = [System.Collections.Generic.List[System.Object]]::new()
 
-    $findings.AddRange([System.Object[]] @(Compare-VendorSurface -Baseline $Baseline -Current $Current -Origin $Origin))
-    $findings.AddRange([System.Object[]] @(Compare-Shim -Current $Current -Origin $Origin -Exclusion $Exclusion))
-    $findings.AddRange([System.Object[]] @(Compare-Coverage -Candidate $CoverageCandidate -BaselineNoun $CoverageBaselineNoun))
-    $findings.AddRange([System.Object[]] @(Compare-Subtype -Candidate $SubtypeCandidate -BaselineSubtype $SubtypeBaseline))
-    $findings.AddRange([System.Object[]] @(Compare-DependencyVersion -Current $Current))
-    $findings.AddRange([System.Object[]] @(Compare-SettingsCatalog -Baseline $Baseline `
+    $findings.AddRange(@(Compare-VendorSurface -Baseline $Baseline -Current $Current -Origin $Origin))
+    $findings.AddRange(@(Compare-Shim -Current $Current -Origin $Origin -Exclusion $Exclusion))
+    $findings.AddRange(@(Compare-Coverage -Candidate $CoverageCandidate -BaselineNoun $CoverageBaselineNoun))
+    $findings.AddRange(@(Compare-Subtype -Candidate $SubtypeCandidate -BaselineSubtype $SubtypeBaseline))
+    $findings.AddRange(@(Compare-DependencyVersion -Current $Current))
+    $findings.AddRange(@(Compare-SettingsCatalog -Baseline $Baseline `
                 -Current $Current `
                 -Binding $TemplateBinding `
                 -DeclaredProperty $DeclaredProperty))
@@ -145,20 +145,20 @@ function Compare-M365DSCApiSurface
         -Exclusion $Exclusion `
         -ExcludedProperty $ExcludedProperty
 
-    $findings.AddRange([System.Object[]] @($resource.Findings))
+    $findings.AddRange(@($resource.Findings))
 
     $seen = @{}
     foreach ($previous in $PreviousFinding)
     {
         if ($null -ne $previous -and -not [System.String]::IsNullOrEmpty($previous.id))
         {
-            $seen[[System.String] $previous.id] = [System.String] $previous.firstSeen
+            $seen[$previous.id] = $previous.firstSeen
         }
     }
 
     foreach ($finding in $findings)
     {
-        $carried = $seen[[System.String] $finding.id]
+        $carried = $seen[$finding.id]
         if (-not [System.String]::IsNullOrEmpty($carried))
         {
             $finding.firstSeen = $carried
@@ -173,7 +173,7 @@ function Compare-M365DSCApiSurface
     $byCode = @{}
     foreach ($finding in $ordered)
     {
-        $byCode[[System.String] $finding.code] = 1 + $byCode[[System.String] $finding.code]
+        $byCode[$finding.code] = 1 + $byCode[$finding.code]
     }
 
     $compared = @($resource.Coverage | Where-Object -FilterScript { $_.compared })

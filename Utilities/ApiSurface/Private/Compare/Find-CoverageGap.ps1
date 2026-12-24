@@ -47,16 +47,17 @@ function Find-CoverageGap
     )
 
     $ignoredModule = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] @($Ignore.modules | ForEach-Object -Process { [System.String] $_.module }),
+        [System.String[]] @($Ignore.modules | ForEach-Object -Process { $_.module }),
         [System.StringComparer]::OrdinalIgnoreCase)
 
-    $ignoredRoot = @($Ignore.uriRoots | ForEach-Object -Process { [System.String] $_.uriRoot })
+    $ignoredRoot = @($Ignore.uriRoots | ForEach-Object -Process { $_.uriRoot })
+    $ignoredSegment = @($Ignore.uriSegments | ForEach-Object -Process { $_.uriSegment })
     $baseline = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] $BaselineNoun, [System.StringComparer]::OrdinalIgnoreCase)
+        $BaselineNoun, [System.StringComparer]::OrdinalIgnoreCase)
 
     $candidates = [System.Collections.Generic.List[System.Object]]::new()
 
-    foreach ($noun in (Get-M365DSCOrderedName -Value ([System.String[]] @($Inventory.Keys))))
+    foreach ($noun in (Get-M365DSCOrderedName -Value @($Inventory.Keys)))
     {
         $entry = $Inventory[$noun]
 
@@ -71,7 +72,7 @@ function Find-CoverageGap
         }
 
         $uri = Get-CandidateUri -Uri $entry.Uris
-        if (Test-IgnoredCandidate -Modules $entry.Modules -Uri $uri -IgnoredModule $ignoredModule -IgnoredRoot $ignoredRoot)
+        if (Test-IgnoredCandidate -Modules $entry.Modules -Uri $uri -IgnoredModule $ignoredModule -IgnoredRoot $ignoredRoot -IgnoredSegment $ignoredSegment)
         {
             continue
         }
@@ -84,7 +85,7 @@ function Find-CoverageGap
                     -IsNew (-not $baseline.Contains($noun))))
     }
 
-    return [System.Object[]] @($candidates |
+    return @($candidates |
             Sort-Object -Property @{ Expression = { $_.score }; Descending = $true }, @{ Expression = { $_.noun }; Ascending = $true })
 }
 
@@ -114,7 +115,7 @@ function Get-CandidateUri
         $Uri
     )
 
-    $routes = @([System.String[]] @($Uri) | ForEach-Object -Process { ($_ -replace '/\{[^}]*\}$', '').TrimEnd('/') } |
+    $routes = @(@($Uri) | ForEach-Object -Process { ($_ -replace '/\{[^}]*\}$', '').TrimEnd('/') } |
             Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
 
     if ($routes.Count -eq 0)
@@ -140,6 +141,9 @@ function Get-CandidateUri
 
 .PARAMETER IgnoredRoot
     Specifies the ignored route prefixes.
+
+.PARAMETER IgnoredSegment
+    Specifies the route segments that ignore a candidate wherever they appear.
 
 .OUTPUTS
     True when the candidate is ignored.
@@ -167,12 +171,23 @@ function Test-IgnoredCandidate
         [Parameter()]
         [AllowEmptyCollection()]
         [System.String[]]
-        $IgnoredRoot = @()
+        $IgnoredRoot = @(),
+
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [System.String[]]
+        $IgnoredSegment = @()
     )
 
     foreach ($module in @($Modules))
     {
-        if ($IgnoredModule.Contains([System.String] $module))
+        $moduleName = $module
+        if ($moduleName.StartsWith('Beta.', [System.StringComparison]::OrdinalIgnoreCase))
+        {
+            $moduleName = $moduleName.Substring('Beta.'.Length)
+        }
+
+        if ($IgnoredModule.Contains($moduleName))
         {
             return $true
         }
@@ -181,6 +196,14 @@ function Test-IgnoredCandidate
     foreach ($root in $IgnoredRoot)
     {
         if (-not [System.String]::IsNullOrEmpty($root) -and $Uri.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase))
+        {
+            return $true
+        }
+    }
+
+    foreach ($segment in ($Uri -split '/'))
+    {
+        if (-not [System.String]::IsNullOrEmpty($segment) -and $IgnoredSegment -contains $segment)
         {
             return $true
         }
@@ -283,7 +306,7 @@ function New-CoverageCandidate
         $reasons.Add('v1.0 as well as beta +5')
     }
 
-    if (@($Entry.OutputTypes | Where-Object -FilterScript { $Claim.OutputType.Contains([System.String] $_) }).Count -gt 0)
+    if (@($Entry.OutputTypes | Where-Object -FilterScript { $Claim.OutputType.Contains($_) }).Count -gt 0)
     {
         $score -= 25
         $reasons.Add('shares an output type with a claimed cmdlet -25')
@@ -316,10 +339,10 @@ function New-CoverageCandidate
 
     return [ordered]@{
         noun        = $Noun
-        modules     = @(Get-M365DSCOrderedName -Value ([System.String[]] @($Entry.Modules)))
-        apiVersions = @(Get-M365DSCOrderedName -Value ([System.String[]] @($Entry.ApiVersions)))
+        modules     = @(Get-M365DSCOrderedName -Value @($Entry.Modules))
+        apiVersions = @(Get-M365DSCOrderedName -Value @($Entry.ApiVersions))
         uri         = $Uri
-        verbs       = @(Get-M365DSCOrderedName -Value ([System.String[]] @($Entry.Verbs)))
+        verbs       = @(Get-M365DSCOrderedName -Value @($Entry.Verbs))
         score       = $score
         reasons     = @($reasons)
     }
@@ -436,26 +459,26 @@ function Compare-Coverage
 
     if ($Candidate.Count -eq 0 -or $BaselineNoun.Count -eq 0)
     {
-        return [System.Object[]] @()
+        return @()
     }
 
     $baseline = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] $BaselineNoun, [System.StringComparer]::OrdinalIgnoreCase)
+        $BaselineNoun, [System.StringComparer]::OrdinalIgnoreCase)
 
     $findings = [System.Collections.Generic.List[System.Object]]::new()
 
     foreach ($item in $Candidate)
     {
-        if ($baseline.Contains([System.String] $item.noun))
+        if ($baseline.Contains($item.noun))
         {
             continue
         }
 
         $findings.Add((New-M365DSCApiSurfaceFinding -Code 'COV-NO-RESOURCE' `
-                    -Subject ([System.String] $item.noun) `
+                    -Subject $item.noun `
                     -To ([ordered]@{ uri = $item.uri; modules = @($item.modules); score = $item.score }) `
                     -Evidence ([ordered]@{ source = "graph:$($item.uri)"; reasons = @($item.reasons) })))
     }
 
-    return [System.Object[]] $findings
+    return $findings
 }

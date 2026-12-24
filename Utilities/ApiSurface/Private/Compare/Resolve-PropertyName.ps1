@@ -46,7 +46,7 @@ function Resolve-PropertyName
         $leafIndex = [System.Collections.Specialized.OrderedDictionary]::new([System.StringComparer]::Ordinal)
         foreach ($key in $VendorProperty.Keys)
         {
-            $leaf = [System.String] $VendorProperty[$key].Name
+            $leaf = $VendorProperty[$key].Name
             if ([System.String]::IsNullOrEmpty($leaf))
             {
                 $leaf = $key
@@ -178,7 +178,7 @@ function Get-PropertyPathSuffix
         $suffixes.Add((($segments[$start..($segments.Count - 1)] -join '')).ToLowerInvariant())
     }
 
-    return [System.String[]] $suffixes
+    return $suffixes
 }
 
 <#
@@ -229,7 +229,7 @@ function Select-VendorPropertyPath
             continue
         }
 
-        $level = [System.Int32] $VendorProperty[$candidate].Level
+        $level = $VendorProperty[$candidate].Level
         if ($level -lt $bestLevel)
         {
             $best = $candidate

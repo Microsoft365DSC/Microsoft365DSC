@@ -78,8 +78,8 @@ function Update-M365DSCResourceFromDrift
         $TestRoot = Join-Path -Path $RepositoryRoot -ChildPath 'Tests/Unit/Microsoft365DSC'
     }
 
-    $code = [System.String] $Finding.code
-    $resource = [System.String] $Finding.resource
+    $code = $Finding.code
+    $resource = $Finding.resource
 
     if ($code.StartsWith('CAT-', [System.StringComparison]::Ordinal))
     {
@@ -116,15 +116,15 @@ function Update-M365DSCResourceFromDrift
             'RES-ENUM-STALE'
             {
                 $edits = @(Update-ValidateSet -ClassEdit $classEdit `
-                        -PropertyName ([System.String] $Finding.property) `
-                        -Member ([System.String[]] @($Finding.to.added)) `
+                        -PropertyName $Finding.property `
+                        -Member @($Finding.to.added) `
                         -Generator $generator)
             }
             'VND-ENUM-MEMBER-ADDED'
             {
                 $edits = @(Update-ValidateSet -ClassEdit $classEdit `
-                        -PropertyName ([System.String] $Finding.property) `
-                        -Member ([System.String[]] @($Finding.to.added)) `
+                        -PropertyName $Finding.property `
+                        -Member @($Finding.to.added) `
                         -Generator $generator)
             }
             'RES-PROP-MISSING'
@@ -178,7 +178,7 @@ function Update-M365DSCResourceFromDrift
     }
 
     $verified = Test-AppliedChange -Path $modulePath `
-        -PropertyName ([System.String] $Finding.property) `
+        -PropertyName $Finding.property `
         -RequireResultEntry:$requireResultEntry `
         -TestPath $testPath
 
@@ -276,12 +276,12 @@ function Test-ApplyAllowed
         return $false
     }
 
-    if ([System.Boolean] $Finding.autoFixable)
+    if ($Finding.autoFixable)
     {
         return $true
     }
 
-    return [System.Boolean] $AllowNonAutomatic
+    return $AllowNonAutomatic
 }
 
 <#
@@ -343,10 +343,10 @@ function New-ApplyResult
     )
 
     return [ordered]@{
-        Id       = [System.String] $Finding.id
-        Code     = [System.String] $Finding.code
-        Resource = [System.String] $Finding.resource
-        Property = [System.String] $Finding.property
+        Id       = $Finding.id
+        Code     = $Finding.code
+        Resource = $Finding.resource
+        Property = $Finding.property
         Applied  = $Applied
         Reverted = [System.Boolean] $Reverted
         Reason   = $Reason

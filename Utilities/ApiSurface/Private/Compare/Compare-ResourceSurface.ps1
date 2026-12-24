@@ -61,15 +61,15 @@ function Compare-ResourceSurface
 
     $currentTypes = Get-SurfaceMember -Container $Current -Name 'graphTypes'
     $baselineTypes = Get-SurfaceMember -Container $Baseline -Name 'graphTypes'
-    $nonComparable = [System.String[]] @((Get-SurfaceMember -Container $Exclusion -Name 'nonComparableEntityTypes') | ForEach-Object -Process { [System.String] $_.entityType })
+    $nonComparable = @((Get-SurfaceMember -Container $Exclusion -Name 'nonComparableEntityTypes') | ForEach-Object -Process { $_.entityType })
 
-    $nonVendorProperty = [System.String[]] @((Get-SurfaceMember -Container $Exclusion -Name 'nonVendorProperties'))
+    $nonVendorProperty = @((Get-SurfaceMember -Container $Exclusion -Name 'nonVendorProperties'))
     if ($nonVendorProperty.Count -eq 0)
     {
         $nonVendorProperty = Get-DefaultNonVendorProperty
     }
 
-    $serviceManagedProperty = [System.String[]] @(@(Get-SurfaceMember -Container $Exclusion -Name 'serviceManagedProperties') |
+    $serviceManagedProperty = @(@(Get-SurfaceMember -Container $Exclusion -Name 'serviceManagedProperties') |
             Where-Object { -not [System.String]::IsNullOrEmpty($_) })
     if ($serviceManagedProperty.Count -eq 0)
     {
@@ -129,7 +129,7 @@ function Compare-ResourceSurface
         $vendor = Expand-VendorPropertySet -GraphType $currentTypes `
             -ApiVersion $gate.ApiVersion `
             -TypeName $typeName `
-            -IncludeNavigationProperties ([System.Boolean] $row.IncludeNavigationProperties)
+            -IncludeNavigationProperties $row.IncludeNavigationProperties
 
         $baselineVendor = $null
         if ($null -ne (Get-SurfaceMember -Container $baselineTypes -Name $gate.TypeKey))
@@ -137,7 +137,7 @@ function Compare-ResourceSurface
             $baselineVendor = Expand-VendorPropertySet -GraphType $baselineTypes `
                 -ApiVersion $gate.ApiVersion `
                 -TypeName $typeName `
-                -IncludeNavigationProperties ([System.Boolean] $row.IncludeNavigationProperties)
+                -IncludeNavigationProperties $row.IncludeNavigationProperties
         }
 
         $keyword = $SchemaKeyword[$row.Resource]
@@ -173,7 +173,7 @@ function Compare-ResourceSurface
                             -Resource $row.Resource `
                             -Workload $row.Workload `
                             -Severity $suppression.Severity `
-                            -From ([ordered]@{ typeConstraint = [System.String] $declared[$name].typeConstraint }) `
+                            -From ([ordered]@{ typeConstraint = $declared[$name].typeConstraint }) `
                             -To $null `
                             -Evidence ([ordered]@{
                                 source    = "csdl:$($gate.TypeKey -replace ':', '/')"
@@ -185,12 +185,12 @@ function Compare-ResourceSurface
             $null = $matchedVendorName.Add($match.VendorName)
             $vendorProperty = $vendor.Properties[$match.VendorName]
 
-            $findings.AddRange([System.Object[]] @(Compare-DeclaredProperty -Resource $row `
+            $findings.AddRange(@(Compare-DeclaredProperty -Resource $row `
                         -Name $name `
                         -Declared $declared[$name] `
                         -Vendor $vendorProperty `
                         -TypeKey $gate.TypeKey `
-                        -MatchRule ([System.String] $match.Rule) `
+                        -MatchRule $match.Rule `
                         -Exclusion $exclusions))
         }
 
@@ -292,7 +292,7 @@ function Compare-ResourceSurface
 
             if ($null -ne $suppression.AutoFixable)
             {
-                $autoFixable = [System.Boolean] $suppression.AutoFixable
+                $autoFixable = $suppression.AutoFixable
             }
 
             $findings.Add((New-M365DSCApiSurfaceFinding -Code $code `
@@ -376,12 +376,12 @@ function Get-DeclaredVendorPath
         {
             if (-not [System.String]::IsNullOrWhiteSpace($value))
             {
-                $path.Add([System.String] $value)
+                $path.Add($value)
             }
         }
     }
 
-    return [System.String[]] $path
+    return $path
 }
 
 <#
@@ -423,7 +423,7 @@ function Get-FlattenedContainer
 
     foreach ($path in @($MatchedPath))
     {
-        $current = [System.String] $path
+        $current = $path
         $cut = $current.LastIndexOf('.')
         while ($cut -gt 0)
         {
@@ -501,12 +501,12 @@ function Test-FlattenedSibling
         return $false
     }
 
-    if ([System.Boolean] $Vendor.IsComplex -or [System.Boolean] $Vendor.IsReadOnly)
+    if ($Vendor.IsComplex -or $Vendor.IsReadOnly)
     {
         return $false
     }
 
-    return [System.String] $Vendor.Name -notin $ServiceManagedProperty
+    return $Vendor.Name -notin $ServiceManagedProperty
 }
 
 <#
@@ -616,7 +616,7 @@ function Compare-DeclaredProperty
         return @()
     }
 
-    $matchLevel = [System.Int32] $Vendor.Level
+    $matchLevel = $Vendor.Level
     $autoFixable = $null
     if ($matchLevel -gt 0 -or $Vendor.IsReadOnly)
     {
@@ -625,13 +625,13 @@ function Compare-DeclaredProperty
 
     if ($null -ne $suppression.AutoFixable)
     {
-        $autoFixable = [System.Boolean] $suppression.AutoFixable
+        $autoFixable = $suppression.AutoFixable
     }
 
     $match = [ordered]@{
         rule       = $MatchRule
         level      = $matchLevel
-        isReadOnly = [System.Boolean] $Vendor.IsReadOnly
+        isReadOnly = $Vendor.IsReadOnly
     }
 
     $expected = @(ConvertTo-MofTypeConstraint -VendorType $Vendor.Type `
@@ -639,7 +639,7 @@ function Compare-DeclaredProperty
             -HasEnum (@($Vendor.Enum).Count -gt 0) `
             -IsFlags $Vendor.IsFlags `
             -IsComplex $Vendor.IsComplex)
-    $actual = [System.String] $Declared.typeConstraint
+    $actual = $Declared.typeConstraint
 
     if ($expected.Count -gt 0 -and $actual -notin $expected -and -not $Vendor.IsComplex)
     {
@@ -667,7 +667,7 @@ function Compare-DeclaredProperty
 
         if ($declaredMembers.Count -gt 0)
         {
-            $missingMembers = @($vendorMembers | Where-Object -FilterScript { -not $declaredMembers.Contains([System.String] $_) })
+            $missingMembers = @($vendorMembers | Where-Object -FilterScript { -not $declaredMembers.Contains($_) })
             if ($missingMembers.Count -gt 0)
             {
                 $findings.Add((New-M365DSCApiSurfaceFinding -Code 'RES-ENUM-STALE' `
@@ -742,7 +742,7 @@ function ConvertTo-MofTypeConstraint
 
     if ($IsComplex)
     {
-        return [System.String[]] @()
+        return @()
     }
 
     if ($HasEnum)
@@ -777,7 +777,7 @@ function ConvertTo-MofTypeConstraint
         $base = $table[$VendorType.ToLowerInvariant()]
         if ($null -eq $base)
         {
-            return [System.String[]] @()
+            return @()
         }
     }
 
@@ -785,15 +785,15 @@ function ConvertTo-MofTypeConstraint
 
     if ($IsArray)
     {
-        return [System.String[]] $arrayForms
+        return $arrayForms
     }
 
     if ($IsFlags)
     {
-        return [System.String[]] @($base + $arrayForms)
+        return @($base + $arrayForms)
     }
 
-    return [System.String[]] $base
+    return $base
 }
 
 <#
@@ -811,7 +811,7 @@ function Get-DefaultNonVendorProperty
 
     Initialize-M365DSCDllLoader
 
-    return [System.String[]] (@('Assignments', 'DependsOn', 'Ensure', 'IsSingleInstance', 'PsDscRunAsCredential') +
+    return (@('Assignments', 'DependsOn', 'Ensure', 'IsSingleInstance', 'PsDscRunAsCredential') +
         [Microsoft365DSC.Utilities.Utilities]::AuthenticationPropertyNames)
 }
 
@@ -836,7 +836,7 @@ function Get-DefaultServiceManagedProperty
     [OutputType([System.String[]])]
     param ()
 
-    return [System.String[]] @(
+    return @(
         'committedContentVersion', 'contentVersions', 'createdBy', 'createdByAppId',
         'createdDateTime', 'createdOnBehalfOf', 'deletedDateTime', 'lastModifiedBy',
         'lastModifiedByAppId', 'lastModifiedDateTime', 'modifiedBy', 'modifiedDateTime', 'version'

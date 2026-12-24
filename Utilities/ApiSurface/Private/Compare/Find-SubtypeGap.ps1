@@ -37,18 +37,18 @@ function Find-SubtypeGap
     )
 
     $ignored = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] @($Ignore.odataSubtypes | ForEach-Object -Process { [System.String] $_.odataSubtype }),
+        [System.String[]] @($Ignore.odataSubtypes | ForEach-Object -Process { $_.odataSubtype }),
         [System.StringComparer]::OrdinalIgnoreCase)
 
     $baseline = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] $BaselineSubtype, [System.StringComparer]::OrdinalIgnoreCase)
+        $BaselineSubtype, [System.StringComparer]::OrdinalIgnoreCase)
 
     $coveredEntity = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($row in $Subtype)
     {
         if ($row.covered)
         {
-            $null = $coveredEntity.Add([System.String] $row.entityType)
+            $null = $coveredEntity.Add($row.entityType)
         }
     }
 
@@ -56,17 +56,17 @@ function Find-SubtypeGap
 
     foreach ($row in $Subtype)
     {
-        if ($row.covered -or $row.isAbstract -or $ignored.Contains([System.String] $row.subtype))
+        if ($row.covered -or $row.isAbstract -or $ignored.Contains($row.subtype))
         {
             continue
         }
 
         $candidates.Add((New-SubtypeCandidate -Row $row `
-                    -HasCoveredSibling $coveredEntity.Contains([System.String] $row.entityType) `
-                    -IsNew (-not $baseline.Contains([System.String] $row.subtype))))
+                    -HasCoveredSibling $coveredEntity.Contains($row.entityType) `
+                    -IsNew (-not $baseline.Contains($row.subtype))))
     }
 
-    return [System.Object[]] @($candidates |
+    return @($candidates |
             Sort-Object -Property @{ Expression = { $_.score }; Descending = $true }, @{ Expression = { $_.subtype }; Ascending = $true })
 }
 
@@ -134,9 +134,9 @@ function New-SubtypeCandidate
     }
 
     return [ordered]@{
-        subtype    = [System.String] $Row.subtype
-        entityType = [System.String] $Row.entityType
-        apiVersion = [System.String] $Row.apiVersion
+        subtype    = $Row.subtype
+        entityType = $Row.entityType
+        apiVersion = $Row.apiVersion
         score      = $score
         reasons    = @($reasons)
     }
@@ -174,26 +174,26 @@ function Compare-Subtype
 
     if ($Candidate.Count -eq 0 -or $BaselineSubtype.Count -eq 0)
     {
-        return [System.Object[]] @()
+        return @()
     }
 
     $baseline = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] $BaselineSubtype, [System.StringComparer]::OrdinalIgnoreCase)
+        $BaselineSubtype, [System.StringComparer]::OrdinalIgnoreCase)
 
     $findings = [System.Collections.Generic.List[System.Object]]::new()
 
     foreach ($item in $Candidate)
     {
-        if ($baseline.Contains([System.String] $item.subtype))
+        if ($baseline.Contains($item.subtype))
         {
             continue
         }
 
         $findings.Add((New-M365DSCApiSurfaceFinding -Code 'COV-NO-SUBTYPE' `
-                    -Subject ([System.String] $item.subtype) `
+                    -Subject $item.subtype `
                     -To ([ordered]@{ entityType = $item.entityType; apiVersion = $item.apiVersion; score = $item.score }) `
                     -Evidence ([ordered]@{ source = "graph:$($item.apiVersion)/$($item.entityType)"; reasons = @($item.reasons) })))
     }
 
-    return [System.Object[]] $findings
+    return $findings
 }

@@ -191,7 +191,7 @@ function New-DriftIssueBody
         foreach ($finding in ($autoFixable | Select-Object -First ([System.Math]::Max($AutoFixableLimit, 0))))
         {
             $box = '- [ ]'
-            if ($tickedSet.Contains([System.String] $finding.id))
+            if ($tickedSet.Contains($finding.id))
             {
                 $box = '- [x]'
             }
@@ -388,10 +388,10 @@ function Get-TruncationLine
     $dropped = $Total - [System.Math]::Max($Limit, 0)
     if ($dropped -le 0)
     {
-        return [System.String[]] @()
+        return @()
     }
 
-    return [System.String[]] @("- ... and $dropped more, listed in full in the api-drift artifact.")
+    return @("- ... and $dropped more, listed in full in the api-drift artifact.")
 }
 
 <#
@@ -448,13 +448,13 @@ function Format-DriftIssueSection
     {
         $lines.Add('None.')
         $lines.Add('')
-        return [System.String[]] $lines
+        return $lines
     }
 
     if ($Section.Name -eq 'Versions')
     {
         $lines.AddRange([System.String[]] @(Format-VersionSection -Finding $matched -Limit $Limit))
-        return [System.String[]] $lines
+        return $lines
     }
 
     foreach ($item in ($matched | Select-Object -First ([System.Math]::Max($Limit, 0))))
@@ -465,7 +465,7 @@ function Format-DriftIssueSection
 
     $lines.AddRange([System.String[]] @(Get-TruncationLine -Total $matched.Count -Limit $Limit))
     $lines.Add('')
-    return [System.String[]] $lines
+    return $lines
 }
 
 <#
@@ -501,7 +501,7 @@ function Format-CoverageGapSection
     $lines.Add("Resources: $($Result.Summary.compared) compared, $($Result.Summary.skipped) skipped. Undeclared vendor properties: $($Result.Backlog).")
     $lines.Add('')
 
-    return [System.String[]] $lines
+    return $lines
 }
 
 <#
@@ -546,10 +546,10 @@ function Format-BreakingSection
         $lines.Add('')
         $lines.Add('None.')
         $lines.Add('')
-        return [System.String[]] $lines
+        return $lines
     }
 
-    $seen = [System.String[]] @($matched | ForEach-Object -Process { [System.String] $_.firstSeen } |
+    $seen = @($matched | ForEach-Object -Process { $_.firstSeen } |
             Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
     $oldest = @(Get-M365DSCOrderedName -Value $seen)[0]
 
@@ -563,7 +563,7 @@ function Format-BreakingSection
 
     $lines.AddRange([System.String[]] @(Get-TruncationLine -Total $matched.Count -Limit $Limit))
     $lines.Add('')
-    return [System.String[]] $lines
+    return $lines
 }
 
 <#
@@ -603,10 +603,10 @@ function Get-DriftVendorSince
     $baselineName = @(Get-SurfaceMemberName -Container $Baseline.dependencies)
     $moved = [System.Collections.Generic.List[System.String]]::new()
 
-    foreach ($name in (Get-M365DSCOrderedName -Value ([System.String[]] $baselineName)))
+    foreach ($name in (Get-M365DSCOrderedName -Value $baselineName))
     {
-        $old = [System.String] (Get-SurfaceMember -Container $Baseline.dependencies -Name $name).pinned
-        $new = [System.String] (Get-SurfaceMember -Container $Current.dependencies -Name $name).pinned
+        $old = (Get-SurfaceMember -Container $Baseline.dependencies -Name $name).pinned
+        $new = (Get-SurfaceMember -Container $Current.dependencies -Name $name).pinned
 
         if (-not [System.String]::IsNullOrEmpty($new) -and $old -cne $new)
         {
@@ -657,7 +657,7 @@ function Get-DriftIssueTicked
 
     if ([System.String]::IsNullOrEmpty($Body))
     {
-        return [System.String[]] @()
+        return @()
     }
 
     $ticked = [System.Collections.Generic.List[System.String]]::new()
@@ -670,5 +670,5 @@ function Get-DriftIssueTicked
         }
     }
 
-    return [System.String[]] $ticked
+    return $ticked
 }

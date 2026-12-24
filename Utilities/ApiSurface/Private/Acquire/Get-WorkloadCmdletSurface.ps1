@@ -66,7 +66,7 @@ function Get-WorkloadCmdletSurface
     )
 
     $graphNames = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] $GraphCmdletName, [System.StringComparer]::OrdinalIgnoreCase)
+        $GraphCmdletName, [System.StringComparer]::OrdinalIgnoreCase)
 
     $requested = @{}
     foreach ($row in $Origin)
@@ -91,7 +91,9 @@ function Get-WorkloadCmdletSurface
     $skipped = [System.Collections.Generic.List[System.String]]::new()
     $missing = [System.Collections.Generic.List[System.String]]::new()
 
-    foreach ($moduleName in (Get-M365DSCOrderedName -Value ([System.String[]] @($requested.Keys))))
+    Initialize-IdentityClient -ModuleVersion $ModuleVersion
+
+    foreach ($moduleName in (Get-M365DSCOrderedName -Value @($requested.Keys)))
     {
         if ($IncludeModule.Count -gt 0 -and $moduleName -notin $IncludeModule)
         {
@@ -120,7 +122,13 @@ function Get-WorkloadCmdletSurface
             $sources = @([PSCustomObject]@{ Workload = (Get-ModuleWorkload -Name $moduleName); Module = $module })
         }
 
-        foreach ($cmdletName in (Get-M365DSCOrderedName -Value ([System.String[]] @($requested[$moduleName]))))
+        $loadedVersion = $null
+        if ($moduleName -in $ConnectTimeModule)
+        {
+            $loadedVersion = @(Get-Module -Name $moduleName | Sort-Object -Property Version -Descending)[0].Version
+        }
+
+        foreach ($cmdletName in (Get-M365DSCOrderedName -Value @($requested[$moduleName])))
         {
             # The proxies overlap. The first source to export the name owns it.
             $source = @($sources | Where-Object -FilterScript { $_.Module.ExportedCommands.ContainsKey($cmdletName) })[0]
@@ -136,7 +144,7 @@ function Get-WorkloadCmdletSurface
             $cmdlets[$command.Name] = [ordered]@{
                 workload      = $source.Workload
                 module        = $moduleName
-                moduleVersion = $source.Module.Version.ToString()
+                moduleVersion = if ($null -ne $loadedVersion) { $loadedVersion.ToString() } else { $source.Module.Version.ToString() }
                 apiVersion    = $null
                 variants      = @()
                 parameters    = ConvertTo-CommandParameterMap -Command $command
@@ -146,8 +154,8 @@ function Get-WorkloadCmdletSurface
 
     return @{
         Cmdlets        = ConvertTo-M365DSCOrderedMap -Map $cmdlets
-        SkippedModules = Get-M365DSCOrderedName -Value ([System.String[]] $skipped)
-        MissingCmdlets = Get-M365DSCOrderedName -Value ([System.String[]] $missing)
+        SkippedModules = Get-M365DSCOrderedName -Value $skipped
+        MissingCmdlets = Get-M365DSCOrderedName -Value $missing
     }
 }
 
@@ -190,7 +198,84 @@ function Resolve-ConnectedSource
         $sources.Add([PSCustomObject]@{ Workload = $probe.Workload; Module = $module })
     }
 
-    return [System.Object[]] $sources
+    return $sources
+}
+
+<#
+.SYNOPSIS
+    Loads the newest Microsoft.Identity.Client of the pinned ExchangeOnlineManagement and
+    MicrosoftTeams.
+
+.DESCRIPTION
+    Only the first Microsoft.Identity.Client loaded into the default load context of PowerShell 7
+    stays. MicrosoftTeams loads its own at import, and an older one there makes the later Exchange
+    Online and Security and Compliance connections fail.
+
+.PARAMETER ModuleVersion
+    Specifies a map of module name to pinned version.
+#>
+function Initialize-IdentityClient
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $ModuleVersion = @{}
+    )
+
+    if ($PSEdition -ne 'Core')
+    {
+        return
+    }
+
+    foreach ($assembly in [System.Runtime.Loader.AssemblyLoadContext]::Default.Assemblies)
+    {
+        if ($assembly.GetName().Name -eq 'Microsoft.Identity.Client')
+        {
+            return
+        }
+    }
+
+    $candidates = @{
+        ExchangeOnlineManagement = 'netCore/Microsoft.Identity.Client.dll'
+        MicrosoftTeams           = 'netcoreapp3.1/Microsoft.Identity.Client.dll'
+    }
+
+    $identityClientPath = $null
+    $identityClientVersion = $null
+    foreach ($candidate in $candidates.GetEnumerator())
+    {
+        $available = @(Get-Module -ListAvailable -Name $candidate.Key -ErrorAction SilentlyContinue)
+        $module = @($available | Where-Object -FilterScript { $_.Version.ToString() -eq $ModuleVersion[$candidate.Key] })[0]
+        if ($null -eq $module)
+        {
+            $module = @($available | Sort-Object -Property Version -Descending)[0]
+        }
+
+        if ($null -eq $module)
+        {
+            continue
+        }
+
+        $path = Join-Path -Path $module.ModuleBase -ChildPath $candidate.Value
+        if (-not (Test-Path -Path $path))
+        {
+            continue
+        }
+
+        $version = [System.Reflection.AssemblyName]::GetAssemblyName($path).Version
+        if ($null -eq $identityClientVersion -or $version -gt $identityClientVersion)
+        {
+            $identityClientPath = $path
+            $identityClientVersion = $version
+        }
+    }
+
+    if ($null -ne $identityClientPath)
+    {
+        $null = [System.Reflection.Assembly]::LoadFrom($identityClientPath)
+    }
 }
 
 <#
@@ -242,7 +327,8 @@ function Import-WorkloadModule
 
     try
     {
-        return Import-Module -Name $selected.Path -PassThru -Force -DisableNameChecking -ErrorAction Stop
+        $imported = @(Import-Module -Name $selected.Path -PassThru -Force -DisableNameChecking -ErrorAction Stop)
+        return @($imported | Where-Object -Property Name -EQ $selected.Name)[0]
     }
     catch
     {

@@ -65,7 +65,7 @@ function Expand-VendorPropertySet
                 Key      = "${ApiVersion}:$seedType"
                 Level    = 0
                 Path     = ''
-                Ancestor = [System.String[]] @("${ApiVersion}:$seedType")
+                Ancestor = @("${ApiVersion}:$seedType")
             })
     }
 
@@ -82,7 +82,7 @@ function Expand-VendorPropertySet
         foreach ($member in (Get-SurfaceMemberName -Container $entry.properties))
         {
             $value = Get-SurfaceMember -Container $entry.properties -Name $member
-            $isNavigation = [System.Boolean] $value.isNavigation
+            $isNavigation = $value.isNavigation
 
             if ($isNavigation -and -not $IncludeNavigationProperties)
             {
@@ -101,12 +101,12 @@ function Expand-VendorPropertySet
                     Name       = $member
                     Path       = $path
                     Level      = $item.Level
-                    Type       = [System.String] $value.type
-                    IsArray    = [System.Boolean] $value.isArray
+                    Type       = $value.type
+                    IsArray    = $value.isArray
                     IsComplex  = [System.Boolean] $value.isComplex
-                    IsReadOnly = [System.Boolean] $value.isReadOnly
+                    IsReadOnly = $value.isReadOnly
                     IsFlags    = [System.Boolean] $value.isFlags
-                    Enum       = [System.String[]] @(@($value.enum) | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
+                    Enum       = @(@($value.enum) | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
                 }
 
                 if (-not $byLeaf.Contains($member))
@@ -132,7 +132,7 @@ function Expand-VendorPropertySet
                 continue
             }
 
-            $childKey = "${ApiVersion}:$([System.String] $value.type)"
+            $childKey = "${ApiVersion}:$($value.type)"
             if ($item.Ancestor -contains $childKey)
             {
                 continue
@@ -148,7 +148,7 @@ function Expand-VendorPropertySet
                     Key      = $childKey
                     Level    = $item.Level + 1
                     Path     = $path
-                    Ancestor = [System.String[]] @($item.Ancestor + $childKey)
+                    Ancestor = @($item.Ancestor + $childKey)
                 })
         }
     }
@@ -242,7 +242,7 @@ function Get-SurfaceMemberName
 
     if ($null -eq $Container)
     {
-        return [System.String[]] @()
+        return @()
     }
 
     if ($Container -is [System.Collections.IDictionary])
@@ -254,5 +254,5 @@ function Get-SurfaceMemberName
         $names = @($Container.PSObject.Properties | ForEach-Object -Process { $_.Name })
     }
 
-    return [System.String[]] @($names | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
+    return @($names | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
 }

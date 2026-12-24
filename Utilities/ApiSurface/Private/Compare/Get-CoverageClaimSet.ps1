@@ -40,7 +40,7 @@ function Get-CoverageClaimSet
     {
         foreach ($command in $row.Commands)
         {
-            $module = [System.String] $command.Module
+            $module = $command.Module
             if ($module -notlike 'Microsoft.Graph*')
             {
                 continue
@@ -49,7 +49,7 @@ function Get-CoverageClaimSet
             # settings.json spells the full module name and the metadata only the part after it.
             $null = $modules.Add(($module -replace '^Microsoft\.Graph\.(Beta\.)?', ''))
 
-            $name = [System.String] $command.Name
+            $name = $command.Name
             $null = $cmdlets.Add($name)
 
             if ($name -match '^[A-Za-z]+-Mg(Beta)?(?<noun>.+)$')
@@ -71,12 +71,11 @@ function Get-CoverageClaimSet
 
         foreach ($type in $Inventory[$noun].OutputTypes)
         {
-            $null = $outputTypes.Add([System.String] $type)
+            $null = $outputTypes.Add($type)
         }
 
         foreach ($route in $Inventory[$noun].Uris)
         {
-            $route = [System.String] $route
             $cut = $route.LastIndexOf('/')
             if ($cut -gt 0)
             {
