@@ -70,6 +70,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Id   = "contosohr"
                     Description = 'Connection to index Contoso HR system'
                     ContentCategory = 'knowledgeBase'
+                    EnabledContentExperiences = 'search,compliance'
                     ActivitySettings = @{
                         UrlToItemResolvers = @(
                             @{
@@ -112,6 +113,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     });
                     AuthorizedAppIds    = @("MyApp");
                     ContentCategory     = "knowledgeBase";
+                    EnabledContentExperiences = @('search', 'compliance')
                     Description         = "Connection to index Contoso HR system";
                     Ensure              = "Present";
                     Id                  = "contosohr";
@@ -150,7 +152,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'O365ExternalConnection' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
-                Should -Invoke -CommandName Get-MgBetaExternalConnection -ParameterFilter { $All -and $null -eq $Filter }
+                Should -Invoke -CommandName Get-MgBetaExternalConnection -ParameterFilter { $All -and [System.String]::IsNullOrEmpty($Filter) }
             }
             It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'O365ExternalConnection' -Property $testParams).Test() | Should -Be $false
@@ -179,6 +181,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     });
                     AuthorizedAppIds    = @("MyApp");
                     ContentCategory     = "knowledgeBase";
+                    EnabledContentExperiences = @('search', 'compliance')
                     Description         = "Connection to index Contoso HR system";
                     Ensure              = "Present";
                     Id                  = "contosohr";
@@ -209,6 +212,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }); # Drift
                     AuthorizedAppIds    = @(); # Drift
                     ContentCategory     = "crm"; # Drift
+                    EnabledContentExperiences = @('search') # Drift
                     Description         = "Connection to index Contoso HR system";
                     Ensure              = "Present";
                     Id                  = "contosohr";

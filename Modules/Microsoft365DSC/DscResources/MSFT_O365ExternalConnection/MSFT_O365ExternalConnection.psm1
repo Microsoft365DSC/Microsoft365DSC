@@ -29,6 +29,11 @@ class O365ExternalConnection : M365DSCResourceBase
     [System.String] $ContentCategory
 
     [DscProperty()]
+    [System.ComponentModel.Description('The list of content experiences the connection will participate in. The possible values are: search, compliance.')]
+    [ValidateSet('search', 'compliance')]
+    [System.String[]] $EnabledContentExperiences
+
+    [DscProperty()]
     [System.ComponentModel.Description('Present ensures the instance exists, absent ensures it is removed.')]
     [ValidateSet('Absent', 'Present')]
     [System.String] $Ensure
@@ -157,14 +162,21 @@ class O365ExternalConnection : M365DSCResourceBase
                 }
             }
 
+            $enabledContentExperiencesValue = @()
+            if (-not [System.String]::IsNullOrEmpty($instance.EnabledContentExperiences))
+            {
+                $enabledContentExperiencesValue = $instance.EnabledContentExperiences -split ',\s*'
+            }
+
             $results = @{
-                Name             = $instance.Name
-                Id               = $instance.id
-                Description      = $instance.Description
-                AuthorizedAppIds = $AuthorizedAppIdsValue
-                ActivitySettings = $activitySettingsValue
-                ContentCategory  = $instance.ContentCategory
-                Ensure           = 'Present'
+                Name                      = $instance.Name
+                Id                        = $instance.id
+                Description               = $instance.Description
+                AuthorizedAppIds          = $AuthorizedAppIdsValue
+                ActivitySettings          = $activitySettingsValue
+                ContentCategory           = $instance.ContentCategory
+                EnabledContentExperiences = $enabledContentExperiencesValue
+                Ensure                    = 'Present'
             }
             return $this.AsResult($results)
         }
@@ -221,6 +233,10 @@ class O365ExternalConnection : M365DSCResourceBase
         if (-not [System.String]::IsNullOrEmpty($this.ContentCategory))
         {
             $body.Add('contentCategory', $this.ContentCategory)
+        }
+        if ($this.EnabledContentExperiences.Length -gt 0)
+        {
+            $body.Add('enabledContentExperiences', ($this.EnabledContentExperiences -join ','))
         }
         if ($null -ne $this.ActivitySettings)
         {
