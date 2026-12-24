@@ -99,6 +99,8 @@
   * Initial release.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
+* IntuneDeviceConfigurationPolicyAndroidWorkProfile
+  * Added property `IsAppInventoryCollectionEnabled`.
 * SCDLPComplianceRule
   * Added properties `DocumentMatchesPatterns`, `DocumentSizeOver`,
     `EncryptRMSTemplate`, `EvaluateRulePerComponent`, `ExceptIfAccessScope`,

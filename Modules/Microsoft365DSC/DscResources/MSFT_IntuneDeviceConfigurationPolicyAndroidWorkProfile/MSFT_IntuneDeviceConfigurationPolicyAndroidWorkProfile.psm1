@@ -194,6 +194,10 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $BlockUnifiedPasswordForWorkProfile
 
     [DscProperty()]
+    [System.ComponentModel.Description('Indicates whether the app inventory of the work profile is collected.')]
+    [System.Nullable[System.Boolean]] $IsAppInventoryCollectionEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('Require the Android Verify apps feature is turned on')]
     [System.Nullable[System.Boolean]] $SecurityRequireVerifyApps
 
@@ -356,6 +360,7 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
                 WorkProfileRequiredPasswordComplexity                     = $policy.workProfileRequiredPasswordComplexity
                 WorkProfileRequirePassword                                = $policy.workProfileRequirePassword
                 BlockUnifiedPasswordForWorkProfile                        = $policy.blockUnifiedPasswordForWorkProfile
+                IsAppInventoryCollectionEnabled                           = $policy.isAppInventoryCollectionEnabled
                 SecurityRequireVerifyApps                                 = $policy.securityRequireVerifyApps
                 VpnAlwaysOnPackageIdentifier                              = $policy.vpnAlwaysOnPackageIdentifier
                 VpnEnableAlwaysOnLockdownMode                             = $policy.vpnEnableAlwaysOnLockdownMode

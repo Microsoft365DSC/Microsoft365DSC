@@ -84,6 +84,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     workProfilePasswordRequiredType                           = 'deviceDefault'
                     workProfileRequirePassword                                = $False
                     blockUnifiedPasswordForWorkProfile                        = $False
+                    isAppInventoryCollectionEnabled                           = $True
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
@@ -143,6 +144,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     workProfilePasswordRequiredType                           = 'deviceDefault'
                     workProfileRequirePassword                                = $False
                     blockUnifiedPasswordForWorkProfile                        = $False
+                    isAppInventoryCollectionEnabled                           = $True
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
@@ -209,6 +211,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     workProfilePasswordRequiredType                           = 'deviceDefault'
                     workProfileRequirePassword                                = $False
                     blockUnifiedPasswordForWorkProfile                        = $False
+                    isAppInventoryCollectionEnabled                           = $True
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('fabrikam.com') # Updated property
                     workProfileAccountUse                                     = 'blockAll' # Updated property
@@ -271,6 +274,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     workProfilePasswordRequiredType                           = 'deviceDefault'
                     workProfileRequirePassword                                = $False
                     blockUnifiedPasswordForWorkProfile                        = $False
+                    isAppInventoryCollectionEnabled                           = $True
                     securityRequireVerifyApps                                 = $False
                     allowedGoogleAccountDomains                               = @('contoso.com')
                     workProfileAccountUse                                     = 'allowAllExceptGoogleAccounts'
