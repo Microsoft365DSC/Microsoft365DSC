@@ -10,8 +10,8 @@
 * AADAuthenticationMethodPolicy
   * Added property `EnforceRegistrationAfterAllowedSnoozes` to
     `AuthenticationMethodsRegistrationCampaign`.
-  * Fixed an issue where user targets of `ReportSuspiciousActivitySettings` and
-    `SystemCredentialPreferences` were returned without `Id`.
+  * Fixed an issue where user targets of `SystemCredentialPreferences` were returned
+    without `Id`.
 * AADAuthenticationMethodPolicyPassword
   * Initial release.
 * AADAuthenticationMethodPolicySms
@@ -23,7 +23,8 @@
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
     `Rules`.
 * AADEntitlementManagementAccessPackageCatalogResource
-  * Fixed an issue where `RegexPattern` was not returned.
+  * Fixed an issue where `RegexPattern` was not returned and `IsSingleLine` was neither
+    returned nor applied.
 * AADNetworkAccessCloudFirewallPolicy
   * Initial release.
 * AADNetworkAccessForwardingPolicy

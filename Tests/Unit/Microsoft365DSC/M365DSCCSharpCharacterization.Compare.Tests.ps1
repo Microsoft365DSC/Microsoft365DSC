@@ -989,6 +989,20 @@ Describe 'ResourceComparer.Compare complex properties' {
         $result.DriftInfo[0].PropertyName | Should -Be 'Nesting.Extra'
     }
 
+    It 'Accepts a current nested value without odataType' {
+        $desired = @{ Identity = 'a'; Nesting = @{ Name = 'one'; odataType = '#microsoft.graph.appleAppListItem' } }
+        $current = @{ Identity = 'a'; Nesting = @{ Name = 'one' } }
+
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+    }
+
+    It 'Reports a different current odataType' {
+        $desired = @{ Identity = 'a'; Nesting = @{ Name = 'one'; odataType = '#microsoft.graph.singleUser' } }
+        $current = @{ Identity = 'a'; Nesting = @{ Name = 'one'; odataType = '#microsoft.graph.groupMembers' } }
+
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeFalse
+    }
+
     It 'Accepts a missing current nested value for <Label>' -ForEach @(
         @{ Label = 'null'; Value = $null }
         @{ Label = 'an empty string'; Value = '' }

@@ -55,12 +55,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             isPersistedOnAssignmentRemoval = $true
                             attributeSource                = @{
                                 question = @{
-                                    '@odata.type' = '#microsoft.graph.accessPackageTextInputQuestion'
-                                    id            = 'FakeQuestionId'
-                                    isRequired    = $true
-                                    isSingleLine  = $true
-                                    regexPattern  = '[a-z]+'
-                                    sequence      = 0
+                                    '@odata.type'        = '#microsoft.graph.accessPackageTextInputQuestion'
+                                    id                   = 'FakeQuestionId'
+                                    isRequired           = $true
+                                    isSingleLineQuestion = $true
+                                    regexPattern         = '[a-z]+'
+                                    sequence             = 0
                                 }
                             }
                         }

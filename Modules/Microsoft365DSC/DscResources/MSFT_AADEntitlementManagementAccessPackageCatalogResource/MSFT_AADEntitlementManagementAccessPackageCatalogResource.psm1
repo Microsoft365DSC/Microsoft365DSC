@@ -190,7 +190,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                             Id                      = $attribute.attributeSource.question.id
                             IsRequired              = $attribute.attributeSource.question.isRequired
                             SequencePosition        = $attribute.attributeSource.question.sequence
-                            IsSingleLine            = $attribute.attributeSource.question.isSingleLine
+                            IsSingleLine            = $attribute.attributeSource.question.isSingleLineQuestion
                             RegexPattern            = $attribute.attributeSource.question.regexPattern
                             QuestionText            = Get-M365DSCDRGComplexTypeToHashtable -ComplexObject ($attribute.attributeSource.question.text)
                             AllowsMultipleSelection = $attribute.attributeSource.question.allowsMultipleSelection
@@ -300,8 +300,9 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             $resource.Remove('CatalogId') | Out-Null
 
             $mapping = @{
-                odataType    = '@odata.type'
-                questionText = 'text'
+                odataType        = '@odata.type'
+                isSingleLine     = 'isSingleLineQuestion'
+                questionText     = 'text'
                 sequencePosition = 'sequence'
             }
             $resource = Rename-M365DSCCimInstanceParameter -Properties $resource `
@@ -329,8 +330,9 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             $resource.Remove('CatalogId') | Out-Null
 
             $mapping = @{
-                odataType    = '@odata.type'
-                questionText = 'text'
+                odataType        = '@odata.type'
+                isSingleLine     = 'isSingleLineQuestion'
+                questionText     = 'text'
                 sequencePosition = 'sequence'
             }
             $resource = Rename-M365DSCCimInstanceParameter -Properties $resource `

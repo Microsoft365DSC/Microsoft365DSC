@@ -189,14 +189,6 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
                         $newComplexIncludeTarget.Add('Id', $includeTargetDisplayName)
                     }
                 }
-                elseif ($getValue.ReportSuspiciousActivitySettings.IncludeTarget.targetType -eq 'User')
-                {
-                    $includeTargetUserPrincipalName = Get-M365DSCUserPrincipalNameById -UserId $getValue.ReportSuspiciousActivitySettings.IncludeTarget.Id
-                    if ($null -ne $includeTargetUserPrincipalName)
-                    {
-                        $newComplexIncludeTarget.Add('Id', $includeTargetUserPrincipalName)
-                    }
-                }
             }
             else
             {

@@ -384,8 +384,9 @@ namespace Microsoft365DSC.Compare
                         continue;
                     }
 
+                    // Graph omits the type of an object that has the declared type of its property
                     object? sourceValue = GetValue(frame.Left!, key);
-                    if (!HasKey(right, key) && (right is CimInstance || IsEmptyValue(sourceValue)))
+                    if (!HasKey(right, key) && (right is CimInstance || IsEmptyValue(sourceValue) || string.Equals(key, "odataType", StringComparison.OrdinalIgnoreCase)))
                     {
                         continue;
                     }
