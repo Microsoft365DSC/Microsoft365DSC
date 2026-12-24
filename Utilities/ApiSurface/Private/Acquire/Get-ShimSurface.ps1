@@ -79,7 +79,7 @@ function Get-ShimSurface
 
     return @{
         Shim     = ConvertTo-M365DSCOrderedMap -Map $shim
-        Unparsed = Get-M365DSCOrderedName -Value ([System.String[]] $unparsed)
+        Unparsed = Get-M365DSCOrderedName -Value $unparsed
     }
 }
 
@@ -120,7 +120,7 @@ function Get-ShimFunctionRoute
     $method = $null
     if ($null -ne $arguments['Method'])
     {
-        $method = [System.String] $arguments['Method'].Value
+        $method = $arguments['Method'].Value
     }
     elseif ($helper -eq 'Invoke-M365DSCGraphShimGetResource')
     {
@@ -181,7 +181,7 @@ function Get-ShimFunctionRoute
         apiVersion = $apiVersion
         uri        = $collectionUri
         itemUri    = $itemUri
-        parameters = @(Get-M365DSCOrderedName -Value ([System.String[]] $parameters))
+        parameters = @(Get-M365DSCOrderedName -Value $parameters)
     }
 }
 

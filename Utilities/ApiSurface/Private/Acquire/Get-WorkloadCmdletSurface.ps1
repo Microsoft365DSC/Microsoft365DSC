@@ -66,7 +66,7 @@ function Get-WorkloadCmdletSurface
     )
 
     $graphNames = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] $GraphCmdletName, [System.StringComparer]::OrdinalIgnoreCase)
+        $GraphCmdletName, [System.StringComparer]::OrdinalIgnoreCase)
 
     $requested = @{}
     foreach ($row in $Origin)
@@ -93,7 +93,7 @@ function Get-WorkloadCmdletSurface
 
     Initialize-IdentityClient -ModuleVersion $ModuleVersion
 
-    foreach ($moduleName in (Get-M365DSCOrderedName -Value ([System.String[]] @($requested.Keys))))
+    foreach ($moduleName in (Get-M365DSCOrderedName -Value @($requested.Keys)))
     {
         if ($IncludeModule.Count -gt 0 -and $moduleName -notin $IncludeModule)
         {
@@ -128,7 +128,7 @@ function Get-WorkloadCmdletSurface
             $loadedVersion = @(Get-Module -Name $moduleName | Sort-Object -Property Version -Descending)[0].Version
         }
 
-        foreach ($cmdletName in (Get-M365DSCOrderedName -Value ([System.String[]] @($requested[$moduleName]))))
+        foreach ($cmdletName in (Get-M365DSCOrderedName -Value @($requested[$moduleName])))
         {
             # The proxies overlap. The first source to export the name owns it.
             $source = @($sources | Where-Object -FilterScript { $_.Module.ExportedCommands.ContainsKey($cmdletName) })[0]
@@ -154,8 +154,8 @@ function Get-WorkloadCmdletSurface
 
     return @{
         Cmdlets        = ConvertTo-M365DSCOrderedMap -Map $cmdlets
-        SkippedModules = Get-M365DSCOrderedName -Value ([System.String[]] $skipped)
-        MissingCmdlets = Get-M365DSCOrderedName -Value ([System.String[]] $missing)
+        SkippedModules = Get-M365DSCOrderedName -Value $skipped
+        MissingCmdlets = Get-M365DSCOrderedName -Value $missing
     }
 }
 
@@ -198,7 +198,7 @@ function Resolve-ConnectedSource
         $sources.Add([PSCustomObject]@{ Workload = $probe.Workload; Module = $module })
     }
 
-    return [System.Object[]] $sources
+    return $sources
 }
 
 <#

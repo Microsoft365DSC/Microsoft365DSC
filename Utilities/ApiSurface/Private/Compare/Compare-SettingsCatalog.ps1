@@ -47,7 +47,7 @@ function Compare-SettingsCatalog
 
     if ((Test-SettingsCatalogSkipped -Snapshot $Current) -or (Test-SettingsCatalogSkipped -Snapshot $Baseline))
     {
-        return [System.Object[]] @()
+        return @()
     }
 
     $currentSection = $Current.settingsCatalog
@@ -55,15 +55,15 @@ function Compare-SettingsCatalog
 
     if ($null -eq $currentSection -or $null -eq $baselineSection)
     {
-        return [System.Object[]] @()
+        return @()
     }
 
     $findings = [System.Collections.Generic.List[System.Object]]::new()
 
     foreach ($item in ($Binding | Sort-Object -Property @{ Expression = { $_.Resource } }))
     {
-        $resource = [System.String] $item.Resource
-        $templateId = [System.String] $item.TemplateId
+        $resource = $item.Resource
+        $templateId = $item.TemplateId
 
         $declared = $DeclaredProperty[$resource]
         if ($null -eq $declared)
@@ -71,7 +71,7 @@ function Compare-SettingsCatalog
             $declared = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
         }
 
-        $findings.AddRange([System.Object[]] @(Compare-SettingsCatalogSetting -Resource $resource `
+        $findings.AddRange(@(Compare-SettingsCatalogSetting -Resource $resource `
                     -TemplateId $templateId `
                     -Baseline (Get-SettingsCatalogPinnedSetting -Section $baselineSection -TemplateId $templateId) `
                     -Current (Get-SettingsCatalogPinnedSetting -Section $currentSection -TemplateId $templateId) `
@@ -86,23 +86,23 @@ function Compare-SettingsCatalog
                         -Workload 'Intune' `
                         -From ([ordered]@{
                                 templateId     = $templateId
-                                displayVersion = [System.String] (Get-SettingsCatalogMember -Value $currentSection.templates -Name $templateId).displayVersion
-                                lifecycleState = [System.String] (Get-SettingsCatalogMember -Value $currentSection.templates -Name $templateId).lifecycleState
+                                displayVersion = (Get-SettingsCatalogMember -Value $currentSection.templates -Name $templateId).displayVersion
+                                lifecycleState = (Get-SettingsCatalogMember -Value $currentSection.templates -Name $templateId).lifecycleState
                             }) `
                         -To ([ordered]@{
                                 templateId     = $active
-                                displayVersion = [System.String] (Get-SettingsCatalogMember -Value $currentSection.templates -Name $active).displayVersion
+                                displayVersion = (Get-SettingsCatalogMember -Value $currentSection.templates -Name $active).displayVersion
                                 lifecycleState = 'active'
                             }) `
                         -Evidence ([ordered]@{ source = "settingsCatalog:$active" })))
         }
     }
 
-    $findings.AddRange([System.Object[]] @(Compare-SettingsCatalogTemplate -Baseline $baselineSection `
+    $findings.AddRange(@(Compare-SettingsCatalogTemplate -Baseline $baselineSection `
                 -Current $currentSection `
                 -Binding $Binding))
 
-    return [System.Object[]] $findings
+    return $findings
 }
 
 <#
@@ -243,15 +243,15 @@ function Get-SettingsCatalogMemberName
 
     if ($null -eq $Value)
     {
-        return [System.String[]] @()
+        return @()
     }
 
     if ($Value -is [System.Collections.IDictionary])
     {
-        return [System.String[]] @($Value.Keys)
+        return @($Value.Keys)
     }
 
-    return [System.String[]] @($Value.PSObject.Properties.Name)
+    return @($Value.PSObject.Properties.Name)
 }
 
 <#
@@ -307,22 +307,22 @@ function Compare-SettingsCatalogSetting
 
     if ($null -eq $Baseline -or $null -eq $Current)
     {
-        return [System.Object[]] @()
+        return @()
     }
 
     $findings = [System.Collections.Generic.List[System.Object]]::new()
     $baselineNames = [System.Collections.Generic.HashSet[System.String]]::new(
         [System.String[]] @(Get-SettingsCatalogMemberName -Value $Baseline), [System.StringComparer]::Ordinal)
 
-    foreach ($id in (Get-M365DSCOrderedName -Value ([System.String[]] @(Get-SettingsCatalogMemberName -Value $Current))))
+    foreach ($id in (Get-M365DSCOrderedName -Value @(Get-SettingsCatalogMemberName -Value $Current)))
     {
         $setting = Get-SettingsCatalogMember -Value $Current -Name $id
-        if (-not [System.Boolean] $setting.exposed)
+        if (-not $setting.exposed)
         {
             continue
         }
 
-        $name = [System.String] $setting.name
+        $name = $setting.name
 
         if (-not $baselineNames.Contains($id))
         {
@@ -339,7 +339,7 @@ function Compare-SettingsCatalogSetting
                         -To ([ordered]@{
                                 templateId = $TemplateId
                                 name       = $name
-                                vendorType = [System.String] $setting.type
+                                vendorType = $setting.type
                                 options    = @($setting.options)
                             }) `
                         -Evidence ([ordered]@{ source = "settingsCatalog:$TemplateId/$id" })))
@@ -371,7 +371,7 @@ function Compare-SettingsCatalogSetting
     $currentNames = [System.Collections.Generic.HashSet[System.String]]::new(
         [System.String[]] @(Get-SettingsCatalogMemberName -Value $Current), [System.StringComparer]::Ordinal)
 
-    foreach ($id in (Get-M365DSCOrderedName -Value ([System.String[]] @(Get-SettingsCatalogMemberName -Value $Baseline))))
+    foreach ($id in (Get-M365DSCOrderedName -Value @(Get-SettingsCatalogMemberName -Value $Baseline)))
     {
         if ($currentNames.Contains($id))
         {
@@ -379,12 +379,12 @@ function Compare-SettingsCatalogSetting
         }
 
         $setting = Get-SettingsCatalogMember -Value $Baseline -Name $id
-        if (-not [System.Boolean] $setting.exposed)
+        if (-not $setting.exposed)
         {
             continue
         }
 
-        $name = [System.String] $setting.name
+        $name = $setting.name
         if (-not $Declared.Contains($name))
         {
             continue
@@ -398,12 +398,12 @@ function Compare-SettingsCatalogSetting
                     -From ([ordered]@{
                             templateId = $TemplateId
                             name       = $name
-                            vendorType = [System.String] $setting.type
+                            vendorType = $setting.type
                         }) `
                     -Evidence ([ordered]@{ source = "settingsCatalog:$TemplateId/$id" })))
     }
 
-    return [System.Object[]] $findings
+    return $findings
 }
 
 <#
@@ -437,13 +437,13 @@ function Get-SettingsCatalogAddedOption
     )
 
     $previous = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] @($Baseline.options | ForEach-Object -Process { [System.String] $_ }),
+        [System.String[]] @($Baseline.options),
         [System.StringComparer]::Ordinal)
 
-    $added = @(@($Current.options | ForEach-Object -Process { [System.String] $_ }) |
+    $added = @($Current.options |
             Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) -and -not $previous.Contains($_) })
 
-    return [System.String[]] @(Get-M365DSCOrderedName -Value ([System.String[]] $added))
+    return @(Get-M365DSCOrderedName -Value $added)
 }
 
 <#
@@ -485,19 +485,19 @@ function Find-SettingsCatalogActiveTemplate
     }
 
     $pinned = Get-SettingsCatalogMember -Value $Section.templates -Name $TemplateId
-    if ($null -eq $pinned -or [System.String] $pinned.lifecycleState -eq 'active')
+    if ($null -eq $pinned -or $pinned.lifecycleState -eq 'active')
     {
         return ''
     }
 
-    foreach ($candidate in (Get-M365DSCOrderedName -Value ([System.String[]] @(Get-SettingsCatalogMemberName -Value $Section.templates))))
+    foreach ($candidate in (Get-M365DSCOrderedName -Value @(Get-SettingsCatalogMemberName -Value $Section.templates)))
     {
         if ($candidate -eq $TemplateId -or (Split-SettingsCatalogTemplateId -TemplateId $candidate).BaseId -ne $baseId)
         {
             continue
         }
 
-        if ([System.String] (Get-SettingsCatalogMember -Value $Section.templates -Name $candidate).lifecycleState -eq 'active')
+        if ((Get-SettingsCatalogMember -Value $Section.templates -Name $candidate).lifecycleState -eq 'active')
         {
             return $candidate
         }
@@ -582,17 +582,17 @@ function Compare-SettingsCatalogTemplate
     $pinnedBase = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($item in $Binding)
     {
-        $null = $pinnedBase.Add((Split-SettingsCatalogTemplateId -TemplateId ([System.String] $item.TemplateId)).BaseId)
+        $null = $pinnedBase.Add((Split-SettingsCatalogTemplateId -TemplateId $item.TemplateId).BaseId)
     }
 
     if ($known.Count -eq 0)
     {
-        return [System.Object[]] @()
+        return @()
     }
 
     $findings = [System.Collections.Generic.List[System.Object]]::new()
 
-    foreach ($id in (Get-M365DSCOrderedName -Value ([System.String[]] @(Get-SettingsCatalogMemberName -Value $Current.templates))))
+    foreach ($id in (Get-M365DSCOrderedName -Value @(Get-SettingsCatalogMemberName -Value $Current.templates)))
     {
         if ($known.Contains($id) -or $pinnedBase.Contains((Split-SettingsCatalogTemplateId -TemplateId $id).BaseId))
         {
@@ -605,12 +605,12 @@ function Compare-SettingsCatalogTemplate
                     -Subject $id `
                     -Workload 'Intune' `
                     -To ([ordered]@{
-                            displayName  = [System.String] $template.displayName
-                            platforms    = [System.String] $template.platforms
-                            technologies = [System.String] $template.technologies
+                            displayName  = $template.displayName
+                            platforms    = $template.platforms
+                            technologies = $template.technologies
                         }) `
                     -Evidence ([ordered]@{ source = "settingsCatalog:$id" })))
     }
 
-    return [System.Object[]] $findings
+    return $findings
 }

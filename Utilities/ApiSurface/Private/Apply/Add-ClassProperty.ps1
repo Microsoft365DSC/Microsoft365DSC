@@ -45,7 +45,7 @@ function Add-ClassProperty
         $Origin
     )
 
-    $name = [System.String] $Finding.property
+    $name = $Finding.property
     if ($ClassEdit.Property.Contains($name))
     {
         throw "'$($ClassEdit.ClassName)' already declares '$name'."
@@ -122,7 +122,7 @@ function Get-VendorPropertyModel
     $entityType = @(@($Origin.odataSubtype) | Where-Object { -not [System.String]::IsNullOrEmpty($_) })
     if ($entityType.Count -eq 0)
     {
-        $entityType = @([System.String] $Origin.entityType | Where-Object { -not [System.String]::IsNullOrEmpty($_) })
+        $entityType = @($Origin.entityType | Where-Object { -not [System.String]::IsNullOrEmpty($_) })
     }
 
     if ($entityType.Count -eq 0)
@@ -143,7 +143,7 @@ function Get-VendorPropertyModel
                     -Index $index `
                     -Qualified `
                     -IncludeNavigationProperties $IncludeNavigation)
-        } ([System.String] $Origin.apiVersion) $candidate ([System.Boolean] $Origin.includeNavigationProperties)
+        } $Origin.apiVersion $candidate ([System.Boolean] $Origin.includeNavigationProperties)
 
         $model = @($models | Where-Object -FilterScript { $_.Name -eq $Name })[0]
         if ($null -ne $model)
@@ -259,7 +259,7 @@ function Get-ResultAccessorPrefix
 
     foreach ($item in $Pair)
     {
-        $value = [System.String] $item.Item2.Extent.Text
+        $value = $item.Item2.Extent.Text
         if ($value -notmatch '(?<![\w$])(\$[A-Za-z_][A-Za-z0-9_]*\.)[A-Za-z_]')
         {
             continue
@@ -276,7 +276,7 @@ function Get-ResultAccessorPrefix
 
     $best = ''
     $bestCount = 0
-    foreach ($key in (Get-M365DSCOrderedName -Value ([System.String[]] @($counts.Keys))))
+    foreach ($key in (Get-M365DSCOrderedName -Value @($counts.Keys)))
     {
         if ($counts[$key] -gt $bestCount)
         {

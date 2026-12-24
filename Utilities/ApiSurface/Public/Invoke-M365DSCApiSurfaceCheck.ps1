@@ -247,7 +247,7 @@ function Invoke-M365DSCApiSurfaceCheck
     $coveragePath = Join-Path -Path $RepositoryRoot -ChildPath 'Utilities/ApiSurface/coverage.json'
     $coverageIgnorePath = Join-Path -Path $RepositoryRoot -ChildPath 'Utilities/ApiSurface/coverage-ignore.json'
     $coverage = Get-CoverageReport -Origin $origin `
-        -PinnedVersion ([System.String] $Current.dependencies.'Microsoft.Graph.Authentication'.pinned) `
+        -PinnedVersion $Current.dependencies.'Microsoft.Graph.Authentication'.pinned `
         -CoveragePath $coveragePath `
         -IgnorePath $coverageIgnorePath
 
@@ -259,7 +259,7 @@ function Invoke-M365DSCApiSurfaceCheck
     . (Join-Path -Path $RepositoryRoot -ChildPath 'Utilities/Get-M365DSCIntuneTemplateBinding.ps1')
     $templateBinding = @(Get-M365DSCIntuneTemplateBinding -ResourcePath $resourcePath)
     $declaredProperty = Get-DeclaredPropertyMap -ResourcePath $resourcePath `
-        -Resource ([System.String[]] @($templateBinding | ForEach-Object -Process { $_.Resource }))
+        -Resource @($templateBinding | ForEach-Object -Process { $_.Resource })
 
     $result = Compare-M365DSCApiSurface -Baseline $baseline `
         -CoverageCandidate $coverage.Candidate `
@@ -278,7 +278,7 @@ function Invoke-M365DSCApiSurfaceCheck
 
     Add-FindingClrType -Finding $result.Findings -RepositoryRoot $RepositoryRoot
 
-    $tenantWarning = [System.String] $Current.completeness.tenantError
+    $tenantWarning = $Current.completeness.tenantError
 
     $drift = [ordered]@{
         formatVersion = 1
@@ -300,10 +300,10 @@ function Invoke-M365DSCApiSurfaceCheck
 
     if (-not [System.String]::IsNullOrEmpty($IssueBodyPath))
     {
-        $ticked = [System.String[]] @()
+        $ticked = @()
         if (-not [System.String]::IsNullOrEmpty($CurrentIssueBodyPath) -and (Test-Path -Path $CurrentIssueBodyPath))
         {
-            $ticked = [System.String[]] @(Get-DriftIssueTicked -Body ([System.IO.File]::ReadAllText($CurrentIssueBodyPath)))
+            $ticked = @(Get-DriftIssueTicked -Body ([System.IO.File]::ReadAllText($CurrentIssueBodyPath)))
         }
 
         $since = Get-DriftVendorSince -Baseline $baseline -Current $Current
@@ -405,7 +405,7 @@ function Add-FindingClrType
     )
 
     $candidates = @($Finding | Where-Object -FilterScript {
-            $null -ne $_.to -and -not [System.String]::IsNullOrEmpty([System.String] $_.to.vendorType)
+            $null -ne $_.to -and -not [System.String]::IsNullOrEmpty($_.to.vendorType)
         })
 
     if ($candidates.Count -eq 0)
@@ -420,9 +420,9 @@ function Add-FindingClrType
         $model = & $generator {
             param($Name, $Type, $IsArray, $EnumValues)
             New-M365DSCPropertyModel -Name $Name -Type $Type -IsArray $IsArray -EnumValues $EnumValues
-        } ([System.String] $item.property) ([System.String] $item.to.vendorType) ([System.Boolean] $item.to.isArray) ([System.String[]] @($item.to.enum))
+        } $item.property $item.to.vendorType ([System.Boolean] $item.to.isArray) @($item.to.enum)
 
-        $item.to['clrType'] = [System.String] $model.ClrType
+        $item.to['clrType'] = $model.ClrType
         $item.to['nullable'] = $model.ClrType -like 'System.Nullable*'
     }
 }
@@ -459,10 +459,10 @@ function Get-BaselineRegression
         $Current
     )
 
-    $before = [System.String[]] @($Baseline.completeness.skippedWorkloads)
-    $now = [System.String[]] @($Current.completeness.skippedWorkloads)
+    $before = @($Baseline.completeness.skippedWorkloads)
+    $now = @($Current.completeness.skippedWorkloads)
 
-    return [System.String[]] @($now | Where-Object -FilterScript { $_ -notin $before })
+    return @($now | Where-Object -FilterScript { $_ -notin $before })
 }
 
 <#
@@ -584,7 +584,7 @@ function Get-SchemaKeywordMap
             continue
         }
 
-        $map[[System.String] $keyword.resourceName] = $keyword
+        $map[$keyword.resourceName] = $keyword
     }
 
     return $map
@@ -661,8 +661,8 @@ function Get-CoverageReport
     $baselineNoun = @()
     if (Test-Path -Path $CoveragePath)
     {
-        $baselineNoun = [System.String[]] @((Get-Content -Path $CoveragePath -Raw | ConvertFrom-Json).candidates |
-                ForEach-Object -Process { [System.String] $_.noun })
+        $baselineNoun = @((Get-Content -Path $CoveragePath -Raw | ConvertFrom-Json).candidates |
+                ForEach-Object -Process { $_.noun })
     }
 
     $claim = Get-CoverageClaimSet -Origin $Origin -Inventory $inventory.Noun
@@ -726,8 +726,8 @@ function Get-SubtypeReport
     $baseline = @()
     if (Test-Path -Path $CoveragePath)
     {
-        $baseline = [System.String[]] @((Get-Content -Path $CoveragePath -Raw | ConvertFrom-Json).subtypes |
-                ForEach-Object -Process { [System.String] $_.subtype } |
+        $baseline = @((Get-Content -Path $CoveragePath -Raw | ConvertFrom-Json).subtypes |
+                ForEach-Object -Process { $_.subtype } |
                 Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
     }
 

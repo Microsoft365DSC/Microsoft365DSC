@@ -106,11 +106,11 @@ function Format-DriftMarkdown
     $byReason = @{}
     foreach ($row in $skipped)
     {
-        $reason = [System.String] $row.reason
+        $reason = $row.reason
         $byReason[$reason] = 1 + $byReason[$reason]
     }
 
-    foreach ($reason in (Get-M365DSCOrderedName -Value ([System.String[]] @($byReason.Keys))))
+    foreach ($reason in (Get-M365DSCOrderedName -Value @($byReason.Keys)))
     {
         $lines.Add("- $($byReason[$reason]) resources skipped: $reason")
     }
@@ -165,7 +165,7 @@ function Format-ResourceGroupedSection
     $byResource = @{}
     foreach ($item in $Finding)
     {
-        $name = [System.String] $item.resource
+        $name = $item.resource
         if (-not $byResource.ContainsKey($name))
         {
             $byResource[$name] = [System.Collections.Generic.List[System.Object]]::new()
@@ -174,7 +174,7 @@ function Format-ResourceGroupedSection
         $byResource[$name].Add($item)
     }
 
-    $ordered = @(Get-M365DSCOrderedName -Value ([System.String[]] @($byResource.Keys)) |
+    $ordered = @(Get-M365DSCOrderedName -Value @($byResource.Keys) |
             Sort-Object -Property @{ Expression = { $byResource[$_].Count }; Descending = $true })
 
     foreach ($name in $ordered)
@@ -189,7 +189,7 @@ function Format-ResourceGroupedSection
         $lines.Add('')
     }
 
-    return [System.String[]] $lines
+    return $lines
 }
 
 <#
@@ -250,7 +250,7 @@ function Format-VersionSection
         $lines.Insert($lines.Count - 1, $line)
     }
 
-    return [System.String[]] $lines
+    return $lines
 }
 
 <#
@@ -329,31 +329,31 @@ function Get-FindingEvidenceLine
         $Finding
     )
 
-    $source = [System.String] $Finding.evidence.source
+    $source = $Finding.evidence.source
     if ([System.String]::IsNullOrEmpty($source))
     {
-        $source = [System.String] $Finding.code
+        $source = $Finding.code
     }
 
-    switch ([System.String] $Finding.code)
+    switch ($Finding.code)
     {
         'VND-CMDLET-REMOVED'
         {
             $callers = @($Finding.evidence.calledBy)
-            return "$source, called by $($callers.Count) resource(s): $((Get-M365DSCOrderedName -Value ([System.String[]] $callers)) -join ', ')"
+            return "$source, called by $($callers.Count) resource(s): $((Get-M365DSCOrderedName -Value $callers) -join ', ')"
         }
         'COV-CMDLET-UNUSED'
         {
-            return "$source, no resource calls it any more, tracked from $([System.String] $Finding.evidence.fromModule)"
+            return "$source, no resource calls it any more, tracked from $($Finding.evidence.fromModule)"
         }
         'SHIM-MISSING'
         {
             $callers = @($Finding.evidence.calledBy)
-            return "not exported by the shim, called by $($callers.Count) resource(s): $((Get-M365DSCOrderedName -Value ([System.String[]] $callers)) -join ', ')"
+            return "not exported by the shim, called by $($callers.Count) resource(s): $((Get-M365DSCOrderedName -Value $callers) -join ', ')"
         }
         'SHIM-STALE'
         {
-            if (([System.String] $Finding.evidence.reason) -eq 'parameters')
+            if ($Finding.evidence.reason -eq 'parameters')
             {
                 return "$source, the SDK declares parameter(s) the wrapper does not: $(@($Finding.to.added) -join ', ')"
             }
@@ -432,13 +432,13 @@ function Get-VendorShapeLine
         return 'shape unknown'
     }
 
-    $shape = [System.String] $To.vendorType
-    if ([System.Boolean] $To.isArray)
+    $shape = $To.vendorType
+    if ($To.isArray)
     {
         $shape = "collection of $shape"
     }
 
-    if ([System.Boolean] $To.isComplex)
+    if ($To.isComplex)
     {
         $shape = "$shape, complex"
     }
