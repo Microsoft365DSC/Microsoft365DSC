@@ -127,6 +127,16 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
             $result.Cmdlets['Set-ComplianceCase'].workload | Should -BeExactly 'SecurityComplianceCenter'
         }
 
+        It 'records the version of the module instead of the proxy version' {
+            Mock -CommandName Get-Module -ParameterFilter { $Name -eq 'ExchangeOnlineManagement' -and -not $ListAvailable } -MockWith {
+                [PSCustomObject]@{ Name = 'ExchangeOnlineManagement'; Version = [System.Version] '3.9.2' }
+                [PSCustomObject]@{ Name = 'ExchangeOnlineManagement'; Version = [System.Version] '3.11.1' }
+            }
+
+            $result = Get-WorkloadCmdletSurface -Origin $script:origin -ConnectedModule $script:map
+            $result.Cmdlets['Get-Mailbox'].moduleVersion | Should -BeExactly '3.11.1'
+        }
+
         It 'gives an overlapping cmdlet to the first proxy' {
             $result = Get-WorkloadCmdletSurface -Origin $script:origin -ConnectedModule $script:map
             $result.Cmdlets['Get-Shared'].workload | Should -BeExactly 'ExchangeOnline'

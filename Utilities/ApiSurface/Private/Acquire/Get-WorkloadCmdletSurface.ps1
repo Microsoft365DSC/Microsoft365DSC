@@ -91,6 +91,8 @@ function Get-WorkloadCmdletSurface
     $skipped = [System.Collections.Generic.List[System.String]]::new()
     $missing = [System.Collections.Generic.List[System.String]]::new()
 
+    Initialize-IdentityClient -ModuleVersion $ModuleVersion
+
     foreach ($moduleName in (Get-M365DSCOrderedName -Value ([System.String[]] @($requested.Keys))))
     {
         if ($IncludeModule.Count -gt 0 -and $moduleName -notin $IncludeModule)
@@ -120,6 +122,12 @@ function Get-WorkloadCmdletSurface
             $sources = @([PSCustomObject]@{ Workload = (Get-ModuleWorkload -Name $moduleName); Module = $module })
         }
 
+        $loadedVersion = $null
+        if ($moduleName -in $ConnectTimeModule)
+        {
+            $loadedVersion = @(Get-Module -Name $moduleName | Sort-Object -Property Version -Descending)[0].Version
+        }
+
         foreach ($cmdletName in (Get-M365DSCOrderedName -Value ([System.String[]] @($requested[$moduleName]))))
         {
             # The proxies overlap. The first source to export the name owns it.
@@ -136,7 +144,7 @@ function Get-WorkloadCmdletSurface
             $cmdlets[$command.Name] = [ordered]@{
                 workload      = $source.Workload
                 module        = $moduleName
-                moduleVersion = $source.Module.Version.ToString()
+                moduleVersion = if ($null -ne $loadedVersion) { $loadedVersion.ToString() } else { $source.Module.Version.ToString() }
                 apiVersion    = $null
                 variants      = @()
                 parameters    = ConvertTo-CommandParameterMap -Command $command
@@ -195,6 +203,83 @@ function Resolve-ConnectedSource
 
 <#
 .SYNOPSIS
+    Loads the newest Microsoft.Identity.Client of the pinned ExchangeOnlineManagement and
+    MicrosoftTeams.
+
+.DESCRIPTION
+    Only the first Microsoft.Identity.Client loaded into the default load context of PowerShell 7
+    stays. MicrosoftTeams loads its own at import, and an older one there makes the later Exchange
+    Online and Security and Compliance connections fail.
+
+.PARAMETER ModuleVersion
+    Specifies a map of module name to pinned version.
+#>
+function Initialize-IdentityClient
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $ModuleVersion = @{}
+    )
+
+    if ($PSEdition -ne 'Core')
+    {
+        return
+    }
+
+    foreach ($assembly in [System.Runtime.Loader.AssemblyLoadContext]::Default.Assemblies)
+    {
+        if ($assembly.GetName().Name -eq 'Microsoft.Identity.Client')
+        {
+            return
+        }
+    }
+
+    $candidates = @{
+        ExchangeOnlineManagement = 'netCore/Microsoft.Identity.Client.dll'
+        MicrosoftTeams           = 'netcoreapp3.1/Microsoft.Identity.Client.dll'
+    }
+
+    $identityClientPath = $null
+    $identityClientVersion = $null
+    foreach ($candidate in $candidates.GetEnumerator())
+    {
+        $available = @(Get-Module -ListAvailable -Name $candidate.Key -ErrorAction SilentlyContinue)
+        $module = @($available | Where-Object -FilterScript { $_.Version.ToString() -eq $ModuleVersion[$candidate.Key] })[0]
+        if ($null -eq $module)
+        {
+            $module = @($available | Sort-Object -Property Version -Descending)[0]
+        }
+
+        if ($null -eq $module)
+        {
+            continue
+        }
+
+        $path = Join-Path -Path $module.ModuleBase -ChildPath $candidate.Value
+        if (-not (Test-Path -Path $path))
+        {
+            continue
+        }
+
+        $version = [System.Reflection.AssemblyName]::GetAssemblyName($path).Version
+        if ($null -eq $identityClientVersion -or $version -gt $identityClientVersion)
+        {
+            $identityClientPath = $path
+            $identityClientVersion = $version
+        }
+    }
+
+    if ($null -ne $identityClientPath)
+    {
+        $null = [System.Reflection.Assembly]::LoadFrom($identityClientPath)
+    }
+}
+
+<#
+.SYNOPSIS
     Imports one workload module at its pinned version.
 
 .PARAMETER Name
@@ -242,7 +327,8 @@ function Import-WorkloadModule
 
     try
     {
-        return Import-Module -Name $selected.Path -PassThru -Force -DisableNameChecking -ErrorAction Stop
+        $imported = @(Import-Module -Name $selected.Path -PassThru -Force -DisableNameChecking -ErrorAction Stop)
+        return @($imported | Where-Object -Property Name -EQ $selected.Name)[0]
     }
     catch
     {

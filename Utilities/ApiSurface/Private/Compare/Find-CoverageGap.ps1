@@ -51,6 +51,7 @@ function Find-CoverageGap
         [System.StringComparer]::OrdinalIgnoreCase)
 
     $ignoredRoot = @($Ignore.uriRoots | ForEach-Object -Process { [System.String] $_.uriRoot })
+    $ignoredSegment = @($Ignore.uriSegments | ForEach-Object -Process { [System.String] $_.uriSegment })
     $baseline = [System.Collections.Generic.HashSet[System.String]]::new(
         [System.String[]] $BaselineNoun, [System.StringComparer]::OrdinalIgnoreCase)
 
@@ -71,7 +72,7 @@ function Find-CoverageGap
         }
 
         $uri = Get-CandidateUri -Uri $entry.Uris
-        if (Test-IgnoredCandidate -Modules $entry.Modules -Uri $uri -IgnoredModule $ignoredModule -IgnoredRoot $ignoredRoot)
+        if (Test-IgnoredCandidate -Modules $entry.Modules -Uri $uri -IgnoredModule $ignoredModule -IgnoredRoot $ignoredRoot -IgnoredSegment $ignoredSegment)
         {
             continue
         }
@@ -141,6 +142,9 @@ function Get-CandidateUri
 .PARAMETER IgnoredRoot
     Specifies the ignored route prefixes.
 
+.PARAMETER IgnoredSegment
+    Specifies the route segments that ignore a candidate wherever they appear.
+
 .OUTPUTS
     True when the candidate is ignored.
 #>
@@ -167,12 +171,23 @@ function Test-IgnoredCandidate
         [Parameter()]
         [AllowEmptyCollection()]
         [System.String[]]
-        $IgnoredRoot = @()
+        $IgnoredRoot = @(),
+
+        [Parameter()]
+        [AllowEmptyCollection()]
+        [System.String[]]
+        $IgnoredSegment = @()
     )
 
     foreach ($module in @($Modules))
     {
-        if ($IgnoredModule.Contains([System.String] $module))
+        $moduleName = [System.String] $module
+        if ($moduleName.StartsWith('Beta.', [System.StringComparison]::OrdinalIgnoreCase))
+        {
+            $moduleName = $moduleName.Substring('Beta.'.Length)
+        }
+
+        if ($IgnoredModule.Contains($moduleName))
         {
             return $true
         }
@@ -181,6 +196,14 @@ function Test-IgnoredCandidate
     foreach ($root in $IgnoredRoot)
     {
         if (-not [System.String]::IsNullOrEmpty($root) -and $Uri.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase))
+        {
+            return $true
+        }
+    }
+
+    foreach ($segment in ($Uri -split '/'))
+    {
+        if (-not [System.String]::IsNullOrEmpty($segment) -and $IgnoredSegment -contains $segment)
         {
             return $true
         }

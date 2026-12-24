@@ -1175,6 +1175,17 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
             (Format-DriftMarkdown -Result $script:result) | Should -BeExactly (Format-DriftMarkdown -Result $script:result)
         }
 
+        It 'lists a finding that is not auto-fixable under the decisions' {
+            $finding = [PSCustomObject] @($script:result.Findings | Where-Object { $_.autoFixable })[0]
+            $finding.autoFixable = $false
+            $result = [PSCustomObject] $script:result
+            $result.Findings = @($finding)
+
+            $markdown = Format-DriftMarkdown -Result $result
+            $markdown | Should -Match '## Auto-fixable  \(0\)'
+            $markdown | Should -Match '## Needs a decision  \(1\)'
+        }
+
         It 'renders the same Issue body twice' {
             (Format-DriftIssueBody -Result $script:result) | Should -BeExactly (Format-DriftIssueBody -Result $script:result)
         }

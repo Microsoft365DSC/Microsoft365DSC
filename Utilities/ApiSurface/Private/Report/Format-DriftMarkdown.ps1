@@ -46,9 +46,28 @@ function Format-DriftMarkdown
     $lines.Add("Undeclared vendor properties across compared resources: $($Result.Backlog).")
     $lines.Add('')
 
-    foreach ($section in (Get-DriftSection))
+    $sections = @(Get-DriftSection)
+    $autoFixableCodes = @(($sections | Where-Object -Property Name -EQ 'AutoFixable').Codes)
+
+    foreach ($section in $sections)
     {
-        $matched = @($findings | Where-Object -FilterScript { $_.code -in $section.Codes })
+        $matched = @(switch ($section.Name)
+            {
+                'AutoFixable'
+                {
+                    $findings | Where-Object -FilterScript { $_.code -in $section.Codes -and $_.autoFixable }
+                }
+                'Decision'
+                {
+                    $findings | Where-Object -FilterScript {
+                        $_.code -in $section.Codes -or ($_.code -in $autoFixableCodes -and -not $_.autoFixable)
+                    }
+                }
+                default
+                {
+                    $findings | Where-Object -FilterScript { $_.code -in $section.Codes }
+                }
+            })
         $lines.Add("## $($section.Title)  ($($matched.Count))")
         $lines.Add('')
 
