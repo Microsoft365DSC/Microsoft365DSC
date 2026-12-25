@@ -299,28 +299,14 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.AllowedValues)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AllowedValues `
-                        -CIMInstanceName 'CustomSecurityAttributeAllowedValue'
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AllowedValues = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AllowedValues') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('AllowedValues') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

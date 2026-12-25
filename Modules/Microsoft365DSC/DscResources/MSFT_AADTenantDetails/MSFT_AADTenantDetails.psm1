@@ -246,55 +246,13 @@ class AADTenantDetails : M365DSCResourceBase
             $Results = $this.GetForExport($Params)
             if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
             {
-                if ($null -ne $Results.PrivacyProfile)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'PrivacyProfile'
-                            CimInstanceName = 'privacyProfile'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PrivacyProfile `
-                        -CIMInstanceName 'privacyProfile' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PrivacyProfile = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PrivacyProfile') | Out-Null
-                    }
-                }
-
-                if ($Results.ResourceQuotas.Count -gt 0)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ResourceQuotas `
-                        -CIMInstanceName 'AADTenantDetailsResourceQuota'
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ResourceQuotas = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ResourceQuotas') | Out-Null
-                    }
-                }
-                else
-                {
-                    $Results.Remove('ResourceQuotas') | Out-Null
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('PrivacyProfile', 'ResourceQuotas')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
 
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

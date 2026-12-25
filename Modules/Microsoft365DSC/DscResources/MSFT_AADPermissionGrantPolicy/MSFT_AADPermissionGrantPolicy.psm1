@@ -414,42 +414,14 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.Includes)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Includes `
-                        -CIMInstanceName 'MSFT_AADPermissionGrantConditionSet'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Includes = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Includes') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.Excludes)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Excludes `
-                        -CIMInstanceName 'MSFT_AADPermissionGrantConditionSet'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Excludes = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Excludes') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Includes', 'Excludes')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

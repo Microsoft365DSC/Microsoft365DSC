@@ -661,56 +661,14 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                     $this.ExportedInstance = $config
                     $Results = $this.GetForExport($Params)
 
-                    if ($null -ne $Results.ScheduleInfo)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'ScheduleInfo'
-                                CimInstanceName = 'MicrosoftGraphRequestSchedule'
-                                IsRequired      = $True
-                            }
-                            @{
-                                Name            = 'Expiration'
-                                CimInstanceName = 'MicrosoftGraphExpirationPattern'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'Recurrence'
-                                CimInstanceName = 'MicrosoftGraphPrivilegedAccessPatternedRecurrence'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'Pattern'
-                                CimInstanceName = 'MicrosoftGraphPrivilegedAccessRecurrencePattern'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'Range'
-                                CimInstanceName = 'MicrosoftGraphRecurrenceRange'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.ScheduleInfo `
-                            -CIMInstanceName 'MicrosoftGraphrequestSchedule' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.ScheduleInfo = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('ScheduleInfo') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('ScheduleInfo') `
+                        -NoEscape $complexProperties `
                         -RawResults $this.RawExportResults
 
                     [void]$dscContent.Append($currentDSCBlock)

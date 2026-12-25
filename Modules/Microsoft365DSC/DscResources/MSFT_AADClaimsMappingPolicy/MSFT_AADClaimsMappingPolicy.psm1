@@ -308,56 +308,14 @@ class AADClaimsMappingPolicy : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.Definition)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ClaimsMappingPolicy'
-                            CimInstanceName = 'MSFT_AADClaimsMappingPolicyDefinitionMappingPolicy'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'ClaimsSchema'
-                            CimInstanceName = 'AADClaimsMappingPolicyDefinitionMappingPolicyClaimsSchema'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'ClaimsTransformation'
-                            CimInstanceName = 'AADClaimsMappingPolicyDefinitionMappingPolicyClaimsTransformation'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'InputParameters'
-                            CimInstanceName = 'AADClaimsMappingPolicyDefinitionMappingPolicyClaimsTransformationInputParameter'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'OutputClaims'
-                            CimInstanceName = 'AADClaimsMappingPolicyDefinitionMappingPolicyClaimsTransformationOutputClaims'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Definition `
-                        -CIMInstanceName 'MSFT_AADClaimsMappingPolicyDefinition' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Definition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Definition') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Definition')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

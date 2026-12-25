@@ -437,56 +437,14 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                     }
 
                     $Results = $this.GetForExport($Params)
-                    if ($null -ne $Results.Attributes)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'AttributeDestination'
-                                CimInstanceName = 'MicrosoftGraphaccesspackageresourceattributedestination'
-                            }
-                            @{
-                                Name            = 'AttributeSource'
-                                CimInstanceName = 'MicrosoftGraphaccesspackageresourceattributesource'
-                            }
-                            @{
-                                Name            = 'Question'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageResourceAttributeQuestion'
-                            }
-                            @{
-                                Name            = 'QuestionText'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedContent'
-                            }
-                            @{
-                                Name            = 'Choices'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageAnswerChoice'
-                            }
-                            @{
-                                Name            = 'LocalizedTexts'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedText'
-                            }
-                            @{
-                                Name            = 'DisplayValue'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedContent'
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Attributes) `
-                            -CIMInstanceName MicrosoftGraphaccesspackageresourceattribute `
-                            -ComplexTypeMapping $complexMapping
-
-                        $Results.Attributes = $complexTypeStringResult
-
-                        if ([String]::IsNullOrEmpty($complexTypeStringResult))
-                        {
-                            $Results.Remove('Attributes') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('Attributes') `
+                        -NoEscape $complexProperties `
                         -RawResults $this.RawExportResults
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `

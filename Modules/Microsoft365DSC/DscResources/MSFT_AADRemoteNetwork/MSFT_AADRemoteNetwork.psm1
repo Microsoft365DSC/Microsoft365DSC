@@ -298,51 +298,14 @@ class AADRemoteNetwork : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.DeviceLinks)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'DeviceLinks'
-                            CimInstanceName = 'AADRemoteNetworkDeviceLink'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'BgpConfiguration'
-                            CimInstanceName = 'AADRemoteNetworkDeviceLinkbgpConfiguration'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'RedundancyConfiguration'
-                            CimInstanceName = 'AADRemoteNetworkDeviceLinkRedundancyConfiguration'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'TunnelConfiguration'
-                            CimInstanceName = 'AADRemoteNetworkDeviceLinkTunnelConfiguration'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceLinks `
-                        -CIMInstanceName 'AADRemoteNetworkDeviceLink' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceLinks = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceLinks') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('DeviceLinks') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

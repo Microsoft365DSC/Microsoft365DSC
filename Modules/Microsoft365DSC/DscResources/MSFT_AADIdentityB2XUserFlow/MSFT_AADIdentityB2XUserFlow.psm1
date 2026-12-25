@@ -415,51 +415,14 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.ApiConnectorConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ApiConnectorConfiguration `
-                        -CIMInstanceName 'MicrosoftGraphuserFlowApiConnectorConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ApiConnectorConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ApiConnectorConfiguration') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.UserAttributeAssignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'UserAttributeValues'
-                            CimInstanceName = 'MicrosoftGraphuserFlowUserAttributeAssignmentUserAttributeValues'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.UserAttributeAssignments `
-                        -CIMInstanceName 'MicrosoftGraphuserFlowUserAttributeAssignment' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.UserAttributeAssignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('UserAttributeAssignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ApiConnectorConfiguration', 'UserAttributeAssignments')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

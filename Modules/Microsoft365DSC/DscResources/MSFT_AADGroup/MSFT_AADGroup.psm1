@@ -1097,59 +1097,14 @@ class AADGroup : M365DSCResourceBase
                 $this.ExportedInstance = $group
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.AssignedLicenses)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AssignedLicenses'
-                            CimInstanceName = 'AADGroupLicense'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AssignedLicenses `
-                        -CIMInstanceName 'AADGroupLicense' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AssignedLicenses = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AssignedLicenses') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.WritebackConfiguration)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'WritebackConfiguration'
-                            CimInstanceName = 'MicrosoftGraphGroupWritebackConfiguration'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WritebackConfiguration `
-                        -CIMInstanceName 'MicrosoftGraphGroupWritebackConfiguration' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WritebackConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WritebackConfiguration') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('AssignedLicenses', 'WritebackConfiguration') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

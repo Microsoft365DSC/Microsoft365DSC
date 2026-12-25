@@ -752,25 +752,14 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.AccessPackageResourceRoleScopes)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.AccessPackageResourceRoleScopes) `
-                        -CIMInstanceName AccessPackageResourceRoleScope
-
-                    $Results.AccessPackageResourceRoleScopes = $complexTypeStringResult
-
-                    if ([String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.Remove('AccessPackageResourceRoleScopes') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('AccessPackageResourceRoleScopes') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

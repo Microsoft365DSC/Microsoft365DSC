@@ -251,36 +251,14 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.QuarantineConfiguration)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Conditions'
-                            CimInstanceName = 'MicrosoftGraphquarantineCondition'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.QuarantineConfiguration `
-                        -CIMInstanceName MicrosoftGraphquarantineConfiguration `
-                        -ComplexTypeMapping $complexMapping
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.QuarantineConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('QuarantineConfiguration') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('QuarantineConfiguration')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
