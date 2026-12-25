@@ -543,6 +543,7 @@
     'O365SearchAndIntelligenceConfigurations',
     'ODSettings',
     'PlacesBuilding',
+    'PlacesDesk',
     'PlacesFloor',
     'PlacesSection',
     'PlacesTenantSettings',

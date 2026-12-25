@@ -54,6 +54,21 @@
       }
     ]
   },
+  "Get-MgBetaPlaceAsDesk": {
+    "Reason": "Find-MgBetaGraphCommand reports /places/desk, but the list needs the OData cast segment microsoft.graph.desk and the endpoint rejects a cast on a single place.",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/microsoft.graph.desk",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaPlaceAsFloor": {
     "Reason": "Find-MgBetaGraphCommand reports /places/floor, but the list needs the OData cast segment microsoft.graph.floor and the endpoint rejects a cast on a single place.",
     "Variants": [
