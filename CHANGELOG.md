@@ -135,8 +135,6 @@
   * Added property `BaselineVersion` with support for the versions 128 and 139.
   * Added setting `EnableUnsafeSwiftShader`.
   * Fixed an issue where `Set()` changed the baseline version of an existing policy.
-  * Fixed an issue where `Get()` did not return some settings of a policy that contains
-    only a part of the baseline.
 * IntuneSecurityBaselineWindows10
   * Added property `BaselineVersion` with support for the versions 25H2 and 26H2.
   * Added setting `ConfigureWindowsReadyPrintDriverRanking`.

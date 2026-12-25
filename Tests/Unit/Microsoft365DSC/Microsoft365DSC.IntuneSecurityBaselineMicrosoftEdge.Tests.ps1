@@ -70,10 +70,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Confirm-M365DSCIntuneBaselineSetting -MockWith {
             }
 
-            Mock -CommandName Get-M365DSCSettingCatalogTemplate -MockWith {
-                return @()
-            }
-
             Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicySetting -MockWith {
                 return @(
                     @{
@@ -406,7 +402,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneSecurityBaselineMicrosoftEdge' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Match "BaselineVersion\s+= ""139"""
-                Should -Invoke -CommandName Get-M365DSCSettingCatalogTemplate -Exactly 1 -ParameterFilter { $TemplateId -eq 'c66347b7-8325-4954-a235-3bf2233dfbfd_4' }
                 Should -Invoke -CommandName Get-M365DSCExportCachedConfigurationPolicies -Exactly 1 -ParameterFilter { $TemplateId.Count -eq 2 }
             }
         }
