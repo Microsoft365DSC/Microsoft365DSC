@@ -868,44 +868,14 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.Domains -and $Results.Domains.Length -gt 0 -and `
-                    ($Results.ListType -eq 'CustomDomainLists' -or $Results.ListType -eq 'DomainLists'))
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Domains `
-                        -CIMInstanceName 'SCInsiderRiskEntityListDomain'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Domains = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Domains') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.Sites -and $Results.Sites.Length -gt 0 -and `
-                    ($Results.ListType -eq 'CustomSiteLists' -or $Results.ListType -eq 'SiteLists'))
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Sites `
-                        -CIMInstanceName 'SCInsiderRiskEntityListSite'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Sites = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Sites') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Domains', 'Sites')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

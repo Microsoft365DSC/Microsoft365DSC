@@ -121,9 +121,10 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:classContent | Should -Match '\$dateStartDate = \$getValue\.StartDate\.ToUniversalTime\(\)\.ToString\(''o''\)'
         }
 
-        It 'exports with -All and NoEscape for the complex property' {
+        It 'exports with -All and converts the complex property' {
             $script:classContent | Should -Match 'Get-MgBetaTestPolicy -All'
-            $script:classContent | Should -Match "-NoEscape @\('Rules'\)"
+            $script:classContent | Should -Match '\$complexProperties = \$this\.ConvertComplexProperties\(\$Results\)'
+            $script:classContent | Should -Match '-NoEscape \$complexProperties'
         }
 
         It 'passes a type mapping to the export only for nested complex types' {

@@ -310,36 +310,13 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
                     $Results = $this.GetForExport($Params)
 
-                    if ($Results.Notification)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Notification -CIMInstanceName AzureBillingAccountScheduledActionNotification
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.Notification = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('Notification') | Out-Null
-                        }
-                    }
-                    if ($Results.Schedule)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Schedule -CIMInstanceName AzureBillingAccountScheduledActionSchedule
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.Schedule = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('Schedule') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results, $true)
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('Notification', 'Schedule')
+                        -NoEscape $complexProperties
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `
                         -FileName $Global:PartialExportFileName

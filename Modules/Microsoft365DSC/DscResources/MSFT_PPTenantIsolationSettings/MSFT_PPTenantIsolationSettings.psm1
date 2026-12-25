@@ -414,35 +414,13 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
             if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
             {
-                if ($null -ne $Results.Rules)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Rules'
-                            CimInstanceName = 'MSFT_PPTenantRule'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Rules `
-                        -CIMInstanceName 'MSFT_PPTenantRule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Rules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Rules') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Rules')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
 

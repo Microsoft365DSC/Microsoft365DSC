@@ -365,56 +365,14 @@ class PlacesWorkspace : M365DSCResourceBase
                 $this.ExportedInstance = $exportedInstance
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.Address)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Address `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphPhysicalAddress'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Address = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Address') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                if ($null -ne $Results.GeoCoordinates)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.GeoCoordinates `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphOutlookGeoCoordinates'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.GeoCoordinates = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('GeoCoordinates') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.Mode)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Mode `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphPlaceMode'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Mode = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Mode') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Address', 'GeoCoordinates', 'Mode')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

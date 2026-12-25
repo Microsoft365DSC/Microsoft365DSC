@@ -212,51 +212,14 @@ class O365AgentSettings : M365DSCResourceBase
             }
             $Results = $this.GetForExport($Params)
 
-            if ($null -ne $Results.AllowedAgentTypes)
-            {
-                $Results.AllowedAgentTypes = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.AllowedAgentTypes `
-                    -CIMInstanceName 'MSFT_MicrosoftGraphCopilotPolicySettingAllowedAgentTypesValueObject'
-            }
-
-            $complexMapping = @(
-                @{
-                    Name            = 'AgentSharingLimit'
-                    CimInstanceName = 'MicrosoftGraphCopilotPolicySettingAgentSharingLimit'
-                    IsRequired      = $false
-                }
-                @{
-                    Name            = 'OrganizationWideSharingAssignment'
-                    CimInstanceName = 'MicrosoftGraphCopilotPolicySettingUserAssignment'
-                    IsRequired      = $false
-                }
-                @{
-                    Name            = 'Members'
-                    CimInstanceName = 'MicrosoftGraphCopilotPolicySettingAssignmentMember'
-                    IsRequired      = $false
-                }
-            )
-            if ($null -ne $Results.Sharing)
-            {
-                $Results.Sharing = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.Sharing `
-                    -CIMInstanceName 'MSFT_MicrosoftGraphCopilotPolicySettingAgentSharingValueObject' `
-                    -ComplexTypeMapping $complexMapping
-            }
-            if ($null -ne $Results.UserAccess)
-            {
-                $Results.UserAccess = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.UserAccess `
-                    -CIMInstanceName 'MSFT_MicrosoftGraphCopilotPolicySettingAgentUserAccessValueObject' `
-                    -ComplexTypeMapping $complexMapping
-            }
+            $complexProperties = $this.ConvertComplexProperties($Results)
 
             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                 -ConnectionMode $ConnectionMode `
                 -ModulePath $this.GetModulePath() `
                 -Results $Results `
                 -Credential $this.Credential `
-                -NoEscape @('AllowedAgentTypes', 'Sharing', 'UserAccess')
+                -NoEscape $complexProperties
             Save-M365DSCPartialExport -Content $currentDSCBlock `
                 -FileName $Global:PartialExportFileName
             Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite

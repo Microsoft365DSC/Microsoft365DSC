@@ -288,27 +288,14 @@ class TeamsEmergencyCallingPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ExtendedNotifications)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExtendedNotifications `
-                        -CIMInstanceName 'TeamsEmergencyCallingExtendedNotification'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExtendedNotifications = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExtendedNotifications') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ExtendedNotifications')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

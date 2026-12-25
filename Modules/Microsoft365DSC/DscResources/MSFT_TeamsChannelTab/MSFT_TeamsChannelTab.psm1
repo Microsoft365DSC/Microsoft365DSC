@@ -367,27 +367,14 @@ class TeamsChannelTab : M365DSCResourceBase
                         $Results = $this.GetForExport($Params)
                         if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 3)
                         {
-                            if ($null -ne $Results.Configuration)
-                            {
-                                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                    -ComplexObject $Results.Configuration `
-                                    -CIMInstanceName 'MicrosoftGraphTeamsTabConfiguration'
-                                if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                                {
-                                    $Results.Configuration = $complexTypeStringResult
-                                }
-                                else
-                                {
-                                    $Results.Remove('Configuration') | Out-Null
-                                }
-                            }
+                            $complexProperties = $this.ConvertComplexProperties($Results)
 
                             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                                 -ConnectionMode $ConnectionMode `
                                 -ModulePath $this.GetModulePath() `
                                 -Results $Results `
                                 -Credential $this.Credential `
-                                -NoEscape @('Configuration') `
+                                -NoEscape $complexProperties `
                                 -RawResults $this.RawExportResults
 
                             [void]$dscContent.Append($currentDSCBlock)

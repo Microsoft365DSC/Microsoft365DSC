@@ -602,55 +602,13 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                 $this.ExportedInstance = $request
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ScheduleInfo)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ScheduleInfo'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestSchedule'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'expiration'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestScheduleExpiration'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'recurrence'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestScheduleRecurrence'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'pattern'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestScheduleRecurrencePattern'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'range'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestScheduleRecurrenceRange'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ScheduleInfo `
-                        -CIMInstanceName 'MSFT_AzureRoleAssignmentScheduleRequestSchedule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-Not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ScheduleInfo = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScheduleInfo') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ScheduleInfo')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

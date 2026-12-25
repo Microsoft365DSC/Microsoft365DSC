@@ -207,36 +207,14 @@ class SPOUserProfileProperty : M365DSCResourceBase
                             $Global:M365DSCExportResourceInstancesCount++
                         }
 
-                        if ($null -ne $Results.Properties)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'Properties'
-                                    CimInstanceName = 'MSFT_SPOUserProfilePropertyInstance'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.Properties `
-                                -CIMInstanceName 'MSFT_SPOUserProfilePropertyInstance' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.Properties = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('Properties') | Out-Null
-                            }
-                        }
+                        $complexProperties = $this.ConvertComplexProperties($Results)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('Properties')
+                            -NoEscape $complexProperties
                         [void]$dscContent.Append($currentDSCBlock)
                         Save-M365DSCPartialExport -Content $currentDSCBlock `
                             -FileName $Global:PartialExportFileName

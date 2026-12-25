@@ -219,24 +219,13 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
 
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.EnterpriseAgreementPolicies)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.EnterpriseAgreementPolicies -CIMInstanceName AzureBillingAccountPolicyEnterpriseAgreementPolicy
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.EnterpriseAgreementPolicies = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnterpriseAgreementPolicies') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('EnterpriseAgreementPolicies')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

@@ -336,46 +336,14 @@ class O365ExternalConnection : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ActivitySettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ActivitySettings'
-                            CimInstanceName = 'MicrosoftGraphActivitySettings'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'UrlToItemResolvers'
-                            CimInstanceName = 'MicrosoftGraphUrlToItemResolverBase'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'UrlMatchInfo'
-                            CimInstanceName = 'MicrosoftGraphUrlMatchInfo'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ActivitySettings `
-                        -CIMInstanceName 'MicrosoftGraphActivitySettings' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ActivitySettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ActivitySettings') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ActivitySettings')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
