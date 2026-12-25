@@ -3268,6 +3268,22 @@
       }
     ]
   },
+  "Get-MgPlaceAsSection": {
+    "SourceModule": "Microsoft.Graph.Calendar",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/section",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/section",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Get-MgPlannerPlanBucket": {
     "SourceModule": "Microsoft.Graph.Planner",
     "ApiVersion": "v1.0",

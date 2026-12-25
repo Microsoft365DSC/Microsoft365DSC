@@ -68,5 +68,20 @@
         "ApiVersion": "v1.0"
       }
     ]
+  },
+  "Get-MgPlaceAsSection": {
+    "Reason": "Find-MgGraphCommand reports /places/section, but the list needs the OData cast segment microsoft.graph.section and the endpoint rejects a cast on a single place.",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/microsoft.graph.section",
+        "ApiVersion": "v1.0"
+      }
+    ]
   }
 }
