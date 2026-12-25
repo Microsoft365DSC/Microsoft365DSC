@@ -2,6 +2,12 @@
 
 # UNRELEASED
 
+* AADAccessReviewDefinition
+  * Fixed an issue where a review was not found by `DisplayName`, which created
+    duplicates.
+  * Fixed an issue where reviewers of type `Owner` were set to the group members.
+  * Fixed an issue where a review with `StageSettings` was created again instead of
+    removed.
 * AADApplication
   * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
@@ -12,6 +18,9 @@
     `AuthenticationMethodsRegistrationCampaign`.
   * Fixed an issue where user targets of `SystemCredentialPreferences` were returned
     without `Id`.
+* AADAuthenticationMethodPolicyAuthenticator
+  * Fixed an issue where nothing was returned or exported when a target group in
+    `FeatureSettings` was deleted.
 * AADAuthenticationMethodPolicyPassword
   * Initial release.
 * AADAuthenticationMethodPolicySms
@@ -27,6 +36,10 @@
     `IssuerSubjectKeyIdentifier` was specified.
   * Deprecated the properties `Issuer` and `IssuerSubjectKeyIdentifier` of
     `TrustedCertificateAuthorities`.
+* AADConditionalAccessPolicy
+  * Fixed an issue where unknown entries in `AuthenticationContexts` were skipped.
+* AADDeviceRegistrationPolicy
+  * Fixed an issue where unresolved local administrators were logged as `AllowedToJoin`.
 * AADEntitlementManagementAccessPackage
   * Fixed an issue where incompatible groups and access packages could not be removed.
   * Fixed an issue where incompatible groups and access packages that were not specified
@@ -61,6 +74,11 @@
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
+* ADOSecurityPolicy
+  * Fixed an issue where retrieving the policies failed when `DisallowAadGuestUserAccess`
+    was never configured.
+  * Fixed an issue where `DisallowOAuthAuthentication` was returned as enabled when it was
+    never configured.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
 * AzureRoleEligibilityScheduleSettings

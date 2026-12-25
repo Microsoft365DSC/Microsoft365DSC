@@ -131,7 +131,8 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                     {
                         $getValue = Get-MgBetaIdentityGovernanceAccessReviewDefinition `
                             -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" `
-                            -ErrorAction SilentlyContinue
+                            -Top 100 `
+                            -ErrorAction Stop | Select-Object -First 1
                     }
                 }
                 #endregion
@@ -716,13 +717,13 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 if ($null -ne $currentQuery)
                 {
                     $append = $null
-                    if ($reviewerType -eq 'groups')
-                    {
-                        $append = '/transitiveMembers/microsoft.graph.user'
-                    }
-                    elseif ($currentReviewer.Type -eq 'Owner')
+                    if ($currentReviewer.Type -eq 'Owner')
                     {
                         $append = '/owners'
+                    }
+                    elseif ($reviewerType -eq 'groups')
+                    {
+                        $append = '/transitiveMembers/microsoft.graph.user'
                     }
                     $myReviewer = @{
                         query     = "/v1.0/$reviewerType/$($currentQuery.body.value.id)$append"
@@ -774,7 +775,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
         $boundParameters.Remove('Settings') | Out-Null
         $boundParameters.Add('settings', $settingsPayload)
 
-        if ($null -ne $this.StageSettings)
+        if ($this.Ensure -eq 'Present' -and $null -ne $this.StageSettings)
         {
             Write-Verbose -Message 'StageSettings cannot be updated after creation of access review definition.'
 
@@ -821,28 +822,6 @@ class AADAccessReviewDefinition : M365DSCResourceBase
             Write-Verbose -Message "Creating an Azure AD Access Review Definition with DisplayName {$($this.DisplayName)}"
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
-            foreach ($hashtable in $createParameters.StageSettings)
-            {
-                $propertyToRemove = 'DependsOnValue'
-                $newProperty = 'dependsOn'
-                if ($hashtable.ContainsKey($propertyToRemove))
-                {
-                    $value = $hashtable[$propertyToRemove]
-                    $hashtable[$newProperty] = $value
-                    $hashtable.Remove($propertyToRemove)
-                }
-            }
-
-            foreach ($hashtable in $createParameters.StageSettings)
-            {
-                $keys = (([Hashtable]$hashtable).Clone()).Keys
-                foreach ($key in $keys)
-                {
-                    $value = $hashtable.$key
-                    $hashtable.Remove($key)
-                    $hashtable.Add($key.Substring(0, 1).ToLower() + $key.Substring(1), $value)
-                }
-            }
 
             #region resource generator code
             #$createParameters.Add('@odata.type', '#microsoft.graph.AccessReviewScheduleDefinition')

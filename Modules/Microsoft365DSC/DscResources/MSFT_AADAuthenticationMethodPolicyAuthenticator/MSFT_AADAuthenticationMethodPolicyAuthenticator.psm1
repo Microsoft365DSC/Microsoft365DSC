@@ -120,11 +120,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             if ($getValue.featureSettings.companionAppAllowedState.excludeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
             {
                 $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.companionAppAllowedState.excludeTarget.id
-                if ($null -eq $myExcludeTargetsDisplayName)
+                if ($null -ne $myExcludeTargetsDisplayName)
                 {
-                    continue
+                    $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
                 }
-                $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
             }
             else
             {
@@ -138,7 +137,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                 }
             }
 
-            if ($null -ne $getValue.featureSettings.companionAppAllowedState.excludeTarget.targetType)
+            if ($complexExcludeTarget.Contains('Id') -and $null -ne $getValue.featureSettings.companionAppAllowedState.excludeTarget.targetType)
             {
                 $complexExcludeTarget.Add('TargetType', $getValue.featureSettings.companionAppAllowedState.excludeTarget.targetType)
             }
@@ -154,11 +153,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             if ($getValue.featureSettings.companionAppAllowedState.includeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
             {
                 $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.companionAppAllowedState.includeTarget.id
-                if ($null -eq $myIncludeTargetsDisplayName)
+                if ($null -ne $myIncludeTargetsDisplayName)
                 {
-                    continue
+                    $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
                 }
-                $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
             }
             else
             {
@@ -172,7 +170,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                 }
             }
 
-            if ($null -ne $getValue.featureSettings.companionAppAllowedState.includeTarget.targetType)
+            if ($complexIncludeTarget.Contains('Id') -and $null -ne $getValue.featureSettings.companionAppAllowedState.includeTarget.targetType)
             {
                 $complexIncludeTarget.Add('TargetType', $getValue.featureSettings.companionAppAllowedState.includeTarget.targetType)
             }
@@ -202,11 +200,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             if ($getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
             {
                 $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.id
-                if ($null -eq $myExcludeTargetsDisplayName)
+                if ($null -ne $myExcludeTargetsDisplayName)
                 {
-                    continue
+                    $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
                 }
-                $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
             }
             else
             {
@@ -220,7 +217,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                 }
             }
 
-            if ($null -ne $getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.targetType)
+            if ($complexExcludeTarget.Contains('Id') -and $null -ne $getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.targetType)
             {
                 $complexExcludeTarget.Add('TargetType', $getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.targetType)
             }
@@ -235,11 +232,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             if ($getValue.featureSettings.displayAppInformationRequiredState.includeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
             {
                 $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.displayAppInformationRequiredState.includeTarget.id
-                if ($null -eq $myIncludeTargetsDisplayName)
+                if ($null -ne $myIncludeTargetsDisplayName)
                 {
-                    continue
+                    $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
                 }
-                $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
             }
             else
             {
@@ -253,7 +249,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                 }
             }
 
-            if ($null -ne $getValue.featureSettings.displayAppInformationRequiredState.includeTarget.targetType)
+            if ($complexIncludeTarget.Contains('Id') -and $null -ne $getValue.featureSettings.displayAppInformationRequiredState.includeTarget.targetType)
             {
                 $complexIncludeTarget.Add('TargetType', $getValue.featureSettings.displayAppInformationRequiredState.includeTarget.targetType)
             }
@@ -283,11 +279,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             if ($getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
             {
                 $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.id
-                if ($null -eq $myExcludeTargetsDisplayName)
+                if ($null -ne $myExcludeTargetsDisplayName)
                 {
-                    continue
+                    $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
                 }
-                $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
             }
             else
             {
@@ -301,7 +296,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                 }
             }
 
-            if ($null -ne $getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.targetType)
+            if ($complexExcludeTarget.Contains('Id') -and $null -ne $getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.targetType)
             {
                 $complexExcludeTarget.Add('TargetType', $getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.targetType)
             }
@@ -318,11 +313,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             if ($getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
             {
                 $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.id
-                if ($null -eq $myIncludeTargetsDisplayName)
+                if ($null -ne $myIncludeTargetsDisplayName)
                 {
-                    continue
+                    $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
                 }
-                $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
             }
             else
             {
@@ -336,7 +330,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                 }
             }
 
-            if ($null -ne $getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.targetType)
+            if ($complexIncludeTarget.Contains('Id') -and $null -ne $getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.targetType)
             {
                 $complexIncludeTarget.Add('TargetType', $getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.targetType)
             }

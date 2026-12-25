@@ -966,10 +966,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 foreach ($authContext in $this.AuthenticationContexts)
                 {
                     $currentClassId = $classReferences | Where-Object -FilterScript { $_.DisplayName -eq $authContext }
-                    if ($null -ne $currentClassId)
+                    if ($null -eq $currentClassId)
                     {
-                        $AuthenticationContextsValues += $currentClassId.Id
+                        throw "Couldn't find authentication context '$authContext', couldn't add to policy '$($this.DisplayName)'"
                     }
+                    $AuthenticationContextsValues += $currentClassId.Id
                 }
                 $conditions.Applications.Add('includeAuthenticationContextClassReferences', $AuthenticationContextsValues)
             }
