@@ -122,6 +122,11 @@
     to `KioskModeAppPositions`.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
+* IntuneSecurityBaselineMicrosoft365AppsForEnterprise
+  * Added property `BaselineVersion` with support for the version 2512.
+  * Fixed an issue where `Set()` changed the baseline version of an existing policy.
+  * Fixed an issue where `Get()` did not return some settings of a policy that contains
+    only a part of the baseline.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings
