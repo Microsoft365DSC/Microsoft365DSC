@@ -63,8 +63,9 @@ class EXOPlace : M365DSCResourceBase
     [System.ComponentModel.Description('The ParentId parameter specifies the ID of a Place in the parent location hierarchy in Microsoft Places.')]
     [System.String] $ParentId
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
-    [System.ComponentModel.Description('The ParentType parameter specifies the parent type of the ParentId in Microsoft Places. Valid values are: Floor, Section')]
+    [System.ComponentModel.Description('The ParentType parameter specifies the parent type of the ParentId in Microsoft Places. Valid values are: Floor, Section. Deprecated, this property has no effect.')]
     [ValidateSet('Floor', 'Section', 'None')]
     [System.String] $ParentType
 
@@ -199,7 +200,6 @@ class EXOPlace : M365DSCResourceBase
                 Label                  = $place.Label
                 MTREnabled             = [Boolean] $place.MTREnabled
                 ParentId               = $place.ParentId
-                ParentType             = $place.ParentType
                 Phone                  = $place.Phone
                 PostalCode             = $place.PostalCode
                 State                  = $place.State
@@ -241,11 +241,13 @@ class EXOPlace : M365DSCResourceBase
 
         $updateParameters.Remove('DisplayName') | Out-Null
 
-        if ([System.String]::IsNullOrEmpty($this.ParentId) -and $null -ne $this.ParentType)
+        #TODO: Remove during the next breaking change
+        if (-not [System.String]::IsNullOrEmpty($this.ParentType))
         {
-            Write-Verbose -Message 'ParentId is $null, removing ParentType.'
+            Write-Warning -Message "The property 'ParentType' is deprecated and will be ignored. It will be removed in a future release."
             $updateParameters.Remove('ParentType') | Out-Null
         }
+
         Set-Place @updateParameters
     }
 
@@ -314,6 +316,13 @@ class EXOPlace : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            ExcludedProperties = @('ParentType')
         }
     }
 }
