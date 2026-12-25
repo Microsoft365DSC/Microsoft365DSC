@@ -30,7 +30,7 @@ The DRG files are located at the root of the project under the `ResourceGenerato
 | Parameter Name | Required | Accepted Values | Description |
 | --- | --- | --- | --- |
 | ResourceName | **True** | String | The name of the resource to be generated. E.g., AADDomain, IntuneResourceX, etc. |
-| Workload | **True** | String. Any of: "ExchangeOnline", "Intune", "MicrosoftGraph", "MicrosoftTeams", "PnP", "PowerPlatforms", "SecurityComplianceCenter" | The name of the Microsoft 365 workload associated with the resource to be generated |
+| Workload | **True** | String. Any of: "ExchangeOnline", "Intune", "MicrosoftGraph", "MicrosoftPlaces", "MicrosoftTeams", "PnP", "PowerPlatforms", "SecurityComplianceCenter" | The name of the Microsoft 365 workload associated with the resource to be generated |
 | CmdLetNoun | **True** | String | The noun part of the cmdlet associated with the resource. E.g., for the AADDomain resource, the associated cmdlet is Get-MgBetaDomain, so the value is 'MgBetaDomain'. |
 | CmdLetVerb | False | String | Non-Graph workloads only: the verb of the cmdlet whose parameters describe the resource. Defaults to 'New'. |
 | IsSingleInstance | False | Switch | Generates a singleton resource with an IsSingleInstance key and no Ensure property. |

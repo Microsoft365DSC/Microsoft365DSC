@@ -34,7 +34,7 @@ function Update-M365DSCResourceStub
         $ResourceName,
 
         [Parameter()]
-        [ValidateSet('ExchangeOnline', 'Intune', 'SecurityComplianceCenter', 'PnP', 'PowerPlatforms', 'MicrosoftTeams', 'MicrosoftGraph')]
+        [ValidateSet('ExchangeOnline', 'Intune', 'SecurityComplianceCenter', 'PnP', 'PowerPlatforms', 'MicrosoftTeams', 'MicrosoftGraph', 'MicrosoftPlaces')]
         [System.String]
         $Workload,
 

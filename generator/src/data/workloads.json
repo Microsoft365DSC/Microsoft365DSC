@@ -80,6 +80,14 @@
     }
   },
   {
+    "id": "Places",
+    "title": "Places",
+    "iconName": "MapPin",
+    "extractionModes": {
+      "full": []
+    }
+  },
+  {
     "id": "Planner",
     "title": "Planner",
     "iconName": "PlannerLogo",

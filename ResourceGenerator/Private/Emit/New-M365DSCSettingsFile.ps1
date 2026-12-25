@@ -484,6 +484,12 @@ function Get-M365DSCWorkloadDefault
     )
 
     $defaults = @{
+        MicrosoftPlaces          = @{
+            RequiredModules = @('MicrosoftPlaces')
+            ReadRoles       = @('Exchange Administrator')
+            UpdateRoles     = @('Exchange Administrator')
+            StubRegion      = 'MicrosoftPlaces'
+        }
         MicrosoftTeams           = @{
             RequiredModules = @('MicrosoftTeams')
             ReadRoles       = @('Teams Reader')

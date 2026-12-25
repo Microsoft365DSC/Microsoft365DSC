@@ -171,6 +171,7 @@ $Script:M365DSCTelemetryWorkloadNames = [ordered]@{
     'Intune'   = 'Intune'
     'O365'     = 'Office 365 Admin'
     'OD'       = 'OneDrive for Business'
+    'Places'   = 'Microsoft Places'
     'Planner'  = 'Planner'
     'PP'       = 'Power Platform'
     'SC'       = 'Security and Compliance Center'

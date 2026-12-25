@@ -81595,6 +81595,87 @@ function Set-TenantSettings
 
 #endregion
 
+#region MicrosoftPlaces
+function Get-PlacesSettings
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Collection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ReadFromPrimary,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsDev,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-PlacesSettings
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Collection,
+
+        [Parameter()]
+        [System.String]
+        $WorkplaceWifiNetworkSSIDList,
+
+        [Parameter()]
+        [System.String]
+        $AllowInConnectionsList,
+
+        [Parameter()]
+        [System.String]
+        $SpaceAnalyticsEnabled,
+
+        [Parameter()]
+        [System.String]
+        $SpaceAnalyticsBuildingsList,
+
+        [Parameter()]
+        [System.String]
+        $PeopleDirectoryLocationFormat,
+
+        [Parameter()]
+        [System.String]
+        $EnableBuildings,
+
+        [Parameter()]
+        [System.String]
+        $PlacesFinderEnabled,
+
+        [Parameter()]
+        [System.String]
+        $EnablePlacesWebApp,
+
+        [Parameter()]
+        [System.String]
+        $EnableHybridGuidance,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsDev,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+#endregion
+
 #region MicrosoftTeams
 function Get-CsApplicationAccessPolicy
 {

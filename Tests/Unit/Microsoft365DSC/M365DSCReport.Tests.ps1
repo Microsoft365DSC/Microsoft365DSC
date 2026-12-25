@@ -345,6 +345,7 @@ Describe 'Get-M365WorkloadName' {
     It 'maps <ResourceName> to <Expected>' -ForEach @(
         @{ ResourceName = 'CommerceSelfServicePurchase'; Expected = 'Commerce' }
         @{ ResourceName = 'FabricAdminTenantSettings'; Expected = 'Microsoft Fabric' }
+        @{ ResourceName = 'PlacesTenantSettings'; Expected = 'Microsoft Places' }
         @{ ResourceName = 'VivaEngagementRoleMember'; Expected = 'Microsoft Viva' }
         @{ ResourceName = 'M365DSCRuleEvaluation'; Expected = 'Microsoft365DSC' }
         @{ ResourceName = 'SPOSite'; Expected = 'SharePoint Online' }

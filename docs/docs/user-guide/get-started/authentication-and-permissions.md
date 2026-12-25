@@ -33,6 +33,7 @@ The following table provides an overview of what authentication methods are supp
 | *Office 365* | ExchangeOnlineManagement<br /> (Connect-ExchangeOnline)<br/> Microsoft.Graph.Authentication<br /> (Connect-MgGraph) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Cross](../../Images/cross.png) | ![Check](../../Images/cross.png) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) |
 | *OneDrive* | PnP.PowerShell (Connect-PnPOnline) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Cross](../../Images/check.png) | ![Check](../../Images/check.png) |
 | *Power Apps* | Microsoft.PowerApps.<br />Administration.PowerShell | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Cross](../../Images/cross.png) | ![Check](../../Images/cross.png) | ![Cross](../../Images/cross.png) | ![Cross](../../Images/cross.png) |
+| *Places* | MicrosoftPlaces<br /> (Connect-MicrosoftPlaces) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Cross](../../Images/cross.png) | ![Cross](../../Images/cross.png) | ![Check](../../Images/check.png) |
 | *Planner** | Microsoft.Graph.Authentication<br /> (Connect-MgGraph) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Cross](../../Images/cross.png) | ![Check](../../Images/check.png) | ![Cross](../../Images/check.png) | ![Cross](../../Images/check.png) |
 | *Security & Compliance Center* | ExchangeOnlineManagement<br /> (Connect-IPPSSession) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Cross](../../Images/cross.png) | ![Cross](../../Images/cross.png) | ![Check](../../Images/check.png) |
 | *SharePoint Online* | PnP.PowerShell<br /> (Connect-PnPOnline) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Check](../../Images/check.png) | ![Cross](../../Images/check.png) | ![Check](../../Images/check.png) |
@@ -108,6 +109,20 @@ After creating the security group with the Service Principal as a member and ass
 ![Fabric Admin Tenant Settings - SPN Read-Only Admin APIs](../../Images/FabricSpnReadOnlyAccess.png)
 
 You now can export the Fabric resources.
+
+## Places Permissions
+
+Microsoft Places only lets a service principal read the tenant settings. For `PlacesTenantSettings`, `Export` and drift detection work with a certificate, while applying a configuration requires the `Credential` parameter with an account that has the `Exchange Administrator` role. An account with Multi-Factor Authentication signs in with a device code, which only works in an interactive session.
+
+To read the tenant settings, assign the application permission `Place.Read.All` of the `Office 365 Exchange Online` API to the app registration. The Service Principal also requires the `TenantPlacesManagement` role in Exchange Online:
+
+```powershell
+# Connect to Exchange Online with an administrator account
+Connect-ExchangeOnline
+
+New-ServicePrincipal -AppId "<Application Id>" -ObjectId "<Service Principal Object ID>"
+New-ManagementRoleAssignment -Role "TenantPlacesManagement" -App "<Service Principal Object ID>"
+```
 
 ## Power Apps Permissions
 

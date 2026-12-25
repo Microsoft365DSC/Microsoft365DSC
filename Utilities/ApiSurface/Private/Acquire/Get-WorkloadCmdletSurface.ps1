@@ -360,6 +360,10 @@ function Get-ModuleWorkload
 
     switch -Wildcard ($Name)
     {
+        'MicrosoftPlaces'
+        {
+            return 'MicrosoftPlaces'
+        }
         'MicrosoftTeams'
         {
             return 'MicrosoftTeams'

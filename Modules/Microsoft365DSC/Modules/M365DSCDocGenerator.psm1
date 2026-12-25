@@ -823,6 +823,10 @@ function Update-M365DSCResourceDocumentationPage
                 {
                     $targetFolder = 'onedrive'
                 }
+                'Places*'
+                {
+                    $targetFolder = 'places'
+                }
                 'Planner*'
                 {
                     $targetFolder = 'planner'

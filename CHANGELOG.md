@@ -126,6 +126,8 @@
   * Added property `EnabledContentExperiences`.
 * O365PeopleSettings
   * Initial release.
+* PlacesTenantSettings
+  * Initial release.
 * SCAutoSensitivityLabelPolicy
   * Added property `ExternalMailRightsManagementOwner`.
 * SCAutoSensitivityLabelRule
@@ -196,7 +198,13 @@
   * Added property `CustomBanner`.
 * TeamsPhoneNumberTenantConfiguration
   * Added property `AssignmentBlockedForever`.
+* M365DSCResourceGenerator
+  * Added the workload `MicrosoftPlaces`.
+* DEPENDENCIES
+  * Added MicrosoftPlaces version 2.1.19.
+  * Updated MSCloudLoginAssistant to version 1.2.13.
 * MISC
+  * Added the workload `PLACES` to the export and the reports.
   * Fixed an issue where changes of mandatory arrays and complex values in array elements
     were not reported as drift.
   * Fixed an issue where nested values that are set in the configuration and missing in the

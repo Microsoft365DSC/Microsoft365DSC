@@ -169,7 +169,7 @@ function Get-M365DSCResourcePropertyNameMap
     Specifies the M365 workload to connect to. Valid values are:
     'AdminAPI', 'Azure', 'AzureDevOPS', 'DefenderForEndpoint', 'EngageHub', 'ExchangeOnline',
     'Fabric', 'Licensing', 'SecurityComplianceCenter', 'PnP', 'PowerPlatforms',
-    'PowerPlatformREST', 'MicrosoftTeams', 'MicrosoftGraph', 'SharePointOnlineREST', 'Tasks'.
+    'PowerPlatformREST', 'MicrosoftTeams', 'MicrosoftGraph', 'MicrosoftPlaces', 'SharePointOnlineREST', 'Tasks'.
 
 .PARAMETER InboundParameters
     Specifies a hashtable of parameters to use for the connection. The keys and values in the hashtable should match the parameters of the Connect-M365Tenant function.
@@ -191,7 +191,7 @@ function New-M365DSCConnection
         [Parameter(Mandatory = $true)]
         [ValidateSet('AdminAPI', 'Azure', 'AzureDevOPS', 'DefenderForEndpoint', 'EngageHub', 'ExchangeOnline', 'Fabric', 'Licensing', `
                 'SecurityComplianceCenter', 'PnP', 'PowerPlatforms', 'PowerPlatformREST', `
-                'MicrosoftTeams', 'MicrosoftGraph', 'SharePointOnlineREST', 'Tasks')]
+                'MicrosoftTeams', 'MicrosoftGraph', 'MicrosoftPlaces', 'SharePointOnlineREST', 'Tasks')]
         [System.String]
         $Workload,
 
