@@ -273,25 +273,14 @@ class AADFilteringProfile : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.Policies)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Policies -CIMInstanceName AADFilteringProfilePolicyLink
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Policies = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Policies') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Policies') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

@@ -361,75 +361,14 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.Tasks)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Tasks'
-                            CimInstanceName = 'AADIdentityGovernanceTask'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'Arguments'
-                            CimInstanceName = 'MSFT_AADIdentityGovernanceTaskArguments'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Tasks `
-                        -CIMInstanceName 'AADIdentityGovernanceTask' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Tasks = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Tasks') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ExecutionConditions)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ExecutionConditions'
-                            CimInstanceName = 'MSFT_IdentityGovernanceWorkflowExecutionConditions'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'ScopeValue'
-                            CimInstanceName = 'MSFT_IdentityGovernanceScope'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'TriggerValue'
-                            CimInstanceName = 'MSFT_IdentityGovernanceTrigger'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExecutionConditions `
-                        -CIMInstanceName 'MSFT_IdentityGovernanceWorkflowExecutionConditions' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExecutionConditions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExecutionConditions') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Tasks', 'ExecutionConditions')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

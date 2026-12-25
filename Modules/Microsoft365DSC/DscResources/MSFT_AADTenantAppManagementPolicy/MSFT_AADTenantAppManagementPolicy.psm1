@@ -340,78 +340,14 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.ApplicationRestrictions)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ApplicationRestrictions'
-                            CimInstanceName = 'AADTenantAppManagementPolicyRestrictions'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'PasswordCredentials'
-                            CimInstanceName = 'AADTenantAppManagementPolicyRestrictionsCredential'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'KeyCredentials'
-                            CimInstanceName = 'AADTenantAppManagementPolicyRestrictionsCredential'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ApplicationRestrictions `
-                        -CIMInstanceName 'AADTenantAppManagementPolicyRestrictions' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ApplicationRestrictions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ApplicationRestrictions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ServicePrincipalRestrictions)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ServicePrincipalRestrictions'
-                            CimInstanceName = 'AADTenantAppManagementPolicyRestrictions'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'PasswordCredentials'
-                            CimInstanceName = 'AADTenantAppManagementPolicyRestrictionsCredential'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'KeyCredentials'
-                            CimInstanceName = 'AADTenantAppManagementPolicyRestrictionsCredential'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ServicePrincipalRestrictions `
-                        -CIMInstanceName 'AADTenantAppManagementPolicyRestrictions' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ServicePrincipalRestrictions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ServicePrincipalRestrictions') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ApplicationRestrictions', 'ServicePrincipalRestrictions', 'KeyCredentials', 'PasswordCredentials')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

@@ -281,40 +281,14 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.Definition)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Definition'
-                            CimInstanceName = 'AADHomeRealDiscoveryPolicyDefinition'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'AlternateIdLogin'
-                            CimInstanceName = 'AADHomeRealDiscoveryPolicyDefinitionAlternateIdLogin'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Definition `
-                        -CIMInstanceName 'AADHomeRealDiscoveryPolicyDefinition' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Definition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Definition') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Definition')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

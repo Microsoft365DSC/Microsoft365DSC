@@ -155,36 +155,15 @@ class AADMultiTenantOrganizationIdentitySyncPolicyTemplate : M365DSCResourceBase
             }
 
             $Results = $this.GetForExport($Params)
-            if ($null -ne $Results.UserSyncInbound)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'UserSyncInbound'
-                        CimInstanceName = 'MSFT_AADMultiTenantOrganizationIdentitySyncPolicyTemplateUserSyncInbound'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.UserSyncInbound `
-                    -CIMInstanceName 'MSFT_AADMultiTenantOrganizationIdentitySyncPolicyTemplateUserSyncInbound' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.UserSyncInbound = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('UserSyncInbound') | Out-Null
-                }
-            }
+            $complexProperties = $this.ConvertComplexProperties($Results)
             $dscContent = [System.Text.StringBuilder]::new()
+
             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                 -ConnectionMode $ConnectionMode `
                 -ModulePath $this.GetModulePath() `
                 -Results $Results `
                 -Credential $this.Credential `
-                -NoEscape @('UserSyncInbound')
+                -NoEscape $complexProperties
             [void]$dscContent.Append($currentDSCBlock)
             Save-M365DSCPartialExport -Content $currentDSCBlock `
                 -FileName $Global:PartialExportFileName

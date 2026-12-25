@@ -347,26 +347,14 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results)
-                {
-                    $endpointConfigurationCimString = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EndpointConfiguration `
-                        -CIMInstanceName 'MSFT_AADCustomAuthenticationExtensionEndPointConfiguration'
-
-                    $ClaimsForTokenConfigurationCimString = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ClaimsForTokenConfiguration `
-                        -CIMInstanceName 'MSFT_AADCustomAuthenticationExtensionClaimForTokenConfiguration'
-
-                    $Results.EndPointConfiguration = $endpointConfigurationCimString
-                    $Results.ClaimsForTokenConfiguration = $ClaimsForTokenConfigurationCimString
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('EndPointConfiguration', 'ClaimsForTokenConfiguration')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
 

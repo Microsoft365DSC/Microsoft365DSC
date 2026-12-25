@@ -311,51 +311,14 @@ class AADNetworkAccessThreatIntelligencePolicy : M365DSCResourceBase
                 $this.ExportedInstance = $exportedInstance
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.PolicyRules)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'PolicyRules'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessThreatIntelligenceRule'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Settings'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessThreatIntelligenceRuleSettings'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'MatchingConditions'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessThreatIntelligenceMatchingConditions'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Destinations'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessThreatIntelligenceDestination'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PolicyRules `
-                        -CIMInstanceName 'MicrosoftGraphNetworkAccessThreatIntelligenceRule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PolicyRules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PolicyRules') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('PolicyRules')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

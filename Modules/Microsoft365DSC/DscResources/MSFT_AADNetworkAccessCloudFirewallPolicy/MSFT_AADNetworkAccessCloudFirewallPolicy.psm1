@@ -340,77 +340,14 @@ class AADNetworkAccessCloudFirewallPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $exportedInstance
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.Settings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Settings `
-                        -CIMInstanceName 'MicrosoftGraphNetworkAccessCloudFirewallPolicySettings'
-
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Settings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Settings') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.PolicyRules)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'PolicyRules'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessCloudFirewallRule'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Settings'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessCloudFirewallRuleSettings'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'MatchingConditions'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessCloudFirewallMatchingConditions'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Sources'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessCloudFirewallSourceMatching'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Destinations'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessCloudFirewallDestinationMatching'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Addresses'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessCloudFirewallAddress'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PolicyRules `
-                        -CIMInstanceName 'MicrosoftGraphNetworkAccessCloudFirewallRule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PolicyRules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PolicyRules') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Settings', 'PolicyRules')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

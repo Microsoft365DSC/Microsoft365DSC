@@ -296,45 +296,14 @@ class AADAppManagementPolicy : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.Restrictions)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Restrictions'
-                            CimInstanceName = 'AADAppManagementPolicyRestrictions'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'PasswordCredentials'
-                            CimInstanceName = 'AADAppManagementPolicyRestrictionsCredential'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'KeyCredentials'
-                            CimInstanceName = 'AADAppManagementPolicyRestrictionsCredential'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Restrictions `
-                        -CIMInstanceName 'AADAppManagementPolicyRestrictions' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Restrictions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Restrictions') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Restrictions', 'KeyCredentials', 'PasswordCredentials')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

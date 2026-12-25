@@ -476,34 +476,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
 
             $Results = $this.GetForExport($Params)
 
-            if ($null -ne $Results.AzureADRegistration)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'AzureADRegistration'
-                        CimInstanceName = 'AzureADRegistrationPolicy'
-                        IsRequired      = $False
-                    }
-                    @{
-                        Name            = 'AllowedToRegister'
-                        CimInstanceName = 'DeviceRegistrationMembership'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.AzureADRegistration `
-                    -CIMInstanceName 'AzureADRegistrationPolicy' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.AzureADRegistration = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('AzureADRegistration') | Out-Null
-                }
-            }
+            $complexProperties = $this.ConvertComplexProperties($Results)
 
             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                 -ConnectionMode $ConnectionMode `
@@ -511,7 +484,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
                 -Results $Results `
                 -Credential $this.Credential `
                 -RawResults $this.RawExportResults `
-                -NoEscape @('AzureADRegistration')
+                -NoEscape $complexProperties
 
             [void]$dscContent.Append($currentDSCBlock)
             Save-M365DSCPartialExport -Content $currentDSCBlock `

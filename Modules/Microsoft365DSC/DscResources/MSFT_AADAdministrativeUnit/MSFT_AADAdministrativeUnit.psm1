@@ -788,42 +788,14 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.ScopedRoleMembers)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'RoleMemberInfo'
-                            CimInstanceName = 'MicrosoftGraphMember'
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.ScopedRoleMembers) `
-                        -CIMInstanceName MicrosoftGraphScopedRoleMembership -ComplexTypeMapping $complexMapping
-
-                    $Results.ScopedRoleMembers = $complexTypeStringResult
-
-                    if ([String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.Remove('ScopedRoleMembers') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Members)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Members) `
-                        -CIMInstanceName MicrosoftGraphMember
-                    $Results.Members = $complexTypeStringResult
-
-                    if ([String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.Remove('Members') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Members', 'ScopedRoleMembers') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

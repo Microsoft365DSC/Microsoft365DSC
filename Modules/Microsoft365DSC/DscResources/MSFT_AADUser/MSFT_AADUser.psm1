@@ -1039,94 +1039,18 @@ class AADUser : M365DSCResourceBase
                     if ($null -ne $Results -and $null -ne $Results.UserPrincipalName)
                     {
                         $Results.Password = "New-Object System.Management.Automation.PSCredential('Password', (ConvertTo-SecureString ((New-Guid).ToString()) -AsPlainText -Force))"
-                        if ($Results.CustomSecurityAttributes.Count -gt 0)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'CustomSecurityAttributes'
-                                    CimInstanceName = 'AADUserAttributeSet'
-                                    IsRequired      = $False
-                                },
-                                @{
-                                    Name            = 'AttributeValues'
-                                    CimInstanceName = 'AADUserAttributeValue'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject ([Array]$Results.CustomSecurityAttributes) `
-                                -CIMInstanceName 'AADUserAttributeSet' `
-                                -ComplexTypeMapping $complexMapping `
-                                -IsArray
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.CustomSecurityAttributes = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('CustomSecurityAttributes') | Out-Null
-                            }
-                        }
-                        else
-                        {
-                            $Results.Remove('CustomSecurityAttributes') | Out-Null
-                        }
-
-                        if ($null -ne $Results.OnPremisesExtensionAttributes)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.OnPremisesExtensionAttributes `
-                                -CIMInstanceName 'AADUserOnPremisesExtensionAttributes'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.OnPremisesExtensionAttributes = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('OnPremisesExtensionAttributes') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.EmployeeOrgData)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.EmployeeOrgData `
-                                -CIMInstanceName 'AADUserEmployeeOrgData'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.EmployeeOrgData = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('EmployeeOrgData') | Out-Null
-                            }
-                        }
-
-                        if ($Results.AuthorizationInfo.CertificateUserIds.Count -gt 0)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.AuthorizationInfo `
-                                -CIMInstanceName 'AADUserAuthorizationInfo'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.AuthorizationInfo = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('AuthorizationInfo') | Out-Null
-                            }
-                        }
-                        else
+                        if ($Results.AuthorizationInfo.CertificateUserIds.Count -eq 0)
                         {
                             $Results.Remove('AuthorizationInfo') | Out-Null
                         }
+                        $complexProperties = $this.ConvertComplexProperties($Results)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('Password', 'CustomSecurityAttributes', 'OnPremisesExtensionAttributes', 'EmployeeOrgData', 'AuthorizationInfo') `
+                            -NoEscape (@('Password') + $complexProperties) `
                             -RawResults $this.RawExportResults
 
                         [void]$dscContent.Append($currentDSCBlock)

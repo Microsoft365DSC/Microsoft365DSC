@@ -296,24 +296,14 @@ class AADFilteringPolicyRule : M365DSCResourceBase
 
                     $Results = $this.GetForExport($Params)
 
-                    if ($Results.Destinations)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Destinations -CIMInstanceName 'AADFilteringPolicyRuleDestination'
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.Destinations = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('Destinations') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results, $true)
+
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('Destinations') `
+                        -NoEscape $complexProperties `
                         -RawResults $this.RawExportResults
 
                     [void]$dscContent.Append($currentDSCBlock)

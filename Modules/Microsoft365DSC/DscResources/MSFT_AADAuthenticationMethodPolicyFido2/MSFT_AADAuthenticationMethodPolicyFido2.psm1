@@ -311,83 +311,14 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.KeyRestrictions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.KeyRestrictions `
-                        -CIMInstanceName 'MicrosoftGraphFido2KeyRestrictions'
-                    if (-Not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.KeyRestrictions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('KeyRestrictions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ExcludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExcludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyFido2ExcludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExcludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExcludeTargets') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.IncludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyFido2IncludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludeTargets') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.PasskeyProfiles)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'PasskeyProfiles'
-                            CimInstanceName = 'AADAuthenticationMethodPolicyFido2PasskeyProfile'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'KeyRestrictions'
-                            CimInstanceName = 'MicrosoftGraphFido2KeyRestrictions'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PasskeyProfiles `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyFido2PasskeyProfile' `
-                        -ComplexTypeMapping $complexMapping `
-                        -Whitespace ''
-                    if (-Not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PasskeyProfiles = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PasskeyProfiles') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('KeyRestrictions', 'ExcludeTargets', 'IncludeTargets', 'PasskeyProfiles') `
+                    -NoEscape $complexProperties `
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

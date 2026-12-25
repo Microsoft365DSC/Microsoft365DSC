@@ -232,27 +232,14 @@ class AADOrganizationCertificateBasedAuthConfiguration : M365DSCResourceBase
                 }
 
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.CertificateAuthorities)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CertificateAuthorities `
-                        -CIMInstanceName 'MicrosoftGraphcertificateAuthority'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CertificateAuthorities = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CertificateAuthorities') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('CertificateAuthorities')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

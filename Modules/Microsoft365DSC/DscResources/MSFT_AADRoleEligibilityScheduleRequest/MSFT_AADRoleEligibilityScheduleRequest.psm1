@@ -529,48 +529,14 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.ScheduleInfo)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'expiration'
-                            CimInstanceName = 'AADRoleEligibilityScheduleRequestScheduleExpiration'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Recurrence'
-                            CimInstanceName = 'AADRoleEligibilityScheduleRequestScheduleRecurrence'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = "range"
-                            CimInstanceName = 'AADRoleEligibilityScheduleRequestScheduleRecurrenceRange'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = "pattern"
-                            CimInstanceName = 'AADRoleEligibilityScheduleRequestScheduleRecurrencePattern'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.ScheduleInfo `
-                            -CIMInstanceName 'AADRoleEligibilityScheduleRequestSchedule' `
-                            -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.ScheduleInfo = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScheduleInfo') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
+
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ScheduleInfo')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

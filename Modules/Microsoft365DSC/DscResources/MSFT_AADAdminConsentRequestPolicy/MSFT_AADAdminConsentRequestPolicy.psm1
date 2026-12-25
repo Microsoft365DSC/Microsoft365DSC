@@ -270,36 +270,14 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
             }
 
             $Results = $this.GetForExport($Params)
-            if ($null -ne $Results.Reviewers)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'Reviewers'
-                        CimInstanceName = 'AADAdminConsentRequestPolicyReviewer'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.Reviewers `
-                    -CIMInstanceName 'AADAdminConsentRequestPolicyReviewer' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.Reviewers = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('Reviewers') | Out-Null
-                }
-            }
+            $complexProperties = $this.ConvertComplexProperties($Results)
 
             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                 -ConnectionMode $ConnectionMode `
                 -ModulePath $this.GetModulePath() `
                 -Results $Results `
                 -Credential $this.Credential `
-                -NoEscape @('Reviewers')
+                -NoEscape $complexProperties
             [void]$dscContent.Append($currentDSCBlock)
             Save-M365DSCPartialExport -Content $currentDSCBlock `
                 -FileName $Global:PartialExportFileName

@@ -242,36 +242,14 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.PolicyRules)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'PolicyRules'
-                            CimInstanceName = 'MicrosoftGraphNetworkAccessForwardingPolicyRule'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PolicyRules `
-                        -CIMInstanceName 'MicrosoftGraphNetworkAccessForwardingPolicyRule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PolicyRules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PolicyRules') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('PolicyRules')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

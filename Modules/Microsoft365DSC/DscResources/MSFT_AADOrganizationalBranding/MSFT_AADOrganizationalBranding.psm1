@@ -449,59 +449,14 @@ class AADOrganizationalBranding : M365DSCResourceBase
                 $this.ExportedInstance = $exportedInstance
                 $Results = $this.GetForExport($Params)
 
-                foreach ($name in @('BannerLogo', 'Favicon', 'HeaderLogo', 'SquareLogo', 'SquareLogoDark'))
-                {
-                    if ($null -ne $Results.$name)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.$name `
-                            -CIMInstanceName 'MSFT_MicrosoftGraphMimeContent'
-                        if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.$name = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove($name) | Out-Null
-                        }
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                if ($null -ne $Results.LoginPageLayoutConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LoginPageLayoutConfiguration `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphLoginPageLayoutConfiguration'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LoginPageLayoutConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LoginPageLayoutConfiguration') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.LoginPageTextVisibilitySettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LoginPageTextVisibilitySettings `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphLoginPageTextVisibilitySettings'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LoginPageTextVisibilitySettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LoginPageTextVisibilitySettings') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('BannerLogo', 'Favicon', 'HeaderLogo', 'LoginPageLayoutConfiguration', 'LoginPageTextVisibilitySettings', 'SquareLogo', 'SquareLogoDark')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

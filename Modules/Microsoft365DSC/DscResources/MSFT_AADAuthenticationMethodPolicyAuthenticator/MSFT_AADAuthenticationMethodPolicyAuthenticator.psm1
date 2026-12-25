@@ -489,89 +489,14 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.FeatureSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'FeatureSettings'
-                            CimInstanceName = 'MicrosoftGraphMicrosoftAuthenticatorFeatureSettings'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'CompanionAppAllowedState'
-                            CimInstanceName = 'MicrosoftGraphAuthenticationMethodFeatureConfiguration'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ExcludeTarget'
-                            CimInstanceName = 'AADAuthenticationMethodPolicyAuthenticatorFeatureTarget'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'IncludeTarget'
-                            CimInstanceName = 'AADAuthenticationMethodPolicyAuthenticatorFeatureTarget'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'DisplayAppInformationRequiredState'
-                            CimInstanceName = 'MicrosoftGraphAuthenticationMethodFeatureConfiguration'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'DisplayLocationInformationRequiredState'
-                            CimInstanceName = 'MicrosoftGraphAuthenticationMethodFeatureConfiguration'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.FeatureSettings `
-                        -CIMInstanceName 'MicrosoftGraphmicrosoftAuthenticatorFeatureSettings' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.FeatureSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('FeatureSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ExcludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExcludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyAuthenticatorExcludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExcludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExcludeTargets') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.IncludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyAuthenticatorIncludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludeTargets') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('FeatureSettings', 'ExcludeTargets', 'IncludeTargets')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

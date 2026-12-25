@@ -250,28 +250,14 @@ class AADAuthorizationPolicy : M365DSCResourceBase
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
                 Write-M365DSCHost -Message "    |---[1/1] $($results.DisplayName)" -DeferWrite
 
-                if ($null -ne $Results.DefaultUserRolePermissions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DefaultUserRolePermissions `
-                        -CIMInstanceName 'MSFT_DefaultUserRolePermissions'
-
-                    if ([System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Remove('DefaultUserRolePermissions') | Out-Null
-                    }
-                    else
-                    {
-                        $Results.DefaultUserRolePermissions = $complexTypeStringResult
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $results `
                     -Credential $this.Credential `
-                    -NoEscape @('DefaultUserRolePermissions')
+                    -NoEscape $complexProperties
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
 

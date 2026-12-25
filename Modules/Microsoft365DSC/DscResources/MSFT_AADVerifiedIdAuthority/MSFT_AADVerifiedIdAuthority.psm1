@@ -229,36 +229,14 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
                 if ($Results.Ensure -eq 'Present')
                 {
 
-                    if ($null -ne $Results.KeyVaultMetadata)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'KeyVaultMetadata'
-                                CimInstanceName = 'AADVerifiedIdAuthorityKeyVaultMetadata'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.KeyVaultMetadata `
-                            -CIMInstanceName 'AADVerifiedIdAuthorityKeyVaultMetadata' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.KeyVaultMetadata = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('KeyVaultMetadata') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('KeyVaultMetadata')
+                        -NoEscape $complexProperties
 
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `
