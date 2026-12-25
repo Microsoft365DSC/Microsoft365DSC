@@ -81,7 +81,7 @@ class SCSecurityFilter : M365DSCResourceBase
         {
             if (-not $this.ExportedInstance -or $this.ExportedInstance.FilterName -ne $this.FilterName)
             {
-                $null = $this.Connect('SecurityComplianceCenter')
+                $null = $this.ConnectEDiscovery()
 
                 Confirm-M365DSCDependencies
 
@@ -90,7 +90,7 @@ class SCSecurityFilter : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $secFilter = Get-ComplianceSecurityFilter -FilterName $this.FilterName -ErrorAction SilentlyContinue -WarningAction Ignore -Confirm:$false
+                $secFilter = Invoke-M365DSCCommand -ScriptBlock { Get-ComplianceSecurityFilter -FilterName $this.FilterName -ErrorAction Stop -WarningAction Ignore -Confirm:$false } -SuppressNotFoundError
 
                 if ($null -eq $secFilter)
                 {
@@ -138,14 +138,7 @@ class SCSecurityFilter : M365DSCResourceBase
 
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-            try
-            {
-                New-ComplianceSecurityFilter @CreationParams -Confirm:$false
-            }
-            catch
-            {
-                Write-Warning "New-ComplianceSecurityFilter is not available in tenant $($this.Credential.UserName.Split('@')[1]): $_"
-            }
+            New-ComplianceSecurityFilter @CreationParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentFilter.Ensure -eq 'Present')
         {
@@ -153,28 +146,14 @@ class SCSecurityFilter : M365DSCResourceBase
 
             $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-            try
-            {
-                Set-ComplianceSecurityFilter @SetParams -Confirm:$false
-            }
-            catch
-            {
-                Write-Warning "Set-ComplianceSecurityFilter is not available in tenant $($this.Credential.UserName.Split('@')[1]): $_"
-            }
+            Set-ComplianceSecurityFilter @SetParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentFilter.Ensure -eq 'Present')
         {
             # If the filter exists and it shouldn't, simply remove it;Need to force deletion
             Write-Verbose -Message "Deleting Security Filter $($this.FilterName)."
 
-            try
-            {
-                Remove-ComplianceSecurityFilter -FilterName $this.FilterName -Confirm:$false
-            }
-            catch
-            {
-                Write-Warning "emove-ComplianceSecurityFilter is not available in tenant $($this.Credential.UserName.Split('@')[1]): $_"
-            }
+            Remove-ComplianceSecurityFilter -FilterName $this.FilterName -Confirm:$false
         }
     }
 
@@ -190,7 +169,7 @@ class SCSecurityFilter : M365DSCResourceBase
             return [string] $this.InvokeInPowerShellCore('Export')
         }
 
-        $ConnectionMode = $this.Connect('SecurityComplianceCenter')
+        $ConnectionMode = $this.ConnectEDiscovery()
 
         Confirm-M365DSCDependencies
 

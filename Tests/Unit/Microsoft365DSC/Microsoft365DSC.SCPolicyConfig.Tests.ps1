@@ -291,21 +291,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 })
                         })
                     );
-                    DLPRemovableMediaGroups                 = @(
-                        ([MSFT_PolicyConfigDLPRemovableMediaGroups] @{
-                            groupName = 'My Removable USB device group'
-                            removableMedia    = ([MSFT_PolicyConfigRemovableMedia] @{
-                                    deviceId          = 'Nik'
-                                    removableMediaVID = 'bob'
-                                    name              = 'MaCles'
-                                    alias             = 'My Device'
-                                    removableMediaPID = 'asdfsd'
-                                    instancePathId    = 'instance path'
-                                    serialNumberId    = 'asdf'
-                                    hardwareId        = 'hardware'
-                                })
-                        })
-                    );
                     EnableLabelCoauth                       = $False;
                     EnableSpoAipMigration                   = $False;
                     EvidenceStoreSettings                   = ([MSFT_PolicyConfigEvidenceStoreSettings] @{
@@ -322,7 +307,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     IncludePredefinedUnallowedBluetoothApps = $True;
                     IsSingleInstance                        = "Yes";
                     MacDefaultPathExclusionsEnabled         = $True;
-                    MacPathExclusion                        = @("/pear","/apple","/orange");
                     NetworkPathEnforcementEnabled           = $True;
                     NetworkPathExclusion                    = "\\MyFirstPath:\\MySecondPath:\\MythirdPAth";
                     PathExclusion                           = @("\\includemenot","\\excludemeWindows","\\excludeme3");
@@ -392,7 +376,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCPolicyConfig' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-PolicyConfig -Exactly 1
+                Should -Invoke -CommandName Set-PolicyConfig -Exactly 1 -ParameterFilter {
+                    $evidenceStore = $EndpointDlpGlobalSettings | Where-Object -FilterScript { $_.Setting -eq 'EvidenceStoreSettings' }
+                    $vpnSettings = $EndpointDlpGlobalSettings | Where-Object -FilterScript { $_.Setting -eq 'VPNSettings' }
+                    -not $evidenceStore.ContainsKey('Name') -and
+                    ($vpnSettings.Value | ConvertFrom-Json).serverAddress.Count -eq 2 -and
+                    ($DlpNetworkShareGroups | ConvertFrom-Json).groups.groupName -eq 'Network Share Group' -and
+                    ($DlpPrinterGroups | ConvertFrom-Json).groups.printers.usbPrinter -eq 'true' -and
+                    $SiteGroups.Id -eq '495844da-c2ab-4511-a996-0b9a58917920' -and
+                    $DlpAppGroups.Id -eq '22a9399b-d306-49c6-987d-0504316ee1c1' -and
+                    @($EndpointDlpGlobalSettings | Where-Object -FilterScript { $_.Setting -eq 'MacPathExclusion' }).Count -eq 3 -and
+                    $null -eq $DlpRemovableMediaGroups
+                }
             }
         }
 

@@ -946,6 +946,13 @@ class M365DSCResourceBase
         return (New-M365DSCConnection -Workload $Workload -InboundParameters $this.GetAllParameters() -Url $Url)
     }
 
+    # Purview supports the eDiscovery session with delegated authentication only.
+    [System.String] ConnectEDiscovery()
+    {
+        $isDelegated = $null -ne $this._GetProperty('Credential')
+        return (New-M365DSCConnection -Workload 'SecurityComplianceCenter' -InboundParameters $this.GetAllParameters() -EnableSearchOnlySession:$isDelegated)
+    }
+
     # Replaces the copy-pasted New-M365DSCLogEntry call in every catch block.
     [void] LogError([System.Object] $Exception, [System.String] $Message)
     {

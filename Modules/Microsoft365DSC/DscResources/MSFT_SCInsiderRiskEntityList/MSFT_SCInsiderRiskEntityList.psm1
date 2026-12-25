@@ -170,7 +170,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             # CustomFilePathRegexLists
             $FilePathValues = @()
             if ($instance.ListType -eq 'CustomFilePathRegexLists' -or `
-                    $instance.Name -eq 'IrmCustomExWinFilePaths')
+                    $instance.Name -eq 'IrmCustomExWinFilePaths' -or $instance.Name -eq 'IrmDsbldSysExWinFilePaths')
             {
                 foreach ($entity in $instance.Entities)
                 {
@@ -205,7 +205,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             # CustomSensitiveInformationTypeLists
             $SITValues = @()
             if ($instance.ListType -eq 'CustomSensitiveInformationTypeLists' -or `
-                    $instance.Name -eq 'IrmCustomExSensitiveTypes')
+                    $instance.Name -eq 'IrmCustomExSensitiveTypes' -or $instance.Name -eq 'IrmDsbldSysExSensitiveTypes')
             {
                 foreach ($entity in $instance.Entities)
                 {
@@ -234,7 +234,8 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
 
             # CustomMLClassifierTypeLists
             $TrainableClassifierValues = @()
-            if ($instance.ListType -eq 'CustomMLClassifierTypeLists' -or $instance.Name -eq 'IrmCustomExMLClassifiers')
+            if ($instance.ListType -eq 'CustomMLClassifierTypeLists' -or `
+                    $instance.Name -eq 'IrmCustomExMLClassifiers' -or $instance.Name -eq 'IrmDsbldSysExMLClassifiers')
             {
                 foreach ($entity in $instance.Entities)
                 {
@@ -424,7 +425,6 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
 
     [void] Set()
     {
-        $classifier = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -502,9 +502,9 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             elseif ($this.ListType -eq 'CustomSensitiveInformationTypeLists')
             {
                 $value = @()
-                foreach ($sit in $this.SensitiveInformationTypes)
+                foreach ($sensitiveTypeId in $this.GetSensitiveInformationTypeIds())
                 {
-                    $value += "{`"Guid`":`"$sit`"}"
+                    $value += "{`"Guid`":`"$sensitiveTypeId`"}"
                 }
                 Write-Verbose -Message "Creating new SIT Group {$($this.Name)} with values {$($value -join ',')}"
                 New-InsiderRiskEntityList -Type 'CustomSensitiveInformationTypeLists' `
@@ -518,7 +518,12 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
                 $value = @()
                 foreach ($site in $this.Sites)
                 {
-                    $value += "{`"Url`":`"$($site.Url.ToString())`",`"Name`":`"$($site.Name.ToString())`",`"Guid`":`"$((New-Guid).ToString())`"}"
+                    $guid = $site.Guid
+                    if ([System.String]::IsNullOrEmpty($guid))
+                    {
+                        $guid = (New-Guid).ToString()
+                    }
+                    $value += "{`"Url`":`"$($site.Url.ToString())`",`"Name`":`"$($site.Name.ToString())`",`"Guid`":`"$($guid)`"}"
                 }
                 Write-Verbose -Message "Creating new Site Group {$($this.Name)} with values {$($value)}"
                 New-InsiderRiskEntityList -Type 'CustomSiteLists' `
@@ -530,7 +535,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             elseif ($this.ListType -eq 'CustomMLClassifierTypeLists')
             {
                 $value = @()
-                foreach ($clasifier in $this.TrainableClassifiers)
+                foreach ($classifier in $this.TrainableClassifiers)
                 {
                     $value += "{`"Guid`":`"$($classifier)`"}"
                 }
@@ -670,7 +675,12 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             {
                 $entitiesToAdd = @()
                 $entitiesToRemove = @()
-                $differences = Compare-Object -ReferenceObject $currentInstance.SensitiveInformationTypes -DifferenceObject $this.SensitiveInformationTypes
+                $currentTypeIds = @()
+                foreach ($entity in (Get-InsiderRiskEntityList -Identity $this.Name).Entities)
+                {
+                    $currentTypeIds += (ConvertFrom-Json $entity).Guid
+                }
+                $differences = Compare-Object -ReferenceObject $currentTypeIds -DifferenceObject $this.GetSensitiveInformationTypeIds()
                 foreach ($diff in $differences)
                 {
                     if ($diff.SideIndicator -eq '=>')
@@ -735,7 +745,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             {
                 $entitiesToAdd = @()
                 $entitiesToRemove = @()
-                $differences = Compare-Object -ReferenceObject $currentInstance.Sites.Url -DifferenceObject $this.Sites.Url
+                $differences = Compare-Object -ReferenceObject $currentInstance.TrainableClassifiers -DifferenceObject $this.TrainableClassifiers
                 foreach ($diff in $differences)
                 {
                     if ($diff.SideIndicator -eq '=>')
@@ -748,7 +758,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
                     }
                 }
 
-                Write-Verbose -Message "Updating Sites Group {$($this.Name)}"
+                Write-Verbose -Message "Updating Trainable Classifiers Group {$($this.Name)}"
                 Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
                 Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
 
@@ -911,6 +921,22 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
 
             throw
         }
+    }
+
+    hidden [System.String[]] GetSensitiveInformationTypeIds()
+    {
+        $typeIds = @()
+        foreach ($typeName in $this.SensitiveInformationTypes)
+        {
+            $sensitiveType = Get-DlpSensitiveInformationType -Identity $typeName
+            if ($null -eq $sensitiveType)
+            {
+                throw "Sensitive information type {$typeName} was not found. Cannot update the entity list {$($this.Name)}."
+            }
+            $typeIds += $sensitiveType.Id
+        }
+
+        return $typeIds
     }
 
     hidden [void] SetInsiderRiskExclusionGroup([System.String[]] $CurrentValues, [System.String[]] $DesiredValues, [System.String] $Name)
