@@ -406,7 +406,8 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
 
             $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/indicators/$($Id)?api-version=2024-03-01"
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
+            $response = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the indicator {$Id}"
         }
         catch
         {
@@ -428,7 +429,8 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
 
             $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/createIndicator?api-version=2024-03-01"
             $payload = ConvertTo-Json $Body -Depth 10 -Compress
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'POST' -Payload $payload
+            $response = Invoke-AzRestMethod -Uri $uri -Method 'POST' -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Creating the indicator"
         }
         catch
         {
@@ -450,7 +452,8 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
 
             $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/indicators/$($Id)?api-version=2024-03-01"
             $payload = ConvertTo-Json $Body -Depth 10 -Compress
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
+            $response = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Updating the indicator {$Id}"
         }
         catch
         {

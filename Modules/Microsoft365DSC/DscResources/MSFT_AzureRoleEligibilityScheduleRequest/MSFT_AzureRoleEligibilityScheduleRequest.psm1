@@ -130,7 +130,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 {
                     Write-Verbose -Message "Getting Role Eligibility with scope {$($this.DirectoryScopeId)} and by Id {$($this.Id)}"
                     $schedule = $this.ResourceCache['AllSchedules'] | Where-Object -FilterScript {
-                        $_.id -eq $this.Id -and $_.Scope -eq $this.DirectoryScopeId
+                        $_.Name -eq $this.Id -and $_.Scope -eq $this.DirectoryScopeId
                     }
                 }
             }

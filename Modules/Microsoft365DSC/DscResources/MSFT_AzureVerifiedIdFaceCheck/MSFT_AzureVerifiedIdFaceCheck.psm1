@@ -142,6 +142,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)/providers/Microsoft.VerifiedId/authorities/$($this.VerifiedIdAuthorityId)?api-version=2024-01-26-preview"
             $payload = '{"location": "' + $this.VerifiedIdAuthorityLocation + '"}'
             $response = Invoke-AzRestMethod -Uri $uri -Method Put -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Enabling FaceCheck on Verified ID Authority {$($this.VerifiedIdAuthorityId)}"
         }
         else
         {
@@ -149,6 +150,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)/providers/Microsoft.VerifiedId/authorities/$($this.VerifiedIdAuthorityId)?api-version=2024-01-26-preview"
             $payload = '{"location": null}'
             $response = Invoke-AzRestMethod -Uri $uri -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Disabling FaceCheck on Verified ID Authority {$($this.VerifiedIdAuthorityId)}"
         }
     }
 

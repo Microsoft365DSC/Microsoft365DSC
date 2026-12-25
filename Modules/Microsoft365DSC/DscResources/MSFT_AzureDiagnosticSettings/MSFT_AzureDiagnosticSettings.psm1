@@ -208,16 +208,18 @@ class AzureDiagnosticSettings : M365DSCResourceBase
             {
                 Write-Verbose -Message "Updating diagnostic setting {$($this.Name)}"
             }
-            $null = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.aadiam/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
+            $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.aadiam/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method PUT `
                 -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the diagnostic setting {$($this.Name)}"
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing diagnostic setting {$($this.Name)}"
-            $null = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.aadiam/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
+            $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.aadiam/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the diagnostic setting {$($this.Name)}"
         }
     }
 

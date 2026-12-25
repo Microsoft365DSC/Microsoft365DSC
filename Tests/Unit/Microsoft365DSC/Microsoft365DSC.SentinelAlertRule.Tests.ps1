@@ -117,6 +117,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'PUT' } -Exactly 1
+
+                $testParams.Kind = 'Scheduled'
+                $testParams.Tactics = @('InitialAccess')
+                $testParams.Techniques = @('T1078')
+                $testParams.Remove('EventGroupingSettings')
+                $testParams.Remove('IncidentConfiguration')
+                (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PUT' -and $Payload -like '*InitialAccess*' -and $Payload -like '*T1078*' -and
+                    $Payload -notlike '*eventGroupingSettings*' -and $Payload -notlike '*incidentConfiguration*'
+                }
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -226,6 +242,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'DELETE' } -Exactly 1
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -344,7 +365,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DetailValue = 'TenantId'
                         })
                     )
-                    Description           = "Test";
                     DisplayName           = "TestDSC1";
                     Enabled               = $False; #Drift
                     Ensure                = "Present";
@@ -363,9 +383,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         createIncident = $True
                     })
                     Kind                  = "NRT";
-                    Query                 = "ThreatIntelIndicators";
                     ResourceGroupName     = "TBDSentinel";
-                    Severity              = "Medium";
                     SubscriptionId        = "42136a41-5030-4140-aba0-7e6211115d3a";
                     SuppressionDuration   = "PT5H";
                     Tactics               = @();
@@ -437,7 +455,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'PUT' } -Exactly 1
+                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+                    $rule = (ConvertFrom-Json "$Payload").properties
+                    $Method -eq 'PUT' -and $rule.enabled -eq $false -and $rule.description -eq 'Test' -and
+                    $rule.query -eq 'ThreatIntelIndicators' -and $rule.severity -eq 'Medium'
+                }
             }
         }
 

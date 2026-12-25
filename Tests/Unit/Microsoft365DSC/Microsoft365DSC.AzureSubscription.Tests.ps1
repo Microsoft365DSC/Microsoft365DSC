@@ -105,6 +105,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AzureSubscription' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                $removeParams = $testParams.Clone()
+                $removeParams.Ensure = 'Absent'
+                { (New-M365DSCResourceInstance -ResourceName 'AzureSubscription' -Property $removeParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 

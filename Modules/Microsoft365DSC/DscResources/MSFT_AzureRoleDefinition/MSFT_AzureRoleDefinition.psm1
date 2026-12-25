@@ -327,9 +327,6 @@ class AzureRoleDefinition : M365DSCResourceBase
 
         $path = "$($this.AssignableScopes[0])/providers/Microsoft.Authorization/roleDefinitions/$($RoleDefinitionId)?api-version=2022-04-01"
         $response = Invoke-AzRestMethod -Method PUT -Path $path -Payload $body
-        if ($response.StatusCode -ge 300)
-        {
-            throw "Saving the role definition {$($this.CustomRoleName)} failed with status $($response.StatusCode): $($response.Content)"
-        }
+        Assert-M365DSCAzureResponse -Response $response -Operation "Saving the role definition {$($this.CustomRoleName)}"
     }
 }

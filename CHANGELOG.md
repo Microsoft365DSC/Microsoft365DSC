@@ -50,6 +50,11 @@
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
+* AzureRoleEligibilityScheduleRequest
+  * Fixed an issue where the schedule was not found by `Id`.
+* AzureRoleEligibilityScheduleSettings
+  * Fixed an issue where the approval and expiration rules were skipped unless all their
+    properties were specified.
 * DefenderCustomDetectionRule
   * Initial release.
 * EXOAcceptedDomain
@@ -213,6 +218,15 @@
 * SentinelAlertRule
   * Fixed an issue where `alertSeverityColumnName` and `alertTacticsColumnName` were not
     applied and not returned.
+  * Fixed an issue where `Tactics`, `Techniques` and `SubTechniques` were not applied to
+    scheduled rules.
+  * Fixed an issue where rules could not be created when `EventGroupingSettings` or
+    `IncidentConfiguration` was not specified.
+  * Fixed an issue where properties that were not specified were cleared or caused an
+    error during an update.
+  * Fixed an issue where `SeveritiesFilter` was not applied.
+* SentinelWatchlist
+  * Fixed an issue where a watchlist was not found when `Alias` was different from `Name`.
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
@@ -276,6 +290,8 @@
   * Fixed an issue where an update of an Intune settings catalog policy cleared its
     description when `Description` was not specified.
   * Fixed an issue where filters with an apostrophe were not escaped.
+  * Fixed an issue where changes that Azure or Microsoft Sentinel rejected were not
+    reported by `Set()`.
 
 # 2.26.1223.1
 
