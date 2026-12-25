@@ -20,6 +20,11 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
     [System.String] $Id
 
     [DscProperty()]
+    [System.ComponentModel.Description('The version of the security baseline. An existing policy keeps its version if this property is not specified. A new policy uses version 128 by default.')]
+    [ValidateSet('128', '139')]
+    [System.String] $BaselineVersion
+
+    [DscProperty()]
     [System.ComponentModel.Description('Allow unconfigured sites to be reloaded in Internet Explorer mode (0: Disabled, 1: Enabled)')]
     [ValidateSet('0', '1')]
     [System.Nullable[System.Int32]] $InternetExplorerIntegrationReloadInIEModeAllowed
@@ -88,6 +93,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
     [ValidateSet('0', '1')]
     [System.Nullable[System.Int32]] $NativeMessagingUserLevelHosts
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
     [System.ComponentModel.Description('Specifies whether to allow insecure websites to make requests to more-private network endpoints (0: Disabled, 1: Enabled)')]
     [ValidateSet('0', '1')]
@@ -127,6 +133,11 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
     [System.ComponentModel.Description('Configure Edge TyposquattingChecker (0: Disabled, 1: Enabled)')]
     [ValidateSet('0', '1')]
     [System.Nullable[System.Int32]] $TyposquattingCheckerEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow software WebGL fallback using SwiftShader (0: Disabled, 1: Enabled)')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $EnableUnsafeSwiftShader
 
     [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune policy.')]
@@ -247,8 +258,11 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
                     -ErrorAction Stop
             }
 
+            $settingTemplates = Get-M365DSCSettingCatalogTemplate -TemplateId $getValue.TemplateReference.TemplateId
+            [array]$settingDefinitions = $settingTemplates.SettingDefinitions
+
             $policySettings = @{}
-            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings
+            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -AllSettingDefinitions $settingDefinitions
 
             $results = @{
                 #region resource generator code
@@ -256,6 +270,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
                 DisplayName     = $getValue.Name
                 RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Id              = $getValue.Id
+                BaselineVersion = [IntuneSecurityBaselineMicrosoftEdge]::GetBaselineTemplates()["$($getValue.TemplateReference.TemplateId)"]
                 Ensure          = 'Present'
                 #endregion
             }
@@ -307,7 +322,23 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
             $resolvedRoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
         }
 
-        $templateReferenceId = 'c66347b7-8325-4954-a235-3bf2233dfbfd_3'
+        $templateReferenceId = $null
+        if ($this.Ensure -eq 'Present')
+        {
+            $templateReferenceId = Get-M365DSCIntuneBaselineTemplateId -BaselineTemplates ([IntuneSecurityBaselineMicrosoftEdge]::GetBaselineTemplates()) `
+                -DefaultVersion '128' `
+                -BaselineVersion $this.BaselineVersion `
+                -CurrentInstance $currentInstance
+
+            $settingParameters = $boundParameters.Clone()
+            foreach ($name in @('Assignments', 'BaselineVersion', 'Description', 'DisplayName', 'Ensure', 'Id', 'RoleScopeTagIds'))
+            {
+                $settingParameters.Remove($name)
+            }
+            Confirm-M365DSCIntuneBaselineSetting -Settings $settingParameters `
+                -TemplateId $templateReferenceId `
+                -BaselineVersion $this.BaselineVersion
+        }
         $platforms = 'windows10'
         $technologies = 'mdm'
 
@@ -403,15 +434,15 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
         try
         {
             #region resource generator code
-            $policyTemplateID = 'c66347b7-8325-4954-a235-3bf2233dfbfd_3'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
+            $policyTemplateIds = [System.String[]] ([IntuneSecurityBaselineMicrosoftEdge]::GetBaselineTemplates()).Keys
+            $baseFilter = "templateReference/templateId eq '$($policyTemplateIds -join "' or templateReference/templateId eq '")'"
             $mergedFilter = $baseFilter
             if (-not [System.String]::IsNullOrEmpty($this.Filter))
             {
                 $mergedFilter = "($($this.Filter)) and ($baseFilter)"
             }
             [array]$getValue = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
+                -TemplateId $policyTemplateIds `
                 -Filter $mergedFilter
             #endregion
 
@@ -485,7 +516,17 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
 
     [System.Collections.Hashtable] GetCompareParameters()
     {
-        return $this.GetSettingsCatalogCompareParameters()
+        $compareParameters = $this.GetSettingsCatalogCompareParameters()
+        $compareParameters.CompareRules += @{ Type = 'RemoveWhen'; Properties = @('BaselineVersion'); When = @{ Property = 'BaselineVersion'; IsNullOrEmpty = $true } }
+        return $compareParameters
+    }
+
+    hidden static [System.Collections.Specialized.OrderedDictionary] GetBaselineTemplates()
+    {
+        return [ordered]@{
+            'c66347b7-8325-4954-a235-3bf2233dfbfd_3' = '128'
+            'c66347b7-8325-4954-a235-3bf2233dfbfd_4' = '139'
+        }
     }
 }
 

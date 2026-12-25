@@ -127,6 +127,12 @@
   * Fixed an issue where `Set()` changed the baseline version of an existing policy.
   * Fixed an issue where `Get()` did not return some settings of a policy that contains
     only a part of the baseline.
+* IntuneSecurityBaselineMicrosoftEdge
+  * Added property `BaselineVersion` with support for the versions 128 and 139.
+  * Added setting `EnableUnsafeSwiftShader`.
+  * Fixed an issue where `Set()` changed the baseline version of an existing policy.
+  * Fixed an issue where `Get()` did not return some settings of a policy that contains
+    only a part of the baseline.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings

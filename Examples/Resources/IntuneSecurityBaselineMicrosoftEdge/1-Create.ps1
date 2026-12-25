@@ -39,6 +39,7 @@ Configuration Example
                 }
             );
             AuthSchemes_AuthSchemes                                 = "ntlm,negotiate";
+            BaselineVersion                                         = "128";
             BasicAuthOverHttpEnabled                                = "0";
             BrowserLegacyExtensionPointsBlockingEnabled             = "1";
             Description                                             = "Hardened browser settings for corporate Windows workstations";
