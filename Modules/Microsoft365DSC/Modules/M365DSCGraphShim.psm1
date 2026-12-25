@@ -14752,6 +14752,100 @@ function Get-MgBetaPlaceAsFloor
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/places/microsoft.graph.floor" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaPlaceAsSection
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/beta/places/$($PlaceId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/places/microsoft.graph.section" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaPolicyAccessReviewPolicy
 {
     [CmdletBinding()]
@@ -20302,288 +20396,6 @@ function Get-MgOrganizationBrandingLocalization
     if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationalBrandingLocalizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     $singleItemUri = if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and -not [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" } else { $null }
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/organization/$($OrganizationId)/branding/localizations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
-}
-
-function Get-MgPlaceAsBuilding
-{
-    [CmdletBinding()]
-    param(
-        [Parameter()]
-        [System.String]
-        $PlaceId,
-
-        [Parameter()]
-        [System.Object]
-        $InputObject,
-
-        [Parameter()]
-        [System.String[]]
-        $ExpandProperty,
-
-        [Parameter()]
-        [System.String[]]
-        $Property,
-
-        [Parameter()]
-        [System.String]
-        $Filter,
-
-        [Parameter()]
-        [System.String]
-        $Search,
-
-        [Parameter()]
-        [System.Int32]
-        $Skip,
-
-        [Parameter()]
-        [System.String[]]
-        $Sort,
-
-        [Parameter()]
-        [System.Int32]
-        $Top,
-
-        [Parameter()]
-        [System.String]
-        $ResponseHeadersVariable,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $Break,
-
-        [Parameter()]
-        [System.Collections.IDictionary]
-        $Headers,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelineAppend,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelinePrepend,
-
-        [Parameter()]
-        [System.Uri]
-        $Proxy,
-
-        [Parameter()]
-        [System.Management.Automation.PSCredential]
-        $ProxyCredential,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $ProxyUseDefaultCredentials,
-
-        [Parameter()]
-        [System.Int32]
-        $PageSize,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $NoPageSize,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $All,
-
-        [Parameter()]
-        [System.String]
-        $CountVariable
-    )
-
-    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
-    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/v1.0/places/$($PlaceId)" } else { $null }
-    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/places/microsoft.graph.building" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
-}
-
-function Get-MgPlaceAsFloor
-{
-    [CmdletBinding()]
-    param(
-        [Parameter()]
-        [System.String]
-        $PlaceId,
-
-        [Parameter()]
-        [System.Object]
-        $InputObject,
-
-        [Parameter()]
-        [System.String[]]
-        $ExpandProperty,
-
-        [Parameter()]
-        [System.String[]]
-        $Property,
-
-        [Parameter()]
-        [System.String]
-        $Filter,
-
-        [Parameter()]
-        [System.String]
-        $Search,
-
-        [Parameter()]
-        [System.Int32]
-        $Skip,
-
-        [Parameter()]
-        [System.String[]]
-        $Sort,
-
-        [Parameter()]
-        [System.Int32]
-        $Top,
-
-        [Parameter()]
-        [System.String]
-        $ResponseHeadersVariable,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $Break,
-
-        [Parameter()]
-        [System.Collections.IDictionary]
-        $Headers,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelineAppend,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelinePrepend,
-
-        [Parameter()]
-        [System.Uri]
-        $Proxy,
-
-        [Parameter()]
-        [System.Management.Automation.PSCredential]
-        $ProxyCredential,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $ProxyUseDefaultCredentials,
-
-        [Parameter()]
-        [System.Int32]
-        $PageSize,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $NoPageSize,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $All,
-
-        [Parameter()]
-        [System.String]
-        $CountVariable
-    )
-
-    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
-    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/v1.0/places/$($PlaceId)" } else { $null }
-    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/places/microsoft.graph.floor" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
-}
-
-function Get-MgPlaceAsSection
-{
-    [CmdletBinding()]
-    param(
-        [Parameter()]
-        [System.String]
-        $PlaceId,
-
-        [Parameter()]
-        [System.Object]
-        $InputObject,
-
-        [Parameter()]
-        [System.String[]]
-        $ExpandProperty,
-
-        [Parameter()]
-        [System.String[]]
-        $Property,
-
-        [Parameter()]
-        [System.String]
-        $Filter,
-
-        [Parameter()]
-        [System.String]
-        $Search,
-
-        [Parameter()]
-        [System.Int32]
-        $Skip,
-
-        [Parameter()]
-        [System.String[]]
-        $Sort,
-
-        [Parameter()]
-        [System.Int32]
-        $Top,
-
-        [Parameter()]
-        [System.String]
-        $ResponseHeadersVariable,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $Break,
-
-        [Parameter()]
-        [System.Collections.IDictionary]
-        $Headers,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelineAppend,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelinePrepend,
-
-        [Parameter()]
-        [System.Uri]
-        $Proxy,
-
-        [Parameter()]
-        [System.Management.Automation.PSCredential]
-        $ProxyCredential,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $ProxyUseDefaultCredentials,
-
-        [Parameter()]
-        [System.Int32]
-        $PageSize,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $NoPageSize,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $All,
-
-        [Parameter()]
-        [System.String]
-        $CountVariable
-    )
-
-    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
-    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/v1.0/places/$($PlaceId)" } else { $null }
-    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/places/microsoft.graph.section" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgPlannerPlanBucket
@@ -35301,98 +35113,6 @@ function New-MgOrganizationBrandingLocalization
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations" -Method 'POST' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
 }
 
-function New-MgPlace
-{
-    [CmdletBinding()]
-    param(
-        [Parameter()]
-        [System.Object]
-        $BodyParameter,
-
-        [Parameter()]
-        [System.String]
-        $ResponseHeadersVariable,
-
-        [Parameter()]
-        [System.Collections.Hashtable]
-        $AdditionalProperties,
-
-        [Parameter()]
-        [System.Object]
-        $Address,
-
-        [Parameter()]
-        [System.Object]
-        $CheckIns,
-
-        [Parameter()]
-        [System.String]
-        $DisplayName,
-
-        [Parameter()]
-        [System.Object]
-        $GeoCoordinates,
-
-        [Parameter()]
-        [System.String]
-        $Id,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $IsWheelChairAccessible,
-
-        [Parameter()]
-        [System.String]
-        $Label,
-
-        [Parameter()]
-        [System.String]
-        $ParentId,
-
-        [Parameter()]
-        [System.String]
-        $Phone,
-
-        [Parameter()]
-        [System.String]
-        $PlaceId,
-
-        [Parameter()]
-        [System.String[]]
-        $Tags,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $Break,
-
-        [Parameter()]
-        [System.Collections.IDictionary]
-        $Headers,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelineAppend,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelinePrepend,
-
-        [Parameter()]
-        [System.Uri]
-        $Proxy,
-
-        [Parameter()]
-        [System.Management.Automation.PSCredential]
-        $ProxyCredential,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $ProxyUseDefaultCredentials
-    )
-
-    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/places" -Method 'POST' -ErrorAction $ErrorActionPreference
-}
-
 function New-MgPlannerBucket
 {
     [CmdletBinding()]
@@ -43780,63 +43500,6 @@ function Remove-MgOrganizationBrandingLocalization
     if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationalBrandingLocalizationId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" -ErrorAction $ErrorActionPreference
-}
-
-function Remove-MgPlace
-{
-    [CmdletBinding()]
-    param(
-        [Parameter()]
-        [System.String]
-        $PlaceId,
-
-        [Parameter()]
-        [System.Object]
-        $InputObject,
-
-        [Parameter()]
-        [System.String]
-        $IfMatch,
-
-        [Parameter()]
-        [System.String]
-        $ResponseHeadersVariable,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $Break,
-
-        [Parameter()]
-        [System.Collections.IDictionary]
-        $Headers,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelineAppend,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelinePrepend,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $PassThru,
-
-        [Parameter()]
-        [System.Uri]
-        $Proxy,
-
-        [Parameter()]
-        [System.Management.Automation.PSCredential]
-        $ProxyCredential,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $ProxyUseDefaultCredentials
-    )
-
-    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $guardAction; return }
-    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/places/$($PlaceId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgPlannerTask
@@ -59017,107 +58680,6 @@ function Update-MgOrganizationBrandingLocalization
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" -Method 'PATCH' -ExtraExcludeParams @('OrganizationId', 'OrganizationalBrandingLocalizationId') -ErrorAction $ErrorActionPreference
 }
 
-function Update-MgPlace
-{
-    [CmdletBinding()]
-    param(
-        [Parameter()]
-        [System.String]
-        $PlaceId,
-
-        [Parameter()]
-        [System.Object]
-        $InputObject,
-
-        [Parameter()]
-        [System.Object]
-        $BodyParameter,
-
-        [Parameter()]
-        [System.String]
-        $ResponseHeadersVariable,
-
-        [Parameter()]
-        [System.Collections.Hashtable]
-        $AdditionalProperties,
-
-        [Parameter()]
-        [System.Object]
-        $Address,
-
-        [Parameter()]
-        [System.Object]
-        $CheckIns,
-
-        [Parameter()]
-        [System.String]
-        $DisplayName,
-
-        [Parameter()]
-        [System.Object]
-        $GeoCoordinates,
-
-        [Parameter()]
-        [System.String]
-        $Id,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $IsWheelChairAccessible,
-
-        [Parameter()]
-        [System.String]
-        $Label,
-
-        [Parameter()]
-        [System.String]
-        $ParentId,
-
-        [Parameter()]
-        [System.String]
-        $Phone,
-
-        [Parameter()]
-        [System.String]
-        $PlaceId1,
-
-        [Parameter()]
-        [System.String[]]
-        $Tags,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $Break,
-
-        [Parameter()]
-        [System.Collections.IDictionary]
-        $Headers,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelineAppend,
-
-        [Parameter()]
-        [System.Object[]]
-        $HttpPipelinePrepend,
-
-        [Parameter()]
-        [System.Uri]
-        $Proxy,
-
-        [Parameter()]
-        [System.Management.Automation.PSCredential]
-        $ProxyCredential,
-
-        [Parameter()]
-        [System.Management.Automation.SwitchParameter]
-        $ProxyUseDefaultCredentials
-    )
-
-    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $guardAction; return }
-    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/places/$($PlaceId)" -Method 'PATCH' -ExtraExcludeParams @('PlaceId') -ErrorAction $ErrorActionPreference
-}
-
 function Update-MgPlannerPlan
 {
     [CmdletBinding()]
@@ -60503,6 +60065,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaOrganizationSettingPersonInsight',
     'Get-MgBetaPlaceAsBuilding',
     'Get-MgBetaPlaceAsFloor',
+    'Get-MgBetaPlaceAsSection',
     'Get-MgBetaPolicyAccessReviewPolicy',
     'Get-MgBetaPolicyActivityBasedTimeoutPolicy',
     'Get-MgBetaPolicyAdminConsentRequestPolicy',
@@ -60568,9 +60131,6 @@ Export-ModuleMember -Function @(
     'Get-MgGroupPlannerPlan',
     'Get-MgGroupPlannerPlanTask',
     'Get-MgOrganizationBrandingLocalization',
-    'Get-MgPlaceAsBuilding',
-    'Get-MgPlaceAsFloor',
-    'Get-MgPlaceAsSection',
     'Get-MgPlannerPlanBucket',
     'Get-MgPlannerPlanDetail',
     'Get-MgPlannerTask',
@@ -60716,7 +60276,6 @@ Export-ModuleMember -Function @(
     'New-MgGroupMemberByRef',
     'New-MgGroupOwnerByRef',
     'New-MgOrganizationBrandingLocalization',
-    'New-MgPlace',
     'New-MgPlannerBucket',
     'New-MgPlannerPlan',
     'New-MgPlannerTask',
@@ -60845,7 +60404,6 @@ Export-ModuleMember -Function @(
     'Remove-MgGroupMemberDirectoryObjectByRef',
     'Remove-MgGroupOwnerDirectoryObjectByRef',
     'Remove-MgOrganizationBrandingLocalization',
-    'Remove-MgPlace',
     'Remove-MgPlannerTask',
     'Remove-MgUser',
     'Restore-MgBetaDirectoryDeletedItem',
@@ -60985,7 +60543,6 @@ Export-ModuleMember -Function @(
     'Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Update-MgGroupLifecyclePolicy',
     'Update-MgOrganizationBrandingLocalization',
-    'Update-MgPlace',
     'Update-MgPlannerPlan',
     'Update-MgPlannerTask',
     'Update-MgPlannerTaskDetail',
