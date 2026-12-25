@@ -101,12 +101,16 @@ class ADOSecurityPolicy : M365DSCResourceBase
 
             $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowAadGuestUserAccess?defaultValue"
             $DisallowAadGuestUserAccessValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
+            if ([System.String]::IsNullOrEmpty($DisallowAadGuestUserAccessValue))
+            {
+                $DisallowAadGuestUserAccessValue = $false
+            }
 
             $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowOAuthAuthentication?defaultValue"
             $DisallowOAuthAuthenticationValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
             if ([System.String]::IsNullOrEmpty($DisallowOAuthAuthenticationValue))
             {
-                $DisallowOAuthAuthenticationValue = $true
+                $DisallowOAuthAuthenticationValue = $false
             }
 
             $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowSecureShell?defaultValue"

@@ -181,7 +181,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
                     }
                     catch
                     {
-                        $message = "Could not find a user with id $($userId) specified in AllowedToJoin. Skipping user!"
+                        $message = "Could not find a user with id $($userId) specified in the local administrators. Skipping user!"
                         $this.LogError($_, $message)
                         continue
                     }
@@ -196,7 +196,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
                     }
                     catch
                     {
-                        $message = "Could not find a group with id $($groupId) specified in AllowedToJoin. Skipping group!"
+                        $message = "Could not find a group with id $($groupId) specified in the local administrators. Skipping group!"
                         $this.LogError($_, $message)
                         continue
                     }

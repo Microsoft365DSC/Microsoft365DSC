@@ -45,12 +45,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The instance exists and values are already in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
+                    DisallowAadGuestUserAccess              = $False;
+                    DisallowOAuthAuthentication             = $False;
                     LogAuditEvents                          = $True;
                     OrganizationName                        = "MyOrg";
                     Credential                              = $Credential;
                 }
 
                 Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+                    if ($Uri -like '*Policy.DisallowAadGuestUserAccess*' -or $Uri -like '*Policy.DisallowOAuthAuthentication*')
+                    {
+                        return @{
+                            Value = $null
+                        }
+                    }
                     return @{
                         Value = $true
                     }
