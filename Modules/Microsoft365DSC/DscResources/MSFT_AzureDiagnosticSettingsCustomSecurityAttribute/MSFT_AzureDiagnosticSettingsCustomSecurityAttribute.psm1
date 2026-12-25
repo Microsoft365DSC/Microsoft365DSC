@@ -211,6 +211,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
             $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method PUT `
                 -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the diagnostic setting {$($this.Name)}"
             Write-Verbose -Message "RESPONSE: $($response.Content)"
         }
         # REMOVE
@@ -219,6 +220,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
             Write-Verbose -Message "Removing diagnostic setting {$($this.Name)}"
             $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the diagnostic setting {$($this.Name)}"
         }
     }
 

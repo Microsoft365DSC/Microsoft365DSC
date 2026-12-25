@@ -1,5 +1,59 @@
 <#
 .SYNOPSIS
+    Throws when Azure rejected a request.
+
+.DESCRIPTION
+    Invoke-AzRestMethod returns a rejected request like a successful one.
+    This function throws for each response with a status code of 400 or higher.
+
+.PARAMETER Response
+    Specifies the response of Invoke-AzRestMethod.
+
+.PARAMETER Operation
+    Specifies the text that describes the request in the error message.
+
+.EXAMPLE
+    Assert-M365DSCAzureResponse -Response $response -Operation "Removing the watchlist {$alias}"
+
+.FUNCTIONALITY
+    Internal
+#>
+function Assert-M365DSCAzureResponse
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $Response,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Operation
+    )
+
+    $statusCode = [System.Int32]$Response.StatusCode
+    if ($statusCode -ge 400)
+    {
+        $errorDetails = $Response.Content
+        try
+        {
+            $errorContent = ConvertFrom-Json $Response.Content -ErrorAction Stop
+            if ($null -ne $errorContent.error)
+            {
+                $errorDetails = "$($errorContent.error.code) $($errorContent.error.message)"
+            }
+        }
+        catch
+        {
+            Write-Verbose -Message "Could not parse the error response: $_"
+        }
+        $statusText = "$statusCode $([System.Enum]::GetName([System.Net.HttpStatusCode], $statusCode))".TrimEnd()
+        throw "$Operation failed ($statusText): $errorDetails"
+    }
+}
+
+<#
+.SYNOPSIS
     Sends a request to the Azure Billing REST API.
 
 .DESCRIPTION
@@ -55,25 +109,7 @@ function Invoke-M365DSCAzureBillingRequest
     {
         $response = Invoke-AzRestMethod @requestParams
 
-        $statusCode = [System.Int32]$response.StatusCode
-        if ($statusCode -ge 400)
-        {
-            $errorDetails = $response.Content
-            try
-            {
-                $errorContent = ConvertFrom-Json $response.Content -ErrorAction Stop
-                if ($null -ne $errorContent.error)
-                {
-                    $errorDetails = "$($errorContent.error.code) $($errorContent.error.message)"
-                }
-            }
-            catch
-            {
-                Write-Verbose -Message "Could not parse the error response: $_"
-            }
-            $statusText = "$statusCode $([System.Enum]::GetName([System.Net.HttpStatusCode], $statusCode))".TrimEnd()
-            throw "Azure Billing $Method $Path failed ($statusText): $errorDetails"
-        }
+        Assert-M365DSCAzureResponse -Response $response -Operation "Azure Billing $Method $Path"
 
         if ([System.String]::IsNullOrEmpty($response.Content))
         {
@@ -364,6 +400,7 @@ function Remove-M365DSCAzureBillingAccountsRoleAssignment
 }
 
 Export-ModuleMember -Function @(
+    'Assert-M365DSCAzureResponse',
     'Get-M365DSCAzureBillingAccount',
     'Get-M365DSCAzureBillingAccountsAssociatedTenant',
     'Get-M365DSCAzureBillingAccountsRoleAssignment',

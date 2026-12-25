@@ -91,6 +91,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelThreatIntelligenceIndicator' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'POST' } -Exactly 1
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelThreatIntelligenceIndicator' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -149,6 +154,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelThreatIntelligenceIndicator' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'DELETE' } -Exactly 1
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelThreatIntelligenceIndicator' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -261,6 +271,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelThreatIntelligenceIndicator' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'PUT' } -Exactly 1
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelThreatIntelligenceIndicator' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 

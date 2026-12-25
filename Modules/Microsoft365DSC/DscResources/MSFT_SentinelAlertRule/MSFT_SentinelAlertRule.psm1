@@ -337,7 +337,6 @@ class SentinelAlertRule : M365DSCResourceBase
 
     [void] Set()
     {
-        $AlertSeverity = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -358,86 +357,106 @@ class SentinelAlertRule : M365DSCResourceBase
             $tenantIdValue = $this.Credential.UserName.Split('@')[1]
         }
 
+        # Full rule needs to be replaced
+        $desired = $currentInstance.Clone()
+        foreach ($name in $this.GetBoundParameters().Keys)
+        {
+            $desired[$name] = $this.$name
+        }
+
         $instance = @{}
-        if ($this.Kind -eq 'Fusion')
+        if ($desired.Kind -eq 'Fusion')
         {
             $instance = @{
-                kind       = $this.Kind
+                kind       = $desired.Kind
                 properties = @{
-                    alertRuleTemplateName = $this.AlertRuleTemplateName
-                    enabled               = $this.Enabled
+                    alertRuleTemplateName = $desired.AlertRuleTemplateName
+                    enabled               = $desired.Enabled
                 }
             }
         }
-        elseif ($this.Kind -eq 'MicrosoftSecurityIncidentCreation')
+        elseif ($desired.Kind -eq 'MicrosoftSecurityIncidentCreation')
         {
             $instance = @{
-                kind       = $this.Kind
+                kind       = $desired.Kind
                 properties = @{
-                    displayName               = $this.DisplayName
-                    description               = $this.Description
-                    productFilter             = $this.ProductFilter
-                    displayNamesExcludeFilter = $this.DisplayNamesExcludeFilter
-                    displayNamesFilter        = $this.DisplayNamesFilter
-                    enabled                   = $this.Enabled
-                    severitiesFilter          = $AlertSeverity
+                    displayName               = $desired.DisplayName
+                    description               = $desired.Description
+                    productFilter             = $desired.ProductFilter
+                    displayNamesExcludeFilter = $desired.DisplayNamesExcludeFilter
+                    displayNamesFilter        = $desired.DisplayNamesFilter
+                    enabled                   = $desired.Enabled
+                    severitiesFilter          = $desired.SeveritiesFilter
                 }
             }
         }
-        elseif ($this.Kind -eq 'Scheduled')
+        elseif ($desired.Kind -eq 'Scheduled')
         {
             $instance = @{
-                kind       = $this.Kind
+                kind       = $desired.Kind
                 properties = @{
-                    displayName               = $this.DisplayName
-                    enabled                   = $this.Enabled
-                    description               = $this.Description
-                    query                     = $this.Query
-                    queryFrequency            = $this.QueryFrequency
-                    queryPeriod               = $this.QueryPeriod
-                    severity                  = $this.Severity
-                    suppressionDuration       = $this.SuppressionDuration
-                    suppressionEnabled        = $this.SuppressionEnabled
-                    triggerOperator           = $this.TriggerOperator
-                    triggerThreshold          = $this.TriggerThreshold
+                    displayName               = $desired.DisplayName
+                    enabled                   = $desired.Enabled
+                    description               = $desired.Description
+                    query                     = $desired.Query
+                    queryFrequency            = $desired.QueryFrequency
+                    queryPeriod               = $desired.QueryPeriod
+                    severity                  = $desired.Severity
+                    suppressionDuration       = $desired.SuppressionDuration
+                    suppressionEnabled        = $desired.SuppressionEnabled
+                    triggerOperator           = $desired.TriggerOperator
+                    triggerThreshold          = $desired.TriggerThreshold
                     eventGroupingSettings     = @{
-                        aggregationKind = $this.EventGroupingSettings.aggregationKind
+                        aggregationKind = $desired.EventGroupingSettings.aggregationKind
                     }
                     customDetails             = @{}
                     alertDetailsOverride      = @{
-                        alertDisplayNameFormat  = $this.AlertDetailsOverride.alertDisplayNameFormat
-                        alertDescriptionFormat  = $this.AlertDetailsOverride.alertDescriptionFormat
-                        alertSeverityColumnName = $this.AlertDetailsOverride.alertSeverityColumnName
-                        alertTacticsColumnName  = $this.AlertDetailsOverride.alertTacticsColumnName
+                        alertDisplayNameFormat  = $desired.AlertDetailsOverride.alertDisplayNameFormat
+                        alertDescriptionFormat  = $desired.AlertDetailsOverride.alertDescriptionFormat
+                        alertSeverityColumnName = $desired.AlertDetailsOverride.alertSeverityColumnName
+                        alertTacticsColumnName  = $desired.AlertDetailsOverride.alertTacticsColumnName
                         alertDynamicProperties  = @()
                     }
                     entityMappings            = @()
                     incidentConfiguration     = @{
-                        createIncident        = $this.IncidentConfiguration.createIncident
+                        createIncident        = $desired.IncidentConfiguration.createIncident
                         groupingConfiguration = @{
-                            enabled              = $this.IncidentConfiguration.groupingConfiguration.enabled
-                            reopenClosedIncident = $this.IncidentConfiguration.groupingConfiguration.reopenClosedIncident
-                            lookbackDuration     = $this.IncidentConfiguration.groupingConfiguration.lookbackDuration
-                            matchingMethod       = $this.IncidentConfiguration.groupingConfiguration.matchingMethod
-                            groupByEntities      = $this.IncidentConfiguration.groupingConfiguration.groupByEntities
-                            groupByAlertDetails  = $this.IncidentConfiguration.groupingConfiguration.groupByAlertDetails
-                            groupByCustomDetails = $this.IncidentConfiguration.groupingConfiguration.groupByCustomDetails
+                            enabled              = $desired.IncidentConfiguration.groupingConfiguration.enabled
+                            reopenClosedIncident = $desired.IncidentConfiguration.groupingConfiguration.reopenClosedIncident
+                            lookbackDuration     = $desired.IncidentConfiguration.groupingConfiguration.lookbackDuration
+                            matchingMethod       = $desired.IncidentConfiguration.groupingConfiguration.matchingMethod
+                            groupByEntities      = $desired.IncidentConfiguration.groupingConfiguration.groupByEntities
+                            groupByAlertDetails  = $desired.IncidentConfiguration.groupingConfiguration.groupByAlertDetails
+                            groupByCustomDetails = $desired.IncidentConfiguration.groupingConfiguration.groupByCustomDetails
                         }
                     }
-                    productFilter             = $this.ProductFilter
-                    displayNamesExcludeFilter = $this.DisplayNamesExcludeFilter
-                    displayNamesFilter        = $this.DisplayNamesFilter
-                    severitiesFilter          = $AlertSeverity
+                    productFilter             = $desired.ProductFilter
+                    displayNamesExcludeFilter = $desired.DisplayNamesExcludeFilter
+                    displayNamesFilter        = $desired.DisplayNamesFilter
+                    severitiesFilter          = $desired.SeveritiesFilter
+                    techniques                = $desired.Techniques
+                    subTechniques             = $desired.SubTechniques
+                    tactics                   = $desired.Tactics
                 }
             }
 
-            if ($null -eq $this.EntityMappings -or $this.EntityMappings.Length -eq 0)
+            if ($null -eq $desired.EventGroupingSettings)
+            {
+                $instance.properties.Remove('eventGroupingSettings') | Out-Null
+            }
+
+            if ($null -eq $desired.IncidentConfiguration)
+            {
+                $instance.properties.Remove('incidentConfiguration') | Out-Null
+            }
+
+            if ($null -eq $desired.EntityMappings -or $desired.EntityMappings.Length -eq 0)
             {
                 $instance.properties.Remove('entityMappings') | Out-Null
             }
             else
             {
-                foreach ($entity in $this.EntityMappings)
+                foreach ($entity in $desired.EntityMappings)
                 {
                     $entry = @{
                         entityType    = $entity.entityType
@@ -456,12 +475,12 @@ class SentinelAlertRule : M365DSCResourceBase
                 }
             }
 
-            foreach ($detail in $this.CustomDetails)
+            foreach ($detail in $desired.CustomDetails)
             {
                 $instance.properties.customDetails.Add($detail.DetailKey, $detail.DetailValue)
             }
 
-            foreach ($dynamicProp in $this.AlertDetailsOverride.alertDynamicProperties)
+            foreach ($dynamicProp in $desired.AlertDetailsOverride.alertDynamicProperties)
             {
                 $instance.properties.alertDetailsOverride.alertDynamicProperties += @{
                     alertProperty = $dynamicProp.alertProperty
@@ -469,55 +488,65 @@ class SentinelAlertRule : M365DSCResourceBase
                 }
             }
         }
-        elseif ($this.Kind -eq 'NRT')
+        elseif ($desired.Kind -eq 'NRT')
         {
             $instance = @{
-                kind       = $this.Kind
+                kind       = $desired.Kind
                 properties = @{
-                    displayName           = $this.DisplayName
-                    enabled               = $this.Enabled
-                    description           = $this.Description
-                    query                 = $this.Query
-                    severity              = $this.Severity
-                    suppressionDuration   = $this.SuppressionDuration
-                    suppressionEnabled    = $this.SuppressionEnabled
+                    displayName           = $desired.DisplayName
+                    enabled               = $desired.Enabled
+                    description           = $desired.Description
+                    query                 = $desired.Query
+                    severity              = $desired.Severity
+                    suppressionDuration   = $desired.SuppressionDuration
+                    suppressionEnabled    = $desired.SuppressionEnabled
                     eventGroupingSettings = @{
-                        aggregationKind = $this.EventGroupingSettings.aggregationKind
+                        aggregationKind = $desired.EventGroupingSettings.aggregationKind
                     }
                     alertDetailsOverride  = @{
-                        alertDisplayNameFormat  = $this.AlertDetailsOverride.alertDisplayNameFormat
-                        alertDescriptionFormat  = $this.AlertDetailsOverride.alertDescriptionFormat
-                        alertSeverityColumnName = $this.AlertDetailsOverride.alertSeverityColumnName
-                        alertTacticsColumnName  = $this.AlertDetailsOverride.alertTacticsColumnName
+                        alertDisplayNameFormat  = $desired.AlertDetailsOverride.alertDisplayNameFormat
+                        alertDescriptionFormat  = $desired.AlertDetailsOverride.alertDescriptionFormat
+                        alertSeverityColumnName = $desired.AlertDetailsOverride.alertSeverityColumnName
+                        alertTacticsColumnName  = $desired.AlertDetailsOverride.alertTacticsColumnName
                         alertDynamicProperties  = @()
                     }
                     entityMappings        = @()
                     customDetails         = @{}
                     incidentConfiguration = @{
-                        createIncident        = $this.IncidentConfiguration.createIncident
+                        createIncident        = $desired.IncidentConfiguration.createIncident
                         groupingConfiguration = @{
-                            enabled              = $this.IncidentConfiguration.groupingConfiguration.enabled
-                            reopenClosedIncident = $this.IncidentConfiguration.groupingConfiguration.reopenClosedIncident
-                            lookbackDuration     = $this.IncidentConfiguration.groupingConfiguration.lookbackDuration
-                            matchingMethod       = $this.IncidentConfiguration.groupingConfiguration.matchingMethod
-                            groupByEntities      = $this.IncidentConfiguration.groupingConfiguration.groupByEntities
-                            groupByAlertDetails  = $this.IncidentConfiguration.groupingConfiguration.groupByAlertDetails
-                            groupByCustomDetails = $this.IncidentConfiguration.groupingConfiguration.groupByCustomDetails
+                            enabled              = $desired.IncidentConfiguration.groupingConfiguration.enabled
+                            reopenClosedIncident = $desired.IncidentConfiguration.groupingConfiguration.reopenClosedIncident
+                            lookbackDuration     = $desired.IncidentConfiguration.groupingConfiguration.lookbackDuration
+                            matchingMethod       = $desired.IncidentConfiguration.groupingConfiguration.matchingMethod
+                            groupByEntities      = $desired.IncidentConfiguration.groupingConfiguration.groupByEntities
+                            groupByAlertDetails  = $desired.IncidentConfiguration.groupingConfiguration.groupByAlertDetails
+                            groupByCustomDetails = $desired.IncidentConfiguration.groupingConfiguration.groupByCustomDetails
                         }
                     }
-                    techniques            = $this.Techniques
-                    subTechniques         = $this.SubTechniques
-                    tactics               = $this.Tactics
+                    techniques            = $desired.Techniques
+                    subTechniques         = $desired.SubTechniques
+                    tactics               = $desired.Tactics
                 }
             }
 
-            if ($null -eq $this.EntityMappings -or $this.EntityMappings.Length -eq 0)
+            if ($null -eq $desired.EventGroupingSettings)
+            {
+                $instance.properties.Remove('eventGroupingSettings') | Out-Null
+            }
+
+            if ($null -eq $desired.IncidentConfiguration)
+            {
+                $instance.properties.Remove('incidentConfiguration') | Out-Null
+            }
+
+            if ($null -eq $desired.EntityMappings -or $desired.EntityMappings.Length -eq 0)
             {
                 $instance.properties.Remove('entityMappings') | Out-Null
             }
             else
             {
-                foreach ($entity in $this.EntityMappings)
+                foreach ($entity in $desired.EntityMappings)
                 {
                     $entry = @{
                         entityType    = $entity.entityType
@@ -536,12 +565,12 @@ class SentinelAlertRule : M365DSCResourceBase
                 }
             }
 
-            foreach ($detail in $this.CustomDetails)
+            foreach ($detail in $desired.CustomDetails)
             {
                 $instance.properties.customDetails.Add($detail.DetailKey, $detail.DetailValue)
             }
 
-            foreach ($dynamicProp in $this.AlertDetailsOverride.alertDynamicProperties)
+            foreach ($dynamicProp in $desired.AlertDetailsOverride.alertDynamicProperties)
             {
                 $instance.properties.alertDetailsOverride.alertDynamicProperties += @{
                     alertProperty = $dynamicProp.alertProperty
@@ -829,6 +858,7 @@ class SentinelAlertRule : M365DSCResourceBase
             $payload = ConvertTo-Json $Body -Depth 10 -Compress
             Write-Verbose -Message "Creating new rule against URL:`r`n$($uri)`r`nWith payload:`r`n$payload"
             $response = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the alert rule {$($Body.properties.displayName)}"
             Write-Verbose -Message $response.Content
         }
         catch
@@ -882,7 +912,8 @@ class SentinelAlertRule : M365DSCResourceBase
             $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
 
             $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertRules/$($Id)?api-version=2024-04-01-preview"
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
+            $response = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the alert rule {$Id}"
         }
         catch
         {

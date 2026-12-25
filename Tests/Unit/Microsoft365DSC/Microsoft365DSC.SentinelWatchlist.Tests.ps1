@@ -93,6 +93,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -123,7 +128,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 {"value":[
 {
       "id": "/subscriptions/xxxx/resourceGroups/xxxx/providers/Microsoft.OperationalInsights/workspaces/xxxx/providers/Microsoft.SecurityInsights/Watchlists/xxxx",
-      "name": "MyWatchList",
+      "name": "MyAlias",
       "type": "Microsoft.SecurityInsights/Watchlists",
       "properties": {
         "watchlistId": "xxxx",
@@ -168,6 +173,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -198,7 +208,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 {"value":[
 {
       "id": "/subscriptions/xxxx/resourceGroups/xxxx/providers/Microsoft.OperationalInsights/workspaces/xxxx/providers/Microsoft.SecurityInsights/Watchlists/xxxx",
-      "name": "MyWatchList",
+      "name": "MyAlias",
       "type": "Microsoft.SecurityInsights/Watchlists",
       "properties": {
         "watchlistId": "xxxx",
@@ -266,7 +276,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 {"value":[
 {
       "id": "/subscriptions/xxxx/resourceGroups/xxxx/providers/Microsoft.OperationalInsights/workspaces/xxxx/providers/Microsoft.SecurityInsights/Watchlists/xxxx",
-      "name": "MyWatchList",
+      "name": "MyAlias",
       "type": "Microsoft.SecurityInsights/Watchlists",
       "properties": {
         "watchlistId": "xxxx",
@@ -331,7 +341,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 {"value":[
 {
       "id": "/subscriptions/xxxx/resourceGroups/xxxx/providers/Microsoft.OperationalInsights/workspaces/xxxx/providers/Microsoft.SecurityInsights/Watchlists/xxxx",
-      "name": "MyWatchList",
+      "name": "MyAlias",
       "type": "Microsoft.SecurityInsights/Watchlists",
       "properties": {
         "watchlistId": "xxxx",

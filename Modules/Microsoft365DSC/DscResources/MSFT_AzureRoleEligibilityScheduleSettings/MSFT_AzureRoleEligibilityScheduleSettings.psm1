@@ -830,12 +830,19 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 elseif ($currentRule.id -eq 'Approval_EndUser_Assignment')
                 {
                     if ($this.GetBoundParameters().ContainsKey('ApprovaltoActivate') `
-                            -and $this.GetBoundParameters().ContainsKey('ActivateApprover'))
+                            -or $this.GetBoundParameters().ContainsKey('ActivateApprover'))
                     {
                         Write-Verbose -Message 'Handle Activation: Require approval to activate / Approvers'
-                        $primaryApprovers = @()
-                        if ($this.ActivateApprover.Count -gt 0)
+                        $isApprovalRequired = $currentRule.setting.isApprovalRequired
+                        if ($this.GetBoundParameters().ContainsKey('ApprovaltoActivate'))
                         {
+                            $isApprovalRequired = $this.ApprovaltoActivate
+                        }
+
+                        $primaryApprovers = @($currentRule.setting.approvalStages.primaryApprovers | Where-Object -FilterScript { $null -ne $_ })
+                        if ($this.GetBoundParameters().ContainsKey('ActivateApprover'))
+                        {
+                            $primaryApprovers = @()
                             foreach ($item in $this.ActivateApprover)
                             {
                                 $userFilter = "UserPrincipalName eq '$($item -replace "'", "''")'"
@@ -879,7 +886,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                         }
 
                         $setting = @{
-                            isApprovalRequired              = $this.ApprovaltoActivate
+                            isApprovalRequired              = $isApprovalRequired
                             isApprovalRequiredForExtension  = $false
                             isRequestorJustificationRequired = $true
                             approvalMode                    = 'SingleStage'
@@ -897,30 +904,46 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 elseif ($currentRule.id -eq 'Expiration_Admin_Eligibility')
                 {
                     if ($this.GetBoundParameters().ContainsKey('PermanentEligibleAssignmentisExpirationRequired') `
-                            -and $this.GetBoundParameters().ContainsKey('ExpireEligibleAssignment'))
+                            -or $this.GetBoundParameters().ContainsKey('ExpireEligibleAssignment'))
                     {
                         Write-Verbose -Message 'Handle Assignment: Allow permanent eligible assignment / Expire eligible assignments after'
                         $params = @{
                             ruleType             = $currentRule.ruleType
                             id                   = $currentRule.id
-                            isExpirationRequired = $this.PermanentEligibleAssignmentisExpirationRequired
-                            maximumDuration      = $this.ExpireEligibleAssignment
+                            isExpirationRequired = $currentRule.isExpirationRequired
+                            maximumDuration      = $currentRule.maximumDuration
                             target               = $currentRule.target
+                        }
+                        if ($this.GetBoundParameters().ContainsKey('PermanentEligibleAssignmentisExpirationRequired'))
+                        {
+                            $params.isExpirationRequired = $this.PermanentEligibleAssignmentisExpirationRequired
+                        }
+                        if ($this.GetBoundParameters().ContainsKey('ExpireEligibleAssignment'))
+                        {
+                            $params.maximumDuration = $this.ExpireEligibleAssignment
                         }
                     }
                 }
                 elseif ($currentRule.id -eq 'Expiration_Admin_Assignment')
                 {
                     if ($this.GetBoundParameters().ContainsKey('PermanentActiveAssignmentisExpirationRequired') `
-                            -and $this.GetBoundParameters().ContainsKey('ExpireActiveAssignment'))
+                            -or $this.GetBoundParameters().ContainsKey('ExpireActiveAssignment'))
                     {
                         Write-Verbose -Message 'Handle Assignment: Allow permanent active assignment / Expire active assignments after'
                         $params = @{
                             ruleType             = $currentRule.ruleType
                             id                   = $currentRule.id
-                            isExpirationRequired = $this.PermanentActiveAssignmentisExpirationRequired
-                            maximumDuration      = $this.ExpireActiveAssignment
+                            isExpirationRequired = $currentRule.isExpirationRequired
+                            maximumDuration      = $currentRule.maximumDuration
                             target               = $currentRule.target
+                        }
+                        if ($this.GetBoundParameters().ContainsKey('PermanentActiveAssignmentisExpirationRequired'))
+                        {
+                            $params.isExpirationRequired = $this.PermanentActiveAssignmentisExpirationRequired
+                        }
+                        if ($this.GetBoundParameters().ContainsKey('ExpireActiveAssignment'))
+                        {
+                            $params.maximumDuration = $this.ExpireActiveAssignment
                         }
                     }
                 }
@@ -1019,7 +1042,8 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
                 $payload = ConvertTo-Json $updateBody -Depth 20 -Compress
                 Write-Verbose -Message "Updating policy {$policyIdValue} at scope {$($this.ScopeId)}"
-                $null = Invoke-AzRestMethod -Uri $policyUri -Method PATCH -Payload $payload
+                $response = Invoke-AzRestMethod -Uri $policyUri -Method PATCH -Payload $payload
+                Assert-M365DSCAzureResponse -Response $response -Operation "Updating policy {$policyIdValue} at scope {$($this.ScopeId)}"
             }
         }
         catch

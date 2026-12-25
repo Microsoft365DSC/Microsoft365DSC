@@ -165,6 +165,7 @@ class AzureSubscription : M365DSCResourceBase
             $payload = ConvertTo-Json $params -Depth 10 -Compress
             Write-Verbose -Message "Creating new subscription {$($this.DisplayName)} with payload:`r`n$payload"
             $response = Invoke-AzRestMethod -Uri $uri -Method PUT -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Creating the subscription {$($this.DisplayName)}"
             Write-Verbose -Message "Result: $($response.Content)"
         }
         # UPDATE
@@ -187,6 +188,7 @@ class AzureSubscription : M365DSCResourceBase
             Write-Verbose -Message "Deleting subscription {$Name}"
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)subscriptions/$($currentInstance.Id)/providers/Microsoft.Subscription/cancel?api-version=2019-03-01-preview&ImmediateDelete=true"
             $response = Invoke-AzRestMethod -Uri $uri -Method POST
+            Assert-M365DSCAzureResponse -Response $response -Operation "Deleting the subscription {$($this.DisplayName)}"
             Write-Verbose -Message "Response:`r`n$($response.Content)"
         }
     }

@@ -166,10 +166,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
         Write-Verbose -Message "Updating billing account policy for {$($this.BillingAccount)} with payload:`r`n$($payload)"
         $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/policies/default?api-version=2024-04-01"
         $response = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
-        if (-not [System.String]::IsNullOrEmpty($response.Error))
-        {
-            throw "Error: $($response.Error)"
-        }
+        Assert-M365DSCAzureResponse -Response $response -Operation "Updating the billing account policy for {$($this.BillingAccount)}"
         Write-Verbose -Message "Response:`r`n$($response.Content)"
     }
 

@@ -230,6 +230,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             }
 
             $response = Invoke-AzRestMethod -Uri $uri -Method PUT -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the scheduled action {$($this.DisplayName)}"
             Write-Verbose -Message "Response:`r`n$($response.Content)"
         }
         # REMOVE
@@ -238,6 +239,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             Write-Verbose -Message "Removing scheduled action {$($this.DisplayName)} with payload:`r`n$($payload)"
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/providers/Microsoft.CostManagement/scheduledActions/$($this.DisplayName)?api-version=2023-11-01"
             $response = Invoke-AzRestMethod -Uri $uri -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the scheduled action {$($this.DisplayName)}"
         }
     }
 

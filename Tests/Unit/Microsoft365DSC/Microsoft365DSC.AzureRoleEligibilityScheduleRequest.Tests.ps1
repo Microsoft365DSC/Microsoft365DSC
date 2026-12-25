@@ -154,6 +154,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     DirectoryScopeId     = "/subscriptions/12345678-1234-1234-1234-123456789012";
                     Ensure               = "Present";
+                    Id                   = '67890-67890-67890-67890-67890'
                     PrincipalType        = "User"
                     Principal            = "John.Smith@contoso.com";
                     RoleDefinition       = "Owner";
@@ -165,10 +166,27 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SubscriptionId       = "00000000-0000-0000-0000-000000000000"
                     Credential           = $Credential
                 }
+
+                Mock -CommandName Get-AzRoleEligibilitySchedule -MockWith {
+                    foreach ($name in @('12345-12345-12345-12345-12345', '67890-67890-67890-67890-67890'))
+                    {
+                        @{
+                            Id               = "/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleEligibilitySchedules/$name"
+                            Name             = $name
+                            RoleDefinitionId = '/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleDefinitions/12345'
+                            Scope            = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                            PrincipalId      = '123456'
+                            PrincipalType    = 'User'
+                            EndDateTime      = [System.DateTime]::Parse('2025-10-31T02:40:09Z').ToUniversalTime()
+                        }
+                    }
+                }
             }
 
             It 'Should return Values from the Get method' {
-                ((New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+                $result = (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Get().ToHashtable()
+                $result.Ensure | Should -Be 'Present'
+                $result.Id | Should -Be '67890-67890-67890-67890-67890'
             }
 
             It 'Should return true from the Test method' {

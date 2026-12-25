@@ -142,6 +142,11 @@ class SentinelWatchlist : M365DSCResourceBase
             else
             {
                 $watchLists = $this.GetWatchlists($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue)
+                $aliasValue = $this.Alias
+                if ([System.String]::IsNullOrEmpty($aliasValue))
+                {
+                    $aliasValue = $this.Name
+                }
 
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
@@ -150,7 +155,7 @@ class SentinelWatchlist : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    $instance = $watchLists | Where-Object -FilterScript { $_.name -eq $this.Name }
+                    $instance = $watchLists | Where-Object -Property name -EQ $aliasValue
                 }
             }
             if ($null -eq $instance)
@@ -164,7 +169,7 @@ class SentinelWatchlist : M365DSCResourceBase
                 SubscriptionId      = $this.SubscriptionId
                 ResourceGroupName   = $this.ResourceGroupName
                 WorkspaceName       = $this.WorkspaceName
-                Name                = $instance.Name
+                Name                = $this.Name
                 Id                  = $instance.properties.watchlistId
                 DisplayName         = $instance.properties.displayName
                 SourceType          = $instance.properties.sourceType
@@ -386,7 +391,8 @@ class SentinelWatchlist : M365DSCResourceBase
             $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
             $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
             $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/watchlists/$($WatchListAlias)?api-version=2022-06-01-preview"
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
+            $response = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the watchlist {$WatchListAlias}"
         }
         catch
         {
@@ -411,12 +417,7 @@ class SentinelWatchlist : M365DSCResourceBase
             Write-Verbose -Message "Calling Url: {$($uri)}"
             Write-Verbose -Message "Payload: {$payload}"
             $response = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
-            if ($response.StatusCode -ne 200 -and $response.StatusCode -ne 201)
-            {
-                Write-Verbose -Message $($response | Out-String)
-                $content = ConvertFrom-Json $response.Content
-                throw $content.error.message
-            }
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the watchlist {$WatchListAlias}"
         }
         catch
         {
