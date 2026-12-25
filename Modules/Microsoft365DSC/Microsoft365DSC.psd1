@@ -540,6 +540,7 @@
     'O365PeopleSettings',
     'O365SearchAndIntelligenceConfigurations',
     'ODSettings',
+    'PlacesTenantSettings',
     'PlannerBucket',
     'PlannerPlan',
     'PlannerTask',

@@ -1,0 +1,98 @@
+{
+  "resourceName": "PlacesTenantSettings",
+  "generatedFrom": {
+    "workload": "MicrosoftPlaces",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "PlacesSettings",
+    "cmdletVerb": "Set",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "AllowInConnectionsList",
+      "reason": "Deferred",
+      "note": "Not documented as supported by Microsoft."
+    },
+    {
+      "name": "Collection",
+      "reason": "NotConfigurable",
+      "note": ""
+    },
+    {
+      "name": "EnableHybridGuidance",
+      "reason": "Deferred",
+      "note": "Not documented as supported by Microsoft."
+    },
+    {
+      "name": "IsDev",
+      "reason": "NotConfigurable",
+      "note": ""
+    },
+    {
+      "name": "PeopleDirectoryLocationFormat",
+      "reason": "Deferred",
+      "note": "Not documented as supported by Microsoft."
+    }
+  ],
+  "description": "This resource configures the tenant settings of Microsoft Places.",
+  "roles": {
+    "read": [
+      "Places Administrator"
+    ],
+    "update": [
+      "Places Administrator"
+    ]
+  },
+  "permissions": {
+    "Office 365 Exchange Online": {
+      "application": {
+        "read": [
+          {
+            "name": "Place.Read.All"
+          }
+        ],
+        "update": []
+      }
+    },
+    "exchange": {
+      "requiredRoles": {
+        "read": [
+          "TenantPlacesManagement"
+        ],
+        "update": [
+          "TenantPlacesManagement"
+        ]
+      },
+      "requiredRoleGroups": {
+        "read": [
+          "Organization Management"
+        ],
+        "update": [
+          "Organization Management"
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "MicrosoftPlaces"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "MicrosoftPlaces",
+      "cmdlets": [
+        "Get-PlacesSettings",
+        "Set-PlacesSettings"
+      ]
+    }
+  ]
+}

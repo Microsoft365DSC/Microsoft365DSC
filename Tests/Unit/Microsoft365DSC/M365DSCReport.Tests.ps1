@@ -345,6 +345,7 @@ Describe 'Get-M365WorkloadName' {
     It 'maps <ResourceName> to <Expected>' -ForEach @(
         @{ ResourceName = 'CommerceSelfServicePurchase'; Expected = 'Commerce' }
         @{ ResourceName = 'FabricAdminTenantSettings'; Expected = 'Microsoft Fabric' }
+        @{ ResourceName = 'PlacesTenantSettings'; Expected = 'Microsoft Places' }
         @{ ResourceName = 'VivaEngagementRoleMember'; Expected = 'Microsoft Viva' }
         @{ ResourceName = 'M365DSCRuleEvaluation'; Expected = 'Microsoft365DSC' }
         @{ ResourceName = 'SPOSite'; Expected = 'SharePoint Online' }
@@ -359,6 +360,7 @@ Describe 'Get-M365WorkloadName' {
 Describe 'Get-Base64EncodedImage' {
     It 'returns a data URI for an existing icon' {
         InModuleScope -ModuleName 'M365DSCReport' {
+            Get-Base64EncodedImage -IconName 'MicrosoftPlaces.png' | Should -BeLike 'data:image/png;base64,*'
             Get-Base64EncodedImage -IconName 'Planner.png' | Should -BeLike 'data:image/png;base64,*'
             Get-Base64EncodedImage -IconName 'Teams.jpg' | Should -BeLike 'data:image/jpeg;base64,*'
         }

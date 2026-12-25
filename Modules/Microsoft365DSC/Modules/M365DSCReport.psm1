@@ -181,6 +181,7 @@ $Script:WorkloadMapping = [ordered]@{
     'M365DSC'  = @{ WorkloadName = 'Microsoft365DSC';        IconName = $null }
     'O365'     = @{ WorkloadName = 'Office 365';             IconName = 'Office365.jpg' }
     'OD'       = @{ WorkloadName = 'OneDrive';               IconName = 'OneDrive.jpg' }
+    'Places'   = @{ WorkloadName = 'Microsoft Places';       IconName = 'MicrosoftPlaces.png' }
     'Planner'  = @{ WorkloadName = 'Planner';                IconName = 'Planner.png' }
     'PP'       = @{ WorkloadName = 'Power Platform';         IconName = 'PowerApps.jpg' }
     'SC'       = @{ WorkloadName = 'Security & Compliance';  IconName = 'SecurityAndCompliance.png' }

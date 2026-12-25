@@ -159,8 +159,11 @@ Describe 'Split-M365DSCConfiguration' {
 }
 
 Describe 'Get-M365DSCWorkloadForResource' {
-    It 'returns the VIVA workload for Viva resources' {
-        Get-M365DSCWorkloadForResource -ResourceName 'VivaEngagementRoleMember' | Should -Be 'VIVA'
+    It 'returns the <Expected> workload for <ResourceName>' -ForEach @(
+        @{ ResourceName = 'PlacesTenantSettings'; Expected = 'PLACES' }
+        @{ ResourceName = 'VivaEngagementRoleMember'; Expected = 'VIVA' }
+    ) {
+        Get-M365DSCWorkloadForResource -ResourceName $ResourceName | Should -Be $Expected
     }
 }
 

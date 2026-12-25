@@ -170,8 +170,8 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
                 Should -Be 'Credentials for the Microsoft Graph delegated permissions.'
         }
 
-        It 'omits ApplicationSecret for ExchangeOnline' {
-            (Get-M365DSCAuthPropertySet -Workload 'ExchangeOnline').Name | Should -Not -Contain 'ApplicationSecret'
+        It 'omits ApplicationSecret for <_>' -ForEach @('ExchangeOnline', 'MicrosoftPlaces') {
+            (Get-M365DSCAuthPropertySet -Workload $_).Name | Should -Not -Contain 'ApplicationSecret'
         }
 
         It 'marks every model as auth' {

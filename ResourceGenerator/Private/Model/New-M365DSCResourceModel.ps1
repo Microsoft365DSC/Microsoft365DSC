@@ -52,7 +52,7 @@ function New-M365DSCResourceModel
         $ResourceName,
 
         [Parameter(Mandatory = $true)]
-        [ValidateSet('ExchangeOnline', 'Intune', 'SecurityComplianceCenter', 'PnP', 'PowerPlatforms', 'MicrosoftTeams', 'MicrosoftGraph')]
+        [ValidateSet('ExchangeOnline', 'Intune', 'SecurityComplianceCenter', 'PnP', 'PowerPlatforms', 'MicrosoftTeams', 'MicrosoftGraph', 'MicrosoftPlaces')]
         [System.String]
         $Workload,
 

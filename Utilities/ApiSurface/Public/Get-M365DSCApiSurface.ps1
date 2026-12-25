@@ -81,10 +81,10 @@ function Get-M365DSCApiSurface
     (
         [Parameter()]
         [ValidateSet('MicrosoftGraph', 'Intune', 'ExchangeOnline', 'SecurityComplianceCenter',
-            'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure')]
+            'MicrosoftPlaces', 'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure')]
         [System.String[]]
         $Workload = @('MicrosoftGraph', 'Intune', 'ExchangeOnline', 'SecurityComplianceCenter',
-            'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure'),
+            'MicrosoftPlaces', 'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure'),
 
         [Parameter()]
         [switch]
@@ -241,7 +241,7 @@ function Get-M365DSCApiSurface
     }
 
     $graphCmdletNames = @($cmdlets.Keys)
-    $workloadModules = @('MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure', 'ExchangeOnline', 'SecurityComplianceCenter') |
+    $workloadModules = @('MicrosoftPlaces', 'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure', 'ExchangeOnline', 'SecurityComplianceCenter') |
         Where-Object -FilterScript { $_ -in $Workload }
 
     $missingCmdlets = @()

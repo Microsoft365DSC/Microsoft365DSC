@@ -795,6 +795,14 @@ function Set-MgFakePartnerSync
             $defaults.StubRegion | Should -Be 'MicrosoftTeams'
         }
 
+        It 'Returns the Places module, roles and stub region' {
+            $defaults = Get-M365DSCWorkloadDefault -Workload 'MicrosoftPlaces'
+            $defaults.RequiredModules | Should -Be @('MicrosoftPlaces')
+            $defaults.ReadRoles | Should -Be @('Places Administrator')
+            $defaults.UpdateRoles | Should -Be @('Places Administrator')
+            $defaults.StubRegion | Should -Be 'MicrosoftPlaces'
+        }
+
         It 'Returns empty defaults for a Graph workload' {
             $defaults = Get-M365DSCWorkloadDefault -Workload 'MicrosoftGraph'
             $defaults.RequiredModules | Should -BeNullOrEmpty

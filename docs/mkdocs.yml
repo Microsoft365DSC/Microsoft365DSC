@@ -103,6 +103,7 @@ nav:
       - 'Intune': 'resources/intune'
       - 'Office365': 'resources/office365'
       - 'OneDrive': 'resources/onedrive'
+      - 'Places': 'resources/places'
       - 'Planner': 'resources/planner'
       - 'Power Platform': 'resources/power-platform'
       - 'Security & Compliance': 'resources/security-compliance'

@@ -10,6 +10,7 @@ $script:M365DSCWorkloadAuthParameters = @{
     Intune                   = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     ExchangeOnline           = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     SecurityComplianceCenter = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'AccessTokens')
+    MicrosoftPlaces          = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'AccessTokens')
     MicrosoftTeams           = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     PnP                      = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     PowerPlatforms           = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'ManagedIdentity', 'AccessTokens')
@@ -33,6 +34,7 @@ $script:M365DSCCredentialDescriptions = @{
     Intune                   = 'Credentials of the Intune Admin'
     ExchangeOnline           = 'Credentials of the Exchange Global Admin'
     SecurityComplianceCenter = 'Credentials of the Global Admin'
+    MicrosoftPlaces          = 'Credentials of the Places Admin'
     MicrosoftTeams           = 'Credentials of the Teams Admin'
     PnP                      = 'Credentials of the SharePoint Global Admin'
     PowerPlatforms           = 'Credentials of the Power Platform Admin'
@@ -49,7 +51,7 @@ function Get-M365DSCAuthPropertySet
     param
     (
         [Parameter(Mandatory = $true)]
-        [ValidateSet('ExchangeOnline', 'Intune', 'SecurityComplianceCenter', 'PnP', 'PowerPlatforms', 'MicrosoftTeams', 'MicrosoftGraph')]
+        [ValidateSet('ExchangeOnline', 'Intune', 'SecurityComplianceCenter', 'PnP', 'PowerPlatforms', 'MicrosoftTeams', 'MicrosoftGraph', 'MicrosoftPlaces')]
         [System.String]
         $Workload
     )
