@@ -213,12 +213,14 @@ function New-M365DSCGetInstanceBlock
     if ($ResourceModel.IsSingleInstance)
     {
         $singletonArguments = ''
+        $errorAction = 'SilentlyContinue'
         if (-not [System.String]::IsNullOrEmpty($cmdlets.SingletonId))
         {
             $singletonArguments = ' ' + (Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters)
+            $errorAction = 'Stop'
         }
 
-        return "$indent`$$VariableName = $getCmdlet$singletonArguments -ErrorAction SilentlyContinue"
+        return "$indent`$$VariableName = $getCmdlet$singletonArguments -ErrorAction $errorAction"
     }
 
     $keyArguments = Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters
@@ -792,6 +794,32 @@ function New-M365DSCExportParameterBlock
 
 <#
 .SYNOPSIS
+    Returns the complex members below a complex property, each parent before its children.
+
+.PARAMETER Property
+    Specifies the complex property model.
+#>
+function Get-M365DSCNestedComplexMember
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $Property
+    )
+
+    $complexMembers = @($Property.Members | Where-Object -Property IsComplex)
+    foreach ($member in $complexMembers)
+    {
+        $member
+        Get-M365DSCNestedComplexMember -Property $member
+    }
+}
+
+<#
+.SYNOPSIS
     Renders the complex-property to string conversions inside the Export() loop.
 #>
 function New-M365DSCExportComplexToStringBlock
@@ -813,9 +841,31 @@ function New-M365DSCExportComplexToStringBlock
         $name = $property.Name
         $null = $builder.AppendLine("${indent}if (`$null -ne `$Results.$name)")
         $null = $builder.AppendLine("$indent{")
+        $nestedMembers = @(Get-M365DSCNestedComplexMember -Property $property)
+        if ($nestedMembers.Count -gt 0)
+        {
+            $null = $builder.AppendLine("$indent    `$complexMapping = @(")
+            foreach ($nestedMember in $nestedMembers)
+            {
+                $null = $builder.AppendLine("$indent        @{")
+                $null = $builder.AppendLine("$indent            Name            = '$($nestedMember.Name)'")
+                $null = $builder.AppendLine("$indent            CimInstanceName = '$($nestedMember.CimClassName -replace '^MSFT_', '')'")
+                $null = $builder.AppendLine("$indent            IsRequired      = `$false")
+                $null = $builder.AppendLine("$indent        }")
+            }
+            $null = $builder.AppendLine("$indent    )")
+        }
         $null = $builder.AppendLine("$indent    `$complexTypeStringResult = Get-M365DSCDRGComplexTypeToString ``")
         $null = $builder.AppendLine("$indent        -ComplexObject `$Results.$name ``")
-        $null = $builder.AppendLine("$indent        -CIMInstanceName '$($property.CimClassName)'")
+        if ($nestedMembers.Count -gt 0)
+        {
+            $null = $builder.AppendLine("$indent        -CIMInstanceName '$($property.CimClassName)' ``")
+            $null = $builder.AppendLine("$indent        -ComplexTypeMapping `$complexMapping")
+        }
+        else
+        {
+            $null = $builder.AppendLine("$indent        -CIMInstanceName '$($property.CimClassName)'")
+        }
         $null = $builder.AppendLine("$indent    if (-not [System.String]::IsNullOrWhiteSpace(`$complexTypeStringResult))")
         $null = $builder.AppendLine("$indent    {")
         $null = $builder.AppendLine("$indent        `$Results.$name = `$complexTypeStringResult")

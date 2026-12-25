@@ -125,6 +125,20 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:classContent | Should -Match 'Get-MgBetaTestPolicy -All'
             $script:classContent | Should -Match "-NoEscape @\('Rules'\)"
         }
+
+        It 'passes a type mapping to the export only for nested complex types' {
+            $inner = New-M365DSCPropertyModel -Name 'Members' -CimClassName 'MSFT_TestMember' -IsArray $true -Members @(
+                New-M365DSCPropertyModel -Name 'Value' -Type 'Edm.String'
+            )
+            $middle = New-M365DSCPropertyModel -Name 'Assignment' -CimClassName 'MSFT_TestAssignment' -Members @($inner)
+            $outer = New-M365DSCPropertyModel -Name 'Settings' -CimClassName 'MSFT_TestSettings' -Members @($middle)
+
+            $block = New-M365DSCExportComplexToStringBlock -ResourceModel @{ SchemaProperties = @($outer) }
+
+            [regex]::Matches($block, "(?<!CIM)Name\s+= '(\w+)'").ForEach({ $_.Groups[1].Value }) | Should -Be @('Assignment', 'TestAssignment', 'Members', 'TestMember')
+            $block | Should -Match '-ComplexTypeMapping \$complexMapping'
+            $script:classContent | Should -Not -Match 'complexMapping'
+        }
     }
     Describe 'New-M365DSCComplexConversionBlock' {
         It 'converts a complex property inline instead of calling a helper method' {
@@ -389,10 +403,77 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $settings.generatedFrom.cmdletVerb | Should -Be 'Set'
         }
     }
+    Describe 'A Graph singleton with a fixed id read through custom Graph shim cmdlets' {
+        BeforeAll {
+            Mock -CommandName Get-M365DSCCustomShimCmdlet -MockWith {
+                if ($Name -like 'Remove-*')
+                {
+                    return $null
+                }
+                if ($Name -like 'Get-*')
+                {
+                    return [PSCustomObject] @{ SourceModule = 'Microsoft.Graph.Beta.Copilot'; Permissions = @('CopilotPolicySettings.Read', 'CopilotPolicySettings.ReadWrite') }
+                }
+                return [PSCustomObject] @{ SourceModule = 'Microsoft.Graph.Beta.Copilot'; Permissions = @('CopilotPolicySettings.ReadWrite') }
+            }
+
+            $singletonInfo = @{
+                APIVersion          = 'beta'
+                ActualType          = 'copilotPolicySetting'
+                GetCmdlet           = 'Get-MgBetaCopilotAdminPolicySetting'
+                NewCmdlet           = 'Update-MgBetaCopilotAdminPolicySetting'
+                UpdateCmdlet        = 'Update-MgBetaCopilotAdminPolicySetting'
+                RemoveCmdlet        = 'Remove-MgBetaCopilotAdminPolicySetting'
+                GetKeyParameters    = @('CopilotPolicySettingId')
+                NewKeyParameters    = @('CopilotPolicySettingId')
+                UpdateKeyParameters = @('CopilotPolicySettingId')
+                RemoveKeyParameters = @()
+                IsCustomShim        = $true
+                SingletonId         = 'microsoft.copilot.allowwebsearch'
+                ComplexPropertyType = @{ valueObject = 'copilotPolicySettingAgentUserAccessValueObject' }
+            }
+            $singletonProperties = @(
+                New-M365DSCPropertyModel -Name 'Value' -Type 'Edm.String' -Description 'The value.'
+            )
+            $script:singletonModel = New-M365DSCResourceModel -ResourceName 'O365CopilotAllowWebSearch' -Workload 'MicrosoftGraph' `
+                -CmdletInfo $singletonInfo -Properties $singletonProperties -IsSingleInstance $true `
+                -CmdLetNoun 'MgBetaCopilotAdminPolicySetting'
+            $script:singletonContent = New-M365DSCClassModuleFile -ResourceModel $script:singletonModel
+        }
+
+        It 'produces parseable PowerShell' {
+            $parseErrors = Get-ParseError -Content $script:singletonContent
+            $parseErrors.Count | Should -Be 0 -Because (($parseErrors | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Message)" }) -join '; ')
+        }
+
+        It 'passes the fixed id to Get, Update and Export' {
+            $script:singletonContent | Should -Match "\`$getValue = Get-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch' -ErrorAction Stop"
+            $script:singletonContent | Should -Match "Update-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch' -BodyParameter"
+            $script:singletonContent | Should -Match "\`$exportedInstances = Get-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch'"
+        }
+
+        It 'records the custom module, the declared permissions and the origin in settings.json' {
+            $settings = (New-M365DSCSettingsFile -ResourceModel $script:singletonModel -WarningAction SilentlyContinue) | ConvertFrom-Json
+
+            $settings.commands.module | Should -Be @('Microsoft.Graph.Beta.Copilot')
+            $settings.requiredModules | Should -Be @('Microsoft.Graph.Beta.Copilot')
+            $settings.permissions.graph.application.read.name | Should -Be @('CopilotPolicySettings.Read')
+            $settings.permissions.graph.application.update.name | Should -Be @('CopilotPolicySettings.ReadWrite')
+            $settings.generatedFrom.singletonId | Should -Be 'microsoft.copilot.allowwebsearch'
+            $settings.generatedFrom.complexPropertyTypes.valueObject | Should -Be 'copilotPolicySettingAgentUserAccessValueObject'
+            @($settings.generatedFrom.PSObject.Properties.Name)[-1] | Should -Be 'generatorVersion'
+        }
+    }
+
     Describe 'Select-M365DSCReadPermission' {
         It 'Drops a ReadWrite permission whose Read counterpart is present' {
             Select-M365DSCReadPermission -Permission @('DeviceManagementConfiguration.Read.All', 'DeviceManagementConfiguration.ReadWrite.All') |
                 Should -Be @('DeviceManagementConfiguration.Read.All')
+        }
+
+        It 'Drops a ReadWrite permission without a scope suffix whose Read counterpart is present' {
+            Select-M365DSCReadPermission -Permission @('CopilotPolicySettings.Read', 'CopilotPolicySettings.ReadWrite') |
+                Should -Be @('CopilotPolicySettings.Read')
         }
 
         It 'Keeps a ReadWrite permission that stands alone' {

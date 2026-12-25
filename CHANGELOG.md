@@ -206,6 +206,9 @@
   * Added property `AssignmentBlockedForever`.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
+  * Fixed the resource generator leaving out the content of nested complex types in
+    the export.
+  * Fixed generated resources with a fixed identifier hiding errors when reading.
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
   * Updated MSCloudLoginAssistant to version 1.2.13.
