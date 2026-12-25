@@ -38,5 +38,20 @@
         "ApiVersion": "beta"
       }
     ]
+  },
+  "Get-MgPlaceAsBuilding": {
+    "Reason": "Find-MgGraphCommand reports /places/building, but the list needs the OData cast segment microsoft.graph.building and the endpoint rejects a cast on a single place.",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/microsoft.graph.building",
+        "ApiVersion": "v1.0"
+      }
+    ]
   }
 }
