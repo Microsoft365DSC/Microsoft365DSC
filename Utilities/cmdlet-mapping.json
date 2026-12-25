@@ -2334,6 +2334,22 @@
       }
     ]
   },
+  "Get-MgBetaPlaceAsRoom": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/room",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/room",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaPlaceAsSection": {
     "SourceModule": "Microsoft.Graph.Beta.Calendar",
     "ApiVersion": "beta",
