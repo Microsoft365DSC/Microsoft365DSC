@@ -50,11 +50,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Get-MobileDeviceMailboxPolicy -MockWith {
                 return @{
-                    Name                         = 'Contoso Mobile Device Policy'
-                    AllowBluetooth               = 'Allow'
-                    IrmEnabled                   = $true
-                    PasswordHistory              = '4'
-                    RequireManualSyncWhenRoaming = $false
+                    Name                          = 'Contoso Mobile Device Policy'
+                    AllowBluetooth                = 'Allow'
+                    IrmEnabled                    = $true
+                    PasswordHistory               = '4'
+                    RequireEncryptedSMIMEMessages = $true
+                    RequireManualSyncWhenRoaming  = $false
+                    RequireSignedSMIMEMessages    = $false
                 }
             }
 
@@ -100,13 +102,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Mobile Device Mailbox Policy should exist. Mobile Device Mailbox Policy exists. Test should pass.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Name                         = 'Contoso Mobile Device Policy'
-                    AllowBluetooth               = 'Allow'
-                    IrmEnabled                   = $true
-                    PasswordHistory              = '4'
-                    RequireManualSyncWhenRoaming = $false
-                    Ensure                       = 'Present'
-                    Credential                   = $Credential
+                    Name                          = 'Contoso Mobile Device Policy'
+                    AllowBluetooth                = 'Allow'
+                    IrmEnabled                    = $true
+                    PasswordHistory               = '4'
+                    RequireEncryptedSMIMEMessages = $true
+                    RequireManualSyncWhenRoaming  = $false
+                    RequireSignedSMIMEMessages    = $false
+                    Ensure                        = 'Present'
+                    Credential                    = $Credential
                 }
             }
 

@@ -246,6 +246,11 @@ class IntuneAppControlForBusinessPolicyWindows10 : M365DSCResourceBase
                 settings          = $settings
             }
 
+            if ($boundParameters.ContainsKey('RoleScopeTagIds'))
+            {
+                $createParameters.Add('roleScopeTagIds', $resolvedRoleScopeTagIds)
+            }
+
             #region resource generator code
             $policy = New-MgBetaDeviceManagementConfigurationPolicy -BodyParameter $createParameters
 
