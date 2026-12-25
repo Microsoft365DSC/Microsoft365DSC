@@ -2366,6 +2366,22 @@
       }
     ]
   },
+  "Get-MgBetaPlaceAsWorkspace": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/workspace",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/workspace",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaPolicyAccessReviewPolicy": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
     "ApiVersion": "beta",

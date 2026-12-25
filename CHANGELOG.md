@@ -142,6 +142,8 @@
   * Initial release.
 * PlacesTenantSettings
   * Initial release.
+* PlacesWorkspace
+  * Initial release.
 * SCAutoSensitivityLabelPolicy
   * Added property `ExternalMailRightsManagementOwner`.
 * SCAutoSensitivityLabelRule

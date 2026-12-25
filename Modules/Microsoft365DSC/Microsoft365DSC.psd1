@@ -548,6 +548,7 @@
     'PlacesRoom',
     'PlacesSection',
     'PlacesTenantSettings',
+    'PlacesWorkspace',
     'PlannerBucket',
     'PlannerPlan',
     'PlannerTask',

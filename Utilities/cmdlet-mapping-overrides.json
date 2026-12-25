@@ -114,6 +114,21 @@
       }
     ]
   },
+  "Get-MgBetaPlaceAsWorkspace": {
+    "Reason": "Find-MgBetaGraphCommand reports /places/workspace, but the list needs the OData cast segment microsoft.graph.workspace and the endpoint rejects a cast on a single place.",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/microsoft.graph.workspace",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Update-MgBetaCopilotAdminPolicySetting": {
     "Reason": "The Graph SDK has no cmdlet for the Copilot policy settings, the shim defines it.",
     "Custom": true,

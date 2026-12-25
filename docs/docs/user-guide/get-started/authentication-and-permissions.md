@@ -114,9 +114,9 @@ You now can export the Fabric resources.
 
 Microsoft Places only lets a service principal read the tenant settings. For `PlacesTenantSettings`, `Export` and drift detection work with a certificate, while applying a configuration requires the `Credential` parameter with an account that has the `Places Administrator` role. An account with Multi-Factor Authentication signs in with a device code, which only works in an interactive session.
 
-`PlacesBuilding`, `PlacesDesk`, `PlacesFloor`, `PlacesRoom` and `PlacesSection` use Microsoft Graph and support a service principal for all operations. Assign the application permission `Place.ReadWrite.All` of the `Microsoft Graph` API to the app registration, or `Place.Read.All` for read access. Microsoft Graph only lists places when the setting `EnableBuildings` is turned on.
+`PlacesBuilding`, `PlacesDesk`, `PlacesFloor`, `PlacesRoom`, `PlacesSection` and `PlacesWorkspace` use Microsoft Graph and support a service principal for all operations. Assign the application permission `Place.ReadWrite.All` of the `Microsoft Graph` API to the app registration, or `Place.Read.All` for read access. Microsoft Graph only lists places when the setting `EnableBuildings` is turned on.
 
-To read the tenant settings, assign the application permission `Place.Read.All` of the `Office 365 Exchange Online` API to the app registration. Both the tenant settings and changes to places require the `TenantPlacesManagement` role for the Service Principal in Exchange Online. Changes to desks and rooms also require the `Mail Recipients` role:
+To read the tenant settings, assign the application permission `Place.Read.All` of the `Office 365 Exchange Online` API to the app registration. Both the tenant settings and changes to places require the `TenantPlacesManagement` role for the Service Principal in Exchange Online. Changes to desks, rooms and workspaces also require the `Mail Recipients` role:
 
 ```powershell
 # Connect to Exchange Online with an administrator account
