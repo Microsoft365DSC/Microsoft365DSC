@@ -266,7 +266,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName New-DLPCompliancePolicy -Exactly 1 -ParameterFilter {
                     $location = $Locations | ConvertFrom-Json
-                    $location.Inclusions.Identity -eq '19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc' -and $location.Exclusions.Identity -eq 'john.smith@contoso.com'
+                    $location.Inclusions.Identity -eq '19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc' -and $location.Exclusions.Identity -eq 'john.smith@contoso.com' -and $ErrorAction -eq 'Stop'
                 }
             }
 

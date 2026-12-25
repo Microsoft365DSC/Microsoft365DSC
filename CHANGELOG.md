@@ -290,6 +290,8 @@
   * Fixed an issue where an update of an Intune settings catalog policy cleared its
     description when `Description` was not specified.
   * Fixed an issue where filters with an apostrophe were not escaped.
+  * Fixed an issue where changes that Exchange Online or Security and Compliance rejected
+    were not reported by `Set()`.
   * Fixed an issue where changes that Azure or Microsoft Sentinel rejected were not
     reported by `Set()`.
   * Fixed an issue where the removal or deactivation of Exchange Online and Security and
