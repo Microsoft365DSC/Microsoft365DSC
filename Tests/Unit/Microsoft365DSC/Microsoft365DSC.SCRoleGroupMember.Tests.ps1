@@ -123,7 +123,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Remove-RoleGroupMember method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCRoleGroupMember' -Property $testParams).Set()
-                Should -Invoke -CommandName Remove-RoleGroupMember -Exactly 1
+                Should -Invoke -CommandName Remove-RoleGroupMember -Exactly 1 -ParameterFilter { $Confirm -eq $false }
             }
         }
 
@@ -152,7 +152,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Remove-RoleGroupMember method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCRoleGroupMember' -Property $testParams).Set()
-                Should -Invoke -CommandName Remove-RoleGroupMember -Exactly 3
+                Should -Invoke -CommandName Remove-RoleGroupMember -Exactly 3 -ParameterFilter { $Confirm -eq $false }
             }
         }
 

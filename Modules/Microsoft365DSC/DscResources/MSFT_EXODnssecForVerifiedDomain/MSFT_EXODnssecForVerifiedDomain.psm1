@@ -116,7 +116,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
         # Disable
         elseif ($this.DnssecFeatureStatus -eq 'Disabled' -and $currentInstance.DnssecFeatureStatus -eq 'Enabled')
         {
-            Disable-DnssecForVerifiedDomain -DomainName $setParameters.DomainName
+            Disable-DnssecForVerifiedDomain -DomainName $setParameters.DomainName -Confirm:$false
         }
     }
 

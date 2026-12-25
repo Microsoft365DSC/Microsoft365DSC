@@ -263,7 +263,7 @@ class EXOMigrationEndpoint : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing migration endpoint with id {$($this.Identity)}"
-            Remove-MigrationEndpoint -Identity $this.Identity
+            Remove-MigrationEndpoint -Identity $this.Identity -Confirm:$false
         }
     }
 

@@ -182,7 +182,7 @@ class EXORetentionPolicyTag : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing retention policy tag {$($this.Identity)}"
-            Remove-RetentionPolicyTag -Identity $this.Identity
+            Remove-RetentionPolicyTag -Identity $this.Identity -Confirm:$false
         }
     }
 

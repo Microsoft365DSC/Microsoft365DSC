@@ -178,7 +178,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should remove the permission in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOMailboxPermission' -Property $testParams).Set()
-                Should -Invoke -CommandName Remove-MailboxPermission -Exactly 1
+                Should -Invoke -CommandName Remove-MailboxPermission -Exactly 1 -ParameterFilter { $Confirm -eq $false }
             }
         }
 

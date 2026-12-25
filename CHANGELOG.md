@@ -292,6 +292,8 @@
   * Fixed an issue where filters with an apostrophe were not escaped.
   * Fixed an issue where changes that Azure or Microsoft Sentinel rejected were not
     reported by `Set()`.
+  * Fixed an issue where the removal or deactivation of Exchange Online and Security and
+    Compliance objects failed in a non-interactive session.
 
 # 2.26.1223.1
 

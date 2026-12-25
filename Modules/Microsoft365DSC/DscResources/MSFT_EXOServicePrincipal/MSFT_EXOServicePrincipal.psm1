@@ -157,7 +157,7 @@ class EXOServicePrincipal : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Remove-ServicePrincipal -Identity $servicePrincipal.Id
+            Remove-ServicePrincipal -Identity $servicePrincipal.Id -Confirm:$false
         }
     }
 
