@@ -1,0 +1,92 @@
+{
+  "resourceName": "O365AgentSettings",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "copilotPolicySetting",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaCopilotAdminPolicySetting",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Id",
+      "reason": "ReadOnly",
+      "note": "Each property has a fixed setting identifier."
+    },
+    {
+      "name": "PolicyId",
+      "reason": "NotConfigurable",
+      "note": "The service selects the tenant-level policy that contains the setting."
+    },
+    {
+      "name": "Value",
+      "reason": "NotConfigurable",
+      "note": "The value repeats the content of the structured value as text."
+    },
+    {
+      "name": "ValueObject",
+      "reason": "NotConfigurable",
+      "note": "Each setting has its own property for the structured value."
+    },
+    {
+      "name": "Sharing.AgentSharingLimit.MaxValue",
+      "reason": "ReadOnly",
+      "note": "The service sets the supported range of the sharing limit."
+    },
+    {
+      "name": "Sharing.AgentSharingLimit.MinValue",
+      "reason": "ReadOnly",
+      "note": "The service sets the supported range of the sharing limit."
+    }
+  ],
+  "description": "Configures which types of agents users can install, who can use agents and who can share them in the organization.",
+  "roles": {
+    "read": [],
+    "update": [
+      "AI Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "CopilotPolicySettings.Read"
+          }
+        ],
+        "update": [
+          {
+            "name": "CopilotPolicySettings.ReadWrite"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "CopilotPolicySettings.Read"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Copilot"
+  ],
+  "supportedEnvironments": [
+    "Global"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Copilot",
+      "cmdlets": [
+        "Update-MgBetaCopilotAdminPolicySetting"
+      ]
+    }
+  ]
+}

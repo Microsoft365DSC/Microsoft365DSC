@@ -122,6 +122,10 @@
     to `KioskModeAppPositions`.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
+* O365AgentSettings
+  * Initial release.
+* O365CopilotSettings
+  * Initial release.
 * O365ExternalConnection
   * Added property `EnabledContentExperiences`.
 * O365PeopleSettings
@@ -204,6 +208,8 @@
   * Added property `CustomBanner`.
 * TeamsPhoneNumberTenantConfiguration
   * Added property `AssignmentBlockedForever`.
+* M365DSCGraphShim
+  * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
 * DEPENDENCIES

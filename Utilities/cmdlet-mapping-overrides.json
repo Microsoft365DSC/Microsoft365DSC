@@ -83,5 +83,38 @@
         "ApiVersion": "v1.0"
       }
     ]
+  },
+  "Update-MgBetaCopilotAdminPolicySetting": {
+    "Reason": "The Graph SDK has no cmdlet for the Copilot policy settings, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.Copilot",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "CopilotPolicySettings.ReadWrite"
+    ],
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/copilot/admin/policySettings/{copilotPolicySetting-id}",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "CopilotPolicySettingId", "Type": "System.String" },
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "Id", "Type": "System.String" },
+      { "Name": "PolicyId", "Type": "System.String" },
+      { "Name": "Value", "Type": "System.String" },
+      { "Name": "ValueObject", "Type": "System.Object" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
   }
 }
