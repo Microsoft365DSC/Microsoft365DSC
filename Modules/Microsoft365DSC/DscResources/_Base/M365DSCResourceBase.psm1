@@ -1281,7 +1281,11 @@ class M365DSCResourceBase
     [Hashtable] GetSettingsCatalogCompareParameters([System.String[]] $ExcludedProperties)
     {
         $result = @{
-            CompareRules = @(@{ Type = 'CheckAllSchemaProperties' })
+            CompareRules = @(
+                @{ Type = 'CheckAllSchemaProperties' }
+                @{ Type = 'RemoveWhen'; Properties = @('Description'); When = @{ Property = 'Description'; Equals = $null } }
+                @{ Type = 'RemoveWhen'; Properties = @('RoleScopeTagIds'); When = @{ Property = 'RoleScopeTagIds'; Equals = $null } }
+            )
         }
 
         if ($ExcludedProperties.Count -gt 0)

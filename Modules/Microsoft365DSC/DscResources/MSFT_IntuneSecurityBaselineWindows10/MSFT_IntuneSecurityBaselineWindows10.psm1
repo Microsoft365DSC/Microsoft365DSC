@@ -20,6 +20,11 @@ class IntuneSecurityBaselineWindows10 : M365DSCResourceBase
     [System.String] $Id
 
     [DscProperty()]
+    [System.ComponentModel.Description('The version of the security baseline. An existing policy keeps its version if this property is not specified. A new policy uses version 25H2 by default.')]
+    [ValidateSet('25H2', '26H2')]
+    [System.String] $BaselineVersion
+
+    [DscProperty()]
     [System.ComponentModel.Description('The policy settings for the device scope.')]
     [MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineWindows10] $DeviceSettings
 
@@ -146,8 +151,11 @@ class IntuneSecurityBaselineWindows10 : M365DSCResourceBase
                     -ErrorAction Stop
             }
 
+            $settingTemplates = Get-M365DSCSettingCatalogTemplate -TemplateId $getValue.TemplateReference.TemplateId
+            [array]$settingDefinitions = $settingTemplates.SettingDefinitions
+
             $policySettings = @{}
-            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -ContainsDeviceAndUserSettings
+            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -AllSettingDefinitions $settingDefinitions -ContainsDeviceAndUserSettings
 
             #region resource generator code
             $complexDeviceSettings = @{}
@@ -637,6 +645,7 @@ class IntuneSecurityBaselineWindows10 : M365DSCResourceBase
             $complexDeviceSettings.Add('ADPasswordEncryptionPrincipal', $policySettings.DeviceSettings.aDPasswordEncryptionPrincipal)
             $complexDeviceSettings.Add('PasswordExpirationProtectionEnabled', $policySettings.DeviceSettings.passwordExpirationProtectionEnabled)
             $complexDeviceSettings.Add('DisableInternetExplorerLaunchViaCOM', $policySettings.DeviceSettings.disableInternetExplorerLaunchViaCOM)
+            $complexDeviceSettings.Add('ConfigureWindowsReadyPrintDriverRanking', $policySettings.DeviceSettings.configureWindowsReadyPrintDriverRanking)
             $complexDeviceSettings.Add('EnableConvertWarnToBlock', $policySettings.DeviceSettings.enableConvertWarnToBlock)
             $complexDeviceSettings.Add('HideExclusionsFromLocalUsers', $policySettings.DeviceSettings.hideExclusionsFromLocalUsers)
             $complexDeviceSettings.Add('OobeEnableRtpAndSigUpdate', $policySettings.DeviceSettings.oobeEnableRtpAndSigUpdate)
@@ -711,6 +720,7 @@ class IntuneSecurityBaselineWindows10 : M365DSCResourceBase
                 DisplayName     = $getValue.Name
                 RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Id              = $getValue.Id
+                BaselineVersion = [IntuneSecurityBaselineWindows10]::GetBaselineTemplates()["$($getValue.TemplateReference.TemplateId)"]
                 DeviceSettings  = $complexDeviceSettings
                 UserSettings    = $complexUserSettings
                 Ensure          = 'Present'
@@ -763,7 +773,24 @@ class IntuneSecurityBaselineWindows10 : M365DSCResourceBase
             $resolvedRoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
         }
 
-        $templateReferenceId = '66df8dce-0166-4b82-92f7-1f74e3ca17a3_5'
+        $templateReferenceId = $null
+        if ($this.Ensure -eq 'Present')
+        {
+            $templateReferenceId = Get-M365DSCIntuneBaselineTemplateId -BaselineTemplates ([IntuneSecurityBaselineWindows10]::GetBaselineTemplates()) `
+                -DefaultVersion '25H2' `
+                -BaselineVersion $this.BaselineVersion `
+                -CurrentInstance $currentInstance
+
+            Confirm-M365DSCIntuneBaselineSetting -Settings (Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.DeviceSettings) `
+                -TemplateId $templateReferenceId `
+                -BaselineVersion $this.BaselineVersion `
+                -Scope 'Device'
+
+            Confirm-M365DSCIntuneBaselineSetting -Settings (Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.UserSettings) `
+                -TemplateId $templateReferenceId `
+                -BaselineVersion $this.BaselineVersion `
+                -Scope 'User'
+        }
         $platforms = 'windows10'
         $technologies = 'mdm'
 
@@ -861,15 +888,15 @@ class IntuneSecurityBaselineWindows10 : M365DSCResourceBase
         try
         {
             #region resource generator code
-            $policyTemplateID = '66df8dce-0166-4b82-92f7-1f74e3ca17a3_5'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
+            $policyTemplateIds = [System.String[]] ([IntuneSecurityBaselineWindows10]::GetBaselineTemplates()).Keys
+            $baseFilter = "templateReference/templateId eq '$($policyTemplateIds -join "' or templateReference/templateId eq '")'"
             $mergedFilter = $baseFilter
             if (-not [System.String]::IsNullOrEmpty($this.Filter))
             {
                 $mergedFilter = "($($this.Filter)) and ($baseFilter)"
             }
             [array]$getValue = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
+                -TemplateId $policyTemplateIds `
                 -Filter $mergedFilter
             #endregion
 
@@ -986,7 +1013,17 @@ class IntuneSecurityBaselineWindows10 : M365DSCResourceBase
 
     [System.Collections.Hashtable] GetCompareParameters()
     {
-        return $this.GetSettingsCatalogCompareParameters()
+        $compareParameters = $this.GetSettingsCatalogCompareParameters()
+        $compareParameters.CompareRules += @{ Type = 'RemoveWhen'; Properties = @('BaselineVersion'); When = @{ Property = 'BaselineVersion'; IsNullOrEmpty = $true } }
+        return $compareParameters
+    }
+
+    hidden static [System.Collections.Specialized.OrderedDictionary] GetBaselineTemplates()
+    {
+        return [ordered]@{
+            '66df8dce-0166-4b82-92f7-1f74e3ca17a3_5' = '25H2'
+            '66df8dce-0166-4b82-92f7-1f74e3ca17a3_6' = '26H2'
+        }
     }
 }
 
@@ -3284,10 +3321,16 @@ class MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBasel
     [System.String] $DisableInternetExplorerLaunchViaCOM
 
     [DscProperty()]
+    [System.ComponentModel.Description('Configure Windows Ready Print Driver Ranking (0: Disabled, 1: Enabled)')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $ConfigureWindowsReadyPrintDriverRanking
+
+    [DscProperty()]
     [System.ComponentModel.Description('Enable Convert Warn To Block (1: Warn verdicts are converted to block, 0: Warn verdicts are not converted to block)')]
     [ValidateSet('1', '0')]
     [System.Nullable[System.Int32]] $EnableConvertWarnToBlock
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
     [System.ComponentModel.Description('Hide Exclusions From Local Users (1: If you enable this setting, local users will no longer be able to see the exclusion list in Windows Security App or via PowerShell., 0: If you disable or do not configure this setting, local users will be able to see exclusions in the Windows Security App and via PowerShell.)')]
     [ValidateSet('1', '0')]

@@ -20,6 +20,11 @@ class IntuneSecurityBaselineMicrosoft365AppsForEnterprise : M365DSCResourceBase
     [System.String] $Id
 
     [DscProperty()]
+    [System.ComponentModel.Description('The version of the security baseline. An existing policy keeps its version if this property is not specified. A new policy uses version 2512 by default.')]
+    [ValidateSet('2512')]
+    [System.String] $BaselineVersion
+
+    [DscProperty()]
     [System.ComponentModel.Description('The policy settings for the device scope')]
     [MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineMicrosoft365AppsForEnterprise] $DeviceSettings
 
@@ -144,8 +149,11 @@ class IntuneSecurityBaselineMicrosoft365AppsForEnterprise : M365DSCResourceBase
                     -ErrorAction Stop
             }
 
+            $settingTemplates = Get-M365DSCSettingCatalogTemplate -TemplateId $getValue.TemplateReference.TemplateId
+            [array]$settingDefinitions = $settingTemplates.SettingDefinitions
+
             $policySettings = @{}
-            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -ContainsDeviceAndUserSettings
+            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -AllSettingDefinitions $settingDefinitions -ContainsDeviceAndUserSettings
 
             #region resource generator code
             $complexDeviceSettings = [ordered]@{}
@@ -613,6 +621,7 @@ class IntuneSecurityBaselineMicrosoft365AppsForEnterprise : M365DSCResourceBase
                 DisplayName     = $getValue.Name
                 RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Id              = $getValue.Id
+                BaselineVersion = [IntuneSecurityBaselineMicrosoft365AppsForEnterprise]::GetBaselineTemplates()["$($getValue.TemplateReference.TemplateId)"]
                 DeviceSettings  = $complexDeviceSettings
                 UserSettings    = $complexUserSettings
                 Ensure          = 'Present'
@@ -663,7 +672,24 @@ class IntuneSecurityBaselineMicrosoft365AppsForEnterprise : M365DSCResourceBase
             $resolvedRoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
         }
 
-        $templateReferenceId = '90316f12-246d-44c6-a767-f87692e86083_3'
+        $templateReferenceId = $null
+        if ($this.Ensure -eq 'Present')
+        {
+            $templateReferenceId = Get-M365DSCIntuneBaselineTemplateId -BaselineTemplates ([IntuneSecurityBaselineMicrosoft365AppsForEnterprise]::GetBaselineTemplates()) `
+                -DefaultVersion '2512' `
+                -BaselineVersion $this.BaselineVersion `
+                -CurrentInstance $currentInstance
+
+            Confirm-M365DSCIntuneBaselineSetting -Settings (Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.DeviceSettings) `
+                -TemplateId $templateReferenceId `
+                -BaselineVersion $this.BaselineVersion `
+                -Scope 'Device'
+
+            Confirm-M365DSCIntuneBaselineSetting -Settings (Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.UserSettings) `
+                -TemplateId $templateReferenceId `
+                -BaselineVersion $this.BaselineVersion `
+                -Scope 'User'
+        }
         $platforms = 'windows10'
         $technologies = 'mdm'
 
@@ -761,15 +787,15 @@ class IntuneSecurityBaselineMicrosoft365AppsForEnterprise : M365DSCResourceBase
         try
         {
             #region resource generator code
-            $policyTemplateID = '90316f12-246d-44c6-a767-f87692e86083_3'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
+            $policyTemplateIds = [System.String[]] ([IntuneSecurityBaselineMicrosoft365AppsForEnterprise]::GetBaselineTemplates()).Keys
+            $baseFilter = "templateReference/templateId eq '$($policyTemplateIds -join "' or templateReference/templateId eq '")'"
             $mergedFilter = $baseFilter
             if (-not [System.String]::IsNullOrEmpty($this.Filter))
             {
                 $mergedFilter = "($($this.Filter)) and ($baseFilter)"
             }
             [array]$getValue = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
+                -TemplateId $policyTemplateIds `
                 -Filter $mergedFilter
             #endregion
 
@@ -872,7 +898,16 @@ class IntuneSecurityBaselineMicrosoft365AppsForEnterprise : M365DSCResourceBase
 
     [System.Collections.Hashtable] GetCompareParameters()
     {
-        return $this.GetSettingsCatalogCompareParameters()
+        $compareParameters = $this.GetSettingsCatalogCompareParameters()
+        $compareParameters.CompareRules += @{ Type = 'RemoveWhen'; Properties = @('BaselineVersion'); When = @{ Property = 'BaselineVersion'; IsNullOrEmpty = $true } }
+        return $compareParameters
+    }
+
+    hidden static [System.Collections.Specialized.OrderedDictionary] GetBaselineTemplates()
+    {
+        return [ordered]@{
+            '90316f12-246d-44c6-a767-f87692e86083_3' = '2512'
+        }
     }
 }
 

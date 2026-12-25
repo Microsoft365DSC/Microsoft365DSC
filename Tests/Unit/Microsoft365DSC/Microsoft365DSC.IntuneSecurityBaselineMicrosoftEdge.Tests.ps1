@@ -49,7 +49,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Name            = 'My Test'
                     RoleScopeTagIds = @("FakeStringValue")
                     TemplateReference = @{
-                        TemplateId = 'c66347b7-8325-4954-a235-3bf2233dfbfd_3'
+                        TemplateId = 'c66347b7-8325-4954-a235-3bf2233dfbfd_4'
                     }
                 }
             }
@@ -65,6 +65,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Get-IntuneSettingCatalogPolicySetting -MockWith {
+            }
+
+            Mock -CommandName Confirm-M365DSCIntuneBaselineSetting -MockWith {
+            }
+
+            Mock -CommandName Get-M365DSCSettingCatalogTemplate -MockWith {
+                return @()
             }
 
             Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicySetting -MockWith {
@@ -276,7 +283,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Create the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSecurityBaselineMicrosoftEdge' -Property $testParams).Set()
-                Should -Invoke -CommandName New-MgBetaDeviceManagementConfigurationPolicy -Exactly 1
+                Should -Invoke -CommandName New-MgBetaDeviceManagementConfigurationPolicy -Exactly 1 -ParameterFilter { $BodyParameter.templateReference.templateId -eq 'c66347b7-8325-4954-a235-3bf2233dfbfd_3' }
             }
         }
 
@@ -343,12 +350,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSecurityBaselineMicrosoftEdge' -Property $testParams).Test() | Should -Be $true
+                $testParams.Remove('Description')
+                $testParams.Remove('RoleScopeTagIds')
+                (New-M365DSCResourceInstance -ResourceName 'IntuneSecurityBaselineMicrosoftEdge' -Property $testParams).Test() | Should -Be $true
             }
         }
 
         Context -Name "The IntuneSecurityBaselineMicrosoftEdge exists and values are NOT in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
+                    BaselineVersion = '128' # Drift
                     Assignments = @(
                         ([MSFT_DeviceManagementConfigurationPolicyAssignments] @{
                             DataType     = '#microsoft.graph.exclusionGroupAssignmentTarget'
@@ -380,7 +391,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSecurityBaselineMicrosoftEdge' -Property $testParams).Set()
-                Should -Invoke -CommandName Update-IntuneDeviceConfigurationPolicy -Exactly 1
+                Should -Invoke -CommandName Update-IntuneDeviceConfigurationPolicy -Exactly 1 -ParameterFilter { $TemplateReferenceId -eq 'c66347b7-8325-4954-a235-3bf2233dfbfd_3' }
             }
         }
 
@@ -394,7 +405,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneSecurityBaselineMicrosoftEdge' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match "BaselineVersion\s+= ""139"""
+                Should -Invoke -CommandName Get-M365DSCSettingCatalogTemplate -Exactly 1 -ParameterFilter { $TemplateId -eq 'c66347b7-8325-4954-a235-3bf2233dfbfd_4' }
+                Should -Invoke -CommandName Get-M365DSCExportCachedConfigurationPolicies -Exactly 1 -ParameterFilter { $TemplateId.Count -eq 2 }
             }
         }
     }

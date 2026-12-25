@@ -1,6 +1,7 @@
 BeforeAll {
     $Script:IntuneUtilModule = $null
     $Script:ErrorHandlerModule = $null
+    $Script:DllLoaderModule = $null
 
     $stubFunctions = @{
         'Microsoft365.psm1' = @(
@@ -28,6 +29,7 @@ BeforeAll {
 
     if ($null -eq (Get-Module -Name 'Microsoft365DSC'))
     {
+        $Script:DllLoaderModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCDllLoader.psm1" -Global -PassThru
         $Script:ErrorHandlerModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCErrorHandler.psm1" -Global -PassThru
         $Script:IntuneUtilModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCIntuneUtil.psm1" -DisableNameChecking -PassThru
     }
@@ -55,6 +57,10 @@ AfterAll {
     if ($null -ne $Script:ErrorHandlerModule)
     {
         Remove-Module -ModuleInfo $Script:ErrorHandlerModule -Force -ErrorAction SilentlyContinue
+    }
+    if ($null -ne $Script:DllLoaderModule)
+    {
+        Remove-Module -ModuleInfo $Script:DllLoaderModule -Force -ErrorAction SilentlyContinue
     }
     foreach ($stubName in $Script:DefinedStubs)
     {
@@ -433,6 +439,109 @@ Describe 'Update-DeviceAppManagementAppCategory' {
                 Should -Throw -ExpectedMessage 'Multiple Mobile App Categories with DisplayName Dup found.'
             Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-MgGraphRequest -Exactly -Times 0
         }
+    }
+}
+
+Describe 'Update-IntuneDeviceConfigurationPolicy' {
+    BeforeAll {
+        Mock -CommandName Get-MSCloudLoginConnectionProfile -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            return @{ ResourceUrl = 'https://graph.microsoft.com/' }
+        }
+        Mock -CommandName Invoke-MgGraphRequest -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            if ($Method -eq 'GET')
+            {
+                return @{ description = 'Current'; roleScopeTagIds = @('0', '1') }
+            }
+            $Script:SentPolicy = $Body | ConvertFrom-Json
+        }
+    }
+
+    It 'Should keep the description and the scope tags of the policy when they are not specified' {
+        Update-IntuneDeviceConfigurationPolicy -DeviceConfigurationPolicyId $Script:PolicyId -Name 'Edge' -Description $null -RoleScopeTagIds $null -Settings @()
+
+        $Script:SentPolicy.description | Should -Be 'Current'
+        $Script:SentPolicy.roleScopeTagIds | Should -Be @('0', '1')
+    }
+
+    It 'Should send an empty description and empty scope tags when they are specified' {
+        Update-IntuneDeviceConfigurationPolicy -DeviceConfigurationPolicyId $Script:PolicyId -Name 'Edge' -Description '' -RoleScopeTagIds @() -Settings @()
+
+        $Script:SentPolicy.description | Should -BeExactly ''
+        $Script:SentPolicy.roleScopeTagIds | Should -HaveCount 0
+        Should -Invoke -CommandName Invoke-MgGraphRequest -ModuleName 'M365DSCIntuneUtil' -Times 0 -Exactly -ParameterFilter { $Method -eq 'GET' }
+    }
+}
+
+Describe 'Get-M365DSCIntuneBaselineTemplateId' {
+    BeforeAll {
+        $Script:BaselineTemplates = [ordered]@{ 'baseline_1' = '128'; 'baseline_2' = '139'; 'baseline_3' = '150' }
+    }
+
+    It 'Should return <Expected> for version <Requested> and a policy that is <Ensure> with version <Current>' -ForEach @(
+        @{ Requested = ''; Ensure = 'Absent'; Current = $null; Expected = 'baseline_2' }
+        @{ Requested = '150'; Ensure = 'Absent'; Current = $null; Expected = 'baseline_3' }
+        @{ Requested = ''; Ensure = 'Present'; Current = '128'; Expected = 'baseline_1' }
+        @{ Requested = '150'; Ensure = 'Present'; Current = '128'; Expected = 'baseline_3' }
+        @{ Requested = '150'; Ensure = 'Present'; Current = $null; Expected = 'baseline_3' }
+    ) {
+        Get-M365DSCIntuneBaselineTemplateId -BaselineTemplates $Script:BaselineTemplates -DefaultVersion '139' `
+            -BaselineVersion $Requested -CurrentInstance @{ Ensure = $Ensure; BaselineVersion = $Current } | Should -Be $Expected
+    }
+
+    It 'Should throw instead of moving a policy with an unknown version' {
+        { Get-M365DSCIntuneBaselineTemplateId -BaselineTemplates $Script:BaselineTemplates -DefaultVersion '139' `
+                -CurrentInstance @{ Ensure = 'Present'; DisplayName = 'Edge' } } | Should -Throw "*'Edge'*not supported*128, 139, 150*"
+    }
+}
+
+Describe 'Confirm-M365DSCIntuneBaselineSetting' {
+    BeforeAll {
+        Mock -CommandName Write-Warning -ModuleName 'M365DSCIntuneUtil' -MockWith { }
+        Mock -CommandName Get-M365DSCSettingCatalogTemplate -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            return @(
+                @{ SettingDefinitions = @(@{ Id = 'device_vendor_siteperprocess'; Name = 'SitePerProcess'; OffsetUri = '/Config/SitePerProcess' }) }
+                @{
+                    SettingInstanceTemplate = @{ SettingDefinitionId = 'user_vendor_allowspotlight' }
+                    SettingDefinitions      = @(
+                        @{ Id = 'user_vendor_allowspotlight'; Name = 'AllowSpotlight'; OffsetUri = '/Config/AllowSpotlight' }
+                        @{ Id = 'device_vendor_allowtips'; Name = 'AllowTips'; OffsetUri = '/Config/AllowTips' }
+                    )
+                }
+                @{
+                    SettingDefinitions = @(
+                        @{ Id = 'device_vendor_hardenedpaths'; Name = 'Pol_HardenedPaths'; OffsetUri = '/Config/HardenedUNCPaths' }
+                        @{
+                            Id          = 'device_vendor_hardenedpaths_pol_hardenedpaths'
+                            Name        = 'Pol_HardenedPaths'
+                            OffsetUri   = '/Config/HardenedUNCPaths'
+                            dependentOn = @(@{ dependentOn = 'device_vendor_hardenedpaths_1'; parentSettingId = 'device_vendor_hardenedpaths' })
+                        }
+                    )
+                }
+            )
+        }
+    }
+
+    It 'Should accept settings of the version' {
+        Confirm-M365DSCIntuneBaselineSetting -Settings @{ SitePerProcess = '1'; AllowTips = '1'; pol_hardenedpaths = @() } -TemplateId 'baseline_1' -BaselineVersion '128'
+        Confirm-M365DSCIntuneBaselineSetting -Settings @{ AllowSpotlight = '1'; AllowTips = '1' } -TemplateId 'baseline_1' -BaselineVersion '128' -Scope 'User'
+        Confirm-M365DSCIntuneBaselineSetting -Settings $null -TemplateId 'baseline_1' -BaselineVersion '128'
+        Should -Invoke -CommandName Write-Warning -ModuleName 'M365DSCIntuneUtil' -Times 0 -Exactly
+    }
+
+    It 'Should throw for a setting of another version when the configuration names the version' {
+        { Confirm-M365DSCIntuneBaselineSetting -Settings @{ SitePerProcess = '1'; WebSQLAccess = '1' } -TemplateId 'baseline_1' -BaselineVersion '128' } |
+            Should -Throw '*WebSQLAccess.'
+    }
+
+    It 'Should warn when the configuration does not name the version' {
+        Confirm-M365DSCIntuneBaselineSetting -Settings @{ WebSQLAccess = '1' } -TemplateId 'baseline_1'
+        Should -Invoke -CommandName Write-Warning -ModuleName 'M365DSCIntuneUtil' -Times 1 -Exactly
+    }
+
+    It 'Should check the settings against their own scope' {
+        { Confirm-M365DSCIntuneBaselineSetting -Settings @{ AllowTips = '1' } -TemplateId 'baseline_1' -BaselineVersion '128' -Scope 'Device' } |
+            Should -Throw '*AllowTips.'
     }
 }
 

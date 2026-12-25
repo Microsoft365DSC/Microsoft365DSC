@@ -910,7 +910,7 @@ function ConvertTo-IntuneMobileAppAssignment
     This function is used to optimize retrieval of configuration policies during DSC operations.
 
 .PARAMETER TemplateId
-    Specifies the templateId of the configuration policy to retrieve.
+    Specifies the templateIds of the configuration policies to retrieve.
 
 .PARAMETER Filter
     Specifies an optional OData filter string to apply when querying configuration policies.
@@ -923,7 +923,7 @@ function Get-M365DSCExportCachedConfigurationPolicies
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [System.String]
+        [System.String[]]
         $TemplateId,
 
         [Parameter(Mandatory = $false)]
@@ -933,17 +933,26 @@ function Get-M365DSCExportCachedConfigurationPolicies
 
     Initialize-M365DSCDllLoader -ErrorAction Stop
 
-    $templateFilter = "templateReference/templateId eq '$TemplateId'"
+    $templateFilter = "templateReference/templateId eq '$($TemplateId -join "' or templateReference/templateId eq '")'"
     if ([System.String]::IsNullOrEmpty($Filter))
     {
         $Filter = $templateFilter
     }
 
-    # Fetch from cache when the filter is the templateId filter of this template
+    # Fetch from cache when the filter is the templateId filter of these templates
     if ($Filter -eq $templateFilter -and [Microsoft365DSC.Intune.ConfigurationPolicyCache]::IsPopulated)
     {
-        $cacheValue = [Microsoft365DSC.Intune.ConfigurationPolicyCache]::GetByTemplateId($TemplateId)
-        if ($null -eq $cacheValue)
+        $cacheValue = @()
+        foreach ($id in $TemplateId)
+        {
+            $policies = [Microsoft365DSC.Intune.ConfigurationPolicyCache]::GetByTemplateId($id)
+            if ($null -ne $policies)
+            {
+                $cacheValue += $policies
+            }
+        }
+
+        if ($cacheValue.Count -eq 0)
         {
             # A missing entry means the template has no policies
             return ,@()
@@ -1804,6 +1813,156 @@ function Get-M365DSCSettingCatalogTemplate
 
 <#
 .SYNOPSIS
+    Returns the templateId of the baseline version a policy is created or updated with.
+
+.DESCRIPTION
+    Uses the requested version. Without one, an existing policy keeps its version and a new policy
+    gets the default version.
+
+.PARAMETER BaselineTemplates
+    Specifies the supported versions, with the templateId as key and the version as value.
+
+.PARAMETER DefaultVersion
+    Specifies the version of a new policy.
+
+.PARAMETER BaselineVersion
+    Specifies the version from the configuration.
+
+.PARAMETER CurrentInstance
+    Specifies the current values of the policy.
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCIntuneBaselineTemplateId
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.IDictionary]
+        $BaselineTemplates,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $DefaultVersion,
+
+        [Parameter()]
+        [System.String]
+        $BaselineVersion,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $CurrentInstance
+    )
+
+    $version = $BaselineVersion
+    if ([System.String]::IsNullOrEmpty($version) -and $CurrentInstance.Ensure -eq 'Present')
+    {
+        $version = $CurrentInstance.BaselineVersion
+        if ([System.String]::IsNullOrEmpty($version))
+        {
+            throw "The policy '$($CurrentInstance.DisplayName)' uses a baseline version that is not supported. " +
+                "Specify BaselineVersion to move it to one of these versions: $($BaselineTemplates.Values -join ', ')."
+        }
+    }
+
+    if ([System.String]::IsNullOrEmpty($version))
+    {
+        $version = $DefaultVersion
+    }
+
+    return $BaselineTemplates.Keys | Where-Object -FilterScript { $BaselineTemplates[$_] -eq $version }
+}
+
+<#
+.SYNOPSIS
+    Checks that the settings of a configuration exist in a baseline version.
+
+.DESCRIPTION
+    Throws when the configuration specifies a version where the property is not supported in.
+    Otherwise it writes a warning, because the version then comes from the policy or from the default.
+
+.PARAMETER Settings
+    Specifies the settings, with the property name as key.
+
+.PARAMETER TemplateId
+    Specifies the templateId of the baseline version.
+
+.PARAMETER BaselineVersion
+    Specifies the version from the configuration.
+
+.PARAMETER Scope
+    Specifies whether the settings belong to the device or to the user part of the baseline.
+#>
+function Confirm-M365DSCIntuneBaselineSetting
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Collections.IDictionary]
+        $Settings,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $TemplateId,
+
+        [Parameter()]
+        [System.String]
+        $BaselineVersion,
+
+        [Parameter()]
+        [ValidateSet('All', 'Device', 'User')]
+        [System.String]
+        $Scope = 'All'
+    )
+
+    if ($null -eq $Settings -or $Settings.Count -eq 0)
+    {
+        return
+    }
+
+    Initialize-M365DSCDllLoader -ErrorAction Stop
+
+    $definitions = [System.Collections.Generic.List[System.Object]]::new()
+    foreach ($template in (Get-M365DSCSettingCatalogTemplate -TemplateId $TemplateId))
+    {
+        # The root setting decides the scope, a user setting can have children of the device scope
+        $isUserTemplate = $template.SettingInstanceTemplate.SettingDefinitionId -like 'user_*'
+        if ($Scope -eq 'All' -or ($Scope -eq 'User') -eq $isUserTemplate)
+        {
+            $definitions.AddRange([System.Object[]] $template.SettingDefinitions)
+        }
+    }
+
+    $settingNames = @()
+    foreach ($definition in $definitions)
+    {
+        $name = [Microsoft365DSC.Intune.SettingsCatalogHelper]::GetSettingName($definition, $definitions)
+        $settingNames += $name
+        # A group of settings with the name of its parent is exposed without the parent prefix
+        $settingNames += $name -replace '^(.+)_\1$', '$1'
+    }
+
+    $unknown = @($Settings.Keys | Where-Object -FilterScript { $_ -notin $settingNames } | Sort-Object)
+    if ($unknown.Count -eq 0)
+    {
+        return
+    }
+
+    $message = "The baseline version of the policy does not have these settings: $($unknown -join ', ')."
+    if (-not [System.String]::IsNullOrEmpty($BaselineVersion))
+    {
+        throw $message
+    }
+    Write-Warning -Message "$message They are ignored."
+}
+
+<#
+.SYNOPSIS
     Exports Intune setting catalog settings into DSC hashtable format.
 
 .DESCRIPTION
@@ -1856,7 +2015,8 @@ function Export-IntuneSettingCatalogPolicySettings
 
 .DESCRIPTION
     Builds a policy update payload and sends it to the Intune configuration policy endpoint.
-    Optional template and creation source values are included only when supplied.
+    Optional template and creation source values are included only when supplied. The policy keeps
+    its description and its role scope tags when they are $null.
 
 .PARAMETER DeviceConfigurationPolicyId
     Specifies the identifier of the configuration policy to update.
@@ -1903,7 +2063,8 @@ function Update-IntuneDeviceConfigurationPolicy
         $Name,
 
         [Parameter()]
-        [System.String]
+        [AllowNull()]
+        [System.Object]
         $Description,
 
         [Parameter()]
@@ -1935,6 +2096,19 @@ function Update-IntuneDeviceConfigurationPolicy
     try
     {
         $Uri = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/configurationPolicies/$DeviceConfigurationPolicyId"
+
+        if ($null -eq $Description -or $null -eq $RoleScopeTagIds)
+        {
+            $currentPolicy = Invoke-MgGraphRequest -Method GET -Uri "$Uri`?`$select=description,roleScopeTagIds" -ErrorAction Stop
+            if ($null -eq $Description)
+            {
+                $Description = $currentPolicy.description
+            }
+            if ($null -eq $RoleScopeTagIds)
+            {
+                $RoleScopeTagIds = $currentPolicy.roleScopeTagIds
+            }
+        }
 
         $policy = @{
             'name'            = $Name
@@ -2389,6 +2563,7 @@ function Clear-M365DSCIntuneAssignmentFilterCache
 
 Export-ModuleMember -Function @(
     'Clear-M365DSCIntuneAssignmentFilterCache',
+    'Confirm-M365DSCIntuneBaselineSetting',
     'ConvertFrom-IntuneMobileAppAssignment',
     'ConvertFrom-IntunePolicyAssignment',
     'ConvertTo-IntuneMobileAppAssignment',
@@ -2399,6 +2574,7 @@ Export-ModuleMember -Function @(
     'Get-IntuneSettingCatalogPolicySetting',
     'Get-M365DSCExportCachedConfigurationPolicies',
     'Get-M365DSCSettingCatalogTemplate',
+    'Get-M365DSCIntuneBaselineTemplateId',
     'Get-M365DSCIntuneDeviceConfigurationSettings',
     'Get-M365DSCIntuneExpandedAssignments',
     'Get-M365DSCIntuneGroup',

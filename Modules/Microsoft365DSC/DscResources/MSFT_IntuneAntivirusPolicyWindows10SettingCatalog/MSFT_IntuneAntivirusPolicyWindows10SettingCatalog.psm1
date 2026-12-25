@@ -820,12 +820,9 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
 
     [System.Collections.Hashtable] GetCompareParameters()
     {
-        return @{
-            CompareRules = @(
-                @{ Type = 'CheckAllSchemaProperties' }
-                @{ Type = 'Rename'; From = 'TamperProtection'; To = 'ControlledConfiguration' }
-            )
-        }
+        $compareParameters = $this.GetSettingsCatalogCompareParameters()
+        $compareParameters.CompareRules += @{ Type = 'Rename'; From = 'TamperProtection'; To = 'ControlledConfiguration' }
+        return $compareParameters
     }
 }
 

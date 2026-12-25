@@ -122,6 +122,23 @@
     to `KioskModeAppPositions`.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
+* IntuneSecurityBaselineMicrosoft365AppsForEnterprise
+  * Added property `BaselineVersion` with support for the version 2512.
+  * Fixed an issue where `Set()` changed the baseline version of an existing policy.
+  * Fixed an issue where `Get()` did not return some settings of a policy that contains
+    only a part of the baseline.
+* IntuneSecurityBaselineMicrosoftEdge
+  * Added property `BaselineVersion` with support for the versions 128 and 139.
+  * Added setting `EnableUnsafeSwiftShader`.
+  * Fixed an issue where `Set()` changed the baseline version of an existing policy.
+  * Fixed an issue where `Get()` did not return some settings of a policy that contains
+    only a part of the baseline.
+* IntuneSecurityBaselineWindows10
+  * Added property `BaselineVersion` with support for the versions 25H2 and 26H2.
+  * Added setting `ConfigureWindowsReadyPrintDriverRanking`.
+  * Fixed an issue where `Set()` changed the baseline version of an existing policy.
+  * Fixed an issue where `Get()` did not return some settings of a policy that contains
+    only a part of the baseline.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings
@@ -228,6 +245,12 @@
     were not reported as drift.
   * Fixed an issue where nested values that are set in the configuration and missing in the
     tenant were not reported as drift.
+  * Fixed an issue where Intune policies could not be created or updated when
+    `RoleScopeTagIds` was not specified.
+  * Fixed an issue where Intune settings catalog resources reported drift for `Description`
+    and `RoleScopeTagIds` when they were not specified.
+  * Fixed an issue where an update of an Intune settings catalog policy cleared its
+    description when `Description` was not specified.
 
 # 2.26.1223.1
 

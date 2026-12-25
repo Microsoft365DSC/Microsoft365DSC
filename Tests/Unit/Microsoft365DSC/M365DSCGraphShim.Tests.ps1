@@ -249,6 +249,20 @@ Describe 'M365DSCGraphShim' {
         }
     }
 
+    Context 'ConvertTo-M365DSCGraphShimBody with a body' {
+        It 'Leaves out scope tags that are null and keeps every other value' {
+            $body = InModuleScope -ModuleName M365DSCGraphShim {
+                ConvertTo-M365DSCGraphShimBody -BodyParameter @{ Name = 'Phoenix'; Description = $null; RoleScopeTagIds = $null }
+                ConvertTo-M365DSCGraphShimBody -BodyParameter @{ RoleScopeTagIds = @() }
+            }
+
+            $body[0].ContainsKey('roleScopeTagIds') | Should -BeFalse
+            $body[0].ContainsKey('description') | Should -BeTrue
+            $body[0].name | Should -Be 'Phoenix'
+            ConvertTo-Json $body[1] -Compress | Should -Be '{"roleScopeTagIds":[]}'
+        }
+    }
+
     Context 'ConvertTo-M365DSCGraphShimBody with switch parameters' {
         It 'Sends a switch parameter as a boolean' {
             $body = InModuleScope -ModuleName M365DSCGraphShim {

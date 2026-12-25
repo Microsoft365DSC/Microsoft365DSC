@@ -9,7 +9,7 @@ Describe 'Get-M365DSCIntuneTemplateBinding' {
     }
 
     It 'Reads both literal spellings and skips a resource that pins none' {
-        @($script:binding.Resource) | Should -Be @('TestCatalogAlt', 'TestCatalogPolicy')
+        @($script:binding.Resource) | Should -Be @('TestCatalogAlt', 'TestCatalogPolicy', 'TestCatalogVersion', 'TestCatalogVersion')
     }
 
     It 'Reads the templateReferenceId spelling' {
@@ -20,6 +20,11 @@ Describe 'Get-M365DSCIntuneTemplateBinding' {
     It 'Reads the policyTemplateId spelling' {
         @($script:binding | Where-Object -FilterScript { $_.Resource -eq 'TestCatalogAlt' }).TemplateId |
             Should -Be '22222222-2222-2222-2222-222222222222_1'
+    }
+
+    It 'Reads every version of a resource with several baseline versions' {
+        @($script:binding | Where-Object -Property Resource -EQ 'TestCatalogVersion').TemplateId |
+            Should -Be @('44444444-4444-4444-4444-444444444444_1', '44444444-4444-4444-4444-444444444444_2')
     }
 
     It 'Does not read an id that only appears inside a string' {
@@ -416,9 +421,10 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
                 '11111111-1111-1111-1111-111111111111_3' = New-ThinTemplate -Version 'Version 25H2'
             }
             $snapshot = New-CatalogSnapshot -Template $templates -Pinned ([ordered]@{ $script:templateId = New-PinnedTemplate })
+            $olderVersion = [PSCustomObject]@{ Resource = 'TestCatalogPolicy'; TemplateId = '11111111-1111-1111-1111-111111111111_1' }
 
             $findings = @(Compare-SettingsCatalog -Baseline $snapshot -Current $snapshot `
-                    -Binding $script:bindingRow -DeclaredProperty (New-DeclaredMap))
+                    -Binding (@($olderVersion) + $script:bindingRow) -DeclaredProperty (New-DeclaredMap))
 
             $findings | Should -HaveCount 1
             $findings[0].code | Should -Be 'CAT-TEMPLATE-VERSION'

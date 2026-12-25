@@ -37,6 +37,7 @@ Configuration Example
                     groupDisplayName = 'Intune Excluded Devices'
                 }
             )
+            BaselineVersion       = "26H2"
             Description           = 'Baseline hardening for corporate Windows workstations'
             DeviceSettings        = MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineWindows10
             {

@@ -6,11 +6,12 @@ BeforeDiscovery {
     $registry = Get-Content -Path $registryPath -Raw | ConvertFrom-Json
 
     $bindings = @(Get-M365DSCIntuneTemplateBinding -ResourcePath (Join-Path -Path $repositoryRoot -ChildPath 'Modules/Microsoft365DSC/DscResources')) |
+        Group-Object -Property Resource |
         ForEach-Object -Process {
             @{
-                ResourceName = $_.Resource
-                TemplateId   = $_.TemplateId
-                Registered   = $registry.PSObject.Properties[$_.Resource].Value
+                ResourceName = $_.Name
+                TemplateId   = $_.Group.TemplateId
+                Registered   = $registry.PSObject.Properties[$_.Name].Value
             }
         }
 
@@ -18,7 +19,7 @@ BeforeDiscovery {
 
 Describe 'IntuneTemplateRegistry' {
     Context 'Every resource that pins a template is registered' {
-        It "Should register '<ResourceName>' with the template it pins" -TestCases $bindings {
+        It "Should register '<ResourceName>' with the templates it pins" -TestCases $bindings {
             $Registered | Should -Be $TemplateId -Because "IntuneTemplateRegistry.json is a scrape of the resources (run Utilities/Build-IntuneTemplateRegistry.ps1)"
         }
     }
