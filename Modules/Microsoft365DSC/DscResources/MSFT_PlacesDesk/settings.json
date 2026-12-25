@@ -1,0 +1,119 @@
+{
+  "resourceName": "PlacesDesk",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "desk",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaPlaceAsDesk",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Address",
+      "reason": "NotConfigurable",
+      "note": "Graph rejects an address on a desk."
+    },
+    {
+      "name": "CustomProperties",
+      "reason": "Deferred",
+      "note": "The dictionary has no fixed set of keys."
+    },
+    {
+      "name": "MailboxDetails",
+      "reason": "NotConfigurable",
+      "note": "The mailbox can only be chosen when the desk is created."
+    },
+    {
+      "name": "ParentId",
+      "reason": "NotConfigurable",
+      "note": "The properties Building, Floor and Section identify the parent place."
+    },
+    {
+      "name": "PlaceId",
+      "reason": "ReadOnly",
+      "note": "The service assigns the identifier."
+    },
+    {
+      "name": "ServicePlans",
+      "reason": "ReadOnly",
+      "note": "The licenses of the tenant determine the value."
+    }
+  ],
+  "description": "This resource configures a desk of a section in Microsoft Places.",
+  "roles": {
+    "read": [],
+    "update": [
+      "Places Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Place.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Place.ReadWrite.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Place.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Place.ReadWrite.All"
+          }
+        ]
+      }
+    },
+    "exchange": {
+      "requiredRoles": {
+        "read": [],
+        "update": [
+          "Mail Recipients",
+          "TenantPlacesManagement"
+        ]
+      },
+      "requiredRoleGroups": {
+        "read": [],
+        "update": [
+          "Organization Management"
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Calendar"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Calendar",
+      "cmdlets": [
+        "Get-MgBetaPlaceAsBuilding",
+        "Get-MgBetaPlaceAsDesk",
+        "Get-MgBetaPlaceAsFloor",
+        "Get-MgBetaPlaceAsSection",
+        "New-MgBetaPlace",
+        "Remove-MgBetaPlace",
+        "Update-MgBetaPlace"
+      ]
+    }
+  ]
+}

@@ -132,6 +132,8 @@
   * Initial release.
 * PlacesBuilding
   * Initial release.
+* PlacesDesk
+  * Initial release.
 * PlacesFloor
   * Initial release.
 * PlacesSection

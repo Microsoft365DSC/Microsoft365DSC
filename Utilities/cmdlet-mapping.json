@@ -2302,6 +2302,22 @@
       }
     ]
   },
+  "Get-MgBetaPlaceAsDesk": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/desk",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/desk",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaPlaceAsFloor": {
     "SourceModule": "Microsoft.Graph.Beta.Calendar",
     "ApiVersion": "beta",

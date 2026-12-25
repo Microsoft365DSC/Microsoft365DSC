@@ -608,6 +608,7 @@
   "New-MgBetaPlace": "Microsoft.Graph.Beta.Calendar",
   "Remove-MgBetaPlace": "Microsoft.Graph.Beta.Calendar",
   "Update-MgBetaPlace": "Microsoft.Graph.Beta.Calendar",
+  "Get-MgBetaPlaceAsDesk": "Microsoft.Graph.Beta.Calendar",
   "Get-MgBetaPlaceAsFloor": "Microsoft.Graph.Beta.Calendar",
   "Get-MgBetaPlaceAsSection": "Microsoft.Graph.Beta.Calendar",
   "Get-MgGroupPlannerPlan": "Microsoft.Graph.Planner",
