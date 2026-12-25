@@ -3252,6 +3252,22 @@
       }
     ]
   },
+  "Get-MgPlaceAsFloor": {
+    "SourceModule": "Microsoft.Graph.Calendar",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/floor",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/floor",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Get-MgPlannerPlanBucket": {
     "SourceModule": "Microsoft.Graph.Planner",
     "ApiVersion": "v1.0",

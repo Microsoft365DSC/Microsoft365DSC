@@ -608,6 +608,7 @@
   "New-MgPlace": "Microsoft.Graph.Calendar",
   "Remove-MgPlace": "Microsoft.Graph.Calendar",
   "Update-MgPlace": "Microsoft.Graph.Calendar",
+  "Get-MgPlaceAsFloor": "Microsoft.Graph.Calendar",
   "Get-MgGroupPlannerPlan": "Microsoft.Graph.Planner",
   "Get-MgPlannerPlanBucket": "Microsoft.Graph.Planner",
   "New-MgPlannerBucket": "Microsoft.Graph.Planner",

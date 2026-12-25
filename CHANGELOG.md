@@ -128,6 +128,8 @@
   * Initial release.
 * PlacesBuilding
   * Initial release.
+* PlacesFloor
+  * Initial release.
 * PlacesTenantSettings
   * Initial release.
 * SCAutoSensitivityLabelPolicy
