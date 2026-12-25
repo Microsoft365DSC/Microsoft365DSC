@@ -126,6 +126,11 @@
     to `KioskModeAppPositions`.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
+* IntuneSecurityBaselineDefenderForEndpoint
+  * Added the general Windows Firewall settings and those of the domain, private and public
+    profile.
+  * Fixed an issue where `Get()` did not return some settings of a policy that contains
+    only a part of the baseline.
 * IntuneSecurityBaselineMicrosoft365AppsForEnterprise
   * Added property `BaselineVersion` with support for the version 2512.
   * Fixed an issue where `Set()` changed the baseline version of an existing policy.

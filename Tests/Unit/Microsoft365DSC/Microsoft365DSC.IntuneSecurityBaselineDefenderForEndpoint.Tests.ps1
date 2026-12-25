@@ -225,7 +225,117 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             }
                         }
                     }
+                    @{
+                        Id = '10'
+                        SettingDefinitions = @(
+                            @{
+                                Id = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall'
+                                Name = 'EnableFirewall'
+                                OffsetUri = '/MdmStore/DomainProfile/EnableFirewall'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition'
+                                options = @(
+                                    @{
+                                        name = 'Enable Firewall'
+                                        itemId = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall_true'
+                                        optionValue = @{
+                                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
+                                            value = 'true'
+                                        }
+                                    }
+                                )
+                            },
+                            @{
+                                Id = 'vendor_msft_firewall_mdmstore_domainprofile_logmaxfilesize'
+                                Name = 'LogMaxFileSize'
+                                OffsetUri = '/MdmStore/DomainProfile/LogMaxFileSize'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingDefinition'
+                                dependentOn = @(
+                                    @{
+                                        dependentOn = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall_true'
+                                        parentSettingId = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall'
+                                    }
+                                )
+                            }
+                        )
+                        SettingInstance = @{
+                            SettingDefinitionId = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall'
+                            SettingInstanceTemplateReference = @{
+                                SettingInstanceTemplateId = 'fa5d2aa9-6fff-46dd-80e7-d4587656d956'
+                            }
+                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+                            choiceSettingValue = @{
+                                children = @(
+                                    @{
+                                        '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
+                                        settingDefinitionId = 'vendor_msft_firewall_mdmstore_domainprofile_logmaxfilesize'
+                                        simpleSettingValue = @{
+                                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationIntegerSettingValue'
+                                            value = 16384
+                                        }
+                                    }
+                                )
+                                value = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall_true'
+                            }
+                        }
+                    }
+                    @{
+                        Id = '11'
+                        SettingDefinitions = @(
+                            @{
+                                Id = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall'
+                                Name = 'EnableFirewall'
+                                OffsetUri = '/MdmStore/PublicProfile/EnableFirewall'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition'
+                                options = @(
+                                    @{
+                                        name = 'Enable Firewall'
+                                        itemId = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall_true'
+                                        optionValue = @{
+                                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
+                                            value = 'true'
+                                        }
+                                    }
+                                )
+                            },
+                            @{
+                                Id = 'vendor_msft_firewall_mdmstore_publicprofile_logmaxfilesize'
+                                Name = 'LogMaxFileSize'
+                                OffsetUri = '/MdmStore/PublicProfile/LogMaxFileSize'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingDefinition'
+                                dependentOn = @(
+                                    @{
+                                        dependentOn = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall_true'
+                                        parentSettingId = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall'
+                                    }
+                                )
+                            }
+                        )
+                        SettingInstance = @{
+                            SettingDefinitionId = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall'
+                            SettingInstanceTemplateReference = @{
+                                SettingInstanceTemplateId = 'b5b9150d-fcbb-43bf-bd5a-969811ed6ca2'
+                            }
+                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+                            choiceSettingValue = @{
+                                children = @(
+                                    @{
+                                        '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
+                                        settingDefinitionId = 'vendor_msft_firewall_mdmstore_publicprofile_logmaxfilesize'
+                                        simpleSettingValue = @{
+                                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationIntegerSettingValue'
+                                            value = 16384
+                                        }
+                                    }
+                                )
+                                value = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall_true'
+                            }
+                        }
+                    }
                 )
+            }
+
+            Mock -CommandName Get-M365DSCSettingCatalogTemplate -MockWith {
+                return @()
             }
 
             Mock -CommandName Update-DeviceConfigurationPolicyAssignment -MockWith {
@@ -282,6 +392,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Description = "My Test"
                     deviceSettings = ([MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineDefenderForEndpoint] @{
+                        DomainProfile_EnableFirewall = 'true'
+                        DomainProfile_LogMaxFileSize = 16384
+                        PublicProfile_EnableFirewall = 'true'
+                        PublicProfile_LogMaxFileSize = 16384
                         BlockExecutionOfPotentiallyObfuscatedScripts = 'off'
                         BlockWin32APICallsFromOfficeMacros = 'warn'
                         AllowRealtimeMonitoring = 1
@@ -325,6 +439,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Description = "My Test"
                     deviceSettings = ([MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineDefenderForEndpoint] @{
+                        DomainProfile_EnableFirewall = 'true'
+                        DomainProfile_LogMaxFileSize = 16384
+                        PublicProfile_EnableFirewall = 'true'
+                        PublicProfile_LogMaxFileSize = 16384
                         BlockExecutionOfPotentiallyObfuscatedScripts = 'off'
                         BlockWin32APICallsFromOfficeMacros = 'warn'
                         AllowRealtimeMonitoring = 1
@@ -366,6 +484,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Description = "My Test"
                     deviceSettings = ([MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineDefenderForEndpoint] @{
+                        DomainProfile_EnableFirewall = 'true'
+                        DomainProfile_LogMaxFileSize = 16384
+                        PublicProfile_EnableFirewall = 'true'
+                        PublicProfile_LogMaxFileSize = 16384
                         BlockExecutionOfPotentiallyObfuscatedScripts = 'off'
                         BlockWin32APICallsFromOfficeMacros = 'warn'
                         AllowRealtimeMonitoring = 1
@@ -399,6 +521,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Description = "My Test"
                     deviceSettings = ([MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineDefenderForEndpoint] @{
+                        DomainProfile_EnableFirewall = 'true'
+                        DomainProfile_LogMaxFileSize = 16384
+                        PublicProfile_EnableFirewall = 'true'
+                        PublicProfile_LogMaxFileSize = 16384
                         BlockExecutionOfPotentiallyObfuscatedScripts = 'off'
                         BlockWin32APICallsFromOfficeMacros = 'warn'
                         AllowRealtimeMonitoring = 1
@@ -439,7 +565,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneSecurityBaselineDefenderForEndpoint' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'DomainProfile_LogMaxFileSize\s+= 16384'
             }
         }
     }
