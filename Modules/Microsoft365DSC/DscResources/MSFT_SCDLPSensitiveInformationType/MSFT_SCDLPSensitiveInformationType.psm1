@@ -179,7 +179,7 @@ class SCDLPSensitiveInformationType : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the DLPSensitiveInformationType with Name {$($this.Name)}"
-            Remove-DLPSensitiveInformationType -Identity $currentInstance.Identity
+            Remove-DLPSensitiveInformationType -Identity $currentInstance.Identity -Confirm:$false
         }
     }
 

@@ -173,7 +173,7 @@ class SCRoleGroupMember : M365DSCResourceBase
                 elseif ($difference.SideIndicator -eq '<=')
                 {
                     Write-Verbose -Message "Removing Member {$($difference.InputObject)} from Role Group {$($this.Name)}"
-                    Remove-RoleGroupMember -Identity $this.Name -Member $($difference.InputObject)
+                    Remove-RoleGroupMember -Identity $this.Name -Member $($difference.InputObject) -Confirm:$false
                 }
             }
         }
@@ -183,7 +183,7 @@ class SCRoleGroupMember : M365DSCResourceBase
             foreach ($member in $this.Members)
             {
                 Write-Verbose -Message "Removing Member {$member} from Role Group {$($this.Name)}"
-                Remove-RoleGroupMember -Identity $this.Name -Member $member
+                Remove-RoleGroupMember -Identity $this.Name -Member $member -Confirm:$false
             }
         }
     }

@@ -129,7 +129,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXODnssecForVerifiedDomain' -Property $testParams).Set()
-                Should -Invoke -CommandName Disable-DnssecForVerifiedDomain -Exactly 1
+                Should -Invoke -CommandName Disable-DnssecForVerifiedDomain -Exactly 1 -ParameterFilter { $Confirm -eq $false }
             }
         }
 

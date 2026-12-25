@@ -134,7 +134,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Disabling SmtpDaneInbound for {$($this.DomainName)}"
-            $response = Disable-SmtpDaneInbound -DomainName $currentInstance.DomainName -ErrorAction Stop
+            $response = Disable-SmtpDaneInbound -DomainName $currentInstance.DomainName -Confirm:$false -ErrorAction Stop
             if ($response.Result -eq 'Error')
             {
                 throw "Error disabling SmtpDaneInbound for DomainName '$($this.DomainName)': $($response.ErrorData)"

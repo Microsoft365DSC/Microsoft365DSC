@@ -122,7 +122,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should disable SmtpDaneInbound from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOSmtpDaneInbound' -Property $testParams).Set()
-                Should -Invoke -CommandName Disable-SmtpDaneInbound -Exactly 1
+                Should -Invoke -CommandName Disable-SmtpDaneInbound -Exactly 1 -ParameterFilter { $Confirm -eq $false }
 
                 Mock -CommandName Disable-SmtpDaneInbound -MockWith {
                     return [PSCustomObject]@{

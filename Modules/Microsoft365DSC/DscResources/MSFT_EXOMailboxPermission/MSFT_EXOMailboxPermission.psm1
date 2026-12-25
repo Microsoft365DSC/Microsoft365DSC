@@ -156,7 +156,7 @@ class EXOMailboxPermission : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Removing permission for user {$($this.User)} on Mailbox {$($this.Identity)}"
-            Remove-MailboxPermission @instanceParams
+            Remove-MailboxPermission @instanceParams -Confirm:$false
         }
     }
 

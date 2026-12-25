@@ -3136,6 +3136,10 @@ function Disable-DnssecForVerifiedDomain
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm,
+
+        [Parameter()]
         [System.Object]
         $DomainName
     )

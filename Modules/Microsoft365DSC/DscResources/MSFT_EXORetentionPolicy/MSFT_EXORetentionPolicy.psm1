@@ -155,7 +155,7 @@ class EXORetentionPolicy : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Remove-RetentionPolicy -Identity $this.Identity -Force
+            Remove-RetentionPolicy -Identity $this.Identity -Force -Confirm:$false
         }
     }
 

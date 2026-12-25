@@ -160,7 +160,7 @@ class EXOManagementScope : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Remove-ManagementScope -Identity $this.Identity
+            Remove-ManagementScope -Identity $this.Identity -Confirm:$false
         }
     }
 

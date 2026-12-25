@@ -1373,7 +1373,11 @@ function Disable-EOPProtectionPolicyRule
     Param(
         [Parameter()]
         [System.String]
-        $Identity
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
     )
 }
 
@@ -1393,7 +1397,11 @@ function Disable-SmtpDaneInbound
     Param(
         [Parameter()]
         [System.String]
-        $DomainName
+        $DomainName,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
     )
 }
 

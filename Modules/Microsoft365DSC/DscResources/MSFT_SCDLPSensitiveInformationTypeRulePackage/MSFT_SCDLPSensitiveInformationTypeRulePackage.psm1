@@ -135,7 +135,7 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing a DLPSensitiveInformationTypeRulePackage with RuleCollectionName $($this.Name)"
-            Remove-DLPSensitiveInformationTypeRulePackage -Identity $currentInstance.Identity
+            Remove-DLPSensitiveInformationTypeRulePackage -Identity $currentInstance.Identity -Confirm:$false
         }
     }
 

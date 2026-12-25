@@ -190,7 +190,7 @@ class EXOEOPProtectionPolicyRule : M365DSCResourceBase
                 }
                 else
                 {
-                    Disable-EOPProtectionPolicyRule -Identity $this.Identity
+                    Disable-EOPProtectionPolicyRule -Identity $this.Identity -Confirm:$false
                 }
             }
 
