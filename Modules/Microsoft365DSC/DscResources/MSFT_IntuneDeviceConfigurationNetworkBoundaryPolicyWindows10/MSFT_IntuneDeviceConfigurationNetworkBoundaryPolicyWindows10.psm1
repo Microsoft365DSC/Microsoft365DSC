@@ -360,93 +360,14 @@ class IntuneDeviceConfigurationNetworkBoundaryPolicyWindows10 : M365DSCResourceB
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.WindowsNetworkIsolationPolicy)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'WindowsNetworkIsolationPolicy'
-                            CimInstanceName = 'MicrosoftGraphWindowsNetworkIsolationPolicy'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'EnterpriseCloudResources'
-                            CimInstanceName = 'MicrosoftGraphProxiedDomain'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'EnterpriseIPRanges'
-                            CimInstanceName = 'MicrosoftGraphIpRange'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WindowsNetworkIsolationPolicy `
-                        -CIMInstanceName 'MicrosoftGraphwindowsNetworkIsolationPolicy' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WindowsNetworkIsolationPolicy = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsNetworkIsolationPolicy') | Out-Null
-                    }
-                }
-                if ($Results.DeviceManagementApplicabilityRuleDeviceMode)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleDeviceMode -CIMInstanceName DeviceManagementApplicabilityRuleDeviceMode
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleDeviceMode = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleDeviceMode') | Out-Null
-                    }
-                }
-                if ($Results.DeviceManagementApplicabilityRuleOsEdition)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleOsEdition -CIMInstanceName DeviceManagementApplicabilityRuleOsEdition
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsEdition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsEdition') | Out-Null
-                    }
-                }
-                if ($Results.DeviceManagementApplicabilityRuleOsVersion)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleOsVersion -CIMInstanceName DeviceManagementApplicabilityRuleOsVersion
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsVersion = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsVersion') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('WindowsNetworkIsolationPolicy', 'DeviceManagementApplicabilityRuleDeviceMode', 'DeviceManagementApplicabilityRuleOsEdition', 'DeviceManagementApplicabilityRuleOsVersion', 'Assignments') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

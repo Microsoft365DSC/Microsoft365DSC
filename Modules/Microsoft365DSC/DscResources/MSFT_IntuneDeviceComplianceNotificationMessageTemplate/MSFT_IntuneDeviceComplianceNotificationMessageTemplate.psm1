@@ -345,26 +345,14 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.LocalizedNotificationMessages)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.LocalizedNotificationMessages) -CIMInstanceName DeviceManagementNotificationMessageTemplate
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.LocalizedNotificationMessages = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LocalizedNotificationMessages') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('LocalizedNotificationMessages') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

@@ -320,40 +320,14 @@ class IntuneWindowsUpdateForBusinessQualityUpdateProfileWindows10 : M365DSCResou
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ExpeditedUpdateSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExpeditedUpdateSettings `
-                        -CIMInstanceName 'MicrosoftGraphexpeditedWindowsQualityUpdateSettings'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExpeditedUpdateSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExpeditedUpdateSettings') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ExpeditedUpdateSettings', 'Assignments') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

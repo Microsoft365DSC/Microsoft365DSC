@@ -546,56 +546,14 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($params)
 
-                if ($Results.DefinitionValues)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Definition'
-                            CimInstanceName = 'MSFT_IntuneGroupPolicyDefinitionValueDefinition'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'PresentationValues'
-                            CimInstanceName = 'MSFT_IntuneGroupPolicyDefinitionValuePresentationValue'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'KeyValuePairValues'
-                            CimInstanceName = 'MSFT_IntuneGroupPolicyDefinitionValuePresentationValueKeyValuePair'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DefinitionValues `
-                        -CIMInstanceName IntuneGroupPolicyDefinitionValue `
-                        -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DefinitionValues = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DefinitionValues') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
+
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'DefinitionValues', 'PresentationValues', 'KeyValuePairValues') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

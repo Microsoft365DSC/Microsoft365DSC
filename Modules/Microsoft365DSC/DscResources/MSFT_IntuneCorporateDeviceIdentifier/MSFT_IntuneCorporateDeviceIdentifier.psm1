@@ -351,38 +351,14 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
                 Write-M365DSCHost -Message "    |---[1/1] Corporate Device Identifiers ($($Results.Devices.Count) devices)" -CommitWrite
 
-                # Handle complex type conversion for Devices array
-                if ($Results.Devices)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Devices'
-                            CimInstanceName = 'MSFT_IntuneDeviceIdentifier'
-                            IsRequired      = $False
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Devices `
-                        -CIMInstanceName 'MSFT_IntuneDeviceIdentifier' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Devices = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Devices') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Devices')
+                    -NoEscape $complexProperties
 
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

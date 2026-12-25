@@ -426,69 +426,14 @@ class IntuneMobileAppsLobAppAndroid : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.Categories)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Categories `
-                        -CIMInstanceName 'DeviceManagementMobileAppCategory'
-
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Categories = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Categories') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.MinimumSupportedOperatingSystem)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.MinimumSupportedOperatingSystem `
-                        -CIMInstanceName 'MicrosoftGraphAndroidMinimumOperatingSystem'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.MinimumSupportedOperatingSystem = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MinimumSupportedOperatingSystem') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.LargeIcon)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LargeIcon `
-                        -CIMInstanceName 'DeviceManagementMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LargeIcon = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LargeIcon') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementMobileAppAssignment
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'Categories', 'MinimumSupportedOperatingSystem', 'LargeIcon') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

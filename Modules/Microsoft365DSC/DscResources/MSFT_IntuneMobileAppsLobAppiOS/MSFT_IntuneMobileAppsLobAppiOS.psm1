@@ -465,78 +465,14 @@ class IntuneMobileAppsLobAppiOS : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ApplicableDeviceType)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ApplicableDeviceType `
-                        -CIMInstanceName 'MicrosoftGraphIosDeviceType'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ApplicableDeviceType = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ApplicableDeviceType') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.MinimumSupportedOperatingSystem)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.MinimumSupportedOperatingSystem `
-                        -CIMInstanceName 'MicrosoftGraphIosMinimumOperatingSystem'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.MinimumSupportedOperatingSystem = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MinimumSupportedOperatingSystem') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.LargeIcon)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LargeIcon `
-                        -CIMInstanceName 'DeviceManagementMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LargeIcon = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LargeIcon') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AssignmentSettings'
-                            CIMInstanceName = 'DeviceManagementLobAppiOSAssignmentSettings'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName DeviceManagementLobAppiOSAssignment `
-                        -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'ApplicableDeviceType', 'MinimumSupportedOperatingSystem', 'LargeIcon') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

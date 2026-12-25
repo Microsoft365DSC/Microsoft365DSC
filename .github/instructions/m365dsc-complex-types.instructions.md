@@ -331,7 +331,8 @@ $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetRe
 
 - Pass the returned names to `-NoEscape`. Without it, the export escapes the converted text and corrupts the output.
 - A complex property without content is removed from `$Results`.
-- Use `ConvertComplexProperties($Results, $true)` when the export must contain an empty collection, for example `UnallowedApp = @()`.
+- Use `ConvertComplexProperties($Results, $true)` when the export must contain every empty collection, for example `UnallowedApp = @()`.
+- Use `ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))` when only the listed properties must be exported as an empty collection. This is the usual form for Intune resources with assignments.
 - Existing resources that call `Get-M365DSCDRGComplexTypeToString` with a `$complexMapping` array keep working. Do not use that pattern in new resources.
 
 ## ID-to-DisplayName Resolution

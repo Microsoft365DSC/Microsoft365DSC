@@ -438,96 +438,14 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.Autopatch)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Autopatch `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcProvisioningPolicyAutopatch'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Autopatch = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Autopatch') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.AutopilotConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AutopilotConfiguration `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcAutopilotConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AutopilotConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AutopilotConfiguration') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DomainJoinConfigurations)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DomainJoinConfigurations `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcDomainJoinConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DomainJoinConfigurations = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DomainJoinConfigurations') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.WindowsSetting)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WindowsSetting `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcWindowsSetting'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WindowsSetting = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsSetting') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.WindowsSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WindowsSettings `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcWindowsSettings'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WindowsSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsSettings') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'Autopatch', 'AutopilotConfiguration', 'DomainJoinConfigurations', 'WindowsSetting', 'WindowsSettings') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

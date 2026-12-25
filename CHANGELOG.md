@@ -173,13 +173,24 @@
     `KioskModeManagedFolders` could not be retrieved.
   * Added the item type `#microsoft.graph.androidDeviceOwnerKioskModeManagedFolderReference`
     to `KioskModeAppPositions`.
+  * Fixed an issue where the `items` of folders in `KioskModeAppPositions` were
+    exported incorrectly.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
+* IntuneDeviceConfigurationPolicyiOS
+  * Fixed an issue where `managedApps` in `NetworkUsageRules` was exported
+    incorrectly.
+* IntuneDeviceConfigurationPolicyMacOS
+  * Fixed an issue where `appleEventsAllowedReceivers` in `PrivacyAccessControls`
+    was exported incorrectly.
 * IntuneDeviceEnrollmentPlatformRestriction
   * Fixed an issue where an unblocked `WindowsMobileRestriction` was not reverted to
     blocked.
 * IntuneDeviceFeaturesConfigurationPolicyIOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
+* IntuneDeviceFeaturesConfigurationPolicyMacOS
+  * Fixed an issue where `Configurations` in `MacOSSingleSignOnExtension` and
+    `SingleSignOnExtension` were exported incorrectly.
 * IntuneExploitProtectionPolicyWindows10SettingCatalog
   * Fixed an issue where a changed `DisplayName` was not applied.
 * IntuneSecurityBaselineDefenderForEndpoint

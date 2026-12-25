@@ -453,38 +453,14 @@ class IntuneDeviceControlPolicySetting : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.PrinterPolicySettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.PrinterPolicySettings -CIMInstanceName ReusablePrinterDeviceControlPolicySetting -IsArray
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.PrinterPolicySettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PrinterPolicySettings') | Out-Null
-                    }
-                }
-
-                if ($Results.StoragePolicySettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.StoragePolicySettings -CIMInstanceName ReusableStorageDeviceControlPolicySetting -IsArray
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.StoragePolicySettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('StoragePolicySettings') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('PrinterPolicySettings', 'StoragePolicySettings')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

@@ -404,52 +404,14 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.EnrollmentStatusScreenSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EnrollmentStatusScreenSettings `
-                        -CIMInstanceName 'MicrosoftGraphwindowsEnrollmentStatusScreenSettings'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EnrollmentStatusScreenSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnrollmentStatusScreenSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.OutOfBoxExperienceSetting)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.OutOfBoxExperienceSetting `
-                        -CIMInstanceName 'MicrosoftGraphoutOfBoxExperienceSetting'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.OutOfBoxExperienceSetting = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('OutOfBoxExperienceSetting') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
+
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('EnrollmentStatusScreenSettings', 'OutOfBoxExperienceSetting', 'Assignments') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)
