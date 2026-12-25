@@ -27,9 +27,20 @@
     `IssuerSubjectKeyIdentifier` was specified.
   * Deprecated the properties `Issuer` and `IssuerSubjectKeyIdentifier` of
     `TrustedCertificateAuthorities`.
+* AADEntitlementManagementAccessPackage
+  * Fixed an issue where incompatible groups and access packages could not be removed.
+  * Fixed an issue where incompatible groups and access packages that were not specified
+    were removed.
+  * Fixed an issue where changing the role of a resource referenced by display name
+    failed.
 * AADEntitlementManagementAccessPackageCatalogResource
   * Fixed an issue where `RegexPattern` was not returned and `IsSingleLine` was neither
     returned nor applied.
+* AADGroupsSettings
+  * Fixed an issue where the setting was created without the specified values.
+  * Fixed an issue where properties that were not specified were reset or caused an error.
+  * Fixed an issue where the allowed group was removed when `GroupCreationAllowedGroupName`
+    was not found.
 * AADNetworkAccessCloudFirewallPolicy
   * Initial release.
 * AADNetworkAccessForwardingPolicy
@@ -124,6 +135,9 @@
   * Initial release.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
+* EXOTransportRule
+  * Fixed an issue where `HeaderContainsMessageHeader` and `HeaderContainsWords` could not
+    be added to an existing rule and were removed when not specified.
 * IntuneDeviceConfigurationPolicyAndroidDeviceOwner
   * Fixed an issue where policies with `KioskModeAppPositions` or
     `KioskModeManagedFolders` could not be retrieved.
@@ -162,6 +176,13 @@
   * Initial release.
 * O365ExternalConnection
   * Added property `EnabledContentExperiences`.
+* O365OrgSettings
+  * Fixed an issue where `InstallationOptionsUpdateChannel` was only applied together with
+    the apps for Windows or Mac.
+  * Fixed an issue where setting only one of `PlannerAllowCalendarSharing` and
+    `AllowPlannerCopilot` turned off the other one.
+  * Fixed an issue where the installation options could not be set when no app was
+    enabled.
 * O365PeopleSettings
   * Initial release.
 * PlacesBuilding
@@ -178,6 +199,11 @@
   * Initial release.
 * PlacesWorkspace
   * Initial release.
+* PPTenantIsolationSettings
+  * Fixed an issue where existing rules were removed when using `RulesToInclude` or
+    `RulesToExclude`.
+  * Fixed an issue where the tenant isolation was turned off when `Enabled` was not
+    specified.
 * SCAutoSensitivityLabelPolicy
   * Added property `ExternalMailRightsManagementOwner`.
 * SCAutoSensitivityLabelRule
@@ -259,6 +285,9 @@
   * Added property `AssignmentBlockedForever`.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
+  * Fixed the URL of
+    `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef` and
+    `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef`.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
   * Fixed the resource generator leaving out the content of nested complex types in

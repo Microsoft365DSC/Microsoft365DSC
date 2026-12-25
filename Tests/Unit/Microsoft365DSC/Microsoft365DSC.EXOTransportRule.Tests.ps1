@@ -136,9 +136,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BetweenMemberOf1             = 'Sales Department'
                     BetweenMemberOf2             = 'Brokerage Department'
                     ExceptIfSubjectContainsWords = 'Press Release'
+                    HeaderContainsMessageHeader  = 'X-Contoso'
+                    HeaderContainsWords          = @('Confidential')
                     RejectMessageReasonText      = 'Messages sent between the Sales and Brokerage departments are strictly prohibited.'
                     Ensure                       = 'Present'
                     Credential                   = $Credential
+                }
+
+                Mock -CommandName Set-TransportRule -MockWith {
                 }
 
                 Mock -CommandName Get-TransportRule -MockWith {
@@ -156,20 +161,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'EXOTransportRule' -Property $testParams).Test() | Should -Be $false
             }
 
-            Mock -CommandName Set-TransportRule -MockWith {
-                return @{
-                    Name                         = 'Contoso Transport Rule'
-                    BetweenMemberOf1             = 'Sales Department'
-                    BetweenMemberOf2             = 'Brokerage Department'
-                    ExceptIfSubjectContainsWords = 'Press Release'
-                    RejectMessageReasonText      = 'Messages sent between the Sales and Brokerage departments are strictly prohibited.'
-                    Ensure                       = 'Present'
-                    Credential                   = $Credential
-                }
-            }
-
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOTransportRule' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-TransportRule -Exactly -Times 1 -ParameterFilter {
+                    $HeaderContainsMessageHeader -eq 'X-Contoso' -and $HeaderContainsWords -contains 'Confidential'
+                }
             }
         }
 

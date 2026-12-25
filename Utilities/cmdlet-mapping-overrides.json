@@ -129,6 +129,26 @@
       }
     ]
   },
+  "Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef": {
+    "Reason": "Find-MgGraphCommand reports /incompatibleAccessPackages/$ref, but the endpoint needs the id of the object in the path.",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/identityGovernance/entitlementManagement/accessPackages/{accessPackage-id}/incompatibleAccessPackages/{id}/$ref",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef": {
+    "Reason": "Find-MgGraphCommand reports /incompatibleGroups/$ref, but the endpoint needs the id of the object in the path.",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/identityGovernance/entitlementManagement/accessPackages/{accessPackage-id}/incompatibleGroups/{id}/$ref",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Update-MgBetaCopilotAdminPolicySetting": {
     "Reason": "The Graph SDK has no cmdlet for the Copilot policy settings, the shim defines it.",
     "Custom": true,

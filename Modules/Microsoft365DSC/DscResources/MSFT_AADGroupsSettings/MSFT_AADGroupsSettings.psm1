@@ -191,7 +191,7 @@ class AADGroupsSettings : M365DSCResourceBase
         $needToUpdate = $false
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            $Policy = New-MgBetaDirectorySetting -TemplateId '62375ab9-6b52-47ed-826b-58e47e0e304b' | Out-Null
+            $Policy = New-MgBetaDirectorySetting -TemplateId '62375ab9-6b52-47ed-826b-58e47e0e304b'
             $needToUpdate = $true
         }
         elseif ($currentPolicy.Ensure -eq 'Present')
@@ -201,72 +201,37 @@ class AADGroupsSettings : M365DSCResourceBase
 
         if (($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present') -or $needToUpdate)
         {
-            $groupObject = $null
+            $groupId = ''
             if (-not [System.String]::IsNullOrEmpty($this.GroupCreationAllowedGroupName))
             {
                 $groupObject = Get-MgGroup -Filter "DisplayName eq '$($this.GroupCreationAllowedGroupName -replace "'", "''")'"
-            }
-            $groupId = $null
-            if ($null -ne $groupObject)
-            {
+                if ($null -eq $groupObject)
+                {
+                    throw "Group {$($this.GroupCreationAllowedGroupName)} was not found. Cannot update the groups settings."
+                }
                 $groupId = $groupObject.Id
             }
 
-            $index = 0
+            $boundParameters = $this.GetBoundParameters()
             $newValues = $Policy.Values
             foreach ($property in $newValues)
             {
-                if ($property.Name -eq 'EnableGroupCreation')
+                if ($property.Name -eq 'GroupCreationAllowedGroupId')
                 {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'EnableGroupCreation' }
-                    $entry.value = $this.EnableGroupCreation.ToString().ToLower()
-                }
-                elseif ($property.Name -eq 'EnableMIPLabels')
-                {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'EnableMIPLabels' }
-                    $entry.value = $this.EnableMIPLabels.ToString().ToLower()
-                }
-                elseif ($property.Name -eq 'AllowGuestsToBeGroupOwner')
-                {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'AllowGuestsToBeGroupOwner' }
-                    $entry.value = $this.AllowGuestsToBeGroupOwner.ToString().ToLower()
-                }
-                elseif ($property.Name -eq 'AllowGuestsToAccessGroups')
-                {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'AllowGuestsToAccessGroups' }
-                    $entry.value = $this.AllowGuestsToAccessGroups.ToString().ToLower()
-                }
-                elseif ($property.Name -eq 'GuestUsageGuidelinesUrl')
-                {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'GuestUsageGuidelinesUrl' }
-                    $entry.value = $this.GuestUsageGuidelinesUrl
-                }
-                elseif ($property.Name -eq 'GroupCreationAllowedGroupId')
-                {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'GroupCreationAllowedGroupId' }
-                    $entry.value = [System.String]$groupId
-                }
-                elseif ($property.Name -eq 'AllowToAddGuests')
-                {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'AllowToAddGuests' }
-                    $entry.value = $this.AllowToAddGuests.ToString().ToLower()
-                }
-                elseif ($property.Name -eq 'UsageGuidelinesUrl')
-                {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'UsageGuidelinesUrl' }
-                    $entry.value = $this.UsageGuidelinesUrl
-                }
-                elseif ($property.Name -eq 'NewUnifiedGroupWritebackDefault')
-                {
-                    $entry = $newValues | Where-Object -FilterScript { $_.Name -eq 'NewUnifiedGroupWritebackDefault' }
-                    $newUnifiedGroupWritebackDefaultValue = $this.NewUnifiedGroupWritebackDefault
-                    if ($null -eq $newUnifiedGroupWritebackDefaultValue)
+                    if ($boundParameters.ContainsKey('GroupCreationAllowedGroupName'))
                     {
-                        $newUnifiedGroupWritebackDefaultValue = $false
+                        $property.value = $groupId
                     }
-                    $entry.value = $newUnifiedGroupWritebackDefaultValue.ToString().ToLower()
                 }
-                $index++
+                elseif ($boundParameters.ContainsKey($property.Name))
+                {
+                    $newValue = $boundParameters[$property.Name]
+                    if ($newValue -is [System.Boolean])
+                    {
+                        $newValue = $newValue.ToString().ToLower()
+                    }
+                    $property.value = $newValue
+                }
             }
 
             $body = @{

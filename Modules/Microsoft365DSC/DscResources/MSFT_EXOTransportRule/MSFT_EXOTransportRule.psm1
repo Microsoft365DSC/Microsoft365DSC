@@ -1001,34 +1001,14 @@ class EXOTransportRule : M365DSCResourceBase
         # CASE: Transport Rule exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentTransportRuleConfig.Ensure -eq 'Present')
         {
-            if ($null -ne $this.HeaderContainsMessageHeader -and $null -eq $currentTransportRuleConfig.HeaderContainsMessageHeader)
-            {
-                if (-not $SetTransportRuleParams.ContainsKey('HeaderContainsMessageHeader'))
-                {
-                    $SetTransportRuleParams.Add('HeaderContainsMessageHeader', $null)
-                }
-                else
-                {
-                    $SetTransportRuleParams.HeaderContainsMessageHeader = $null
-                }
-
-                if (-not $SetTransportRuleParams.ContainsKey('HeaderContainsWords'))
-                {
-                    $SetTransportRuleParams.Add('HeaderContainsWords', @())
-                }
-                else
-                {
-                    $SetTransportRuleParams.HeaderContainsWords = @()
-                }
-            }
-            elseif ([System.String]::IsNullOrEmpty($this.HeaderContainsMessageHeader))
+            if ([System.String]::IsNullOrEmpty($this.HeaderContainsMessageHeader))
             {
                 if ([System.String]::IsNullOrEmpty($currentTransportRuleConfig.HeaderContainsMessageHeader))
                 {
                     $SetTransportRuleParams.Remove('HeaderContainsMessageHeader') | Out-Null
                     $SetTransportRuleParams.Remove('HeaderContainsWords') | Out-Null
                 }
-                else
+                elseif ($SetTransportRuleParams.ContainsKey('HeaderContainsMessageHeader'))
                 {
                     $SetTransportRuleParams.HeaderContainsMessageHeader = $null
                     $SetTransportRuleParams.HeaderContainsWords = @()
