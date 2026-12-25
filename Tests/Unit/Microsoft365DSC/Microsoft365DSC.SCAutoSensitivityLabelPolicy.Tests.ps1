@@ -95,6 +95,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName New-AutoSensitivityLabelPolicy -Exactly 1
+
+                Mock -CommandName New-AutoSensitivityLabelPolicy -MockWith {
+                    throw 'Rejected'
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*Rejected*'
             }
         }
 
@@ -130,6 +135,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should return update from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-AutoSensitivityLabelPolicy -Exactly 1
+
+                Mock -CommandName Set-AutoSensitivityLabelPolicy -MockWith {
+                    throw 'Rejected'
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*Rejected*'
             }
 
             It 'Should return Present from the Get method' {
@@ -214,6 +224,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should remove update from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName Remove-AutoSensitivityLabelPolicy -Exactly 1
+
+                Mock -CommandName Remove-AutoSensitivityLabelPolicy -MockWith {
+                    throw 'Rejected'
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*Rejected*'
             }
 
             It 'Should return Present from the Get method' {

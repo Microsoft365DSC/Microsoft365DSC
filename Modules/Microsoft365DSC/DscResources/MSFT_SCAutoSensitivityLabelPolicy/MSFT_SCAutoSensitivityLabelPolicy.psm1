@@ -275,34 +275,21 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             $CreationParams.Remove('RemoveSharePointLocation') | Out-Null
             $CreationParams.Remove('RemoveSharePointLocationException') | Out-Null
 
-            try
-            {
-                New-AutoSensitivityLabelPolicy @CreationParams
-            }
-            catch
-            {
-                Write-Warning "New-AutoSensitivityLabelPolicy is not available in tenant $($this.Credential.UserName.Split('@')[0])"
-            }
-            try
-            {
-                Start-Sleep 5
-                $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
+            New-AutoSensitivityLabelPolicy @CreationParams
 
-                #Remove unused parameters for Set-Label cmdlet
-                $SetParams.Remove('Name') | Out-Null
-                $SetParams.Remove('ExchangeLocationException') | Out-Null
-                $SetParams.Remove('ExchangeLocation') | Out-Null
-                $SetParams.Remove('OneDriveLocation') | Out-Null
-                $SetParams.Remove('OneDriveLocationException') | Out-Null
-                $SetParams.Remove('SharePointLocation') | Out-Null
-                $SetParams.Remove('SharePointLocationException') | Out-Null
+            Start-Sleep 5
+            $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
 
-                Set-AutoSensitivityLabelPolicy @SetParams -Identity $this.Name
-            }
-            catch
-            {
-                Write-Warning "Set-AutoSensitivityLabelPolicy is not available in tenant $($this.Credential.UserName.Split('@')[0])"
-            }
+            #Remove unused parameters for Set-Label cmdlet
+            $SetParams.Remove('Name') | Out-Null
+            $SetParams.Remove('ExchangeLocationException') | Out-Null
+            $SetParams.Remove('ExchangeLocation') | Out-Null
+            $SetParams.Remove('OneDriveLocation') | Out-Null
+            $SetParams.Remove('OneDriveLocationException') | Out-Null
+            $SetParams.Remove('SharePointLocation') | Out-Null
+            $SetParams.Remove('SharePointLocationException') | Out-Null
+
+            Set-AutoSensitivityLabelPolicy @SetParams -Identity $this.Name
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
@@ -318,28 +305,14 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             $SetParams.Remove('SharePointLocation') | Out-Null
             $SetParams.Remove('SharePointLocationException') | Out-Null
 
-            try
-            {
-                Set-AutoSensitivityLabelPolicy @SetParams -Identity $this.Name
-            }
-            catch
-            {
-                Write-Warning "Set-AutoSensitivityLabelPolicy is not available in tenant $($this.Credential.UserName.Split('@')[0])"
-            }
+            Set-AutoSensitivityLabelPolicy @SetParams -Identity $this.Name
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
             # If the label exists and it shouldn't, simply remove it;Need to force deletoion
             Write-Verbose -Message "Deleting Auto Sensitivity label policy $($this.Name)."
 
-            try
-            {
-                Remove-AutoSensitivityLabelPolicy -Identity $this.Name -Confirm:$false
-            }
-            catch
-            {
-                Write-Warning "Remove-AutoSensitivityLabelPolicy is not available in tenant $($this.Credential.UserName.Split('@')[0])"
-            }
+            Remove-AutoSensitivityLabelPolicy -Identity $this.Name -Confirm:$false
         }
     }
 

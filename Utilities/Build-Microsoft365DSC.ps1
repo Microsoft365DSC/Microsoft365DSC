@@ -606,6 +606,47 @@ function Get-M365DSCComplexReference
 
 <#
 .SYNOPSIS
+    Returns the Exchange Online and Purview cmdlets of a resource that change the tenant.
+
+.DESCRIPTION
+    These cmdlets report a rejected change as a non-terminating error. The part sets their default
+    error action to Stop, so that Set() does not end successfully after a rejected change.
+#>
+function Get-M365DSCExchangeWriteCommand
+{
+    [CmdletBinding()]
+    [OutputType([System.String[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Text
+    )
+
+    if ($Text -notmatch "Connect\('(ExchangeOnline|SecurityComplianceCenter)'")
+    {
+        return @()
+    }
+
+    $ast = [System.Management.Automation.Language.Parser]::ParseInput($Text, [ref] $null, [ref] $null)
+    $commands = $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.CommandAst] }, $true)
+
+    $found = [System.Collections.Generic.HashSet[String]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($command in $commands)
+    {
+        $name = $command.GetCommandName()
+        if ($name -match '^(Add|Disable|Enable|New|Remove|Set|Start|Stop|Update)-' -and
+            $name -notmatch '-(M365DSC|Mg|NullEntries|Object$|Guid$|TimeSpan$|Sleep$|Member$)')
+        {
+            $null = $found.Add($name)
+        }
+    }
+
+    return [System.String[]] $found
+}
+
+<#
+.SYNOPSIS
     Returns name -> connected component id over the undirected reference graph.
 
 .DESCRIPTION
@@ -1027,6 +1068,26 @@ for ($bucket = 0; $bucket -lt $partSlices.Count; $bucket++)
         [void] $part.AppendLine(('using module .\_Types{0:D2}.psm1' -f $other))
     }
     [void] $part.AppendLine('')
+
+    $writeCommands = [System.Collections.Generic.SortedSet[String]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($resource in $slice)
+    {
+        foreach ($name in (Get-M365DSCExchangeWriteCommand -Text $resource.Text))
+        {
+            $null = $writeCommands.Add($name)
+        }
+    }
+
+    if ($writeCommands.Count -gt 0)
+    {
+        [void] $part.AppendLine('$PSDefaultParameterValues = @{')
+        foreach ($name in $writeCommands)
+        {
+            [void] $part.AppendLine("    '$($name):ErrorAction' = 'Stop'")
+        }
+        [void] $part.AppendLine('}')
+        [void] $part.AppendLine('')
+    }
 
     $partBlocks = [System.Collections.Generic.List[System.Object]]::new()
     foreach ($resource in $slice)
