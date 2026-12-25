@@ -38,6 +38,9 @@
     `TrustedCertificateAuthorities`.
 * AADConditionalAccessPolicy
   * Fixed an issue where unknown entries in `AuthenticationContexts` were skipped.
+* AADCrossTenantAccessPolicyConfigurationPartner
+  * Fixed an issue where a group target listed after a user target was sent as that user.
+  * Fixed an issue where outbound targets were returned as ids.
 * AADDeviceRegistrationPolicy
   * Fixed an issue where unresolved local administrators were logged as `AllowedToJoin`.
 * AADEntitlementManagementAccessPackage
@@ -72,6 +75,8 @@
 * AADRoleSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
+* AADServicePrincipal
+  * Fixed an issue where creation failed when `Owners` contained a service principal.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
 * ADOSecurityPolicy
@@ -124,6 +129,9 @@
     `UseMapiRichTextFormat` and `WebPage`.
 * EXOMailUser
   * Initial release.
+* EXOMobileDeviceMailboxPolicy
+  * Fixed an issue where `RequireEncryptedSMIMEMessages` returned and applied the value of
+    `RequireSignedSMIMEMessages`.
 * EXOOrganizationConfig
   * Added properties `AutoEnableArchiveMailbox`, `DefaultFolderPermissionRestricted`,
     `DLPWaitOnSendEnabled`, `DLPWaitOnSendTimeout`, `HybridRSVPEnabled`,
@@ -153,6 +161,10 @@
   * Initial release.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
+* IntuneAppControlForBusinessPolicyWindows10
+  * Fixed an issue where `RoleScopeTagIds` was not applied during creation.
+* IntuneDeviceConfigurationCustomPolicyiOS
+  * Fixed an issue where `RoleScopeTagIds` was not returned.
 * EXOTransportRule
   * Fixed an issue where `HeaderContainsMessageHeader` and `HeaderContainsWords` could not
     be added to an existing rule and were removed when not specified.
@@ -163,6 +175,13 @@
     to `KioskModeAppPositions`.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
+* IntuneDeviceEnrollmentPlatformRestriction
+  * Fixed an issue where an unblocked `WindowsMobileRestriction` was not reverted to
+    blocked.
+* IntuneDeviceFeaturesConfigurationPolicyIOS
+  * Fixed an issue where `RoleScopeTagIds` was not returned.
+* IntuneExploitProtectionPolicyWindows10SettingCatalog
+  * Fixed an issue where a changed `DisplayName` was not applied.
 * IntuneSecurityBaselineDefenderForEndpoint
   * Added the general Windows Firewall settings and those of the domain, private and public
     profile.
@@ -188,6 +207,8 @@
   * Added the Windows Firewall settings of the domain, private and public profile.
   * Fixed an issue where `Get()` did not return some settings of a policy that contains
     only a part of the baseline.
+  * Fixed an issue where policies with `MinDevicePasswordComplexCharacters` could not be
+    retrieved or updated.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings
@@ -230,6 +251,7 @@
     `ExceptIfDocumentNameMatchesWords` and `ExceptIfDocumentSizeOver`.
 * SCDLPCompliancePolicy
   * Added properties `EnforcementPlanes` and `Locations`.
+  * Fixed an issue where location exceptions were returned with their display name.
 * SCDLPComplianceRule
   * Added properties `AddRecipients`, `ApplyBrandingTemplate`, `ApplyHtmlDisclaimer`,
     `DocumentCreatedBy`, `DocumentMatchesPatterns`, `DocumentSizeOver`,

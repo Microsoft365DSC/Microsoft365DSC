@@ -74,6 +74,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicySetting -MockWith {
                 return @(
                     @{
+                        Id = '99'
+                            SettingDefinitions = @(
+                                @{
+                                    Id = 'device_vendor_msft_policy_config_devicelock_mindevicepasswordcomplexcharacters'
+                                    Name = 'MinDevicePasswordComplexCharacters'
+                                    OffsetUri = '/Config/DeviceLock/MinDevicePasswordComplexCharacters'
+                                    '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingDefinition'
+                                }
+                            )
+                            SettingInstance = @{
+                                SettingDefinitionId = 'device_vendor_msft_policy_config_devicelock_mindevicepasswordcomplexcharacters'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
+                                simpleSettingValue = @{
+                                    '@odata.type' = '#microsoft.graph.deviceManagementConfigurationIntegerSettingValue'
+                                    value = 3
+                                }
+                            }
+                    },
+                    @{
                         Id = '0'
                             SettingDefinitions = @(
                                 @{
@@ -766,6 +785,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         CSE_NOCHANGES10 = 1
                         CreatePageFile = @('*S-1-5-32-544')
                         HardenedUNCPaths_Pol_HardenedPaths = 1
+                        MinDevicePasswordComplexCharacters = 3
                         pol_hardenedpaths = @(
                             ([MSFT_MicrosoftGraphIntuneSettingsCatalogpol_hardenedpaths] @{
                                 value = "RequireMutualAuthentication=1,RequireIntegrity=1"

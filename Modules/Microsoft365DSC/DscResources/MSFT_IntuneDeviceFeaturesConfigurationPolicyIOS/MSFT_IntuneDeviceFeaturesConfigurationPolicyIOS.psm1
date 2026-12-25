@@ -211,6 +211,7 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
                 Id                       = $getValue.Id
                 Description              = $getValue.Description
                 DisplayName              = $getValue.DisplayName
+                RoleScopeTagIds          = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Ensure                   = 'Present'
                 AirPrintDestinations     = $this.ConvertComplexObjectToHashtableArray($getValue.airPrintDestinations)
                 AssetTagTemplate         = $getValue.assetTagTemplate

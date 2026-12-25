@@ -1777,10 +1777,6 @@ class IntuneSecurityBaselineWindows365 : M365DSCResourceBase
             {
                 $complexDeviceSettings.Add('MaxDevicePasswordFailedAttempts', $policySettings.DeviceSettings.maxDevicePasswordFailedAttempts)
             }
-            if ($null -ne $policySettings.DeviceSettings.minDevicePasswordComplexCharacters)
-            {
-                $complexDeviceSettings.Add('MinDevicePasswordComplexCharacters', $policySettings.DeviceSettings.minDevicePasswordComplexCharacters)
-            }
             if ($null -ne $policySettings.DeviceSettings.maxInactivityTimeDeviceLock)
             {
                 $complexDeviceSettings.Add('MaxInactivityTimeDeviceLock', $policySettings.DeviceSettings.maxInactivityTimeDeviceLock)

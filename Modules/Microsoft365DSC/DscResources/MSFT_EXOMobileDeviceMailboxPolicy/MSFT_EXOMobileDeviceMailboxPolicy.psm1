@@ -351,7 +351,7 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
                 PasswordHistory                          = $MobileDeviceMailboxPolicy.PasswordHistory
                 PasswordRecoveryEnabled                  = $MobileDeviceMailboxPolicy.PasswordRecoveryEnabled
                 RequireDeviceEncryption                  = $MobileDeviceMailboxPolicy.RequireDeviceEncryption
-                RequireEncryptedSMIMEMessages            = $MobileDeviceMailboxPolicy.RequireSignedSMIMEMessages
+                RequireEncryptedSMIMEMessages            = $MobileDeviceMailboxPolicy.RequireEncryptedSMIMEMessages
                 RequireEncryptionSMIMEAlgorithm          = $MobileDeviceMailboxPolicy.RequireEncryptionSMIMEAlgorithm
                 RequireManualSyncWhenRoaming             = $MobileDeviceMailboxPolicy.RequireManualSyncWhenRoaming
                 RequireSignedSMIMEAlgorithm              = $MobileDeviceMailboxPolicy.RequireSignedSMIMEAlgorithm
@@ -438,7 +438,7 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
             PasswordHistory                          = $this.PasswordHistory
             PasswordRecoveryEnabled                  = $this.PasswordRecoveryEnabled
             RequireDeviceEncryption                  = $this.RequireDeviceEncryption
-            RequireEncryptedSMIMEMessages            = $this.RequireSignedSMIMEMessages
+            RequireEncryptedSMIMEMessages            = $this.RequireEncryptedSMIMEMessages
             RequireEncryptionSMIMEAlgorithm          = $this.RequireEncryptionSMIMEAlgorithm
             RequireManualSyncWhenRoaming             = $this.RequireManualSyncWhenRoaming
             RequireSignedSMIMEAlgorithm              = $this.RequireSignedSMIMEAlgorithm

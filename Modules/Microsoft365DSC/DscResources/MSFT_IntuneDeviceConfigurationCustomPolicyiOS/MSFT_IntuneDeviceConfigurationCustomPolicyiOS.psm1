@@ -140,6 +140,7 @@ class IntuneDeviceConfigurationCustomPolicyiOS : M365DSCResourceBase
                 PayloadName     = $getValue.payloadName
                 PayloadFileName = $getValue.payloadFileName
                 Payload         = $getValue.payload
+                RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Ensure          = 'Present'
             }
 

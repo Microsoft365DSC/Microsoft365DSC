@@ -267,10 +267,10 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
 
             if ($createParameters.Keys.Contains('WindowsMobileRestriction'))
             {
-                if ($this.WindowsMobileRestriction.platformBlocked -eq $false)
+                if ($createParameters.WindowsMobileRestriction.platformBlocked -eq $false)
                 {
                     Write-Verbose -Message 'Windows Mobile platform is deprecated and cannot be unblocked, reverting back to blocked'
-                    $this.WindowsMobileRestriction.platformBlocked = $true
+                    $createParameters.WindowsMobileRestriction.platformBlocked = $true
                 }
             }
 
@@ -329,10 +329,10 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
 
             if ($updateParameters.Keys.Contains('WindowsMobileRestriction'))
             {
-                if ($this.WindowsMobileRestriction.platformBlocked -eq $false)
+                if ($updateParameters.WindowsMobileRestriction.platformBlocked -eq $false)
                 {
                     Write-Verbose -Message 'Windows Mobile platform is deprecated and cannot be unblocked, reverting back to blocked'
-                    $this.WindowsMobileRestriction.platformBlocked = $true
+                    $updateParameters.WindowsMobileRestriction.platformBlocked = $true
                 }
             }
 
