@@ -2,10 +2,10 @@
   "resourceName": "PlacesSection",
   "generatedFrom": {
     "workload": "MicrosoftGraph",
-    "apiVersion": "v1.0",
+    "apiVersion": "beta",
     "entityType": "section",
     "odataSubtype": null,
-    "cmdletNoun": "MgPlaceAsSection",
+    "cmdletNoun": "MgBetaPlaceAsSection",
     "cmdletVerb": "New",
     "includeNavigationProperties": false,
     "createOnlyProperties": [],
@@ -84,7 +84,7 @@
     }
   },
   "requiredModules": [
-    "Microsoft.Graph.Calendar"
+    "Microsoft.Graph.Beta.Calendar"
   ],
   "supportedEnvironments": [
     "Global",
@@ -93,14 +93,14 @@
   "mode": "Configuration",
   "commands": [
     {
-      "module": "Microsoft.Graph.Calendar",
+      "module": "Microsoft.Graph.Beta.Calendar",
       "cmdlets": [
-        "Get-MgPlaceAsBuilding",
-        "Get-MgPlaceAsFloor",
-        "Get-MgPlaceAsSection",
-        "New-MgPlace",
-        "Remove-MgPlace",
-        "Update-MgPlace"
+        "Get-MgBetaPlaceAsBuilding",
+        "Get-MgBetaPlaceAsFloor",
+        "Get-MgBetaPlaceAsSection",
+        "New-MgBetaPlace",
+        "Remove-MgBetaPlace",
+        "Update-MgBetaPlace"
       ]
     }
   ]

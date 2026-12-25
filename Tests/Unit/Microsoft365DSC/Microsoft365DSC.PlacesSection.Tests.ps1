@@ -43,16 +43,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PSSession -MockWith {
             }
 
-            Mock -CommandName New-MgPlace -MockWith {
+            Mock -CommandName New-MgBetaPlace -MockWith {
             }
 
-            Mock -CommandName Update-MgPlace -MockWith {
+            Mock -CommandName Update-MgBetaPlace -MockWith {
             }
 
-            Mock -CommandName Remove-MgPlace -MockWith {
+            Mock -CommandName Remove-MgBetaPlace -MockWith {
             }
 
-            Mock -CommandName Get-MgPlaceAsSection -MockWith {
+            Mock -CommandName Get-MgBetaPlaceAsSection -MockWith {
                 return @{
                     DisplayName            = 'FakeStringValue'
                     GeoCoordinates         = @{
@@ -69,14 +69,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgPlaceAsBuilding -MockWith {
+            Mock -CommandName Get-MgBetaPlaceAsBuilding -MockWith {
                 return @{
                     DisplayName = 'FakeBuilding'
                     Id          = 'FakeBuildingId'
                 }
             }
 
-            Mock -CommandName Get-MgPlaceAsFloor -MockWith {
+            Mock -CommandName Get-MgBetaPlaceAsFloor -MockWith {
                 return @{
                     DisplayName = 'FakeFloor'
                     Id          = 'FakeFloorId'
@@ -124,14 +124,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential             = $Credential
                 }
 
-                Mock -CommandName Get-MgPlaceAsSection -MockWith {
+                Mock -CommandName Get-MgBetaPlaceAsSection -MockWith {
                     return $null
                 }
             }
 
             It 'Should return Absent from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'PlacesSection' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
-                Should -Invoke -CommandName 'Get-MgPlaceAsSection'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsSection'
             }
 
             It 'Should return false from the Test method' {
@@ -140,7 +140,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlacesSection' -Property $testParams).Set()
-                Should -Invoke -CommandName 'New-MgPlace' -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName 'New-MgBetaPlace' -Exactly 1 -ParameterFilter {
                     $BodyParameter.'@odata.type' -eq '#microsoft.graph.section' -and $BodyParameter.parentId -eq 'FakeFloorId' -and -not $BodyParameter.ContainsKey('Building')
                 }
             }
@@ -159,7 +159,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'PlacesSection' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
-                Should -Invoke -CommandName 'Get-MgPlaceAsSection'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsSection'
             }
 
             It 'Should return false from the Test method' {
@@ -168,7 +168,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlacesSection' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Remove-MgPlace' -Exactly 1
+                Should -Invoke -CommandName 'Remove-MgBetaPlace' -Exactly 1
             }
         }
 
@@ -204,7 +204,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result.Floor | Should -Be 'FakeFloor'
                 $result.Phone | Should -Be 'FakeStringValue'
                 $result.Tags | Should -Be @('FakeStringArrayValue1', 'FakeStringArrayValue2')
-                Should -Invoke -CommandName 'Get-MgPlaceAsSection'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsSection'
             }
 
             It 'Should return true from the Test method' {
@@ -235,7 +235,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'PlacesSection' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
-                Should -Invoke -CommandName 'Get-MgPlaceAsSection'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsSection'
             }
 
             It 'Should return false from the Test method' {
@@ -244,7 +244,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlacesSection' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Update-MgPlace' -Exactly 1
+                Should -Invoke -CommandName 'Update-MgBetaPlace' -Exactly 1
             }
         }
 
@@ -265,18 +265,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should throw from the Set method when the floor does not exist' {
                 { (New-M365DSCResourceInstance -ResourceName 'PlacesSection' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*was not found*'
-                Should -Invoke -CommandName 'New-MgPlace' -Exactly 0
+                Should -Invoke -CommandName 'New-MgBetaPlace' -Exactly 0
             }
 
             It 'Should move the section from the Set method when the Id is specified' {
-                Mock -CommandName Get-MgPlaceAsFloor -ParameterFilter { $All } -MockWith {
+                Mock -CommandName Get-MgBetaPlaceAsFloor -ParameterFilter { $All } -MockWith {
                     return @{
                         DisplayName = 'AnotherFloor'
                         Id          = 'AnotherFloorId'
                         ParentId    = 'FakeBuildingId'
                     }
                 }
-                Mock -CommandName Get-MgPlaceAsFloor -ParameterFilter { $PlaceId -eq 'AnotherFloorId' } -MockWith {
+                Mock -CommandName Get-MgBetaPlaceAsFloor -ParameterFilter { $PlaceId -eq 'AnotherFloorId' } -MockWith {
                     return @{
                         DisplayName = 'AnotherFloor'
                         Id          = 'AnotherFloorId'
@@ -287,7 +287,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $moveParams = $testParams.Clone()
                 $moveParams.Id = 'FakeStringValue'
                 (New-M365DSCResourceInstance -ResourceName 'PlacesSection' -Property $moveParams).Set()
-                Should -Invoke -CommandName 'Update-MgPlace' -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName 'Update-MgBetaPlace' -Exactly 1 -ParameterFilter {
                     $PlaceId -eq 'FakeStringValue' -and $BodyParameter.parentId -eq 'AnotherFloorId'
                 }
             }
@@ -305,7 +305,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should reverse engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'PlacesSection' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
-                Should -Invoke -CommandName 'Get-MgPlaceAsSection'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsSection'
             }
         }
     }

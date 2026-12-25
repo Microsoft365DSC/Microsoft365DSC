@@ -39,48 +39,48 @@
       }
     ]
   },
-  "Get-MgPlaceAsBuilding": {
-    "Reason": "Find-MgGraphCommand reports /places/building, but the list needs the OData cast segment microsoft.graph.building and the endpoint rejects a cast on a single place.",
+  "Get-MgBetaPlaceAsBuilding": {
+    "Reason": "Find-MgBetaGraphCommand reports /places/building, but the list needs the OData cast segment microsoft.graph.building and the endpoint rejects a cast on a single place.",
     "Variants": [
       {
         "Method": "GET",
         "URI": "/places/{place-id}",
-        "ApiVersion": "v1.0"
+        "ApiVersion": "beta"
       },
       {
         "Method": "GET",
         "URI": "/places/microsoft.graph.building",
-        "ApiVersion": "v1.0"
+        "ApiVersion": "beta"
       }
     ]
   },
-  "Get-MgPlaceAsFloor": {
-    "Reason": "Find-MgGraphCommand reports /places/floor, but the list needs the OData cast segment microsoft.graph.floor and the endpoint rejects a cast on a single place.",
+  "Get-MgBetaPlaceAsFloor": {
+    "Reason": "Find-MgBetaGraphCommand reports /places/floor, but the list needs the OData cast segment microsoft.graph.floor and the endpoint rejects a cast on a single place.",
     "Variants": [
       {
         "Method": "GET",
         "URI": "/places/{place-id}",
-        "ApiVersion": "v1.0"
+        "ApiVersion": "beta"
       },
       {
         "Method": "GET",
         "URI": "/places/microsoft.graph.floor",
-        "ApiVersion": "v1.0"
+        "ApiVersion": "beta"
       }
     ]
   },
-  "Get-MgPlaceAsSection": {
-    "Reason": "Find-MgGraphCommand reports /places/section, but the list needs the OData cast segment microsoft.graph.section and the endpoint rejects a cast on a single place.",
+  "Get-MgBetaPlaceAsSection": {
+    "Reason": "Find-MgBetaGraphCommand reports /places/section, but the list needs the OData cast segment microsoft.graph.section and the endpoint rejects a cast on a single place.",
     "Variants": [
       {
         "Method": "GET",
         "URI": "/places/{place-id}",
-        "ApiVersion": "v1.0"
+        "ApiVersion": "beta"
       },
       {
         "Method": "GET",
         "URI": "/places/microsoft.graph.section",
-        "ApiVersion": "v1.0"
+        "ApiVersion": "beta"
       }
     ]
   },

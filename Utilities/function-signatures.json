@@ -11931,6 +11931,252 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "Get-MgBetaPlaceAsBuilding": [
+    {
+      "Name": "PlaceId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ExpandProperty",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Property",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Filter",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Search",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Skip",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Sort",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Top",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "PageSize",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "All",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "CountVariable",
+      "Type": "System.String"
+    }
+  ],
+  "Get-MgBetaPlaceAsFloor": [
+    {
+      "Name": "PlaceId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ExpandProperty",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Property",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Filter",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Search",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Skip",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Sort",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Top",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "PageSize",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "All",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "CountVariable",
+      "Type": "System.String"
+    }
+  ],
+  "Get-MgBetaPlaceAsSection": [
+    {
+      "Name": "PlaceId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ExpandProperty",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Property",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Filter",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Search",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Skip",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Sort",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Top",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "PageSize",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "All",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "CountVariable",
+      "Type": "System.String"
+    }
+  ],
   "Get-MgBetaPolicyAccessReviewPolicy": [
     {
       "Name": "ExpandProperty",
@@ -16698,252 +16944,6 @@
     },
     {
       "Name": "OrganizationalBrandingLocalizationId",
-      "Type": "System.String"
-    },
-    {
-      "Name": "InputObject",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "ExpandProperty",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Property",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Filter",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Search",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Skip",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "Sort",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Top",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "ResponseHeadersVariable",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Break",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Headers",
-      "Type": "System.Collections.IDictionary"
-    },
-    {
-      "Name": "HttpPipelineAppend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "HttpPipelinePrepend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "Proxy",
-      "Type": "System.Uri"
-    },
-    {
-      "Name": "ProxyCredential",
-      "Type": "System.Management.Automation.PSCredential"
-    },
-    {
-      "Name": "ProxyUseDefaultCredentials",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "PageSize",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "All",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "CountVariable",
-      "Type": "System.String"
-    }
-  ],
-  "Get-MgPlaceAsBuilding": [
-    {
-      "Name": "PlaceId",
-      "Type": "System.String"
-    },
-    {
-      "Name": "InputObject",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "ExpandProperty",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Property",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Filter",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Search",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Skip",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "Sort",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Top",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "ResponseHeadersVariable",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Break",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Headers",
-      "Type": "System.Collections.IDictionary"
-    },
-    {
-      "Name": "HttpPipelineAppend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "HttpPipelinePrepend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "Proxy",
-      "Type": "System.Uri"
-    },
-    {
-      "Name": "ProxyCredential",
-      "Type": "System.Management.Automation.PSCredential"
-    },
-    {
-      "Name": "ProxyUseDefaultCredentials",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "PageSize",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "All",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "CountVariable",
-      "Type": "System.String"
-    }
-  ],
-  "Get-MgPlaceAsFloor": [
-    {
-      "Name": "PlaceId",
-      "Type": "System.String"
-    },
-    {
-      "Name": "InputObject",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "ExpandProperty",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Property",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Filter",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Search",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Skip",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "Sort",
-      "Type": "System.String[]"
-    },
-    {
-      "Name": "Top",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "ResponseHeadersVariable",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Break",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Headers",
-      "Type": "System.Collections.IDictionary"
-    },
-    {
-      "Name": "HttpPipelineAppend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "HttpPipelinePrepend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "Proxy",
-      "Type": "System.Uri"
-    },
-    {
-      "Name": "ProxyCredential",
-      "Type": "System.Management.Automation.PSCredential"
-    },
-    {
-      "Name": "ProxyUseDefaultCredentials",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "PageSize",
-      "Type": "System.Int32"
-    },
-    {
-      "Name": "All",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "CountVariable",
-      "Type": "System.String"
-    }
-  ],
-  "Get-MgPlaceAsSection": [
-    {
-      "Name": "PlaceId",
       "Type": "System.String"
     },
     {
@@ -27091,6 +27091,92 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "New-MgBetaPlace": [
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "Address",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "CheckIns",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "DisplayName",
+      "Type": "System.String"
+    },
+    {
+      "Name": "GeoCoordinates",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "IsWheelChairAccessible",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Label",
+      "Type": "System.String"
+    },
+    {
+      "Name": "ParentId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Phone",
+      "Type": "System.String"
+    },
+    {
+      "Name": "PlaceId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Tags",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "New-MgBetaPolicyActivityBasedTimeoutPolicy": [
     {
       "Name": "BodyParameter",
@@ -30677,92 +30763,6 @@
     {
       "Name": "UsernameHintText",
       "Type": "System.String"
-    },
-    {
-      "Name": "Break",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Headers",
-      "Type": "System.Collections.IDictionary"
-    },
-    {
-      "Name": "HttpPipelineAppend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "HttpPipelinePrepend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "Proxy",
-      "Type": "System.Uri"
-    },
-    {
-      "Name": "ProxyCredential",
-      "Type": "System.Management.Automation.PSCredential"
-    },
-    {
-      "Name": "ProxyUseDefaultCredentials",
-      "Type": "System.Management.Automation.SwitchParameter"
-    }
-  ],
-  "New-MgPlace": [
-    {
-      "Name": "BodyParameter",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "ResponseHeadersVariable",
-      "Type": "System.String"
-    },
-    {
-      "Name": "AdditionalProperties",
-      "Type": "System.Collections.Hashtable"
-    },
-    {
-      "Name": "Address",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "CheckIns",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "DisplayName",
-      "Type": "System.String"
-    },
-    {
-      "Name": "GeoCoordinates",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "Id",
-      "Type": "System.String"
-    },
-    {
-      "Name": "IsWheelChairAccessible",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Label",
-      "Type": "System.String"
-    },
-    {
-      "Name": "ParentId",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Phone",
-      "Type": "System.String"
-    },
-    {
-      "Name": "PlaceId",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Tags",
-      "Type": "System.String[]"
     },
     {
       "Name": "Break",
@@ -36389,6 +36389,56 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "Remove-MgBetaPlace": [
+    {
+      "Name": "PlaceId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "IfMatch",
+      "Type": "System.String"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "PassThru",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "Remove-MgBetaPolicyActivityBasedTimeoutPolicy": [
     {
       "Name": "ActivityBasedTimeoutPolicyId",
@@ -38152,56 +38202,6 @@
     },
     {
       "Name": "OrganizationalBrandingLocalizationId",
-      "Type": "System.String"
-    },
-    {
-      "Name": "InputObject",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "IfMatch",
-      "Type": "System.String"
-    },
-    {
-      "Name": "ResponseHeadersVariable",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Break",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Headers",
-      "Type": "System.Collections.IDictionary"
-    },
-    {
-      "Name": "HttpPipelineAppend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "HttpPipelinePrepend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "PassThru",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Proxy",
-      "Type": "System.Uri"
-    },
-    {
-      "Name": "ProxyCredential",
-      "Type": "System.Management.Automation.PSCredential"
-    },
-    {
-      "Name": "ProxyUseDefaultCredentials",
-      "Type": "System.Management.Automation.SwitchParameter"
-    }
-  ],
-  "Remove-MgPlace": [
-    {
-      "Name": "PlaceId",
       "Type": "System.String"
     },
     {
@@ -48947,6 +48947,100 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "Update-MgBetaPlace": [
+    {
+      "Name": "PlaceId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "Address",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "CheckIns",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "DisplayName",
+      "Type": "System.String"
+    },
+    {
+      "Name": "GeoCoordinates",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "IsWheelChairAccessible",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Label",
+      "Type": "System.String"
+    },
+    {
+      "Name": "ParentId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Phone",
+      "Type": "System.String"
+    },
+    {
+      "Name": "PlaceId1",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Tags",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "Update-MgBetaPolicyAccessReviewPolicy": [
     {
       "Name": "BodyParameter",
@@ -52273,100 +52367,6 @@
     {
       "Name": "UsernameHintText",
       "Type": "System.String"
-    },
-    {
-      "Name": "Break",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Headers",
-      "Type": "System.Collections.IDictionary"
-    },
-    {
-      "Name": "HttpPipelineAppend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "HttpPipelinePrepend",
-      "Type": "System.Object[]"
-    },
-    {
-      "Name": "Proxy",
-      "Type": "System.Uri"
-    },
-    {
-      "Name": "ProxyCredential",
-      "Type": "System.Management.Automation.PSCredential"
-    },
-    {
-      "Name": "ProxyUseDefaultCredentials",
-      "Type": "System.Management.Automation.SwitchParameter"
-    }
-  ],
-  "Update-MgPlace": [
-    {
-      "Name": "PlaceId",
-      "Type": "System.String"
-    },
-    {
-      "Name": "InputObject",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "BodyParameter",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "ResponseHeadersVariable",
-      "Type": "System.String"
-    },
-    {
-      "Name": "AdditionalProperties",
-      "Type": "System.Collections.Hashtable"
-    },
-    {
-      "Name": "Address",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "CheckIns",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "DisplayName",
-      "Type": "System.String"
-    },
-    {
-      "Name": "GeoCoordinates",
-      "Type": "System.Object"
-    },
-    {
-      "Name": "Id",
-      "Type": "System.String"
-    },
-    {
-      "Name": "IsWheelChairAccessible",
-      "Type": "System.Management.Automation.SwitchParameter"
-    },
-    {
-      "Name": "Label",
-      "Type": "System.String"
-    },
-    {
-      "Name": "ParentId",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Phone",
-      "Type": "System.String"
-    },
-    {
-      "Name": "PlaceId1",
-      "Type": "System.String"
-    },
-    {
-      "Name": "Tags",
-      "Type": "System.String[]"
     },
     {
       "Name": "Break",

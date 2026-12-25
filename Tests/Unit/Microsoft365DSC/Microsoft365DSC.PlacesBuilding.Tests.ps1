@@ -43,7 +43,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PSSession -MockWith {
             }
 
-            Mock -CommandName New-MgPlace -MockWith {
+            Mock -CommandName New-MgBetaPlace -MockWith {
                 return @{
                     Id = 'NewBuildingId'
                 }
@@ -53,13 +53,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return $true
             }
 
-            Mock -CommandName Update-MgPlace -MockWith {
+            Mock -CommandName Update-MgBetaPlace -MockWith {
             }
 
-            Mock -CommandName Remove-MgPlace -MockWith {
+            Mock -CommandName Remove-MgBetaPlace -MockWith {
             }
 
-            Mock -CommandName Get-MgPlaceAsBuilding -MockWith {
+            Mock -CommandName Get-MgBetaPlaceAsBuilding -MockWith {
                 return @{
                     Address                = @{
                         city            = 'FakeStringValue'
@@ -142,14 +142,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential             = $Credential
                 }
 
-                Mock -CommandName Get-MgPlaceAsBuilding -MockWith {
+                Mock -CommandName Get-MgBetaPlaceAsBuilding -MockWith {
                     return $null
                 }
             }
 
             It 'Should return Absent from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'PlacesBuilding' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
-                Should -Invoke -CommandName 'Get-MgPlaceAsBuilding'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsBuilding'
             }
 
             It 'Should return false from the Test method' {
@@ -158,10 +158,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlacesBuilding' -Property $testParams).Set()
-                Should -Invoke -CommandName 'New-MgPlace' -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName 'New-MgBetaPlace' -Exactly 1 -ParameterFilter {
                     $BodyParameter.'@odata.type' -eq '#microsoft.graph.building' -and $BodyParameter.address.city -eq 'FakeStringValue'
                 }
-                Should -Invoke -CommandName 'Remove-MgPlace' -Exactly 0
+                Should -Invoke -CommandName 'Remove-MgBetaPlace' -Exactly 0
             }
 
             It 'Should remove the building and throw from the Set method when Graph does not list it' {
@@ -170,7 +170,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 { (New-M365DSCResourceInstance -ResourceName 'PlacesBuilding' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*EnableBuildings*'
-                Should -Invoke -CommandName 'Remove-MgPlace' -Exactly 1 -ParameterFilter { $PlaceId -eq 'NewBuildingId' }
+                Should -Invoke -CommandName 'Remove-MgBetaPlace' -Exactly 1 -ParameterFilter { $PlaceId -eq 'NewBuildingId' }
             }
         }
 
@@ -185,7 +185,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'PlacesBuilding' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
-                Should -Invoke -CommandName 'Get-MgPlaceAsBuilding'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsBuilding'
             }
 
             It 'Should return false from the Test method' {
@@ -194,7 +194,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlacesBuilding' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Remove-MgPlace' -Exactly 1
+                Should -Invoke -CommandName 'Remove-MgBetaPlace' -Exactly 1
             }
         }
 
@@ -240,7 +240,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result.Phone | Should -Be 'FakeStringValue'
                 $result.Tags | Should -Be @('FakeStringArrayValue1', 'FakeStringArrayValue2')
                 $result.WifiState | Should -Be 'enabled'
-                Should -Invoke -CommandName 'Get-MgPlaceAsBuilding'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsBuilding'
             }
 
             It 'Should return true from the Test method' {
@@ -282,7 +282,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'PlacesBuilding' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
-                Should -Invoke -CommandName 'Get-MgPlaceAsBuilding'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsBuilding'
             }
 
             It 'Should return false from the Test method' {
@@ -291,7 +291,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlacesBuilding' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Update-MgPlace' -Exactly 1
+                Should -Invoke -CommandName 'Update-MgBetaPlace' -Exactly 1
             }
         }
 
@@ -307,7 +307,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should reverse engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'PlacesBuilding' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
-                Should -Invoke -CommandName 'Get-MgPlaceAsBuilding'
+                Should -Invoke -CommandName 'Get-MgBetaPlaceAsBuilding'
             }
         }
     }

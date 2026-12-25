@@ -101,6 +101,19 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
     ```powershell
     Write-Warning -Message "The property 'Issuer' is deprecated and will be ignored. It will be removed in a future release."
     ```
+27. **No one-line `if`/`else` assignments.** Assign the default value first, then use a multi-line `if`/`else` that assigns the variable. Leave out the `else` when it repeats the default value. Hashtable values may keep the one-line form. Tests are exempt.
+
+    ```powershell
+    # Bad
+    $userName = if ($null -ne $claims.upn) { $claims.upn } else { $claims.oid }
+
+    # Good
+    $userName = $claims.oid
+    if ($null -ne $claims.upn)
+    {
+        $userName = $claims.upn
+    }
+    ```
 
 Quick checklist:
 

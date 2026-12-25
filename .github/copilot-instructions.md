@@ -105,7 +105,7 @@ These formatting rules are enforced during code review. Agents must apply them t
 
 1. **No trailing or consecutive empty lines.** Remove blank lines at the end of files. Maximum one blank line between logical blocks.
 2. **One blank line between top-level function definitions.** Separate each function with exactly one blank line.
-3. **Opening `{` on the same line as the statement.** In PowerShell, braces open on the same line (e.g., `if (...) {`), not on a new line.
+3. **Opening `{` on a new line after the statement.** In PowerShell, the opening and the closing brace of `if`, `else`, `foreach`, `try`, `catch` and functions each get their own line.
 4. **Align `=` signs in hashtable and parameter blocks.** When constructing hashtables or splatting parameters, align `=` signs vertically for readability.
 5. **No trailing semicolons.** Do not add `;` at the end of statements in PowerShell.
 6. **Each cmdlet parameter on its own line.** When calling a cmdlet with multiple parameters, place each parameter on its own line.

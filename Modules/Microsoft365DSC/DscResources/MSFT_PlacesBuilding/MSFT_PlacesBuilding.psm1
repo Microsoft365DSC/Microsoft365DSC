@@ -112,13 +112,13 @@ class PlacesBuilding : M365DSCResourceBase
                 $getValue = $null
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgPlaceAsBuilding -PlaceId $this.Id `
+                    $getValue = Get-MgBetaPlaceAsBuilding -PlaceId $this.Id `
                         -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
                 {
-                    $getValue = Get-MgPlaceAsBuilding -All -ErrorAction Stop |
+                    $getValue = Get-MgBetaPlaceAsBuilding -All -ErrorAction Stop |
                         Where-Object -Property DisplayName -EQ $this.DisplayName |
                         Select-Object -First 1
                 }
@@ -229,15 +229,15 @@ class PlacesBuilding : M365DSCResourceBase
             {
                 Write-Verbose -Message "Creating new Microsoft Places building {$($this.DisplayName)}"
 
-                $buildingId = (New-MgPlace -BodyParameter $boundParameters -ErrorAction Stop).Id
+                $buildingId = (New-MgBetaPlace -BodyParameter $boundParameters -ErrorAction Stop).Id
 
                 # Graph creates buildings that it does not list while EnableBuildings is turned off. Each further run would create a duplicate.
                 $isListed = Wait-M365DSCCondition -Description "listing of the building {$($this.DisplayName)}" -ScriptBlock {
-                    $buildingId -in (Get-MgPlaceAsBuilding -All -ErrorAction Stop).Id
+                    $buildingId -in (Get-MgBetaPlaceAsBuilding -All -ErrorAction Stop).Id
                 }
                 if (-not $isListed)
                 {
-                    Remove-MgPlace -PlaceId $buildingId -ErrorAction Stop | Out-Null
+                    Remove-MgBetaPlace -PlaceId $buildingId -ErrorAction Stop | Out-Null
                     throw "The building {$($this.DisplayName)} was removed again because Microsoft Graph does not list it. Turn on the Microsoft Places setting EnableBuildings and wait until the change takes effect."
                 }
             }
@@ -245,13 +245,13 @@ class PlacesBuilding : M365DSCResourceBase
             {
                 Write-Verbose -Message "Updating Microsoft Places building {$($this.DisplayName)}"
 
-                Update-MgPlace -PlaceId $currentInstance.Id -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
+                Update-MgBetaPlace -PlaceId $currentInstance.Id -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
                 Write-Verbose -Message "Removing Microsoft Places building {$($this.DisplayName)}"
 
-                Remove-MgPlace -PlaceId $currentInstance.Id -ErrorAction Stop | Out-Null
+                Remove-MgBetaPlace -PlaceId $currentInstance.Id -ErrorAction Stop | Out-Null
             }
         }
         catch
@@ -282,7 +282,7 @@ class PlacesBuilding : M365DSCResourceBase
 
         try
         {
-            [array] $exportedInstances = Get-MgPlaceAsBuilding -All -ErrorAction Stop
+            [array] $exportedInstances = Get-MgBetaPlaceAsBuilding -All -ErrorAction Stop
 
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
