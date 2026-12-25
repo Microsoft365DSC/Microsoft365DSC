@@ -133,6 +133,12 @@ function New-M365DSCSettingsCatalogModuleFile
         $containsDeviceAndUserSettingsFlag = ' -ContainsDeviceAndUserSettings'
     }
 
+    $allSettingDefinitionsFlag = ''
+    if ($ResourceModel.SettingsCatalog.RequiresAllSettingDefinitions)
+    {
+        $allSettingDefinitionsFlag = ' -AllSettingDefinitions $settingDefinitions'
+    }
+
     $tokens = @{
         ResourceName                = $ResourceModel.ResourceName
         ResourceDescription         = $ResourceModel.ResourceDescription
@@ -141,6 +147,7 @@ function New-M365DSCSettingsCatalogModuleFile
         Platforms                   = $ResourceModel.SettingsCatalog.Platforms
         Technologies                = $ResourceModel.SettingsCatalog.Technologies
         ContainsDeviceAndUserSettingsFlag = $containsDeviceAndUserSettingsFlag
+        AllSettingDefinitionsFlag   = $allSettingDefinitionsFlag
         SettingsConversionBlock     = New-M365DSCSettingsConversionBlock -ComplexSettings $complexSettings
         ResultHashtableBlock        = New-M365DSCSettingsResultBlock -ComplexSettings $complexSettings
         ExportComplexToStringBlock  = New-M365DSCExportComplexToStringBlock -ResourceModel ([PSCustomObject]@{ SchemaProperties = $complexSettings })
@@ -325,6 +332,10 @@ function Get-M365DSCSettingsCatalogUnitTestToken
         RoleScopeTagIds = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
         settings        = @()
     }
+    if ($ResourceModel.SettingsCatalog.RequiresAllSettingDefinitions)
+    {
+        $policyObject.TemplateReference = [ordered]@{ TemplateId = $ResourceModel.SettingsCatalog.TemplateId }
+    }
 
     $getMockBody = "                return $(ConvertTo-M365DSCPSLiteral -Value $policyObject -IndentCount 16)"
 
@@ -341,6 +352,13 @@ function Get-M365DSCSettingsCatalogUnitTestToken
     $null = $mockBuilder.AppendLine("$indent    return $(ConvertTo-M365DSCPSLiteral -Value $policySettings -IndentCount 16)")
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
+    if ($ResourceModel.SettingsCatalog.RequiresAllSettingDefinitions)
+    {
+        $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-M365DSCSettingCatalogTemplate -MockWith {")
+        $null = $mockBuilder.AppendLine("$indent    return @()")
+        $null = $mockBuilder.AppendLine("$indent}")
+        $null = $mockBuilder.AppendLine('')
+    }
     $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-IntuneSettingCatalogPolicySetting -MockWith {")
     $null = $mockBuilder.AppendLine("$indent    return @()")
     $null = $mockBuilder.AppendLine("$indent}")

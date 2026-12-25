@@ -258,11 +258,8 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
                     -ErrorAction Stop
             }
 
-            $settingTemplates = Get-M365DSCSettingCatalogTemplate -TemplateId $getValue.TemplateReference.TemplateId
-            [array]$settingDefinitions = $settingTemplates.SettingDefinitions
-
             $policySettings = @{}
-            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -AllSettingDefinitions $settingDefinitions
+            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings
 
             $results = @{
                 #region resource generator code

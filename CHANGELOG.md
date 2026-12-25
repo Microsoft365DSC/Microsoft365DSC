@@ -126,6 +126,11 @@
     to `KioskModeAppPositions`.
 * IntuneDeviceConfigurationPolicyAndroidWorkProfile
   * Added property `IsAppInventoryCollectionEnabled`.
+* IntuneSecurityBaselineDefenderForEndpoint
+  * Added the general Windows Firewall settings and those of the domain, private and public
+    profile.
+  * Fixed an issue where `Get()` did not return some settings of a policy that contains
+    only a part of the baseline.
 * IntuneSecurityBaselineMicrosoft365AppsForEnterprise
   * Added property `BaselineVersion` with support for the version 2512.
   * Fixed an issue where `Set()` changed the baseline version of an existing policy.
@@ -135,12 +140,15 @@
   * Added property `BaselineVersion` with support for the versions 128 and 139.
   * Added setting `EnableUnsafeSwiftShader`.
   * Fixed an issue where `Set()` changed the baseline version of an existing policy.
-  * Fixed an issue where `Get()` did not return some settings of a policy that contains
-    only a part of the baseline.
 * IntuneSecurityBaselineWindows10
   * Added property `BaselineVersion` with support for the versions 25H2 and 26H2.
   * Added setting `ConfigureWindowsReadyPrintDriverRanking`.
+  * Added the Windows Firewall settings of the domain, private and public profile.
   * Fixed an issue where `Set()` changed the baseline version of an existing policy.
+  * Fixed an issue where `Get()` did not return some settings of a policy that contains
+    only a part of the baseline.
+* IntuneSecurityBaselineWindows365
+  * Added the Windows Firewall settings of the domain, private and public profile.
   * Fixed an issue where `Get()` did not return some settings of a policy that contains
     only a part of the baseline.
 * O365AgentSettings
@@ -242,6 +250,13 @@
   * Fixed the resource generator leaving out the content of nested complex types in
     the export.
   * Fixed generated resources with a fixed identifier hiding errors when reading.
+  * Fixed an issue where settings catalog resources with device and user settings were
+    generated without `-ContainsDeviceAndUserSettings`.
+  * Fixed an issue where typographic quotes in descriptions created invalid resources.
+  * Fixed an issue where generated test values were outside of the allowed range.
+  * Fixed an issue where settings with several parent settings were generated twice.
+  * Changed the descriptions of settings catalog properties to the display name of the setting.
+  * Added `-AllSettingDefinitions` to settings catalog resources that require it.
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
   * Updated MSCloudLoginAssistant to version 1.2.13.

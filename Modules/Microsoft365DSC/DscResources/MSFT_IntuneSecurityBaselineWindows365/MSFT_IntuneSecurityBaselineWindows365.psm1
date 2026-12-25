@@ -144,8 +144,11 @@ class IntuneSecurityBaselineWindows365 : M365DSCResourceBase
                     -ErrorAction Stop
             }
 
+            $settingTemplates = Get-M365DSCSettingCatalogTemplate -TemplateId $getValue.TemplateReference.TemplateId
+            [array]$settingDefinitions = $settingTemplates.SettingDefinitions
+
             $policySettings = @{}
-            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -ContainsDeviceAndUserSettings
+            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -AllSettingDefinitions $settingDefinitions -ContainsDeviceAndUserSettings
 
             #region resource generator code
             $complexDeviceSettings = [ordered]@{}
@@ -1274,6 +1277,74 @@ class IntuneSecurityBaselineWindows365 : M365DSCResourceBase
             {
                 $complexDeviceSettings.Add('DisallowDigest', $policySettings.DeviceSettings.disallowDigest)
             }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_AllowLocalIpsecPolicyMerge)
+            {
+                $complexDeviceSettings.Add('DomainProfile_AllowLocalIpsecPolicyMerge', $policySettings.DeviceSettings.domainProfile_AllowLocalIpsecPolicyMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_AllowLocalPolicyMerge)
+            {
+                $complexDeviceSettings.Add('DomainProfile_AllowLocalPolicyMerge', $policySettings.DeviceSettings.domainProfile_AllowLocalPolicyMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_AuthAppsAllowUserPrefMerge)
+            {
+                $complexDeviceSettings.Add('DomainProfile_AuthAppsAllowUserPrefMerge', $policySettings.DeviceSettings.domainProfile_AuthAppsAllowUserPrefMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_DefaultInboundAction)
+            {
+                $complexDeviceSettings.Add('DomainProfile_DefaultInboundAction', $policySettings.DeviceSettings.domainProfile_DefaultInboundAction)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_DefaultOutboundAction)
+            {
+                $complexDeviceSettings.Add('DomainProfile_DefaultOutboundAction', $policySettings.DeviceSettings.domainProfile_DefaultOutboundAction)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_DisableInboundNotifications)
+            {
+                $complexDeviceSettings.Add('DomainProfile_DisableInboundNotifications', $policySettings.DeviceSettings.domainProfile_DisableInboundNotifications)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_DisableStealthMode)
+            {
+                $complexDeviceSettings.Add('DomainProfile_DisableStealthMode', $policySettings.DeviceSettings.domainProfile_DisableStealthMode)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_DisableStealthModeIpsecSecuredPacketExemption)
+            {
+                $complexDeviceSettings.Add('DomainProfile_DisableStealthModeIpsecSecuredPacketExemption', $policySettings.DeviceSettings.domainProfile_DisableStealthModeIpsecSecuredPacketExemption)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_DisableUnicastResponsesToMulticastBroadcast)
+            {
+                $complexDeviceSettings.Add('DomainProfile_DisableUnicastResponsesToMulticastBroadcast', $policySettings.DeviceSettings.domainProfile_DisableUnicastResponsesToMulticastBroadcast)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_EnableFirewall)
+            {
+                $complexDeviceSettings.Add('DomainProfile_EnableFirewall', $policySettings.DeviceSettings.domainProfile_EnableFirewall)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_EnableLogDroppedPackets)
+            {
+                $complexDeviceSettings.Add('DomainProfile_EnableLogDroppedPackets', $policySettings.DeviceSettings.domainProfile_EnableLogDroppedPackets)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_EnableLogIgnoredRules)
+            {
+                $complexDeviceSettings.Add('DomainProfile_EnableLogIgnoredRules', $policySettings.DeviceSettings.domainProfile_EnableLogIgnoredRules)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_EnableLogSuccessConnections)
+            {
+                $complexDeviceSettings.Add('DomainProfile_EnableLogSuccessConnections', $policySettings.DeviceSettings.domainProfile_EnableLogSuccessConnections)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_GlobalPortsAllowUserPrefMerge)
+            {
+                $complexDeviceSettings.Add('DomainProfile_GlobalPortsAllowUserPrefMerge', $policySettings.DeviceSettings.domainProfile_GlobalPortsAllowUserPrefMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_LogFilePath)
+            {
+                $complexDeviceSettings.Add('DomainProfile_LogFilePath', $policySettings.DeviceSettings.domainProfile_LogFilePath)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_LogMaxFileSize)
+            {
+                $complexDeviceSettings.Add('DomainProfile_LogMaxFileSize', $policySettings.DeviceSettings.domainProfile_LogMaxFileSize)
+            }
+            if ($null -ne $policySettings.DeviceSettings.domainProfile_Shielded)
+            {
+                $complexDeviceSettings.Add('DomainProfile_Shielded', $policySettings.DeviceSettings.domainProfile_Shielded)
+            }
             if ($null -ne $policySettings.DeviceSettings.allowBasic_1)
             {
                 $complexDeviceSettings.Add('AllowBasic_1', $policySettings.DeviceSettings.allowBasic_1)
@@ -1590,6 +1661,74 @@ class IntuneSecurityBaselineWindows365 : M365DSCResourceBase
             {
                 $complexDeviceSettings.Add('PUAProtection', $policySettings.DeviceSettings.pUAProtection)
             }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_AllowLocalIpsecPolicyMerge)
+            {
+                $complexDeviceSettings.Add('PublicProfile_AllowLocalIpsecPolicyMerge', $policySettings.DeviceSettings.publicProfile_AllowLocalIpsecPolicyMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_AllowLocalPolicyMerge)
+            {
+                $complexDeviceSettings.Add('PublicProfile_AllowLocalPolicyMerge', $policySettings.DeviceSettings.publicProfile_AllowLocalPolicyMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_AuthAppsAllowUserPrefMerge)
+            {
+                $complexDeviceSettings.Add('PublicProfile_AuthAppsAllowUserPrefMerge', $policySettings.DeviceSettings.publicProfile_AuthAppsAllowUserPrefMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_DefaultInboundAction)
+            {
+                $complexDeviceSettings.Add('PublicProfile_DefaultInboundAction', $policySettings.DeviceSettings.publicProfile_DefaultInboundAction)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_DefaultOutboundAction)
+            {
+                $complexDeviceSettings.Add('PublicProfile_DefaultOutboundAction', $policySettings.DeviceSettings.publicProfile_DefaultOutboundAction)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_DisableInboundNotifications)
+            {
+                $complexDeviceSettings.Add('PublicProfile_DisableInboundNotifications', $policySettings.DeviceSettings.publicProfile_DisableInboundNotifications)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_DisableStealthMode)
+            {
+                $complexDeviceSettings.Add('PublicProfile_DisableStealthMode', $policySettings.DeviceSettings.publicProfile_DisableStealthMode)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_DisableStealthModeIpsecSecuredPacketExemption)
+            {
+                $complexDeviceSettings.Add('PublicProfile_DisableStealthModeIpsecSecuredPacketExemption', $policySettings.DeviceSettings.publicProfile_DisableStealthModeIpsecSecuredPacketExemption)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_DisableUnicastResponsesToMulticastBroadcast)
+            {
+                $complexDeviceSettings.Add('PublicProfile_DisableUnicastResponsesToMulticastBroadcast', $policySettings.DeviceSettings.publicProfile_DisableUnicastResponsesToMulticastBroadcast)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_EnableFirewall)
+            {
+                $complexDeviceSettings.Add('PublicProfile_EnableFirewall', $policySettings.DeviceSettings.publicProfile_EnableFirewall)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_EnableLogDroppedPackets)
+            {
+                $complexDeviceSettings.Add('PublicProfile_EnableLogDroppedPackets', $policySettings.DeviceSettings.publicProfile_EnableLogDroppedPackets)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_EnableLogIgnoredRules)
+            {
+                $complexDeviceSettings.Add('PublicProfile_EnableLogIgnoredRules', $policySettings.DeviceSettings.publicProfile_EnableLogIgnoredRules)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_EnableLogSuccessConnections)
+            {
+                $complexDeviceSettings.Add('PublicProfile_EnableLogSuccessConnections', $policySettings.DeviceSettings.publicProfile_EnableLogSuccessConnections)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_GlobalPortsAllowUserPrefMerge)
+            {
+                $complexDeviceSettings.Add('PublicProfile_GlobalPortsAllowUserPrefMerge', $policySettings.DeviceSettings.publicProfile_GlobalPortsAllowUserPrefMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_LogFilePath)
+            {
+                $complexDeviceSettings.Add('PublicProfile_LogFilePath', $policySettings.DeviceSettings.publicProfile_LogFilePath)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_LogMaxFileSize)
+            {
+                $complexDeviceSettings.Add('PublicProfile_LogMaxFileSize', $policySettings.DeviceSettings.publicProfile_LogMaxFileSize)
+            }
+            if ($null -ne $policySettings.DeviceSettings.publicProfile_Shielded)
+            {
+                $complexDeviceSettings.Add('PublicProfile_Shielded', $policySettings.DeviceSettings.publicProfile_Shielded)
+            }
             if ($null -ne $policySettings.DeviceSettings.realTimeScanDirection)
             {
                 $complexDeviceSettings.Add('RealTimeScanDirection', $policySettings.DeviceSettings.realTimeScanDirection)
@@ -1701,6 +1840,74 @@ class IntuneSecurityBaselineWindows365 : M365DSCResourceBase
             if ($null -ne $policySettings.DeviceSettings.preventSmartScreenPromptOverride)
             {
                 $complexDeviceSettings.Add('PreventSmartScreenPromptOverride', $policySettings.DeviceSettings.preventSmartScreenPromptOverride)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_AllowLocalIpsecPolicyMerge)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_AllowLocalIpsecPolicyMerge', $policySettings.DeviceSettings.privateProfile_AllowLocalIpsecPolicyMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_AllowLocalPolicyMerge)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_AllowLocalPolicyMerge', $policySettings.DeviceSettings.privateProfile_AllowLocalPolicyMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_AuthAppsAllowUserPrefMerge)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_AuthAppsAllowUserPrefMerge', $policySettings.DeviceSettings.privateProfile_AuthAppsAllowUserPrefMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_DefaultInboundAction)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_DefaultInboundAction', $policySettings.DeviceSettings.privateProfile_DefaultInboundAction)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_DefaultOutboundAction)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_DefaultOutboundAction', $policySettings.DeviceSettings.privateProfile_DefaultOutboundAction)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_DisableInboundNotifications)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_DisableInboundNotifications', $policySettings.DeviceSettings.privateProfile_DisableInboundNotifications)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_DisableStealthMode)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_DisableStealthMode', $policySettings.DeviceSettings.privateProfile_DisableStealthMode)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_DisableStealthModeIpsecSecuredPacketExemption)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_DisableStealthModeIpsecSecuredPacketExemption', $policySettings.DeviceSettings.privateProfile_DisableStealthModeIpsecSecuredPacketExemption)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_DisableUnicastResponsesToMulticastBroadcast)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_DisableUnicastResponsesToMulticastBroadcast', $policySettings.DeviceSettings.privateProfile_DisableUnicastResponsesToMulticastBroadcast)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_EnableFirewall)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_EnableFirewall', $policySettings.DeviceSettings.privateProfile_EnableFirewall)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_EnableLogDroppedPackets)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_EnableLogDroppedPackets', $policySettings.DeviceSettings.privateProfile_EnableLogDroppedPackets)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_EnableLogIgnoredRules)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_EnableLogIgnoredRules', $policySettings.DeviceSettings.privateProfile_EnableLogIgnoredRules)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_EnableLogSuccessConnections)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_EnableLogSuccessConnections', $policySettings.DeviceSettings.privateProfile_EnableLogSuccessConnections)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_GlobalPortsAllowUserPrefMerge)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_GlobalPortsAllowUserPrefMerge', $policySettings.DeviceSettings.privateProfile_GlobalPortsAllowUserPrefMerge)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_LogFilePath)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_LogFilePath', $policySettings.DeviceSettings.privateProfile_LogFilePath)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_LogMaxFileSize)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_LogMaxFileSize', $policySettings.DeviceSettings.privateProfile_LogMaxFileSize)
+            }
+            if ($null -ne $policySettings.DeviceSettings.privateProfile_Shielded)
+            {
+                $complexDeviceSettings.Add('PrivateProfile_Shielded', $policySettings.DeviceSettings.privateProfile_Shielded)
             }
             if ($null -ne $policySettings.DeviceSettings.letAppsActivateWithVoiceAboveLock)
             {
@@ -3635,6 +3842,91 @@ class MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBasel
     [System.Nullable[System.Int32]] $DisallowDigest
 
     [DscProperty()]
+    [System.ComponentModel.Description('Allow Local Ipsec Policy Merge - Depends on DomainProfile_EnableFirewall (false: AllowLocalIpsecPolicyMerge Off, true: AllowLocalIpsecPolicyMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_AllowLocalIpsecPolicyMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow Local Policy Merge - Depends on DomainProfile_EnableFirewall (false: AllowLocalPolicyMerge Off, true: AllowLocalPolicyMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_AllowLocalPolicyMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Auth Apps Allow User Pref Merge - Depends on DomainProfile_EnableFirewall (false: AuthAppsAllowUserPrefMerge Off, true: AuthAppsAllowUserPrefMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_AuthAppsAllowUserPrefMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Default Inbound Action for Domain Profile - Depends on DomainProfile_EnableFirewall (0: Allow Inbound By Default, 1: Block Inbound By Default).')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $DomainProfile_DefaultInboundAction
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Default Outbound Action - Depends on DomainProfile_EnableFirewall (0: Allow Outbound By Default, 1: Block Outbound By Default).')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $DomainProfile_DefaultOutboundAction
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Inbound Notifications - Depends on DomainProfile_EnableFirewall (false: Firewall May Display Notification, true: Firewall Must Not Display Notification).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_DisableInboundNotifications
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Stealth Mode - Depends on DomainProfile_EnableFirewall (false: Use Stealth Mode, true: Disable Stealth Mode).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_DisableStealthMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Stealth Mode Ipsec Secured Packet Exemption - Depends on DomainProfile_EnableFirewall (false: FALSE, true: TRUE).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_DisableStealthModeIpsecSecuredPacketExemption
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Unicast Responses To Multicast Broadcast - Depends on DomainProfile_EnableFirewall (false: Unicast Responses Not Blocked, true: Unicast Responses Blocked).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_DisableUnicastResponsesToMulticastBroadcast
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Domain Network Firewall (false: Disable Firewall, true: Enable Firewall).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_EnableFirewall
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Dropped Packets - Depends on DomainProfile_EnableFirewall (false: Disable Logging Of Dropped Packets, true: Enable Logging Of Dropped Packets).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_EnableLogDroppedPackets
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Ignored Rules - Depends on DomainProfile_EnableFirewall (false: Disable Logging Of Ignored Rules, true: Enable Logging Of Ignored Rules).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_EnableLogIgnoredRules
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Success Connections - Depends on DomainProfile_EnableFirewall (false: Disable Logging Of Successful Connections, true: Enable Logging Of Successful Connections).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_EnableLogSuccessConnections
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Global Ports Allow User Pref Merge - Depends on DomainProfile_EnableFirewall (false: GlobalPortsAllowUserPrefMerge Off, true: GlobalPortsAllowUserPrefMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_GlobalPortsAllowUserPrefMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Log File Path - Depends on DomainProfile_EnableFirewall. Length must be between 0 and 87516 characters.')]
+    [ValidateLength(0, 87516)]
+    [System.String] $DomainProfile_LogFilePath
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Log Max File Size - Depends on DomainProfile_EnableFirewall. Value must be between 0 and 4294967295.')]
+    [ValidateRange(0, 4294967295)]
+    [System.Nullable[System.Int32]] $DomainProfile_LogMaxFileSize
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Shielded - Depends on DomainProfile_EnableFirewall (false: Shielding Off, true: Shielding On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $DomainProfile_Shielded
+
+    [DscProperty()]
     [System.ComponentModel.Description('Allow Basic authentication (0: Disabled, 1: Enabled)')]
     [ValidateSet('0', '1')]
     [System.Nullable[System.Int32]] $AllowBasic_1
@@ -4011,6 +4303,91 @@ class MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBasel
     [System.Nullable[System.Int32]] $PUAProtection
 
     [DscProperty()]
+    [System.ComponentModel.Description('Allow Local Ipsec Policy Merge - Depends on PublicProfile_EnableFirewall (false: AllowLocalIpsecPolicyMerge Off, true: AllowLocalIpsecPolicyMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_AllowLocalIpsecPolicyMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow Local Policy Merge - Depends on PublicProfile_EnableFirewall (false: AllowLocalPolicyMerge Off, true: AllowLocalPolicyMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_AllowLocalPolicyMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Auth Apps Allow User Pref Merge - Depends on PublicProfile_EnableFirewall (false: AuthAppsAllowUserPrefMerge Off, true: AuthAppsAllowUserPrefMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_AuthAppsAllowUserPrefMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Default Inbound Action for Public Profile - Depends on PublicProfile_EnableFirewall (0: Allow Inbound By Default, 1: Block Inbound By Default).')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $PublicProfile_DefaultInboundAction
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Default Outbound Action - Depends on PublicProfile_EnableFirewall (0: Allow Outbound By Default, 1: Block Outbound By Default).')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $PublicProfile_DefaultOutboundAction
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Inbound Notifications - Depends on PublicProfile_EnableFirewall (false: Firewall May Display Notification, true: Firewall Must Not Display Notification).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_DisableInboundNotifications
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Stealth Mode - Depends on PublicProfile_EnableFirewall (false: Use Stealth Mode, true: Disable Stealth Mode).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_DisableStealthMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Stealth Mode Ipsec Secured Packet Exemption - Depends on PublicProfile_EnableFirewall (false: FALSE, true: TRUE).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_DisableStealthModeIpsecSecuredPacketExemption
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Unicast Responses To Multicast Broadcast - Depends on PublicProfile_EnableFirewall (false: Unicast Responses Not Blocked, true: Unicast Responses Blocked).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_DisableUnicastResponsesToMulticastBroadcast
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Public Network Firewall (false: Disable Firewall, true: Enable Firewall).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_EnableFirewall
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Dropped Packets - Depends on PublicProfile_EnableFirewall (false: Disable Logging Of Dropped Packets, true: Enable Logging Of Dropped Packets).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_EnableLogDroppedPackets
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Ignored Rules - Depends on PublicProfile_EnableFirewall (false: Disable Logging Of Ignored Rules, true: Enable Logging Of Ignored Rules).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_EnableLogIgnoredRules
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Success Connections - Depends on PublicProfile_EnableFirewall (false: Disable Logging Of Successful Connections, true: Enable Logging Of Successful Connections).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_EnableLogSuccessConnections
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Global Ports Allow User Pref Merge - Depends on PublicProfile_EnableFirewall (false: GlobalPortsAllowUserPrefMerge Off, true: GlobalPortsAllowUserPrefMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_GlobalPortsAllowUserPrefMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Log File Path - Depends on PublicProfile_EnableFirewall. Length must be between 0 and 87516 characters.')]
+    [ValidateLength(0, 87516)]
+    [System.String] $PublicProfile_LogFilePath
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Log Max File Size - Depends on PublicProfile_EnableFirewall. Value must be between 0 and 4294967295.')]
+    [ValidateRange(0, 4294967295)]
+    [System.Nullable[System.Int32]] $PublicProfile_LogMaxFileSize
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Shielded - Depends on PublicProfile_EnableFirewall (false: Shielding Off, true: Shielding On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PublicProfile_Shielded
+
+    [DscProperty()]
     [System.ComponentModel.Description('Real Time Scan Direction (0: Monitor all files (bi-directional)., 1: Monitor incoming files., 2: Monitor outgoing files.)')]
     [ValidateSet('0', '1', '2')]
     [System.Nullable[System.Int32]] $RealTimeScanDirection
@@ -4139,6 +4516,91 @@ class MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBasel
     [System.ComponentModel.Description('Prevent bypassing Microsoft Defender SmartScreen prompts for sites (0: Disabled, 1: Enabled)')]
     [ValidateSet('0', '1')]
     [System.Nullable[System.Int32]] $PreventSmartScreenPromptOverride
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow Local Ipsec Policy Merge - Depends on PrivateProfile_EnableFirewall (false: AllowLocalIpsecPolicyMerge Off, true: AllowLocalIpsecPolicyMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_AllowLocalIpsecPolicyMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow Local Policy Merge - Depends on PrivateProfile_EnableFirewall (false: AllowLocalPolicyMerge Off, true: AllowLocalPolicyMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_AllowLocalPolicyMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Auth Apps Allow User Pref Merge - Depends on PrivateProfile_EnableFirewall (false: AuthAppsAllowUserPrefMerge Off, true: AuthAppsAllowUserPrefMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_AuthAppsAllowUserPrefMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Default Inbound Action for Private Profile - Depends on PrivateProfile_EnableFirewall (0: Allow Inbound By Default, 1: Block Inbound By Default).')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $PrivateProfile_DefaultInboundAction
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Default Outbound Action - Depends on PrivateProfile_EnableFirewall (0: Allow Outbound By Default, 1: Block Outbound By Default).')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $PrivateProfile_DefaultOutboundAction
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Inbound Notifications - Depends on PrivateProfile_EnableFirewall (false: Firewall May Display Notification, true: Firewall Must Not Display Notification).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_DisableInboundNotifications
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Stealth Mode - Depends on PrivateProfile_EnableFirewall (false: Use Stealth Mode, true: Disable Stealth Mode).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_DisableStealthMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Stealth Mode Ipsec Secured Packet Exemption - Depends on PrivateProfile_EnableFirewall (false: FALSE, true: TRUE).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_DisableStealthModeIpsecSecuredPacketExemption
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Disable Unicast Responses To Multicast Broadcast - Depends on PrivateProfile_EnableFirewall (false: Unicast Responses Not Blocked, true: Unicast Responses Blocked).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_DisableUnicastResponsesToMulticastBroadcast
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Private Network Firewall (false: Disable Firewall, true: Enable Firewall).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_EnableFirewall
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Dropped Packets - Depends on PrivateProfile_EnableFirewall (false: Disable Logging Of Dropped Packets, true: Enable Logging Of Dropped Packets).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_EnableLogDroppedPackets
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Ignored Rules - Depends on PrivateProfile_EnableFirewall (false: Disable Logging Of Ignored Rules, true: Enable Logging Of Ignored Rules).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_EnableLogIgnoredRules
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Log Success Connections - Depends on PrivateProfile_EnableFirewall (false: Disable Logging Of Successful Connections, true: Enable Logging Of Successful Connections).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_EnableLogSuccessConnections
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Global Ports Allow User Pref Merge - Depends on PrivateProfile_EnableFirewall (false: GlobalPortsAllowUserPrefMerge Off, true: GlobalPortsAllowUserPrefMerge On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_GlobalPortsAllowUserPrefMerge
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Log File Path - Depends on PrivateProfile_EnableFirewall. Length must be between 0 and 87516 characters.')]
+    [ValidateLength(0, 87516)]
+    [System.String] $PrivateProfile_LogFilePath
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Log Max File Size - Depends on PrivateProfile_EnableFirewall. Value must be between 0 and 4294967295.')]
+    [ValidateRange(0, 4294967295)]
+    [System.Nullable[System.Int32]] $PrivateProfile_LogMaxFileSize
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Shielded - Depends on PrivateProfile_EnableFirewall (false: Shielding Off, true: Shielding On).')]
+    [ValidateSet('false', 'true')]
+    [System.String] $PrivateProfile_Shielded
 
     [DscProperty()]
     [System.ComponentModel.Description('Let Apps Activate With Voice Above Lock (0: User in control. Users can decide if Windows apps can be activated by voice while the screen is locked using Settings > Privacy options on the device., 1: Force allow. Windows apps can be activated by voice while the screen is locked, and users cannot change it., 2: Force deny. Windows apps cannot be activated by voice while the screen is locked, and users cannot change it.)')]
