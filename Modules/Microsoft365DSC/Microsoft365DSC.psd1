@@ -542,6 +542,7 @@
     'ODSettings',
     'PlacesBuilding',
     'PlacesFloor',
+    'PlacesSection',
     'PlacesTenantSettings',
     'PlannerBucket',
     'PlannerPlan',

@@ -1,0 +1,107 @@
+{
+  "resourceName": "PlacesSection",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "v1.0",
+    "entityType": "section",
+    "odataSubtype": null,
+    "cmdletNoun": "MgPlaceAsSection",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Address",
+      "reason": "NotConfigurable",
+      "note": "Graph rejects an address on a section."
+    },
+    {
+      "name": "CustomProperties",
+      "reason": "Deferred",
+      "note": "The dictionary has no fixed set of keys."
+    },
+    {
+      "name": "ParentId",
+      "reason": "NotConfigurable",
+      "note": "The properties Building and Floor identify the parent place."
+    },
+    {
+      "name": "PlaceId",
+      "reason": "ReadOnly",
+      "note": "The service assigns the identifier."
+    }
+  ],
+  "description": "This resource configures a section of a floor in Microsoft Places.",
+  "roles": {
+    "read": [],
+    "update": [
+      "Places Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Place.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Place.ReadWrite.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Place.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Place.ReadWrite.All"
+          }
+        ]
+      }
+    },
+    "exchange": {
+      "requiredRoles": {
+        "read": [],
+        "update": [
+          "TenantPlacesManagement"
+        ]
+      },
+      "requiredRoleGroups": {
+        "read": [],
+        "update": [
+          "Organization Management"
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Calendar"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Calendar",
+      "cmdlets": [
+        "Get-MgPlaceAsBuilding",
+        "Get-MgPlaceAsFloor",
+        "Get-MgPlaceAsSection",
+        "New-MgPlace",
+        "Remove-MgPlace",
+        "Update-MgPlace"
+      ]
+    }
+  ]
+}
