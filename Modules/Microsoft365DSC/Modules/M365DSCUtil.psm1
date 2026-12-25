@@ -2781,16 +2781,16 @@ function Initialize-PowerShellCoreSession
             param ($ModuleManifestPath)
 
             # Workaround for https://github.com/PowerShell/PowerShell-Native/issues/114
-            # is already fixed but versions prior to 7.6.7 still need it
-            if ([Version]$PSVersionTable.PSVersion -lt [Version]'7.6.7')
+            # A PowerShell update keeps the old plugin of an endpoint that is already registered
+            $pipelinesPath = Join-Path -Path $PSHOME -ChildPath 'System.IO.Pipelines.dll'
+            $pipelinesLoaded = [System.AppDomain]::CurrentDomain.GetAssemblies() | Where-Object -FilterScript { $_.GetName().Name -eq 'System.IO.Pipelines' }
+            if ($null -eq $pipelinesLoaded -and (Test-Path -Path $pipelinesPath))
             {
-                $pipelinesPath = Join-Path -Path $PSHOME -ChildPath 'System.IO.Pipelines.dll'
-                $pipelinesLoaded = [System.AppDomain]::CurrentDomain.GetAssemblies() | Where-Object -FilterScript { $_.GetName().Name -eq 'System.IO.Pipelines' }
-                if ($null -eq $pipelinesLoaded -and (Test-Path -Path $pipelinesPath))
-                {
-                    $null = [System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromAssemblyPath($pipelinesPath)
-                }
+                $null = [System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromAssemblyPath($pipelinesPath)
             }
+
+            # MicrosoftPlaces needs the location of an entry assembly, which a remote session does not have
+            [System.Reflection.Assembly]::SetEntryAssembly([System.Management.Automation.PSObject].Assembly)
 
             $previousVerbosePreference = $global:VerbosePreference
             $global:VerbosePreference = 'SilentlyContinue'

@@ -532,7 +532,7 @@ class AADOrganizationalBranding : M365DSCResourceBase
         return $this.ResourceCache['OrganizationId']
     }
 
-    hidden [System.Net.Http.HttpContent] GetFile([System.String] $Name)
+    hidden [System.Object] GetFile([System.String] $Name)
     {
         $uri = "/v1.0/organization/$($this.GetOrganizationId())/branding/localizations/$($this.Id)/$Name"
         return (Invoke-MgGraphRequest -Uri $uri -OutputType HttpResponseMessage -ErrorAction Stop).Content

@@ -257,6 +257,9 @@
   * Fixed an issue where settings with several parent settings were generated twice.
   * Changed the descriptions of settings catalog properties to the display name of the setting.
   * Added `-AllSettingDefinitions` to settings catalog resources that require it.
+* M365DSCUtil
+  * Fixed an issue where the Local Configuration Manager failed with an error about the missing
+    assembly `System.IO.Pipelines` on PowerShell 7.6.7 and later.
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
   * Updated MSCloudLoginAssistant to version 1.2.13.
