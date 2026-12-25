@@ -82,7 +82,7 @@
   {
     "id": "Places",
     "title": "Places",
-    "iconName": "MapPin",
+    "iconName": "MicrosoftPlaces",
     "extractionModes": {
       "full": []
     }
