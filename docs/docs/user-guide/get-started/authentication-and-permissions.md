@@ -112,7 +112,7 @@ You now can export the Fabric resources.
 
 ## Places Permissions
 
-Microsoft Places only lets a service principal read the tenant settings. For `PlacesTenantSettings`, `Export` and drift detection work with a certificate, while applying a configuration requires the `Credential` parameter with an account that has the `Exchange Administrator` role. An account with Multi-Factor Authentication signs in with a device code, which only works in an interactive session.
+Microsoft Places only lets a service principal read the tenant settings. For `PlacesTenantSettings`, `Export` and drift detection work with a certificate, while applying a configuration requires the `Credential` parameter with an account that has the `Places Administrator` role. An account with Multi-Factor Authentication signs in with a device code, which only works in an interactive session.
 
 To read the tenant settings, assign the application permission `Place.Read.All` of the `Office 365 Exchange Online` API to the app registration. The Service Principal also requires the `TenantPlacesManagement` role in Exchange Online:
 

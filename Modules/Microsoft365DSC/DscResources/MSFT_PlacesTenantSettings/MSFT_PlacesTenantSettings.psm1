@@ -33,7 +33,7 @@ class PlacesTenantSettings : M365DSCResourceBase
     [System.String] $WorkplaceWifiNetworkSSIDList
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Admin')]
+    [System.ComponentModel.Description('Credentials of the Places Admin')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]

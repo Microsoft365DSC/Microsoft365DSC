@@ -42,10 +42,10 @@
   "description": "This resource configures the tenant settings of Microsoft Places.",
   "roles": {
     "read": [
-      "Exchange Administrator"
+      "Places Administrator"
     ],
     "update": [
-      "Exchange Administrator"
+      "Places Administrator"
     ]
   },
   "permissions": {
