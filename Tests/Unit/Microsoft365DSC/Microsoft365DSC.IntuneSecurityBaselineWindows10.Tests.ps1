@@ -50,7 +50,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Name            = 'My Test'
                     RoleScopeTagIds = @("FakeStringValue")
                     TemplateReference = @{
-                       TemplateId = '66df8dce-0166-4b82-92f7-1f74e3ca17a3_4'
+                       TemplateId = '66df8dce-0166-4b82-92f7-1f74e3ca17a3_6'
                     }
                 }
             }
@@ -66,6 +66,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Get-IntuneSettingCatalogPolicySetting -MockWith {
+            }
+
+            Mock -CommandName Confirm-M365DSCIntuneBaselineSetting -MockWith {
+            }
+
+            Mock -CommandName Get-M365DSCSettingCatalogTemplate -MockWith {
+                return @()
             }
 
             Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicySetting -MockWith {
@@ -404,7 +411,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Create the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSecurityBaselineWindows10' -Property $testParams).Set()
-                Should -Invoke -CommandName New-MgBetaDeviceManagementConfigurationPolicy -Exactly 1
+                Should -Invoke -CommandName New-MgBetaDeviceManagementConfigurationPolicy -Exactly 1 -ParameterFilter { $BodyParameter.templateReference.templateId -eq '66df8dce-0166-4b82-92f7-1f74e3ca17a3_5' }
             }
         }
 
@@ -539,7 +546,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSecurityBaselineWindows10' -Property $testParams).Set()
-                Should -Invoke -CommandName Update-IntuneDeviceConfigurationPolicy -Exactly 1
+                Should -Invoke -CommandName Update-IntuneDeviceConfigurationPolicy -Exactly 1 -ParameterFilter { $TemplateReferenceId -eq '66df8dce-0166-4b82-92f7-1f74e3ca17a3_6' }
             }
         }
 
@@ -554,7 +561,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneSecurityBaselineWindows10' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match "BaselineVersion\s+= ""26H2"""
+                Should -Invoke -CommandName Get-M365DSCSettingCatalogTemplate -Exactly 1 -ParameterFilter { $TemplateId -eq '66df8dce-0166-4b82-92f7-1f74e3ca17a3_6' }
+                Should -Invoke -CommandName Get-M365DSCExportCachedConfigurationPolicies -Exactly 1 -ParameterFilter { $TemplateId.Count -eq 2 }
             }
         }
     }

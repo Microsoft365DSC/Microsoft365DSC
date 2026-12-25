@@ -39,7 +39,10 @@
     "c66347b7-8325-4954-a235-3bf2233dfbfd_3",
     "c66347b7-8325-4954-a235-3bf2233dfbfd_4"
   ],
-  "IntuneSecurityBaselineWindows10": "66df8dce-0166-4b82-92f7-1f74e3ca17a3_5",
+  "IntuneSecurityBaselineWindows10": [
+    "66df8dce-0166-4b82-92f7-1f74e3ca17a3_5",
+    "66df8dce-0166-4b82-92f7-1f74e3ca17a3_6"
+  ],
   "IntuneSecurityBaselineWindows365": "b00e1a0f-19dd-41de-8243-e6733ca7b4ae_1",
   "IntuneSettingCatalogASRRulesPolicyWindows10": "e8c053d6-9f95-42b1-a7f1-ebfd71c67a4b_1",
   "IntuneWindowsAutopilotDevicePreparationAutomaticPolicy": "a6157a7f-aa00-42d9-ac82-7d2479f545db_1",
