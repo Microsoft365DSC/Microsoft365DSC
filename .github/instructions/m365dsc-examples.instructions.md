@@ -81,7 +81,7 @@ create or delete files, and do not reorder or re-align existing lines.
 | DateTime-shaped string | `"2026-01-01T00:00:00.0000000Z"` |
 | Duration-shaped string | `"P30D"`, and a time of day as `"02:00:00"` |
 | GUID-shaped string | a quoted lowercase GUID, stable within the resource |
-| `PSCredential` | only where the resource class supports nothing else |
+| `PSCredential` | only where the resource class or the service supports nothing else for changes |
 
 `$TenantId`, `$ApplicationId` and `$CertificateThumbprint` interpolate inside double quotes, as in
 `"admin@$TenantId"`. Any other `$` or `"` inside a literal is backtick-escaped.
@@ -168,9 +168,9 @@ The resource block ends with the three matching lines in that order.
 ```
 
 Use a `PSCredential` parameter only when the resource class declares no `CertificateThumbprint`
-property. Never reference a variable that the `param()` block does not declare. A body referencing
-`$Credscredential`, `$Credentials` or `$OrganizationName` compiles perfectly and authenticates as
-nothing.
+property, or when the service accepts changes only from a signed-in user. Never reference a variable
+that the `param()` block does not declare. A body referencing `$Credscredential`, `$Credentials` or
+`$OrganizationName` compiles perfectly and authenticates as nothing.
 
 Never hard-code a tenant. A domain belongs in the example as `"user@$TenantId"` rather than
 `"user@contoso.onmicrosoft.com"`, so the example can be lifted from one tenant to another.

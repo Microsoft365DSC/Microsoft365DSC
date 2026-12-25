@@ -45669,6 +45669,75 @@ function Update-MgBetaApplication
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/applications/$($ApplicationId)" -Method 'PATCH' -ExtraExcludeParams @('ApplicationId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaCopilotAdminPolicySetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CopilotPolicySettingId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $PolicyId,
+
+        [Parameter()]
+        [System.String]
+        $Value,
+
+        [Parameter()]
+        [System.Object]
+        $ValueObject,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CopilotPolicySettingId') -and [System.String]::IsNullOrEmpty($CopilotPolicySettingId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CopilotPolicySettingId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/copilot/admin/policySettings/$($CopilotPolicySettingId)" -Method 'PATCH' -ExtraExcludeParams @('CopilotPolicySettingId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaDeviceAppManagementAndroidManagedAppProtection
 {
     [CmdletBinding()]
@@ -60358,6 +60427,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaAdminReportSetting',
     'Update-MgBetaAgreement',
     'Update-MgBetaApplication',
+    'Update-MgBetaCopilotAdminPolicySetting',
     'Update-MgBetaDeviceAppManagementAndroidManagedAppProtection',
     'Update-MgBetaDeviceAppManagementiOSManagedAppProtection',
     'Update-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy',

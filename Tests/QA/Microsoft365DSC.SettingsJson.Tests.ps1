@@ -105,6 +105,13 @@ Describe -Name 'Successfully validate all used permissions in Settings.json file
             )
         }
 
+        if ($settings.ResourceName -in @('O365AgentSettings', 'O365CopilotSettings'))
+        {
+            $allowedPermissions = @(
+                'CopilotPolicySettings.Read'
+            )
+        }
+
         if ($settings.ResourceName -eq 'IntuneDeviceConfigurationCustomPolicyWindows10')
         {
             $allowedPermissions = @(

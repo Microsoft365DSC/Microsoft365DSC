@@ -25947,6 +25947,52 @@ function Invoke-MgBetaInstantiateApplicationTemplate
 }
 #endregion
 
+#region Microsoft.Graph.Beta.Copilot
+function Update-MgBetaCopilotAdminPolicySetting
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CopilotPolicySettingId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $PolicyId,
+
+        [Parameter()]
+        [System.String]
+        $Value,
+
+        [Parameter()]
+        [System.Object]
+        $ValueObject,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
+#endregion
+
 #region Microsoft.Graph.Beta.DeviceManagement
 function Add-MgBetaDeviceManagementAndroidManagedStoreAccountEnterpriseSettingApp
 {

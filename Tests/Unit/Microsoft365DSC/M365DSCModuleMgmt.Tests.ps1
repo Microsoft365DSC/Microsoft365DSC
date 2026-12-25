@@ -438,12 +438,17 @@ Describe 'M365DSCModuleMgmt' {
     }
 
     Context 'Initialize-M365DSCModuleMgmt' {
-        It 'Warns about a settings.json commands module that is missing from the manifest instead of failing' {
+        It 'Warns about a settings.json commands module that is missing from the manifest instead of failing, except for custom Graph shim cmdlets' {
             Mock -ModuleName M365DSCModuleMgmt -CommandName Import-M365DSCResourceSettings -MockWith {
                 $settings = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new([System.StringComparer]::OrdinalIgnoreCase)
                 $settings.Add('TestResource', [PSCustomObject]@{
                     commands        = @([PSCustomObject]@{ module = 'Test.NotInManifest'; cmdlets = @('Get-TestItem') })
                     requiredModules = @()
+                    mode            = $null
+                })
+                $settings.Add('TestShimResource', [PSCustomObject]@{
+                    commands        = @([PSCustomObject]@{ module = 'Microsoft.Graph.Beta.Copilot'; cmdlets = @('Update-MgBetaCopilotAdminPolicySetting') })
+                    requiredModules = @('Microsoft.Graph.Beta.Copilot')
                     mode            = $null
                 })
                 return , $settings
