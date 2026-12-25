@@ -182,40 +182,14 @@ class IntuneDeviceConfigurationNetworkBoundaryPolicyWindows10 : M365DSCResourceB
             }
             #endregion
 
-            $complexDeviceManagementApplicabilityRuleDeviceMode = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('DeviceMode', $getValue.DeviceManagementApplicabilityRuleDeviceMode.DeviceMode)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('Name', $getValue.DeviceManagementApplicabilityRuleDeviceMode.Name)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleDeviceMode.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleDeviceMode.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleDeviceMode = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsEdition = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSEdition.Name)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('OsEditionTypes', [string[]]$getValue.DeviceManagementApplicabilityRuleOSEdition.OsEditionTypes)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSEdition.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsEdition.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsEdition = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsVersion = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MaxOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MaxOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MinOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MinOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSVersion.Name)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSVersion.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsVersion.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsVersion = $null
-            }
+            $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
             $results = @{
                 #region resource generator code
                 WindowsNetworkIsolationPolicy               = $complexWindowsNetworkIsolationPolicy
-                DeviceManagementApplicabilityRuleDeviceMode = $complexDeviceManagementApplicabilityRuleDeviceMode
-                DeviceManagementApplicabilityRuleOsEdition  = $complexDeviceManagementApplicabilityRuleOsEdition
-                DeviceManagementApplicabilityRuleOsVersion  = $complexDeviceManagementApplicabilityRuleOsVersion
+                DeviceManagementApplicabilityRuleDeviceMode = $applicabilityRules.DeviceMode
+                DeviceManagementApplicabilityRuleOsEdition  = $applicabilityRules.OsEdition
+                DeviceManagementApplicabilityRuleOsVersion  = $applicabilityRules.OsVersion
                 Description                                 = $getValue.Description
                 DisplayName                                 = $getValue.DisplayName
                 Id                                          = $getValue.Id
@@ -485,16 +459,8 @@ class IntuneDeviceConfigurationNetworkBoundaryPolicyWindows10 : M365DSCResourceB
         }
         catch
         {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
+            if (-not $this.SkipIntuneExport($_))
             {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
                 throw
             }
         }

@@ -439,33 +439,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
                 }
             }
 
-            $complexDeviceManagementApplicabilityRuleDeviceMode = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('DeviceMode', $getValue.DeviceManagementApplicabilityRuleDeviceMode.DeviceMode)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('Name', $getValue.DeviceManagementApplicabilityRuleDeviceMode.Name)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleDeviceMode.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleDeviceMode.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleDeviceMode = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsEdition = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSEdition.Name)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('OsEditionTypes', [string[]]$getValue.DeviceManagementApplicabilityRuleOSEdition.OsEditionTypes)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSEdition.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsEdition.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsEdition = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsVersion = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MaxOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MaxOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MinOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MinOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSVersion.Name)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSVersion.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsVersion.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsVersion = $null
-            }
+            $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
             #endregion
 
             $results = @{
@@ -498,9 +472,9 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
                 CustomXml                                   = $getValue.customXml
                 Servers                                     = $complexServers
                 Description                                 = $getValue.Description
-                DeviceManagementApplicabilityRuleDeviceMode = $complexDeviceManagementApplicabilityRuleDeviceMode
-                DeviceManagementApplicabilityRuleOsEdition  = $complexDeviceManagementApplicabilityRuleOsEdition
-                DeviceManagementApplicabilityRuleOsVersion  = $complexDeviceManagementApplicabilityRuleOsVersion
+                DeviceManagementApplicabilityRuleDeviceMode = $applicabilityRules.DeviceMode
+                DeviceManagementApplicabilityRuleOsEdition  = $applicabilityRules.OsEdition
+                DeviceManagementApplicabilityRuleOsVersion  = $applicabilityRules.OsVersion
                 DisplayName                                 = $getValue.DisplayName
                 Id                                          = $getValue.Id
                 RoleScopeTagIds                             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
@@ -884,16 +858,8 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
+            if (-not $this.SkipIntuneExport($_))
             {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
                 throw
             }
         }

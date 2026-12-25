@@ -4330,6 +4330,74 @@ function Get-M365DSCUserIdByPrincipalName
 
 <#
 .SYNOPSIS
+    Returns the targets of an authentication method policy with the display names of their groups.
+
+.DESCRIPTION
+    Converts the include or exclude targets of a policy. A target whose group does not exist is skipped.
+
+.PARAMETER Targets
+    Specifies the targets returned by Microsoft Graph.
+
+.PARAMETER AdditionalProperties
+    Specifies the properties to return in addition to the id and the type of the target.
+
+.OUTPUTS
+    System.Object[]
+
+.EXAMPLE
+    PS> Get-M365DSCAuthenticationTargets -Targets $policy.includeTargets
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCAuthenticationTargets
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [AllowNull()]
+        [System.Object[]]
+        $Targets,
+
+        [Parameter()]
+        [System.String[]]
+        $AdditionalProperties = @()
+    )
+
+    $results = @()
+    foreach ($target in $Targets)
+    {
+        $targetId = $target.id
+        if ($targetId -ne 'all_users')
+        {
+            $targetId = Get-M365DSCGroupDisplayNameById -GroupId $target.id
+            if ($null -eq $targetId)
+            {
+                continue
+            }
+        }
+
+        $result = [ordered]@{
+            Id = $targetId
+        }
+        foreach ($propertyName in (@('TargetType') + $AdditionalProperties))
+        {
+            if ($null -ne $target.$propertyName)
+            {
+                $result.Add($propertyName, $target.$propertyName)
+            }
+        }
+        $results += $result
+    }
+
+    return , $results
+}
+
+<#
+.SYNOPSIS
     Rewrites authentication target identities to directory object ids.
 
 .DESCRIPTION
@@ -4708,6 +4776,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCResourcesDictionary',
     'Get-M365DSCArrayFromProperty',
     'Get-M365DSCAuthenticationParameter',
+    'Get-M365DSCAuthenticationTargets',
     'Get-M365DSCConfigurationConflict',
     'Get-M365DSCGroupDisplayNameById',
     'Get-M365DSCGroupIdByDisplayName',
