@@ -70,7 +70,7 @@ function ConvertTo-M365DSCPSLiteral
             return '"' + $escaped + '"'
         }
 
-        return "'" + $Value.Replace("'", "''") + "'"
+        return "'" + [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($Value) + "'"
     }
 
     if ($Value -is [System.ValueType])
@@ -101,7 +101,7 @@ function ConvertTo-M365DSCPSLiteral
             }
             else
             {
-                $renderedKeys[$key] = "'" + $key.Replace("'", "''") + "'"
+                $renderedKeys[$key] = "'" + [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($key) + "'"
             }
         }
 

@@ -242,6 +242,13 @@
   * Fixed the resource generator leaving out the content of nested complex types in
     the export.
   * Fixed generated resources with a fixed identifier hiding errors when reading.
+  * Fixed an issue where settings catalog resources with device and user settings were
+    generated without `-ContainsDeviceAndUserSettings`.
+  * Fixed an issue where typographic quotes in descriptions created invalid resources.
+  * Fixed an issue where generated test values were outside of the allowed range.
+  * Fixed an issue where settings with several parent settings were generated twice.
+  * Changed the descriptions of settings catalog properties to the display name of the setting.
+  * Added `-AllSettingDefinitions` to settings catalog resources that require it.
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
   * Updated MSCloudLoginAssistant to version 1.2.13.

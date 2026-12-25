@@ -80,8 +80,13 @@ class <ResourceName> : M365DSCResourceBase
                     -ErrorAction Stop
             }
 
+<#IF AllSettingDefinitionsFlag#>
+            $settingTemplates = Get-M365DSCSettingCatalogTemplate -TemplateId $getValue.TemplateReference.TemplateId
+            [array]$settingDefinitions = $settingTemplates.SettingDefinitions
+
+<#ENDIF AllSettingDefinitionsFlag#>
             $policySettings = @{}
-            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings<ContainsDeviceAndUserSettingsFlag>
+            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings<AllSettingDefinitionsFlag><ContainsDeviceAndUserSettingsFlag>
 
 <#IF SettingsConversionBlock#>
 <SettingsConversionBlock>

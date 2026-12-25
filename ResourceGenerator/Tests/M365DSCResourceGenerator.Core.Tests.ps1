@@ -186,6 +186,8 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             ConvertTo-M365DSCPSLiteral -Value $true | Should -Be '$true'
             ConvertTo-M365DSCPSLiteral -Value 25 | Should -Be '25'
             ConvertTo-M365DSCPSLiteral -Value "it's" | Should -Be "'it''s'"
+            $curly = "it$([System.Char] 0x2019)s"
+            Invoke-Expression -Command (ConvertTo-M365DSCPSLiteral -Value $curly) | Should -Be $curly
         }
 
         It 'renders a script block verbatim' {
@@ -230,6 +232,31 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         }
     }
 
+    Describe 'ConvertTo-M365DSCSettingsCatalogPropertyModel' {
+        BeforeAll {
+            $script:rangeModel = ConvertTo-M365DSCSettingsCatalogPropertyModel -TemplateSetting ([PSCustomObject]@{
+                    Name             = 'SaIdleTime'
+                    DisplayName      = "The firewall$([System.Char] 0x2019)s $([System.Char] 0x201C)idle$([System.Char] 0x201D) time"
+                    Description      = 'A long text about the security association.'
+                    Type             = 'Integer'
+                    ValueRestriction = @{ Type = '#microsoft.graph.deviceManagementConfigurationIntegerSettingValueDefinitionInteger'; Min = 300; Max = 4294967295 }
+                    ChildSettings    = @()
+                })
+        }
+
+        It 'writes the description with plain quotes' {
+            $script:rangeModel.Description | Should -BeExactly "The firewall's `"idle`" time."
+            $script:rangeModel.Description | Should -Not -Match 'Depends on'
+        }
+
+        It 'keeps the allowed range in the values of a wrapped setting' {
+            $wrapper = New-M365DSCSettingsWrapperPropertyModel -Name 'DeviceSettings' -ResourceName 'IntuneTest' -Members @($script:rangeModel)
+
+            $wrapper.FakeValue.SaIdleTime | Should -Be 300
+            $wrapper.DriftValue.SaIdleTime | Should -Be ([System.Int32]::MaxValue)
+        }
+    }
+
     Describe 'Get-M365DSCSettingsCatalogTemplateBucket' {
         BeforeAll {
             function New-BucketTemplate
@@ -237,13 +264,41 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
                 param ($RootId, $DefinitionId, $BaseUri)
 
                 $definitions = @(
-                    @{ id = $RootId; baseUri = $BaseUri }
-                    @{ id = $DefinitionId; baseUri = $BaseUri }
+                    @{ id = $RootId; name = $RootId; baseUri = $BaseUri }
+                    @{ id = $DefinitionId; name = ($DefinitionId -split '_')[-1]; baseUri = $BaseUri }
                 )
 
                 return [PSCustomObject]@{
                     SettingInstanceTemplate = [PSCustomObject]@{ SettingDefinitionId = $RootId }
                     SettingDefinitions      = $definitions
+                }
+            }
+
+            function Invoke-MgGraphRequest
+            {
+            }
+
+            function Get-SettingsCatalogSettingName
+            {
+                param ($SettingDefinition, $AllSettingDefinitions)
+
+                if (@($AllSettingDefinitions | Where-Object { $_.name -eq $SettingDefinition.name }).Count -gt 1)
+                {
+                    return $SettingDefinition.id
+                }
+                return $SettingDefinition.name
+            }
+
+            Mock -CommandName Import-Module -MockWith {
+            }
+            Mock -CommandName Write-Warning -MockWith {
+            }
+            Mock -CommandName New-SettingsCatalogSettingDefinitionSettingsFromTemplate -MockWith {
+                $child = [PSCustomObject]@{ Name = 'sharedChild'; DisplayName = 'Shared child'; Type = 'String' }
+                return [PSCustomObject]@{
+                    Name          = $SettingTemplate.SettingInstanceTemplate.SettingDefinitionId
+                    Type          = 'String'
+                    ChildSettings = @($child, $child)
                 }
             }
         }
@@ -253,27 +308,40 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         }
 
         It 'returns one bucket carrying every definition when nothing is user scoped' {
-            $buckets = @(Get-M365DSCSettingsCatalogTemplateBucket -SettingTemplates @(
-                    (New-BucketTemplate -RootId 'vendor_domainprofile' -DefinitionId 'vendor_domainprofile_merge' -BaseUri './Vendor/MSFT')
-                    (New-BucketTemplate -RootId 'vendor_privateprofile' -DefinitionId 'vendor_privateprofile_merge' -BaseUri './Vendor/MSFT')
-                ))
+            $templates = @(
+                (New-BucketTemplate -RootId 'vendor_domainprofile' -DefinitionId 'vendor_domainprofile_merge' -BaseUri './Vendor/MSFT')
+                (New-BucketTemplate -RootId 'vendor_privateprofile' -DefinitionId 'vendor_privateprofile_merge' -BaseUri './Vendor/MSFT')
+            )
+            $buckets = @(Get-M365DSCSettingsCatalogTemplateBucket -SettingTemplates $templates)
 
             $buckets | Should -HaveCount 1
             $buckets[0].Name | Should -BeExactly 'All'
             @($buckets[0].Definitions) | Should -HaveCount 4
+
+            $info = Get-M365DSCSettingsCatalogInfo -TemplateId 'template_1' -ResourceName 'IntuneTest' -SettingTemplates $templates
+            $info.ContainsDeviceAndUserSettings | Should -BeFalse
+            $info.RequiresAllSettingDefinitions | Should -BeTrue
         }
 
         It 'splits the device and the user scope into their own buckets' {
-            $buckets = @(Get-M365DSCSettingsCatalogTemplateBucket -SettingTemplates @(
-                    (New-BucketTemplate -RootId 'device_passportforwork_enablepinrecovery' -DefinitionId 'device_passportforwork_child' -BaseUri './Device/Vendor/MSFT')
-                    (New-BucketTemplate -RootId 'user_passportforwork_enablepinrecovery' -DefinitionId 'user_passportforwork_child' -BaseUri './User/Vendor/MSFT')
-                ))
+            $templates = @(
+                (New-BucketTemplate -RootId 'device_passportforwork_enablepinrecovery' -DefinitionId 'device_passportforwork_child' -BaseUri './Device/Vendor/MSFT')
+                (New-BucketTemplate -RootId 'user_passportforwork_enablepinrecovery' -DefinitionId 'user_passportforwork_child' -BaseUri './User/Vendor/MSFT')
+            )
+            $buckets = @(Get-M365DSCSettingsCatalogTemplateBucket -SettingTemplates $templates)
 
             $buckets | Should -HaveCount 2
             $buckets[0].Name | Should -BeExactly 'DeviceSettings'
             $buckets[1].Name | Should -BeExactly 'UserSettings'
             @($buckets[0].Definitions) | Should -HaveCount 2
             @($buckets[1].Definitions) | Should -HaveCount 2
+
+            $info = Get-M365DSCSettingsCatalogInfo -TemplateId 'template_1' -ResourceName 'IntuneTest' -SettingTemplates $templates
+            $info.ContainsDeviceAndUserSettings | Should -BeTrue
+            $info.RequiresAllSettingDefinitions | Should -BeFalse
+            $info.Properties.Name | Should -Be @('DeviceSettings', 'UserSettings')
+            $info.Properties[0].Members.Name | Should -Be @('Device_passportforwork_enablepinrecovery', 'SharedChild')
+            $info.Properties[0].Members[1].Description | Should -BeExactly 'Shared child - Depends on Device_passportforwork_enablepinrecovery.'
         }
 
         It 'classifies a user scoped template by its base uri when the id carries no prefix' {

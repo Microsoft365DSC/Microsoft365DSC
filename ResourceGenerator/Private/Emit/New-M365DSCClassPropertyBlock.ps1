@@ -49,7 +49,7 @@ function New-M365DSCClassPropertyBlock
 
         if (-not [System.String]::IsNullOrEmpty($property.Description))
         {
-            $escapedDescription = $property.Description.Replace("'", "''")
+            $escapedDescription = [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($property.Description)
             $null = $builder.AppendLine("$indent[System.ComponentModel.Description('$escapedDescription')]")
         }
 
