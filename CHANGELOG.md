@@ -224,6 +224,12 @@
     were not reported as drift.
   * Fixed an issue where nested values that are set in the configuration and missing in the
     tenant were not reported as drift.
+  * Fixed an issue where Intune policies could not be created or updated when
+    `RoleScopeTagIds` was not specified.
+  * Fixed an issue where Intune settings catalog resources reported drift for `Description`
+    and `RoleScopeTagIds` when they were not specified.
+  * Fixed an issue where an update of an Intune settings catalog policy cleared its
+    description when `Description` was not specified.
 
 # 2.26.1223.1
 

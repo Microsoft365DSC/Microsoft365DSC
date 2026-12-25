@@ -436,6 +436,36 @@ Describe 'Update-DeviceAppManagementAppCategory' {
     }
 }
 
+Describe 'Update-IntuneDeviceConfigurationPolicy' {
+    BeforeAll {
+        Mock -CommandName Get-MSCloudLoginConnectionProfile -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            return @{ ResourceUrl = 'https://graph.microsoft.com/' }
+        }
+        Mock -CommandName Invoke-MgGraphRequest -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            if ($Method -eq 'GET')
+            {
+                return @{ description = 'Current'; roleScopeTagIds = @('0', '1') }
+            }
+            $Script:SentPolicy = $Body | ConvertFrom-Json
+        }
+    }
+
+    It 'Should keep the description and the scope tags of the policy when they are not specified' {
+        Update-IntuneDeviceConfigurationPolicy -DeviceConfigurationPolicyId $Script:PolicyId -Name 'Edge' -Description $null -RoleScopeTagIds $null -Settings @()
+
+        $Script:SentPolicy.description | Should -Be 'Current'
+        $Script:SentPolicy.roleScopeTagIds | Should -Be @('0', '1')
+    }
+
+    It 'Should send an empty description and empty scope tags when they are specified' {
+        Update-IntuneDeviceConfigurationPolicy -DeviceConfigurationPolicyId $Script:PolicyId -Name 'Edge' -Description '' -RoleScopeTagIds @() -Settings @()
+
+        $Script:SentPolicy.description | Should -BeExactly ''
+        $Script:SentPolicy.roleScopeTagIds | Should -HaveCount 0
+        Should -Invoke -CommandName Invoke-MgGraphRequest -ModuleName 'M365DSCIntuneUtil' -Times 0 -Exactly -ParameterFilter { $Method -eq 'GET' }
+    }
+}
+
 Describe 'Get-M365DSCIntuneDeviceConfigurationSettings' {
     BeforeEach {
         Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementTemplateCategory -MockWith {

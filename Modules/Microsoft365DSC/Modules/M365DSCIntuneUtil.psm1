@@ -1856,7 +1856,8 @@ function Export-IntuneSettingCatalogPolicySettings
 
 .DESCRIPTION
     Builds a policy update payload and sends it to the Intune configuration policy endpoint.
-    Optional template and creation source values are included only when supplied.
+    Optional template and creation source values are included only when supplied. The policy keeps
+    its description and its role scope tags when they are $null.
 
 .PARAMETER DeviceConfigurationPolicyId
     Specifies the identifier of the configuration policy to update.
@@ -1903,7 +1904,8 @@ function Update-IntuneDeviceConfigurationPolicy
         $Name,
 
         [Parameter()]
-        [System.String]
+        [AllowNull()]
+        [System.Object]
         $Description,
 
         [Parameter()]
@@ -1935,6 +1937,19 @@ function Update-IntuneDeviceConfigurationPolicy
     try
     {
         $Uri = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/configurationPolicies/$DeviceConfigurationPolicyId"
+
+        if ($null -eq $Description -or $null -eq $RoleScopeTagIds)
+        {
+            $currentPolicy = Invoke-MgGraphRequest -Method GET -Uri "$Uri`?`$select=description,roleScopeTagIds" -ErrorAction Stop
+            if ($null -eq $Description)
+            {
+                $Description = $currentPolicy.description
+            }
+            if ($null -eq $RoleScopeTagIds)
+            {
+                $RoleScopeTagIds = $currentPolicy.roleScopeTagIds
+            }
+        }
 
         $policy = @{
             'name'            = $Name

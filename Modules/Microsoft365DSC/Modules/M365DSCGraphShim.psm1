@@ -585,6 +585,11 @@ function ConvertTo-M365DSCGraphShimBody
         $camelBody = @{}
         foreach ($entry in $body.GetEnumerator())
         {
+            # Graph does not accept null for the scope tags
+            if ($entry.Key -eq 'roleScopeTagIds' -and $null -eq $entry.Value)
+            {
+                continue
+            }
             $camelBody[(ConvertTo-M365DSCGraphShimPropertyName -Name $entry.Key)] = $entry.Value
         }
         $body = $camelBody
