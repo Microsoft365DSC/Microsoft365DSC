@@ -263,6 +263,11 @@ echo abc";
             }
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationPlatformScriptLinux' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+
+                Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
+                    throw 'Service unavailable'
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationPlatformScriptLinux' -Property $testParams).Get() } | Should -Throw '*Service unavailable*'
             }
             It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationPlatformScriptLinux' -Property $testParams).Test() | Should -Be $false
