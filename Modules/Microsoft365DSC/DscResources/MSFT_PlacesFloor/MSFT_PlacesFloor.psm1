@@ -112,13 +112,13 @@ class PlacesFloor : M365DSCResourceBase
                 $getValue = $null
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgPlaceAsFloor -PlaceId $this.Id `
+                    $getValue = Get-MgBetaPlaceAsFloor -PlaceId $this.Id `
                         -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
                 {
-                    [array] $floors = Get-MgPlaceAsFloor -All -ErrorAction Stop |
+                    [array] $floors = Get-MgBetaPlaceAsFloor -All -ErrorAction Stop |
                         Where-Object -Property DisplayName -EQ $this.DisplayName
                     foreach ($floor in $floors)
                     {
@@ -204,7 +204,7 @@ class PlacesFloor : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and ($currentInstance.Ensure -eq 'Absent' -or $currentInstance.Building -ne $this.Building))
             {
-                $parentBuilding = Get-MgPlaceAsBuilding -All -ErrorAction Stop |
+                $parentBuilding = Get-MgBetaPlaceAsBuilding -All -ErrorAction Stop |
                     Where-Object -Property DisplayName -EQ $this.Building |
                     Select-Object -First 1
                 if ($null -eq $parentBuilding)
@@ -218,19 +218,19 @@ class PlacesFloor : M365DSCResourceBase
             {
                 Write-Verbose -Message "Creating new Microsoft Places floor {$($this.DisplayName)}"
 
-                New-MgPlace -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
+                New-MgBetaPlace -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
                 Write-Verbose -Message "Updating Microsoft Places floor {$($this.DisplayName)}"
 
-                Update-MgPlace -PlaceId $currentInstance.Id -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
+                Update-MgBetaPlace -PlaceId $currentInstance.Id -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
                 Write-Verbose -Message "Removing Microsoft Places floor {$($this.DisplayName)}"
 
-                Remove-MgPlace -PlaceId $currentInstance.Id -ErrorAction Stop | Out-Null
+                Remove-MgBetaPlace -PlaceId $currentInstance.Id -ErrorAction Stop | Out-Null
             }
         }
         catch
@@ -261,7 +261,7 @@ class PlacesFloor : M365DSCResourceBase
 
         try
         {
-            [array] $exportedInstances = Get-MgPlaceAsFloor -All -ErrorAction Stop
+            [array] $exportedInstances = Get-MgBetaPlaceAsFloor -All -ErrorAction Stop
 
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
@@ -337,7 +337,7 @@ class PlacesFloor : M365DSCResourceBase
     {
         if (-not $this.ResourceCache['Buildings'].ContainsKey($Id))
         {
-            $this.ResourceCache['Buildings'][$Id] = (Get-MgPlaceAsBuilding -PlaceId $Id -ErrorAction Stop).DisplayName
+            $this.ResourceCache['Buildings'][$Id] = (Get-MgBetaPlaceAsBuilding -PlaceId $Id -ErrorAction Stop).DisplayName
         }
 
         return $this.ResourceCache['Buildings'][$Id]

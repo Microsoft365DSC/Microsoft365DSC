@@ -2302,6 +2302,22 @@
       }
     ]
   },
+  "Get-MgBetaPlaceAsFloor": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/floor",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/floor",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaPolicyAccessReviewPolicy": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
     "ApiVersion": "beta",
