@@ -289,36 +289,14 @@ class TeamsTenantDialPlan : M365DSCResourceBase
                 $this.ExportedInstance = $plan
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.NormalizationRules)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'NormalizationRules'
-                            CimInstanceName = 'TeamsVoiceNormalizationRule'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.NormalizationRules `
-                        -CIMInstanceName 'TeamsVoiceNormalizationRule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.NormalizationRules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('NormalizationRules') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('NormalizationRules')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

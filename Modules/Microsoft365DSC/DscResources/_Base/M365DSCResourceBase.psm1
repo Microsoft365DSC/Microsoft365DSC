@@ -554,6 +554,53 @@ class M365DSCResourceBase
         return $table
     }
 
+    # Returns the class of every complex property below a type, in the format of Get-M365DSCDRGComplexTypeToString.
+    hidden static [System.Object[]] GetComplexTypeMapping([System.Type] $Type)
+    {
+        $mapping = $null
+        $complexTypeMappings = [M365DSCResourceBase]::GetRunspaceTypeCache('ComplexTypeMapping')
+        if ($complexTypeMappings.TryGetValue($Type, [ref] $mapping))
+        {
+            return $mapping
+        }
+
+        $mapping = @()
+        $visitedTypes = [System.Collections.Generic.HashSet[System.Type]]::new()
+        $pendingTypes = [System.Collections.Generic.Queue[System.Type]]::new()
+        $pendingTypes.Enqueue($Type)
+        while ($pendingTypes.Count -gt 0)
+        {
+            $currentType = $pendingTypes.Dequeue()
+            if (-not $visitedTypes.Add($currentType))
+            {
+                continue
+            }
+
+            foreach ($entry in [M365DSCResourceBase]::GetComplexPropertyMetadata($currentType).GetEnumerator())
+            {
+                if (-not $entry.Value.IsComplex)
+                {
+                    continue
+                }
+
+                $nestedType = $entry.Value.Type
+                if ($nestedType.IsArray)
+                {
+                    $nestedType = $nestedType.GetElementType()
+                }
+
+                $mapping += @{
+                    Name            = $entry.Key
+                    CimInstanceName = $nestedType.Name
+                }
+                $pendingTypes.Enqueue($nestedType)
+            }
+        }
+
+        $complexTypeMappings[$Type] = $mapping
+        return $mapping
+    }
+
     # Check and fix all values for each property recursively
     hidden static [System.Object] SanitizeComplexValue([System.Object] $Value, [Type] $TargetType)
     {
@@ -1349,6 +1396,54 @@ class M365DSCResourceBase
             $Global:M365DSCExportInstanceFailureMessage = $_.Exception.Message
             return $null
         }
+    }
+
+    hidden [System.String[]] ConvertComplexProperties([System.Collections.Hashtable] $Results)
+    {
+        return $this.ConvertComplexProperties($Results, $false)
+    }
+
+    # Replaces the complex properties in the export results with their DSC text and returns the names of all complex properties.
+    # A property without content is removed. KeepEmptyCollections leaves an empty collection in the results.
+    hidden [System.String[]] ConvertComplexProperties([System.Collections.Hashtable] $Results, [System.Boolean] $KeepEmptyCollections)
+    {
+        $propertyNames = @()
+        foreach ($meta in $this._info.Meta.Values)
+        {
+            if (-not $meta.IsComplex)
+            {
+                continue
+            }
+
+            $propertyName = $meta.Property.Name
+            $propertyNames += $propertyName
+            $value = $Results.$propertyName
+            if ($null -eq $value -or ($KeepEmptyCollections -and $value -is [System.Array] -and $value.Length -eq 0))
+            {
+                continue
+            }
+
+            $complexType = $meta.PropertyType
+            if ($complexType.IsArray)
+            {
+                $complexType = $complexType.GetElementType()
+            }
+
+            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
+                -ComplexObject $value `
+                -CIMInstanceName $complexType.Name `
+                -ComplexTypeMapping ([M365DSCResourceBase]::GetComplexTypeMapping($complexType))
+            if ([System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
+            {
+                $Results.Remove($propertyName)
+            }
+            else
+            {
+                $Results.$propertyName = $complexTypeStringResult
+            }
+        }
+
+        return $propertyNames
     }
 
     hidden [void] AddExportInstanceFailure([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $InstanceName)

@@ -53,7 +53,7 @@ function New-M365DSCClassModuleFile
         RemoveInvocationBlock      = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'Remove'
         ExportGetAllBlock          = New-M365DSCExportGetAllBlock -ResourceModel $ResourceModel
         ExportParameterBlock       = New-M365DSCExportParameterBlock -ResourceModel $ResourceModel
-        ExportComplexToStringBlock = New-M365DSCExportComplexToStringBlock -ResourceModel $ResourceModel
+        ExportComplexToStringBlock = ''
         ExportedInstanceLabel      = $ResourceModel.PrimaryKey
         ExportedInstanceCondition  = "-not `$this.ExportedInstance -or `$this.ExportedInstance.$($ResourceModel.PrimaryKey) -ne `$this.$($ResourceModel.PrimaryKey)"
         AssignmentsGetBlock        = New-M365DSCAssignmentsGetBlock -ResourceModel $ResourceModel
@@ -88,11 +88,11 @@ function New-M365DSCClassModuleFile
         $tokens.ExportedInstanceCondition = "-not `$this.ExportedInstance -or `$this.ExportedInstance.Identity.Replace('$($cmdlets.IdentityPrefix)', '') -ne `$this.Identity"
     }
 
-    $complexPropertyNames = @($ResourceModel.SchemaProperties | Where-Object { $_.IsComplex }).Name
-    if ($complexPropertyNames.Count -gt 0)
+    $complexProperties = @($ResourceModel.SchemaProperties | Where-Object -Property IsComplex)
+    if ($complexProperties.Count -gt 0)
     {
-        $quotedNames = "'" + ($complexPropertyNames -join "', '") + "'"
-        $tokens.NoEscapeArgument = " ```r`n                    -NoEscape @($quotedNames)"
+        $tokens.ExportComplexToStringBlock = "                `$complexProperties = `$this.ConvertComplexProperties(`$Results)`r`n"
+        $tokens.NoEscapeArgument = " ```r`n                    -NoEscape `$complexProperties"
     }
 
     $templatePath = Join-Path -Path $PSScriptRoot -ChildPath '..\..\Templates\ClassResource.Template.psm1'

@@ -251,36 +251,14 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ComplianceRecordingApplications)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ComplianceRecordingApplications'
-                            CimInstanceName = 'TeamsComplianceRecordingApplication'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ComplianceRecordingApplications `
-                        -CIMInstanceName 'TeamsComplianceRecordingApplication' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ComplianceRecordingApplications = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ComplianceRecordingApplications') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ComplianceRecordingApplications')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

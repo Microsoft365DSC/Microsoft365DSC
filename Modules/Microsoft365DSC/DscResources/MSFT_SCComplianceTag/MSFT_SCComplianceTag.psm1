@@ -340,40 +340,13 @@ class SCComplianceTag : M365DSCResourceBase
                 Write-M365DSCHost -Message "    |---[$i/$($totalTags)] $($tag.Name)" -DeferWrite
                 $this.ExportedInstance = $tag
                 $Results = $this.GetForExport(@{ Name = $tag.Name })
-                if ($Results.FilePlanProperty)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.FilePlanProperty `
-                        -CIMInstanceName 'SCFilePlanProperty'
-                    if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.FilePlanProperty = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('FilePlanProperty') | Out-Null
-                    }
-                }
-                if ($Results.MultiStageReviewProperty)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.MultiStageReviewProperty `
-                        -CIMInstanceName 'SCMultiStageReviewSetting'
-                    if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.MultiStageReviewProperty = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MultiStageReviewProperty') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('FilePlanProperty', 'MultiStageReviewProperty') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

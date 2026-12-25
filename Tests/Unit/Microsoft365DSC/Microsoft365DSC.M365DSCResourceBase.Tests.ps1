@@ -658,6 +658,52 @@ Describe 'M365DSCResourceBase Ensure default' {
     }
 }
 
+Describe 'M365DSCResourceBase complex property export' {
+    BeforeAll {
+        $Script:PolicyConfig = New-M365DSCResourceInstance -ResourceName 'SCPolicyConfig' -Property @{
+            IsSingleInstance = 'Yes'
+            DLPAppGroups     = @(
+                @{
+                    Name = 'Browsers'
+                    Apps = @(
+                        @{
+                            ExecutableName = 'browser.exe'
+                            Name           = 'Browser'
+                        }
+                    )
+                }
+            )
+            SiteGroups       = @()
+        }
+    }
+
+    It 'Converts nested complex properties with the class names of their types' {
+        $results = $Script:PolicyConfig.ToHashtable()
+        $propertyNames = $Script:PolicyConfig.ConvertComplexProperties($results)
+
+        $propertyNames | Should -Contain 'DLPAppGroups'
+        $propertyNames | Should -Not -Contain 'IsSingleInstance'
+        $results.DLPAppGroups | Should -Match 'MSFT_PolicyConfigDLPAppGroups\{'
+        $results.DLPAppGroups | Should -Match 'MSFT_PolicyConfigDLPApp\{'
+        $results.IsSingleInstance | Should -Be 'Yes'
+    }
+
+    It 'Keeps an empty collection only when requested' {
+        $results = $Script:PolicyConfig.ToHashtable()
+        $null = $Script:PolicyConfig.ConvertComplexProperties($results)
+        $results.ContainsKey('SiteGroups') | Should -BeFalse
+
+        $results = $Script:PolicyConfig.ToHashtable()
+        $null = $Script:PolicyConfig.ConvertComplexProperties($results, $true)
+        $results.ContainsKey('SiteGroups') | Should -BeTrue
+        $results.SiteGroups.Count | Should -Be 0
+    }
+
+    It 'Accepts the missing results of an instance that failed to export' {
+        { $Script:PolicyConfig.ConvertComplexProperties($null) } | Should -Not -Throw
+    }
+}
+
 Describe 'M365DSCResourceBase property validation' {
     It 'Enforces ValidateRange through the factory and FromHashtable' {
         { New-M365DSCResourceInstance -ResourceName 'AADAttributeSet' -Property @{ MaxAttributesPerSet = 501 } } |

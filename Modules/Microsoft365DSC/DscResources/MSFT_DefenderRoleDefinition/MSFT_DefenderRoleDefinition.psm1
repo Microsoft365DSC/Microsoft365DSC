@@ -250,26 +250,14 @@ class DefenderRoleDefinition : M365DSCResourceBase
                 $this.ExportedInstance = $role
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.RolePermissions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.RolePermissions `
-                                                                                 -CIMInstanceName 'DefenderRoleDefinitionRolePermissions'
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.RolePermissions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('RolePermissions') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('RolePermissions')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

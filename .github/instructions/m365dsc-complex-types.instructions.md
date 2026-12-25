@@ -310,74 +310,29 @@ hidden [System.Boolean] TestConditionSetsEqual([System.Collections.Hashtable] $C
 
 ## Export(): Complex Type Serialization
 
-### The $complexMapping Pattern
-
-In `Export()`, complex type properties must be converted from hashtables to DSC string representation. This uses `Get-M365DSCDRGComplexTypeToString` with a `$complexMapping` array that describes the type hierarchy.
+In `Export()`, complex properties must be converted from hashtables to their DSC text. The base class method `ConvertComplexProperties()` does this for all complex properties of the resource. It reads the class names, including those of nested properties, from the declared property types.
 
 **Pattern:**
 
 ```powershell
-if ($null -ne $Results.ScopeValue)
-{
-    $complexMapping = @(
-        @{
-            Name            = 'ScopeValue'
-            CimInstanceName = 'MicrosoftGraphAccessReviewScope'
-            IsRequired      = $False
-        }
-        @{
-            Name            = 'PrincipalScopes'
-            CimInstanceName = 'MicrosoftGraphAccessReviewPrincipalScope'
-            IsRequired      = $False
-        }
-        @{
-            Name            = 'ResourceScopes'
-            CimInstanceName = 'MicrosoftGraphAccessReviewResourceScope'
-            IsRequired      = $False
-        }
-    )
-    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-        -ComplexObject $Results.ScopeValue `
-        -CIMInstanceName 'MicrosoftGraphaccessReviewScope' `
-        -ComplexTypeMapping $complexMapping
+$Results = $this.GetForExport($Params)
 
-    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-    {
-        $Results.ScopeValue = $complexTypeStringResult
-    }
-    else
-    {
-        $Results.Remove('ScopeValue') | Out-Null
-    }
-}
-```
+$complexProperties = $this.ConvertComplexProperties($Results)
 
-**Rules:**
-
-- The `$complexMapping` array must include an entry for each complex type in the hierarchy (parent and all nested types).
-- Each entry has three keys: `Name` (property name), `CimInstanceName` (complex class name without the `MSFT_` prefix), `IsRequired` (whether the property is mandatory).
-- The `-CIMInstanceName` parameter on `Get-M365DSCDRGComplexTypeToString` must match the exact casing of the complex class name (e.g., `MicrosoftGraphaccessReviewScope` with lowercase 'a'). Always verify against the class declaration.
-- After conversion, check for empty/null results and remove the property from `$Results` if empty.
-
-### The NoEscape Pattern
-
-Properties containing pre-formatted complex type strings must be listed in the `-NoEscape` parameter when calling `Get-M365DSCExportContentForResource`. Without this, the DSC export escapes the instantiation strings, corrupting the output.
-
-**Pattern:**
-
-```powershell
 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
     -ConnectionMode $ConnectionMode `
     -ModulePath $this.GetModulePath() `
     -Results $Results `
     -Credential $this.Credential `
-    -NoEscape @('Includes', 'Excludes')
+    -NoEscape $complexProperties
 ```
 
 **Rules:**
 
-- List every complex type property name that was converted via `Get-M365DSCDRGComplexTypeToString`.
-- Only properties that contain DSC instantiation strings need `NoEscape`.
+- Pass the returned names to `-NoEscape`. Without it, the export escapes the converted text and corrupts the output.
+- A complex property without content is removed from `$Results`.
+- Use `ConvertComplexProperties($Results, $true)` when the export must contain an empty collection, for example `UnallowedApp = @()`.
+- Existing resources that call `Get-M365DSCDRGComplexTypeToString` with a `$complexMapping` array keep working. Do not use that pattern in new resources.
 
 ## ID-to-DisplayName Resolution
 
@@ -423,7 +378,7 @@ These functions are defined in `Modules/Microsoft365DSC/Modules/M365DSCDRGUtil.p
 | Function | Purpose | When to Use |
 | ---------- | --------- | ------------- |
 | `Get-M365DSCDRGComplexTypeToHashtable` | Converts complex instances (or arrays) to hashtables | In `Get()` when processing API results that contain nested objects |
-| `Get-M365DSCDRGComplexTypeToString` | Converts complex objects to DSC string representation | In `Export()` when serializing complex types for configuration output |
+| `Get-M365DSCDRGComplexTypeToString` | Converts complex objects to DSC string representation | Called by `ConvertComplexProperties()` in `Export()` |
 | `Compare-M365DSCComplexObject` | Deep comparison with drift detection | When the standard framework comparison needs supplementation for specific properties |
 | `Convert-M365DSCDRGComplexTypeToHashtable` | Alternative conversion with `-SingleLevel` and `-ExcludeUnchangedProperties` flags | In `Set()` for preparing API request bodies; `-SingleLevel` lowercases first char; `-ExcludeUnchangedProperties` for delta updates |
 | `Test-IsCimInstance` | Checks if an object is a CIM instance | Before branching logic based on object type |

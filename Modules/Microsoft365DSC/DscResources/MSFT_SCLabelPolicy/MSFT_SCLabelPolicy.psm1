@@ -476,36 +476,14 @@ class SCLabelPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport(@{ Name = $policy.Name })
 
-                if ($null -ne $Results.AdvancedSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AdvancedSettings'
-                            CimInstanceName = 'MSFT_SCLabelSetting'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AdvancedSettings `
-                        -CIMInstanceName 'MSFT_SCLabelSetting' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AdvancedSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AdvancedSettings') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('AdvancedSettings') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite

@@ -270,44 +270,14 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
                     if (-not $config.principalName.StartsWith('[TEAM FOUNDATION]'))
                     {
                         $Results = $this.GetForExport($Params)
-                        if ($results.AllowPermissions.Length -gt 0)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.AllowPermissions `
-                                -CIMInstanceName 'ADOPermission' `
-                                -IsArray
-                            if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                            {
-                                $Results.AllowPermissions = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('AllowPermissions') | Out-Null
-                            }
-                        }
-
-                        if ($results.DenyPermissions.Length -gt 0)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.DenyPermissions `
-                                -CIMInstanceName 'ADOPermission' `
-                                -IsArray
-                            if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                            {
-                                $Results.DenyPermissions = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('DenyPermissions') | Out-Null
-                            }
-                        }
+                        $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('AllowPermissions', 'DenyPermissions')
+                            -NoEscape $complexProperties
 
                         [void]$dscContent.Append($currentDSCBlock)
                         Save-M365DSCPartialExport -Content $currentDSCBlock `

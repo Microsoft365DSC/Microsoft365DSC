@@ -271,34 +271,13 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ConnectorActionConfigurations)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'actionRules'
-                            CimInstanceName = 'PPDLPPolicyConnectorConfigurationsActionRules'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ConnectorActionConfigurations `
-                        -CIMInstanceName 'PPDLPPolicyConnectorConfigurationsAction' `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ConnectorActionConfigurations = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ConnectorActionConfigurations') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ConnectorActionConfigurations') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

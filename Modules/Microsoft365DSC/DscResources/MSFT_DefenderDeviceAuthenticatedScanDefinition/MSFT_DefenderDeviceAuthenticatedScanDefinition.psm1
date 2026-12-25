@@ -335,38 +335,14 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.ScannerAgent)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.ScannerAgent -CIMInstanceName DefenderDeviceAuthenticatedScanDefinitionScanAgent
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.ScannerAgent = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScannerAgent') | Out-Null
-                    }
-                }
-
-                if ($Results.ScanAuthenticationParams)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.ScanAuthenticationParams -CIMInstanceName DefenderDeviceAuthenticatedScanDefinitionAuthenticationParams
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.ScanAuthenticationParams = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScanAuthenticationParams') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ScannerAgent', 'ScanAuthenticationParams')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

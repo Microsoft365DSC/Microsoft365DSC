@@ -769,32 +769,13 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport(@{ Name = $policy.Name })
-                if ($null -ne $Results.Locations)
-                {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'Inclusions'
-                            CimInstanceName = 'SCDLPPolicyLocationMember'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'Exclusions'
-                            CimInstanceName = 'SCDLPPolicyLocationMember'
-                            IsArray         = $true
-                        }
-                    )
-                    $Results.Locations = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Locations `
-                        -CIMInstanceName 'SCDLPPolicyLocation' `
-                        -ComplexTypeMapping $complexTypeMapping `
-                        -IsArray
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Locations')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

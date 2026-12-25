@@ -229,28 +229,13 @@ class SPOTheme : M365DSCResourceBase
 
                 $this.ExportedInstance = $theme
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.Palette)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Palette `
-                        -CIMInstanceName 'MSFT_SPOThemePaletteProperty' `
-                        -IsArray
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Palette = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Palette') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Palette')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

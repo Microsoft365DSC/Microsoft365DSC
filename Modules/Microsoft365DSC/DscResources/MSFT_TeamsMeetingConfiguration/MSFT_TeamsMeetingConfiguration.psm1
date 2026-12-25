@@ -272,27 +272,14 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                if ($null -ne $Results.PublishedEntraAuthenticationContexts)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PublishedEntraAuthenticationContexts `
-                        -CIMInstanceName 'TeamsPublishedEntraAuthenticationContext'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PublishedEntraAuthenticationContexts = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PublishedEntraAuthenticationContexts') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('PublishedEntraAuthenticationContexts')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
