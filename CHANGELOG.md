@@ -296,6 +296,8 @@
     Compliance objects failed in a non-interactive session.
   * Changed the minimum version of `DscResource.Authoring` for the adapted resource
     manifests to 0.2.0.
+  * Fixed an issue where an error during retrieval was reported as a missing instance in
+    Exchange Online and Intune resources.
 
 # 2.26.1223.1
 

@@ -543,7 +543,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         {
             $this.LogError($_, 'Error retrieving data:')
 
-            return $this.AsResult($nullResult)
+            throw
         }
     }
 
