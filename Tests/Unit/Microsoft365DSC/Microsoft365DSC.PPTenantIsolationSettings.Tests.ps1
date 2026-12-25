@@ -123,7 +123,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should enable the isolation settings and create a rule in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPTenantIsolationSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1
+                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1 -ParameterFilter { $Method -eq 'PUT' }
             }
         }
 
@@ -245,7 +245,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $global:M365DSCTenantId = ''
             It 'Should enable the isolation settings and create a rule in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPTenantIsolationSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1
+                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1 -ParameterFilter { $Method -eq 'PUT' }
             }
         }
 
@@ -253,7 +253,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     IsSingleInstance = 'Yes'
-                    Enabled           = $true
                     RulesToInclude   = @(
                         ([MSFT_PPTenantRule] @{
                             TenantName = 'contoso.onmicrosoft.com'
@@ -309,7 +308,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $global:M365DSCTenantIds = ''
             It 'Should add a rule in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPTenantIsolationSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1
+                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PUT' -and $Body.properties.isDisabled -eq $false -and $Body.properties.allowedTenants.Count -eq 2
+                }
             }
         }
 
@@ -378,6 +379,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Enabled           = $true
                     RulesToExclude   = @(
                         ([MSFT_PPTenantRule] @{
+                            TenantName = 'fabrikam.onmicrosoft.com'
+                            Direction  = 'Outbound'
+                        })
+                        ([MSFT_PPTenantRule] @{
                             TenantName = 'contoso.onmicrosoft.com'
                             Direction  = 'Both'
                         })
@@ -440,7 +445,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should remove a rule in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPTenantIsolationSettings' -Property $testParams).Set()
                 $global:M365DSCTenantIds.Count | Should -Be 1
-                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1
+                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PUT' -and $Body.properties.allowedTenants.Count -eq 0
+                }
             }
         }
 

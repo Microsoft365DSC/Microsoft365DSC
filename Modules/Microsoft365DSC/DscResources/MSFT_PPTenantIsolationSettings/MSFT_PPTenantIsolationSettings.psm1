@@ -180,15 +180,21 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
         $tenantinfo = (Get-MgContext).TenantId
 
+        $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
+            "/providers/PowerPlatform.Governance/v1/tenants/$($tenantinfo)/tenantIsolationPolicy"
+        $currentPolicy = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$($uri)?api-version=2016-11-01" -Method 'GET'
+
         $tenantIsolationPolicy = @{
             properties = @{
                 tenantId       = $tenantinfo
-                isDisabled     = $false
-                allowedTenants = @()
+                isDisabled     = $currentPolicy.properties.isDisabled
+                allowedTenants = @($currentPolicy.properties.allowedTenants | Where-Object -FilterScript { $null -ne $_ })
             }
         }
-
-        $tenantIsolationPolicy.Properties.isDisabled = -not $this.Enabled
+        if ($this.GetBoundParameters().ContainsKey('Enabled'))
+        {
+            $tenantIsolationPolicy.properties.isDisabled = -not $this.Enabled
+        }
 
         [Array]$existingAllowedRules = $tenantIsolationPolicy.Properties.allowedTenants
 
@@ -275,7 +281,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
                     $removeRules += $existingRule.tenantId
                 }
             }
-            [Array]$newRules = $existingAllowedRules | Where-Object -FilterScript { $_.tenantId -notin $removeRules }
+            $newRules = @($existingAllowedRules | Where-Object -FilterScript { $_.tenantId -notin $removeRules })
             $tenantIsolationPolicy.Properties.allowedTenants = $newRules
         }
 
@@ -352,13 +358,13 @@ class PPTenantIsolationSettings : M365DSCResourceBase
         if ($this.GetBoundParameters().ContainsKey('RulesToExclude'))
         {
             Write-Verbose 'Processing parameter RulesToExclude'
+            $removeRules = @()
             foreach ($rule in $this.RulesToExclude)
             {
                 Write-Verbose "Checking rule for TenantName $($rule.TenantName) RulesToExclude"
                 $ruleTenantId = $this.GetM365TenantId($rule.TenantName)
                 Write-Verbose -Message "Found TenantName {$($rule.TenantName)}"
 
-                $removeRules = @()
                 if ($null -ne ($existingAllowedRules | Where-Object -FilterScript { $_.tenantId -eq $ruleTenantId }))
                 {
                     Write-Verbose "Rule for $($rule.TenantName) is currently configured in the rules. Deleting rule."
@@ -366,13 +372,11 @@ class PPTenantIsolationSettings : M365DSCResourceBase
                 }
             }
 
-            [Array]$newRules = $existingAllowedRules | Where-Object -FilterScript { $_.tenantId -notin $removeRules }
+            $newRules = @($existingAllowedRules | Where-Object -FilterScript { $_.tenantId -notin $removeRules })
             $tenantIsolationPolicy.Properties.allowedTenants = $newRules
         }
-        $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
-            "/providers/PowerPlatform.Governance/v1/tenants/$($tenantinfo)/tenantIsolationPolicy?api-version=2020-06-01"
         Write-Verbose -Message "Updating with payload:`r`n$(ConvertTo-Json $tenantIsolationPolicy -Depth 20)"
-        Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'PUT' -Body $tenantIsolationPolicy
+        Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$($uri)?api-version=2020-06-01" -Method 'PUT' -Body $tenantIsolationPolicy
     }
 
     [bool] Test()

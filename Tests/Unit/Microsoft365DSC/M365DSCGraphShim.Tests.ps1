@@ -131,11 +131,10 @@ Describe 'M365DSCGraphShim' {
             }
         }
 
-        It 'Sends the removed reference of a collection-level $ref DELETE as @id' {
-            $target = 'https://graph.microsoft.com/beta/identityGovernance/entitlementManagement/accessPackages/package2'
-            M365DSCGraphShim\Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef -AccessPackageId 'package1' -Id $target -IfMatch 'W/"1"' -ErrorAction Stop
+        It 'Sends the id of the removed reference in the path of a $ref DELETE' {
+            M365DSCGraphShim\Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef -AccessPackageId 'package1' -Id 'package2' -IfMatch 'W/"1"' -ErrorAction Stop
 
-            $expectedUri = '/beta/identityGovernance/entitlementManagement/accessPackages/package1/incompatibleAccessPackages/$ref?@id=' + [System.Uri]::EscapeDataString($target)
+            $expectedUri = '/beta/identityGovernance/entitlementManagement/accessPackages/package1/incompatibleAccessPackages/package2/$ref'
             Should -Invoke -ModuleName M365DSCGraphShim -CommandName $Script:RequestCommand -Exactly 1 -ParameterFilter {
                 $Method -eq 'DELETE' -and $Uri -eq $expectedUri -and $Headers['If-Match'] -eq 'W/"1"'
             }

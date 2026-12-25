@@ -39644,9 +39644,7 @@ function Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackag
 
     if ($PSBoundParameters.ContainsKey('AccessPackageId') -and [System.String]::IsNullOrEmpty($AccessPackageId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AccessPackageId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('Id') -and [System.String]::IsNullOrEmpty($Id)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'Id' because it is an empty string." -ErrorAction $guardAction; return }
-    $uri = "/beta/identityGovernance/entitlementManagement/accessPackages/$($AccessPackageId)/incompatibleAccessPackages/`$ref"
-    if ($PSBoundParameters.ContainsKey('Id')) { $uri += '?@id=' + [System.Uri]::EscapeDataString($Id) }
-    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri $uri -ErrorAction $ErrorActionPreference
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/entitlementManagement/accessPackages/$($AccessPackageId)/incompatibleAccessPackages/$($Id)/`$ref" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef
@@ -39708,9 +39706,7 @@ function Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef
 
     if ($PSBoundParameters.ContainsKey('AccessPackageId') -and [System.String]::IsNullOrEmpty($AccessPackageId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AccessPackageId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('Id') -and [System.String]::IsNullOrEmpty($Id)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'Id' because it is an empty string." -ErrorAction $guardAction; return }
-    $uri = "/beta/identityGovernance/entitlementManagement/accessPackages/$($AccessPackageId)/incompatibleGroups/`$ref"
-    if ($PSBoundParameters.ContainsKey('Id')) { $uri += '?@id=' + [System.Uri]::EscapeDataString($Id) }
-    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri $uri -ErrorAction $ErrorActionPreference
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/entitlementManagement/accessPackages/$($AccessPackageId)/incompatibleGroups/$($Id)/`$ref" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaEntitlementManagementAccessPackageResourceRoleScope

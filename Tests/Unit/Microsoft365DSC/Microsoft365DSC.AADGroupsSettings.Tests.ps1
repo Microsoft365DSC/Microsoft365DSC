@@ -44,6 +44,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName New-MgBetaDirectorySetting -MockWith {
+                return @{
+                    Id     = 'new-setting'
+                    Values = @()
+                }
             }
 
             Mock -CommandName 'Get-MgGroup' -MockWith {
@@ -144,7 +148,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Script:calledOnceAlready = $false
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupsSettings' -Property $testParams).Set()
                 Should -Invoke -CommandName 'New-MgBetaDirectorySetting' -Exactly 1
-                Should -Invoke -CommandName 'Update-MgBetaDirectorySetting' -Exactly 1
+                Should -Invoke -CommandName 'Update-MgBetaDirectorySetting' -Exactly 1 -ParameterFilter {
+                    $DirectorySettingId -eq 'new-setting'
+                }
             }
         }
 
@@ -212,7 +218,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     AllowGuestsToAccessGroups     = $True
                     AllowGuestsToBeGroupOwner     = $True
-                    AllowToAddGuests              = $True
                     EnableGroupCreation           = $False # Drift
                     EnableMIPLabels               = $False
                     Ensure                        = 'Present'
@@ -220,7 +225,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     GroupCreationAllowedGroupName = 'All Company'
                     GuestUsageGuidelinesUrl       = 'https://contoso.com/guestusage'
                     IsSingleInstance              = 'Yes'
-                    UsageGuidelinesUrl            = 'https://contoso.com/usage'
                 }
             }
 
@@ -238,7 +242,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 $Script:calledOnceAlready = $true
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupsSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Update-MgBetaDirectorySetting' -Exactly 1
+                Should -Invoke -CommandName 'Update-MgBetaDirectorySetting' -Exactly 1 -ParameterFilter {
+                    ($BodyParameter.values | Where-Object -Property Name -EQ 'EnableGroupCreation').value -eq 'false' -and
+                    ($BodyParameter.values | Where-Object -Property Name -EQ 'AllowToAddGuests').value -eq $true -and
+                    ($BodyParameter.values | Where-Object -Property Name -EQ 'UsageGuidelinesUrl').value -eq 'https://contoso.com/usage'
+                }
+
+                $testParams.GroupCreationAllowedGroupName = ''
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupsSettings' -Property $testParams).Set()
+                Should -Invoke -CommandName 'Update-MgBetaDirectorySetting' -Exactly 1 -ParameterFilter {
+                    ($BodyParameter.values | Where-Object -Property Name -EQ 'GroupCreationAllowedGroupId').value -eq ''
+                }
+
+                Mock -CommandName Get-MgGroup -MockWith {
+                }
+                $testParams.GroupCreationAllowedGroupName = 'Unknown Group'
+                { (New-M365DSCResourceInstance -ResourceName 'AADGroupsSettings' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*Unknown Group*not found*'
             }
         }
 

@@ -535,9 +535,11 @@ class O365OrgSettings : M365DSCResourceBase
 
         # Apps Installation
         if (($this.GetBoundParameters().ContainsKey('InstallationOptionsAppsForWindows') -and `
-            ($null -ne (Compare-Object -ReferenceObject $currentValues.InstallationOptionsAppsForWindows -DifferenceObject $this.InstallationOptionsAppsForWindows))) `
+            ($null -ne (Compare-Object -ReferenceObject (Get-M365DSCArrayFromProperty -PropertyValue $currentValues.InstallationOptionsAppsForWindows -ElementType ([System.String])) -DifferenceObject $this.InstallationOptionsAppsForWindows))) `
         -or ($this.GetBoundParameters().ContainsKey('InstallationOptionsAppsForMac') -and `
-            ($null -ne (Compare-Object -ReferenceObject $currentValues.InstallationOptionsAppsForMac -DifferenceObject $this.InstallationOptionsAppsForMac))))
+            ($null -ne (Compare-Object -ReferenceObject (Get-M365DSCArrayFromProperty -PropertyValue $currentValues.InstallationOptionsAppsForMac -ElementType ([System.String])) -DifferenceObject $this.InstallationOptionsAppsForMac))) `
+        -or ($this.GetBoundParameters().ContainsKey('InstallationOptionsUpdateChannel') -and `
+            ($this.InstallationOptionsUpdateChannel -ne $currentValues.InstallationOptionsUpdateChannel)))
         {
             $ConnectionModeTasks = $this.Connect('Tasks')
             $InstallationOptions = Invoke-M365DSCCommand -ScriptBlock { $this.GetOrgSettingsInstallationOptions($ConnectionModeTasks) } -RetryOnNotFoundError
@@ -880,7 +882,7 @@ class O365OrgSettings : M365DSCResourceBase
         }
     }
 
-    hidden [Void] SetPlannerConfig([System.Boolean] $AllowCalendarSharing, [System.Boolean] $AllowPlannerCopilot)
+    hidden [Void] SetPlannerConfig([System.Nullable[System.Boolean]] $AllowCalendarSharing, [System.Nullable[System.Boolean]] $AllowPlannerCopilot)
     {
         $flags = @{}
 
