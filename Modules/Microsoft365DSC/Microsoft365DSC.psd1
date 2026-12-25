@@ -545,6 +545,7 @@
     'PlacesBuilding',
     'PlacesDesk',
     'PlacesFloor',
+    'PlacesRoom',
     'PlacesSection',
     'PlacesTenantSettings',
     'PlannerBucket',

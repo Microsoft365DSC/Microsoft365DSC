@@ -611,6 +611,7 @@
   "Get-MgBetaPlaceAsDesk": "Microsoft.Graph.Beta.Calendar",
   "Get-MgBetaPlaceAsFloor": "Microsoft.Graph.Beta.Calendar",
   "Get-MgBetaPlaceAsSection": "Microsoft.Graph.Beta.Calendar",
+  "Get-MgBetaPlaceAsRoom": "Microsoft.Graph.Beta.Calendar",
   "Get-MgGroupPlannerPlan": "Microsoft.Graph.Planner",
   "Get-MgPlannerPlanBucket": "Microsoft.Graph.Planner",
   "New-MgPlannerBucket": "Microsoft.Graph.Planner",

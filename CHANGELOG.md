@@ -136,6 +136,8 @@
   * Initial release.
 * PlacesFloor
   * Initial release.
+* PlacesRoom
+  * Initial release.
 * PlacesSection
   * Initial release.
 * PlacesTenantSettings
