@@ -269,7 +269,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
                         }
                         else
                         {
-                            $group = Get-MgGroup -Filter "displayName eq '$sponsor'" -ErrorAction SilentlyContinue
+                            $group = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue
                             if ($null -ne $group)
                             {
                                 $ExternalSponsorsValues += $group.Id
@@ -303,7 +303,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
                         }
                         else
                         {
-                            $group = Get-MgGroup -Filter "displayName eq '$sponsor'" -ErrorAction SilentlyContinue
+                            $group = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue
                             if ($null -ne $group)
                             {
                                 $InternalSponsorsValues += $group.Id

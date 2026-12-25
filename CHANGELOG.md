@@ -275,6 +275,7 @@
     and `RoleScopeTagIds` when they were not specified.
   * Fixed an issue where an update of an Intune settings catalog policy cleared its
     description when `Description` was not specified.
+  * Fixed an issue where filters with an apostrophe were not escaped.
 
 # 2.26.1223.1
 

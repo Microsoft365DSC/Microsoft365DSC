@@ -99,7 +99,7 @@ class EXOCASMailboxPlan : M365DSCResourceBase
                     # Try and retrieve by Display Name
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
-                        $CASMailboxPlan = Invoke-M365DSCCommand -ScriptBlock { Get-CASMailboxPlan -Filter "DisplayName -eq '$($this.DisplayName)'" }
+                        $CASMailboxPlan = Invoke-M365DSCCommand -ScriptBlock { Get-CASMailboxPlan -Filter "DisplayName -eq '$($this.DisplayName -replace "'", "''")'" }
                     }
 
                     if ($null -eq $MailboxPlan)

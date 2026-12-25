@@ -104,7 +104,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             accessType = 'allowed'
                             targets    = @(
                                 @{
-                                    target     = 'My Test Group'
+                                    target     = '67890-67890-67890-67890-67890'
                                     targetType = 'group'
                                 }
                             )
@@ -173,7 +173,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-MgGroup -MockWith {
                 return @{
                     DisplayName = 'My Test Group'
-                    Id          = "12345-12345-12345-12345-12345"
+                    Id          = '67890-67890-67890-67890-67890'
                 }
             }
 
@@ -201,10 +201,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                         UsersAndGroups = ([MSFT_AADCrossTenantAccessPolicyTargetConfiguration] @{
                             AccessType = 'allowed'
-                            Targets    = @(([MSFT_AADCrossTenantAccessPolicyTarget] @{
+                            Targets    = @(
+                                ([MSFT_AADCrossTenantAccessPolicyTarget] @{
+                                    Target     = 'John.Smith@contoso.com'
+                                    TargetType = 'user'
+                                })
+                                ([MSFT_AADCrossTenantAccessPolicyTarget] @{
                                     Target     = 'My Test Group'
                                     TargetType = 'group'
-                                }))
+                                })
+                            )
                         })
                     })
                     B2BDirectConnectInbound            = ([MSFT_AADCrossTenantAccessPolicyB2BSetting] @{
@@ -332,6 +338,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADCrossTenantAccessPolicyConfigurationPartner' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaPolicyCrossTenantAccessPolicyPartner -Exactly 1
+                Should -Invoke -CommandName Get-MgGroup -Exactly 1 -ParameterFilter { $Filter -eq "DisplayName eq 'My Test Group'" }
                 Should -Invoke -CommandName Set-MgBetaPolicyCrossTenantAccessPolicyPartnerIdentitySynchronization -Exactly 2
                 Should -Invoke -CommandName Invoke-M365DSCGraphRequest -ParameterFilter { $Method -eq 'PATCH' -and $Uri -like '*/identitySynchronization' } -Exactly 2
             }

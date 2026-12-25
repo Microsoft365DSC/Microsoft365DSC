@@ -179,6 +179,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     TeamsLocation               = @('john.smith@contoso.com', 'jane.doe@contoso.com')
                     TeamsLocationException      = @('https://contoso.sharepoint.com/sites/ex', 'https://northwind.com/ex')
                     Name                        = 'TestPolicy'
+                    OneDriveSharedByMemberOf    = @("Contoso's Group")
+                }
+
+                Mock -CommandName Get-MgGroup -MockWith {
+                    return @{
+                        Id = '19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc'
+                    }
                 }
 
                 Mock -CommandName Get-DLPCompliancePolicy -MockWith {
@@ -193,7 +200,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 Name = 'https://tailspin.com'
                             }
                         )
-                        SharePointLocationException = @('https://contoso.sharepoint.com/od', 'https://northwind.com/ex')
+                        SharePointLocationException = @(@{ Name = 'https://contoso.sharepoint.com/od' }, @{ Name = 'https://northwind.com/ex' })
                         OneDriveLocation            = @(
                             @{
                                 Name = 'https://contoso.sharepoint.com/sites/demo'
@@ -202,7 +209,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 Name = 'https://tailspin.com'
                             }
                         )
-                        OneDriveLocationException   = @('https://tailspin.com/sites/', 'https://tailspin.com')
+                        OneDriveLocationException   = @(@{ Name = 'https://tailspin.com/sites/' }, @{ Name = 'https://tailspin.com' })
                         TeamsLocation               = @(
                             @{
                                 Name = 'john.smith@contoso.com'
@@ -211,13 +218,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 Name = 'bob.houle@contoso.com'
                             }
                         )
-                        TeamsLocationException      = @('https://tailspin.com/sites/', 'https://tailspin.com')
+                        TeamsLocationException      = @(@{ Name = 'https://tailspin.com/sites/' }, @{ Name = 'https://tailspin.com' })
                     }
                 }
             }
 
             It 'Should update location from the Set method' {
-                (New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams).Set()
+                $instance = New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams
+                $instance.Get().SharePointLocationException | Should -Be @('https://contoso.sharepoint.com/od', 'https://northwind.com/ex')
+                $instance.Set()
+                Should -Invoke -CommandName Get-MgGroup -Exactly 1 -ParameterFilter { $Filter -eq "displayName eq 'Contoso''s Group'" }
             }
         }
 
@@ -323,7 +333,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 Name = 'https://tailspin.com'
                             }
                         )
-                        SharePointLocationException = @('https://contoso.sharepoint.com/od', 'https://northwind.com/ex')
+                        SharePointLocationException = @(@{ Name = 'https://contoso.sharepoint.com/od' }, @{ Name = 'https://northwind.com/ex' })
                         OneDriveLocation            = @(
                             @{
                                 Name = 'https://contoso.sharepoint.com/sites/demo'
@@ -332,7 +342,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 Name = 'https://tailspin.com'
                             }
                         )
-                        OneDriveLocationException   = @('https://tailspin.com/sites/', 'https://tailspin.com')
+                        OneDriveLocationException   = @(@{ Name = 'https://tailspin.com/sites/' }, @{ Name = 'https://tailspin.com' })
                         TeamsLocation               = @(
                             @{
                                 Name = 'john.smith@contoso.com'
@@ -341,7 +351,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 Name = 'bob.houle@contoso.com'
                             }
                         )
-                        TeamsLocationException      = @('https://tailspin.com/sites/', 'https://tailspin.com')
+                        TeamsLocationException      = @(@{ Name = 'https://tailspin.com/sites/' }, @{ Name = 'https://tailspin.com' })
                     }
                 }
             }

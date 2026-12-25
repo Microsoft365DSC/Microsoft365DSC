@@ -607,9 +607,17 @@ class AADServicePrincipal : M365DSCResourceBase
             # Assign Owners
             foreach ($owner in $this.Owners)
             {
-                $userInfo = Get-MgUser -UserId $owner
+                $ownerInfo = Get-MgUser -UserId $owner -ErrorAction SilentlyContinue
+                if ($null -eq $ownerInfo)
+                {
+                    $ownerInfo = Get-MgBetaServicePrincipal -Filter "displayName eq '$($owner -replace "'", "''")'" -ErrorAction SilentlyContinue
+                    if ($null -eq $ownerInfo)
+                    {
+                        throw "Owner {$owner} was not found as a user or service principal in the tenant."
+                    }
+                }
                 $body = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$($userInfo.Id)"
+                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$($ownerInfo.Id)"
                 }
                 Write-Verbose -Message "Adding new owner {$owner}"
                 Invoke-M365DSCCommand -ScriptBlock { New-MgBetaServicePrincipalOwnerByRef -ServicePrincipalId $newSP.Id -BodyParameter $body -ErrorAction Stop } -RetryOnNotFoundError -MaxRetries 4

@@ -225,7 +225,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             }
             if ($null -ne $getValue.B2BCollaborationOutbound -and $this.TestB2BIsDefault($getValue.B2BCollaborationOutbound) -eq $false)
             {
-                $B2BCollaborationOutboundValue = $getValue.B2BCollaborationOutbound
+                $B2BCollaborationOutboundValue = $this.GetB2BSetting($getValue.B2BCollaborationOutbound)
             }
             if ($null -ne $getValue.B2BDirectConnectInbound -and $this.TestB2BIsDefault($getValue.B2BDirectConnectInbound) -eq $false)
             {
@@ -233,7 +233,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             }
             if ($null -ne $getValue.B2BDirectConnectOutbound -and $this.TestB2BIsDefault($getValue.B2BDirectConnectOutbound) -eq $false)
             {
-                $B2BDirectConnectOutboundValue = $getValue.B2BDirectConnectOutbound
+                $B2BDirectConnectOutboundValue = $this.GetB2BSetting($getValue.B2BDirectConnectOutbound)
             }
             if ($null -ne $getValue.AutomaticUserConsentSettings)
             {
@@ -924,10 +924,10 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         if ($null -ne $Setting.usersAndGroups.targets)
         {
             $targets = @()
-            $user = $null
-            $group = $null
             foreach ($currentTarget in $Setting.usersAndGroups.targets)
             {
+                $user = $null
+                $group = $null
                 if ($currentTarget.targetType -eq 'User')
                 {
                     $user = Get-MgUser -UserId $currentTarget.target -ErrorAction SilentlyContinue
@@ -1090,7 +1090,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
     {
         if ($null -ne $Setting.UsersAndGroups -and $null -ne $Setting.UsersAndGroups.Targets)
         {
-            for ($i = 0; $i -le $Setting.UsersAndGroups.Targets.Length; $i++)
+            for ($i = 0; $i -lt $Setting.UsersAndGroups.Targets.Length; $i++)
             {
                 $user = $Setting.UsersAndGroups.Targets[$i]
                 $userValue = $user.Target
@@ -1108,7 +1108,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
                     elseif ($user.TargetType -eq 'Group')
                     {
                         Write-Verbose -Message "Detected Group type with Name {$($user.Target)}"
-                        $group = Get-MgGroup -Filter "DisplayName eq  '$($user.Target)'" -ErrorAction SilentlyContinue
+                        $group = Get-MgGroup -Filter "DisplayName eq '$($user.Target -replace "'", "''")'" -ErrorAction SilentlyContinue
                         if ($null -ne $group)
                         {
                             $userValue = $group.Id

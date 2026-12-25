@@ -746,7 +746,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
     {
         if ($this.PrincipalType -ne 'group')
         {
-            $user = Get-MgUser -Filter "UserPrincipalName eq '$($this.Principal)'" -ErrorAction SilentlyContinue
+            $user = Get-MgUser -Filter "UserPrincipalName eq '$($this.Principal -replace "'", "''")'" -ErrorAction SilentlyContinue
             if ($null -ne $user -or $this.PrincipalType -eq 'user')
             {
                 return $user

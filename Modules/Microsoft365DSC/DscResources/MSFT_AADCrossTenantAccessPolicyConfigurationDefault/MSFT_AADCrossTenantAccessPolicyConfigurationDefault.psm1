@@ -1190,7 +1190,7 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                     elseif ($user.TargetType -eq 'group')
                     {
                         Write-Verbose -Message "Detected Group type with Name {$($user.Target)}"
-                        $group = Get-MgGroup -Filter "DisplayName eq  '$($user.Target)'" -ErrorAction SilentlyContinue
+                        $group = Get-MgGroup -Filter "DisplayName eq '$($user.Target -replace "'", "''")'" -ErrorAction SilentlyContinue
                         if ($null -ne $group)
                         {
                             $userValue = $group.Id

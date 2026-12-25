@@ -506,7 +506,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                         Write-Verbose -Message "Searching for Policy using DisplayName {$($this.DisplayName)}"
                         $policy = Get-MgBetaDeviceAppManagementAndroidManagedAppProtection `
                             -All `
-                            -Filter "displayName eq '$($this.DisplayName)'" `
+                            -Filter "displayName eq '$($this.DisplayName -replace "'", "''")'" `
                             -ErrorAction SilentlyContinue
                     }
                 }
