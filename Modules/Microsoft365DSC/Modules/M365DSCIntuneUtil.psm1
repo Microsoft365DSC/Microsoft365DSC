@@ -1024,6 +1024,62 @@ function Get-M365DSCIntuneExpandedAssignments
 
 <#
 .SYNOPSIS
+    Returns the applicability rules of an Intune device configuration policy.
+
+.DESCRIPTION
+    Reads the device mode, edition and version rule of the policy. A rule without any value is returned as $null.
+
+.PARAMETER Policy
+    Specifies the policy returned by Microsoft Graph.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> Get-M365DSCIntuneApplicabilityRules -Policy $policy
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCIntuneApplicabilityRules
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $Policy
+    )
+
+    $ruleProperties = @{
+        DeviceMode = @('DeviceMode', 'Name', 'RuleType')
+        OsEdition  = @('Name', 'OsEditionTypes', 'RuleType')
+        OsVersion  = @('MaxOSVersion', 'MinOSVersion', 'Name', 'RuleType')
+    }
+
+    $rules = @{}
+    foreach ($ruleName in $ruleProperties.Keys)
+    {
+        $currentRule = $Policy."DeviceManagementApplicabilityRule$ruleName"
+        $rule = [ordered]@{}
+        foreach ($propertyName in $ruleProperties[$ruleName])
+        {
+            $rule.Add($propertyName, $currentRule.$propertyName)
+        }
+
+        if ($rule.Values.Where({ $null -ne $_ }).Count -eq 0)
+        {
+            $rule = $null
+        }
+        $rules.Add($ruleName, $rule)
+    }
+
+    return $rules
+}
+
+<#
+.SYNOPSIS
     Resolves an Entra group by identifier or display name.
 
 .DESCRIPTION
@@ -2574,6 +2630,7 @@ Export-ModuleMember -Function @(
     'Get-IntuneSettingCatalogPolicySetting',
     'Get-M365DSCExportCachedConfigurationPolicies',
     'Get-M365DSCSettingCatalogTemplate',
+    'Get-M365DSCIntuneApplicabilityRules',
     'Get-M365DSCIntuneBaselineTemplateId',
     'Get-M365DSCIntuneDeviceConfigurationSettings',
     'Get-M365DSCIntuneExpandedAssignments',

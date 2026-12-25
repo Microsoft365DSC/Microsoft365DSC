@@ -1420,6 +1420,27 @@ class M365DSCResourceBase
         $Global:M365DSCExportResourceSkipReason = Get-M365DSCExportSkipReason -Message $Message
     }
 
+    hidden [System.Boolean] SkipIntuneExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        return $this.SkipIntuneExport($ErrorRecord, $null)
+    }
+
+    # Skips the export when the tenant is not registered for Intune. Any other error is logged.
+    hidden [System.Boolean] SkipIntuneExport([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $AdditionalPattern)
+    {
+        if ($ErrorRecord.Exception -like '*401*' -or $ErrorRecord.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
+                $ErrorRecord.Exception -like '*Request not applicable to target tenant*' -or `
+                (-not [System.String]::IsNullOrEmpty($AdditionalPattern) -and $ErrorRecord.Exception -like $AdditionalPattern))
+        {
+            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
+            $this.SkipExport($ErrorRecord)
+            return $true
+        }
+
+        $this.LogError($ErrorRecord, 'Error during Export:')
+        return $false
+    }
+
     #endregion
 
     #region Windows PowerShell 5.1 dispatch

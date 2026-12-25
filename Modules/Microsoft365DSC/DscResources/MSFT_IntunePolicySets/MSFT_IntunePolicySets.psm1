@@ -387,17 +387,8 @@ class IntunePolicySets : M365DSCResourceBase
         }
         catch
         {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or
-                $_.Exception -like '* Unauthorized*' -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
+            if (-not $this.SkipIntuneExport($_, '* Unauthorized*'))
             {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
                 throw
             }
         }

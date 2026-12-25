@@ -115,65 +115,9 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
 
             Write-Verbose -Message "An Azure AD Authentication Method Policy External with displayName {$($this.DisplayName)} was found."
 
-            #region resource generator code
-            $complexExcludeTargets = @()
-            foreach ($currentExcludeTargets in $getValue.excludeTargets)
-            {
-                $myExcludeTargets = [ordered]@{}
-                if ($currentExcludeTargets.id -ne 'all_users')
-                {
-                    $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentExcludeTargets.id
-                    if ($null -eq $myExcludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myExcludeTargets.Add('Id', $currentExcludeTargets.id)
-                }
+            $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.excludeTargets
 
-                if ($null -ne $currentExcludeTargets.targetType)
-                {
-                    $myExcludeTargets.Add('TargetType', $currentExcludeTargets.targetType)
-                }
-
-                if ($myExcludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExcludeTargets += $myExcludeTargets
-                }
-            }
-            #endregion
-
-            $complexincludeTargets = @()
-            foreach ($currentincludeTargets in $getValue.includeTargets)
-            {
-                $myincludeTargets = [ordered]@{}
-                if ($currentIncludeTargets.id -ne 'all_users')
-                {
-                    $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentIncludeTargets.id
-                    if ($null -eq $myIncludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myincludeTargets.Add('Id', $myIncludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myIncludeTargets.Add('Id', $currentIncludeTargets.id)
-                }
-
-                if ($null -ne $currentincludeTargets.targetType)
-                {
-                    $myincludeTargets.Add('TargetType', $currentincludeTargets.targetType)
-                }
-
-                if ($myincludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexincludeTargets += $myincludeTargets
-                }
-            }
+            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets
 
             $complexOpenIdConnectSetting = @{
                 clientId     = $getValue.OpenIdConnectSetting.ClientId
