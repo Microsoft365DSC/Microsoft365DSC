@@ -101,6 +101,10 @@
   * Added properties `MtaStsMode` and `SmtpDaneMode`.
 * EXOOwaMailboxPolicy
   * Added property `ExternalContentSettingsAllowed`.
+* EXOPlace
+  * Fixed an issue where the configuration could not be applied when `ParentId` and
+    `ParentType` were specified.
+  * Deprecated the property `ParentType`.
 * EXOQuarantinePolicy
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
 * EXORetentionPolicyTag

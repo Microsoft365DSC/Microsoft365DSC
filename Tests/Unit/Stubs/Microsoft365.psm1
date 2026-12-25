@@ -18694,10 +18694,6 @@ function Set-Place
         $Floor,
 
         [Parameter()]
-        [System.Object]
-        $ParentType,
-
-        [Parameter()]
         [System.String]
         $VideoDeviceName,
 
