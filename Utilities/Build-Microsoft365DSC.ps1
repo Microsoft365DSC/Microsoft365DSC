@@ -623,7 +623,7 @@ function Get-M365DSCExchangeWriteCommand
         $Text
     )
 
-    if ($Text -notmatch "Connect\('(ExchangeOnline|SecurityComplianceCenter)'")
+    if ($Text -notmatch "Connect\('(ExchangeOnline|SecurityComplianceCenter)'|ConnectEDiscovery\(")
     {
         return @()
     }

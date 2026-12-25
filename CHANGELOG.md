@@ -238,6 +238,10 @@
   * Initial release.
 * PlacesWorkspace
   * Initial release.
+* SCAuditConfigurationPolicy
+  * Fixed an issue where the removal failed in a non-interactive session.
+  * Fixed an issue where a policy that is pending deletion was returned as present.
+  * Fixed an issue where a failed removal was not reported by `Set()`.
 * PPTenantIsolationSettings
   * Fixed an issue where existing rules were removed when using `RulesToInclude` or
     `RulesToExclude`.
@@ -278,6 +282,30 @@
   * Conditions that are part of `AdvancedRule` are no longer exported separately.
 * SCDLPKeywordDictionary
   * Initial release.
+* SCInsiderRiskEntityList
+  * Fixed an issue where lists of trainable classifiers could not be created or updated.
+  * Fixed an issue where sensitive information types were stored by name instead of their
+    id.
+  * Fixed an issue where the `Guid` of a site was ignored during creation.
+  * Fixed an issue where the values of the `IrmDsbldSysEx` lists were not returned.
+* SCPolicyConfig
+  * Fixed an issue where `DLPNetworkShareGroups` and `VPNSettings` were not applied.
+  * Fixed an issue where `EvidenceStoreSettings` could not be applied together with
+    `SiteGroups`.
+  * Fixed an issue where the settings could not be applied when `EnableLabelCoauth` or
+    `EnableSpoAipMigration` was not specified.
+  * Fixed an issue where `DLPRemovableMediaGroups` with empty properties were rejected.
+  * Fixed an issue where groups and endpoint settings that were not specified were
+    removed.
+  * Fixed an issue where `SiteGroups` and `DLPAppGroups` received a new `Id` with each
+    change.
+  * Fixed an issue where `usbPrinter` and `FileCopiedToCloudFullUrlEnabled` were not
+    applied.
+  * Fixed an issue where disabled printer options were returned as enabled.
+* SCSecurityFilter
+  * Fixed an issue where a rejected change was not reported by `Set()`.
+  * Fixed an issue where an error during retrieval was reported as a missing instance.
+  * Fixed an issue where the filters could not be read.
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
     `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.

@@ -175,7 +175,7 @@ class SCPolicyConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCFilePlanPropertyReferenceId for $Name"
+        Write-Verbose -Message 'Getting configuration of Policy Config for Security and Compliance'
 
         try
         {
@@ -449,8 +449,8 @@ class SCPolicyConfig : M365DSCResourceBase
                 foreach ($printer in $group.printers)
                 {
                     $current = [ordered]@{
-                        universalPrinter = [Boolean]$printer.universalPrinter
-                        usbPrinter       = [Boolean]$printer.usbPrinter
+                        universalPrinter = $printer.universalPrinter -eq 'true'
+                        usbPrinter       = $printer.usbPrinter -eq 'true'
                         usbPrinterId     = $printer.usbPrinterPID
                         name             = $printer.name
                         alias            = $printer.alias
@@ -459,9 +459,9 @@ class SCPolicyConfig : M365DSCResourceBase
                             fromAddress = $printer.ipRange.from
                             toAddress   = $printer.ipRange.to
                         }
-                        corporatePrinter = [Boolean]$printer.CorporatePrinter
-                        printToLocal     = [Boolean]$printer.printToLocal
-                        printToFile      = [Boolean]$printer.printToFile
+                        corporatePrinter = $printer.CorporatePrinter -eq 'true'
+                        printToLocal     = $printer.printToLocal -eq 'true'
+                        printToFile      = $printer.printToFile -eq 'true'
                     }
 
                     $printers += $current
@@ -591,7 +591,7 @@ class SCPolicyConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCFilePlanPropertyReferenceId for $Name"
+        Write-Verbose -Message 'Setting configuration of Policy Config for Security and Compliance'
 
         $null = $this.Connect('SecurityComplianceCenter')
 
@@ -599,12 +599,22 @@ class SCPolicyConfig : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
+        $boundParameters = $this.GetBoundParameters()
+        $currentPolicyConfig = Get-PolicyConfig -ErrorAction Stop
+
+        $currentSiteGroups = ConvertFrom-Json $currentPolicyConfig.SiteGroups
         $SiteGroupsValue = @()
         foreach ($site in $this.SiteGroups)
         {
             $entry = @{
-                Name        = $site.Name
-                Description = $site.Description
+                Name = $site.Name
+            }
+
+            $currentGroup = [SCPolicyConfig]::FindGroup($currentSiteGroups, $site.Id, $site.Name)
+            if ($null -ne $currentGroup)
+            {
+                $entry.Add('Id', $currentGroup.Id)
+                $entry.Add('Description', $currentGroup.Description)
             }
 
             $addressesValue = @()
@@ -622,7 +632,21 @@ class SCPolicyConfig : M365DSCResourceBase
             $SiteGroupsValue += $entry
         }
 
+        # Set-PolicyConfig replaces the whole list
         $EndpointDlpGlobalSettingsValue = @()
+        foreach ($setting in (ConvertFrom-Json $currentPolicyConfig.EndpointDlpGlobalSettings))
+        {
+            if (-not $boundParameters.ContainsKey($setting.Setting))
+            {
+                $entry = @{}
+                foreach ($property in $setting.PSObject.Properties)
+                {
+                    $entry.Add($property.Name, $property.Value)
+                }
+                $EndpointDlpGlobalSettingsValue += $entry
+            }
+        }
+
         if ($null -ne $this.AdvancedClassificationEnabled)
         {
             $EndpointDlpGlobalSettingsValue += @{
@@ -639,7 +663,7 @@ class SCPolicyConfig : M365DSCResourceBase
             }
         }
 
-        if ($null -ne $this.DailyBandwidthLimitInMB -and $this.BandwidthLimitEnabled)
+        if ($null -ne $this.DailyBandwidthLimitInMB -and $this.BandwidthLimitEnabled -ne $false)
         {
             $EndpointDlpGlobalSettingsValue += @{
                 Setting = 'DailyBandwidthLimitInMB'
@@ -649,7 +673,7 @@ class SCPolicyConfig : M365DSCResourceBase
 
         if ($null -ne $this.EvidenceStoreSettings)
         {
-            $entry += @{
+            $entry = @{
                 Setting = 'EvidenceStoreSettings'
                 Value   = @{
                     FileEvidenceIsEnabled = $this.EvidenceStoreSettings.FileEvidenceIsEnabled
@@ -819,13 +843,7 @@ class SCPolicyConfig : M365DSCResourceBase
         {
             $entry = @{
                 Setting = 'VPNSettings'
-                Value   = @{
-                    serverAddress = @()
-                }
-            }
-            foreach ($vpnAddress in $this.VPNSettings)
-            {
-                $entry.Value.serverAddress += $vpnAddress
+                Value   = (ConvertTo-Json @{ serverAddress = $this.VPNSettings } -Depth 10 -Compress)
             }
             $EndpointDlpGlobalSettingsValue += $entry
         }
@@ -846,22 +864,44 @@ class SCPolicyConfig : M365DSCResourceBase
             }
         }
 
+        if ($null -ne $this.FileCopiedToCloudFullUrlEnabled)
+        {
+            $EndpointDlpGlobalSettingsValue += @{
+                Setting = 'FileCopiedToCloudFullUrlEnabled'
+                Value   = "$($this.FileCopiedToCloudFullUrlEnabled.ToString().ToLower())"
+            }
+        }
+
+        $currentAppGroups = ConvertFrom-Json $currentPolicyConfig.DlpAppGroups
         $DLPAppGroupsValue = @()
         foreach ($group in $this.DLPAppGroups)
         {
             $entry = @{
-                Name        = "$($group.Name.ToString())"
-                Description = "$($group.Description.ToString())"
+                Name        = $group.Name
+                Description = "$($group.Description)"
+            }
+
+            $currentGroup = [SCPolicyConfig]::FindGroup($currentAppGroups, $group.Id, $group.Name)
+            if ($null -ne $currentGroup)
+            {
+                $entry.Add('Id', $currentGroup.Id)
             }
 
             $appsValues = @()
             foreach ($app in $group.Apps)
             {
-                $appsValues += @{
+                $appEntry = @{
                     Name           = $app.Name
                     ExecutableName = $app.ExecutableName
                     Quarantine     = $app.Quarantine
                 }
+
+                $currentApp = $currentGroup.Apps | Where-Object -Property ExecutableName -EQ $app.ExecutableName | Select-Object -First 1
+                if ($null -ne $currentApp.FfeEnabled)
+                {
+                    $appEntry.Add('FfeEnabled', $currentApp.FfeEnabled)
+                }
+                $appsValues += $appEntry
             }
             $entry.Add('Apps', (ConvertTo-Json $appsValues -Depth 10 -Compress))
             $DLPAppGroupsValue += $entry
@@ -880,22 +920,31 @@ class SCPolicyConfig : M365DSCResourceBase
 
             foreach ($printer in $group.printers)
             {
-                $entry.printers += @{
-                    alias            = $printer.alias
-                    name             = $printer.name
-                    usbPrinterPID    = $printer.usbPrinterId
-                    usbPrinterVID    = $printer.usbPrinterVID
-                    universalPrinter = "$($printer.universalPrinter.Tostring().ToLower())"
-                    corporatePrinter = "$($printer.corporatePrinter.Tostring().ToLower())"
-                    printToFile      = "$($printer.printToFile.Tostring().ToLower())"
-                    printToLocal     = "$($printer.printToLocal.Tostring().ToLower())"
-                    ipRange          = @(
-                        @{
-                            from = $printer.ipRange.fromAddress
-                            to   = $printer.ipRange.toAddress
-                        }
-                    )
+                $printerEntry = Remove-NullEntriesFromHashtable -Hash @{
+                    alias         = $printer.alias
+                    name          = $printer.name
+                    usbPrinterPID = $printer.usbPrinterId
+                    usbPrinterVID = $printer.usbPrinterVID
                 }
+
+                foreach ($flag in @('universalPrinter', 'usbPrinter', 'corporatePrinter', 'printToFile', 'printToLocal'))
+                {
+                    if ($null -ne $printer.$flag)
+                    {
+                        $printerEntry.Add($flag, "$($printer.$flag)".ToLower())
+                    }
+                }
+
+                if (-not [System.String]::IsNullOrEmpty($printer.ipRange.fromAddress))
+                {
+                    $printerEntry.Add('ipRange', @(
+                            @{
+                                from = $printer.ipRange.fromAddress
+                                to   = $printer.ipRange.toAddress
+                            }
+                        ))
+                }
+                $entry.printers += $printerEntry
             }
             $DlpPrinterGroupsValue.groups += $entry
             $groupCount++
@@ -919,7 +968,7 @@ class SCPolicyConfig : M365DSCResourceBase
 
             foreach ($media in $group.removableMedia)
             {
-                $entry.removableMedia += @{
+                $entry.removableMedia += Remove-NullEntriesFromHashtable -Hash @{
                     alias             = $media.alias
                     name              = $media.name
                     removableMediaPID = $media.removableMediaPID
@@ -939,20 +988,66 @@ class SCPolicyConfig : M365DSCResourceBase
         }
 
         $params = @{
-            SiteGroups                = $SiteGroupsValue
-            EnableLabelCoauth         = $this.EnableLabelCoauth
-            DlpAppGroups              = $DLPAppGroupsValue
-            DlpPrinterGroups          = ConvertTo-Json $DlpPrinterGroupsValue -Depth 10 -Compress
-            DLPRemovableMediaGroups   = ConvertTo-Json $DLPRemovableMediaGroupsValue -Depth 10 -Compress
             EndpointDlpGlobalSettings = $EndpointDlpGlobalSettingsValue
         }
-        $CurrentPolicyConfig = $this.Get().ToHashtable()
-        if ($this.EnableSpoAipMigration -ne $CurrentPolicyConfig.EnableSpoAipMigration)
+
+        if ($boundParameters.ContainsKey('SiteGroups'))
+        {
+            $params.Add('SiteGroups', $SiteGroupsValue)
+        }
+
+        if ($boundParameters.ContainsKey('DLPAppGroups'))
+        {
+            $params.Add('DlpAppGroups', $DLPAppGroupsValue)
+        }
+
+        if ($boundParameters.ContainsKey('DLPPrinterGroups'))
+        {
+            $params.Add('DlpPrinterGroups', (ConvertTo-Json $DlpPrinterGroupsValue -Depth 10 -Compress))
+        }
+
+        if ($boundParameters.ContainsKey('DLPRemovableMediaGroups'))
+        {
+            $params.Add('DLPRemovableMediaGroups', (ConvertTo-Json $DLPRemovableMediaGroupsValue -Depth 10 -Compress))
+        }
+
+        if ($boundParameters.ContainsKey('EnableLabelCoauth'))
+        {
+            $params.Add('EnableLabelCoauth', $this.EnableLabelCoauth)
+        }
+
+        if ($boundParameters.ContainsKey('DLPNetworkShareGroups'))
+        {
+            $DLPNetworkShareGroupsValue = @{
+                groups = @()
+            }
+            foreach ($group in $this.DLPNetworkShareGroups)
+            {
+                $DLPNetworkShareGroupsValue.groups += @{
+                    groupName    = $group.groupName
+                    networkPaths = @($group.networkPaths)
+                }
+            }
+            $params.Add('DlpNetworkShareGroups', (ConvertTo-Json $DLPNetworkShareGroupsValue -Depth 10 -Compress))
+        }
+
+        if ($boundParameters.ContainsKey('EnableSpoAipMigration') -and `
+                $this.EnableSpoAipMigration -ne $currentPolicyConfig.EnableSpoAipMigration)
         {
             $params.Add('EnableSpoAipMigration', $this.EnableSpoAipMigration)
         }
         Write-Verbose -Message "Updating policy config with values:`r`n$(Convert-M365DscHashtableToString -Hashtable $params)"
         Set-PolicyConfig @params
+    }
+
+    hidden static [System.Object] FindGroup([System.Object[]] $Groups, [System.String] $Id, [System.String] $Name)
+    {
+        $group = $Groups | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($Id) -and $_.Id -eq $Id }
+        if ($null -eq $group)
+        {
+            $group = $Groups | Where-Object -Property Name -EQ $Name | Select-Object -First 1
+        }
+        return $group
     }
 
     [bool] Test()

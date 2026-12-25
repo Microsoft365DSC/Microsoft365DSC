@@ -65,17 +65,8 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $PolicyObject = $null
                 Write-Verbose -Message "Current Workload = {$($this.Workload)}"
-
-                if ($this.Workload -eq 'OneDriveForBusiness')
-                {
-                    $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -Property Name -EQ 'a415dcce-19a0-4153-b137-eb6fd67995b5'
-                }
-                else
-                {
-                    $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -Property Workload -EQ $this.Workload
-                }
+                $PolicyObject = $this.GetActivePolicy()
 
                 if ($null -eq $PolicyObject)
                 {
@@ -133,25 +124,29 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
         {
             # If the Policy exists and it shouldn't, simply remove it;
             Write-Verbose "Removing SCAuditConfigurationPolicy for Workload {$($this.Workload)}"
-            if ($this.Workload -eq 'OneDriveForBusiness')
-            {
-                $policy = Get-AuditConfigurationPolicy | Where-Object -Property Name -EQ 'a415dcce-19a0-4153-b137-eb6fd67995b5'
-            }
-            else
-            {
-                $policy = Get-AuditConfigurationPolicy | Where-Object -Property Workload -EQ $CurrentPolicy.Workload
-            }
+            $policy = $this.GetActivePolicy()
 
             try
             {
-                Remove-AuditConfigurationPolicy -Identity $policy.Identity -ErrorAction Stop
+                Remove-AuditConfigurationPolicy -Identity $policy.Identity -Confirm:$false -ErrorAction Stop
             }
             catch
             {
-                Write-Verbose -Message "Policy for $($this.Workload) is already in the process of being deleted."
                 $this.LogError($_, "Error removing the audit configuration policy for $($this.Workload)")
+
+                throw
             }
         }
+    }
+
+    hidden [System.Object] GetActivePolicy()
+    {
+        $policies = Get-AuditConfigurationPolicy -ErrorAction Stop | Where-Object -Property Mode -NE 'PendingDeletion'
+        if ($this.Workload -eq 'OneDriveForBusiness')
+        {
+            return $policies | Where-Object -Property Name -EQ 'a415dcce-19a0-4153-b137-eb6fd67995b5'
+        }
+        return $policies | Where-Object -Property Workload -EQ $this.Workload
     }
 
     [bool] Test()
@@ -174,7 +169,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
         try
         {
-            [array]$policies = Get-AuditConfigurationPolicy -ErrorAction Stop
+            [array]$policies = Get-AuditConfigurationPolicy -ErrorAction Stop | Where-Object -Property Mode -NE 'PendingDeletion'
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
             if ($policies.Length -eq 0)
