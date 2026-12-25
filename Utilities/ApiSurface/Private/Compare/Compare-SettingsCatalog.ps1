@@ -77,6 +77,12 @@ function Compare-SettingsCatalog
                     -Current (Get-SettingsCatalogPinnedSetting -Section $currentSection -TemplateId $templateId) `
                     -Declared $declared))
 
+        $versions = @($Binding | Where-Object -Property Resource -EQ $resource)
+        if ($templateId -ne $versions[-1].TemplateId)
+        {
+            continue
+        }
+
         $active = Find-SettingsCatalogActiveTemplate -Section $currentSection -TemplateId $templateId
         if (-not [System.String]::IsNullOrEmpty($active))
         {

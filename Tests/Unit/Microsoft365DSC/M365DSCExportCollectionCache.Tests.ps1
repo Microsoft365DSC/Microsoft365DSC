@@ -546,6 +546,19 @@ Describe 'Get-M365DSCExportCachedConfigurationPolicies' {
         Should -Invoke -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -ModuleName M365DSCIntuneUtil -Times 0 -Exactly
     }
 
+    It 'Returns the policies of every requested template' {
+        $Script:PolicyCache::Populate([object[]] @(
+                @{ id = 'p1'; templateReference = @{ templateId = 'tmpl_a' } }
+                @{ id = 'p2'; templateReference = @{ templateId = 'tmpl_b' } }
+                @{ id = 'p3'; templateReference = @{ templateId = 'tmpl_c' } }
+            ), $Script:TemplateSelector)
+
+        $result = Get-M365DSCExportCachedConfigurationPolicies -TemplateId @('tmpl_a', 'tmpl_c') -Filter "templateReference/templateId eq 'tmpl_a' or templateReference/templateId eq 'tmpl_c'"
+
+        @($result).id | Should -Be @('p1', 'p3')
+        Should -Invoke -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -ModuleName M365DSCIntuneUtil -Times 0 -Exactly
+    }
+
     It 'Matches the template id without regard to case' {
         $Script:PolicyCache::Populate([object[]] @(@{ id = 'p1'; templateReference = @{ templateId = 'TMPL_A' } }), $Script:TemplateSelector)
 
