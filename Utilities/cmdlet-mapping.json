@@ -3236,6 +3236,22 @@
       }
     ]
   },
+  "Get-MgPlaceAsBuilding": {
+    "SourceModule": "Microsoft.Graph.Calendar",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/building",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/building",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Get-MgPlannerPlanBucket": {
     "SourceModule": "Microsoft.Graph.Planner",
     "ApiVersion": "v1.0",
@@ -4840,6 +4856,17 @@
       }
     ]
   },
+  "New-MgPlace": {
+    "SourceModule": "Microsoft.Graph.Calendar",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/places",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "New-MgPlannerBucket": {
     "SourceModule": "Microsoft.Graph.Planner",
     "ApiVersion": "v1.0",
@@ -6233,6 +6260,17 @@
       {
         "Method": "DELETE",
         "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Remove-MgPlace": {
+    "SourceModule": "Microsoft.Graph.Calendar",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/places/{place-id}",
         "ApiVersion": "v1.0"
       }
     ]
@@ -7740,6 +7778,17 @@
       {
         "Method": "PATCH",
         "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgPlace": {
+    "SourceModule": "Microsoft.Graph.Calendar",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/places/{place-id}",
         "ApiVersion": "v1.0"
       }
     ]

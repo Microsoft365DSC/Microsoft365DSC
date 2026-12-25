@@ -126,6 +126,8 @@
   * Added property `EnabledContentExperiences`.
 * O365PeopleSettings
   * Initial release.
+* PlacesBuilding
+  * Initial release.
 * PlacesTenantSettings
   * Initial release.
 * SCAutoSensitivityLabelPolicy
