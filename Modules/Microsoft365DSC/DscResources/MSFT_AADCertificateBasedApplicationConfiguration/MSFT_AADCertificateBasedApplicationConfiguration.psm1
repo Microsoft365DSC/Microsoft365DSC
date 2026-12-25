@@ -94,7 +94,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                 {
                     Write-Verbose -Message "Could not find an AAD Certificate Based Application Configuration with Id {$($this.Id)}"
                     $instance = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -All `
-                        -Filter "displayName eq '$($this.DisplayName)'" `
+                        -Filter "displayName eq '$($this.DisplayName -replace "'", "''")'" `
                         -ErrorAction SilentlyContinue
                 }
 

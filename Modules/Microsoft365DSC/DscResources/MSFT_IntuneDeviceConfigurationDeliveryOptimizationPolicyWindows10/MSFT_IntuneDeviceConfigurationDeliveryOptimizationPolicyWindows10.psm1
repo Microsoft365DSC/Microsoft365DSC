@@ -282,7 +282,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
                     {
                         $getValue = Get-MgBetaDeviceManagementConfigurationPolicy `
                             -All `
-                            -Filter "Name eq '$($this.DisplayName)'" `
+                            -Filter "Name eq '$($this.DisplayName -replace "'", "''")'" `
                             -ErrorAction SilentlyContinue
                     }
                 }

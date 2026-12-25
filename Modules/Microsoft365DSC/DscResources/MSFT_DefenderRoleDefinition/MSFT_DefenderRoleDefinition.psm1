@@ -92,7 +92,7 @@ class DefenderRoleDefinition : M365DSCResourceBase
                 if ($null -eq $definition -or $definition.Length -eq 0)
                 {
                     Write-Verbose -Message "No Defender Role Definition {$($this.Id)} was found by Identity. Trying to retrieve by DisplayName"
-                    $uri = "/beta/roleManagement/defender/roleDefinitions/?`$filter=displayName eq '$($this.DisplayName)'"
+                    $uri = "/beta/roleManagement/defender/roleDefinitions/?`$filter=displayName eq '$($this.DisplayName -replace "'", "''")'"
                     $response = Invoke-M365DSCGraphRequest -Method GET -Uri $uri -ErrorAction SilentlyContinue
                     [Array]$definition = $response.value
                 }

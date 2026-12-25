@@ -467,7 +467,7 @@ class IntunePolicySets : M365DSCResourceBase
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
                     }
-                    $object = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
+                    $object = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
                     if ($null -eq $object)
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
@@ -483,7 +483,7 @@ class IntunePolicySets : M365DSCResourceBase
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
                     }
-                    $object = Get-MgBetaDeviceManagementDeviceCompliancePolicy -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
+                    $object = Get-MgBetaDeviceManagementDeviceCompliancePolicy -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
                     if ($null -eq $object)
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
@@ -499,7 +499,7 @@ class IntunePolicySets : M365DSCResourceBase
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
                     }
-                    $object = Get-MgBetaDeviceManagementDeviceConfiguration -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
+                    $object = Get-MgBetaDeviceManagementDeviceConfiguration -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
                     if ($null -eq $object)
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
@@ -515,7 +515,7 @@ class IntunePolicySets : M365DSCResourceBase
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
                     }
-                    $object = Get-MgBetaDeviceAppManagementMobileApp -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
+                    $object = Get-MgBetaDeviceAppManagementMobileApp -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
                     if ($null -eq $object)
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
@@ -531,7 +531,7 @@ class IntunePolicySets : M365DSCResourceBase
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
                     }
-                    $object = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
+                    $object = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
                     if ($null -eq $object)
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
@@ -547,7 +547,7 @@ class IntunePolicySets : M365DSCResourceBase
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
                     }
-                    $object = Get-MgBetaDeviceAppManagementManagedAppPolicy -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
+                    $object = Get-MgBetaDeviceAppManagementManagedAppPolicy -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
                     if ($null -eq $object)
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
@@ -563,7 +563,7 @@ class IntunePolicySets : M365DSCResourceBase
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
                     }
-                    $object = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
+                    $object = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
                     if ($null -eq $object)
                     {
                         throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"

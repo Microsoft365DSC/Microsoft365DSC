@@ -128,7 +128,7 @@ class VivaEngagementRoleMember : M365DSCResourceBase
 
         foreach ($member in $membersDiff)
         {
-            $userInfo = Get-MgUser -Filter "UserPrincipalName eq '$($member.InputObject)'"
+            $userInfo = Get-MgUser -Filter "UserPrincipalName eq '$($member.InputObject -replace "'", "''")'"
             if (-not [System.String]::IsNullOrEmpty($userInfo))
             {
                 if ($member.SideIndicator -eq '=>')

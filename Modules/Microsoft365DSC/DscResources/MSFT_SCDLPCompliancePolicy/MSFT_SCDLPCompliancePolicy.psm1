@@ -254,28 +254,28 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 Comment                               = $PolicyObject.Comment
                 DisplayName                           = $PolicyObject.DisplayName
                 EndpointDlpLocation                   = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.EndpointDlpLocation.Name -ElementType ([System.String])
-                EndpointDlpLocationException          = $PolicyObject.EndpointDlpLocationException
+                EndpointDlpLocationException          = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.EndpointDlpLocationException.Name -ElementType ([System.String])
                 ExchangeLocation                      = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ExchangeLocation.Name -ElementType ([System.String])
                 ExchangeSenderMemberOf                = $ExchangeSenderMemberOfValue
                 ExchangeSenderMemberOfException       = $ExchangeSenderMemberOfExceptionValue
                 Mode                                  = $PolicyObject.Mode
                 OneDriveLocation                      = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OneDriveLocation.Name -ElementType ([System.String])
-                OneDriveLocationException             = $PolicyObject.OneDriveLocationException
+                OneDriveLocationException             = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OneDriveLocationException.Name -ElementType ([System.String])
                 OneDriveSharedBy                      = $oneDriveSharedByValue
                 OneDriveSharedByMemberOf              = $oneDriveSharedByMemberOfValue
                 ExceptIfOneDriveSharedBy              = $exceptIfOneDriveSharedByValue
                 ExceptIfOneDriveSharedByMemberOf      = $exceptIfOneDriveSharedByMemberOfValue
                 OnPremisesScannerDlpLocation          = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OnPremisesScannerDlpLocation.Name -ElementType ([System.String])
-                OnPremisesScannerDlpLocationException = $PolicyObject.OnPremisesScannerDlpLocationException
+                OnPremisesScannerDlpLocationException = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OnPremisesScannerDlpLocationException.Name -ElementType ([System.String])
                 PowerBIDlpLocation                    = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.PowerBIDlpLocation.Name -ElementType ([System.String])
-                PowerBIDlpLocationException           = $PolicyObject.PowerBIDlpLocationException
+                PowerBIDlpLocationException           = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.PowerBIDlpLocationException.Name -ElementType ([System.String])
                 Priority                              = $PolicyObject.Priority
                 SharePointLocation                    = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.SharePointLocation.Name -ElementType ([System.String])
-                SharePointLocationException           = $PolicyObject.SharePointLocationException
+                SharePointLocationException           = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.SharePointLocationException.Name -ElementType ([System.String])
                 TeamsLocation                         = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.TeamsLocation.Name -ElementType ([System.String])
-                TeamsLocationException                = $PolicyObject.TeamsLocationException
+                TeamsLocationException                = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.TeamsLocationException.Name -ElementType ([System.String])
                 ThirdPartyAppDlpLocation              = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ThirdPartyAppDlpLocation.Name -ElementType ([System.String])
-                ThirdPartyAppDlpLocationException     = $PolicyObject.ThirdPartyAppDlpLocationException
+                ThirdPartyAppDlpLocationException     = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ThirdPartyAppDlpLocationException.Name -ElementType ([System.String])
                 EnforcementPlanes                     = $PolicyObject.EnforcementPlanes
                 Locations                             = $this.ConvertFromPolicyLocations($PolicyObject.Locations)
             }
@@ -315,7 +315,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             $groupIds = @()
             foreach ($group in $this.OneDriveSharedByMemberOf)
             {
-                $groupObject = Get-MgGroup -Filter "displayName eq '$group'" -Property Id -ErrorAction Stop
+                $groupObject = Get-MgGroup -Filter "displayName eq '$($group -replace "'", "''")'" -Property Id -ErrorAction Stop
                 if ($null -ne $groupObject)
                 {
                     $groupIds += $groupObject.Id
@@ -334,7 +334,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             $exceptGroupIds = @()
             foreach ($group in $this.ExceptIfOneDriveSharedByMemberOf)
             {
-                $groupObject = Get-MgGroup -Filter "displayName eq '$group'" -Property Id -ErrorAction Stop
+                $groupObject = Get-MgGroup -Filter "displayName eq '$($group -replace "'", "''")'" -Property Id -ErrorAction Stop
                 if ($null -ne $groupObject)
                 {
                     $exceptGroupIds += $groupObject.Id

@@ -87,7 +87,7 @@ class EXORoleGroup : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $RoleGroup = Get-RoleGroup -Filter "Name -eq '$($this.Name)'" -ErrorAction SilentlyContinue
+                $RoleGroup = Get-RoleGroup -Filter "Name -eq '$($this.Name -replace "'", "''")'" -ErrorAction SilentlyContinue
                 if ($null -eq $RoleGroup)
                 {
                     Write-Verbose -Message "Role Group $($this.Name) does not exist."
@@ -346,7 +346,7 @@ class EXORoleGroup : M365DSCResourceBase
                     $newMembersValue = @()
                     foreach ($member in $DesiredValues.Members)
                     {
-                        $group = Get-Group -Filter "DisplayName eq '$member'" -ErrorAction 'SilentlyContinue'
+                        $group = Get-Group -Filter "DisplayName eq '$($member -replace "'", "''")'" -ErrorAction 'SilentlyContinue'
                         if ($null -ne $group -and $null -ne $group.PrimarySmtpAddress)
                         {
                             $newMembersValue += $group.PrimarySmtpAddress

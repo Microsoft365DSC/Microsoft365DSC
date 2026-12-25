@@ -125,7 +125,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             dataType                                   = '#microsoft.graph.managedAppProtectionPolicySetItem'
                             payloadId                                    = 'T_12345678-1234-1234-1234-1234567890ab'
                             itemType = '#microsoft.graph.androidManagedAppProtection'
-                            displayName = 'FakeStringValue'
+                            displayName = "Contoso's Policy"
                             guidedDeploymentTags = [string[]]@('FakeStringValue')
                         })
                     )
@@ -135,6 +135,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-MgbetaDeviceAppManagementPolicySet -MockWith {
                     return $null
+                }
+
+                Mock -CommandName Get-MgBetaDeviceAppManagementManagedAppPolicy -MockWith {
+                    if ($Filter -eq "displayName eq 'Contoso''s Policy'")
+                    {
+                        return @{
+                            Id = 'T_12345678-1234-1234-1234-1234567890ab'
+                        }
+                    }
                 }
             }
             It 'Should return Values from the Get method' {
