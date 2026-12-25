@@ -541,6 +541,7 @@
     'O365SearchAndIntelligenceConfigurations',
     'ODSettings',
     'PlacesBuilding',
+    'PlacesFloor',
     'PlacesTenantSettings',
     'PlannerBucket',
     'PlannerPlan',

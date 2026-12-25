@@ -53,5 +53,20 @@
         "ApiVersion": "v1.0"
       }
     ]
+  },
+  "Get-MgPlaceAsFloor": {
+    "Reason": "Find-MgGraphCommand reports /places/floor, but the list needs the OData cast segment microsoft.graph.floor and the endpoint rejects a cast on a single place.",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/microsoft.graph.floor",
+        "ApiVersion": "v1.0"
+      }
+    ]
   }
 }
