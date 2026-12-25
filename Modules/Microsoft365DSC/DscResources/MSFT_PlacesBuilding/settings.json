@@ -2,10 +2,10 @@
   "resourceName": "PlacesBuilding",
   "generatedFrom": {
     "workload": "MicrosoftGraph",
-    "apiVersion": "v1.0",
+    "apiVersion": "beta",
     "entityType": "building",
     "odataSubtype": null,
-    "cmdletNoun": "MgPlaceAsBuilding",
+    "cmdletNoun": "MgBetaPlaceAsBuilding",
     "cmdletVerb": "New",
     "includeNavigationProperties": false,
     "createOnlyProperties": [],
@@ -17,6 +17,11 @@
       "name": "CustomProperties",
       "reason": "Deferred",
       "note": "The dictionary has no fixed set of keys."
+    },
+    {
+      "name": "HasWiFi",
+      "reason": "NotConfigurable",
+      "note": "The property WifiState sets the same value."
     },
     {
       "name": "ParentId",
@@ -79,7 +84,7 @@
     }
   },
   "requiredModules": [
-    "Microsoft.Graph.Calendar"
+    "Microsoft.Graph.Beta.Calendar"
   ],
   "supportedEnvironments": [
     "Global",
@@ -88,12 +93,12 @@
   "mode": "Configuration",
   "commands": [
     {
-      "module": "Microsoft.Graph.Calendar",
+      "module": "Microsoft.Graph.Beta.Calendar",
       "cmdlets": [
-        "Get-MgPlaceAsBuilding",
-        "New-MgPlace",
-        "Remove-MgPlace",
-        "Update-MgPlace"
+        "Get-MgBetaPlaceAsBuilding",
+        "New-MgBetaPlace",
+        "Remove-MgBetaPlace",
+        "Update-MgBetaPlace"
       ]
     }
   ]

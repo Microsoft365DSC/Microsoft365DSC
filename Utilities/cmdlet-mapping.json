@@ -2286,6 +2286,22 @@
       }
     ]
   },
+  "Get-MgBetaPlaceAsBuilding": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/building",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/building",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaPolicyAccessReviewPolicy": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
     "ApiVersion": "beta",
@@ -4470,6 +4486,17 @@
       }
     ]
   },
+  "New-MgBetaPlace": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/places",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaPolicyActivityBasedTimeoutPolicy": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
     "ApiVersion": "beta",
@@ -5907,6 +5934,17 @@
       {
         "Method": "DELETE",
         "URI": "/organization/{organization-id}/certificateBasedAuthConfiguration/{certificateBasedAuthConfiguration-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaPlace": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/places/{place-id}",
         "ApiVersion": "beta"
       }
     ]
@@ -7392,6 +7430,17 @@
       {
         "Method": "PATCH",
         "URI": "/organization/{organization-id}/settings/peopleInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaPlace": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/places/{place-id}",
         "ApiVersion": "beta"
       }
     ]
