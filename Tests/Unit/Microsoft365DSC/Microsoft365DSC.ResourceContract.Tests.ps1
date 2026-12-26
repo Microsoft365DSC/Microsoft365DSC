@@ -326,6 +326,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
         }
         foreach ($propertyName in @($propertyMap.Keys))
         {
+            $service.Remove($propertyName)
             $target = $service
             $segments = $propertyMap[$propertyName] -split '\.'
             for ($i = 0; $i -lt $segments.Count - 1; $i++)

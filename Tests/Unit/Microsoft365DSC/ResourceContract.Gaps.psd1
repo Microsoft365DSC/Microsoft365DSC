@@ -5,10 +5,6 @@
     Remove an entry when the resource or its data in ResourceContract.psd1 is corrected.
 #>
 @{
-    AADActivityBasedTimeoutPolicy = @{
-        Get    = @('AzurePortalTimeOut', 'DefaultTimeOut')
-        Export = @('AzurePortalTimeOut', 'DefaultTimeOut')
-    }
     AADAdministrativeUnit = @{
         Get     = '*'
         Present = '*'
@@ -480,12 +476,11 @@
         Export = 'Name'
     }
     DefenderSubscriptionPlan = @{
-        Get    = 'SubPlanName'
         Absent = '*'
         Create = '*'
         Update = 'SubscriptionName'
         Remove = '*'
-        Export = @('PlanName', 'SubPlanName')
+        Export = 'PlanName'
     }
     EXOAcceptedDomain = @{
         Create = '*'

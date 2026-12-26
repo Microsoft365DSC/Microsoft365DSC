@@ -1,4 +1,5 @@
 @{
+    AADActivityBasedTimeoutPolicy = @{ Service = @{ Definition = '{"ActivityBasedTimeoutPolicy":{"ApplicationPolicies":[{"ApplicationId":"c44b4083-3bb0-49c1-b47d-974e53cbdf3c","WebSessionIdleTimeout":"ContractAzurePortalTimeOut"},{"ApplicationId":"default","WebSessionIdleTimeout":"ContractDefaultTimeOut"}]}}' } }
     AADAuthenticationMethodPolicyExternal = @{
         Service = @{ '@odata.type' = '#microsoft.graph.externalAuthenticationMethodConfiguration' }
         Wrap    = 'AuthenticationMethodConfigurations'
@@ -6,6 +7,7 @@
     AADFeatureRolloutPolicy = @{ Skip = 'AppliesTo' }
     AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
     AADUser = @{ Value = @{ EmployeeHireDate = '2030-07-07T07:07:07.0000000Z'; EmployeeLeaveDateTime = '2030-07-07T07:07:07.0000000Z' } }
+    DefenderSubscriptionPlan = @{ Map = @{ SubPlanName = 'SubPlan'; SubscriptionId = 'Subscription.Id'; SubscriptionName = 'Subscription.Name' } }
     EXOAntiPhishPolicy = @{ Map = @{ MakeDefault = 'IsDefault' }; Skip = 'MakeDefault' }
     EXOAntiPhishRule = @{ Always = 'Get-AntiPhishPolicy'; Service = @{ State = 'Enabled'; Name = 'ContractAntiPhishPolicy'; Identity = 'ContractAntiPhishPolicy' }; Value = @{ Identity = 'ContractAntiPhishPolicy' } }
     EXOAtpProtectionPolicyRule = @{ Service = @{ State = 'Enabled' } }
