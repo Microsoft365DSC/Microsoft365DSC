@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Intended Purpose of the Certificate Profile - which could be Unassigned, SmimeEncryption, SmimeSigning etc. Possible values are: unassigned, smimeEncryption, smimeSigning, vpn, wifi.')]
@@ -355,7 +355,7 @@ class IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10 : M365DSCRe
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

@@ -11,7 +11,7 @@ This guide gives AI agents a deep understanding of how DSC resources inside the 
 
 Each DSC resource has the following files:
 
-- `MSFT_<ResourceName>.psm1` - Resource implementation. One `[DscResource()]` class deriving from `M365DSCResourceBase`, plus its complex type classes.
+- `MSFT_<ResourceName>.psm1` - Resource implementation. One `[DscResource()]` class deriving from `M365DSCResourceBase`, or from `M365DSCIntuneResourceBase` for an Intune resource, plus its complex type classes.
 - `MSFT_<ResourceName>/readme.md` - Short plain-language description of what the resource manages. **Must only describe what the resource does, not how to use it.** Do not include usage instructions, parameter details, examples, or configuration snippets. A single sentence or short paragraph is sufficient.
 - `Examples/Resources/<ResourceName>/` - Example DSC configuration
 - `docs/<Workload>/<ResourceName>.md` - Documentation. Auto-generated during build time.
@@ -84,8 +84,18 @@ class AADExample : M365DSCResourceBase
 | `$this.LogError($_, '<Message>')` | Standard error logging |
 | `$this.ToHashtable()` / `$this.FromHashtable()` | Conversion between the class and a hashtable |
 | `$this.GetForExport($Values)` | Populates the instance and runs `Get()` during export |
+| `$this.Export()` | Default export. It needs `GetWorkload()` and `GetExportInstances()`, `GetExportKey()` is optional |
 | `$this.GetCompareParameters()` | Override to customise drift comparison |
 | `$this.RequiresPowerShellCore()` / `$this.InvokeInPowerShellCore()` | Edition bridge, first lines of every method |
+
+`M365DSCIntuneResourceBase` derives from `M365DSCResourceBase`. Every Intune resource derives from it. It adds:
+
+| Member | Use |
+| --- | --- |
+| `$this.GetExportKey($Instance)` | `Id`, `DisplayName` and `Ensure` of a policy for the default export |
+| `$this.GetSettingsCatalogPolicies('<TemplateId>')` | All settings catalog policies of one template, filtered by `$Filter` |
+| `$this.GetSettingsCatalogCompareParameters()` | Standard drift comparison of settings catalog resources |
+| `$this.SkipFailedExport($_)` | Skips the export when the tenant is not registered for Intune |
 
 ## Class Method Scope
 

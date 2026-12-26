@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
+class IntuneCloudProvisioningPolicyWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Indicates the Windows Autopatch settings for Cloud PCs using this provisioning policy. The settings take effect when the tenant enrolls in Autopatch and the managedType of the microsoftManagedDesktop property is set as starterManaged.')]

@@ -62,7 +62,7 @@ The resource's own `Test()` splats the result:
 * `CompareRules` (object[]): Declarative rules applied before `PostProcessing`, see [Compare Rules](#compare-rules)
 * `ReportPostProcessing` (bool): `$true` when `PostProcessing` also changes values in a report, see [Integration with New-M365DSCDeltaReport](#4-integration-with-new-m365dscdeltareport). The base `Test()` removes it before splatting.
 
-The base class also provides `GetSettingsCatalogCompareParameters()`, which the settings-catalog resources delegate to instead of writing their own body.
+`M365DSCIntuneResourceBase` also provides `GetSettingsCatalogCompareParameters()`, which the settings-catalog resources delegate to instead of writing their own body.
 
 ### 2. Helper Functions
 

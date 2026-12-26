@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Target store certificate. Possible values are: user, machine.')]
@@ -501,7 +501,7 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationSecureAssessmentPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationSecureAssessmentPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Indicates whether or not to allow the app from printing during the test.')]
@@ -356,7 +356,7 @@ class IntuneDeviceConfigurationSecureAssessmentPolicyWindows10 : M365DSCResource
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

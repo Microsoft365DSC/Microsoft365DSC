@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Enable public browsing kiosk mode for the Microsoft Edge browser. The Default is false.')]
@@ -421,7 +421,7 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

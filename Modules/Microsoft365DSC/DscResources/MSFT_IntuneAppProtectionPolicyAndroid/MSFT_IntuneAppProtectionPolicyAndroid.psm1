@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
+class IntuneAppProtectionPolicyAndroid : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the Android App Protection Policy.')]
@@ -865,7 +865,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

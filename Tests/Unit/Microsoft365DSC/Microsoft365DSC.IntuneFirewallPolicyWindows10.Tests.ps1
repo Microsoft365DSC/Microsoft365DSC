@@ -56,7 +56,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -MockWith {
+            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {
                 return Get-MgBetaDeviceManagementConfigurationPolicy
             }
 
@@ -460,7 +460,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             # Mock Write-M365DSCHost to hide output during the tests
-            Mock -CommandName Write-M365DSCHost -MockWith {
+            Mock -CommandName Write-M365DSCHost -ModuleName '_Shared' -MockWith {
             }
             Mock -CommandName Write-Warning -MockWith {
             }

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
+class IntuneEpmCertificatePolicySetting : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Description of the setting.')]

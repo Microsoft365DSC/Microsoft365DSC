@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCResourceBase
+class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Identity of the endpoint protection attack surface protection rules policy for Windows 10.')]
@@ -436,7 +436,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_, '*Unable to perform redirect as Location Header is not set in response*'))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

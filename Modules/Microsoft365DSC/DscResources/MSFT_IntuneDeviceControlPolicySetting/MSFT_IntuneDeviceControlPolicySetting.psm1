@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceControlPolicySetting : M365DSCResourceBase
+class IntuneDeviceControlPolicySetting : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The match type of the policy settings. Possible values: Any, All')]

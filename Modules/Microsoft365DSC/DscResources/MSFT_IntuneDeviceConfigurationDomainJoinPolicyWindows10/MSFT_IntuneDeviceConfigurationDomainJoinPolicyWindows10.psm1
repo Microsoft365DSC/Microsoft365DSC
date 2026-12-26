@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationDomainJoinPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationDomainJoinPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Active Directory domain name to join.')]
@@ -339,7 +339,7 @@ class IntuneDeviceConfigurationDomainJoinPolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

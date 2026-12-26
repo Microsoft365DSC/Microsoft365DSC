@@ -926,3 +926,37 @@ Describe 'M365DSCResourceBase SkipExport' {
         $Global:M365DSCExportResourceSkipMessage | Should -Be 'The current tenant is not registered for this feature.'
     }
 }
+
+Describe 'M365DSCIntuneResourceBase Export' {
+    BeforeAll {
+        Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith { return 'Credentials' }
+        Mock -CommandName Confirm-M365DSCDependencies -ModuleName '_Shared' -MockWith { }
+        Mock -CommandName Add-M365DSCTelemetryEvent -ModuleName '_Shared' -MockWith { }
+        Mock -CommandName New-M365DSCLogEntry -ModuleName '_Shared' -MockWith { }
+        Mock -CommandName Write-M365DSCHost -ModuleName '_Shared' -MockWith { }
+    }
+
+    BeforeEach {
+        $Global:M365DSCExportResourceSkipMessage = $null
+        $instance = New-M365DSCResourceInstance -ResourceName 'IntuneAntivirusPolicyLinux' -Property @{ DisplayName = 'Policy' }
+    }
+
+    AfterAll {
+        $Global:M365DSCExportResourceSkipMessage = $null
+    }
+
+    It 'Skips the export when the tenant is not registered for Intune' {
+        Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith { throw 'Request not applicable to target tenant.' }
+
+        $instance.Export() | Should -BeNullOrEmpty
+        $Global:M365DSCExportResourceSkipMessage | Should -Be 'Request not applicable to target tenant.'
+    }
+
+    It 'Throws every other error' {
+        Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith { throw 'Service unavailable.' }
+
+        { $instance.Export() } | Should -Throw -ExpectedMessage 'Service unavailable.'
+        $Global:M365DSCExportResourceSkipMessage | Should -BeNullOrEmpty
+        Should -Invoke -CommandName New-M365DSCLogEntry -ModuleName '_Shared' -Exactly 1
+    }
+}

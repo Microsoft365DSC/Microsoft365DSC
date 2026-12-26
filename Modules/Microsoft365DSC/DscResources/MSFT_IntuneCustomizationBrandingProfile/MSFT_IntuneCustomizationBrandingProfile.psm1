@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneCustomizationBrandingProfile : M365DSCResourceBase
+class IntuneCustomizationBrandingProfile : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Collection of blocked actions on the company portal as per platform and device ownership types.')]

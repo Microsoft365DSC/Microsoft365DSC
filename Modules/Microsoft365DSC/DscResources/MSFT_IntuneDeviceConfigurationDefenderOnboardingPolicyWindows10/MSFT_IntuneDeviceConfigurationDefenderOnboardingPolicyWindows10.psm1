@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Auto populate onboarding blob programmatically from Advanced Threat protection service')]
@@ -364,7 +364,7 @@ class IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10 : M365DSCResour
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

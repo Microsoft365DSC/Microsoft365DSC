@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
+class IntuneMobileAppsMacOSLobApp : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The admin provided or imported title of the app. Inherited from mobileApp.')]

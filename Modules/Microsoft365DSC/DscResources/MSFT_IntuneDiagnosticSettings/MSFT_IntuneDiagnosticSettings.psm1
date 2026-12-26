@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDiagnosticSettings : M365DSCResourceBase
+class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Diagnostic setting name.')]

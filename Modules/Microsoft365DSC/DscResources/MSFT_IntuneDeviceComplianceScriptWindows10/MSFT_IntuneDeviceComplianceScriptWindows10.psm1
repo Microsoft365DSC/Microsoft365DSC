@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceComplianceScriptWindows10 : M365DSCResourceBase
+class IntuneDeviceComplianceScriptWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Optional description for the device compliance script.')]

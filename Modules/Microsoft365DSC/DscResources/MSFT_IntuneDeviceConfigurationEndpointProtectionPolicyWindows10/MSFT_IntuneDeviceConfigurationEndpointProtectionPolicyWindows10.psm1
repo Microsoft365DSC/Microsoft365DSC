@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationEndpointProtectionPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationEndpointProtectionPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Gets or sets whether applications inside Microsoft Defender Application Guard can access the devices camera and microphone.')]
@@ -1563,7 +1563,7 @@ class IntuneDeviceConfigurationEndpointProtectionPolicyWindows10 : M365DSCResour
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

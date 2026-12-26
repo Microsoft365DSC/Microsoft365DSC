@@ -83,6 +83,13 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:classContent | Should -Match 'class AADTestPolicy : M365DSCResourceBase'
         }
 
+        It 'derives an Intune resource from the Intune base class' {
+            $intuneModel = New-M365DSCResourceModel -ResourceName 'IntuneTestPolicy' -Workload 'Intune' `
+                -CmdletInfo $cmdletInfo -Properties $properties
+
+            New-M365DSCClassModuleFile -ResourceModel $intuneModel | Should -Match 'class IntuneTestPolicy : M365DSCIntuneResourceBase'
+        }
+
         It 'declares the embedded CIM class without a DscResource attribute' {
             $script:classContent | Should -Match '(?m)^class MSFT_MicrosoftGraphTestRule'
         }

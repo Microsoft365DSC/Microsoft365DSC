@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
+class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The Message Template Branding Options. Branding is defined in the Intune Admin Console. Possible values are: none, includeCompanyLogo, includeCompanyName, includeContactInformation, includeCompanyPortalLink, includeDeviceDetails')]

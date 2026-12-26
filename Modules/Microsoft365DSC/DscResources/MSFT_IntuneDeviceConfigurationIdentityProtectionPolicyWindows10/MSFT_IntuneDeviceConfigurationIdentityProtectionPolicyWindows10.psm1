@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationIdentityProtectionPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationIdentityProtectionPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Boolean value used to enable enhanced anti-spoofing for facial feature recognition on Windows Hello face authentication.')]
@@ -389,7 +389,7 @@ class IntuneDeviceConfigurationIdentityProtectionPolicyWindows10 : M365DSCResour
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

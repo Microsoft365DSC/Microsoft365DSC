@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
+class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Does not notify the user a script is being executed')]

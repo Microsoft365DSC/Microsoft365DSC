@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResourceBase
+class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The Autopilot Hybrid Azure AD join flow will continue even if it does not establish domain controller connectivity during OOBE.')]
@@ -383,7 +383,7 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
+class IntuneMobileThreatDefenseConnector : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]

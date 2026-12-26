@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneRoleScopeTag : M365DSCResourceBase
+class IntuneRoleScopeTag : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The display or friendly name of the Role Scope Tag.')]

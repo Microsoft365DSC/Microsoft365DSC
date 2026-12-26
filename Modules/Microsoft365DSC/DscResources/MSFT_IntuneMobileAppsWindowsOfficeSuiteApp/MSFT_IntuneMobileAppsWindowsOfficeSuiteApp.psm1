@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
+class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The admin provided or imported title of the app. Inherited from mobileApp.')]

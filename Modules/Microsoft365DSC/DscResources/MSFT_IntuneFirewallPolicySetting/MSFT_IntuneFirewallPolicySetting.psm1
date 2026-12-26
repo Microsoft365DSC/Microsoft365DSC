@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneFirewallPolicySetting : M365DSCResourceBase
+class IntuneFirewallPolicySetting : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The Firewall policy settings.')]

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class <ResourceName> : M365DSCResourceBase
+class <ResourceName> : <BaseClassName>
 {
 <PropertyBlock>
 <#IF ExportOnlyPropertyBlock#>

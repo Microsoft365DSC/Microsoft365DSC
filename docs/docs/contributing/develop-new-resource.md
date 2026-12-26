@@ -184,7 +184,18 @@ Read the configured values off `$this` (`$this.Name`, `$this.Ensure`), and use `
 
 Write a real body only when the comparison itself is non-standard. If all you need is to exclude a property or post-process values before comparing, keep the delegation and override `GetCompareParameters()` instead.
 
-Microsoft365DSC also supports [ReverseDSC](https://github.com/Microsoft/ReverseDSC) natively, which is what `Export()` provides. It loops through each instance of your resource in the tenant and converts them into DSC strings. For each instance, assign it to `$this.ExportedInstance` and call `$this.GetForExport($Params)` - that populates the instance and runs `Get()` without a second round trip to the service. `Export()` must honour the `$Filter` property. Please refer to existing resources to better understand the logic of this method.
+Microsoft365DSC also supports [ReverseDSC](https://github.com/Microsoft/ReverseDSC) natively, which is what `Export()` provides. It loops through each instance of your resource in the tenant and converts them into DSC strings. For each instance, assign it to `$this.ExportedInstance` and call `$this.GetForExport($Params)` - that populates the instance and runs `Get()` without a second round trip to the service. `Export()` must honour the `$Filter` property.
+
+Intune resources derive from **M365DSCIntuneResourceBase** and inherit `Export()`. They only override `GetExportInstances()`, which returns the objects to export. `GetSettingsCatalogPolicies()` returns the policies of a settings catalog template:
+
+```powershell
+hidden [System.Object[]] GetExportInstances()
+{
+    return $this.GetSettingsCatalogPolicies('4cfd164c-5e8a-4ea9-b15d-9aa71e4ffff4_1')
+}
+```
+
+Please refer to existing resources to better understand the logic of this method.
 
 Do not add module scope functions to a resource file. The build merges many resources into one module, so a function there is visible to all of them. Inline code that `Get()` or `Set()` uses once. Code used in several places becomes a `hidden static` method on the class, called as e.g. `[SCComplianceCase]::ConvertSomething(...)`. Note that a static method has no `$this` variable available. If the static method needs to cache information, give it a `[System.Collections.Hashtable] $Cache` parameter and pass `$this.ResourceCache`.
 

@@ -42,6 +42,7 @@ function New-M365DSCUnitTestFile
         MockRemoveCmdlet    = $ResourceModel.Cmdlets.SupportsRemove -ne $false
         GetMockBody         = New-M365DSCGetMockBody -ResourceModel $ResourceModel
         AdditionalMockBlock = New-M365DSCAdditionalMockBlock -ResourceModel $ResourceModel
+        ExportMockModule    = ''
         TestParamsBlock     = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel
         DriftParamsBlock    = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel -Drift
         KeysOnlyParamsBlock = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel -KeysOnly

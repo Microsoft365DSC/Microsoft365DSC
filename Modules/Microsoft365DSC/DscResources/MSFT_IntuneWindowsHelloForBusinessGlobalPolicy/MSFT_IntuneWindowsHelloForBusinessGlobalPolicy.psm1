@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCResourceBase
+class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]

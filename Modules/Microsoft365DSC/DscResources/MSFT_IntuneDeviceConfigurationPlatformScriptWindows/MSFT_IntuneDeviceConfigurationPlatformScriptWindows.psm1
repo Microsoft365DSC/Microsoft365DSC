@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationPlatformScriptWindows : M365DSCResourceBase
+class IntuneDeviceConfigurationPlatformScriptWindows : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Optional description for the device management script.')]

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
+class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the endpoint protection policy for Windows 10.')]
@@ -778,7 +778,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

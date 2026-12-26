@@ -39,6 +39,7 @@ function New-M365DSCClassModuleFile
     $tokens = @{
         ResourceName               = $ResourceModel.ResourceName
         ResourceDescription        = $ResourceModel.ResourceDescription
+        BaseClassName              = 'M365DSCResourceBase'
         PrimaryKey                 = $ResourceModel.PrimaryKey
         Workload                   = Get-M365DSCConnectionWorkload -Workload $ResourceModel.Workload
         HasEnsure                  = -not $ResourceModel.IsSingleInstance
@@ -60,6 +61,11 @@ function New-M365DSCClassModuleFile
         CompareParametersBlock     = New-M365DSCCompareParametersBlock -ResourceModel $ResourceModel
         NoEscapeArgument           = ''
         CimInstanceClassBlock      = ($cimClassBlocks -join "`r`n`r`n")
+    }
+
+    if ($ResourceModel.ResourceName -like 'Intune*')
+    {
+        $tokens.BaseClassName = 'M365DSCIntuneResourceBase'
     }
 
     if ($null -ne $ResourceModel.AlternativeKey)

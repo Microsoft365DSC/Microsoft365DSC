@@ -61,17 +61,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 <AdditionalMockBlock>
 
-            Mock -CommandName Write-M365DSCHost -MockWith {
+            Mock -CommandName Write-M365DSCHost<ExportMockModule> -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
+            Mock -CommandName Save-M365DSCPartialExport<ExportMockModule> -MockWith {
             }
 
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {
                 return @{}
             }
 
-            Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+            Mock -CommandName Get-M365DSCExportContentForResource<ExportMockModule> -MockWith {
                 return "<ResourceName> 'TestInstance' {}`r`n"
             }
 

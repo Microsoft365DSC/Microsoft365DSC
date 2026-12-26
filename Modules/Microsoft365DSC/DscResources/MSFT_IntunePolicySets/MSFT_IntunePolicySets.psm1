@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntunePolicySets : M365DSCResourceBase
+class IntunePolicySets : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Description of the PolicySet.')]
@@ -355,7 +355,7 @@ class IntunePolicySets : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_, '* Unauthorized*'))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }
