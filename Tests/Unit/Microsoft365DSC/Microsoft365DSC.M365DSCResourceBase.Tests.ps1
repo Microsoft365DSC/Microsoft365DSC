@@ -945,6 +945,13 @@ Describe 'M365DSCIntuneResourceBase Export' {
         $Global:M365DSCExportResourceSkipMessage = $null
     }
 
+    It 'Combines the filter of the user with the filter of the resource' {
+        $instance.GetMergedFilter("isof('type')") | Should -Be "isof('type')"
+
+        $instance.Filter = "name eq 'a' or name eq 'b'"
+        $instance.GetMergedFilter("isof('type')") | Should -Be "(name eq 'a' or name eq 'b') and (isof('type'))"
+    }
+
     It 'Skips the export when the tenant is not registered for Intune' {
         Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith { throw 'Request not applicable to target tenant.' }
 

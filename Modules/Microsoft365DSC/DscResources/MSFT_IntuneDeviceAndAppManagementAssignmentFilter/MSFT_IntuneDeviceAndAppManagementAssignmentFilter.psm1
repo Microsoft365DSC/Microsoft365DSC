@@ -217,87 +217,17 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCIntuneResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        $policies = $null
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.Filter
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            Write-Warning -Message 'Microsoft Graph filter is only supported for the platform on this resource. Other filters are only supported using startswith, endswith and contains and done by best-effort.'
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-
-        try
-        {
-            $mergedFilter = $this.Filter
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                Write-Warning -Message 'Microsoft Graph filter is only supported for the platform on this resource. Other filters are only supported using startswith, endswith and contains and done by best-effort.'
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$assignmentFilters = Get-MgBetaDeviceManagementAssignmentFilter -All -Filter $mergedFilter -ErrorAction Stop
-            $assignmentFilters = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $assignmentFilters
-
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($assignmentFilter in $assignmentFilters)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($assignmentFilters.Count)] $($assignmentFilter.displayName)" -DeferWrite
-
-                $params = @{
-                    DisplayName = $assignmentFilter.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $assignmentFilter
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Ensure -eq 'Present')
-                {
-                    $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                        -ConnectionMode $ConnectionMode `
-                        -ModulePath $this.GetModulePath() `
-                        -Results $Results `
-                        -Credential $this.Credential
-                    [void]$dscContent.Append($currentDSCBlock)
-                    Save-M365DSCPartialExport -Content $currentDSCBlock `
-                        -FileName $Global:PartialExportFileName
-                }
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if (-not $this.SkipFailedExport($_))
-            {
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$assignmentFilters = Get-MgBetaDeviceManagementAssignmentFilter -All -Filter $mergedFilter -ErrorAction Stop
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $assignmentFilters
     }
 }

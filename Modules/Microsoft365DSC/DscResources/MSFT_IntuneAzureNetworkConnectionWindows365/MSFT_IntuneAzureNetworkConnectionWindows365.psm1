@@ -294,76 +294,28 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCIntuneResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
         $null = $this.Connect('Azure')
 
-        Confirm-M365DSCDependencies
+        return Get-MgBetaDeviceManagementVirtualEndpointOnPremiseConnection `
+            -Filter $this.Filter `
+            -All `
+            -Top 50 `
+            -ErrorAction Stop
+    }
 
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementVirtualEndpointOnPremiseConnection `
-                -Filter $this.Filter `
-                -All `
-                -Top 50 `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id               = $config.Id
-                    DisplayName      = $config.DisplayName
-                    ConnectionType   = $config.ConnectionType
-                    ResourceGroupId  = $config.ResourceGroupId
-                    SubnetId         = $config.SubnetId
-                    SubscriptionName = $config.SubscriptionName
-                    VirtualNetworkId = $config.VirtualNetworkId
-                    Ensure           = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id               = $Instance.Id
+            DisplayName      = $Instance.DisplayName
+            ConnectionType   = $Instance.ConnectionType
+            ResourceGroupId  = $Instance.ResourceGroupId
+            SubnetId         = $Instance.SubnetId
+            SubscriptionName = $Instance.SubscriptionName
+            VirtualNetworkId = $Instance.VirtualNetworkId
+            Ensure           = 'Present'
         }
     }
 
