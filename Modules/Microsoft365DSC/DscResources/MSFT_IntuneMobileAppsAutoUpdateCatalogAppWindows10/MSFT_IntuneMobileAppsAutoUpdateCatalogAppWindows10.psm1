@@ -307,83 +307,14 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCIntuneResourceBase
         }
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $baseFilter = "isof('microsoft.graph.windowsAutoUpdateCatalogApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($baseFilter) and ($($this.Filter))"
-            }
-            [array] $exportedInstances = Get-MgBetaDeviceAppManagementMobileApp -All -ExpandProperty 'assignments' -Filter $mergedFilter `
-                -ErrorAction Stop
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.DisplayName)" -DeferWrite
-
-                $Params = @{
-                    Id          = $exportedInstance.Id
-                    DisplayName = $exportedInstance.DisplayName
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.windowsAutoUpdateCatalogApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ExpandProperty 'assignments' `
+            -ErrorAction Stop
     }
 }
 

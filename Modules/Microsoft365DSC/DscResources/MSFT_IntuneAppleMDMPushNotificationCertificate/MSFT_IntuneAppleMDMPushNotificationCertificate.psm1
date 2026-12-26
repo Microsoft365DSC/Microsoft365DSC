@@ -197,70 +197,21 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCIntuneResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-MgBetaDeviceManagementApplePushNotificationCertificate -ErrorAction SilentlyContinue
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        # The id is the same in every tenant.
+        $consentInstance = Get-MgBetaDeviceManagementDataSharingConsent -DataSharingConsentId 'appleMDMPushCertificate'
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$getValue = Get-MgBetaDeviceManagementApplePushNotificationCertificate -ErrorAction SilentlyContinue
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($config in $getValue)
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.AppleIdentifier)" -DeferWrite
-
-                $Params = @{
-                    AppleIdentifier = $config.AppleIdentifier
-                    Certificate     = $config.Certificate
-                    Ensure          = 'Present'
-                }
-
-                # Get the value of Data sharing consent between Intune and Apple. The id is hardcoded to "appleMDMPushCertificate".
-                $consentInstance = Get-MgBetaDeviceManagementDataSharingConsent -DataSharingConsentId 'appleMDMPushCertificate'
-                $Params.Add('DataSharingConsentGranted', $consentInstance.Granted)
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+        return @{
+            AppleIdentifier           = $Instance.AppleIdentifier
+            Certificate               = $Instance.Certificate
+            Ensure                    = 'Present'
+            DataSharingConsentGranted = $consentInstance.Granted
         }
     }
 }

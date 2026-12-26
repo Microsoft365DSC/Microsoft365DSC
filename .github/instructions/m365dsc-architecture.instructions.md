@@ -84,7 +84,7 @@ class AADExample : M365DSCResourceBase
 | `$this.LogError($_, '<Message>')` | Standard error logging |
 | `$this.ToHashtable()` / `$this.FromHashtable()` | Conversion between the class and a hashtable |
 | `$this.GetForExport($Values)` | Populates the instance and runs `Get()` during export |
-| `$this.Export()` | Default export. It needs `GetWorkload()` and `GetExportInstances()`, `GetExportKey()` is optional |
+| `$this.Export()` | Default export. It needs `GetWorkload()` and `GetExportInstances()`, `GetExportKey()` and `GetOmittedEmptyProperties()` are optional |
 | `$this.GetCompareParameters()` | Override to customise drift comparison |
 | `$this.RequiresPowerShellCore()` / `$this.InvokeInPowerShellCore()` | Edition bridge, first lines of every method |
 
@@ -94,6 +94,7 @@ class AADExample : M365DSCResourceBase
 | --- | --- |
 | `$this.GetExportKey($Instance)` | `Id`, `DisplayName` and `Ensure` of a policy for the default export |
 | `$this.GetSettingsCatalogPolicies('<TemplateId>')` | All settings catalog policies of one template, filtered by `$Filter` |
+| `$this.GetMergedFilter('<BaseFilter>')` | The filter that the resource needs, combined with `$Filter` |
 | `$this.GetSettingsCatalogCompareParameters()` | Standard drift comparison of settings catalog resources |
 | `$this.SkipFailedExport($_)` | Skips the export when the tenant is not registered for Intune |
 

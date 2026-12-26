@@ -332,7 +332,7 @@ $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetRe
 - Pass the returned names to `-NoEscape`. Without it, the export escapes the converted text and corrupts the output.
 - A single complex property without content is removed from `$Results`.
 - An empty list stays in the export, for example `UnallowedApp = @()`.
-- Use `ConvertComplexProperties($Results, @('KeyCredentials'))` to leave out the listed properties when they are empty. Use it only for secrets and for lists that `Set()` cannot clear.
+- Use `ConvertComplexProperties($Results, @('KeyCredentials'))` to leave out the listed properties when they are empty. Use it only for secrets and for lists that `Set()` cannot clear. A resource without its own `Export()` returns these names from `GetOmittedEmptyProperties()`.
 - Existing resources that call `Get-M365DSCDRGComplexTypeToString` with a `$complexMapping` array keep working. Do not use that pattern in new resources.
 
 ## ID-to-DisplayName Resolution

@@ -265,7 +265,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{}
             }
 
-            Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+            Mock -CommandName Get-M365DSCExportContentForResource -ModuleName '_Shared' -MockWith {
                 return "IntuneDeviceFeaturesConfigurationPolicyMacOS 'TestInstance' {}`r`n"
             }
 
@@ -915,7 +915,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneDeviceFeaturesConfigurationPolicyMacOS' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName 'Get-MgBetaDeviceManagementDeviceConfiguration'
-                Should -Invoke -CommandName 'Get-M365DSCExportContentForResource' -ParameterFilter {
+                Should -Invoke -CommandName 'Get-M365DSCExportContentForResource' -ModuleName '_Shared' -ParameterFilter {
                     $Results.MacOSSingleSignOnExtension -like '*MSFT_MicrosoftGraphKeyTypedValuePair{*Key = ?device_registration?*Value = ?{{DEVICEREGISTRATION}}?*'
                 }
             }
