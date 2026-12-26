@@ -113,7 +113,7 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
                 }
 
                 $getValue = $null
-                $role = $this.ResourceCache['allDirectoryRoles'] | Where-Object { $_.DisplayName -eq $($this.RoleDisplayName -replace "'", "''") }
+                $role = $this.ResourceCache['allDirectoryRoles'] | Where-Object -Property DisplayName -EQ $this.RoleDisplayName
                 if ($null -eq $role)
                 {
                     Write-Verbose -Message "Could not find an Azure AD Role Management Definition with DisplayName {$($this.RoleDisplayName)}"
@@ -123,7 +123,7 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
                 $assignment = $this.ResourceCache['allPolicyAssignments'] | Where-Object { $_.RoleDefinitionId -eq $role.Id }
                 if ($null -eq $assignment)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Role Management Policy Assignment with RoleDefinitionId {$role.Id}"
+                    Write-Verbose -Message "Could not find an Azure AD Role Management Policy Assignment with RoleDefinitionId {$($role.Id)}"
                     return $this.AsResult($nullResult)
                 }
 

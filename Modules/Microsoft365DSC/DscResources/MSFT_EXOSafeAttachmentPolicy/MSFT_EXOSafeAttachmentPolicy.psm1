@@ -149,29 +149,11 @@ class EXOSafeAttachmentPolicy : M365DSCResourceBase
         $SafeAttachmentPolicy = Get-SafeAttachmentPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
         if ($this.Ensure -eq 'Present')
         {
-            $StopProcessingPolicy = $false
             if ($this.Redirect -eq $true)
             {
-                $Message = 'Cannot proceed with processing of SafeAttachmentPolicy because Redirect is set to true '
-                if ([String]::IsNullOrEmpty($this.RedirectAddress))
+                if ([System.String]::IsNullOrEmpty($this.RedirectAddress))
                 {
-                    $Message += 'and RedirectAddress is null'
-                    $StopProcessingPolicy = $true
-                }
-                if ($StopProcessingPolicy -eq $true)
-                {
-                    Write-Verbose -Message $Message
-                    try
-                    {
-                        $Message = 'Please ensure that if Redirect is set to true ' + `
-                            'and RedirectAddress is not null'
-                        $this.LogError($_, $Message)
-                    }
-                    catch
-                    {
-                        Write-Verbose -Message $_
-                    }
-                    break
+                    throw "RedirectAddress must be specified for the Safe Attachment Policy {$($this.Identity)} because Redirect is set to true."
                 }
             }
             else

@@ -41,6 +41,8 @@
     `IssuerSubjectKeyIdentifier` was specified.
   * Deprecated the properties `Issuer` and `IssuerSubjectKeyIdentifier` of
     `TrustedCertificateAuthorities`.
+  * Fixed an issue where a failed change of a certificate authority was reported as
+    success.
 * AADConditionalAccessPolicy
   * Fixed an issue where unknown entries in `AuthenticationContexts` were skipped.
 * AADCrossTenantAccessPolicyConfigurationPartner
@@ -80,11 +82,15 @@
   * Initial release.
 * AADRoleManagementAlertConfiguration
   * Initial release.
+* AADRoleManagementPolicyRule
+  * Fixed an issue where a role with an apostrophe in its name was not found.
 * AADRoleSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
 * AADServicePrincipal
   * Fixed an issue where creation failed when `Owners` contained a service principal.
+  * Fixed an issue where a user in `AppRoleAssignedTo` was not found by the complete user
+    principal name.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
   * Fixed an issue where a failed update was reported as success.
@@ -173,6 +179,9 @@
   * Added property `ManagedBy`.
   * Fixed an issue where role groups managed by other users could not be updated
     or removed.
+* EXOSafeAttachmentPolicy
+  * Fixed an issue where a policy with `Redirect` but without `RedirectAddress` ended the
+    configuration without an error.
 * EXOSmimeConfig
   * Initial release.
 * EXOTeamsProtectionPolicyRule
@@ -257,6 +266,13 @@
   * Added property `EnabledContentExperiences`.
 * O365Group
   * Fixed an issue where only the first 100 members and owners were read.
+  * Fixed an issue where a group was reported as absent and created again when its members
+    could not be read.
+  * Fixed an issue where the members of a group without an owner were not returned.
+  * Changed the behavior when several groups match `MailNickName` or `DisplayName`. The
+    resource returns an error instead of using the first group.
+  * Changed the export to only include Microsoft 365 groups. Security groups and
+    distribution groups are exported by `AADGroup`.
 * O365OrgSettings
   * Fixed an issue where `InstallationOptionsUpdateChannel` was only applied together with
     the apps for Windows or Mac.
@@ -356,6 +372,7 @@
     policy. Use an empty list to remove them.
   * Fixed an issue where a Teams policy without `Enabled` or `RestrictiveRetention`
     failed with a conversion error.
+  * Updated the descriptions of `TeamsChannelLocation` and `TeamsChatLocation`.
 * SCSecurityFilter
   * Fixed an issue where a rejected change was not reported by `Set()`.
   * Fixed an issue where an error during retrieval was reported as a missing instance.

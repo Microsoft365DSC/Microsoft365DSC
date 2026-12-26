@@ -638,7 +638,7 @@ class AADServicePrincipal : M365DSCResourceBase
                     if ($assignment.PrincipalType -eq 'User')
                     {
                         Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                        $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($assignment.Identity)')"
+                        $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
                         $PrincipalIdValue = $user.Id
                     }
                     else
@@ -760,7 +760,7 @@ class AADServicePrincipal : M365DSCResourceBase
                             if ($assignment.PrincipalType -eq 'User')
                             {
                                 Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                                $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($assignment.Identity)')"
+                                $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
                                 $PrincipalIdValue = $user.Id
                             }
                             else
@@ -803,7 +803,7 @@ class AADServicePrincipal : M365DSCResourceBase
                             if ($assignment.PrincipalType -eq 'User')
                             {
                                 Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                                $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($assignment.Identity)')"
+                                $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
                                 $PrincipalIdValue = $user.Id
                             }
                             else
