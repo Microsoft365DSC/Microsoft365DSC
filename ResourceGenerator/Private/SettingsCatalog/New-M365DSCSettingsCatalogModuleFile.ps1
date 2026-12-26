@@ -212,25 +212,17 @@ function New-M365DSCSettingsConversionBlock
         else
         {
             # Single instance (e.g. the DeviceSettings/UserSettings wrappers of a split template).
-            $null = $builder.AppendLine("$indent`$complex$name = [ordered]@{}")
-
             foreach ($member in $setting.Members)
             {
-                if ($member.IsComplex)
+                if ($member.IsComplex -and -not $member.IsArray)
                 {
                     Write-Warning -Message "Nested complex setting '$($member.Name)' inside '$name' is converted as-is; review the generated Get() conversion."
                 }
-
-                $null = $builder.AppendLine("${indent}if (`$null -ne `$policySettings.$($setting.GraphName).$($member.GraphName))")
-                $null = $builder.AppendLine("$indent{")
-                $null = $builder.AppendLine("$indent    `$complex$name.Add('$($member.Name)', `$policySettings.$($setting.GraphName).$($member.GraphName))")
-                $null = $builder.AppendLine("$indent}")
             }
 
-            $null = $builder.AppendLine("${indent}if (`$complex$name.Values.Where({ `$null -ne `$_ }).Count -eq 0)")
-            $null = $builder.AppendLine("$indent{")
-            $null = $builder.AppendLine("$indent    `$complex$name = `$null")
-            $null = $builder.AppendLine("$indent}")
+            $null = $builder.AppendLine("$indent`$complex$name = `$this.ConvertSettingsCatalogObject(`$policySettings, '$name')")
+            $null = $builder.AppendLine('')
+            continue
         }
 
         $null = $builder.AppendLine("$indent`$policySettings.Remove('$($setting.GraphName)') | Out-Null")
