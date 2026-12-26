@@ -34,6 +34,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Set-Place -MockWith {
             }
 
+            Mock -CommandName New-Mailbox -MockWith {
+            }
+
+            Mock -CommandName Remove-Mailbox -MockWith {
+            }
+
             Mock -CommandName Get-Place -MockWith {
                 return @{
                     AudioDeviceName        = "MyAudioDevice";
@@ -119,7 +125,70 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-Place -Exactly 1
+                Should -Invoke -CommandName New-Mailbox -Exactly 0
                 Should -Invoke -CommandName Write-Warning -Exactly 1 -ParameterFilter { $Message -like '*is deprecated*' }
+            }
+        }
+
+        Context -Name 'Instance does not exist but should' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    AudioDeviceName        = "MyAudioDevice";
+                    Capacity               = 10;
+                    City                   = "";
+                    Credential             = $Credential;
+                    DisplayDeviceName      = "DisplayDeviceName";
+                    DisplayName            = "Conference Room 1";
+                    Ensure                 = "Present";
+                    Identity               = "MyRoom@contoso.com";
+                    IsWheelChairAccessible = $True;
+                    MTREnabled             = $False;
+                    Phone                  = "555-555-5555";
+                    Tags                   = @("Tag1", "Tag2");
+                    VideoDeviceName        = "VideoDevice";
+                }
+
+                Mock -CommandName Get-Place -MockWith {
+                    return $null
+                }
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should return Absent from the Get method' {
+                ((New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+            }
+
+            It 'Should create the room mailbox and apply place properties from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Set()
+                Should -Invoke -CommandName New-Mailbox -Exactly 1 -ParameterFilter {
+                    $Room -eq $true -and $Name -eq 'Conference Room 1' -and $PrimarySmtpAddress -eq 'MyRoom@contoso.com'
+                }
+                Should -Invoke -CommandName Set-Place -Exactly 1
+            }
+        }
+
+        Context -Name 'Instance exists but should not' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Credential = $Credential;
+                    Ensure     = "Absent";
+                    Identity   = "MyRoom@$contoso.com";
+                }
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should remove the room mailbox from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Set()
+                Should -Invoke -CommandName Remove-Mailbox -Exactly 1 -ParameterFilter {
+                    $Identity -eq "MyRoom@$contoso.com" -and $Confirm -eq $false
+                }
+                Should -Invoke -CommandName Set-Place -Exactly 0
             }
         }
 
