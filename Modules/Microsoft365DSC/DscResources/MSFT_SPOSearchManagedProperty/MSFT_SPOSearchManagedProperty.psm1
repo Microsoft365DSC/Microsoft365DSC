@@ -285,224 +285,65 @@ class SPOSearchManagedProperty : M365DSCResourceBase
         }
 
         $prop = $SearchConfigXml.ChildNodes[0].SearchSchemaConfigurationSettings.ManagedProperties.dictionary
-        $newManagedPropertyElement = $SearchConfigXML.CreateElement('d4p1:KeyValueOfstringManagedPropertyInfoy6h3NzC8', `
-                'http://schemas.microsoft.com/2003/10/Serialization/Arrays')
-        $keyNode = $SearchConfigXML.CreateElement('d4p1:Key', `
-                'http://schemas.microsoft.com/2003/10/Serialization/Arrays')
-        $keyNode.InnerText = $this.Name
-        $newManagedPropertyElement.AppendChild($keyNode) | Out-Null
-
-        $valueNode = $SearchConfigXML.CreateElement('d4p1:Value', `
-                'http://schemas.microsoft.com/2003/10/Serialization/Arrays')
-
-        $node = $SearchConfigXML.CreateElement('d3p1:Name', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.Name
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:CompleteMatching', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.CompleteMatching.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:Context', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.FullTextContext.ToString()
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:DeleteDisallowed', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = 'false'
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:Description', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-
-        $node.InnerText = $this.Description
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:EnabledForScoping', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = 'false'
-        $valueNode.AppendChild($node) | Out-Null
-
-        #region EntiryExtractionBitMap
-        $node = $SearchConfigXML.CreateElement('d3p1:EntityExtractorBitMap', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-
-        if ($this.CompanyNameExtraction)
-        {
-            $node.InnerText = '4161'
-        }
-        else
-        {
-            $node.InnerText = '0'
-        }
-        $valueNode.AppendChild($node) | Out-Null
-        #endregion
-
-        $node = $SearchConfigXML.CreateElement('d3p1:ExpandSegments', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.FinerQueryTokenization.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:FullTextIndex', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.FullTextIndex
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:HasMultipleValues', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.AllowMultipleValues.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:IndexOptions', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = '0'
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:IsImplicit', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = 'false'
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:IsReadOnly', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = 'false'
-        $valueNode.AppendChild($node) | Out-Null
-
-        #region LanguageNeutralWordBreaker
         if ($this.LanguageNeutralTokenization -and $this.CompleteMatching)
         {
             throw 'You cannot have CompleteMatching set to True if LanguageNeutralTokenization is set to True'
         }
-        $node = $SearchConfigXML.CreateElement('d3p1:LanguageNeutralWordBreaker', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.LanguageNeutralTokenization.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-        #endregion
 
-        $node = $SearchConfigXML.CreateElement('d3p1:ManagedType', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.Type
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:MappingDisallowed', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = 'false'
-        $valueNode.AppendChild($node) | Out-Null
-
-        #region PID
-        if ($null -ne $currentPID)
+        $entityExtractorBitMap = '0'
+        if ($this.CompanyNameExtraction)
         {
-            $node = $SearchConfigXML.CreateElement('d3p1:Pid', `
-                    'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-            $node.InnerText = $currentPid
-            $valueNode.AppendChild($node) | Out-Null
+            $entityExtractorBitMap = '4161'
         }
-        #endregion
 
-        $node = $SearchConfigXML.CreateElement('d3p1:Queryable', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.Queryable.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-
-        #region Refinable
-        $value = $false
-        if ($this.Refinable -eq 'Yes')
+        # SharePoint requires the elements in this order
+        $propertyValues = [ordered]@{
+            Name                       = $this.Name
+            CompleteMatching           = $this.CompleteMatching.ToString().ToLower()
+            Context                    = $this.FullTextContext.ToString()
+            DeleteDisallowed           = 'false'
+            Description                = $this.Description
+            EnabledForScoping          = 'false'
+            EntityExtractorBitMap      = $entityExtractorBitMap
+            ExpandSegments             = $this.FinerQueryTokenization.ToString().ToLower()
+            FullTextIndex              = $this.FullTextIndex
+            HasMultipleValues          = $this.AllowMultipleValues.ToString().ToLower()
+            IndexOptions               = '0'
+            IsImplicit                 = 'false'
+            IsReadOnly                 = 'false'
+            LanguageNeutralWordBreaker = $this.LanguageNeutralTokenization.ToString().ToLower()
+            ManagedType                = $this.Type
+            MappingDisallowed          = 'false'
+            Pid                        = $currentPID
+            Queryable                  = $this.Queryable.ToString().ToLower()
+            Refinable                  = ($this.Refinable -eq 'Yes').ToString().ToLower()
+            RefinerConfiguration       = [ordered]@{
+                Anchoring        = 'Auto'
+                CutoffMaxBuckets = '1000'
+                Divisor          = '1'
+                Intervals        = '4'
+                Resolution       = '1'
+                Type             = 'Deep'
+            }
+            RemoveDuplicates           = 'true'
+            RespectPriority            = 'false'
+            Retrievable                = $this.Retrievable.ToString().ToLower()
+            SafeForAnonymous           = $this.Safe.ToString().ToLower()
+            Searchable                 = $this.Searchable.ToString().ToLower()
+            Sortable                   = ($this.Sortable -eq 'Yes').ToString().ToLower()
+            SortableType               = 'Enabled'
+            TokenNormalization         = $this.TokenNormalization.ToString().ToLower()
+        }
+        if ($null -eq $currentPID)
         {
-            $value = $true
+            $propertyValues.Remove('Pid')
         }
-        $node = $SearchConfigXML.CreateElement('d3p1:Refinable', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $value.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
 
-        $node = $SearchConfigXML.CreateElement('d3p1:RefinerConfiguration', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-
-        $subNode = $SearchConfigXML.CreateElement('d3p1:Anchoring', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $subNode.InnerText = 'Auto'
-        $node.AppendChild($subNode) | Out-Null
-
-        $subNode = $SearchConfigXML.CreateElement('d3p1:CutoffMaxBuckets', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $subNode.InnerText = '1000'
-        $node.AppendChild($subNode) | Out-Null
-
-        $subNode = $SearchConfigXML.CreateElement('d3p1:Divisor', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $subNode.InnerText = '1'
-        $node.AppendChild($subNode) | Out-Null
-
-        $subNode = $SearchConfigXML.CreateElement('d3p1:Intervals', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $subNode.InnerText = '4'
-        $node.AppendChild($subNode) | Out-Null
-
-        $subNode = $SearchConfigXML.CreateElement('d3p1:Resolution', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $subNode.InnerText = '1'
-        $node.AppendChild($subNode) | Out-Null
-
-        $subNode = $SearchConfigXML.CreateElement('d3p1:Type', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $subNode.InnerText = 'Deep'
-        $node.AppendChild($subNode) | Out-Null
-
-        $valueNode.AppendChild($node) | Out-Null
-        #endregion
-
-        $node = $SearchConfigXML.CreateElement('d3p1:RemoveDuplicates', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = 'true'
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:RespectPriority', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = 'false'
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:Retrievable', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.Retrievable.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:SafeForAnonymous', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.Safe.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:Searchable', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.Searchable.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-
-        #region Sortable
-        $value = $false
-        if ($this.Sortable -eq 'Yes')
-        {
-            $value = $true
-        }
-        $node = $SearchConfigXML.CreateElement('d3p1:Sortable', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $value.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-        #endregion
-
-        $node = $SearchConfigXML.CreateElement('d3p1:SortableType', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = 'Enabled'
-        $valueNode.AppendChild($node) | Out-Null
-
-        $node = $SearchConfigXML.CreateElement('d3p1:TokenNormalization', `
-                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-        $node.InnerText = $this.TokenNormalization.ToString().Replace('$', '').ToLower()
-        $valueNode.AppendChild($node) | Out-Null
-
-        $newManagedPropertyElement.AppendChild($valueNode)
-        $prop.AppendChild($newManagedPropertyElement) | Out-Null
+        $newManagedPropertyElement = [SPOSearchManagedProperty]::AddElement($prop, 'd4p1:KeyValueOfstringManagedPropertyInfoy6h3NzC8')
+        $keyNode = [SPOSearchManagedProperty]::AddElement($newManagedPropertyElement, 'd4p1:Key')
+        $keyNode.InnerText = $this.Name
+        $valueNode = [SPOSearchManagedProperty]::AddElement($newManagedPropertyElement, 'd4p1:Value')
+        [SPOSearchManagedProperty]::AddElements($valueNode, $propertyValues)
 
         $tempPath = Join-Path -Path $ENV:TEMP `
             -ChildPath ((New-Guid).ToString().Split('-')[0] + '.config')
@@ -539,32 +380,15 @@ class SPOSearchManagedProperty : M365DSCResourceBase
 
             foreach ($alias in $aliasesArray)
             {
-                $mainNode = $SearchConfigXML.CreateElement('d4p1:KeyValueOfstringAliasInfoy6h3NzC8', `
-                        'http://schemas.microsoft.com/2003/10/Serialization/Arrays')
-                $keyNode = $SearchConfigXML.CreateElement('d4p1:Key', `
-                        'http://schemas.microsoft.com/2003/10/Serialization/Arrays')
+                $aliasNode = [SPOSearchManagedProperty]::AddElement($SearchConfigXml.ChildNodes[0].SearchSchemaConfigurationSettings.Aliases.dictionary, 'd4p1:KeyValueOfstringAliasInfoy6h3NzC8')
+                $keyNode = [SPOSearchManagedProperty]::AddElement($aliasNode, 'd4p1:Key')
                 $keyNode.InnerText = $alias
-
-                $valueNode = $SearchConfigXML.CreateElement('d4p1:Value', `
-                        'http://schemas.microsoft.com/2003/10/Serialization/Arrays')
-                $node = $SearchConfigXML.CreateElement('d3p1:Name', `
-                        'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-                $node.InnerText = $alias
-                $valueNode.AppendChild($node) | Out-Null
-
-                $node = $SearchConfigXML.CreateElement('d3p1:ManagedPid', `
-                        'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-                $node.InnerText = $currentPID
-                $valueNode.AppendChild($node) | Out-Null
-
-                $node = $SearchConfigXML.CreateElement('d3p1:SchemaId', `
-                        'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration')
-                $node.InnerText = '794'
-                $valueNode.AppendChild($node) | Out-Null
-
-                $mainNode.AppendChild($keyNode) | Out-Null
-                $mainNode.AppendChild($valueNode) | Out-Null
-                $SearchConfigXml.ChildNodes[0].SearchSchemaConfigurationSettings.Aliases.dictionary.AppendChild($mainNode) | Out-Null
+                $valueNode = [SPOSearchManagedProperty]::AddElement($aliasNode, 'd4p1:Value')
+                [SPOSearchManagedProperty]::AddElements($valueNode, [ordered]@{
+                        Name       = $alias
+                        ManagedPid = $currentPID
+                        SchemaId   = '794'
+                    })
             }
 
             $tempPath = Join-Path -Path $ENV:TEMP `
@@ -661,6 +485,33 @@ class SPOSearchManagedProperty : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    hidden static [System.Xml.XmlElement] AddElement([System.Xml.XmlElement] $Parent, [System.String] $QualifiedName)
+    {
+        $namespace = 'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration'
+        if ($QualifiedName -like 'd4p1:*')
+        {
+            $namespace = 'http://schemas.microsoft.com/2003/10/Serialization/Arrays'
+        }
+
+        return $Parent.AppendChild($Parent.OwnerDocument.CreateElement($QualifiedName, $namespace))
+    }
+
+    hidden static [void] AddElements([System.Xml.XmlElement] $Parent, [System.Collections.Specialized.OrderedDictionary] $Values)
+    {
+        foreach ($entry in $Values.GetEnumerator())
+        {
+            $element = [SPOSearchManagedProperty]::AddElement($Parent, "d3p1:$($entry.Key)")
+            if ($entry.Value -is [System.Collections.IDictionary])
+            {
+                [SPOSearchManagedProperty]::AddElements($element, $entry.Value)
+            }
+            else
+            {
+                $element.InnerText = $entry.Value
+            }
         }
     }
 }

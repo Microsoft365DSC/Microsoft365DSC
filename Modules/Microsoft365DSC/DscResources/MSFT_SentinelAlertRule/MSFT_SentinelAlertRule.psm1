@@ -390,192 +390,103 @@ class SentinelAlertRule : M365DSCResourceBase
                 }
             }
         }
-        elseif ($desired.Kind -eq 'Scheduled')
+        elseif ($desired.Kind -in @('Scheduled', 'NRT'))
         {
-            $instance = @{
-                kind       = $desired.Kind
-                properties = @{
-                    displayName               = $desired.DisplayName
-                    enabled                   = $desired.Enabled
-                    description               = $desired.Description
-                    query                     = $desired.Query
+            $properties = @{
+                displayName          = $desired.DisplayName
+                enabled              = $desired.Enabled
+                description          = $desired.Description
+                query                = $desired.Query
+                severity             = $desired.Severity
+                suppressionDuration  = $desired.SuppressionDuration
+                suppressionEnabled   = $desired.SuppressionEnabled
+                customDetails        = @{}
+                alertDetailsOverride = @{
+                    alertDisplayNameFormat  = $desired.AlertDetailsOverride.alertDisplayNameFormat
+                    alertDescriptionFormat  = $desired.AlertDetailsOverride.alertDescriptionFormat
+                    alertSeverityColumnName = $desired.AlertDetailsOverride.alertSeverityColumnName
+                    alertTacticsColumnName  = $desired.AlertDetailsOverride.alertTacticsColumnName
+                    alertDynamicProperties  = @()
+                }
+                techniques           = $desired.Techniques
+                subTechniques        = $desired.SubTechniques
+                tactics              = $desired.Tactics
+            }
+
+            if ($desired.Kind -eq 'Scheduled')
+            {
+                $properties += @{
                     queryFrequency            = $desired.QueryFrequency
                     queryPeriod               = $desired.QueryPeriod
-                    severity                  = $desired.Severity
-                    suppressionDuration       = $desired.SuppressionDuration
-                    suppressionEnabled        = $desired.SuppressionEnabled
                     triggerOperator           = $desired.TriggerOperator
                     triggerThreshold          = $desired.TriggerThreshold
-                    eventGroupingSettings     = @{
-                        aggregationKind = $desired.EventGroupingSettings.aggregationKind
-                    }
-                    customDetails             = @{}
-                    alertDetailsOverride      = @{
-                        alertDisplayNameFormat  = $desired.AlertDetailsOverride.alertDisplayNameFormat
-                        alertDescriptionFormat  = $desired.AlertDetailsOverride.alertDescriptionFormat
-                        alertSeverityColumnName = $desired.AlertDetailsOverride.alertSeverityColumnName
-                        alertTacticsColumnName  = $desired.AlertDetailsOverride.alertTacticsColumnName
-                        alertDynamicProperties  = @()
-                    }
-                    entityMappings            = @()
-                    incidentConfiguration     = @{
-                        createIncident        = $desired.IncidentConfiguration.createIncident
-                        groupingConfiguration = @{
-                            enabled              = $desired.IncidentConfiguration.groupingConfiguration.enabled
-                            reopenClosedIncident = $desired.IncidentConfiguration.groupingConfiguration.reopenClosedIncident
-                            lookbackDuration     = $desired.IncidentConfiguration.groupingConfiguration.lookbackDuration
-                            matchingMethod       = $desired.IncidentConfiguration.groupingConfiguration.matchingMethod
-                            groupByEntities      = $desired.IncidentConfiguration.groupingConfiguration.groupByEntities
-                            groupByAlertDetails  = $desired.IncidentConfiguration.groupingConfiguration.groupByAlertDetails
-                            groupByCustomDetails = $desired.IncidentConfiguration.groupingConfiguration.groupByCustomDetails
-                        }
-                    }
                     productFilter             = $desired.ProductFilter
                     displayNamesExcludeFilter = $desired.DisplayNamesExcludeFilter
                     displayNamesFilter        = $desired.DisplayNamesFilter
                     severitiesFilter          = $desired.SeveritiesFilter
-                    techniques                = $desired.Techniques
-                    subTechniques             = $desired.SubTechniques
-                    tactics                   = $desired.Tactics
                 }
             }
 
-            if ($null -eq $desired.EventGroupingSettings)
+            if ($null -ne $desired.EventGroupingSettings)
             {
-                $instance.properties.Remove('eventGroupingSettings') | Out-Null
+                $properties.eventGroupingSettings = @{
+                    aggregationKind = $desired.EventGroupingSettings.aggregationKind
+                }
             }
 
-            if ($null -eq $desired.IncidentConfiguration)
+            if ($null -ne $desired.IncidentConfiguration)
             {
-                $instance.properties.Remove('incidentConfiguration') | Out-Null
+                $groupingConfiguration = $desired.IncidentConfiguration.groupingConfiguration
+                $properties.incidentConfiguration = @{
+                    createIncident        = $desired.IncidentConfiguration.createIncident
+                    groupingConfiguration = @{
+                        enabled              = $groupingConfiguration.enabled
+                        reopenClosedIncident = $groupingConfiguration.reopenClosedIncident
+                        lookbackDuration     = $groupingConfiguration.lookbackDuration
+                        matchingMethod       = $groupingConfiguration.matchingMethod
+                        groupByEntities      = $groupingConfiguration.groupByEntities
+                        groupByAlertDetails  = $groupingConfiguration.groupByAlertDetails
+                        groupByCustomDetails = $groupingConfiguration.groupByCustomDetails
+                    }
+                }
             }
 
-            if ($null -eq $desired.EntityMappings -or $desired.EntityMappings.Length -eq 0)
+            if ($desired.EntityMappings.Length -gt 0)
             {
-                $instance.properties.Remove('entityMappings') | Out-Null
-            }
-            else
-            {
+                $properties.entityMappings = @()
                 foreach ($entity in $desired.EntityMappings)
                 {
-                    $entry = @{
-                        entityType    = $entity.entityType
-                        fieldMappings = @()
-                    }
-
+                    $fieldMappings = @()
                     foreach ($field in $entity.fieldMappings)
                     {
-                        $entry.fieldMappings += @{
+                        $fieldMappings += @{
                             identifier = $field.identifier
                             columnName = $field.columnName
                         }
                     }
-
-                    $instance.properties.entityMappings += $entry
+                    $properties.entityMappings += @{
+                        entityType    = $entity.entityType
+                        fieldMappings = $fieldMappings
+                    }
                 }
             }
 
             foreach ($detail in $desired.CustomDetails)
             {
-                $instance.properties.customDetails.Add($detail.DetailKey, $detail.DetailValue)
+                $properties.customDetails.Add($detail.DetailKey, $detail.DetailValue)
             }
 
-            foreach ($dynamicProp in $desired.AlertDetailsOverride.alertDynamicProperties)
+            foreach ($dynamicProperty in $desired.AlertDetailsOverride.alertDynamicProperties)
             {
-                $instance.properties.alertDetailsOverride.alertDynamicProperties += @{
-                    alertProperty = $dynamicProp.alertProperty
-                    value         = $dynamicProp.alertPropertyValue
+                $properties.alertDetailsOverride.alertDynamicProperties += @{
+                    alertProperty = $dynamicProperty.alertProperty
+                    value         = $dynamicProperty.alertPropertyValue
                 }
             }
-        }
-        elseif ($desired.Kind -eq 'NRT')
-        {
+
             $instance = @{
                 kind       = $desired.Kind
-                properties = @{
-                    displayName           = $desired.DisplayName
-                    enabled               = $desired.Enabled
-                    description           = $desired.Description
-                    query                 = $desired.Query
-                    severity              = $desired.Severity
-                    suppressionDuration   = $desired.SuppressionDuration
-                    suppressionEnabled    = $desired.SuppressionEnabled
-                    eventGroupingSettings = @{
-                        aggregationKind = $desired.EventGroupingSettings.aggregationKind
-                    }
-                    alertDetailsOverride  = @{
-                        alertDisplayNameFormat  = $desired.AlertDetailsOverride.alertDisplayNameFormat
-                        alertDescriptionFormat  = $desired.AlertDetailsOverride.alertDescriptionFormat
-                        alertSeverityColumnName = $desired.AlertDetailsOverride.alertSeverityColumnName
-                        alertTacticsColumnName  = $desired.AlertDetailsOverride.alertTacticsColumnName
-                        alertDynamicProperties  = @()
-                    }
-                    entityMappings        = @()
-                    customDetails         = @{}
-                    incidentConfiguration = @{
-                        createIncident        = $desired.IncidentConfiguration.createIncident
-                        groupingConfiguration = @{
-                            enabled              = $desired.IncidentConfiguration.groupingConfiguration.enabled
-                            reopenClosedIncident = $desired.IncidentConfiguration.groupingConfiguration.reopenClosedIncident
-                            lookbackDuration     = $desired.IncidentConfiguration.groupingConfiguration.lookbackDuration
-                            matchingMethod       = $desired.IncidentConfiguration.groupingConfiguration.matchingMethod
-                            groupByEntities      = $desired.IncidentConfiguration.groupingConfiguration.groupByEntities
-                            groupByAlertDetails  = $desired.IncidentConfiguration.groupingConfiguration.groupByAlertDetails
-                            groupByCustomDetails = $desired.IncidentConfiguration.groupingConfiguration.groupByCustomDetails
-                        }
-                    }
-                    techniques            = $desired.Techniques
-                    subTechniques         = $desired.SubTechniques
-                    tactics               = $desired.Tactics
-                }
-            }
-
-            if ($null -eq $desired.EventGroupingSettings)
-            {
-                $instance.properties.Remove('eventGroupingSettings') | Out-Null
-            }
-
-            if ($null -eq $desired.IncidentConfiguration)
-            {
-                $instance.properties.Remove('incidentConfiguration') | Out-Null
-            }
-
-            if ($null -eq $desired.EntityMappings -or $desired.EntityMappings.Length -eq 0)
-            {
-                $instance.properties.Remove('entityMappings') | Out-Null
-            }
-            else
-            {
-                foreach ($entity in $desired.EntityMappings)
-                {
-                    $entry = @{
-                        entityType    = $entity.entityType
-                        fieldMappings = @()
-                    }
-
-                    foreach ($field in $entity.fieldMappings)
-                    {
-                        $entry.fieldMappings += @{
-                            identifier = $field.identifier
-                            columnName = $field.columnName
-                        }
-                    }
-
-                    $instance.properties.entityMappings += $entry
-                }
-            }
-
-            foreach ($detail in $desired.CustomDetails)
-            {
-                $instance.properties.customDetails.Add($detail.DetailKey, $detail.DetailValue)
-            }
-
-            foreach ($dynamicProp in $desired.AlertDetailsOverride.alertDynamicProperties)
-            {
-                $instance.properties.alertDetailsOverride.alertDynamicProperties += @{
-                    alertProperty = $dynamicProp.alertProperty
-                    value         = $dynamicProp.alertPropertyValue
-                }
+                properties = $properties
             }
         }
 

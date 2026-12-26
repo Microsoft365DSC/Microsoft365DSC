@@ -523,8 +523,6 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
     [void] Set()
     {
-        $reviewerType = $null
-        $batchResponses = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -542,57 +540,21 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($boundParameters.ContainsKey('AdditionalNotificationRecipients'))
         {
-            $batchRequests = @()
-            foreach ($currentRecipient in $this.AdditionalNotificationRecipients)
-            {
-                if ($currentRecipient.Type -eq 'User')
-                {
-                    $reviewerType = 'users'
-                }
-                elseif ($currentRecipient.Type -eq 'Group')
-                {
-                    $reviewerType = 'groups'
-                }
-                $filterValue = "displayName eq '$($currentRecipient.DisplayName -replace "'", "''")'"
-                $batchRequests += @{
-                    id     = $currentRecipient.DisplayName
-                    method = 'GET'
-                    url    = "/$($reviewerType)?`$filter=$($filterValue)"
-                }
-            }
-            if ($batchRequests.Count -gt 0)
-            {
-                Write-Verbose -Message "Invoking BATCH request to resolve AdditionalNotificationRecipients: $(ConvertTo-Json $batchRequests -Depth 10)"
-                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-            }
+            $directoryObjects = $this.GetDirectoryObjects($this.AdditionalNotificationRecipients, 'AdditionalNotificationRecipients')
             $newAdditionalNotificationRecipients = @()
-            foreach ($currentRecipient in $this.AdditionalNotificationRecipients)
+            foreach ($recipient in $this.AdditionalNotificationRecipients)
             {
-                $currentQuery = $batchResponses | Where-Object { $_.id -eq $currentRecipient.DisplayName }
-                if ($currentRecipient.Type -eq 'User')
+                $directoryObject = $directoryObjects | Where-Object -Property id -EQ $recipient.DisplayName
+                if ($null -ne $directoryObject)
                 {
-                    $reviewerType = 'users'
-                }
-                elseif ($currentRecipient.Type -eq 'Group')
-                {
-                    $reviewerType = 'groups'
-                }
-                if ($null -ne $currentQuery)
-                {
-                    $append = $null
-                    if ($reviewerType -eq 'groups')
-                    {
-                        $append = '/transitiveMembers'
-                    }
-                    $myAdditionalRecipient = @{
+                    $newAdditionalNotificationRecipients += @{
                         notificationRecipientScope = @{
                             '@odata.type' = '#microsoft.graph.accessReviewNotificationRecipientQueryScope'
-                            query         = "/$reviewerType/$($currentQuery.body.value.id)$append"
+                            query         = $this.GetMemberQuery($recipient, $directoryObject)
                             queryType     = 'MicrosoftGraph'
                         }
-                        notificationTemplateType = 'CompletedAdditionalRecipients'
+                        notificationTemplateType   = 'CompletedAdditionalRecipients'
                     }
-                    $newAdditionalNotificationRecipients += $myAdditionalRecipient
                 }
             }
             $boundParameters.Remove('AdditionalNotificationRecipients') | Out-Null
@@ -601,53 +563,17 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($boundParameters.ContainsKey('FallbackReviewers'))
         {
-            $batchRequests = @()
-            foreach ($currentFallbackReviewer in $this.FallbackReviewers)
-            {
-                if ($currentFallbackReviewer.Type -eq 'User')
-                {
-                    $reviewerType = 'users'
-                }
-                elseif ($currentFallbackReviewer.Type -eq 'Group')
-                {
-                    $reviewerType = 'groups'
-                }
-                $filterValue = "displayName eq '$($currentFallbackReviewer.DisplayName -replace "'", "''")'"
-                $batchRequests += @{
-                    id     = $currentFallbackReviewer.DisplayName
-                    method = 'GET'
-                    url    = "/$($reviewerType)?`$filter=$($filterValue)"
-                }
-            }
-            if ($batchRequests.Count -gt 0)
-            {
-                Write-Verbose -Message "Invoking BATCH request to resolve FallbackReviewers: $(ConvertTo-Json $batchRequests -Depth 10)"
-                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-            }
+            $directoryObjects = $this.GetDirectoryObjects($this.FallbackReviewers, 'FallbackReviewers')
             $newFallbackReviewers = @()
-            foreach ($currentFallbackReviewer in $this.FallbackReviewers)
+            foreach ($reviewer in $this.FallbackReviewers)
             {
-                $currentQuery = $batchResponses | Where-Object { $_.id -eq $currentFallbackReviewer.DisplayName }
-                if ($currentFallbackReviewer.Type -eq 'User')
+                $directoryObject = $directoryObjects | Where-Object -Property id -EQ $reviewer.DisplayName
+                if ($null -ne $directoryObject)
                 {
-                    $reviewerType = 'users'
-                }
-                elseif ($currentFallbackReviewer.Type -eq 'Group')
-                {
-                    $reviewerType = 'groups'
-                }
-                if ($null -ne $currentQuery)
-                {
-                    $append = $null
-                    if ($reviewerType -eq 'groups')
-                    {
-                        $append = '/transitiveMembers'
-                    }
-                    $myFallbackReviewer = @{
-                        query     = "/$reviewerType/$($currentQuery.body.value.id)$append"
+                    $newFallbackReviewers += @{
+                        query     = $this.GetMemberQuery($reviewer, $directoryObject)
                         queryType = 'MicrosoftGraph'
                     }
-                    $newFallbackReviewers += $myFallbackReviewer
                 }
             }
             $boundParameters.Remove('FallbackReviewers') | Out-Null
@@ -656,91 +582,30 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($boundParameters.ContainsKey('Reviewers'))
         {
-            $batchRequests = @()
-            foreach ($currentReviewer in $this.Reviewers)
-            {
-                if ($currentReviewer.Type -eq 'Manager' -or $currentReviewer.ScopeType -in @('Manager', 'ResourceOwner'))
-                {
-                    continue
-                }
-
-                switch ($currentReviewer.Type)
-                {
-                    'User'
-                    {
-                        $reviewerType = 'users'
-                    }
-                    'Group'
-                    {
-                        $reviewerType = 'groups'
-                    }
-                    'Owner'
-                    {
-                        $reviewerType = 'groups'
-                    }
-                }
-                if (-not [System.String]::IsNullOrEmpty($currentReviewer.DisplayName))
-                {
-                    $filterValue = "displayName eq '$($currentReviewer.DisplayName -replace "'", "''")'"
-                    $batchRequests += @{
-                        id     = $currentReviewer.DisplayName
-                        method = 'GET'
-                        url    = "/$($reviewerType)?`$filter=$($filterValue)"
-                    }
-                }
-            }
-            if ($batchRequests.Count -gt 0)
-            {
-                Write-Verbose -Message "Invoking BATCH request to resolve Reviewers: $(ConvertTo-Json $batchRequests -Depth 10)"
-                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-            }
+            $directoryObjects = $this.GetDirectoryObjects($this.Reviewers, 'Reviewers')
             $newReviewers = @()
-            foreach ($currentReviewer in $this.Reviewers)
+            foreach ($reviewer in $this.Reviewers)
             {
-                Write-Verbose "Checking reviewer $($currentReviewer.DisplayName) of type $($currentReviewer.Type) with scope type $($currentReviewer.ScopeType)"
-                $currentQuery = $batchResponses | Where-Object { $_.id -eq $currentReviewer.DisplayName }
-                switch ($currentReviewer.Type)
+                Write-Verbose -Message "Checking reviewer $($reviewer.DisplayName) of type $($reviewer.Type) with scope type $($reviewer.ScopeType)"
+                $directoryObject = $directoryObjects | Where-Object -Property id -EQ $reviewer.DisplayName
+                if ($null -ne $directoryObject)
                 {
-                    'User'
+                    $query = "/v1.0$($this.GetMemberQuery($reviewer, $directoryObject))"
+                    if ($reviewer.Type -eq 'Group')
                     {
-                        $reviewerType = 'users'
+                        $query += '/microsoft.graph.user'
                     }
-                    'Group'
-                    {
-                        $reviewerType = 'groups'
-                    }
-                    'Owner'
-                    {
-                        $reviewerType = 'groups'
-                    }
-                }
-                if ($null -ne $currentQuery)
-                {
-                    $append = $null
-                    if ($currentReviewer.Type -eq 'Owner')
-                    {
-                        $append = '/owners'
-                    }
-                    elseif ($reviewerType -eq 'groups')
-                    {
-                        $append = '/transitiveMembers/microsoft.graph.user'
-                    }
-                    $myReviewer = @{
-                        query     = "/v1.0/$reviewerType/$($currentQuery.body.value.id)$append"
+                    $newReviewers += @{
+                        query     = $query
                         queryType = 'MicrosoftGraph'
                     }
-                    $newReviewers += $myReviewer
                 }
-                else
+                elseif ($reviewer.Type -eq 'Manager')
                 {
-                    if ($currentReviewer.Type -eq 'Manager')
-                    {
-                        $myReviewer = @{
-                            queryType = 'MicrosoftGraph'
-                            query = './manager'
-                            queryRoot = 'decisions'
-                        }
-                        $newReviewers += $myReviewer
+                    $newReviewers += @{
+                        queryType = 'MicrosoftGraph'
+                        query     = './manager'
+                        queryRoot = 'decisions'
                     }
                 }
             }
@@ -938,6 +803,54 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 @{ Type = 'IgnoreWhenPast'; Path = 'Settings.Recurrence.Range.StartDate' }
             )
         }
+    }
+
+    # Requests the users and groups by display name in one batch. The id of each response is the display name.
+    hidden [System.Object[]] GetDirectoryObjects([System.Object[]] $Identities, [System.String] $PropertyName)
+    {
+        $batchRequests = @()
+        foreach ($identity in $Identities)
+        {
+            if ($identity.Type -eq 'Manager' -or $identity.ScopeType -in @('Manager', 'ResourceOwner') -or [System.String]::IsNullOrEmpty($identity.DisplayName))
+            {
+                continue
+            }
+
+            $collection = 'groups'
+            if ($identity.Type -eq 'User')
+            {
+                $collection = 'users'
+            }
+            $batchRequests += @{
+                id     = $identity.DisplayName
+                method = 'GET'
+                url    = "/$($collection)?`$filter=displayName eq '$($identity.DisplayName -replace "'", "''")'"
+            }
+        }
+
+        if ($batchRequests.Count -eq 0)
+        {
+            return $null
+        }
+
+        Write-Verbose -Message "Invoking BATCH request to resolve $($PropertyName): $(ConvertTo-Json $batchRequests -Depth 10)"
+        return Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
+    }
+
+    # Returns the query for a user, the members of a group or its owners.
+    hidden [System.String] GetMemberQuery([System.Object] $Identity, [System.Object] $BatchResponse)
+    {
+        $objectId = $BatchResponse.body.value.id
+        if ($Identity.Type -eq 'User')
+        {
+            return "/users/$objectId"
+        }
+        if ($Identity.Type -eq 'Owner')
+        {
+            return "/groups/$objectId/owners"
+        }
+
+        return "/groups/$objectId/transitiveMembers"
     }
 }
 

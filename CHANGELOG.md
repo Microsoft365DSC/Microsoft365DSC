@@ -300,6 +300,8 @@
     id.
   * Fixed an issue where the `Guid` of a site was ignored during creation.
   * Fixed an issue where the values of the `IrmDsbldSysEx` lists were not returned.
+  * Fixed an issue where `Domains` or `Sites` could not be updated from or to an
+    empty list.
 * SCPolicyConfig
   * Fixed an issue where `DLPNetworkShareGroups` and `VPNSettings` were not applied.
   * Fixed an issue where `EvidenceStoreSettings` could not be applied together with
