@@ -212,7 +212,6 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
 
     [void] Set()
     {
-        $createParameters = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -232,22 +231,7 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
             Write-Verbose -Message "Creating access package {$($this.DisplayName)}"
 
             #region basic information
-            $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-
-            if (-not [System.Guid]::TryParse($createParameters.CatalogId, [ref][System.Guid]::Empty))
-            {
-                $catalogInstance = Get-MgBetaEntitlementManagementAccessPackageCatalog -Filter "DisplayName eq '$($createParameters.CatalogId -replace "'", "''")'"
-                if ($catalogInstance)
-                {
-                    $createParameters.CatalogId = $catalogInstance.Id
-                }
-            }
-
-            $createParameters.Remove('Id') | Out-Null
-            $createParameters.Remove('AccessPackageResourceRoleScopes') | Out-Null
-            $createParameters.Remove('IncompatibleAccessPackages') | Out-Null
-            $createParameters.Remove('AccessPackagesIncompatibleWith') | Out-Null
-            $createParameters.Remove('IncompatibleGroups') | Out-Null
+            $createParameters = $this.GetPackageParameters()
 
             $accessPackage = New-MgBetaEntitlementManagementAccessPackage `
                 -BodyParameter $createParameters
@@ -255,109 +239,23 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
             #endregion
 
             #region IncompatibleAccessPackages
-            foreach ($incompatibleAccessPackage in $this.IncompatibleAccessPackages)
-            {
-                $ref = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/identityGovernance/entitlementManagement/accessPackages/$incompatibleAccessPackage"
-                }
-
-                New-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef `
-                    -AccessPackageId $accessPackage.Id `
-                    -BodyParameter $ref
-            }
+            $this.AddIncompatibleAccessPackages($accessPackage.Id, $this.IncompatibleAccessPackages)
             #endregion
 
             #region IncompatibleGroups
-            foreach ($IncompatibleGroup in $this.IncompatibleGroups)
-            {
-                $ref = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/groups/$IncompatibleGroup"
-                }
-
-                New-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef `
-                    -AccessPackageId $accessPackage.Id `
-                    -BodyParameter $ref
-            }
+            $this.AddIncompatibleGroups($accessPackage.Id, $this.IncompatibleGroups)
             #endregion
 
             #region AccessPackageResourceRoleScopes
             foreach ($accessPackageResourceRoleScope in $this.AccessPackageResourceRoleScopes)
             {
-                #Add scopeRole
-                $originId = $accessPackageResourceRoleScope.AccessPackageResourceOriginId
+                $originId = $this.ResolveOriginId($accessPackageResourceRoleScope)
                 $roleName = $accessPackageResourceRoleScope.AccessPackageResourceRoleDisplayName
-                $originSystem = $accessPackageResourceRoleScope.AccessPackageResourceScopeOriginSystem
-
-                $guid = [System.Guid]::Empty
-                if ($originSystem -in @('AadApplication', 'AadGroup') -and -not [System.Guid]::TryParse($originId, [ref]$guid))
-                {
-                    if ($originSystem -eq 'AadApplication')
-                    {
-                        $application = Get-MgServicePrincipal -Filter "DisplayName eq '$($originId -replace "'", "''")'" -All
-                        if ($null -ne $application)
-                        {
-                            $originId = $application.Id
-                        }
-                    }
-                    else
-                    {
-                        $group = Get-MgGroup -Filter "DisplayName eq '$($OriginId -replace "'", "''")'" -All
-                        if ($null -ne $group)
-                        {
-                            $originId = $group.Id
-                        }
-                    }
-                }
 
                 Write-Verbose -Message "Adding roleScope {$originId`:$roleName} to access package with Id {$($accessPackage.Id)}"
-
-                $resourceScope = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                    -AccessPackageCatalogId $createParameters.CatalogId `
-                    -Filter "originId eq '$originId'" `
-                    -ExpandProperty 'accessPackageResourceScopes'
-
-                $resourceRole = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResourceRole `
-                    -AccessPackageCatalogId $createParameters.CatalogId `
-                    -Filter "(accessPackageResource/Id eq '$($resourceScope.id)' and DisplayName eq '$($roleName -replace "'", "''")' and originSystem eq '$($resourceScope.originSystem)')" `
-                    -ExpandProperty 'accessPackageResource'
-
-                $isValidRoleScope = $true
-                if ($null -eq $resourceScope)
+                $params = $this.GetRoleScopeParameters($createParameters.CatalogId, $originId, $roleName)
+                if ($null -ne $params)
                 {
-                    Write-Verbose -Message "The AccessPackageResourceOriginId {$originId} could not be found in catalog with id {$($createParameters.CatalogId)}"
-                    $isValidRoleScope = $false
-                }
-
-                if ($null -eq $resourceRole)
-                {
-                    Write-Verbose -Message "The AccessPackageResourceRoleDisplayName {$roleName} could not be found for resource with originID {$originId}"
-                    $isValidRoleScope = $false
-                }
-
-                if ($isValidRoleScope)
-                {
-                    $params = @{
-                        accessPackageResourceRole  = @{
-                            originId              = $resourceRole.OriginId
-                            description           = $resourceRole.Description
-                            displayName           = $resourceRole.DisplayName
-                            id                    = $resourceRole.Id
-                            originSystem          = $resourceRole.OriginSystem
-                            accessPackageResource = @{
-                                id           = $resourceScope.Id
-                                resourceType = $resourceScope.ResourceType
-                                originId     = $resourceScope.OriginId
-                                originSystem = $resourceRole.OriginSystem
-                            }
-                        }
-                        accessPackageResourceScope = @{
-                            originId     = $resourceScope.OriginId
-                            originSystem = $resourceScope.OriginSystem
-                            id           = $resourceScope.AccessPackageResourceScopes[0].Id
-                            isRootScope  = $resourceScope.AccessPackageResourceScopes[0].IsRootScope
-                        }
-                    }
-
                     New-MgBetaEntitlementManagementAccessPackageResourceRoleScope -AccessPackageId $accessPackage.Id -BodyParameter $params
                 }
             }
@@ -369,22 +267,7 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
             Write-Verbose -Message "Updating access package with id {$($this.id)} and displayName {$($this.DisplayName)}"
 
             #region basic information
-            $updateParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-
-            if (-not [System.Guid]::TryParse($updateParameters.CatalogId, [ref][System.Guid]::Empty))
-            {
-                $catalogInstance = Get-MgBetaEntitlementManagementAccessPackageCatalog -Filter "DisplayName eq '$($updateParameters.CatalogId -replace "'", "''")'"
-                if ($catalogInstance)
-                {
-                    $updateParameters.CatalogId = $catalogInstance.Id
-                }
-            }
-
-            $updateParameters.Remove('Id') | Out-Null
-            $updateParameters.Remove('AccessPackageResourceRoleScopes') | Out-Null
-            $updateParameters.Remove('IncompatibleAccessPackages') | Out-Null
-            $updateParameters.Remove('AccessPackagesIncompatibleWith') | Out-Null
-            $updateParameters.Remove('IncompatibleGroups') | Out-Null
+            $updateParameters = $this.GetPackageParameters()
 
             Update-MgBetaEntitlementManagementAccessPackage -BodyParameter $updateParameters `
                 -AccessPackageId $currentInstance.Id
@@ -407,16 +290,7 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
 
             [Array]$toBeAdded = $compareResult | Where-Object -FilterScript { $_.SideIndicator -eq '<=' }
 
-            foreach ($incompatibleAccessPackage in $toBeAdded.InputObject)
-            {
-                $ref = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/identityGovernance/entitlementManagement/accessPackages/$incompatibleAccessPackage"
-                }
-
-                New-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef `
-                    -AccessPackageId $currentInstance.Id `
-                    -BodyParameter $ref
-            }
+            $this.AddIncompatibleAccessPackages($currentInstance.Id, $toBeAdded.InputObject)
 
             [Array]$toBeRemoved = $compareResult | Where-Object -FilterScript { $_.SideIndicator -eq '=>' }
 
@@ -444,17 +318,7 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
                 -DifferenceObject $currentIncompatibleGroups `
 
             [Array]$toBeAdded = $compareResult | Where-Object -FilterScript { $_.SideIndicator -eq '<=' }
-            foreach ($incompatibleGroup in $toBeAdded.InputObject)
-            {
-
-                $ref = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/groups/$incompatibleGroup"
-                }
-
-                New-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef `
-                    -AccessPackageId $currentInstance.Id `
-                    -BodyParameter $ref
-            }
+            $this.AddIncompatibleGroups($currentInstance.Id, $toBeAdded.InputObject)
 
             [Array]$toBeRemoved = $compareResult | Where-Object -FilterScript { $_.SideIndicator -eq '=>' }
             foreach ($incompatibleGroup in $toBeRemoved.InputObject)
@@ -474,83 +338,17 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
                 $originKey = Get-M365DSCAccessPackageResourceOriginDisplayName -OriginId $accessPackageResourceRoleScope.AccessPackageResourceOriginId `
                     -OriginSystem $accessPackageResourceRoleScope.AccessPackageResourceScopeOriginSystem
 
-                $originId = $accessPackageResourceRoleScope.AccessPackageResourceOriginId
+                $originId = $this.ResolveOriginId($accessPackageResourceRoleScope)
                 $roleName = $accessPackageResourceRoleScope.AccessPackageResourceRoleDisplayName
-                $originSystem = $accessPackageResourceRoleScope.AccessPackageResourceScopeOriginSystem
-
-                $guid = [System.Guid]::Empty
-                if ($originSystem -in @('AadApplication', 'AadGroup') -and -not [System.Guid]::TryParse($originId, [ref]$guid))
-                {
-                    if ($originSystem -eq 'AadApplication')
-                    {
-                        $application = Get-MgServicePrincipal -Filter "DisplayName eq '$($originId -replace "'", "''")'" -All
-                        if ($null -ne $application)
-                        {
-                            $originId = $application.Id
-                        }
-                    }
-                    else
-                    {
-                        $group = Get-MgGroup -Filter "DisplayName eq '$($originId -replace "'", "''")'" -All
-                        if ($null -ne $group)
-                        {
-                            $originId = $group.Id
-                        }
-                    }
-                }
 
                 if ($originKey -notin ($currentAccessPackageResourceOriginIds))
                 {
                     #region new roleScope
                     Write-Verbose -Message "Adding roleScope {$originId`:$roleName} to access package with Id {$($currentInstance.Id)}"
 
-                    $resourceScope = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                        -AccessPackageCatalogId $updateParameters.CatalogId `
-                        -Filter "originId eq '$originId'" `
-                        -ExpandProperty 'accessPackageResourceScopes'
-
-                    $resourceRole = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResourceRole `
-                        -AccessPackageCatalogId $updateParameters.CatalogId `
-                        -Filter "(accessPackageResource/Id eq '$($resourceScope.id)' and DisplayName eq '$($roleName -replace "'", "''")' and originSystem eq '$($resourceScope.originSystem)')" `
-                        -ExpandProperty 'accessPackageResource'
-
-                    $isValidRoleScope = $true
-                    if ($null -eq $resourceScope)
+                    $params = $this.GetRoleScopeParameters($updateParameters.CatalogId, $originId, $roleName)
+                    if ($null -ne $params)
                     {
-                        Write-Verbose -Message "The AccessPackageResourceOriginId {$originId} could not be found in catalog with id {$($updateParameters.CatalogId)}"
-                        $isValidRoleScope = $false
-                    }
-
-                    if ($null -eq $resourceRole)
-                    {
-                        Write-Verbose -Message "The AccessPackageResourceRoleDisplayName {$roleName} could not be found for resource with originID {$originId}"
-                        $isValidRoleScope = $false
-                    }
-
-                    if ($isValidRoleScope)
-                    {
-                        $params = @{
-                            accessPackageResourceRole  = @{
-                                originId              = $resourceRole.OriginId
-                                description           = $resourceRole.Description
-                                displayName           = $resourceRole.DisplayName
-                                id                    = $resourceRole.Id
-                                originSystem          = $resourceRole.OriginSystem
-                                accessPackageResource = @{
-                                    id           = $resourceScope.Id
-                                    resourceType = $resourceScope.ResourceType
-                                    originId     = $resourceScope.OriginId
-                                    originSystem = $resourceRole.OriginSystem
-                                }
-                            }
-                            accessPackageResourceScope = @{
-                                originId     = $resourceScope.OriginId
-                                originSystem = $resourceScope.OriginSystem
-                                id           = $resourceScope.AccessPackageResourceScopes[0].Id
-                                isRootScope  = $resourceScope.AccessPackageResourceScopes[0].IsRootScope
-                            }
-                        }
-
                         New-MgBetaEntitlementManagementAccessPackageResourceRoleScope -AccessPackageId $currentInstance.Id -BodyParameter $params
                     }
                     #endregion
@@ -564,53 +362,9 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
                         #region update role
                         Write-Verbose -Message "Updating role {$roleName} from access package rolescope with Id {$($accessPackageResourceRoleScope.id)}"
 
-                        $resourceScope = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                            -AccessPackageCatalogId $updateParameters.CatalogId `
-                            -Filter "originId eq '$originId'" `
-                            -ExpandProperty 'accessPackageResourceScopes'
-
-                        $resourceRole = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResourceRole `
-                            -AccessPackageCatalogId $updateParameters.CatalogId `
-                            -Filter "(accessPackageResource/Id eq '$($resourceScope.id)' and DisplayName eq '$($roleName -replace "'", "''")' and originSystem eq '$($resourceScope.originSystem)')" `
-                            -ExpandProperty 'accessPackageResource'
-
-                        $isValidRoleScope = $true
-                        if ($null -eq $resourceScope)
+                        $params = $this.GetRoleScopeParameters($updateParameters.CatalogId, $originId, $roleName)
+                        if ($null -ne $params)
                         {
-                            Write-Verbose -Message "The AccessPackageResourceOriginId {$originId} could not be found in catalog with id {$($updateParameters.CatalogId)}"
-                            $isValidRoleScope = $false
-                        }
-
-                        if ($null -eq $resourceRole)
-                        {
-                            Write-Verbose -Message "The AccessPackageResourceRoleDisplayName {$roleName} could not be found for resource with originID {$originId}"
-                            $isValidRoleScope = $false
-                        }
-
-                        if ($isValidRoleScope)
-                        {
-                            $params = @{
-                                accessPackageResourceRole  = @{
-                                    originId              = $resourceRole.OriginId
-                                    description           = $resourceRole.Description
-                                    displayName           = $resourceRole.DisplayName
-                                    id                    = $resourceRole.Id
-                                    originSystem          = $resourceRole.OriginSystem
-                                    accessPackageResource = @{
-                                        id           = $resourceScope.Id
-                                        resourceType = $resourceScope.ResourceType
-                                        originId     = $resourceScope.OriginId
-                                        originSystem = $resourceRole.OriginSystem
-                                    }
-                                }
-                                accessPackageResourceScope = @{
-                                    originId     = $resourceScope.OriginId
-                                    originSystem = $resourceScope.OriginSystem
-                                    id           = $resourceScope.AccessPackageResourceScopes[0].Id
-                                    isRootScope  = $resourceScope.AccessPackageResourceScopes[0].IsRootScope
-                                }
-                            }
-
                             Remove-MgBetaEntitlementManagementAccessPackageResourceRoleScope `
                                 -AccessPackageId $currentInstance.Id `
                                 -AccessPackageResourceRoleScopeId $currentRole.Id
@@ -780,6 +534,132 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
                 $this.LogError($_, 'Error during Export:')
 
                 throw
+            }
+        }
+    }
+
+    hidden [System.Collections.Hashtable] GetPackageParameters()
+    {
+        $parameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+
+        if (-not [System.Guid]::TryParse($parameters.CatalogId, [ref][System.Guid]::Empty))
+        {
+            $catalogInstance = Get-MgBetaEntitlementManagementAccessPackageCatalog -Filter "DisplayName eq '$($parameters.CatalogId -replace "'", "''")'"
+            if ($catalogInstance)
+            {
+                $parameters.CatalogId = $catalogInstance.Id
+            }
+        }
+
+        $parameters.Remove('Id')
+        $parameters.Remove('AccessPackageResourceRoleScopes')
+        $parameters.Remove('IncompatibleAccessPackages')
+        $parameters.Remove('AccessPackagesIncompatibleWith')
+        $parameters.Remove('IncompatibleGroups')
+
+        return $parameters
+    }
+
+    hidden [void] AddIncompatibleAccessPackages([System.String] $AccessPackageId, [System.String[]] $IncompatibleIds)
+    {
+        foreach ($incompatibleId in $IncompatibleIds)
+        {
+            $ref = @{
+                '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/identityGovernance/entitlementManagement/accessPackages/$incompatibleId"
+            }
+
+            New-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef `
+                -AccessPackageId $AccessPackageId `
+                -BodyParameter $ref
+        }
+    }
+
+    hidden [void] AddIncompatibleGroups([System.String] $AccessPackageId, [System.String[]] $GroupIds)
+    {
+        foreach ($groupId in $GroupIds)
+        {
+            $ref = @{
+                '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/groups/$groupId"
+            }
+
+            New-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef `
+                -AccessPackageId $AccessPackageId `
+                -BodyParameter $ref
+        }
+    }
+
+    # Returns the Id of the application or group when the role scope contains its display name.
+    hidden [System.String] ResolveOriginId([System.Object] $RoleScope)
+    {
+        $originId = $RoleScope.AccessPackageResourceOriginId
+        $originSystem = $RoleScope.AccessPackageResourceScopeOriginSystem
+        if ($originSystem -notin @('AadApplication', 'AadGroup') -or [System.Guid]::TryParse($originId, [ref][System.Guid]::Empty))
+        {
+            return $originId
+        }
+
+        $nameFilter = "DisplayName eq '$($originId -replace "'", "''")'"
+        if ($originSystem -eq 'AadApplication')
+        {
+            $directoryObject = Get-MgServicePrincipal -Filter $nameFilter -All
+        }
+        else
+        {
+            $directoryObject = Get-MgGroup -Filter $nameFilter -All
+        }
+        if ($null -ne $directoryObject)
+        {
+            return $directoryObject.Id
+        }
+
+        return $originId
+    }
+
+    # Returns the request body for a role scope, or $null if the catalog does not contain the resource or the role.
+    hidden [System.Collections.Hashtable] GetRoleScopeParameters([System.String] $CatalogId, [System.String] $OriginId, [System.String] $RoleName)
+    {
+        $resourceScope = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
+            -AccessPackageCatalogId $CatalogId `
+            -Filter "originId eq '$OriginId'" `
+            -ExpandProperty 'accessPackageResourceScopes'
+
+        $resourceRole = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResourceRole `
+            -AccessPackageCatalogId $CatalogId `
+            -Filter "(accessPackageResource/Id eq '$($resourceScope.id)' and DisplayName eq '$($RoleName -replace "'", "''")' and originSystem eq '$($resourceScope.originSystem)')" `
+            -ExpandProperty 'accessPackageResource'
+
+        if ($null -eq $resourceScope)
+        {
+            Write-Verbose -Message "The AccessPackageResourceOriginId {$OriginId} could not be found in catalog with id {$CatalogId}"
+        }
+        if ($null -eq $resourceRole)
+        {
+            Write-Verbose -Message "The AccessPackageResourceRoleDisplayName {$RoleName} could not be found for resource with originID {$OriginId}"
+        }
+        if ($null -eq $resourceScope -or $null -eq $resourceRole)
+        {
+            return $null
+        }
+
+        return @{
+            accessPackageResourceRole  = @{
+                originId              = $resourceRole.OriginId
+                description           = $resourceRole.Description
+                displayName           = $resourceRole.DisplayName
+                id                    = $resourceRole.Id
+                originSystem          = $resourceRole.OriginSystem
+                accessPackageResource = @{
+                    id           = $resourceScope.Id
+                    resourceType = $resourceScope.ResourceType
+                    originId     = $resourceScope.OriginId
+                    originSystem = $resourceRole.OriginSystem
+                }
+            }
+            accessPackageResourceScope = @{
+                originId     = $resourceScope.OriginId
+                originSystem = $resourceScope.OriginSystem
+                id           = $resourceScope.AccessPackageResourceScopes[0].Id
+                isRootScope  = $resourceScope.AccessPackageResourceScopes[0].IsRootScope
             }
         }
     }

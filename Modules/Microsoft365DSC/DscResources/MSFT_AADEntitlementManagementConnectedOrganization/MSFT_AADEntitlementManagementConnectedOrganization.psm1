@@ -136,40 +136,9 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
 
             Write-Verbose -Message "Entitlement Management Connected Organization with id {$($getValue.id)} and displayName {$($getValue.DisplayName)} was found."
             [Array]$getExternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationExternalSponsor -ConnectedOrganizationId $getValue.id
-
-            $ExternalSponsorsValues = @()
-            if ($null -ne $getExternalSponsors -and $getExternalSponsors.Count -gt 0)
-            {
-                foreach ($sponsor in $getExternalSponsors)
-                {
-                    if ($sponsor.'@odata.type' -eq '#microsoft.graph.user')
-                    {
-                        $ExternalSponsorsValues += $sponsor.userPrincipalName
-                    }
-                    elseif ($sponsor.'@odata.type' -eq '#microsoft.graph.group')
-                    {
-                        $ExternalSponsorsValues += $sponsor.displayName
-                    }
-                }
-            }
-
+            $ExternalSponsorsValues = $this.GetSponsorNames($getExternalSponsors)
             [Array]$getInternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationInternalSponsor -ConnectedOrganizationId $getValue.id
-
-            $InternalSponsorsValues = @()
-            if ($null -ne $getInternalSponsors -and $getInternalSponsors.Count -gt 0)
-            {
-                foreach ($sponsor in $getInternalSponsors)
-                {
-                    if ($sponsor.'@odata.type' -eq '#microsoft.graph.user')
-                    {
-                        $InternalSponsorsValues += $sponsor.userPrincipalName
-                    }
-                    elseif ($sponsor.'@odata.type' -eq '#microsoft.graph.group')
-                    {
-                        $InternalSponsorsValues += $sponsor.displayName
-                    }
-                }
-            }
+            $InternalSponsorsValues = $this.GetSponsorNames($getInternalSponsors)
 
             $getIdentitySources = $null
             if ($null -ne $getValue.IdentitySources)
@@ -256,74 +225,8 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         $InternalSponsorsValues = @()
         if ($this.Ensure -eq 'Present')
         {
-            foreach ($sponsor in $this.ExternalSponsors)
-            {
-                if (-not [System.Guid]::TryParse($sponsor, [ref][System.Guid]::Empty))
-                {
-                    try
-                    {
-                        $user = Get-MgUser -UserId $sponsor -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
-                        {
-                            $ExternalSponsorsValues += $user.Id
-                        }
-                        else
-                        {
-                            $group = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue
-                            if ($null -ne $group)
-                            {
-                                $ExternalSponsorsValues += $group.Id
-                            }
-                            else
-                            {
-                                Write-Verbose -Message "Could not find External Sponsor {$sponsor}"
-                            }
-                        }
-                    }
-                    catch
-                    {
-                        Write-Verbose -Message "Could not find External Sponsor {$sponsor}"
-                    }
-                }
-                else
-                {
-                    $ExternalSponsorsValues += $sponsor
-                }
-            }
-            foreach ($sponsor in $this.InternalSponsors)
-            {
-                if (-not [System.Guid]::TryParse($sponsor, [ref][System.Guid]::Empty))
-                {
-                    try
-                    {
-                        $user = Get-MgUser -UserId $sponsor -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
-                        {
-                            $InternalSponsorsValues += $user.Id
-                        }
-                        else
-                        {
-                            $group = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue
-                            if ($null -ne $group)
-                            {
-                                $InternalSponsorsValues += $group.Id
-                            }
-                            else
-                            {
-                                Write-Verbose -Message "Could not find Internal Sponsor {$sponsor}"
-                            }
-                        }
-                    }
-                    catch
-                    {
-                        Write-Verbose -Message "Could not find Internal Sponsor {$sponsor}"
-                    }
-                }
-                else
-                {
-                    $InternalSponsorsValues += $sponsor
-                }
-            }
+            $ExternalSponsorsValues = $this.ResolveSponsorIds($this.ExternalSponsors, 'External')
+            $InternalSponsorsValues = $this.ResolveSponsorIds($this.InternalSponsors, 'Internal')
         }
 
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
@@ -341,28 +244,8 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
             Write-Verbose -Message "Create Parameters: $(Convert-M365DscHashtableToString -Hashtable $createParameters)"
             $newConnectedOrganization = New-MgBetaEntitlementManagementConnectedOrganization -BodyParameter $createParameters
 
-            foreach ($sponsor in $ExternalSponsorsValues)
-            {
-                $directoryObjectRef = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/directoryObjects/$($sponsor)"
-                }
-
-                New-MgBetaEntitlementManagementConnectedOrganizationExternalSponsorByRef `
-                    -ConnectedOrganizationId $newConnectedOrganization.id `
-                    -BodyParameter $directoryObjectRef
-            }
-
-            foreach ($sponsor in $InternalSponsorsValues)
-            {
-                $directoryObjectRef = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/directoryObjects/$($sponsor)"
-                }
-
-                New-MgBetaEntitlementManagementConnectedOrganizationInternalSponsorByRef `
-                    -ConnectedOrganizationId $newConnectedOrganization.id `
-                    -BodyParameter $directoryObjectRef
-            }
-
+            $this.AddSponsors($newConnectedOrganization.id, $ExternalSponsorsValues, 'New-MgBetaEntitlementManagementConnectedOrganizationExternalSponsorByRef')
+            $this.AddSponsors($newConnectedOrganization.id, $InternalSponsorsValues, 'New-MgBetaEntitlementManagementConnectedOrganizationInternalSponsorByRef')
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
@@ -376,75 +259,27 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
             Update-MgBetaEntitlementManagementConnectedOrganization -BodyParameter $updateParameters `
                 -ConnectedOrganizationId $currentInstance.Id
 
-            #region External Sponsors
-            if ($currentInstance.ExternalSponsors)
-            {
-                $currentExternalSponsors = @()
-                foreach ($sponsor in $CurrentInstance.ExternalSponsors)
-                {
-                    $sponsorId = $this.ResolveSponsorId($sponsor)
-                    if ($sponsorId)
-                    {
-                        $currentExternalSponsors += $sponsorId
-                    }
-                }
-                $currentInstance.ExternalSponsors = $currentExternalSponsors
-            }
-            $sponsorsDifferences = Compare-Object -ReferenceObject @($ExternalSponsorsValues | Select-Object) -DifferenceObject @($currentInstance.ExternalSponsors | Select-Object)
-            $sponsorsToAdd = ($sponsorsDifferences | Where-Object -FilterScript { $_.SideIndicator -eq '<=' }).InputObject
-            $sponsorsToRemove = ($sponsorsDifferences | Where-Object -FilterScript { $_.SideIndicator -eq '=>' }).InputObject
-            foreach ($sponsor in $sponsorsToAdd)
-            {
-                $directoryObjectRef = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/directoryObjects/$($sponsor)"
-                }
-
-                New-MgBetaEntitlementManagementConnectedOrganizationExternalSponsorByRef `
-                    -ConnectedOrganizationId $currentInstance.Id `
-                    -BodyParameter $directoryObjectRef
-            }
+            $sponsorsDifferences = $this.CompareSponsors($ExternalSponsorsValues, $currentInstance.ExternalSponsors)
+            $sponsorsToAdd = ($sponsorsDifferences | Where-Object -Property SideIndicator -EQ '<=').InputObject
+            $sponsorsToRemove = ($sponsorsDifferences | Where-Object -Property SideIndicator -EQ '=>').InputObject
+            $this.AddSponsors($currentInstance.Id, $sponsorsToAdd, 'New-MgBetaEntitlementManagementConnectedOrganizationExternalSponsorByRef')
             foreach ($sponsor in $sponsorsToRemove)
             {
                 Remove-MgBetaEntitlementManagementConnectedOrganizationExternalSponsorDirectoryObjectByRef `
                     -ConnectedOrganizationId $currentInstance.Id `
                     -DirectoryObjectId $sponsor
             }
-            #endregion
 
-            #region Internal Sponsors
-            if ($currentInstance.InternalSponsors)
-            {
-                $currentInternalSponsors = @()
-                foreach ($sponsor in $CurrentInstance.InternalSponsors)
-                {
-                    $sponsorId = $this.ResolveSponsorId($sponsor)
-                    if ($sponsorId)
-                    {
-                        $currentInternalSponsors += $sponsorId
-                    }
-                }
-                $currentInstance.InternalSponsors = $currentInternalSponsors
-            }
-            $sponsorsDifferences = Compare-Object -ReferenceObject @($InternalSponsorsValues | Select-Object) -DifferenceObject @($currentInstance.InternalSponsors | Select-Object)
-            $sponsorsToAdd = ($sponsorsDifferences | Where-Object -FilterScript { $_.SideIndicator -eq '<=' }).InputObject
-            $sponsorsToRemove = ($sponsorsDifferences | Where-Object -FilterScript { $_.SideIndicator -eq '=>' }).InputObject
-            foreach ($sponsor in $sponsorsToAdd)
-            {
-                $directoryObjectRef = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/directoryObjects/$($sponsor)"
-                }
-
-                New-MgBetaEntitlementManagementConnectedOrganizationInternalSponsorByRef `
-                    -ConnectedOrganizationId $currentInstance.Id `
-                    -BodyParameter $directoryObjectRef
-            }
+            $sponsorsDifferences = $this.CompareSponsors($InternalSponsorsValues, $currentInstance.InternalSponsors)
+            $sponsorsToAdd = ($sponsorsDifferences | Where-Object -Property SideIndicator -EQ '<=').InputObject
+            $sponsorsToRemove = ($sponsorsDifferences | Where-Object -Property SideIndicator -EQ '=>').InputObject
+            $this.AddSponsors($currentInstance.Id, $sponsorsToAdd, 'New-MgBetaEntitlementManagementConnectedOrganizationInternalSponsorByRef')
             foreach ($sponsor in $sponsorsToRemove)
             {
                 Remove-MgBetaEntitlementManagementConnectedOrganizationInternalSponsorDirectoryObjectByRef `
                     -ConnectedOrganizationId $currentInstance.Id `
                     -DirectoryObjectId $sponsor
             }
-            #endregion
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
@@ -557,6 +392,86 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         }
 
         return $null
+    }
+
+    hidden [System.String[]] GetSponsorNames([System.Object[]] $Sponsors)
+    {
+        $names = @()
+        foreach ($sponsor in $Sponsors)
+        {
+            if ($sponsor.'@odata.type' -eq '#microsoft.graph.user')
+            {
+                $names += $sponsor.userPrincipalName
+            }
+            elseif ($sponsor.'@odata.type' -eq '#microsoft.graph.group')
+            {
+                $names += $sponsor.displayName
+            }
+        }
+
+        return $names
+    }
+
+    hidden [System.String[]] ResolveSponsorIds([System.String[]] $Sponsors, [System.String] $Description)
+    {
+        $sponsorIds = @()
+        foreach ($sponsor in $Sponsors)
+        {
+            if ([System.Guid]::TryParse($sponsor, [ref][System.Guid]::Empty))
+            {
+                $sponsorIds += $sponsor
+                continue
+            }
+
+            try
+            {
+                $directoryObject = Get-MgUser -UserId $sponsor -ErrorAction SilentlyContinue
+                if ($null -eq $directoryObject)
+                {
+                    $directoryObject = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue
+                }
+            }
+            catch
+            {
+                $directoryObject = $null
+            }
+
+            if ($null -eq $directoryObject)
+            {
+                Write-Verbose -Message "Could not find $Description Sponsor {$sponsor}"
+                continue
+            }
+            $sponsorIds += $directoryObject.Id
+        }
+
+        return $sponsorIds
+    }
+
+    hidden [void] AddSponsors([System.String] $OrganizationId, [System.String[]] $SponsorIds, [System.String] $Command)
+    {
+        foreach ($sponsorId in $SponsorIds)
+        {
+            $directoryObjectRef = @{
+                '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/directoryObjects/$sponsorId"
+            }
+
+            & $Command -ConnectedOrganizationId $OrganizationId -BodyParameter $directoryObjectRef
+        }
+    }
+
+    hidden [System.Object[]] CompareSponsors([System.String[]] $DesiredIds, [System.String[]] $CurrentSponsors)
+    {
+        $currentIds = @()
+        foreach ($sponsor in $CurrentSponsors)
+        {
+            $sponsorId = $this.ResolveSponsorId($sponsor)
+            if ($sponsorId)
+            {
+                $currentIds += $sponsorId
+            }
+        }
+
+        return Compare-Object -ReferenceObject @($DesiredIds | Select-Object) -DifferenceObject $currentIds
     }
 }
 

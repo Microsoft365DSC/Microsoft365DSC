@@ -95,83 +95,8 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            #region ApplicationRestrictions
-            $appRestrictionsValue = @{
-                passwordCredentials = @()
-                keyCredentials      = @()
-            }
-
-            foreach ($passwordCred in $instance.ApplicationRestrictions.PasswordCredentials)
-            {
-                $newItem = [ordered]@{
-                    restrictForAppsCreatedAfterDateTime = $passwordCred.RestrictForAppsCreatedAfterDateTime.ToString("o")
-                    restrictionType                     = $passwordCred.RestrictionType
-                    state                               = $passwordCred.State
-                }
-                if ($null -ne $passwordCred.MaxLifetime)
-                {
-                    $newItem.Add('maxLifetime', $passwordCred.MaxLifetime)
-                }
-                $appRestrictionsValue.passwordCredentials += $newItem
-            }
-
-            foreach ($keyCred in $instance.ApplicationRestrictions.KeyCredentials)
-            {
-                $newItem = [ordered]@{
-                    restrictForAppsCreatedAfterDateTime = $keyCred.RestrictForAppsCreatedAfterDateTime.ToString("o")
-                    restrictionType                     = $keyCred.RestrictionType
-                    state                               = $keyCred.State
-                }
-                if ($null -ne $keyCred.MaxLifetime)
-                {
-                    $newItem.Add('maxLifetime', $keyCred.MaxLifetime)
-                }
-                if ($null -ne $keyCred.CertificateBasedApplicationConfigurationIds -and $keyCred.CertificateBasedApplicationConfigurationIds.Count -gt 0)
-                {
-                    $newItem.Add('certificateBasedApplicationConfigurationIds', [System.String[]]$keyCred.CertificateBasedApplicationConfigurationIds)
-                }
-                $appRestrictionsValue.keyCredentials += $newItem
-            }
-            #endregion
-
-            #region ServicePrincipalRestrictions
-            $spnRestrictionsValue = [ordered]@{
-                passwordCredentials = @()
-                keyCredentials      = @()
-            }
-
-            foreach ($passwordCred in $instance.ServicePrincipalRestrictions.PasswordCredentials)
-            {
-                $newItem = [ordered]@{
-                    restrictForAppsCreatedAfterDateTime = $passwordCred.RestrictForAppsCreatedAfterDateTime.ToString("o")
-                    restrictionType                     = $passwordCred.RestrictionType
-                    state                               = $passwordCred.State
-                }
-                if ($null -ne $passwordCred.MaxLifetime)
-                {
-                    $newItem.Add('maxLifetime', $passwordCred.MaxLifetime)
-                }
-                $spnRestrictionsValue.passwordCredentials += $newItem
-            }
-
-            foreach ($keyCred in $instance.ServicePrincipalRestrictions.KeyCredentials)
-            {
-                $newItem = [ordered]@{
-                    restrictForAppsCreatedAfterDateTime = $keyCred.RestrictForAppsCreatedAfterDateTime.ToString("o")
-                    restrictionType                     = $keyCred.RestrictionType
-                    state                               = $keyCred.State
-                }
-                if ($null -ne $keyCred.MaxLifetime)
-                {
-                    $newItem.Add('maxLifetime', $keyCred.MaxLifetime)
-                }
-                if ($null -ne $keyCred.CertificateBasedApplicationConfigurationIds -and $keyCred.CertificateBasedApplicationConfigurationIds.Count -gt 0)
-                {
-                    $newItem.Add('certificateBasedApplicationConfigurationIds', [System.String[]]$keyCred.CertificateBasedApplicationConfigurationIds)
-                }
-                $spnRestrictionsValue.keyCredentials += $newItem
-            }
-            #endregion
+            $appRestrictionsValue = $this.ConvertRestrictions($instance.ApplicationRestrictions)
+            $spnRestrictionsValue = $this.ConvertRestrictions($instance.ServicePrincipalRestrictions)
 
             $results = @{
                 DisplayName                  = $instance.DisplayName
@@ -208,85 +133,8 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
         $null = $this.Get().ToHashtable()
 
         $setParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-        $appRestrictionsValue = @{
-            passwordCredentials = @()
-            keyCredentials      = @()
-        }
-
-        foreach ($passwordCred in $this.ApplicationRestrictions.PasswordCredentials)
-        {
-            $newItem = @{
-                restrictForAppsCreatedAfterDateTime = $passwordCred.RestrictForAppsCreatedAfterDateTime
-                restrictionType                     = $passwordCred.RestrictionType
-                state                               = $passwordCred.State
-            }
-            if ($null -ne $passwordCred.MaxLifetime)
-            {
-                $newItem.Add('maxLifetime', $passwordCred.MaxLifetime.ToString())
-            }
-            $appRestrictionsValue.passwordCredentials += $newItem
-        }
-
-        foreach ($keyCred in $this.ApplicationRestrictions.KeyCredentials)
-        {
-            $newItem = @{
-                restrictForAppsCreatedAfterDateTime = $keyCred.RestrictForAppsCreatedAfterDateTime
-                restrictionType                     = $keyCred.RestrictionType
-                state                               = $keyCred.State
-            }
-            if ($null -ne $keyCred.MaxLifetime)
-            {
-                $newItem.Add('maxLifetime', $keyCred.MaxLifetime.ToString())
-            }
-            if ($null -ne $keyCred.CertificateBasedApplicationConfigurationIds -and $keyCred.CertificateBasedApplicationConfigurationIds.Count -gt 0)
-            {
-                $newItem.Add('certificateBasedApplicationConfigurationIds', [System.String[]]$keyCred.CertificateBasedApplicationConfigurationIds)
-            }
-            $appRestrictionsValue.keyCredentials += $newItem
-        }
-
-        $setParameters.Remove('ApplicationRestrictions') | Out-Null
-        $setParameters.applicationRestrictions = $appRestrictionsValue
-
-        $spnRestrictionsValue = @{
-            passwordCredentials = @()
-            keyCredentials      = @()
-        }
-
-        foreach ($passwordCred in $this.ServicePrincipalRestrictions.PasswordCredentials)
-        {
-            $newItem = @{
-                restrictForAppsCreatedAfterDateTime = $passwordCred.RestrictForAppsCreatedAfterDateTime
-                restrictionType                     = $passwordCred.RestrictionType
-                state                               = $passwordCred.State
-            }
-            if ($null -ne $passwordCred.MaxLifetime)
-            {
-                $newItem.Add('maxLifetime', $passwordCred.MaxLifetime.ToString())
-            }
-            $spnRestrictionsValue.passwordCredentials += $newItem
-        }
-
-        foreach ($keyCred in $this.ServicePrincipalRestrictions.KeyCredentials)
-        {
-            $newItem = @{
-                restrictForAppsCreatedAfterDateTime = $keyCred.RestrictForAppsCreatedAfterDateTime
-                restrictionType                     = $keyCred.RestrictionType
-                state                               = $keyCred.State
-            }
-            if ($null -ne $keyCred.MaxLifetime)
-            {
-                $newItem.Add('maxLifetime', $keyCred.MaxLifetime.ToString())
-            }
-            if ($null -ne $keyCred.CertificateBasedApplicationConfigurationIds -and $keyCred.CertificateBasedApplicationConfigurationIds.Count -gt 0)
-            {
-                $newItem.Add('certificateBasedApplicationConfigurationIds', [System.String[]]$keyCred.CertificateBasedApplicationConfigurationIds)
-            }
-            $spnRestrictionsValue.keyCredentials += $newItem
-        }
-
-        $setParameters.Remove('ServicePrincipalRestrictions') | Out-Null
-        $setParameters.servicePrincipalRestrictions = $spnRestrictionsValue
+        $setParameters.ApplicationRestrictions = $this.ConvertRestrictions($this.ApplicationRestrictions)
+        $setParameters.ServicePrincipalRestrictions = $this.ConvertRestrictions($this.ServicePrincipalRestrictions)
         $setParameters.Remove('IsSingleInstance') | Out-Null
 
         Write-Verbose -Message 'Updating the Default App Management Policy'
@@ -370,6 +218,42 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
                 @{ Type = 'Normalize'; Paths = @('ApplicationRestrictions.KeyCredentials[].MaxLifetime', 'ApplicationRestrictions.PasswordCredentials[].MaxLifetime', 'ServicePrincipalRestrictions.KeyCredentials[].MaxLifetime', 'ServicePrincipalRestrictions.PasswordCredentials[].MaxLifetime'); Using = 'RegexReplace'; Pattern = '(?-i)T0H0M0S'; Replacement = '' }
             )
         }
+    }
+
+    hidden [System.Collections.Hashtable] ConvertRestrictions([System.Object] $Restrictions)
+    {
+        $result = @{
+            passwordCredentials = @()
+            keyCredentials      = @()
+        }
+        foreach ($credentialType in @('passwordCredentials', 'keyCredentials'))
+        {
+            foreach ($credential in $Restrictions.$credentialType)
+            {
+                $createdAfter = $credential.RestrictForAppsCreatedAfterDateTime
+                if ($createdAfter -is [System.DateTime])
+                {
+                    $createdAfter = $createdAfter.ToString('o')
+                }
+
+                $newItem = @{
+                    restrictForAppsCreatedAfterDateTime = $createdAfter
+                    restrictionType                     = $credential.RestrictionType
+                    state                               = $credential.State
+                }
+                if ($null -ne $credential.MaxLifetime)
+                {
+                    $newItem.Add('maxLifetime', $credential.MaxLifetime.ToString())
+                }
+                if ($credentialType -eq 'keyCredentials' -and $credential.CertificateBasedApplicationConfigurationIds.Count -gt 0)
+                {
+                    $newItem.Add('certificateBasedApplicationConfigurationIds', [System.String[]]$credential.CertificateBasedApplicationConfigurationIds)
+                }
+                $result.$credentialType += $newItem
+            }
+        }
+
+        return $result
     }
 }
 

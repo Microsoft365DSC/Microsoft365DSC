@@ -204,41 +204,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
 
         if ($null -ne $this.Tasks)
         {
-            $taskList = @()
-
-            # Loop through each task and create a hashtable
-            foreach ($task in $this.Tasks)
-            {
-                [Array]$argumentsArray = @()
-
-                if ($task.Arguments)
-                {
-                    foreach ($arg in $task.Arguments)
-                    {
-                        # Create a hashtable for each argument
-                        $argumentsArray += @{
-                            Name  = $arg.Name.ToString()
-                            Value = $arg.Value.ToString()
-                        }
-                    }
-                }
-                $taskHashtable = @{
-                    DisplayName       = $task.DisplayName.ToString()
-                    Description       = $task.Description.ToString()
-                    Category          = $task.Category.ToString()
-                    IsEnabled         = $task.IsEnabled
-                    ExecutionSequence = $task.ExecutionSequence
-                    ContinueOnError   = $task.ContinueOnError
-                    TaskDefinitionId  = $task.TaskDefinitionId
-
-                    # If Arguments exist, populate the hashtable
-                    Arguments         = [Array]$argumentsArray
-                }
-
-                # Add the task hashtable to the task list
-                $taskList += $taskHashtable
-            }
-
+            $taskList = $this.ConvertTasks($this.Tasks)
             $setParameters.Remove('Tasks')
             $setParameters.Add('Tasks', $taskList)
         }
@@ -257,15 +223,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
-                {
-                    Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
-                }
-                else
-                {
-                    $this.LogError($_, 'Error during Create:')
-                    throw $_
-                }
+                $this.HandleWorkflowError($_, 'Error during Create:')
             }
         }
         # UPDATE
@@ -280,15 +238,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
-                {
-                    Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
-                }
-                else
-                {
-                    $this.LogError($_, 'Error during Update:')
-                    throw $_
-                }
+                $this.HandleWorkflowError($_, 'Error during Update:')
             }
         }
         # REMOVE
@@ -301,15 +251,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
-                {
-                    Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
-                }
-                else
-                {
-                    $this.LogError($_, 'Error during Remove:')
-                    throw $_
-                }
+                $this.HandleWorkflowError($_, 'Error during Remove:')
             }
         }
     }
@@ -427,28 +369,24 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
     {
         $workflowTasks = Get-MgBetaIdentityGovernanceLifecycleWorkflowTask -WorkflowId $WorkflowId
 
+        return $this.ConvertTasks($workflowTasks)
+    }
+
+    hidden [System.Object[]] ConvertTasks([System.Object[]] $Tasks)
+    {
         $taskList = @()
-
-        if ($null -eq $workflowTasks)
+        foreach ($task in $Tasks)
         {
-            return $taskList
-        }
-
-        foreach ($task in $workflowTasks)
-        {
-            [Array]$argumentsArray = @()
-
-            if ($task.Arguments)
+            $argumentsArray = @()
+            foreach ($argument in $task.Arguments)
             {
-                foreach ($arg in $task.Arguments)
-                {
-                    $argumentsArray += @{
-                        Name  = $arg.Name.ToString()
-                        Value = $arg.Value.ToString()
-                    }
+                $argumentsArray += @{
+                    Name  = $argument.Name.ToString()
+                    Value = $argument.Value.ToString()
                 }
             }
-            $taskHashtable = @{
+
+            $taskList += @{
                 DisplayName       = $task.DisplayName.ToString()
                 Description       = $task.Description.ToString()
                 Category          = $task.Category.ToString()
@@ -456,13 +394,24 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
                 ExecutionSequence = $task.ExecutionSequence
                 ContinueOnError   = $task.ContinueOnError
                 TaskDefinitionId  = $task.TaskDefinitionId
-                Arguments         = [Array]$argumentsArray
+                Arguments         = $argumentsArray
             }
-
-            $taskList += $taskHashtable
         }
 
         return $taskList
+    }
+
+    # Writes a warning when the license is missing. Every other error is logged and thrown.
+    hidden [void] HandleWorkflowError([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $Message)
+    {
+        if ($ErrorRecord.ErrorDetails.Message -like '*Insufficient license *')
+        {
+            Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
+            return
+        }
+
+        $this.LogError($ErrorRecord, $Message)
+        throw $ErrorRecord
     }
 }
 

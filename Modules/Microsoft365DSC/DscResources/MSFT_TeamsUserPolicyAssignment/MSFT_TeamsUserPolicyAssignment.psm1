@@ -218,12 +218,13 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
                     continue
                 }
 
-                Write-Verbose -Message "Assigning the $($policyType.Value) {$policyName} to user {$($this.User)}"
+                $command, $policyDescription = $policyType.Value
+                Write-Verbose -Message "Assigning the $policyDescription {$policyName} to user {$($this.User)}"
                 if ($policyName -eq 'Global')
                 {
                     $policyName = $null
                 }
-                & "Grant-Cs$($policyType.Key)" -Identity $this.User -PolicyName $policyName | Out-Null
+                & $command -Identity $this.User -PolicyName $policyName | Out-Null
             }
         }
         catch
@@ -316,33 +317,33 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
         }
     }
 
-    # Returns the policy types in the order of assignment, with the name for the verbose output. Each type has a Grant-Cs cmdlet.
+    # Returns the policy types in the order of assignment, each with its cmdlet and the name for the verbose output.
     hidden [System.Collections.Specialized.OrderedDictionary] GetPolicyTypes()
     {
         return [ordered]@{
-            CallingLineIdentity             = 'Call Line Identity Policy'
-            ExternalAccessPolicy            = 'External Access Policy'
-            OnlineVoicemailPolicy           = 'Online Voicemail Policy'
-            OnlineVoiceRoutingPolicy        = 'Online Voice Routing Policy'
-            TeamsAppPermissionPolicy        = 'Apps Permission Policy'
-            TeamsAppSetupPolicy             = 'Apps Setup Policy'
-            TeamsAudioConferencingPolicy    = 'Audio Conferencing Policy'
-            TeamsCallHoldPolicy             = 'Call Hold Policy'
-            TeamsCallingPolicy              = 'Calling Policy'
-            TeamsCallParkPolicy             = 'Call Park Policy'
-            TeamsChannelsPolicy             = 'Channels Policy'
-            TeamsEmergencyCallingPolicy     = 'Emergency Calling Policy'
-            TeamsEmergencyCallRoutingPolicy = 'Emergency Call Routing Policy'
-            TeamsEnhancedEncryptionPolicy   = 'Enhanced Encryption Policy'
-            TeamsEventsPolicy               = 'Events Policy'
-            TeamsMeetingBroadcastPolicy     = 'Meeting Broadcast Policy'
-            TeamsMeetingPolicy              = 'Meeting Policy'
-            TeamsMessagingPolicy            = 'Messaging Policy'
-            TeamsMobilityPolicy             = 'Mobility Policy'
-            TeamsPersonalAttendantPolicy    = 'Personal Attendant Policy'
-            TeamsUpdateManagementPolicy     = 'Update Management Policy'
-            TeamsUpgradePolicy              = 'Upgrade Policy'
-            TenantDialPlan                  = 'Tenant Dial Plan'
+            CallingLineIdentity             = @('Grant-CsCallingLineIdentity', 'Call Line Identity Policy')
+            ExternalAccessPolicy            = @('Grant-CsExternalAccessPolicy', 'External Access Policy')
+            OnlineVoicemailPolicy           = @('Grant-CsOnlineVoicemailPolicy', 'Online Voicemail Policy')
+            OnlineVoiceRoutingPolicy        = @('Grant-CsOnlineVoiceRoutingPolicy', 'Online Voice Routing Policy')
+            TeamsAppPermissionPolicy        = @('Grant-CsTeamsAppPermissionPolicy', 'Apps Permission Policy')
+            TeamsAppSetupPolicy             = @('Grant-CsTeamsAppSetupPolicy', 'Apps Setup Policy')
+            TeamsAudioConferencingPolicy    = @('Grant-CsTeamsAudioConferencingPolicy', 'Audio Conferencing Policy')
+            TeamsCallHoldPolicy             = @('Grant-CsTeamsCallHoldPolicy', 'Call Hold Policy')
+            TeamsCallingPolicy              = @('Grant-CsTeamsCallingPolicy', 'Calling Policy')
+            TeamsCallParkPolicy             = @('Grant-CsTeamsCallParkPolicy', 'Call Park Policy')
+            TeamsChannelsPolicy             = @('Grant-CsTeamsChannelsPolicy', 'Channels Policy')
+            TeamsEmergencyCallingPolicy     = @('Grant-CsTeamsEmergencyCallingPolicy', 'Emergency Calling Policy')
+            TeamsEmergencyCallRoutingPolicy = @('Grant-CsTeamsEmergencyCallRoutingPolicy', 'Emergency Call Routing Policy')
+            TeamsEnhancedEncryptionPolicy   = @('Grant-CsTeamsEnhancedEncryptionPolicy', 'Enhanced Encryption Policy')
+            TeamsEventsPolicy               = @('Grant-CsTeamsEventsPolicy', 'Events Policy')
+            TeamsMeetingBroadcastPolicy     = @('Grant-CsTeamsMeetingBroadcastPolicy', 'Meeting Broadcast Policy')
+            TeamsMeetingPolicy              = @('Grant-CsTeamsMeetingPolicy', 'Meeting Policy')
+            TeamsMessagingPolicy            = @('Grant-CsTeamsMessagingPolicy', 'Messaging Policy')
+            TeamsMobilityPolicy             = @('Grant-CsTeamsMobilityPolicy', 'Mobility Policy')
+            TeamsPersonalAttendantPolicy    = @('Grant-CsTeamsPersonalAttendantPolicy', 'Personal Attendant Policy')
+            TeamsUpdateManagementPolicy     = @('Grant-CsTeamsUpdateManagementPolicy', 'Update Management Policy')
+            TeamsUpgradePolicy              = @('Grant-CsTeamsUpgradePolicy', 'Upgrade Policy')
+            TenantDialPlan                  = @('Grant-CsTenantDialPlan', 'Tenant Dial Plan')
         }
     }
 }

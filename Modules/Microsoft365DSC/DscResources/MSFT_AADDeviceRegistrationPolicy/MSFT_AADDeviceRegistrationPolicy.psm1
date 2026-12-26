@@ -130,35 +130,8 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             {
                 $azureADAllowedToJoinValue = 'Selected'
 
-                foreach ($userId in $getValue.AzureAdJoin.AllowedToJoin.users)
-                {
-                    try
-                    {
-                        $userInfo = Get-MgUser -UserId $userId -ErrorAction Stop
-                        $azureADAllowedToJoinUsersValue += $userInfo.UserPrincipalName
-                    }
-                    catch
-                    {
-                        $message = "Could not find a user with id $($userId) specified in AllowedToJoin. Skipping user!"
-                        $this.LogError($_, $message)
-                        continue
-                    }
-                }
-
-                foreach ($groupId in $getValue.AzureAdJoin.AllowedToJoin.groups)
-                {
-                    try
-                    {
-                        $groupInfo = Get-MgGroup -GroupId $groupId -ErrorAction Stop
-                        $azureADAllowedToJoinGroupsValue += $groupInfo.DisplayName
-                    }
-                    catch
-                    {
-                        $message = "Could not find a group with id $($groupId) specified in AllowedToJoin. Skipping group!"
-                        $this.LogError($_, $message)
-                        continue
-                    }
-                }
+                $azureADAllowedToJoinUsersValue = $this.GetUserNames($getValue.AzureAdJoin.AllowedToJoin.users, 'AllowedToJoin')
+                $azureADAllowedToJoinGroupsValue = $this.GetGroupNames($getValue.AzureAdJoin.AllowedToJoin.groups, 'AllowedToJoin')
             }
 
             $localAdminsRegisteringUsersValue = @()
@@ -172,70 +145,16 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             elseif ($getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.'@odata.type' -eq '#microsoft.graph.enumeratedDeviceRegistrationMembership')
             {
                 $localAdminsRegisteringModeValue = 'Selected'
-                foreach ($userId in $getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.users)
-                {
-                    try
-                    {
-                        $userInfo = Get-MgUser -UserId $userId -ErrorAction Stop
-                        $localAdminsRegisteringUsersValue += $userInfo.UserPrincipalName
-                    }
-                    catch
-                    {
-                        $message = "Could not find a user with id $($userId) specified in the local administrators. Skipping user!"
-                        $this.LogError($_, $message)
-                        continue
-                    }
-                }
-
-                foreach ($groupId in $getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.groups)
-                {
-                    try
-                    {
-                        $groupInfo = Get-MgGroup -GroupId $groupId -ErrorAction Stop
-                        $localAdminsRegisteringGroupsValue += $groupInfo.DisplayName
-                    }
-                    catch
-                    {
-                        $message = "Could not find a group with id $($groupId) specified in the local administrators. Skipping group!"
-                        $this.LogError($_, $message)
-                        continue
-                    }
-                }
+                $localAdminsRegisteringUsersValue = $this.GetUserNames($getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.users, 'the local administrators')
+                $localAdminsRegisteringGroupsValue = $this.GetGroupNames($getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.groups, 'the local administrators')
             }
 
             $azureADRegistrationUsersValue = @()
             $azureADRegistrationGroupsValue = @()
             if ($getValue.AzureADRegistration.AllowedToRegister.'@odata.type' -eq '#microsoft.graph.enumeratedDeviceRegistrationMembership')
             {
-                foreach ($userId in $getValue.AzureADRegistration.AllowedToRegister.users)
-                {
-                    try
-                    {
-                        $userInfo = Get-MgUser -UserId $userId -ErrorAction Stop
-                        $azureADRegistrationUsersValue += $userInfo.UserPrincipalName
-                    }
-                    catch
-                    {
-                        $message = "Could not find a user with id $($userId) specified in AllowedToRegister. Skipping user!"
-                        $this.LogError($_, $message)
-                        continue
-                    }
-                }
-
-                foreach ($groupId in $getValue.AzureADRegistration.AllowedToRegister.groups)
-                {
-                    try
-                    {
-                        $groupInfo = Get-MgGroup -GroupId $groupId -ErrorAction Stop
-                        $azureADRegistrationGroupsValue += $groupInfo.DisplayName
-                    }
-                    catch
-                    {
-                        $message = "Could not find a group with id $($groupId) specified in AllowedToRegister. Skipping group!"
-                        $this.LogError($_, $message)
-                        continue
-                    }
-                }
+                $azureADRegistrationUsersValue = $this.GetUserNames($getValue.AzureADRegistration.AllowedToRegister.users, 'AllowedToRegister')
+                $azureADRegistrationGroupsValue = $this.GetGroupNames($getValue.AzureADRegistration.AllowedToRegister.groups, 'AllowedToRegister')
             }
 
             $azureADRegistrationValue = @{
@@ -280,10 +199,6 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        $azureADRegistrationAllowedUsers = $null
-        $localAdminAllowedGroups = $null
-        $localAdminAllowedUsers = $null
-        $azureADRegistrationAllowedGroups = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -320,34 +235,10 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             }
         }
 
-        $azureADRegistrationAllowedToRegister = '#microsoft.graph.noDeviceRegistrationMembership'
-        if ($this.AzureADAllowedToJoin -eq 'All')
-        {
-            $azureADRegistrationAllowedToRegister = '#microsoft.graph.allDeviceRegistrationMembership'
-        }
-        elseif ($this.AzureADAllowedToJoin -eq 'Selected')
-        {
-            $azureADRegistrationAllowedToRegister = '#microsoft.graph.enumeratedDeviceRegistrationMembership'
-
-            $azureADRegistrationAllowedUsers = @()
-            foreach ($user in $this.AzureADAllowedToJoinUsers)
-            {
-                $userInfo = Get-MgUser -UserId $user
-                $azureADRegistrationAllowedUsers += $userInfo.Id
-            }
-
-            $azureADRegistrationAllowedGroups = @()
-            foreach ($group in $this.AzureADAllowedToJoinGroups)
-            {
-                $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($group -replace "'", "''")'"
-                $azureADRegistrationAllowedGroups += $groupInfo.Id
-            }
-        }
+        $allowedToJoin = $this.GetMembership($this.GetMembershipType($this.AzureADAllowedToJoin), $this.AzureADAllowedToJoinUsers, $this.AzureADAllowedToJoinGroups)
 
         $azureADRegistrationIsAdminConfigurable = $false
         $azureADRegistrationAllowedToRegisterType = '#microsoft.graph.allDeviceRegistrationMembership'
-        $azureADRegistrationAllowedToRegisterUsers = $null
-        $azureADRegistrationAllowedToRegisterGroups = $null
         if ($null -ne $this.AzureADRegistration)
         {
             if ($null -ne $this.AzureADRegistration.IsAdminConfigurable)
@@ -359,48 +250,9 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             {
                 $azureADRegistrationAllowedToRegisterType = $this.AzureADRegistration.AllowedToRegister.odataType
             }
-
-            if ($azureADRegistrationAllowedToRegisterType -eq '#microsoft.graph.enumeratedDeviceRegistrationMembership')
-            {
-                $azureADRegistrationAllowedToRegisterUsers = @()
-                foreach ($user in $this.AzureADRegistration.AllowedToRegister.Users)
-                {
-                    $userInfo = Get-MgUser -UserId $user
-                    $azureADRegistrationAllowedToRegisterUsers += $userInfo.Id
-                }
-
-                $azureADRegistrationAllowedToRegisterGroups = @()
-                foreach ($group in $this.AzureADRegistration.AllowedToRegister.Groups)
-                {
-                    $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($group -replace "'", "''")'"
-                    $azureADRegistrationAllowedToRegisterGroups += $groupInfo.Id
-                }
-            }
         }
-
-        $localAdminAllowedMode = '#microsoft.graph.noDeviceRegistrationMembership'
-        if ($this.AzureAdJoinLocalAdminsRegisteringMode -eq 'All')
-        {
-            $localAdminAllowedMode = '#microsoft.graph.allDeviceRegistrationMembership'
-        }
-        elseif ($this.AzureAdJoinLocalAdminsRegisteringMode -eq 'Selected')
-        {
-            $localAdminAllowedMode = '#microsoft.graph.enumeratedDeviceRegistrationMembership'
-
-            $localAdminAllowedUsers = @()
-            foreach ($user in $this.AzureAdJoinLocalAdminsRegisteringUsers)
-            {
-                $userInfo = Get-MgUser -UserId $user
-                $localAdminAllowedUsers += $userInfo.Id
-            }
-
-            $localAdminAllowedGroups = @()
-            foreach ($group in $this.AzureAdJoinLocalAdminsRegisteringGroups)
-            {
-                $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($group -replace "'", "''")'"
-                $localAdminAllowedGroups += $groupInfo.Id
-            }
-        }
+        $allowedToRegister = $this.GetMembership($azureADRegistrationAllowedToRegisterType, $this.AzureADRegistration.AllowedToRegister.Users, $this.AzureADRegistration.AllowedToRegister.Groups)
+        $registeringUsers = $this.GetMembership($this.GetMembershipType($this.AzureAdJoinLocalAdminsRegisteringMode), $this.AzureAdJoinLocalAdminsRegisteringUsers, $this.AzureAdJoinLocalAdminsRegisteringGroups)
 
         $multiFactorAuthConfigurationValue = $this.MultiFactorAuthConfiguration
         if ([System.String]::IsNullOrEmpty($multiFactorAuthConfigurationValue))
@@ -413,18 +265,10 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             multiFactorAuthConfiguration = $multiFactorAuthConfigurationValue
             azureADJoin                  = @{
                 isAdminConfigurable = $this.AzureADJoinIsAdminConfigurable
-                allowedToJoin       = @{
-                    '@odata.type' = $azureADRegistrationAllowedToRegister
-                    users         = $azureADRegistrationAllowedUsers
-                    groups        = $azureADRegistrationAllowedGroups
-                }
+                allowedToJoin       = $allowedToJoin
                 localAdmins         = @{
                     enableGlobalAdmins = $this.LocalAdminsEnableGlobalAdmins
-                    registeringUsers   = @{
-                        '@odata.type' = $localAdminAllowedMode
-                        users         = $localAdminAllowedUsers
-                        groups        = $localAdminAllowedGroups
-                    }
+                    registeringUsers   = $registeringUsers
                 }
             }
             localAdminPassword           = @{
@@ -432,11 +276,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             }
             azureADRegistration          = @{
                 isAdminConfigurable = $azureADRegistrationIsAdminConfigurable
-                allowedToRegister   = @{
-                    '@odata.type' = $azureADRegistrationAllowedToRegisterType
-                    users         = $azureADRegistrationAllowedToRegisterUsers
-                    groups        = $azureADRegistrationAllowedToRegisterGroups
-                }
+                allowedToRegister   = $allowedToRegister
             }
         }
         $uri = '/beta/policies/deviceRegistrationPolicy'
@@ -508,6 +348,81 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
                 throw
             }
         }
+    }
+
+    hidden [System.String[]] GetUserNames([System.String[]] $UserIds, [System.String] $Location)
+    {
+        $names = @()
+        foreach ($userId in $UserIds)
+        {
+            try
+            {
+                $names += (Get-MgUser -UserId $userId -ErrorAction Stop).UserPrincipalName
+            }
+            catch
+            {
+                $this.LogError($_, "Could not find a user with id $userId specified in $Location. Skipping user!")
+            }
+        }
+
+        return $names
+    }
+
+    hidden [System.String[]] GetGroupNames([System.String[]] $GroupIds, [System.String] $Location)
+    {
+        $names = @()
+        foreach ($groupId in $GroupIds)
+        {
+            try
+            {
+                $names += (Get-MgGroup -GroupId $groupId -ErrorAction Stop).DisplayName
+            }
+            catch
+            {
+                $this.LogError($_, "Could not find a group with id $groupId specified in $Location. Skipping group!")
+            }
+        }
+
+        return $names
+    }
+
+    hidden [System.String] GetMembershipType([System.String] $Mode)
+    {
+        if ($Mode -eq 'All')
+        {
+            return '#microsoft.graph.allDeviceRegistrationMembership'
+        }
+        if ($Mode -eq 'Selected')
+        {
+            return '#microsoft.graph.enumeratedDeviceRegistrationMembership'
+        }
+
+        return '#microsoft.graph.noDeviceRegistrationMembership'
+    }
+
+    # Returns the membership for the request body. Users and groups only apply to the enumerated type.
+    hidden [System.Collections.Hashtable] GetMembership([System.String] $MembershipType, [System.String[]] $Users, [System.String[]] $Groups)
+    {
+        $membership = @{
+            '@odata.type' = $MembershipType
+            users         = $null
+            groups        = $null
+        }
+        if ($MembershipType -eq '#microsoft.graph.enumeratedDeviceRegistrationMembership')
+        {
+            $membership.users = @()
+            foreach ($user in $Users)
+            {
+                $membership.users += (Get-MgUser -UserId $user).Id
+            }
+            $membership.groups = @()
+            foreach ($group in $Groups)
+            {
+                $membership.groups += (Get-MgGroup -Filter "DisplayName eq '$($group -replace "'", "''")'").Id
+            }
+        }
+
+        return $membership
     }
 }
 
