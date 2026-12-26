@@ -491,45 +491,43 @@ class AADApplication : M365DSCResourceBase
 
             #region OnPremisesPublishing & TokenLifetimePolicies
             $onPremisesPublishingValue = [ordered]@{}
-            $oppInfo = $null
-
-            try
+            $batchRequests = @(
+                @{
+                    id     = 'onPremisesPublishing'
+                    method = 'GET'
+                    url    = "/applications/$($AADApp.Id)/onPremisesPublishing"
+                }
+                @{
+                    id     = 'tokenLifetimePolicies'
+                    method = 'GET'
+                    url    = "/applications/$($AADApp.Id)/tokenLifetimePolicies"
+                }
+            )
+            $batchResponses = $null
+            $navigationCache = $this.ResourceCache['NavigationCache']
+            if ($null -ne $navigationCache -and $navigationCache.ContainsKey([System.String]$AADApp.Id))
             {
-                $batchRequests = @(
-                    @{
-                        id     = 'onPremisesPublishing'
-                        method = 'GET'
-                        url    = "/applications/$($AADApp.Id)/onPremisesPublishing"
-                    }
-                    @{
-                        id     = 'tokenLifetimePolicies'
-                        method = 'GET'
-                        url    = "/applications/$($AADApp.Id)/tokenLifetimePolicies"
-                    }
-                )
-                $batchResponses = $null
-                $navigationCache = $this.ResourceCache['NavigationCache']
-                if ($null -ne $navigationCache -and $navigationCache.ContainsKey([System.String]$AADApp.Id))
-                {
-                    $batchResponses = $navigationCache[[System.String]$AADApp.Id]
-                }
-                if ($null -eq $batchResponses)
-                {
-                    $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-                }
+                $batchResponses = $navigationCache[[System.String]$AADApp.Id]
+            }
+            if ($null -eq $batchResponses)
+            {
+                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheckForUrl '*/onPremisesPublishing'
+            }
 
-                $oppInfo = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'onPremisesPublishing' }).body.value
-                $lifetimePolicy = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'tokenLifetimePolicies' }).body.value | Select-Object -First 1
+            $oppInfo = ($batchResponses | Where-Object -Property id -EQ 'onPremisesPublishing').body.value
+            $lifetimePolicy = ($batchResponses | Where-Object -Property id -EQ 'tokenLifetimePolicies').body.value | Select-Object -First 1
 
-                if (-not [System.String]::IsNullOrEmpty($AADApp.Info.LogoUrl))
+            if (-not [System.String]::IsNullOrEmpty($AADApp.Info.LogoUrl))
+            {
+                try
                 {
                     $logoResponse = Invoke-WebRequest -Uri $AADApp.Info.LogoUrl -Method Get -UseBasicParsing -TimeoutSec 10 -ErrorAction SilentlyContinue
                     $logoResponse = [System.Convert]::ToBase64String($logoResponse.Content)
                 }
-            }
-            catch
-            {
-                Write-Verbose -Message "On-premises publishing is not enabled for App {$($AADApp.DisplayName)}"
+                catch
+                {
+                    Write-Verbose -Message "Could not read the logo of App {$($AADApp.DisplayName)}"
+                }
             }
 
             if ($null -ne $oppInfo)
@@ -1632,7 +1630,7 @@ class AADApplication : M365DSCResourceBase
         $responses = $null
         try
         {
-            $responses = Invoke-M365DSCGraphBatchRequest -Requests $requests.ToArray()
+            $responses = Invoke-M365DSCGraphBatchRequest -Requests $requests.ToArray() -SkipErrorCheckForUrl '*/onPremisesPublishing'
         }
         catch
         {
@@ -1746,12 +1744,12 @@ class AADApplication : M365DSCResourceBase
                 $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests.ToArray()
                 if (-not $resolvedOwnServicePrincipal)
                 {
-                    $appServicePrincipal = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'AppServicePrincipal' }).body.value
+                    $appServicePrincipal = ($batchResponses | Where-Object -Property id -EQ 'AppServicePrincipal').body.value | Select-Object -First 1
                 }
 
                 foreach ($pendingApiId in $pendingApiIds)
                 {
-                    $sourceApi = ($batchResponses | Where-Object -FilterScript { $_.id -eq "SourceAPI|$pendingApiId" }).body.value
+                    $sourceApi = ($batchResponses | Where-Object -Property id -EQ "SourceAPI|$pendingApiId").body.value
                     if ([System.String]::IsNullOrEmpty($sourceApi))
                     {
                         Write-Warning -Message "Could not find the Service Principal for API with AppId {$pendingApiId}. Using ResourceAppId as the identifier in the exported configuration."

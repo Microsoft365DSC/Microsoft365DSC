@@ -256,6 +256,12 @@ class AADPIMGroupSetting : M365DSCResourceBase
                 $GroupId = (Get-MgGroup -Filter $groupFilter).Id
             }
 
+            if ([System.String]::IsNullOrEmpty($GroupId))
+            {
+                Write-Verbose -Message "Could not find the group {$($this.DisplayName)}"
+                return $this.AsResult($this.GetBoundParameters())
+            }
+
             $policyFilter = "scopeId eq '$groupId' and scopeType eq 'Group' and roleDefinitionId eq '$($this.RoleDefinitionId)'"
             $policyResponses = Invoke-M365DSCGraphBatchRequest -AsList -Requests @(@{
                     id     = $groupId

@@ -195,20 +195,20 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             @{
                 id     = 'user'
                 method = 'GET'
-                url    = "/users/$($this.Principal)?`$select=id,userPrincipalName,displayName"
+                url    = "/users/$([System.Uri]::EscapeDataString($this.Principal))?`$select=id,userPrincipalName,displayName"
             }
             @{
                 id     = 'group'
                 method = 'GET'
-                url    = "/groups?`$filter=displayName eq '$($this.Principal -replace "'", "''")'&`$select=id,displayName"
+                url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($this.Principal.Replace("'", "''")))'&`$select=id,displayName"
             }
             @{
                 id     = 'servicePrincipal'
                 method = 'GET'
-                url    = "/servicePrincipals?`$filter=displayName eq '$($this.Principal -replace "'", "''")'&`$select=id,displayName"
+                url    = "/servicePrincipals?`$filter=displayName eq '$([System.Uri]::EscapeDataString($this.Principal.Replace("'", "''")))'&`$select=id,displayName"
             }
         )
-        $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
+        $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheck
 
         $objectId = $null
         foreach ($response in $batchResponses)

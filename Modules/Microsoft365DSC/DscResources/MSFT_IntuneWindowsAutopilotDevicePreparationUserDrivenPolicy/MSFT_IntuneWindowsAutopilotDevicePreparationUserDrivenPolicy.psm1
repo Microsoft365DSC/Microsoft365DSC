@@ -296,7 +296,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
                 $batchRequestsScripts += @{
                     id = $script
                     method = 'GET'
-                    url = "/deviceManagement/deviceManagementScripts?`$filter=displayName eq '$($script -replace "'", "''")'&`$select=id,displayName"
+                    url = "/deviceManagement/deviceManagementScripts?`$filter=displayName eq '$([System.Uri]::EscapeDataString($script.Replace("'", "''")))'&`$select=id,displayName"
                 }
             }
             $batchResponsesScripts = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsScripts
@@ -318,7 +318,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
                 $batchRequestsApps += @{
                     id = $app
                     method = 'GET'
-                    url = "/deviceAppManagement/mobileApps?`$filter=displayName eq '$($app -replace "'", "''")'&`$select=id,displayName"
+                    url = "/deviceAppManagement/mobileApps?`$filter=displayName eq '$([System.Uri]::EscapeDataString($app.Replace("'", "''")))'&`$select=id,displayName"
                 }
             }
             $batchResponsesApps = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsApps

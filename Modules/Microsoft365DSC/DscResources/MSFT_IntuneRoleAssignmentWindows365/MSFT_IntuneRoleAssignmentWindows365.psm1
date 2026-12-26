@@ -255,7 +255,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCIntuneResourceBase
                     $batchRequests += @{
                         id     = $name
                         method = 'GET'
-                        url    = "/groups?`$filter=displayName eq '$($name -replace "'", "''")'&`$select=id,displayName"
+                        url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($name.Replace("'", "''")))'&`$select=id,displayName"
                     }
                 }
                 $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
@@ -285,7 +285,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCIntuneResourceBase
                     $batchRequests += @{
                         id     = $name
                         method = 'GET'
-                        url    = "/groups?`$filter=displayName eq '$($name -replace "'", "''")'&`$select=id,displayName"
+                        url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($name.Replace("'", "''")))'&`$select=id,displayName"
                     }
                 }
                 $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests

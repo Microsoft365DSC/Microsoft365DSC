@@ -4011,6 +4011,7 @@ function Invoke-M365DSCGraphRequest
 
 .DESCRIPTION
     Splits requests into batch payloads, sends them to Graph, detects throttling responses, and retries with reduced batch size when needed.
+    Throws when a request has no response or failed with another status than 404.
 
 .PARAMETER Requests
     An array of hashtables representing the requests to be sent in the batch.
@@ -4027,6 +4028,12 @@ function Invoke-M365DSCGraphRequest
 
 .PARAMETER BatchRequestSize
     Specifies maximum number of sub-requests per batch call.
+
+.PARAMETER SkipErrorCheckForUrl
+    Specifies a wildcard pattern for the request URLs that write a warning instead of throwing.
+
+.PARAMETER SkipErrorCheck
+    Returns all failed requests with their status instead of throwing.
 
 .EXAMPLE
     $requests = @(
@@ -4061,7 +4068,15 @@ function Invoke-M365DSCGraphBatchRequest
 
         [Parameter()]
         [System.Int32]
-        $BatchRequestSize = 20
+        $BatchRequestSize = 20,
+
+        [Parameter()]
+        [System.String]
+        $SkipErrorCheckForUrl,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $SkipErrorCheck
     )
 
     $mgxBatchCommand = Get-M365DSCMgxBatchCommand
@@ -4074,6 +4089,45 @@ function Invoke-M365DSCGraphBatchRequest
         $batchResponses = Invoke-M365DSCLegacyBatchRequest -Requests $Requests `
             -ThrottlingDelayInSeconds $ThrottlingDelayInSeconds `
             -BatchRequestSize $BatchRequestSize
+    }
+
+    if (-not $SkipErrorCheck)
+    {
+        $responsesById = @{}
+        foreach ($response in $batchResponses)
+        {
+            $responsesById[[System.String] $response.id] = $response
+        }
+
+        $skippedErrors = @()
+        foreach ($request in $Requests)
+        {
+            $errorMessage = ''
+            $response = $responsesById[[System.String] $request.id]
+            if ($null -eq $response)
+            {
+                $errorMessage = "didn't return any response."
+            }
+            elseif ($response.status -ne 404 -and ($response.status -lt 200 -or $response.status -ge 400))
+            {
+                $errorMessage = "failed with status '$($response.status)'. $($response.body.error.message)"
+            }
+
+            if ([System.String]::IsNullOrEmpty($errorMessage))
+            {
+                continue
+            }
+            if ($request.url -notlike $SkipErrorCheckForUrl)
+            {
+                throw "The batch request '$($request.url)' $errorMessage"
+            }
+            $skippedErrors += $errorMessage
+        }
+
+        if ($skippedErrors.Count -gt 0)
+        {
+            Write-Warning -Message "Could not read '$SkipErrorCheckForUrl' for $($skippedErrors.Count) object(s). The first request $($skippedErrors[0])"
+        }
     }
 
     if ($AsList)

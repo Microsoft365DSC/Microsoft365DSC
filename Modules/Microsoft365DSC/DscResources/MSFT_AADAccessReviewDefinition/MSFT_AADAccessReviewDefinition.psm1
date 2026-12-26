@@ -446,14 +446,12 @@ class AADAccessReviewDefinition : M365DSCResourceBase
             }
 
             $complexReviewers = @()
-            $allQueries = $getValue.Reviewers.Query
+            $reviewerQueries = @($getValue.Reviewers.Query | Where-Object -FilterScript {
+                    $_ -notlike './*' -and -not [System.String]::IsNullOrEmpty($_)
+                })
             $batchRequests = @()
-            foreach ($query in $($allQueries | Where-Object { $_ -notlike "*manager*" -and -not [System.String]::IsNullOrEmpty($_) }))
+            foreach ($query in $reviewerQueries)
             {
-                if ($query -like '*manager*')
-                {
-                    continue
-                }
                 $batchRequests += @{
                     id     = $query
                     method = 'GET'
@@ -824,7 +822,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
             $batchRequests += @{
                 id     = $identity.DisplayName
                 method = 'GET'
-                url    = "/$($collection)?`$filter=displayName eq '$($identity.DisplayName -replace "'", "''")'"
+                url    = "/$($collection)?`$filter=displayName eq '$([System.Uri]::EscapeDataString($identity.DisplayName.Replace("'", "''")))'"
             }
         }
 
