@@ -1030,7 +1030,7 @@ class AADUser : M365DSCResourceBase
                         {
                             $Results.Remove('AuthorizationInfo') | Out-Null
                         }
-                        $complexProperties = $this.ConvertComplexProperties($Results)
+                        $complexProperties = $this.ConvertComplexProperties($Results, @('CustomSecurityAttributes'))
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `

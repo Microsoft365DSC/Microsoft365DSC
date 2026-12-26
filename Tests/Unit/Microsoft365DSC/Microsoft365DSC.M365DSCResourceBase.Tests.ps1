@@ -688,23 +688,19 @@ Describe 'M365DSCResourceBase complex property export' {
         $results.IsSingleInstance | Should -Be 'Yes'
     }
 
-    It 'Keeps an empty collection only when requested' {
+    It 'Keeps an empty collection unless it is omitted' {
         $results = $Script:PolicyConfig.ToHashtable()
         $null = $Script:PolicyConfig.ConvertComplexProperties($results)
-        $results.ContainsKey('SiteGroups') | Should -BeFalse
-
-        $results = $Script:PolicyConfig.ToHashtable()
-        $null = $Script:PolicyConfig.ConvertComplexProperties($results, $true)
         $results.ContainsKey('SiteGroups') | Should -BeTrue
         $results.SiteGroups.Count | Should -Be 0
 
         $results = $Script:PolicyConfig.ToHashtable()
-        $null = $Script:PolicyConfig.ConvertComplexPropertiesKeepEmpty($results, @('UnallowedApp'))
-        $results.ContainsKey('SiteGroups') | Should -BeFalse
+        $null = $Script:PolicyConfig.ConvertComplexProperties($results, @('UnallowedApp'))
+        $results.ContainsKey('SiteGroups') | Should -BeTrue
 
         $results = $Script:PolicyConfig.ToHashtable()
-        $null = $Script:PolicyConfig.ConvertComplexPropertiesKeepEmpty($results, @('SiteGroups'))
-        $results.ContainsKey('SiteGroups') | Should -BeTrue
+        $null = $Script:PolicyConfig.ConvertComplexProperties($results, @('SiteGroups'))
+        $results.ContainsKey('SiteGroups') | Should -BeFalse
     }
 
     It 'Accepts the missing results of an instance that failed to export' {

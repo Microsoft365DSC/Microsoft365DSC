@@ -399,7 +399,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport($params)
 
-                $complexProperties = $this.ConvertComplexProperties($Results, $true)
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

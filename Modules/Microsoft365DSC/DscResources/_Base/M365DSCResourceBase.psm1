@@ -1487,23 +1487,12 @@ class M365DSCResourceBase
 
     hidden [System.String[]] ConvertComplexProperties([System.Collections.Hashtable] $Results)
     {
-        return $this.ConvertComplexPropertiesKeepEmpty($Results, @())
-    }
-
-    hidden [System.String[]] ConvertComplexProperties([System.Collections.Hashtable] $Results, [System.Boolean] $KeepEmptyCollections)
-    {
-        $keepEmptyProperties = @()
-        if ($KeepEmptyCollections)
-        {
-            $keepEmptyProperties = $this.GetSchemaPropertyNames()
-        }
-
-        return $this.ConvertComplexPropertiesKeepEmpty($Results, $keepEmptyProperties)
+        return $this.ConvertComplexProperties($Results, @())
     }
 
     # Replaces the complex properties in the export results with their DSC text and returns the names of all complex properties.
-    # A property without content is removed. An empty collection stays in the results if KeepEmptyProperties contains its name.
-    hidden [System.String[]] ConvertComplexPropertiesKeepEmpty([System.Collections.Hashtable] $Results, [System.String[]] $KeepEmptyProperties)
+    # A property without content is removed. An empty list stays in the results unless OmittedEmptyProperties contains its name.
+    hidden [System.String[]] ConvertComplexProperties([System.Collections.Hashtable] $Results, [System.String[]] $OmittedEmptyProperties)
     {
         $propertyNames = @()
         foreach ($meta in $this._info.Meta.Values)
@@ -1516,12 +1505,18 @@ class M365DSCResourceBase
             $propertyName = $meta.Property.Name
             $propertyNames += $propertyName
             $value = $Results.$propertyName
-            if ($null -eq $value -or ($value -is [System.Array] -and $value.Length -eq 0 -and $propertyName -in $KeepEmptyProperties))
+            if ($null -eq $value)
             {
                 continue
             }
 
             $complexType = $meta.PropertyType
+            $isEmptyList = $complexType.IsArray -and $value -is [System.Array] -and $value.Length -eq 0
+            if ($isEmptyList -and $propertyName -notin $OmittedEmptyProperties)
+            {
+                continue
+            }
+
             if ($complexType.IsArray)
             {
                 $complexType = $complexType.GetElementType()

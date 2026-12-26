@@ -305,7 +305,7 @@ class IntuneDeviceConfigurationNetworkBoundaryPolicyWindows10 : M365DSCResourceB
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

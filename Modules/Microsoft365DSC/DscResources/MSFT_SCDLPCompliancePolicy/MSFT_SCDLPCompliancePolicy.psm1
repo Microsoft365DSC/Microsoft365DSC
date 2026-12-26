@@ -403,7 +403,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport(@{ Name = $policy.Name })
-                $complexProperties = $this.ConvertComplexProperties($Results, $true)
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `

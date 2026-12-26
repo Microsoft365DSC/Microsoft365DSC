@@ -1099,7 +1099,7 @@ class AADGroup : M365DSCResourceBase
                 $this.ExportedInstance = $group
                 $Results = $this.GetForExport($Params)
 
-                $complexProperties = $this.ConvertComplexProperties($Results)
+                $complexProperties = $this.ConvertComplexProperties($Results, @('AssignedLicenses'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

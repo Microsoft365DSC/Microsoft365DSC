@@ -1543,7 +1543,7 @@ class IntuneDeviceConfigurationEndpointProtectionPolicyWindows10 : M365DSCResour
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($params)
 
-                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
+                $complexProperties = $this.ConvertComplexProperties($Results, @('FirewallRules'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

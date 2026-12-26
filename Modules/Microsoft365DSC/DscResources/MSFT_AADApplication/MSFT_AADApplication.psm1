@@ -1483,14 +1483,7 @@ class AADApplication : M365DSCResourceBase
                         {
                             $Results.Remove('OnPremisesPublishing') | Out-Null
                         }
-                        foreach ($propertyName in @('AppRoles', 'KeyCredentials', 'PasswordCredentials'))
-                        {
-                            if ($Results.$propertyName.Count -eq 0)
-                            {
-                                $Results.Remove($propertyName) | Out-Null
-                            }
-                        }
-                        $complexProperties = $this.ConvertComplexProperties($Results, $true)
+                        $complexProperties = $this.ConvertComplexProperties($Results, @('KeyCredentials', 'PasswordCredentials'))
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
@@ -1893,11 +1886,6 @@ class AADApplication : M365DSCResourceBase
                 $permissionResults += $currentPermission
             }
             $i++
-        }
-
-        if ($permissionResults.Count -eq 0)
-        {
-            return $null
         }
 
         return $permissionResults

@@ -476,7 +476,7 @@ class SCLabelPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport(@{ Name = $policy.Name })
 
-                $complexProperties = $this.ConvertComplexProperties($Results)
+                $complexProperties = $this.ConvertComplexProperties($Results, @('AdvancedSettings'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
