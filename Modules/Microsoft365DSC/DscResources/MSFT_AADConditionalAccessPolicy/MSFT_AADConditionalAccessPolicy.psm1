@@ -363,19 +363,14 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     if ($IncludeUserGUID -notin 'GuestsOrExternalUsers', 'All', 'None')
                     {
-                        $IncludeUser = $null
-                        try
-                        {
-                            $IncludeUser = (Get-MgUser -UserId $IncludeUserGUID -ErrorAction Stop).userprincipalname
-                        }
-                        catch
-                        {
-                            Write-Warning -Message "Couldn't find IncludedUser '$IncludeUserGUID', that is defined in policy '$PolicyDisplayName'. Skipping user."
-                            continue
-                        }
+                        $IncludeUser = (Get-MgUser -UserId $IncludeUserGUID -ErrorAction SilentlyContinue).UserPrincipalName
                         if ($IncludeUser)
                         {
                             $includeUsersValue += $IncludeUser
+                        }
+                        else
+                        {
+                            Write-Warning -Message "Couldn't find IncludedUser '$IncludeUserGUID', that is defined in policy '$PolicyDisplayName'. Skipping user."
                         }
                     }
                     else
@@ -394,19 +389,14 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     if ($ExcludedUser -notin 'GuestsOrExternalUsers', 'All', 'None')
                     {
-                        $ExcludeUser = $null
-                        try
-                        {
-                            $ExcludeUser = (Get-MgUser -UserId $ExcludedUser -ErrorAction Stop).UserPrincipalName
-                        }
-                        catch
-                        {
-                            Write-Warning -Message "Couldn't find ExcludedUser '$ExcludedUser', that is defined in policy '$PolicyDisplayName'. Skipping user."
-                            continue
-                        }
+                        $ExcludeUser = (Get-MgUser -UserId $ExcludedUser -ErrorAction SilentlyContinue).UserPrincipalName
                         if ($ExcludeUser)
                         {
                             $excludeUsersValue += $ExcludeUser
+                        }
+                        else
+                        {
+                            Write-Warning -Message "Couldn't find ExcludedUser '$ExcludedUser', that is defined in policy '$PolicyDisplayName'. Skipping user."
                         }
                     }
                     else
@@ -423,19 +413,14 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($IncludeGroupGUID in $Policy.Conditions.Users.IncludeGroups)
                 {
-                    $IncludeGroup = $null
-                    try
-                    {
-                        $IncludeGroup = (Get-MgGroup -GroupId $IncludeGroupGUID -ErrorAction Stop).displayname
-                    }
-                    catch
-                    {
-                        Write-Warning -Message "Couldn't find IncludedGroup '$IncludeGroupGUID', that is defined in policy '$PolicyDisplayName'. Skipping group."
-                        continue
-                    }
+                    $IncludeGroup = (Get-MgGroup -GroupId $IncludeGroupGUID -ErrorAction SilentlyContinue).DisplayName
                     if ($IncludeGroup)
                     {
                         $includeGroupsValue += $IncludeGroup
+                    }
+                    else
+                    {
+                        Write-Warning -Message "Couldn't find IncludedGroup '$IncludeGroupGUID', that is defined in policy '$PolicyDisplayName'. Skipping group."
                     }
                 }
             }
@@ -447,19 +432,14 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($ExcludeGroupGUID in $Policy.Conditions.Users.ExcludeGroups)
                 {
-                    $ExcludeGroup = $null
-                    try
-                    {
-                        $ExcludeGroup = (Get-MgGroup -GroupId $ExcludeGroupGUID -ErrorAction Stop).displayname
-                    }
-                    catch
-                    {
-                        Write-Warning -Message "Couldn't find ExcludedGroup '$ExcludeGroupGUID', that is defined in policy '$PolicyDisplayName'. Skipping group."
-                        continue
-                    }
+                    $ExcludeGroup = (Get-MgGroup -GroupId $ExcludeGroupGUID -ErrorAction SilentlyContinue).DisplayName
                     if ($ExcludeGroup)
                     {
                         $excludeGroupsValue += $ExcludeGroup
+                    }
+                    else
+                    {
+                        Write-Warning -Message "Couldn't find ExcludedGroup '$ExcludeGroupGUID', that is defined in policy '$PolicyDisplayName'. Skipping group."
                     }
                 }
             }

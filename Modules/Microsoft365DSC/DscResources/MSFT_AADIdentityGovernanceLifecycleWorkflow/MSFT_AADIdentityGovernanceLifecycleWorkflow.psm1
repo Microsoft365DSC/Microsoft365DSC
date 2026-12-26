@@ -411,7 +411,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
     # Writes a warning when the license is missing. Every other error is logged and thrown.
     hidden [void] HandleWorkflowError([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $Message)
     {
-        if ($ErrorRecord.ErrorDetails.Message -like '*Insufficient license *')
+        if ("$($ErrorRecord.Exception.Message) $($ErrorRecord.ErrorDetails.Message)" -like '*Insufficient license *')
         {
             Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
             return

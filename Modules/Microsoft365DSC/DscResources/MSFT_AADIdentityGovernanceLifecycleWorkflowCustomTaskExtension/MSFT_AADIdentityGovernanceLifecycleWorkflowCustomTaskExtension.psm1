@@ -111,7 +111,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                 }
                 catch
                 {
-                    if ($_.ErrorDetails.Message -like '*Insufficient license *')
+                    if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
                     {
                         Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
                     }
@@ -245,7 +245,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
+                if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
                 {
                     Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
                 }
@@ -267,7 +267,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
+                if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
                 {
                     Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
                 }
@@ -290,7 +290,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
+                if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
                 {
                     Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
                 }

@@ -423,17 +423,10 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
                 continue
             }
 
-            try
+            $directoryObject = Get-MgUser -UserId $sponsor -ErrorAction SilentlyContinue
+            if ($null -eq $directoryObject)
             {
-                $directoryObject = Get-MgUser -UserId $sponsor -ErrorAction SilentlyContinue
-                if ($null -eq $directoryObject)
-                {
-                    $directoryObject = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue
-                }
-            }
-            catch
-            {
-                $directoryObject = $null
+                $directoryObject = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue
             }
 
             if ($null -eq $directoryObject)

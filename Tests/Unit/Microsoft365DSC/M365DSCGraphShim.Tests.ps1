@@ -207,8 +207,11 @@ Describe 'M365DSCGraphShim' {
             $Script:FailedMessage = 'The request failed.'
             $Script:FailedStatus = 404
             Invoke-M365DSCGraphRequest -Uri '/beta/groups/1' -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
-            $Script:FailedStatus = 403
+            $Script:FailedStatus = 400
+            Invoke-M365DSCGraphRequest -Uri '/beta/groups/1' -SingleItem -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
             { Invoke-M365DSCGraphRequest -Uri '/beta/groups/1' -ErrorAction SilentlyContinue } | Should -Throw $Script:FailedMessage
+            $Script:FailedStatus = 403
+            { Invoke-M365DSCGraphRequest -Uri '/beta/groups/1' -SingleItem -ErrorAction SilentlyContinue } | Should -Throw $Script:FailedMessage
         }
     }
 

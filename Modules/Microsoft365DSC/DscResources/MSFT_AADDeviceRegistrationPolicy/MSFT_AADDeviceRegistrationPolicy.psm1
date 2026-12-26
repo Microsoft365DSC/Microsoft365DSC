@@ -362,6 +362,10 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             }
             catch
             {
+                if (-not (Test-M365DSCNotFoundError -ErrorRecord $_))
+                {
+                    throw
+                }
                 $this.LogError($_, "Could not find a user with id $userId specified in $Location. Skipping user!")
             }
         }
@@ -380,6 +384,10 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             }
             catch
             {
+                if (-not (Test-M365DSCNotFoundError -ErrorRecord $_))
+                {
+                    throw
+                }
                 $this.LogError($_, "Could not find a group with id $groupId specified in $Location. Skipping group!")
             }
         }

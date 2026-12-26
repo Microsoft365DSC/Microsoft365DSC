@@ -121,15 +121,8 @@ class IntuneAppConfigurationPolicy : M365DSCIntuneResourceBase
                 {
                     Write-Verbose -Message "Could not find the Intune App Configuration Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-                    try
-                    {
-                        $configPolicy = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ExpandProperty 'Apps' `
-                            -ErrorAction Stop
-                    }
-                    catch
-                    {
-                        $configPolicy = $null
-                    }
+                    $configPolicy = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ExpandProperty 'Apps' `
+                        -ErrorAction Stop
 
                     if ($null -eq $configPolicy)
                     {

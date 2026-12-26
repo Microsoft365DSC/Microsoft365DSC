@@ -106,27 +106,20 @@ class PlannerPlan : M365DSCResourceBase
             $plan = $null
             foreach ($group in $AllGroups)
             {
-                try
+                Write-Verbose -Message "Scanning Group {$($group.DisplayName)} for plan {$($this.Title)}"
+                $plan = Get-MgGroupPlannerPlan -GroupId $group.Id | Where-Object -Property Title -EQ $this.Title
+                if ($null -ne $plan)
                 {
-                    Write-Verbose -Message "Scanning Group {$($group.DisplayName)} for plan {$($this.Title)}"
-                    $plan = Get-MgGroupPlannerPlan -GroupId $group.Id | Where-Object -FilterScript { $_.Title -eq $this.Title }
-                    if ($null -ne $plan)
+                    Write-Verbose -Message 'Found Plan.'
+                    if ($UsedID)
                     {
-                        Write-Verbose -Message 'Found Plan.'
-                        if ($UsedID)
-                        {
-                            $OwnerGroupValue = $group.Id
-                        }
-                        else
-                        {
-                            $OwnerGroupValue = $group.DisplayName
-                        }
-                        break
+                        $OwnerGroupValue = $group.Id
                     }
-                }
-                catch
-                {
-                    $this.LogError($_, 'Error retrieving data:')
+                    else
+                    {
+                        $OwnerGroupValue = $group.DisplayName
+                    }
+                    break
                 }
             }
 

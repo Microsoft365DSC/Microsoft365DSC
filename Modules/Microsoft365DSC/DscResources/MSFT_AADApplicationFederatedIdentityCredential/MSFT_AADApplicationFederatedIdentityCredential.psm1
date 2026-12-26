@@ -103,34 +103,21 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 $application = $null
-                try
+                if (-not [System.String]::IsNullOrEmpty($this.ApplicationObjectId))
                 {
-                    if (-not [System.String]::IsNullOrEmpty($this.ApplicationObjectId))
-                    {
-                        [array]$application = Get-MgApplication `
-                            -ApplicationId $this.ApplicationObjectId `
-                            -Property @('id', 'displayName') `
-                            -ErrorAction Stop
-                    }
-                }
-                catch
-                {
-                    Write-Verbose -Message "Could not retrieve Azure AD application by ID {$($this.ApplicationObjectId)}"
+                    [array]$application = Get-MgApplication `
+                        -ApplicationId $this.ApplicationObjectId `
+                        -Property @('id', 'displayName') `
+                        -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $application)
                 {
-                    try
-                    {
-                        [array]$application = Get-MgApplication `
-                            -Filter "DisplayName eq '$($this.ApplicationDisplayName -replace "'", "''")'" `
-                            -Property @('id', 'displayName') `
-                            -ErrorAction Stop
-                    }
-                    catch
-                    {
-                        $this.LogError($_, 'Error retrieving application data:')
-                    }
+                    Write-Verbose -Message "Could not retrieve Azure AD application by ID {$($this.ApplicationObjectId)}"
+                    [array]$application = Get-MgApplication `
+                        -Filter "DisplayName eq '$($this.ApplicationDisplayName -replace "'", "''")'" `
+                        -Property @('id', 'displayName') `
+                        -ErrorAction Stop
                 }
 
                 if ($null -eq $application)
@@ -149,34 +136,21 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 $nullReturn.ApplicationDisplayName = $applicationDisplayNameValue
 
                 $federatedIdentityCredential = $null
-                try
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    if (-not [System.String]::IsNullOrEmpty($this.Id))
-                    {
-                        [array]$federatedIdentityCredential = Get-MgApplicationFederatedIdentityCredential `
-                            -ApplicationId $applicationObjectIdValue `
-                            -FederatedIdentityCredentialId $this.Id `
-                            -ErrorAction Stop
-                    }
-                }
-                catch
-                {
-                    Write-Verbose -Message "Could not retrieve federated identity credential by ID {$($this.Id)}"
+                    [array]$federatedIdentityCredential = Get-MgApplicationFederatedIdentityCredential `
+                        -ApplicationId $applicationObjectIdValue `
+                        -FederatedIdentityCredentialId $this.Id `
+                        -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $federatedIdentityCredential)
                 {
-                    try
-                    {
-                        [array]$federatedIdentityCredential = Get-MgApplicationFederatedIdentityCredential `
-                            -ApplicationId $applicationObjectIdValue `
-                            -Filter "name eq '$($this.Name -replace "'", "''")'" `
-                            -ErrorAction Stop
-                    }
-                    catch
-                    {
-                        $this.LogError($_, 'Error retrieving data:')
-                    }
+                    Write-Verbose -Message "Could not retrieve federated identity credential by ID {$($this.Id)}"
+                    [array]$federatedIdentityCredential = Get-MgApplicationFederatedIdentityCredential `
+                        -ApplicationId $applicationObjectIdValue `
+                        -Filter "name eq '$($this.Name -replace "'", "''")'" `
+                        -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $federatedIdentityCredential)

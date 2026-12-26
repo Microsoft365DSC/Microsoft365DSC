@@ -499,6 +499,11 @@
     other errors as a missing license.
   * Fixed an issue where failed reads from Microsoft Graph, for example because of missing
     permissions, were treated as missing objects.
+  * Fixed an issue where users and groups were left out of `AADConditionalAccessPolicy`,
+    `AADDeviceRegistrationPolicy`, `AADPIMGroupSetting` and `AADRoleSetting` when they
+    could not be read.
+  * Fixed an issue where changes that Microsoft Graph rejected were not reported by `Set()`
+    in several Defender, Entra ID, Intune and Viva Engagement resources in PowerShell 7.6.
 
 # 2.26.1223.1
 

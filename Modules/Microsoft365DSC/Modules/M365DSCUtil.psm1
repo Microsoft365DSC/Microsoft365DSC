@@ -3794,6 +3794,9 @@ function Get-M365DSCMgxRequestCommand
     Returns the response for an error status instead of throwing. Mgx exposes no equivalent that
     preserves the error body, so supplying this sends the request through the Microsoft Graph SDK.
 
+.PARAMETER SingleItem
+    Indicates that the request reads one object by id. A malformed id then counts as a missing object.
+
 .PARAMETER All
     Follows '@odata.nextLink' until the collection is complete and returns the first page with its
     value replaced by every item.
@@ -3838,6 +3841,10 @@ function Invoke-M365DSCGraphRequest
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
+        $SingleItem,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
         $All
     )
 
@@ -3852,7 +3859,8 @@ function Invoke-M365DSCGraphRequest
         }
         catch
         {
-            if (Test-M365DSCNotFoundError -ErrorRecord $_)
+            if ((Test-M365DSCNotFoundError -ErrorRecord $_) -or
+                ($SingleItem -and (Get-M365DSCErrorStatusCode -ErrorRecord $_) -eq 400))
             {
                 return $null
             }
@@ -3874,11 +3882,12 @@ function Invoke-M365DSCGraphRequest
     {
         if ($useMgx)
         {
+            # Mgx reads a literal {id} as a placeholder for pipeline input
             $invokeParams = @{
                 ApiVersion  = if ($currentUri -match '^/beta') { 'beta' } else { 'v1.0' }
                 Method      = $Method
-                Uri         = [regex]::Replace($currentUri, '^/beta|^/v1.0', '')
-                ErrorAction = $ErrorActionPreference
+                Uri         = [regex]::Replace($currentUri, '^/beta|^/v1.0', '') -replace '\{id\}', '%7Bid%7D'
+                ErrorAction = 'Stop'
             }
 
             if ($PSBoundParameters.ContainsKey('Body') -and $null -ne $Body)
@@ -3911,7 +3920,7 @@ function Invoke-M365DSCGraphRequest
             $invokeParams = @{
                 Method      = $Method
                 Uri         = $currentUri
-                ErrorAction = $ErrorActionPreference
+                ErrorAction = 'Stop'
             }
 
             if ($PSBoundParameters.ContainsKey('Body') -and $null -ne $Body)

@@ -28,7 +28,6 @@
     }
     AADApplicationFederatedIdentityCredential = @{
         Get      = 'ApplicationDisplayName'
-        GetError = '*'
         Create   = 'ApplicationDisplayName'
         Update   = @('ApplicationDisplayName', 'Name')
         Export   = '*'
@@ -184,7 +183,6 @@
         Export = @('GroupDisplayName', 'Id', 'PIMGroupRole', 'RuleType')
     }
     AADGroupLifecyclePolicy = @{
-        GetError    = '*'
         ExportError = '*'
     }
     AADGroupsNamingPolicy = @{
@@ -328,7 +326,6 @@
         Export  = '*'
     }
     AADTokenLifetimePolicy = @{
-        GetError = '*'
     }
     AADUser = @{
         Get    = @('LicenseAssignment', 'Manager', 'MemberOf', 'PhoneNumber', 'Roles', 'Sponsors')

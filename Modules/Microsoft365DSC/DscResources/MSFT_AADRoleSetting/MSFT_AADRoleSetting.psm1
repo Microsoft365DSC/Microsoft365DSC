@@ -296,11 +296,13 @@ class AADRoleSetting : M365DSCResourceBase
         }
         catch
         {
-            if ($_ -match 'The tenant needs an AAD Premium 2 license')
+            $errorMessage = "$($_.Exception.Message) $($_.ErrorDetails.Message)"
+            if ($errorMessage -like '*The tenant needs an AAD Premium 2 license*' -or $errorMessage -like '*The tenant needs to have Microsoft Entra*')
             {
                 Write-Warning -Message 'WARNING: AAD Premium License is required to get the role'
                 return $this.AsResult($nullReturn)
             }
+            throw
         }
 
         if ($null -eq $policyId)
@@ -340,23 +342,20 @@ class AADRoleSetting : M365DSCResourceBase
         [string[]]$ActivateApproverValue = @()
         foreach ($Item in $ActivateApprovers.id)
         {
-            try
+            $user = Get-MgUser -UserId $Item -ErrorAction SilentlyContinue
+            if ($null -ne $user)
             {
-                $user = Get-MgUser -UserId $Item -ErrorAction Stop
                 $ActivateApproverValue += $user.UserPrincipalName
+                continue
             }
-            catch
+
+            $group = Get-MgGroup -GroupId $Item -ErrorAction SilentlyContinue
+            if ($null -ne $group)
             {
-                try
-                {
-                    $group = Get-MgGroup -GroupId $Item -ErrorAction stop
-                    $ActivateApproverValue += $group.DisplayName
-                }
-                catch
-                {
-                    Write-Verbose -Message "Error: $($Error[0])"
-                }
+                $ActivateApproverValue += $group.DisplayName
+                continue
             }
+            Write-Verbose -Message "Could not find an approver with id {$Item}"
         }
         $PermanentEligibleAssignmentisExpirationRequiredValue = ($rule | Where-Object { $_.Id -eq 'Expiration_Admin_Eligibility' }).isExpirationRequired
         $ExpireEligibleAssignmentValue = ($rule | Where-Object { $_.Id -eq 'Expiration_Admin_Eligibility' }).maximumDuration

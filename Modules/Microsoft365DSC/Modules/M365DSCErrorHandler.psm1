@@ -699,6 +699,7 @@ function Wait-M365DSCCondition
 
 Export-ModuleMember -Function @(
     'Close-M365DSCPartialExport',
+    'Get-M365DSCErrorStatusCode',
     'Get-M365DSCExportSkipReason',
     'Invoke-M365DSCCommand',
     'Save-M365DSCPartialExport',
