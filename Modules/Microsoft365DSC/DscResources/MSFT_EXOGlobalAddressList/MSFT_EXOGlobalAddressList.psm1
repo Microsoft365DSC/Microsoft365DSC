@@ -228,49 +228,11 @@ class EXOGlobalAddressList : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        # RecipientFilter parameter cannot be used in combination with the IncludedRecipients parameter or any Conditional parameters (which are used to create precanned filters).
-        if ($this.RecipientFilter)
-        {
-            $NewGlobalAddressListParams = @{
-                Name            = $this.Name
-                RecipientFilter = $this.RecipientFilter
-                Confirm         = $false
-            }
+        $globalAddressListParams = @{
+            Name    = $this.Name
+            Confirm = $false
         }
-        else
-        {
-            $NewGlobalAddressListParams = @{
-                Name                         = $this.Name
-                ConditionalCompany           = $this.ConditionalCompany
-                ConditionalCustomAttribute1  = $this.ConditionalCustomAttribute1
-                ConditionalCustomAttribute10 = $this.ConditionalCustomAttribute10
-                ConditionalCustomAttribute11 = $this.ConditionalCustomAttribute11
-                ConditionalCustomAttribute12 = $this.ConditionalCustomAttribute12
-                ConditionalCustomAttribute13 = $this.ConditionalCustomAttribute13
-                ConditionalCustomAttribute14 = $this.ConditionalCustomAttribute14
-                ConditionalCustomAttribute15 = $this.ConditionalCustomAttribute15
-                ConditionalCustomAttribute2  = $this.ConditionalCustomAttribute2
-                ConditionalCustomAttribute3  = $this.ConditionalCustomAttribute3
-                ConditionalCustomAttribute4  = $this.ConditionalCustomAttribute4
-                ConditionalCustomAttribute5  = $this.ConditionalCustomAttribute5
-                ConditionalCustomAttribute6  = $this.ConditionalCustomAttribute6
-                ConditionalCustomAttribute7  = $this.ConditionalCustomAttribute7
-                ConditionalCustomAttribute8  = $this.ConditionalCustomAttribute8
-                ConditionalCustomAttribute9  = $this.ConditionalCustomAttribute9
-                ConditionalDepartment        = $this.ConditionalDepartment
-                ConditionalStateOrProvince   = $this.ConditionalStateOrProvince
-                Confirm                      = $false
-            }
-
-            if (-not [System.String]::IsNullOrEmpty($this.IncludedRecipients))
-            {
-                $NewGlobalAddressListParams.Add('IncludedRecipients', $this.IncludedRecipients)
-            }
-        }
-
-        $SetGlobalAddressListParams = @{
-            Identity                     = $this.Name
-            Name                         = $this.Name
+        $precannedFilters = @{
             ConditionalCompany           = $this.ConditionalCompany
             ConditionalCustomAttribute1  = $this.ConditionalCustomAttribute1
             ConditionalCustomAttribute10 = $this.ConditionalCustomAttribute10
@@ -289,17 +251,10 @@ class EXOGlobalAddressList : M365DSCResourceBase
             ConditionalCustomAttribute9  = $this.ConditionalCustomAttribute9
             ConditionalDepartment        = $this.ConditionalDepartment
             ConditionalStateOrProvince   = $this.ConditionalStateOrProvince
-            Confirm                      = $false
         }
-
         if (-not [System.String]::IsNullOrEmpty($this.IncludedRecipients))
         {
-            $SetGlobalAddressListParams.Add('IncludedRecipients', $this.IncludedRecipients)
-        }
-
-        if (-not [System.String]::IsNullOrEmpty($this.RecipientFilter))
-        {
-            $SetGlobalAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
+            $precannedFilters.Add('IncludedRecipients', $this.IncludedRecipients)
         }
 
         # CASE: Global Address List doesn't exist but should;
@@ -307,7 +262,16 @@ class EXOGlobalAddressList : M365DSCResourceBase
         {
             Write-Verbose -Message "Global Address List '$($this.Name)' does not exist but it should. Create and configure it."
             # Create Global Address List
-            New-GlobalAddressList @NewGlobalAddressListParams
+            # RecipientFilter cannot be combined with the precanned filters
+            if ($this.RecipientFilter)
+            {
+                $globalAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
+            }
+            else
+            {
+                $globalAddressListParams += $precannedFilters
+            }
+            New-GlobalAddressList @globalAddressListParams
 
         }
         # CASE: Global Address List exists but it shouldn't;
@@ -320,8 +284,14 @@ class EXOGlobalAddressList : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentGlobalAddressListConfig.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Global Address List '$($this.Name)' already exists, but needs updating."
-            Write-Verbose -Message "Setting Global Address List $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetGlobalAddressListParams)"
-            Set-GlobalAddressList @SetGlobalAddressListParams
+            $globalAddressListParams += $precannedFilters
+            $globalAddressListParams.Add('Identity', $this.Name)
+            if (-not [System.String]::IsNullOrEmpty($this.RecipientFilter))
+            {
+                $globalAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
+            }
+            Write-Verbose -Message "Setting Global Address List $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $globalAddressListParams)"
+            Set-GlobalAddressList @globalAddressListParams
         }
     }
 

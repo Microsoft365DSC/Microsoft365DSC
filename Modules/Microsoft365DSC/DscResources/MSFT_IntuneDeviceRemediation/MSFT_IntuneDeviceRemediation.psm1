@@ -303,53 +303,15 @@ class IntuneDeviceRemediation : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating an Intune Device Remediation with DisplayName {$($this.DisplayName)}"
-            $createParameters = $boundParameters
-            $createParameters.Remove('Assignments') | Out-Null
+            $boundParameters.Remove('Assignments') | Out-Null
 
-            $createParameters.Remove('Id') | Out-Null
+            $boundParameters.Remove('Id') | Out-Null
 
             #region resource generator code
-            $policy = New-MgBetaDeviceManagementDeviceHealthScript -BodyParameter $createParameters
-            $assignmentsHash = @()
-            foreach ($assignment in $this.Assignments)
-            {
-                $assignmentTarget = ConvertTo-IntunePolicyAssignment -Assignments $assignment.Assignment
-                $runSchedule = $null
-                if ($null -ne $assignment.RunSchedule.DataType)
-                {
-                    $runSchedule = @{
-                        '@odata.type' = $assignment.RunSchedule.DataType
-                    }
-                    if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Date))
-                    {
-                        $runSchedule.Add('date', $assignment.RunSchedule.Date)
-                    }
-                    if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Interval))
-                    {
-                        $runSchedule.Add('interval', $assignment.RunSchedule.Interval)
-                    }
-                    if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Time))
-                    {
-                        $runSchedule.Add('time', $assignment.RunSchedule.Time)
-                    }
-                    if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.UseUtc))
-                    {
-                        $runSchedule.Add('useUtc', $assignment.RunSchedule.UseUtc)
-                    }
-                }
-                $assignmentsHash += @{
-                    runRemediationScript = $true
-                    runSchedule          = $runSchedule
-                    target               = $assignmentTarget.target
-                }
-            }
-
+            $policy = New-MgBetaDeviceManagementDeviceHealthScript -BodyParameter $boundParameters
             if ($policy.Id)
             {
-                Update-DeviceConfigurationPolicyAssignment -DeviceConfigurationPolicyId $policy.Id `
-                    -Targets $assignmentsHash `
-                    -Repository 'deviceManagement/deviceHealthScripts' `
-                    -RootIdentifier 'deviceHealthScriptAssignments'
+                $this.UpdateAssignments($policy.Id)
             }
             #endregion
         }
@@ -380,43 +342,7 @@ class IntuneDeviceRemediation : M365DSCResourceBase
 
             if ($this.GetBoundParameters().ContainsKey('Assignments'))
             {
-                $assignmentsHash = @()
-                foreach ($assignment in $this.Assignments)
-                {
-                    $assignmentTarget = ConvertTo-IntunePolicyAssignment -Assignments $assignment.Assignment
-                    $runSchedule = $null
-                    if ($null -ne $assignment.RunSchedule.DataType)
-                    {
-                        $runSchedule = @{
-                            '@odata.type' = $assignment.RunSchedule.DataType
-                        }
-                        if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Date))
-                        {
-                            $runSchedule.Add('date', $assignment.RunSchedule.Date)
-                        }
-                        if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Interval))
-                        {
-                            $runSchedule.Add('interval', $assignment.RunSchedule.Interval)
-                        }
-                        if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Time))
-                        {
-                            $runSchedule.Add('time', $assignment.RunSchedule.Time)
-                        }
-                        if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.UseUtc))
-                        {
-                            $runSchedule.Add('useUtc', $assignment.RunSchedule.UseUtc)
-                        }
-                    }
-                    $assignmentsHash += @{
-                        runRemediationScript = $true
-                        runSchedule          = $runSchedule
-                        target               = $assignmentTarget.target
-                    }
-                }
-                Update-DeviceConfigurationPolicyAssignment -DeviceConfigurationPolicyId $currentInstance.Id `
-                    -Targets $assignmentsHash `
-                    -Repository 'deviceManagement/deviceHealthScripts' `
-                    -RootIdentifier 'deviceHealthScriptAssignments'
+                $this.UpdateAssignments($currentInstance.Id)
             }
             #endregion
         }
@@ -521,6 +447,39 @@ class IntuneDeviceRemediation : M365DSCResourceBase
                 @{ Type = 'RemoveWhen'; Properties = @('DetectionScriptContent', 'RemediationScriptContent', 'DetectionScriptParameters', 'RemediationScriptParameters', 'DeviceHealthScriptType', 'Publisher', 'EnforceSignatureCheck', 'DisplayName', 'Description'); When = @{ Side = 'Current'; Property = 'IsGlobalScript'; Truthy = $true } }
             )
         }
+    }
+
+    hidden [void] UpdateAssignments([System.String] $PolicyId)
+    {
+        $targets = @()
+        foreach ($assignment in $this.Assignments)
+        {
+            $runSchedule = $null
+            if ($null -ne $assignment.RunSchedule.DataType)
+            {
+                $runSchedule = @{
+                    '@odata.type' = $assignment.RunSchedule.DataType
+                }
+                foreach ($propertyName in @('date', 'interval', 'time', 'useUtc'))
+                {
+                    if (-not [System.String]::IsNullOrEmpty($assignment.RunSchedule.$propertyName))
+                    {
+                        $runSchedule.Add($propertyName, $assignment.RunSchedule.$propertyName)
+                    }
+                }
+            }
+
+            $targets += @{
+                runRemediationScript = $true
+                runSchedule          = $runSchedule
+                target               = (ConvertTo-IntunePolicyAssignment -Assignments $assignment.Assignment).target
+            }
+        }
+
+        Update-DeviceConfigurationPolicyAssignment -DeviceConfigurationPolicyId $PolicyId `
+            -Targets $targets `
+            -Repository 'deviceManagement/deviceHealthScripts' `
+            -RootIdentifier 'deviceHealthScriptAssignments'
     }
 }
 

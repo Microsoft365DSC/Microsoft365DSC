@@ -465,55 +465,48 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
+        $boundParameters.Remove('Assignments') | Out-Null
+        $boundParameters.Remove('Id') | Out-Null
+        if ($this.Ensure -eq 'Present')
+        {
+            foreach ($rule in $boundParameters.Rules)
+            {
+                $odataType = $rule.'@odata.type'
+                $rule.'@odata.type' = "#microsoft.graph.win32LobApp$($odataType)Rule"
+                switch ($odataType)
+                {
+                    'FileSystem'
+                    {
+                        $rule.Add('operationType', $rule.fileSystemOperationType)
+                        $rule.Remove('fileSystemOperationType') | Out-Null
+                    }
+                    'Registry'
+                    {
+                        $rule.Add('operationType', $rule.registryOperationType)
+                        $rule.Remove('registryOperationType') | Out-Null
+                    }
+                    'PowerShellScript'
+                    {
+                        $rule.Add('scriptContent', $this.EncodeTextPayload($rule.script))
+                        $rule.Remove('script') | Out-Null
+                        $rule.Add('operationType', $rule.powerShellScriptOperationType)
+                        $rule.Remove('powerShellScriptOperationType') | Out-Null
+                    }
+                }
+            }
+        }
+        $boundParameters.Add('@odata.type', '#microsoft.graph.win32LobApp')
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating an Intune Mobile Apps Win32 App for Windows10 with DisplayName {$($this.DisplayName)}"
-            $createParameters = $boundParameters
-            $createParameters.Remove('Assignments') | Out-Null
-
-            if (-not $createParameters.ContainsKey('FileName') -or [System.String]::IsNullOrEmpty($createParameters.FileName))
+            if (-not $boundParameters.ContainsKey('FileName') -or [System.String]::IsNullOrEmpty($boundParameters.FileName))
             {
                 throw 'FileName is required to create an Intune Mobile Apps Win32 App for Windows10.'
             }
 
-            $createParameters.Remove('Id') | Out-Null
-
-            if ($createParameters.ContainsKey('Rules'))
-            {
-                $rulesToProcess = @()
-                $rulesToProcess = $createParameters.Rules
-
-                foreach ($rule in $rulesToProcess)
-                {
-                    $odataType = $rule.'@odata.type'
-                    $rule.'@odata.type' = "#microsoft.graph.win32LobApp$($odataType)Rule"
-                    switch ($odataType)
-                    {
-                        'FileSystem'
-                        {
-                            $rule.Add('operationType', $rule.fileSystemOperationType)
-                            $rule.Remove('fileSystemOperationType') | Out-Null
-                        }
-                        'Registry'
-                        {
-                            $rule.Add('operationType', $rule.registryOperationType)
-                            $rule.Remove('registryOperationType') | Out-Null
-                        }
-                        'PowerShellScript'
-                        {
-                            $rule.Add('scriptContent', $this.EncodeTextPayload($rule.script))
-                            $rule.Remove('script') | Out-Null
-                            $rule.Add('operationType', $rule.powerShellScriptOperationType)
-                            $rule.Remove('powerShellScriptOperationType') | Out-Null
-                        }
-                    }
-                }
-
-                $createParameters.Rules = $rulesToProcess
-            }
             #region resource generator code
-            $createParameters.Add('@odata.type', '#microsoft.graph.win32LobApp')
-            $policy = New-MgBetaDeviceAppManagementMobileApp -BodyParameter $createParameters
+            $policy = New-MgBetaDeviceAppManagementMobileApp -BodyParameter $boundParameters
 
             Invoke-M365DSCIntuneMobileAppInitialUpload -AppId $policy.Id -OdataType '#microsoft.graph.win32LobApp' -FileExtension 'intunewin'
 
@@ -540,50 +533,10 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Intune Mobile Apps Win32 App for Windows10 with Id {$($currentInstance.Id)}"
-            $updateParameters = $boundParameters
-            $updateParameters.Remove('Assignments') | Out-Null
-
-            $updateParameters.Remove('Id') | Out-Null
-
-            if ($updateParameters.ContainsKey('Rules'))
-            {
-                $rulesToProcess = @()
-                $rulesToProcess = $updateParameters.Rules
-
-                foreach ($rule in $rulesToProcess)
-                {
-                    $odataType = $rule.'@odata.type'
-                    $rule.'@odata.type' = "#microsoft.graph.win32LobApp$($odataType)Rule"
-                    switch ($odataType)
-                    {
-                        'FileSystem'
-                        {
-                            $rule.Add('operationType', $rule.fileSystemOperationType)
-                            $rule.Remove('fileSystemOperationType') | Out-Null
-                        }
-                        'Registry'
-                        {
-                            $rule.Add('operationType', $rule.registryOperationType)
-                            $rule.Remove('registryOperationType') | Out-Null
-                        }
-                        'PowerShellScript'
-                        {
-                            $rule.Add('scriptContent', $this.EncodeTextPayload($rule.script))
-                            $rule.Remove('script') | Out-Null
-                            $rule.Add('operationType', $rule.powerShellScriptOperationType)
-                            $rule.Remove('powerShellScriptOperationType') | Out-Null
-                        }
-                    }
-                }
-
-                $updateParameters.Rules = $rulesToProcess
-            }
-
             #region resource generator code
-            $updateParameters.Add('@odata.type', '#microsoft.graph.win32LobApp')
             Update-MgBetaDeviceAppManagementMobileApp `
                 -MobileAppId $currentInstance.Id `
-                -BodyParameter $updateParameters
+                -BodyParameter $boundParameters
 
             if ($this.GetBoundParameters().ContainsKey('Categories'))
             {
