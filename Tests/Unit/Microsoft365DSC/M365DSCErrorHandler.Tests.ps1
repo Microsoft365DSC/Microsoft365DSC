@@ -98,11 +98,20 @@ Describe 'Test-M365DSCTransientError' {
             }
         }
 
-        It 'Should return $false for a 400 response whose message matches a transient pattern' {
-            $exception = [System.Exception]::new('The operation has timed out.')
-            $exception | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = 400 })
-            $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, 'Test', 'NotSpecified', $null)
-            Test-M365DSCTransientError -ErrorRecord $errorRecord | Should -BeFalse
+        It 'Should use the status code <StatusCode> of the exception or its response' -ForEach @(
+            @{ StatusCode = 400; Message = 'The operation has timed out.'; Expected = $false }
+            @{ StatusCode = 500; Message = 'UnknownError: '; Expected = $true }
+        ) {
+            $responseException = [System.Exception]::new($Message)
+            $responseException | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = $StatusCode })
+            $statusException = [System.Exception]::new($Message)
+            $statusException | Add-Member -MemberType NoteProperty -Name StatusCode -Value ([System.Net.HttpStatusCode] $StatusCode)
+
+            foreach ($exception in @($responseException, $statusException))
+            {
+                $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, 'Test', 'NotSpecified', $null)
+                Test-M365DSCTransientError -ErrorRecord $errorRecord | Should -Be $Expected
+            }
         }
     }
 }
@@ -194,10 +203,16 @@ Describe 'Test-M365DSCNotFoundError' {
             @{ StatusCode = 429 }
             @{ StatusCode = 503 }
         ) {
-            $exception = [System.Exception]::new('The resource was not found in the backend cache.')
-            $exception | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = $StatusCode })
-            $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, 'Test', 'NotSpecified', $null)
-            Test-M365DSCNotFoundError -ErrorRecord $errorRecord | Should -BeFalse
+            $responseException = [System.Exception]::new('The resource was not found in the backend cache.')
+            $responseException | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = $StatusCode })
+            $statusException = [System.Exception]::new('The resource was not found in the backend cache.')
+            $statusException | Add-Member -MemberType NoteProperty -Name StatusCode -Value ([System.Net.HttpStatusCode] $StatusCode)
+
+            foreach ($exception in @($responseException, $statusException))
+            {
+                $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, 'Test', 'NotSpecified', $null)
+                Test-M365DSCNotFoundError -ErrorRecord $errorRecord | Should -BeFalse
+            }
         }
 
         It 'Should return $false for local parameter binding and provider errors' {
@@ -213,12 +228,21 @@ Describe 'Test-M365DSCNotFoundError' {
         }
     }
 
-    Context 'When the error contains a 404 status' {
-        It 'Should return $true when the response status code is 404' {
-            $exception = [System.Exception]::new('The request failed.')
-            $exception | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = 404 })
-            $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, 'Test', 'NotSpecified', $null)
-            Test-M365DSCNotFoundError -ErrorRecord $errorRecord | Should -BeTrue
+    Context 'When the error contains a "not found" status' {
+        It 'Should return $true for the status code <StatusCode> with the message "<Message>"' -ForEach @(
+            @{ StatusCode = 404; Message = 'The request failed.' }
+            @{ StatusCode = 400; Message = 'ResourceNotFound: An error has occurred' }
+        ) {
+            $responseException = [System.Exception]::new($Message)
+            $responseException | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = $StatusCode })
+            $statusException = [System.Exception]::new($Message)
+            $statusException | Add-Member -MemberType NoteProperty -Name StatusCode -Value ([System.Net.HttpStatusCode] $StatusCode)
+
+            foreach ($exception in @($responseException, $statusException))
+            {
+                $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, 'Test', 'NotSpecified', $null)
+                Test-M365DSCNotFoundError -ErrorRecord $errorRecord | Should -BeTrue
+            }
         }
 
         It 'Should return $true when the error details has a 404 error' {

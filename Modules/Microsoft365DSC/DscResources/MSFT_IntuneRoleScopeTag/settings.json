@@ -27,6 +27,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
           }
         ],
         "update": [
@@ -35,6 +38,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.ReadWrite.All"
           }
         ]
       },
@@ -45,6 +51,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
           }
         ],
         "update": [
@@ -53,6 +62,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.ReadWrite.All"
           }
         ]
       }

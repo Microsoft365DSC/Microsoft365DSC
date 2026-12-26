@@ -63,6 +63,9 @@
         "read": [
           {
             "name": "CustomSecAttributeDefinition.Read.All"
+          },
+          {
+            "name": "CustomAuthenticationExtension.Read.All"
           }
         ],
         "update": [

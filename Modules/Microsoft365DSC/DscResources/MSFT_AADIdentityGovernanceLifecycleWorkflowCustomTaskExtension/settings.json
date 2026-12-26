@@ -33,11 +33,17 @@
         "read": [
           {
             "name": "LifecycleWorkflows.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ],
         "update": [
           {
             "name": "LifecycleWorkflows.ReadWrite.All"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ]
       },
@@ -45,11 +51,17 @@
         "read": [
           {
             "name": "LifecycleWorkflows.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ],
         "update": [
           {
             "name": "LifecycleWorkflows.ReadWrite.All"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ]
       }

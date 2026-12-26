@@ -52,11 +52,23 @@
         "read": [
           {
             "name": "Policy.Read.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.CrossTenantAccess"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       },
@@ -64,11 +76,23 @@
         "read": [
           {
             "name": "Policy.Read.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.CrossTenantAccess"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }

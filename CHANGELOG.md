@@ -479,6 +479,15 @@
     resources for macOS, Windows 10 and catalog apps were read.
   * Updated all resources to write their verbose messages with the same structure and name
      of the resource.
+  * Added missing Microsoft Graph permissions to the `settings.json` of 14 Entra ID,
+    Exchange Online, Intune and Security and Compliance resources.
+  * Fixed an issue where the status code of failed Microsoft Graph requests was not
+    recognized in PowerShell 7.6.
+  * Fixed an issue where the export of 15 Entra ID and Azure resources reported an error
+    instead of a missing license or permission in PowerShell 7.6.
+  * Fixed an issue where the export of `AADRoleAssignmentScheduleRequest`,
+    `AzureRoleAssignmentScheduleRequest` and `AzureRoleEligibilityScheduleRequest` reported
+    other errors as a missing license.
 
 # 2.26.1223.1
 

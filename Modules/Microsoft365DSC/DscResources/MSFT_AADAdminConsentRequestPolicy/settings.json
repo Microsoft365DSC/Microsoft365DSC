@@ -28,11 +28,29 @@
         "read": [
           {
             "name": "Policy.Read.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "RoleManagement.Read.Directory"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.ConsentRequest"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "RoleManagement.Read.Directory"
           }
         ]
       },
@@ -40,11 +58,29 @@
         "read": [
           {
             "name": "Policy.Read.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "RoleManagement.Read.Directory"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.ConsentRequest"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "RoleManagement.Read.Directory"
           }
         ]
       }
