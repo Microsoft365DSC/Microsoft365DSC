@@ -94,7 +94,7 @@ class EXOPlace : M365DSCResourceBase
     [System.String] $VideoDeviceName
 
     [DscProperty()]
-    [System.ComponentModel.Description('Specifies if this Outbound connector should exist.')]
+    [System.ComponentModel.Description('Specifies if this Place should exist.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
 
@@ -234,6 +234,7 @@ class EXOPlace : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the Exchange Online Place with Identity {$($this.Identity)}"
 
+        $currentInstance = $this.Get()
         $boundParameters = $this.GetBoundParameters()
 
         $null = $this.Connect('ExchangeOnline')
@@ -249,7 +250,63 @@ class EXOPlace : M365DSCResourceBase
             $updateParameters.Remove('ParentType') | Out-Null
         }
 
-        Set-Place @updateParameters
+        $ensureValue = if ([System.String]::IsNullOrEmpty($this.Ensure))
+        {
+            'Present'
+        }
+        else
+        {
+            $this.Ensure
+        }
+
+        # CASE: Place doesn't exist yet, create the underlying Room mailbox before applying place metadata.
+        if ($ensureValue -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
+        {
+            Write-Verbose -Message "Creating the Exchange Online Room Mailbox for Place with Identity {$($this.Identity)}"
+
+            $roomName = if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
+            {
+                $this.DisplayName
+            }
+            elseif ($this.Identity -like '*@*')
+            {
+                $this.Identity.Split('@')[0]
+            }
+            else
+            {
+                $this.Identity
+            }
+
+            $newMailboxParameters = @{
+                Name = $roomName
+                Room = $true
+            }
+            if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
+            {
+                $newMailboxParameters.DisplayName = $this.DisplayName
+            }
+            if ($this.Identity -like '*@*')
+            {
+                $newMailboxParameters.PrimarySmtpAddress = $this.Identity
+            }
+
+            New-Mailbox @newMailboxParameters | Out-Null
+
+            if ($updateParameters.Count -gt 1)
+            {
+                Set-Place @updateParameters
+            }
+        }
+        elseif ($ensureValue -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
+        {
+            Write-Verbose -Message "Updating the Exchange Online Place with Identity {$($this.Identity)}"
+            Set-Place @updateParameters
+        }
+        elseif ($ensureValue -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
+        {
+            Write-Verbose -Message "Removing the Exchange Online Room Mailbox for Place with Identity {$($this.Identity)}"
+            Remove-Mailbox -Identity $this.Identity -Confirm:$false
+        }
     }
 
     [bool] Test()

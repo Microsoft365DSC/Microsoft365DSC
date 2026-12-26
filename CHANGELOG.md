@@ -171,6 +171,8 @@
   * Fixed an issue where the configuration could not be applied when `ParentId` and
     `ParentType` were specified.
   * Deprecated the property `ParentType`.
+  * Added room mailbox creation (`New-Mailbox -Room`) and removal (`Remove-Mailbox`)
+    support in `Set()` based on `Ensure`. ([#4121](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/4121))
 * EXOQuarantinePolicy
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
 * EXORetentionPolicyTag

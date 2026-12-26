@@ -65,6 +65,8 @@
       "module": "ExchangeOnlineManagement",
       "cmdlets": [
         "Get-Place",
+        "New-Mailbox",
+        "Remove-Mailbox",
         "Set-Place"
       ]
     }
