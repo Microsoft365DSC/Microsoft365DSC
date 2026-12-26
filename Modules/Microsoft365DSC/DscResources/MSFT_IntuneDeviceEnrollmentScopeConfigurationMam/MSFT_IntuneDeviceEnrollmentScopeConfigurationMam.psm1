@@ -50,7 +50,7 @@ class IntuneDeviceEnrollmentScopeConfigurationMam : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for the Intune Device Enrollment Scope Configuration Mam'
+        Write-Verbose -Message 'Getting configuration of the Intune Device Enrollment Scope Configuration MAM'
 
         try
         {
@@ -69,7 +69,7 @@ class IntuneDeviceEnrollmentScopeConfigurationMam : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'An Intune Device Enrollment Scope Configuration Mam was found'
+            Write-Verbose -Message 'Found the Intune Device Enrollment Scope Configuration MAM'
 
             #region resource generator code
             $enumAppliesTo = $null
@@ -118,7 +118,7 @@ class IntuneDeviceEnrollmentScopeConfigurationMam : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Device Enrollment Scope Configuration Mam"
+        Write-Verbose -Message 'Setting configuration of the Intune Device Enrollment Scope Configuration MAM'
 
         if ($this.AppliesTo -eq 'Selected' -and $this.IncludedGroups.Count -eq 0)
         {

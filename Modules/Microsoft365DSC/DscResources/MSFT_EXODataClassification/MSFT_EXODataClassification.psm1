@@ -73,7 +73,7 @@ class EXODataClassification : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Data classification policy with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Data Classification with Identity {$($this.Identity)}"
 
         try
         {
@@ -99,7 +99,7 @@ class EXODataClassification : M365DSCResourceBase
 
                     if ($null -eq $DataClassification)
                     {
-                        Write-Verbose -Message "Data classification $($this.Identity) does not exist."
+                        Write-Verbose -Message "Could not find the Exchange Online Data Classification with Identity {$($this.Identity)}"
                         return $this.AsResult($nullReturn)
                     }
                 }
@@ -127,7 +127,7 @@ class EXODataClassification : M365DSCResourceBase
                 Ensure       = 'Present'
             }
 
-            Write-Verbose -Message "Found Data classification policy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Data Classification with Identity {$($this.Identity)}"
             return $this.AsResult($result)
         }
         catch
@@ -146,7 +146,7 @@ class EXODataClassification : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Data classification policy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Data Classification with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 

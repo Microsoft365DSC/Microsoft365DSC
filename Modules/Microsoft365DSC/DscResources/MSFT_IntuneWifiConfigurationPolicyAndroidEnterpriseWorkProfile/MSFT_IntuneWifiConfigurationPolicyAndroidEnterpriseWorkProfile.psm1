@@ -113,7 +113,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile : M365DSCResourc
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy Android Enterprise Work Profile with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for Android Enterprise Work Profile with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -145,7 +145,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile : M365DSCResourc
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Wifi Configuration Policy Android Enterprise Work Profile with id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Wifi Configuration Policy for Android Enterprise Work Profile with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -155,7 +155,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile : M365DSCResourc
             }
             $resolvedId = $getValue.Id
 
-            Write-Verbose -Message "Found an Intune Wifi Configuration Policy Android Enterprise Work Profile with id {$($resolvedId)}"
+            Write-Verbose -Message "Found the Intune Wifi Configuration Policy for Android Enterprise Work Profile with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Id                             = $getValue.Id
@@ -197,7 +197,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile : M365DSCResourc
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy Android Enterprise Work Profile with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy for Android Enterprise Work Profile with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -216,7 +216,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile : M365DSCResourc
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Wifi Configuration Policy for Android Enterprise Work Profile with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
             if ($createParameters['proxyAutomaticConfigurationUrl'] -eq '')
@@ -240,7 +240,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile : M365DSCResourc
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Wifi Configuration Policy for Android Enterprise Work Profile with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
             if ($updateParameters['proxyAutomaticConfigurationUrl'] -eq '')
@@ -264,7 +264,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile : M365DSCResourc
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Wifi Configuration Policy for Android Enterprise Work Profile with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion

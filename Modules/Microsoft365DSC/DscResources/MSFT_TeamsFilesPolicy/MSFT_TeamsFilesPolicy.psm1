@@ -77,7 +77,7 @@ class TeamsFilesPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsFilesPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Files Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -101,10 +101,11 @@ class TeamsFilesPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Files Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Files Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                            = $instance.Identity
                 DefaultFileUploadAppId              = $instance.DefaultFileUploadAppId
@@ -131,7 +132,7 @@ class TeamsFilesPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsFilesPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Files Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -142,7 +143,7 @@ class TeamsFilesPolicy : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-            Write-Verbose -Message "Creating a Teams Files Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Files Policy with Identity {$($this.Identity)}"
             New-CsTeamsFilesPolicy @createParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')

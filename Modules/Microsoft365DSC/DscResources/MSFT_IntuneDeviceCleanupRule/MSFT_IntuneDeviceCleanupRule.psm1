@@ -76,7 +76,7 @@ class IntuneDeviceCleanupRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Device Cleanup Rule with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Cleanup Rule with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -102,7 +102,7 @@ class IntuneDeviceCleanupRule : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Cleanup Rule with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Cleanup Rule with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -114,7 +114,7 @@ class IntuneDeviceCleanupRule : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Cleanup Rule with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Device Cleanup Rule with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -123,7 +123,7 @@ class IntuneDeviceCleanupRule : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Cleanup Rule with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Device Cleanup Rule with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -166,7 +166,7 @@ class IntuneDeviceCleanupRule : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Cleanup Rule with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Cleanup Rule with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
@@ -178,7 +178,7 @@ class IntuneDeviceCleanupRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Cleanup Rule with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Cleanup Rule with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -193,7 +193,7 @@ class IntuneDeviceCleanupRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Cleanup Rule with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Cleanup Rule with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementManagedDeviceCleanupRule -ManagedDeviceCleanupRuleId $currentInstance.Id
             #endregion

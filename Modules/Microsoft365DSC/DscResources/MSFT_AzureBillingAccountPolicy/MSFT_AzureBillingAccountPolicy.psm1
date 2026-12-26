@@ -79,7 +79,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Billing Account Policy for Billing Account $($this.BillingAccount)"
+        Write-Verbose -Message "Getting configuration of the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
 
         try
         {
@@ -101,6 +101,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -114,6 +115,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
             $results = @{
                 BillingAccount              = $this.BillingAccount
                 Name                        = $instance.name
@@ -142,7 +144,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Billing Account Policy for Billing Account $($this.BillingAccount)"
+        Write-Verbose -Message "Setting configuration of the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
 
         $null = $this.Connect('Azure')
 

@@ -67,7 +67,7 @@ class TeamsInboundExemptNumberPattern : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Inbound Exempt Number Pattern {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Inbound Exempt Number Pattern with Identity {$($this.Identity)}"
 
         try
         {
@@ -92,10 +92,11 @@ class TeamsInboundExemptNumberPattern : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find the Teams Inbound Exempt Number Pattern {$($this.Identity)}"
+                Write-Verbose -Message "Could not find the Teams Inbound Exempt Number Pattern with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
+            Write-Verbose -Message "Found the Teams Inbound Exempt Number Pattern with Identity {$($this.Identity)}"
             $result = @{
                 Identity    = $this.Identity
                 Description = $instance.Description
@@ -122,7 +123,7 @@ class TeamsInboundExemptNumberPattern : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Teams Inbound Exempt Number Pattern {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Teams Inbound Exempt Number Pattern with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -133,17 +134,17 @@ class TeamsInboundExemptNumberPattern : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating the Teams Inbound Exempt Number Pattern {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Inbound Exempt Number Pattern with Identity {$($this.Identity)}"
             New-CsInboundExemptNumberPattern @setParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Teams Inbound Exempt Number Pattern {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Inbound Exempt Number Pattern with Identity {$($this.Identity)}"
             Set-CsInboundExemptNumberPattern @setParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Teams Inbound Exempt Number Pattern {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Inbound Exempt Number Pattern with Identity {$($this.Identity)}"
             Remove-CsInboundExemptNumberPattern -Identity $this.Identity | Out-Null
         }
     }

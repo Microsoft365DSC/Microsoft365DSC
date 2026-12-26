@@ -211,7 +211,7 @@ class EXOCalendarProcessing : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Calendar Processing settings for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Calendar Processing with Identity {$($this.Identity)}"
 
         try
         {
@@ -231,7 +231,7 @@ class EXOCalendarProcessing : M365DSCResourceBase
 
             if ($null -eq $calendarProc)
             {
-                Write-Verbose -Message "Calendar processing settings for $($this.Identity) does not exist."
+                Write-Verbose -Message "Could not find the Exchange Online Calendar Processing with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
@@ -277,6 +277,7 @@ class EXOCalendarProcessing : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Exchange Online Calendar Processing with Identity {$($this.Identity)}"
             $result = @{
                 Identity                             = $this.Identity
                 AddAdditionalResponse                = $calendarProc.AddAdditionalResponse
@@ -347,7 +348,7 @@ class EXOCalendarProcessing : M365DSCResourceBase
 
         if ($null -ne $currentValues)
         {
-            Write-Verbose -Message "Setting configuration of Calendar Processing for $($this.Identity)"
+            Write-Verbose -Message "Setting configuration of the Exchange Online Calendar Processing with Identity {$($this.Identity)}"
         }
         else
         {

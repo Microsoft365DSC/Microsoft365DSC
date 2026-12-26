@@ -56,7 +56,7 @@ class TeamsUpgradePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Upgrade Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Upgrade Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -83,7 +83,7 @@ class TeamsUpgradePolicy : M365DSCResourceBase
                 $policy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Teams Upgrade Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Upgrade Policy with Identity {$($this.Identity)}"
             $result = @{
                 Identity               = $this.Identity
                 #DEPRECATED
@@ -109,7 +109,7 @@ class TeamsUpgradePolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams Upgrade Policy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Upgrade Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

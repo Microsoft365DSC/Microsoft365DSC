@@ -73,7 +73,7 @@ class AADUserFlowAttribute : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the AAD User Flow Attribute with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID User Flow Attribute with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -107,9 +107,10 @@ class AADUserFlowAttribute : M365DSCResourceBase
 
             if ($null -eq $UserFlowAttribute)
             {
+                Write-Verbose -Message "Could not find the Entra ID User Flow Attribute with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullReturn)
             }
-            Write-Verbose -Message "Found configuration of user flow attribute $($this.DisplayName)"
+            Write-Verbose -Message "Found the Entra ID User Flow Attribute with DisplayName {$($this.DisplayName)}"
             $result = @{
                 Id          = $UserFlowAttribute.Id
                 DisplayName = $UserFlowAttribute.DisplayName
@@ -135,7 +136,7 @@ class AADUserFlowAttribute : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of user flow attribute: $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Entra ID User Flow Attribute with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -146,7 +147,7 @@ class AADUserFlowAttribute : M365DSCResourceBase
         # doesn't exist but it should
         if ($this.Ensure -eq 'Present' -and $currentUserFlowAttribute.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "The user flow attribute '$($this.DisplayName)' does not exist but it should. Creating it."
+            Write-Verbose -Message "Creating the Entra ID User Flow Attribute with DisplayName {$($this.DisplayName)}"
 
             try
             {
@@ -170,12 +171,12 @@ class AADUserFlowAttribute : M365DSCResourceBase
         #exists but shouldn't
         elseif ($this.Ensure -eq 'Absent' -and $currentUserFlowAttribute.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "User flow attribute '$($this.DisplayName)' exists but shouldn't. Removing it."
+            Write-Verbose -Message "Removing the Entra ID User Flow Attribute with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaIdentityUserFlowAttribute -IdentityUserFlowAttributeId $currentUserFlowAttribute.Id
         }
         elseif ($this.Ensure -eq 'Present' -and $currentUserFlowAttribute.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "User flow attribute '$($this.DisplayName)' already exists. Updating settings"
+            Write-Verbose -Message "Updating the Entra ID User Flow Attribute with DisplayName {$($this.DisplayName)}"
 
             if ($currentUserFlowAttribute.DisplayName -ne $this.DisplayName -or $currentUserFlowAttribute.DataType -ne $this.DataType)
             {

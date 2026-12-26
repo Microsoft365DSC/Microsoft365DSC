@@ -142,7 +142,7 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams User Policy Assignment for user $($this.User)"
+        Write-Verbose -Message "Getting configuration of the Teams User Policy Assignment with User {$($this.User)}"
 
         try
         {
@@ -159,7 +159,7 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
             $assignment = Get-CsUserPolicyAssignment -Identity $this.User -ErrorAction SilentlyContinue -ErrorVariable assignmentErrors
             if ($assignmentErrors.Count -gt 0)
             {
-                Write-Verbose -Message "User {$($this.User)} not found for Teams User Policy Assignment"
+                Write-Verbose -Message "Could not find the Teams User Policy Assignment with User {$($this.User)}"
                 return $this.AsResult($null)
             }
 
@@ -169,7 +169,7 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
                 return $this.AsResult($null)
             }
 
-            Write-Verbose -Message "Found Policy Assignment for user {$($this.User)}"
+            Write-Verbose -Message "Found the Teams User Policy Assignment with User {$($this.User)}"
             $result = @{
                 User = $this.User
             }
@@ -201,7 +201,7 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams User Policy Assignment for user $($this.User)"
+        Write-Verbose -Message "Setting configuration of the Teams User Policy Assignment with User {$($this.User)}"
 
         Confirm-M365DSCDependencies
 

@@ -90,7 +90,7 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the AAD Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)}, PrincipalType {$($this.PrincipalType)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         try
         {
@@ -182,7 +182,7 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
                             $requests = Get-MgBetaRoleManagementDirectoryRoleEligibilitySchedule -Filter "principalId eq '$($PrincipalInstance.Id)' and roleDefinition/TemplateId eq '$($roleDefinitionId)' and directoryScopeId eq '$($this.DirectoryScopeId)'" -ErrorAction SilentlyContinue
                             if ($requests.Count -eq 0)
                             {
-                                Write-Verbose -Message "No schedules found for custom role definition"
+                                Write-Verbose -Message "Could not find the Entra ID Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
                                 return $this.AsResult($nullResult)
                             }
                         }
@@ -251,6 +251,7 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
                 $principalTypeValue = $principalObject['@odata.type'].Split('.')[2]
             }
 
+            Write-Verbose -Message "Found the Entra ID Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $results = @{
                 Principal        = $PrincipalValue
                 PrincipalType    = $principalTypeValue
@@ -279,6 +280,8 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         Confirm-M365DSCDependencies
 
@@ -383,6 +386,7 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $instanceParams.Add('action', 'AdminAssign')
             $instanceParams.Add('justification', 'AdminAssign by Microsoft365DSC')
             Write-Verbose -Message "Creating new role eligibility Schedule with parameters:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
@@ -391,6 +395,7 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $instanceParams.Add('action', 'AdminUpdate')
             $instanceParams.Add('justification', 'AdminUpdate by Microsoft365DSC')
             Write-Verbose -Message "Updating role eligibility Schedule with parameters:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
@@ -399,6 +404,7 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $instanceParams.Add('action', 'AdminRemove')
             $instanceParams.Add('justification', 'AdminRemove by Microsoft365DSC')
             Write-Verbose -Message "Removing role eligibility Schedule with parameters:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"

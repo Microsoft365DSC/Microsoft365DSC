@@ -92,7 +92,7 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Management Android Google Play Enrollment with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
 
         try
         {
@@ -115,7 +115,7 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
 
                 if (-not $specificSetting)
                 {
-                    Write-Verbose "No Android Managed Store Account Enterprise Setting found with Id $($this.Id)."
+                    Write-Verbose -Message "Could not find the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -134,6 +134,7 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
             $result = @{
                 Id                                              = $specificSetting.id
                 BindStatus                                      = $specificSetting.bindStatus
@@ -165,6 +166,8 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
 
         Write-Verbose -Message "WARNING: This resource is currently read-only. This means you can use it to monitor for drifts, but it can't automate any configuration changes. The APIs associated with the binding process are owned by Google."
     }

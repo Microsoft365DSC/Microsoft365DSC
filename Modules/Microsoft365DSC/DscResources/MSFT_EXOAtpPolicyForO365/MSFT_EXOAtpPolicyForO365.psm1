@@ -61,7 +61,7 @@ class EXOAtpPolicyForO365 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the EXO AtpPolicyForO365'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online ATP Policy for Microsoft 365'
 
         try
         {
@@ -80,7 +80,7 @@ class EXOAtpPolicyForO365 : M365DSCResourceBase
                 $AtpPolicyForO365 = Get-AtpPolicyForO365 -Identity 'Default' -ErrorAction SilentlyContinue
                 if (-not $AtpPolicyForO365)
                 {
-                    Write-Verbose -Message 'AtpPolicyForO365 Default does not exist.'
+                    Write-Verbose -Message 'Could not find the Exchange Online ATP Policy for Microsoft 365'
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -89,7 +89,7 @@ class EXOAtpPolicyForO365 : M365DSCResourceBase
                 $AtpPolicyForO365 = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found the EXO AtpPolicyForO365 Default'
+            Write-Verbose -Message 'Found the Exchange Online ATP Policy for Microsoft 365'
 
             $result = @{
                 IsSingleInstance        = 'Yes'
@@ -116,7 +116,7 @@ class EXOAtpPolicyForO365 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the EXO AtpPolicyForO365'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online ATP Policy for Microsoft 365'
 
         Confirm-M365DSCDependencies
 

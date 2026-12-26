@@ -54,7 +54,7 @@ class O365OrgCustomizationSetting : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the O365 Org Customization Setting'
+        Write-Verbose -Message 'Getting configuration of the Microsoft 365 Org Customization Setting'
 
         try
         {
@@ -81,6 +81,7 @@ class O365OrgCustomizationSetting : M365DSCResourceBase
 
             if ($orgConfig.IsDehydrated -eq $false)
             {
+                Write-Verbose -Message 'Found the Microsoft 365 Org Customization Setting'
                 $result = @{
                     IsSingleInstance = 'Yes'
                     State            = 'Present'
@@ -107,7 +108,7 @@ class O365OrgCustomizationSetting : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the O365 Org Customization Setting'
+        Write-Verbose -Message 'Setting configuration of the Microsoft 365 Org Customization Setting'
 
         if ($this.State -eq 'Absent')
         {

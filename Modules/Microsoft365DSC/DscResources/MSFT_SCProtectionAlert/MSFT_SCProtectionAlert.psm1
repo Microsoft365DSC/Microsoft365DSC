@@ -150,7 +150,7 @@ class SCProtectionAlert : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCProtectionAlert for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Protection Alert with Name {$($this.Name)}"
 
         try
         {
@@ -169,7 +169,7 @@ class SCProtectionAlert : M365DSCResourceBase
 
                 if ($null -eq $AlertObject)
                 {
-                    Write-Verbose -Message "SCProtectionAlert $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Protection Alert with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -178,7 +178,7 @@ class SCProtectionAlert : M365DSCResourceBase
                 $AlertObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing SCProtectionAlert $($this.Name)"
+            Write-Verbose -Message "Found the Purview Protection Alert with Name {$($this.Name)}"
 
             $result = @{
                 Ensure                                                      = 'Present'
@@ -225,7 +225,7 @@ class SCProtectionAlert : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCProtectionAlert for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Protection Alert with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -237,24 +237,26 @@ class SCProtectionAlert : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentAlert.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Protection Alert with Name {$($this.Name)}"
             New-ProtectionAlert @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentAlert.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Protection Alert with Name {$($this.Name)}"
             $CreationParams.Remove('Name') | Out-Null
             $CreationParams.Remove('ThreatType') | Out-Null
 
             $Alert = Get-ProtectionAlert -Identity $this.Name
             $CreationParams.Add('Identity', $Alert.Name)
 
-            Write-Verbose "Updating ProtectionAlert with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
+            Write-Verbose -Message "Updating ProtectionAlert with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             Set-ProtectionAlert @CreationParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentAlert.Ensure -eq 'Present')
         {
             # If the Alert exists and it shouldn't, simply remove it;
             $Alert = Get-ProtectionAlert -Identity $this.Name
-            Write-Verbose "Removing Protection alert $($this.Name)"
+            Write-Verbose -Message "Removing the Purview Protection Alert with Name {$($this.Name)}"
             Remove-ProtectionAlert -Identity $Alert.Identity -ForceDeletion -Confirm:$false
         }
     }

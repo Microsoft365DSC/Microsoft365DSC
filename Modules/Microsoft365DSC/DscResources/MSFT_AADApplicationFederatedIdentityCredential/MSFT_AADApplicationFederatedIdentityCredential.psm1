@@ -87,7 +87,7 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting federated identity credential {$($this.Name)} for application {$($this.ApplicationDisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Application Federated Identity Credential with ApplicationDisplayName {$($this.ApplicationDisplayName)} and Name {$($this.Name)}"
 
         try
         {
@@ -196,6 +196,7 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 $applicationDisplayNameValue = $this.ExportedInstance.ApplicationDisplayName
             }
 
+            Write-Verbose -Message "Found the Entra ID Application Federated Identity Credential with ApplicationDisplayName {$($this.ApplicationDisplayName)} and Name {$($this.Name)}"
             $result = @{
                 ApplicationDisplayName = $applicationDisplayNameValue
                 ApplicationObjectId    = $applicationObjectIdValue
@@ -226,7 +227,7 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting federated identity credential {$($this.Name)} for application {$($this.ApplicationDisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Application Federated Identity Credential with ApplicationDisplayName {$($this.ApplicationDisplayName)} and Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -254,7 +255,7 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 throw "Could not find Azure AD application with display name {$($this.ApplicationDisplayName)}."
             }
 
-            Write-Verbose -Message "Creating federated identity credential {$($this.Name)}"
+            Write-Verbose -Message "Creating the Entra ID Application Federated Identity Credential with ApplicationDisplayName {$($this.ApplicationDisplayName)} and Name {$($this.Name)}"
             New-MgApplicationFederatedIdentityCredential `
                 -ApplicationId $currentFederatedIdentityCredential.ApplicationObjectId `
                 -BodyParameter $bodyParameter
@@ -270,7 +271,7 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Updating federated identity credential {$($this.Name)}"
+            Write-Verbose -Message "Updating the Entra ID Application Federated Identity Credential with ApplicationDisplayName {$($this.ApplicationDisplayName)} and Name {$($this.Name)}"
             Update-MgApplicationFederatedIdentityCredential `
                 -ApplicationId $currentFederatedIdentityCredential.ApplicationObjectId `
                 -FederatedIdentityCredentialId $currentFederatedIdentityCredential.Id `
@@ -278,7 +279,7 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentFederatedIdentityCredential.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing federated identity credential {$($this.Name)}"
+            Write-Verbose -Message "Removing the Entra ID Application Federated Identity Credential with ApplicationDisplayName {$($this.ApplicationDisplayName)} and Name {$($this.Name)}"
             Remove-MgApplicationFederatedIdentityCredential `
                 -ApplicationId $currentFederatedIdentityCredential.ApplicationObjectId `
                 -FederatedIdentityCredentialId $currentFederatedIdentityCredential.Id

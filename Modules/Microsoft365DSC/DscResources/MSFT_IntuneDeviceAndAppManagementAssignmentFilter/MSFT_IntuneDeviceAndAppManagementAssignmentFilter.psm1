@@ -110,7 +110,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
 
                 if ($null -eq $assignmentFilter)
                 {
-                    Write-Verbose -Message "No assignment filter with Id {$($this.Id)} was found."
+                    Write-Verbose -Message "Could not find the Intune Device and App Management Assignment Filter with Id {$($this.Id)}"
 
                     Write-Verbose -Message "Checking if filter exists with DisplayName {$($this.DisplayName)}."
                     [array]$assignmentFilter = Get-MgBetaDeviceManagementAssignmentFilter -All | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
@@ -120,7 +120,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
                     }
                     elseif ($assignmentFilter.Count -eq 0)
                     {
-                        Write-Verbose -Message "No assignment filter with name {$($this.DisplayName)} was found."
+                        Write-Verbose -Message "Could not find the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                 }
@@ -130,7 +130,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
                 $assignmentFilter = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found assignment filter {$($assignmentFilter.displayName)}"
+            Write-Verbose -Message "Found the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
 
             $returnHashtable = @{}
             $returnHashtable.Add('Id', $assignmentFilter.Id)
@@ -160,7 +160,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Intune Device and App Management Assignment Filter {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -170,7 +170,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new assignment filter {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
 
             $createParameters = @{}
             foreach ($property in @('DisplayName', 'Description', 'Platform', 'RoleScopeTags', 'Rule', 'AssignmentFilterManagementType'))
@@ -185,7 +185,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing assignment filter {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
 
             if ($currentPolicy.AssignmentFilterManagementType -ne $this.AssignmentFilterManagementType)
             {
@@ -207,7 +207,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing assignment filter {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementAssignmentFilter -DeviceAndAppManagementAssignmentFilterId $currentPolicy.Id | Out-Null
         }
     }

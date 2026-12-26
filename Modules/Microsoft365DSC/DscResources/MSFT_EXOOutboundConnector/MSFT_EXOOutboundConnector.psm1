@@ -130,7 +130,7 @@ class EXOOutboundConnector : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of OutBoundConnector for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
 
         try
         {
@@ -148,7 +148,7 @@ class EXOOutboundConnector : M365DSCResourceBase
                 $OutBoundConnector = Get-OutBoundConnector -Identity $this.Identity -IncludeTestModeConnectors:$true -ErrorAction SilentlyContinue
                 if ($null -eq $OutBoundConnector)
                 {
-                    Write-Verbose -Message "OutBoundConnector $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -157,7 +157,7 @@ class EXOOutboundConnector : M365DSCResourceBase
                 $OutBoundConnector = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "OutBoundConnector with Identity $($OutBoundConnector.Identity) found"
+            Write-Verbose -Message "Found the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
 
             $ConnectorSourceValue = $OutBoundConnector.ConnectorSource
             if ($ConnectorSourceValue -eq 'AdminUI' -or `
@@ -211,7 +211,7 @@ class EXOOutboundConnector : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message "Setting configuration of OutBoundConnector for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 

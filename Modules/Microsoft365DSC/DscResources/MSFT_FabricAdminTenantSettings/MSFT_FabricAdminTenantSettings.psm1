@@ -753,7 +753,7 @@ class FabricAdminTenantSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Fabric Admin Tenant Settings'
+        Write-Verbose -Message 'Getting configuration of the Fabric Admin Tenant Settings'
 
         try
         {
@@ -779,9 +779,11 @@ class FabricAdminTenantSettings : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message 'Could not find the Fabric Admin Tenant Settings'
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message 'Found the Fabric Admin Tenant Settings'
             $results = @{
                 IsSingleInstance                                                      = 'Yes'
                 AADSSOForGateway                                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AADSSOForGateway' }))
@@ -986,6 +988,8 @@ class FabricAdminTenantSettings : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message 'Setting configuration of the Fabric Admin Tenant Settings'
 
         Write-Warning -Message 'This resource is read-only and does not support changing the settings. It is used for monitoring purposes only.'
     }

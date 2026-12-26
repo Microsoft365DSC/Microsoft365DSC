@@ -107,7 +107,7 @@ class TeamsMessagingConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Teams Messaging Configuration"
+        Write-Verbose -Message 'Getting configuration of the Teams Messaging Configuration'
 
         try
         {
@@ -126,7 +126,7 @@ class TeamsMessagingConfiguration : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'A Teams Messaging Configuration with Identity {Global} was found'
+            Write-Verbose -Message 'Found the Teams Messaging Configuration'
 
             # With MicrosoftRecommendedBlockList the service returns the Microsoft-managed list, which is not configurable.
             $customFileTypeBlockList = $null
@@ -176,7 +176,7 @@ class TeamsMessagingConfiguration : M365DSCResourceBase
 
         $updateParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $updateParameters.Remove('IsSingleInstance') | Out-Null
-        Write-Verbose -Message 'Updating the Teams Messaging Configuration with Identity {Global}'
+        Write-Verbose -Message 'Setting configuration of the Teams Messaging Configuration'
 
         Set-CsTeamsMessagingConfiguration @updateParameters -Identity 'Global' | Out-Null
     }

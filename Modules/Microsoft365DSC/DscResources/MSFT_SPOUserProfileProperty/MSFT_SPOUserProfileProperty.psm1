@@ -61,7 +61,7 @@ class SPOUserProfileProperty : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting SPO Profile Properties for user {$($this.UserName)}"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online User Profile Property with UserName {$($this.UserName)}"
 
         try
         {
@@ -112,6 +112,7 @@ class SPOUserProfileProperty : M365DSCResourceBase
                 $propertiesValue += $convertedProperty
             }
 
+            Write-Verbose -Message "Found the SharePoint Online User Profile Property with UserName {$($this.UserName)}"
             $result = @{
                 UserName   = $this.UserName
                 Properties = $propertiesValue
@@ -136,7 +137,7 @@ class SPOUserProfileProperty : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Profile Properties for user {$($this.UserName)}"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online User Profile Property with UserName {$($this.UserName)}"
 
         Confirm-M365DSCDependencies
 
@@ -148,14 +149,14 @@ class SPOUserProfileProperty : M365DSCResourceBase
         {
             if ($currentProperties.Properties[$property.Key] -ne $property.Value)
             {
-                Write-Verbose "Setting Profile Property {$($property.Key)} as {$($property.Value)}"
+                Write-Verbose -Message "Setting Profile Property {$($property.Key)} as {$($property.Value)}"
                 try
                 {
                     Set-PnPUserProfileProperty -Account $this.UserName -PropertyName $property.Key -Value $property.Value -ErrorAction Stop
                 }
                 catch
                 {
-                    Write-Warning "Cannot update property {$($property.Key)}. This value of that key cannot be modified."
+                    Write-Warning -Message "Cannot update property {$($property.Key)}. This value of that key cannot be modified."
                 }
             }
         }

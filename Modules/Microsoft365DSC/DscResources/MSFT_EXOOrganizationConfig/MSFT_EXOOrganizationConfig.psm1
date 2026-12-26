@@ -550,7 +550,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting EXOOrganizationConfig'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Organization Config'
 
         try
         {
@@ -624,6 +624,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 $EwsAllowedAppIDsValue = [System.String[]]($ConfigSettings.EwsAllowedAppIDs.Split(',').Trim())
             }
 
+            Write-Verbose -Message 'Found the Exchange Online Organization Config'
             $results = @{
                 IsSingleInstance                                          = 'Yes'
                 ActivityBasedAuthenticationTimeoutEnabled                 = $ConfigSettings.ActivityBasedAuthenticationTimeoutEnabled
@@ -797,7 +798,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
             throw "You can't specify both EWSAllowList and EWSBlockList properties."
         }
 
-        Write-Verbose -Message 'Setting EXOOrganizationConfig'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Organization Config'
 
         $null = $this.Connect('ExchangeOnline')
 

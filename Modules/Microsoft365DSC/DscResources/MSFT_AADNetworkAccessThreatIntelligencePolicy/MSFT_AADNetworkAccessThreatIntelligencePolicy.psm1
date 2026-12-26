@@ -71,7 +71,7 @@ class AADNetworkAccessThreatIntelligencePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Entra ID Network Access Threat Intelligence Policy {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
 
         try
         {
@@ -107,11 +107,11 @@ class AADNetworkAccessThreatIntelligencePolicy : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)} was found"
+                Write-Verbose -Message "Could not find the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
 
             $complexPolicyRules = @()
             # Global Secure Access adds a default rule with the reserved priority 65000 and rejects its removal.
@@ -167,7 +167,7 @@ class AADNetworkAccessThreatIntelligencePolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Entra ID Network Access Threat Intelligence Policy {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -189,7 +189,7 @@ class AADNetworkAccessThreatIntelligencePolicy : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Entra ID Network Access Threat Intelligence Policy {$($this.Name)}"
+                Write-Verbose -Message "Creating the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
 
                 $boundParameters.Add('settings', @{ defaultAction = 'allow' })
 
@@ -197,13 +197,13 @@ class AADNetworkAccessThreatIntelligencePolicy : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Entra ID Network Access Threat Intelligence Policy {$($this.Name)}"
+                Write-Verbose -Message "Updating the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
 
                 Update-MgBetaNetworkAccessThreatIntelligencePolicy -ThreatIntelligencePolicyId $policyId -BodyParameter $boundParameters | Out-Null
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Entra ID Network Access Threat Intelligence Policy {$($this.Name)}"
+                Write-Verbose -Message "Removing the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
 
                 Remove-MgBetaNetworkAccessThreatIntelligencePolicy -ThreatIntelligencePolicyId $policyId | Out-Null
             }

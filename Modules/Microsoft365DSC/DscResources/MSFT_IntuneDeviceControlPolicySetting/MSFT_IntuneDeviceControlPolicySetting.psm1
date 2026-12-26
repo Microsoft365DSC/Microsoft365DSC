@@ -85,7 +85,7 @@ class IntuneDeviceControlPolicySetting : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Firewall Policy Setting with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Control Policy Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -118,7 +118,7 @@ class IntuneDeviceControlPolicySetting : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Firewall Policy Setting with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Control Policy Setting with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -135,7 +135,7 @@ class IntuneDeviceControlPolicySetting : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Firewall Policy Setting with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Device Control Policy Setting with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -144,7 +144,7 @@ class IntuneDeviceControlPolicySetting : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Firewall Policy Setting with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Device Control Policy Setting with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $groupObject = $getValue.settingInstance.groupSettingCollectionValue[0]
             $groupSettingsObject = $groupObject.children | Where-Object { $_.settingDefinitionId -like '*descriptoridlist' -or $_.settingDefinitionId -like '*printerdevicesidlist' }
@@ -244,7 +244,7 @@ class IntuneDeviceControlPolicySetting : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Firewall Policy Setting with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Control Policy Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -372,7 +372,7 @@ class IntuneDeviceControlPolicySetting : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Firewall Policy Setting with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Control Policy Setting with DisplayName {$($this.DisplayName)}"
             $createParameters = ([Hashtable]$boundParameters).Clone()
             $createParameters.Remove('Id') | Out-Null
 
@@ -382,7 +382,7 @@ class IntuneDeviceControlPolicySetting : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Firewall Policy Setting with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Control Policy Setting with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             $updateParameters.Remove('Id') | Out-Null
 

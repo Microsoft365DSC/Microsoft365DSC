@@ -88,7 +88,7 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Role Management Policy Rule with Id {$($this.Id)} and Role DisplayName {$($this.RoleDisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Role Management Policy Rule with Id {$($this.Id)} and RoleDisplayName {$($this.RoleDisplayName)}"
 
         try
         {
@@ -134,7 +134,7 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Role Management Policy Rule with Id {$($this.id)} and PolicyId {$resolvedPolicyId}."
+                    Write-Verbose -Message "Could not find the Entra ID Role Management Policy Rule with Id {$($this.Id)} and RoleDisplayName {$($this.RoleDisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -144,7 +144,7 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
                 $resolvedPolicyId = $this.ResourceCache['ResolvedPolicyId']
             }
 
-            Write-Verbose -Message "An Azure AD Role Management Policy Rule with Id {$($this.id)} and PolicyId {$resolvedPolicyId} was found"
+            Write-Verbose -Message "Found the Entra ID Role Management Policy Rule with Id {$($this.Id)} and RoleDisplayName {$($this.RoleDisplayName)}"
 
             $complexRule = [ordered]@{
                 id       = $getValue.id
@@ -274,7 +274,7 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
 
         $currentInstance = $this.Get().ToHashtable()
 
-        Write-Verbose -Message "Updating the Azure AD Role Management Policy Rule with Id {$($currentInstance.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Role Management Policy Rule with Id {$($this.Id)} and RoleDisplayName {$($this.RoleDisplayName)}"
         $body = @{
             '@odata.type' = $this.ruleType
         }

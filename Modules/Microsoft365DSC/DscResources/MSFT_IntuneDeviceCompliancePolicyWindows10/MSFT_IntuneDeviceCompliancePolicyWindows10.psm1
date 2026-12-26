@@ -229,7 +229,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Compliance Windows 10 Policy {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -255,7 +255,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
                 }
                 if ($null -eq $devicePolicy)
                 {
-                    Write-Verbose -Message "No Windows 10 Device Compliance Policy with displayName {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -308,7 +308,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
                 $complexScheduledActionsForRule += $scheduledAction
             }
 
-            Write-Verbose -Message "Found Windows 10 Device Compliance Policy with displayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id                                          = $devicePolicy.Id
                 DisplayName                                 = $devicePolicy.DisplayName
@@ -473,7 +473,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentDeviceWindows10Policy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune Device Compliance Windows 10 Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.windows10CompliancePolicy')
@@ -490,7 +490,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentDeviceWindows10Policy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Intune Device Compliance Windows 10 Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Add('@odata.type', '#microsoft.graph.windows10CompliancePolicy')
@@ -511,7 +511,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentDeviceWindows10Policy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune Device Compliance Windows 10 Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceCompliancePolicy -DeviceCompliancePolicyId $currentDeviceWindows10Policy.Id
         }
     }

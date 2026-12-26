@@ -91,7 +91,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -116,6 +116,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -131,6 +132,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName                = $this.DisplayName
                 AdministrationScopeTargets = [Array]$administrationScopeTargetsResults
@@ -159,6 +161,8 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -217,6 +221,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
             try
             {
                 New-MgBetaIdentityGovernanceLifecycleWorkflow -BodyParameter $SetParameters -ErrorAction Stop
@@ -229,6 +234,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
             try
             {
                 $instance = Get-MgBetaIdentityGovernanceLifecycleWorkflow -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
@@ -244,6 +250,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
             try
             {
                 $instance = Get-MgBetaIdentityGovernanceLifecycleWorkflow -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"

@@ -158,7 +158,7 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of ReportSubmissionPolicy'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Report Submission Policy'
 
         try
         {
@@ -177,7 +177,7 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
                 $ReportSubmissionPolicy = Get-ReportSubmissionPolicy -ErrorAction SilentlyContinue
                 if ($null -eq $ReportSubmissionPolicy)
                 {
-                    Write-Verbose -Message 'ReportSubmissionPolicy does not exist.'
+                    Write-Verbose -Message 'Could not find the Exchange Online Report Submission Policy'
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -186,7 +186,7 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
                 $ReportSubmissionPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found ReportSubmissionPolicy'
+            Write-Verbose -Message 'Found the Exchange Online Report Submission Policy'
 
             $result = @{
                 IsSingleInstance                            = 'Yes'
@@ -240,7 +240,7 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
-        Write-Verbose -Message 'Setting configuration of ReportSubmissionPolicy'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Report Submission Policy'
 
         $currentReportSubmissionPolicy = $this.Get().ToHashtable()
 
@@ -250,19 +250,20 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentReportSubmissionPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message 'Creating ReportSubmissionPolicy'
+            Write-Verbose -Message 'Creating the Exchange Online Report Submission Policy'
 
             New-ReportSubmissionPolicy
             Set-ReportSubmissionPolicy @ReportSubmissionPolicyParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $currentReportSubmissionPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Updating the Exchange Online Report Submission Policy'
             Write-Verbose -Message "Setting ReportSubmissionPolicy with values: $(Convert-M365DscHashtableToString -Hashtable $ReportSubmissionPolicyParams)"
             Set-ReportSubmissionPolicy @ReportSubmissionPolicyParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentReportSubmissionPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Removing ReportSubmissionPolicy'
+            Write-Verbose -Message 'Removing the Exchange Online Report Submission Policy'
             Remove-ReportSubmissionPolicy -Identity 'DefaultReportSubmissionPolicy'
         }
     }

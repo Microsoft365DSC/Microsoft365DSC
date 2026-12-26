@@ -67,7 +67,7 @@ class SCRecordReviewNotificationTemplateConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Record Management Disposition settings for Purview'
+        Write-Verbose -Message 'Getting configuration of the Purview Record Review Notification Template Config'
 
         try
         {
@@ -91,6 +91,7 @@ class SCRecordReviewNotificationTemplateConfig : M365DSCResourceBase
                 throw "Couldn't retrieve the Record Management Disposition settings"
             }
 
+            Write-Verbose -Message 'Found the Purview Record Review Notification Template Config'
             $results = @{
                 IsSingleInstance                 = 'Yes'
                 IsCustomizedNotificationTemplate = $instance.IsCustomizedNotificationTemplate
@@ -116,7 +117,7 @@ class SCRecordReviewNotificationTemplateConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Record Management Disposition settings for Purview'
+        Write-Verbose -Message 'Setting configuration of the Purview Record Review Notification Template Config'
 
         $null = $this.Connect('SecurityComplianceCenter')
 

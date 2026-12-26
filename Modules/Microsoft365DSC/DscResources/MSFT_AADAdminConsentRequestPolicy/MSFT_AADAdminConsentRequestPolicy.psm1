@@ -74,7 +74,7 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for Admin Consent Request Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Admin Consent Request Policy'
 
         try
         {
@@ -136,6 +136,7 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
                 $reviewersValue += $entry
             }
 
+            Write-Verbose -Message 'Found the Entra ID Admin Consent Request Policy'
             $results = @{
                 IsSingleInstance      = 'Yes'
                 IsEnabled             = $instance.IsEnabled
@@ -162,7 +163,7 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for Admin Consent Request Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Admin Consent Request Policy'
 
         $null = $this.Connect('MicrosoftGraph')
 

@@ -125,7 +125,7 @@ class EXOMigrationEndpoint : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Migration Endpoint configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
 
         try
         {
@@ -143,7 +143,7 @@ class EXOMigrationEndpoint : M365DSCResourceBase
                 $migrationEndpoint = Get-MigrationEndpoint -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $migrationEndpoint)
                 {
-                    Write-Verbose -Message "Migration Endpoint with Identity $($this.Identity) not found"
+                    Write-Verbose -Message "Could not find the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -152,7 +152,7 @@ class EXOMigrationEndpoint : M365DSCResourceBase
                 $migrationEndpoint = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Migration Endpoint with Identity $($migrationEndpoint.Identity) found."
+            Write-Verbose -Message "Found the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
 
             $results = @{
                 Identity                      = $this.Identity
@@ -194,7 +194,7 @@ class EXOMigrationEndpoint : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Migration Endpoint configuration for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -250,19 +250,21 @@ class EXOMigrationEndpoint : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
             Write-Verbose -Message "Creating new migration endpoint with parameters:`r`n$(ConvertTo-Json $newParams -Depth 10)"
             New-MigrationEndpoint @newParams
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
             Write-Verbose -Message "Updating migration endpoint with parameters:`r`n$(ConvertTo-Json $setParams -Depth 10)"
             Set-MigrationEndpoint @setParams
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing migration endpoint with id {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
             Remove-MigrationEndpoint -Identity $this.Identity -Confirm:$false
         }
     }

@@ -58,7 +58,7 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Network Access Forwarding Policy with Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Network Access Forwarding Policy with Name {$($this.Name)}"
 
         try
         {
@@ -84,6 +84,7 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
 
             $complexPolicyRules = $this.GetMicrosoftGraphNetworkAccessForwardingPolicyRules($instance.PolicyRules)
 
+            Write-Verbose -Message "Found the Entra ID Network Access Forwarding Policy with Name {$($this.Name)}"
             $results = @{
                 Name        = $instance.Name
                 PolicyRules = $complexPolicyRules
@@ -106,7 +107,7 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the AAD Network Access Forwarding Policy with Name {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Network Access Forwarding Policy with Name {$($this.Name)}"
 
         $null = $this.Connect('MicrosoftGraph')
 
@@ -165,7 +166,7 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
                         -PropertyName 'PolicyRules'
                     if ($testResult)
                     {
-                        Write-Verbose "Updating: $($currentRule.Name), $($currentRule.Id)"
+                        Write-Verbose -Message "Updating: $($currentRule.Name), $($currentRule.Id)"
                         $rulesParam += @{
                             ruleId = $currentRule.Id
                             action = $desiredRule.ActionValue
@@ -175,7 +176,7 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
                 }
                 if ($testResult -eq $false)
                 {
-                    Write-Verbose "Could not find rule with the given specification: $(Convert-M365DscHashtableToString -Hashtable $desiredRuleHashtable), skipping set for this."
+                    Write-Verbose -Message "Could not find rule with the given specification: $(Convert-M365DscHashtableToString -Hashtable $desiredRuleHashtable), skipping set for this."
                 }
             }
             $updateParams = @{
@@ -186,7 +187,7 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
         }
         else
         {
-            Write-Verbose "Can not modify the list of poilicy rules for the forwarding policy with name: $($setParameters.Name)"
+            Write-Verbose -Message "Can not modify the list of poilicy rules for the forwarding policy with name: $($setParameters.Name)"
         }
     }
 

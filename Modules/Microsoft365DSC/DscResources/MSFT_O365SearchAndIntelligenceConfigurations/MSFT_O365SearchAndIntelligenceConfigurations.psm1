@@ -71,7 +71,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the O365 Search and Intelligence Configurations'
+        Write-Verbose -Message 'Getting configuration of the Microsoft 365 Search and Intelligence Configurations'
 
         try
         {
@@ -126,6 +126,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             $MeetingInsightsResponse = Invoke-M365DSCCommand -ScriptBlock { Get-MeetingInsightsSettings }
             $MeetingInsightsValue = [Boolean]::Parse($MeetingInsightsResponse.Split(':')[1].Trim())
 
+            Write-Verbose -Message 'Found the Microsoft 365 Search and Intelligence Configurations'
             $result = @{
                 IsSingleInstance                       = 'Yes'
                 ItemInsightsIsEnabledInOrganization    = $ItemInsights.IsEnabledInOrganization
@@ -154,7 +155,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the O365 Search and Intelligence Configurations'
+        Write-Verbose -Message 'Setting configuration of the Microsoft 365 Search and Intelligence Configurations'
 
         Confirm-M365DSCDependencies
 

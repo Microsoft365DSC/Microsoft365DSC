@@ -74,7 +74,7 @@ class EXOCASMailboxPlan : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of CASMailboxPlan for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online CAS Mailbox Plan with Identity {$($this.Identity)}"
 
         try
         {
@@ -107,7 +107,7 @@ class EXOCASMailboxPlan : M365DSCResourceBase
                         $CASMailboxPlan = Invoke-M365DSCCommand -ScriptBlock { Get-CASMailboxPlan -Filter "Name -like '$($this.Identity.Split('-')[0])-*'" }
                         if ($null -eq $CASMailboxPlan)
                         {
-                            Write-Verbose -Message "CASMailboxPlan $($this.Identity) does not exist."
+                            Write-Verbose -Message "Could not find the Exchange Online CAS Mailbox Plan with Identity {$($this.Identity)}"
                             return $this.AsResult($nullResult)
                         }
                     }
@@ -118,7 +118,7 @@ class EXOCASMailboxPlan : M365DSCResourceBase
                 $CASMailboxPlan = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found CASMailboxPlan $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online CAS Mailbox Plan with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure            = 'Present'
@@ -148,7 +148,7 @@ class EXOCASMailboxPlan : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of CASMailboxPlan for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online CAS Mailbox Plan with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

@@ -132,7 +132,7 @@ class IntuneDeviceConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceB
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Policy Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Policy for Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -164,11 +164,11 @@ class IntuneDeviceConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceB
                 {
                     if (-not [String]::IsNullOrEmpty($this.Id))
                     {
-                        Write-Verbose -Message "No Intune Device Configuration Policy Android Open Source Project with Id {$($this.Id)} was found"
+                        Write-Verbose -Message "Could not find the Intune Device Configuration Policy for Android Open Source Project with Id {$($this.Id)}"
                     }
                     else
                     {
-                        Write-Verbose -Message "No Intune Device Configuration Policy Android Open Source Project with DisplayName {$($this.DisplayName)} was found"
+                        Write-Verbose -Message "Could not find the Intune Device Configuration Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
                     }
 
                     return $this.AsResult($nullResult)
@@ -179,7 +179,7 @@ class IntuneDeviceConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceB
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An Intune Device Configuration Policy Android Open Source Project with Id {$($getValue.Id)} and DisplayName {$($getValue.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Device Configuration Policy for Android Open Source Project with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Id                                             = $getValue.Id
@@ -226,7 +226,7 @@ class IntuneDeviceConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceB
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Policy Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Policy for Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -244,7 +244,7 @@ class IntuneDeviceConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceB
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Configuration Policy Android Open Source Project with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -265,7 +265,7 @@ class IntuneDeviceConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceB
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating an Intune Device Configuration Policy Android Open Source Project with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -287,7 +287,7 @@ class IntuneDeviceConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceB
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion

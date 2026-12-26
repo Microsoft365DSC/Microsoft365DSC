@@ -83,7 +83,7 @@ class O365ExternalConnection : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for O365ExternalConnection with Name {$($this.Name)} and Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Microsoft 365 External Connection with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
         {
@@ -114,6 +114,7 @@ class O365ExternalConnection : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Microsoft 365 External Connection with Id {$($this.Id)} and Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -168,6 +169,7 @@ class O365ExternalConnection : M365DSCResourceBase
                 $enabledContentExperiencesValue = $instance.EnabledContentExperiences -split ',\s*'
             }
 
+            Write-Verbose -Message "Found the Microsoft 365 External Connection with Name {$($this.Name)}"
             $results = @{
                 Name                      = $instance.Name
                 Id                        = $instance.id
@@ -196,7 +198,7 @@ class O365ExternalConnection : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for O365ExternalConnection with Name {$($this.Name)} and Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Microsoft 365 External Connection with Id {$($this.Id)} and Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -270,20 +272,20 @@ class O365ExternalConnection : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new external connection {$($this.Name)}"
+            Write-Verbose -Message "Creating the Microsoft 365 External Connection with Name {$($this.Name)}"
             New-MgBetaExternalConnection -BodyParameter $body
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating new external connection {$($this.Name)}"
+            Write-Verbose -Message "Updating the Microsoft 365 External Connection with Name {$($this.Name)}"
             $body.Remove('Id') | Out-Null
             Update-MgBetaExternalConnection -ExternalConnectionId $currentInstance.Id -BodyParameter $body
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing external connection {$($this.Name)}"
+            Write-Verbose -Message "Removing the Microsoft 365 External Connection with Name {$($this.Name)}"
             Remove-MgBetaExternalConnection -ExternalConnectionId $currentInstance.Id
         }
     }

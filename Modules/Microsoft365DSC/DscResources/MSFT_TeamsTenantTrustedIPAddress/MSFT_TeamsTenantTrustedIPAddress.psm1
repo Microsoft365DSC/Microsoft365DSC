@@ -66,7 +66,7 @@ class TeamsTenantTrustedIPAddress : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Get Teams Tenant Trusted IP Address settings'
+        Write-Verbose -Message "Getting configuration of the Teams Tenant Trusted IP Address with Identity {$($this.Identity)}"
 
         try
         {
@@ -91,11 +91,11 @@ class TeamsTenantTrustedIPAddress : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message 'No instances found'
+                Write-Verbose -Message "Could not find the Teams Tenant Trusted IP Address with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Tenant Trusted IP Address with Identity {$($this.Identity)}"
             $results = @{
                 Identity    = $instance.Identity
                 Description = $instance.Description
@@ -120,6 +120,8 @@ class TeamsTenantTrustedIPAddress : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Teams Tenant Trusted IP Address with Identity {$($this.Identity)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -129,7 +131,7 @@ class TeamsTenantTrustedIPAddress : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Tenant Trusted IP Address with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Tenant Trusted IP Address with Identity {$($this.Identity)}"
             $createParameters = $boundParameters
             New-CsTenantTrustedIPAddress @createParameters | Out-Null
         }

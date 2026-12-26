@@ -57,7 +57,7 @@ class SCRetentionEventType : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Retention Event Type for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Retention Event Type with Name {$($this.Name)}"
 
         try
         {
@@ -76,7 +76,7 @@ class SCRetentionEventType : M365DSCResourceBase
 
                 if ($null -eq $EventTypeObject)
                 {
-                    Write-Verbose -Message "RetentionComplianceEventType $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Retention Event Type with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -85,7 +85,7 @@ class SCRetentionEventType : M365DSCResourceBase
                 $EventTypeObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing RetentionComplianceEventType $($this.Name)"
+            Write-Verbose -Message "Found the Purview Retention Event Type with Name {$($this.Name)}"
 
             $result = @{
                 Name    = $EventTypeObject.Name
@@ -93,7 +93,6 @@ class SCRetentionEventType : M365DSCResourceBase
                 Ensure  = 'Present'
             }
 
-            Write-Verbose -Message "Found RetentionComplianceEventType $($this.Name)"
             return $this.AsResult($result)
         }
         catch
@@ -112,7 +111,7 @@ class SCRetentionEventType : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of RetentionComplianceEventType for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Retention Event Type with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -122,11 +121,13 @@ class SCRetentionEventType : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentEventType.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Retention Event Type with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             New-ComplianceRetentionEventType @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentEventType.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Retention Event Type with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $CreationParams.Remove('Name') | Out-Null
             $CreationParams.Add('Identity', $this.Name)
@@ -135,6 +136,7 @@ class SCRetentionEventType : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentEventType.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Retention Event Type with Name {$($this.Name)}"
             # If the Event Type exists and it shouldn't, simply remove it;
             Remove-ComplianceRetentionEventType -Identity $this.Name -confirm:$false
             Remove-ComplianceRetentionEventType -Identity $this.Name -confirm:$false -forcedeletion

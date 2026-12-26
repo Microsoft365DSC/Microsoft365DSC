@@ -80,7 +80,7 @@ class DefenderCustomDetectionRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Defender Custom Detection Rule {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Defender Custom Detection Rule with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -95,7 +95,7 @@ class DefenderCustomDetectionRule : M365DSCResourceBase
                 $rule = $this.GetDetectionRule()
                 if ($null -eq $rule)
                 {
-                    Write-Verbose -Message "No Defender Custom Detection Rule with DisplayName {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Defender Custom Detection Rule with DisplayName {$($this.DisplayName)}"
                     $nullResult = $this.GetBoundParameters()
                     $nullResult.Ensure = 'Absent'
                     return $this.AsResult($nullResult)
@@ -106,7 +106,7 @@ class DefenderCustomDetectionRule : M365DSCResourceBase
                 $rule = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Defender Custom Detection Rule with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Defender Custom Detection Rule with DisplayName {$($this.DisplayName)}"
 
             # Defender turns off a rule that fails repeatedly
             $statusValue = $rule.status
@@ -148,7 +148,7 @@ class DefenderCustomDetectionRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Defender Custom Detection Rule {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Defender Custom Detection Rule with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 

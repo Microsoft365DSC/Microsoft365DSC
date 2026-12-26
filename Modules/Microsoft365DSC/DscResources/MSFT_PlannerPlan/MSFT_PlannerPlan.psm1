@@ -64,7 +64,7 @@ class PlannerPlan : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Planner Plan {$($this.Title)}"
+        Write-Verbose -Message "Getting configuration of the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
 
         try
         {
@@ -132,12 +132,12 @@ class PlannerPlan : M365DSCResourceBase
 
             if ($null -eq $plan)
             {
-                Write-Verbose -Message 'Plan not found, returning Ensure = Absent'
+                Write-Verbose -Message "Could not find the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
                 return $this.AsResult($nullReturn)
             }
             else
             {
-                Write-Verbose -Message 'Plan found, returning Ensure = Present'
+                Write-Verbose -Message "Found the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
                 $results = @{
                     Title      = $this.Title
                     OwnerGroup = $OwnerGroupValue
@@ -162,7 +162,7 @@ class PlannerPlan : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Planner Plan {$($this.Title)}"
+        Write-Verbose -Message "Setting configuration of the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
 
         Confirm-M365DSCDependencies
 
@@ -192,11 +192,12 @@ class PlannerPlan : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Planner Plan {$($this.Title)} doesn't already exist. Creating it."
+            Write-Verbose -Message "Creating the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
             New-MgPlannerPlan -Owner $ownerGroupId -Title $this.Title | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
             Write-Verbose -Message "Planner Plan {$($this.Title)} already exists, but is not in the `
             Desired State. Updating it."
             $plan = Get-MgGroupPlannerPlan -GroupId $ownerGroupId | Where-Object -FilterScript { $_.Title -eq $this.Title }
@@ -206,7 +207,7 @@ class PlannerPlan : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "This resource doesn't allow for removal of Planner plans."
+            Write-Verbose -Message "Removing the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
         }
     }
 

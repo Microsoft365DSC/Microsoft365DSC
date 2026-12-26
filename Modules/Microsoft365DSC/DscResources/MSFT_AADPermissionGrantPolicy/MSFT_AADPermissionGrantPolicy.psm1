@@ -82,7 +82,7 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Entra Permission Grant Policy {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Permission Grant Policy with Id {$($this.Id)}"
 
         try
         {
@@ -119,11 +119,11 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Entra Permission Grant Policy with Id {$($this.Id)} was found"
+                Write-Verbose -Message "Could not find the Entra ID Permission Grant Policy with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Entra Permission Grant Policy with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Entra ID Permission Grant Policy with Id {$($this.Id)}"
 
             # Convert Includes collection to hashtable array
             $includesArray = @()
@@ -174,7 +174,7 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Entra Permission Grant Policy {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Permission Grant Policy with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -192,7 +192,7 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
             # CREATE
             if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Entra Permission Grant Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Creating the Entra ID Permission Grant Policy with Id {$($this.Id)}"
 
                 $createParameters = @{
                     Id          = $this.Id
@@ -218,7 +218,7 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
             # UPDATE
             elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Entra Permission Grant Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Updating the Entra ID Permission Grant Policy with Id {$($this.Id)}"
 
                 $updateParameters = @{}
                 if ($this.GetBoundParameters().ContainsKey('DisplayName') -and $this.DisplayName -ne $currentPolicy.DisplayName)
@@ -259,7 +259,7 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
             # REMOVE
             elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Entra Permission Grant Policy {$($this.Id)}"
+                Write-Verbose -Message "Removing the Entra ID Permission Grant Policy with Id {$($this.Id)}"
                 Remove-MgBetaPolicyPermissionGrantPolicy -PermissionGrantPolicyId $this.Id | Out-Null
             }
         }

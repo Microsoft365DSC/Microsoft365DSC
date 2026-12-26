@@ -57,7 +57,7 @@ class SPOSiteAuditSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting SPOSiteAuditSettings for {$($this.Url)}"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Site Audit Settings with Url {$($this.Url)}"
 
         try
         {
@@ -76,6 +76,7 @@ class SPOSiteAuditSettings : M365DSCResourceBase
             {
                 $auditFlag = 'None'
             }
+            Write-Verbose -Message "Found the SharePoint Online Site Audit Settings with Url {$($this.Url)}"
             $result = @{
                 Url        = $this.Url
                 AuditFlags = $auditFlag
@@ -99,7 +100,7 @@ class SPOSiteAuditSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Audit settings for {$($this.Url)}"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Site Audit Settings with Url {$($this.Url)}"
 
         Confirm-M365DSCDependencies
 
@@ -214,7 +215,7 @@ class SPOSiteAuditSettings : M365DSCResourceBase
 
                     $this.LogError($_, 'Error during Export:')
 
-                    Write-Verbose "There was an issue retrieving Audit Settings for $($this.Url)"
+                    Write-Verbose -Message "There was an issue retrieving Audit Settings for $($this.Url)"
                     $this.AddExportInstanceFailure($_, $site.Url)
                 }
                 $i++

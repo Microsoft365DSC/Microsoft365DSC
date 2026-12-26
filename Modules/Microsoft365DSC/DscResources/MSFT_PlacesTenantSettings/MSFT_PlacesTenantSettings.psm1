@@ -69,7 +69,7 @@ class PlacesTenantSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the Microsoft Places tenant settings'
+        Write-Verbose -Message 'Getting configuration of the Microsoft Places Tenant Settings'
 
         try
         {
@@ -104,6 +104,7 @@ class PlacesTenantSettings : M365DSCResourceBase
                 $currentSettings[$propertyName] = $scopedValues
             }
 
+            Write-Verbose -Message 'Found the Microsoft Places Tenant Settings'
             $result = @{
                 EnableBuildings              = $currentSettings.EnableBuildings
                 EnablePlacesWebApp           = $currentSettings.EnablePlacesWebApp
@@ -132,7 +133,7 @@ class PlacesTenantSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the Microsoft Places tenant settings'
+        Write-Verbose -Message 'Setting configuration of the Microsoft Places Tenant Settings'
 
         if (-not [System.String]::IsNullOrEmpty($this.ApplicationId))
         {

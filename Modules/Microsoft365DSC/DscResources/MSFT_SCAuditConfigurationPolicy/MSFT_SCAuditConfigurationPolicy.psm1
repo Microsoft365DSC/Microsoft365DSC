@@ -50,7 +50,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCAuditConfigurationPolicy for Workload {$($this.Workload)}"
+        Write-Verbose -Message "Getting configuration of the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
 
         try
         {
@@ -70,7 +70,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
                 if ($null -eq $PolicyObject)
                 {
-                    Write-Verbose -Message "SCAuditConfigurationPolicy $($this.Workload) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -79,7 +79,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
                 $PolicyObject = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found existing SCAuditConfigurationPolicy $($this.Workload)"
+            Write-Verbose -Message "Found the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
             $result = @{
                 Ensure   = 'Present'
                 Workload = $this.Workload
@@ -103,7 +103,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCAuditConfigurationPolicy for $($this.Workload)"
+        Write-Verbose -Message "Setting configuration of the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
 
         Confirm-M365DSCDependencies
 
@@ -113,17 +113,18 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
             $CreationParams = @{Workload = $this.Workload }
             New-AuditConfigurationPolicy @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose "SCAuditConfigurationPolicy already exists for Workload {$($this.Workload)}"
+            Write-Verbose -Message "Updating the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
             # If the Policy exists and it shouldn't, simply remove it;
-            Write-Verbose "Removing SCAuditConfigurationPolicy for Workload {$($this.Workload)}"
+            Write-Verbose -Message "Removing the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
             $policy = $this.GetActivePolicy()
 
             try

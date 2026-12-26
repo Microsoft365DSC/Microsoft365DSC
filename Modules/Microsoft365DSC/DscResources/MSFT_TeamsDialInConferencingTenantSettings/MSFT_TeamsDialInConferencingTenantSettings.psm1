@@ -98,7 +98,7 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams Dial In Conferencing Tenant Settings'
+        Write-Verbose -Message 'Getting configuration of the Teams Dial In Conferencing Tenant Settings'
 
         try
         {
@@ -113,6 +113,7 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
 
             $instance = Get-CsOnlineDialInConferencingTenantSettings -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Dial In Conferencing Tenant Settings'
             $result = @{
                 IsSingleInstance                       = 'Yes'
                 AllowPSTNOnlyMeetingsByDefault         = $instance.AllowPSTNOnlyMeetingsByDefault
@@ -147,7 +148,7 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Teams Dial In Conferencing Tenant Settings'
+        Write-Verbose -Message 'Setting configuration of the Teams Dial In Conferencing Tenant Settings'
 
         Confirm-M365DSCDependencies
 

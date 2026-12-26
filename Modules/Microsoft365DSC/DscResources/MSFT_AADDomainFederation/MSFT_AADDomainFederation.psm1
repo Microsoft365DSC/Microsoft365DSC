@@ -120,7 +120,7 @@ class AADDomainFederation : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure AD Domain Federation for domain {$($this.DomainId)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
 
         try
         {
@@ -148,7 +148,7 @@ class AADDomainFederation : M365DSCResourceBase
 
                 if ($null -eq $instance -or $instance.Count -eq 0)
                 {
-                    Write-Verbose -Message "No federation configuration found for domain {$($this.DomainId)}"
+                    Write-Verbose -Message "Could not find the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
                     return $this.AsResult($nullResult)
                 }
 
@@ -167,7 +167,7 @@ class AADDomainFederation : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Federation configuration with Id {$($this.Id)} not found for domain {$($this.DomainId)}"
+                    Write-Verbose -Message "Could not find the Entra ID Domain Federation with Id {$($this.Id)} and DomainId {$($this.DomainId)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -182,6 +182,7 @@ class AADDomainFederation : M365DSCResourceBase
                 [System.String[]]$enabledPlatforms = $instance.SystemBrowserEnabledOn -split '\s*,\s*'
             }
 
+            Write-Verbose -Message "Found the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
             $results = @{
                 DomainId                              = $this.DomainId
                 Id                                    = $instance.Id
@@ -220,7 +221,7 @@ class AADDomainFederation : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure AD Domain Federation for domain {$($this.DomainId)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
 
         Confirm-M365DSCDependencies
 
@@ -241,7 +242,7 @@ class AADDomainFederation : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating federation configuration for domain {$($this.DomainId)}"
+            Write-Verbose -Message "Creating the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
 
             try
             {
@@ -270,6 +271,7 @@ class AADDomainFederation : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
             $testResult = Test-M365DSCTargetResource -DesiredValues $this.GetBoundParameters() `
                                                      -ResourceName $this.GetResourceName() -CurrentValues $this.Get().ToHashtable()
             if (-not $testResult)
@@ -294,7 +296,7 @@ class AADDomainFederation : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing federation configuration for domain {$($this.DomainId)}"
+            Write-Verbose -Message "Removing the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
 
             try
             {

@@ -93,7 +93,7 @@ class SPOHubSite : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for hub site collection $($this.Url)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Hub Site with Url {$($this.Url)}"
 
         try
         {
@@ -114,7 +114,7 @@ class SPOHubSite : M365DSCResourceBase
                 $site = Get-PnPTenantSite -Identity $this.Url -ErrorAction SilentlyContinue
                 if ($null -eq $site)
                 {
-                    Write-Verbose -Message "The specified Site Collection doesn't already exist."
+                    Write-Verbose -Message "Could not find the SharePoint Online Hub Site with Url {$($this.Url)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -175,6 +175,7 @@ class SPOHubSite : M365DSCResourceBase
                 $parentHubSiteUrlValue = ($this.ResourceCache['PnPHubSites'] | Where-Object -Property ID -EQ $hubSite.ParentHubSiteId).SiteUrl
             }
 
+            Write-Verbose -Message "Found the SharePoint Online Hub Site with Url {$($this.Url)}"
             $result = @{
                 Url                   = $this.Url
                 Title                 = $hubSite.Title
@@ -206,7 +207,7 @@ class SPOHubSite : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for hub site collection $($this.Url)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Hub Site with Url {$($this.Url)}"
 
         Confirm-M365DSCDependencies
 
@@ -242,6 +243,7 @@ class SPOHubSite : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the SharePoint Online Hub Site with Url {$($this.Url)}"
             Write-Verbose -Message 'Configuring site collection as Hub Site'
             Register-PnPHubSite -Site $site.Url | Out-Null
 
@@ -278,7 +280,7 @@ class SPOHubSite : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Updating Hub Site settings'
+            Write-Verbose -Message "Updating the SharePoint Online Hub Site with Url {$($this.Url)}"
             $params = @{
                 Identity = $site.Url
             }

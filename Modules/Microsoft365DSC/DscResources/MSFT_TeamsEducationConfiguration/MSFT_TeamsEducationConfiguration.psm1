@@ -64,7 +64,7 @@ class TeamsEducationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams Education Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams Education Configuration'
 
         try
         {
@@ -76,6 +76,7 @@ class TeamsEducationConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsEducationConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Education Configuration'
             $result = @{
                 IsSingleInstance                     = 'Yes'
                 EduGenerativeAIEnhancements          = $config.EduGenerativeAIEnhancements
@@ -101,7 +102,7 @@ class TeamsEducationConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams Education Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams Education Configuration'
 
         $null = $this.Connect('MicrosoftTeams')
 

@@ -246,7 +246,7 @@ class EXOMailUser : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Mail User {$($this.MicrosoftOnlineServicesID)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mail User with MicrosoftOnlineServicesID {$($this.MicrosoftOnlineServicesID)}"
 
         try
         {
@@ -261,7 +261,7 @@ class EXOMailUser : M365DSCResourceBase
                 $mailUser = Get-MailUser -Identity $this.MicrosoftOnlineServicesID -ErrorAction SilentlyContinue
                 if ($null -eq $mailUser)
                 {
-                    Write-Verbose -Message "Mail User {$($this.MicrosoftOnlineServicesID)} does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Mail User with MicrosoftOnlineServicesID {$($this.MicrosoftOnlineServicesID)}"
                     $nullResult = $this.GetBoundParameters()
                     $nullResult.Ensure = 'Absent'
                     return $this.AsResult($nullResult)
@@ -272,7 +272,7 @@ class EXOMailUser : M365DSCResourceBase
                 $mailUser = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Mail User {$($this.MicrosoftOnlineServicesID)}"
+            Write-Verbose -Message "Found the Exchange Online Mail User with MicrosoftOnlineServicesID {$($this.MicrosoftOnlineServicesID)}"
 
             $emailAddressesValue = @()
             foreach ($emailAddress in $mailUser.EmailAddresses)
@@ -355,7 +355,7 @@ class EXOMailUser : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Mail User {$($this.MicrosoftOnlineServicesID)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mail User with MicrosoftOnlineServicesID {$($this.MicrosoftOnlineServicesID)}"
 
         $currentMailUser = $this.Get().ToHashtable()
 

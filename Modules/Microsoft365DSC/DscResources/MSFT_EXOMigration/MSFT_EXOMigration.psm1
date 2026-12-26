@@ -99,7 +99,7 @@ class EXOMigration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Migration Batch with Identity {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Migration with Identity {$($this.Identity)}"
 
         try
         {
@@ -117,7 +117,7 @@ class EXOMigration : M365DSCResourceBase
                 $instance = Get-MigrationBatch -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Migration Batch with Identity $($this.Identity) not found"
+                    Write-Verbose -Message "Could not find the Exchange Online Migration with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -126,7 +126,7 @@ class EXOMigration : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Migration Batch with Identity $($this.Identity) found"
+            Write-Verbose -Message "Found the Exchange Online Migration with Identity {$($this.Identity)}"
 
             $Users = Get-MigrationUser -BatchId $this.Identity
             $UserEmails = @()
@@ -177,7 +177,7 @@ class EXOMigration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Migration Batch with Identity {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Migration with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -189,6 +189,7 @@ class EXOMigration : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Migration with Identity {$($this.Identity)}"
             # Convert the list of users to CSV format
             $csvContent = @('"EmailAddress"') + ($this.MigrationUsers | ForEach-Object { "`"$_`"" })
 
@@ -216,6 +217,7 @@ class EXOMigration : M365DSCResourceBase
 
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Exchange Online Migration with Identity {$($this.Identity)}"
             # Retrieve the migration batch
             $migrationBatch = Get-MigrationBatch -Identity $currentInstance.Identity -ErrorAction Stop
 
@@ -243,6 +245,7 @@ class EXOMigration : M365DSCResourceBase
 
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online Migration with Identity {$($this.Identity)}"
             # Define the path for the CSV file to store the migration users
             $csvFilePath = "$env:TEMP\MigrationUsers.csv"
 

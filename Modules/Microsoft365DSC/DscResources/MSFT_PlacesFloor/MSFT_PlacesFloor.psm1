@@ -94,7 +94,7 @@ class PlacesFloor : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Microsoft Places floor {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Microsoft Places Floor with Building {$($this.Building)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -137,11 +137,11 @@ class PlacesFloor : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Microsoft Places floor with DisplayName {$($this.DisplayName)} was found"
+                Write-Verbose -Message "Could not find the Microsoft Places Floor with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Microsoft Places floor with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Microsoft Places Floor with Building {$($this.Building)} and DisplayName {$($this.DisplayName)}"
 
             $result = @{
                 Building               = $this.GetBuildingName($getValue.ParentId)
@@ -174,7 +174,7 @@ class PlacesFloor : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Microsoft Places floor {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Microsoft Places Floor with Building {$($this.Building)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -207,19 +207,19 @@ class PlacesFloor : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Microsoft Places floor {$($this.DisplayName)}"
+                Write-Verbose -Message "Creating the Microsoft Places Floor with Building {$($this.Building)} and DisplayName {$($this.DisplayName)}"
 
                 New-MgBetaPlace -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Microsoft Places floor {$($this.DisplayName)}"
+                Write-Verbose -Message "Updating the Microsoft Places Floor with Building {$($this.Building)} and DisplayName {$($this.DisplayName)}"
 
                 Update-MgBetaPlace -PlaceId $currentInstance.Id -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Microsoft Places floor {$($this.DisplayName)}"
+                Write-Verbose -Message "Removing the Microsoft Places Floor with Building {$($this.Building)} and DisplayName {$($this.DisplayName)}"
 
                 Remove-MgBetaPlace -PlaceId $currentInstance.Id -ErrorAction Stop | Out-Null
             }

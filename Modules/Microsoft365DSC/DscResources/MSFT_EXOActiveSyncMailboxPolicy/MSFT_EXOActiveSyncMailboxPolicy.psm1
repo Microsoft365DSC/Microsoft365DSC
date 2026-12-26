@@ -278,7 +278,7 @@ class EXOActiveSyncMailboxPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for ActiveSync Mailbox Policy with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online ActiveSync Mailbox Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -298,7 +298,7 @@ class EXOActiveSyncMailboxPolicy : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "An EXO ActiveSync Mailbox Policy with Identity $($this.Identity) was not found."
+                    Write-Verbose -Message "Could not find the Exchange Online ActiveSync Mailbox Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -307,7 +307,7 @@ class EXOActiveSyncMailboxPolicy : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An EXO ActiveSync Mailbox Policy with Identity $($this.Identity) was found."
+            Write-Verbose -Message "Found the Exchange Online ActiveSync Mailbox Policy with Identity {$($this.Identity)}"
 
             $results = @{
                 Ensure                                   = 'Present'
@@ -386,7 +386,7 @@ class EXOActiveSyncMailboxPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for ActiveSync Mailbox Policy with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online ActiveSync Mailbox Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -407,6 +407,7 @@ class EXOActiveSyncMailboxPolicy : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online ActiveSync Mailbox Policy with Identity {$($this.Identity)}"
             $setParameters.Remove('Identity')
             if ([System.String]::IsNullOrEmpty($setParameters.Name))
             {
@@ -417,11 +418,13 @@ class EXOActiveSyncMailboxPolicy : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online ActiveSync Mailbox Policy with Identity {$($this.Identity)}"
             Set-MobileDeviceMailboxPolicy @SetParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Exchange Online ActiveSync Mailbox Policy with Identity {$($this.Identity)}"
             Remove-MobileDeviceMailboxPolicy -Identity $this.Identity -Confirm:$false
         }
     }

@@ -72,7 +72,7 @@ class AADAuthenticationStrengthPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Strength Policy for {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Strength Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -101,6 +101,7 @@ class AADAuthenticationStrengthPolicy : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
+                    Write-Verbose -Message "Could not find the Entra ID Authentication Strength Policy with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -108,6 +109,7 @@ class AADAuthenticationStrengthPolicy : M365DSCResourceBase
             {
                 $getValue = $this.ExportedInstance
             }
+            Write-Verbose -Message "Found the Entra ID Authentication Strength Policy with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Description         = $getValue.Description
                 DisplayName         = $getValue.DisplayName
@@ -134,7 +136,7 @@ class AADAuthenticationStrengthPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Strength Policy for {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Strength Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -145,14 +147,14 @@ class AADAuthenticationStrengthPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Azure AD AuthenticationStrengthPolicy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Authentication Strength Policy with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
             New-MgBetaPolicyAuthenticationStrengthPolicy -BodyParameter $createParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Authentication Strength Policy with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Entra ID Authentication Strength Policy with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
             $combinations = $updateParameters.AllowedCombinations
@@ -175,7 +177,7 @@ class AADAuthenticationStrengthPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Strength Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             Remove-MgBetaPolicyAuthenticationStrengthPolicy -AuthenticationStrengthPolicyId $currentInstance.Id
         }
     }

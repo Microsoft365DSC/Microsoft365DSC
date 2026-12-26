@@ -122,7 +122,7 @@ class SCLabelPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Sensitivity Label Policy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Label Policy with Name {$($this.Name)}"
 
         try
         {
@@ -164,7 +164,7 @@ class SCLabelPolicy : M365DSCResourceBase
 
                 if ($null -eq $policy -or "$($policy.Mode)" -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "Sensitivity label policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Label Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -179,7 +179,7 @@ class SCLabelPolicy : M365DSCResourceBase
                 $advancedSettingsValue = $this.ConvertStringToAdvancedSettings($policy.Settings)
             }
 
-            Write-Verbose "Found existing Sensitivity Label policy $($this.Name)"
+            Write-Verbose -Message "Found the Purview Label Policy with Name {$($this.Name)}"
             $result = @{
                 Name                         = $policy.Name
                 Comment                      = $policy.Comment
@@ -210,7 +210,7 @@ class SCLabelPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Sensitivity label policy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Label Policy with Name {$($this.Name)}"
 
         if ($this.GetBoundParameters().ContainsKey('Labels') -and `
             ($this.GetBoundParameters().ContainsKey('AddLabels') -or $this.GetBoundParameters().ContainsKey('RemoveLabels')))
@@ -256,12 +256,12 @@ class SCLabelPolicy : M365DSCResourceBase
                 {
                     if ($diff.SideIndicator -eq '<=')
                     {
-                        Write-Verbose "Removing $locationProperty $($diff.InputObject) from policy $($this.Name)."
+                        Write-Verbose -Message "Removing $locationProperty $($diff.InputObject) from policy $($this.Name)."
                         $remove += $diff.InputObject
                     }
                     elseif ($diff.SideIndicator -eq '=>')
                     {
-                        Write-Verbose "Adding $locationProperty $($diff.InputObject) to policy $($this.Name)."
+                        Write-Verbose -Message "Adding $locationProperty $($diff.InputObject) to policy $($this.Name)."
                         $add += $diff.InputObject
                     }
                 }
@@ -286,7 +286,7 @@ class SCLabelPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose "Creating new Sensitivity label policy '$($this.Name)'."
+            Write-Verbose -Message "Creating the Purview Label Policy with Name {$($this.Name)}"
             $CreationParams = $boundParams
 
             if ($this.GetBoundParameters().ContainsKey('AdvancedSettings'))
@@ -324,7 +324,7 @@ class SCLabelPolicy : M365DSCResourceBase
             try
             {
                 Start-Sleep 5
-                Write-Verbose "Updating Sensitivity label policy '$($this.Name)' settings."
+                Write-Verbose -Message "Updating Sensitivity label policy '$($this.Name)' settings."
                 $SetParams = $boundParams
 
                 if ($this.GetBoundParameters().ContainsKey('AdvancedSettings'))
@@ -355,7 +355,7 @@ class SCLabelPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose "Updating existing Sensitivity label policy '$($this.Name)'."
+            Write-Verbose -Message "Updating the Purview Label Policy with Name {$($this.Name)}"
             $SetParams = $boundParams
 
             if ($this.GetBoundParameters().ContainsKey('AdvancedSettings'))
@@ -375,12 +375,12 @@ class SCLabelPolicy : M365DSCResourceBase
                     {
                         if ($diff.SideIndicator -eq '<=')
                         {
-                            Write-Verbose "Removing label $($diff.InputObject) from policy $($this.Name)."
+                            Write-Verbose -Message "Removing label $($diff.InputObject) from policy $($this.Name)."
                             $remove += $diff.InputObject
                         }
                         elseif ($diff.SideIndicator -eq '=>')
                         {
-                            Write-Verbose "Adding label $($diff.InputObject) to policy $($this.Name)."
+                            Write-Verbose -Message "Adding label $($diff.InputObject) to policy $($this.Name)."
                             $add += $diff.InputObject
                         }
                     }
@@ -418,7 +418,7 @@ class SCLabelPolicy : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
             # If the label exists and it shouldn't, simply remove it;Need to force deletoion
-            Write-Verbose -Message "Deleting Sensitivity label policy $($this.Name)."
+            Write-Verbose -Message "Removing the Purview Label Policy with Name {$($this.Name)}"
 
             try
             {

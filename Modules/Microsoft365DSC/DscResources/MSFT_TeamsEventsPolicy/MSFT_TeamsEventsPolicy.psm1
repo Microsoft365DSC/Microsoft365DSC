@@ -178,7 +178,7 @@ class TeamsEventsPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Events Policy {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Events Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -203,11 +203,11 @@ class TeamsEventsPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "Could not find Teams Events Policy {$($this.Identity)}"
+                Write-Verbose -Message "Could not find the Teams Events Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Events Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Events Policy with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity                                = $this.Identity
@@ -257,7 +257,7 @@ class TeamsEventsPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Teams Events Policy {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Teams Events Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -268,17 +268,17 @@ class TeamsEventsPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new Teams Events Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Events Policy with Identity {$($this.Identity)}"
             New-CsTeamsEventsPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating settings for Teams Events Policy {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Events Policy with Identity {$($this.Identity)}"
             Set-CsTeamsEventsPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Teams Events Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Events Policy with Identity {$($this.Identity)}"
             Remove-CsTeamsEventsPolicy -Identity $this.Identity -Confirm:$false
         }
     }

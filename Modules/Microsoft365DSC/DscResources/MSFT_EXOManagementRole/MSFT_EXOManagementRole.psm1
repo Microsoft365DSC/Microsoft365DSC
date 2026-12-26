@@ -62,7 +62,7 @@ class EXOManagementRole : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Management Role configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Management Role with Name {$($this.Name)} and Parent {$($this.Parent)}"
 
         try
         {
@@ -80,7 +80,7 @@ class EXOManagementRole : M365DSCResourceBase
                 $ManagementRole = $this.GetManagementRoleWithRetry($this.Name)
                 if ($null -eq $ManagementRole)
                 {
-                    Write-Verbose -Message "Management Role $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Management Role with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -96,7 +96,7 @@ class EXOManagementRole : M365DSCResourceBase
                 Ensure      = 'Present'
             }
 
-            Write-Verbose -Message "Found Management Role $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Management Role with Name {$($this.Name)} and Parent {$($this.Parent)}"
             return $this.AsResult($result)
         }
         catch
@@ -115,7 +115,7 @@ class EXOManagementRole : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Management Role configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Management Role with Name {$($this.Name)} and Parent {$($this.Parent)}"
 
         $currentManagementRoleConfig = $this.Get().ToHashtable()
 
@@ -133,7 +133,7 @@ class EXOManagementRole : M365DSCResourceBase
         # CASE: Management Role doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentManagementRoleConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Management Role '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Management Role with Name {$($this.Name)} and Parent {$($this.Parent)}"
             # Create Management Role
             New-ManagementRole @newManagementRoleParams
 
@@ -141,13 +141,13 @@ class EXOManagementRole : M365DSCResourceBase
         # CASE: Management Role exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentManagementRoleConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Management Role '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Management Role with Name {$($this.Name)} and Parent {$($this.Parent)}"
             Remove-ManagementRole -Identity $this.Name -Confirm:$false -Force
         }
         # CASE: Management Role exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentManagementRoleConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Management Role '$($this.Name)' already exists, but needs updating. Re-create management role."
+            Write-Verbose -Message "Updating the Exchange Online Management Role with Name {$($this.Name)} and Parent {$($this.Parent)}"
             Write-Verbose -Message "Setting Management Role $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $newManagementRoleParams)"
             # Since there is no Set-ManagementRole cmdlet available, remove management role and re-create it
             Remove-ManagementRole -Identity $this.Name -Confirm:$false -Force

@@ -123,7 +123,7 @@ class EXOInboundConnector : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of InboundConnector for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
 
         try
         {
@@ -141,7 +141,7 @@ class EXOInboundConnector : M365DSCResourceBase
                 $InboundConnector = Get-InboundConnector -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $InboundConnector)
                 {
-                    Write-Verbose -Message "InboundConnector $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -150,7 +150,7 @@ class EXOInboundConnector : M365DSCResourceBase
                 $InboundConnector = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found InboundConnector $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
 
             $ConnectorSourceValue = $InboundConnector.ConnectorSource
             if ($ConnectorSourceValue -eq 'AdminUI')
@@ -202,7 +202,7 @@ class EXOInboundConnector : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message "Setting configuration of InboundConnector for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 

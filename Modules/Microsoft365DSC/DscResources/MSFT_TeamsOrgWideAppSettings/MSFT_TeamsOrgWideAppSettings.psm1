@@ -53,7 +53,7 @@ class TeamsOrgWideAppSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for the Teams Org Wide App Settings'
+        Write-Verbose -Message 'Getting configuration of the Teams Org Wide App Settings'
 
         try
         {
@@ -67,6 +67,7 @@ class TeamsOrgWideAppSettings : M365DSCResourceBase
             #endregion
 
             $settings = Get-CsTeamsSettingsCustomApp -ErrorAction Stop
+            Write-Verbose -Message 'Found the Teams Org Wide App Settings'
             $result = @{
                 IsSingleInstance                   = 'Yes'
                 IsSideloadedAppsInteractionEnabled = $settings.IsSideloadedAppsInteractionEnabled
@@ -90,7 +91,7 @@ class TeamsOrgWideAppSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the Teams Org Wide App Settings'
+        Write-Verbose -Message 'Setting configuration of the Teams Org Wide App Settings'
 
         Confirm-M365DSCDependencies
 

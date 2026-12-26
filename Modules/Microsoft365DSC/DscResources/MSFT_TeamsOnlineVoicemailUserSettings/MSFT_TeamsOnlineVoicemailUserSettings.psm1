@@ -109,7 +109,7 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Online Voicemail User Settings $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Online Voicemail User Settings with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -131,11 +131,11 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find Teams Online Voicemail User Settings for ${$Identity}"
+                Write-Verbose -Message "Could not find the Teams Online Voicemail User Settings with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Online Voicemail User Settings for {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Online Voicemail User Settings with Identity {$($this.Identity)}"
 
             $callAnswerRuleValue = $null
             if ($instance.CallAnswerRule -ne 'Unknown')
@@ -179,7 +179,7 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Teams Online Voicemail User Settings'
+        Write-Verbose -Message "Setting configuration of the Teams Online Voicemail User Settings with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 

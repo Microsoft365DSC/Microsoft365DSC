@@ -58,7 +58,7 @@ class AADB2BManagementPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD B2B Management Policy"
+        Write-Verbose -Message 'Getting configuration of the Entra ID B2B Management Policy'
 
         try
         {
@@ -84,7 +84,7 @@ class AADB2BManagementPolicy : M365DSCResourceBase
             {
                 $getValue = $this.ExportedInstance
             }
-            Write-Verbose -Message "An Azure AD B2B Management Policy was found"
+            Write-Verbose -Message 'Found the Entra ID B2B Management Policy'
 
             $results = @{
                 #region resource generator code
@@ -111,7 +111,7 @@ class AADB2BManagementPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Azure AD B2B Management Policy"
+        Write-Verbose -Message 'Setting configuration of the Entra ID B2B Management Policy'
 
         Confirm-M365DSCDependencies
 

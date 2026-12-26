@@ -162,7 +162,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Account Protection LAPS Policy with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -190,8 +190,6 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Account Protection LAPS Policy with Id {$($this.Identity)} was found"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -214,11 +212,11 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "No Account Protection LAPS Policy with Name {$($this.DisplayName)} was found"
+                Write-Verbose -Message "Could not find the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $policy.Id
-            Write-Verbose "Found Account Protection LAPS Policy with Id {$($resolvedId)} and Name {$($policy.Name)}"
+            Write-Verbose -Message "Found the Intune Account Protection Local Administrator Password Solution Policy with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             if ($null -eq $settings)
             {
@@ -271,6 +269,8 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
+
         #Ensure the proper dependencies are installed in the current environment.
         #Confirm-M365DSCDependencies
 
@@ -293,7 +293,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Account Protection LAPS Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -323,7 +323,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Account Protection LAPS Policy {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -355,7 +355,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Account Protection LAPS Policy {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }

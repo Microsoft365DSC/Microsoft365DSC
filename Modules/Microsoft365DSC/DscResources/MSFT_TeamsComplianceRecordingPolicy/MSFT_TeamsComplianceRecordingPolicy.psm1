@@ -86,7 +86,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsComplianceRecordingPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -110,6 +110,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -127,7 +128,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                                            = $instance.Identity
                 ComplianceRecordingApplications                     = $ComplexComplianceRecordingApplications
@@ -157,6 +158,8 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -169,7 +172,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Compliance Recording Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
             New-CsTeamsComplianceRecordingPolicy @policyParameters -ErrorAction Stop
 
             if ($manageApplications)

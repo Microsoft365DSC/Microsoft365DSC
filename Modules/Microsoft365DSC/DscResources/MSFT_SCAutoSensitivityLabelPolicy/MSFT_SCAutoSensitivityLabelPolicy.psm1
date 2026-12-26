@@ -150,7 +150,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Auto sensitivity Label Policy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
         try
         {
@@ -171,7 +171,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
 
                 if ($null -eq $policy -or $policy.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "Auto Sensitivity label policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -180,7 +180,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
                 $policy = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing Auto Sensitivity label policy $($this.Name)"
+            Write-Verbose -Message "Found the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
             $result = @{
                 Name                              = $policy.Name
                 Comment                           = $policy.Comment
@@ -228,7 +228,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Sensitivity label policy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
         #region Telemetry
         $this.AddTelemetry('Set')
@@ -241,12 +241,12 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
         {
             if ($boundParameters.ContainsKey('Mode') -eq $false)
             {
-                Write-Verbose 'SharePoint or OneDrive location has been specified. Setting Mode to TestWithoutNotifications.'
+                Write-Verbose -Message 'SharePoint or OneDrive location has been specified. Setting Mode to TestWithoutNotifications.'
                 $boundParameters.Add('Mode', 'TestWithoutNotifications')
             }
             elseif ($boundParameters.Mode -eq 'Enable')
             {
-                Write-Verbose 'SharePoint or OneDrive location has been specified. Changing Mode to TestWithoutNotifications.'
+                Write-Verbose -Message 'SharePoint or OneDrive location has been specified. Changing Mode to TestWithoutNotifications.'
                 $boundParameters.Mode = 'TestWithoutNotifications'
             }
         }
@@ -258,7 +258,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose "Creating new Auto Sensitivity label policy $($this.Name)."
+            Write-Verbose -Message "Creating the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
             $createParameters = $boundParameters
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
@@ -293,6 +293,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
             $updateParameters = $boundParameters
             $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $updateParameters
 
@@ -310,7 +311,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
             # If the label exists and it shouldn't, simply remove it;Need to force deletoion
-            Write-Verbose -Message "Deleting Auto Sensitivity label policy $($this.Name)."
+            Write-Verbose -Message "Removing the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
             Remove-AutoSensitivityLabelPolicy -Identity $this.Name -Confirm:$false
         }

@@ -275,7 +275,7 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Mobile Device Mailbox Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
 
         try
         {
@@ -293,7 +293,7 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
                 $MobileDeviceMailboxPolicy = Get-MobileDeviceMailboxPolicy -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $MobileDeviceMailboxPolicy)
                 {
-                    Write-Verbose -Message "Mobile Device Mailbox Policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -302,7 +302,7 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
                 $MobileDeviceMailboxPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An EXO Mobile Device Mailbox Policy with Name $($MobileDeviceMailboxPolicy.Name) was found."
+            Write-Verbose -Message "Found the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
 
             $result = @{
                 Name                                     = $MobileDeviceMailboxPolicy.Name
@@ -381,7 +381,7 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Mobile Device Mailbox Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
 
         $currentMobileDeviceMailboxPolicyConfig = $this.Get().ToHashtable()
 
@@ -464,7 +464,7 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
         # CASE: Mobile Device Mailbox Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentMobileDeviceMailboxPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Mobile Device Mailbox Policy '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
             # Create Mobile Device Mailbox Policy
             New-MobileDeviceMailboxPolicy @NewMobileDeviceMailboxPolicyParams
 
@@ -472,13 +472,13 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
         # CASE: Mobile Device Mailbox Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentMobileDeviceMailboxPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Mobile Device Mailbox Policy '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
             Remove-MobileDeviceMailboxPolicy -Identity $this.Name -Confirm:$false
         }
         # CASE: Mobile Device Mailbox Policy exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentMobileDeviceMailboxPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Mobile Device Mailbox Policy '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
             Write-Verbose -Message "Setting Mobile Device Mailbox Policy $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetMobileDeviceMailboxPolicyParams)"
             Set-MobileDeviceMailboxPolicy @SetMobileDeviceMailboxPolicyParams
         }

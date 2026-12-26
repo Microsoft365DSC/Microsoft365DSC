@@ -235,7 +235,7 @@ class AADPIMGroupSetting : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AAD PIM Group Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID PIM Group Setting with Id {$($this.Id)}, DisplayName {$($this.DisplayName)} and RoleDefinitionId {$($this.RoleDefinitionId)}"
 
         if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
         {
@@ -251,7 +251,7 @@ class AADPIMGroupSetting : M365DSCResourceBase
             $Policy = $null
             if ([System.String]::IsNullOrEmpty($GroupId))
             {
-                Write-Verbose 'GroupID was NULL, looking up group'
+                Write-Verbose -Message 'GroupID was NULL, looking up group'
                 $groupFilter = "DisplayName eq '" + $($this.DisplayName -replace "'", "''") + "'"
                 $GroupId = (Get-MgGroup -Filter $groupFilter).Id
             }
@@ -272,7 +272,7 @@ class AADPIMGroupSetting : M365DSCResourceBase
 
         if ($null -eq $Policy.policy.rules)
         {
-            Write-Verbose 'No Policy Rules found, returning null'
+            Write-Verbose -Message 'No Policy Rules found, returning null'
             return $this.AsResult($nullReturn)
         }
 
@@ -388,7 +388,7 @@ class AADPIMGroupSetting : M365DSCResourceBase
 
         try
         {
-            Write-Verbose -Message "Found configuration of Rule $($this.DisplayName)"
+            Write-Verbose -Message "Found the Entra ID PIM Group Setting with DisplayName {$($this.DisplayName)} and RoleDefinitionId {$($this.RoleDefinitionId)}"
             $result = @{
                 Id                                                        = $Policy.Id
                 DisplayName                                               = $this.DisplayName
@@ -455,7 +455,7 @@ class AADPIMGroupSetting : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Azure AD PIM Group for group DisplayName {$($this.DisplayName)} and RoleDefinitionId {$($this.RoleDefinitionId)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID PIM Group Setting with DisplayName {$($this.DisplayName)} and RoleDefinitionId {$($this.RoleDefinitionId)}"
 
         $null = $this.Connect('MicrosoftGraph')
 

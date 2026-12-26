@@ -75,7 +75,7 @@ class AADNetworkAccessCloudFirewallPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Entra ID Network Access Cloud Firewall Policy {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
 
         try
         {
@@ -111,11 +111,11 @@ class AADNetworkAccessCloudFirewallPolicy : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)} was found"
+                Write-Verbose -Message "Could not find the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
 
             $complexPolicyRules = @()
             foreach ($currentPolicyRule in $getValue.policyRules)
@@ -195,7 +195,7 @@ class AADNetworkAccessCloudFirewallPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Entra ID Network Access Cloud Firewall Policy {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -217,19 +217,19 @@ class AADNetworkAccessCloudFirewallPolicy : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Entra ID Network Access Cloud Firewall Policy {$($this.Name)}"
+                Write-Verbose -Message "Creating the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
 
                 $policyId = (New-MgBetaNetworkAccessCloudFirewallPolicy -BodyParameter $boundParameters).Id
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Entra ID Network Access Cloud Firewall Policy {$($this.Name)}"
+                Write-Verbose -Message "Updating the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
 
                 Update-MgBetaNetworkAccessCloudFirewallPolicy -CloudFirewallPolicyId $policyId -BodyParameter $boundParameters | Out-Null
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Entra ID Network Access Cloud Firewall Policy {$($this.Name)}"
+                Write-Verbose -Message "Removing the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
 
                 Remove-MgBetaNetworkAccessCloudFirewallPolicy -CloudFirewallPolicyId $policyId | Out-Null
             }

@@ -118,7 +118,7 @@ class PlannerTask : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Planner Task {$($this.Title)}"
+        Write-Verbose -Message "Getting configuration of the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
 
         try
         {
@@ -216,6 +216,7 @@ class PlannerTask : M365DSCResourceBase
 
             if ($null -eq $taskResponse)
             {
+                Write-Verbose -Message "Could not find the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
                 return $this.AsResult($nullReturn)
             }
             else
@@ -236,6 +237,7 @@ class PlannerTask : M365DSCResourceBase
                 {
                     $DueDateTimeValue = $taskResponse.DueDateTime
                 }
+                Write-Verbose -Message "Found the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
                 $results = @{
                     PlanId               = $this.PlanId
                     Title                = $this.Title
@@ -273,7 +275,7 @@ class PlannerTask : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Planner Task {$($this.Title)}"
+        Write-Verbose -Message "Setting configuration of the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
 
         Confirm-M365DSCDependencies
 
@@ -399,6 +401,7 @@ class PlannerTask : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
             $setParams.Remove('Id') | Out-Null
             $details = $setParams.Details
             $setParams.Remove('Details') | Out-Null
@@ -417,6 +420,7 @@ class PlannerTask : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
             $taskIdValue = $currentValues.Id
             if ([System.String]::IsNullOrEmpty($taskIdValue))
             {
@@ -463,6 +467,7 @@ class PlannerTask : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
             Write-Verbose -Message "Planner Task {$($this.Title)} exists, but is should not. `
             Removing it."
             Remove-MgPlannerTask -PlannerTaskId $setParams.Id

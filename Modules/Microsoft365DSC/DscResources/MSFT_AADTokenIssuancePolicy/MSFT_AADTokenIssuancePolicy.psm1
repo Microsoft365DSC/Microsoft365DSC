@@ -70,7 +70,7 @@ class AADTokenIssuancePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Token Issuance Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Token Issuance Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -92,13 +92,13 @@ class AADTokenIssuancePolicy : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an AAD Token Issuance Policy with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Token Issuance Policy with Id {$($this.Id)}"
                     $instance = Get-MgBetaPolicyTokenIssuancePolicy -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an AAD Token Issuance Policy with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Token Issuance Policy with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -114,6 +114,7 @@ class AADTokenIssuancePolicy : M365DSCResourceBase
                 $DefinitionValue += ConvertTo-Json $jsonEntry -Depth 10 -Compress
             }
 
+            Write-Verbose -Message "Found the Entra ID Token Issuance Policy with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName           = $instance.DisplayName
                 Id                    = $instance.Id
@@ -139,6 +140,8 @@ class AADTokenIssuancePolicy : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Entra ID Token Issuance Policy with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -150,12 +153,14 @@ class AADTokenIssuancePolicy : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Token Issuance Policy with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message "Creating new token issuance policy {$($this.DisplayName)} with:`r`n$(ConvertTo-Json $SetParameters -Depth 10)"
             New-MgBetaPolicyTokenIssuancePolicy -BodyParameter $SetParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Token Issuance Policy with DisplayName {$($this.DisplayName)}"
             # The service accepts IsOrganizationDefault on create but answers an update with
             # Directory_ObjectNotFound, so the value is only ever sent on the create above.
             $setParameters.Remove('IsOrganizationDefault') | Out-Null
@@ -167,7 +172,7 @@ class AADTokenIssuancePolicy : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing token issuance policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Token Issuance Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaPolicyTokenIssuancePolicy -TokenIssuancePolicyId $currentInstance.Id
         }
     }

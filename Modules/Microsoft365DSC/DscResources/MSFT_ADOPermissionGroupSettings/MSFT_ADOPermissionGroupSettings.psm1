@@ -67,7 +67,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for ADO Permission Group Settings for Organization {$($this.OrganizationName)} and Group {$($this.GroupName)}"
+        Write-Verbose -Message "Getting configuration of the Azure DevOps Permission Group Settings with GroupName {$($this.GroupName)}"
 
         try
         {
@@ -98,6 +98,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Azure DevOps Permission Group Settings with GroupName {$($this.GroupName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -119,6 +120,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
 
             $groupPermissions = $this.GetGroupPermission($instance.principalName, $this.OrganizationName, $this.ResourceCache)
 
+            Write-Verbose -Message "Found the Azure DevOps Permission Group Settings with GroupName {$($this.GroupName)}"
             $results = @{
                 OrganizationName = $this.OrganizationName
                 GroupName        = $instance.principalName
@@ -143,6 +145,8 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Azure DevOps Permission Group Settings with GroupName {$($this.GroupName)}"
 
         Confirm-M365DSCDependencies
 

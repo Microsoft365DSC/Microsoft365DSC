@@ -135,7 +135,7 @@ class AADOrganizationalBranding : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Entra ID Organizational Branding {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Organizational Branding with Id {$($this.Id)}"
 
         try
         {
@@ -165,11 +165,11 @@ class AADOrganizationalBranding : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Entra ID Organizational Branding with Id {$($this.Id)} was found"
+                Write-Verbose -Message "Could not find the Entra ID Organizational Branding with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Entra ID Organizational Branding with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Entra ID Organizational Branding with Id {$($this.Id)}"
 
             $complexLogos = @{}
             foreach ($name in @('bannerLogo', 'favicon', 'headerLogo', 'squareLogo', 'squareLogoDark'))
@@ -234,7 +234,7 @@ class AADOrganizationalBranding : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Entra ID Organizational Branding {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Organizational Branding with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -300,7 +300,7 @@ class AADOrganizationalBranding : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Entra ID Organizational Branding {$($this.Id)}"
+                Write-Verbose -Message "Creating the Entra ID Organizational Branding with Id {$($this.Id)}"
 
                 $boundParameters.Add('id', $this.Id)
 
@@ -321,7 +321,7 @@ class AADOrganizationalBranding : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Entra ID Organizational Branding {$($this.Id)}"
+                Write-Verbose -Message "Updating the Entra ID Organizational Branding with Id {$($this.Id)}"
 
                 foreach ($file in $files)
                 {
@@ -335,7 +335,7 @@ class AADOrganizationalBranding : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Entra ID Organizational Branding {$($this.Id)}"
+                Write-Verbose -Message "Removing the Entra ID Organizational Branding with Id {$($this.Id)}"
 
                 # Graph only removes a branding without images and custom CSS, and can return outdated values for several seconds.
                 $maxAttempts = 10

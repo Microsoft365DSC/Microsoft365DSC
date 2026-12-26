@@ -72,7 +72,7 @@ class SPOSiteGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting SPOSiteGroups for {$($this.Url)}"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
 
         try
         {
@@ -109,7 +109,7 @@ class SPOSiteGroup : M365DSCResourceBase
                 {
                     if ($Error[0].Exception.Message -eq 'Group cannot be found.')
                     {
-                        Write-Verbose -Message "Site group $($this.Identity) could not be found on site $($this.Url)"
+                        Write-Verbose -Message "Could not find the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
 
                     }
                 }
@@ -143,6 +143,7 @@ class SPOSiteGroup : M365DSCResourceBase
             {
                 $permissions += $entry.ToString()
             }
+            Write-Verbose -Message "Found the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
             $result = @{
                 Url              = $this.Url
                 Identity         = $siteGroup.Title
@@ -169,7 +170,7 @@ class SPOSiteGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting SPOSiteGroups for {$($this.Url)}"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
 
         Confirm-M365DSCDependencies
 
@@ -183,7 +184,7 @@ class SPOSiteGroup : M365DSCResourceBase
                 Title = $this.Identity
                 Owner = $this.Owner
             }
-            Write-Verbose -Message "Site group $($this.Identity) does not exist, creating it."
+            Write-Verbose -Message "Creating the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
             New-PnPGroup @SiteGroupSettings
             $IsNew = $true
         }
@@ -227,7 +228,7 @@ class SPOSiteGroup : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing SPOSiteGroup $($this.Identity)"
+            Write-Verbose -Message "Removing the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
             $SiteGroupSettings = @{
                 Identity = $this.Identity
             }

@@ -98,7 +98,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Management Role Assignment for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"
 
         try
         {
@@ -117,7 +117,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
 
                 if ($null -eq $roleAssignment)
                 {
-                    Write-Verbose -Message "Management Role Assignment $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Management Role Assignment with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -210,7 +210,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
                 $result.Add('User', $userInfo.UserPrincipalName)
             }
 
-            Write-Verbose -Message "Found Management Role Assignment $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"
             return $this.AsResult($result)
         }
         catch
@@ -229,7 +229,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Management Role Assignment for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"
 
         Confirm-M365DSCDependencies
 
@@ -255,20 +255,20 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
         # CASE: Management Role doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentManagementRoleConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Management Role Assignment'$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"
             # Create Management Role
             New-ManagementRoleAssignment @newManagementRoleParams | Out-Null
         }
         # CASE: Management Role exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentManagementRoleConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Management Role Assignment'$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"
             Remove-ManagementRoleAssignment -Identity $this.Name -Confirm:$false -Force | Out-Null
         }
         # CASE: Management Role exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentManagementRoleConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Management Role Assignment'$($this.Name)' already exists, but needs updating. Deleting and recreating the instance."
+            Write-Verbose -Message "Updating the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"
             Remove-ManagementRoleAssignment -Identity $this.Name -Confirm:$false -Force | Out-Null
             New-ManagementRoleAssignment @newManagementRoleParams | Out-Null
         }

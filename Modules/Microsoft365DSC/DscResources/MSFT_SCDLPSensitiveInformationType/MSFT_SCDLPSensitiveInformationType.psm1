@@ -71,7 +71,7 @@ class SCDLPSensitiveInformationType : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of DLPSensitiveInformationType for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview DLP Sensitive Information Type with Name {$($this.Name)}"
 
         try
         {
@@ -90,7 +90,7 @@ class SCDLPSensitiveInformationType : M365DSCResourceBase
 
                 if ($null -eq $SIT)
                 {
-                    Write-Verbose -Message "DLPSensitiveInformationType $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview DLP Sensitive Information Type with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -99,7 +99,7 @@ class SCDLPSensitiveInformationType : M365DSCResourceBase
                 $SIT = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing DLPSensitiveInformationType $($this.Name)"
+            Write-Verbose -Message "Found the Purview DLP Sensitive Information Type with Name {$($this.Name)}"
 
             $fileDataValue = $null
             if ($null -ne $SIT.FingerPrints)
@@ -147,6 +147,8 @@ class SCDLPSensitiveInformationType : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Purview DLP Sensitive Information Type with Name {$($this.Name)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -163,14 +165,14 @@ class SCDLPSensitiveInformationType : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a DLPSensitiveInformationType with Name {$($this.Name)}"
+            Write-Verbose -Message "Creating the Purview DLP Sensitive Information Type with Name {$($this.Name)}"
             $setParameters.Remove('Identity') | Out-Null
             New-DLPSensitiveInformationType @setParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the DLPSensitiveInformationType with Name {$($this.Name)}"
+            Write-Verbose -Message "Updating the Purview DLP Sensitive Information Type with Name {$($this.Name)}"
             $setParameters.Identity = $currentInstance.Identity
             $setParameters.Remove('Name') | Out-Null
             Set-DLPSensitiveInformationType @setParameters
@@ -178,7 +180,7 @@ class SCDLPSensitiveInformationType : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the DLPSensitiveInformationType with Name {$($this.Name)}"
+            Write-Verbose -Message "Removing the Purview DLP Sensitive Information Type with Name {$($this.Name)}"
             Remove-DLPSensitiveInformationType -Identity $currentInstance.Identity -Confirm:$false
         }
     }

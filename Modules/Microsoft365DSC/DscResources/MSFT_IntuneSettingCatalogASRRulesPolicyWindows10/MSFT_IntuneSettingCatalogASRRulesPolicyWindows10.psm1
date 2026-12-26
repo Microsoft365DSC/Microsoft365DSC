@@ -260,7 +260,7 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Endpoint Protection Attack Surface Protection rules Policy with Id {$Id} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Setting Catalog ASR Rules Policy for Windows 10 with Id {$Id} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -288,8 +288,6 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Endpoint Protection Attack Surface Reduction Rules Policy {$($this.Identity)} was found"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -306,7 +304,7 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Endpoint Protection Attack Surface Reduction Rules Policy {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Setting Catalog ASR Rules Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -316,7 +314,7 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCResourceBase
                 $settings = $policy.settings
             }
             $resolvedId = $policy.Id
-            Write-Verbose -Message "Found Endpoint Protection Attack Surface Reduction Rules Policy with Id {$($resolvedId)} and Name {$($this.DisplayName))}."
+            Write-Verbose -Message "Found the Intune Setting Catalog ASR Rules Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #Retrieve policy specific settings
             if ($null -eq $settings)
@@ -361,6 +359,8 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Setting Catalog ASR Rules Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -380,7 +380,7 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Endpoint Protection Attack Surface Reduction Rules Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Setting Catalog ASR Rules Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -411,7 +411,7 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Endpoint Protection Attack Surface Reduction Rules Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Setting Catalog ASR Rules Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -442,7 +442,7 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Endpoint Protection Attack Surface Reduction Rules Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Setting Catalog ASR Rules Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }

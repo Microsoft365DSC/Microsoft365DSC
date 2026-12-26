@@ -77,7 +77,7 @@ class DefenderSubscriptionPlan : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Defender Device Authenticated Scan Definition with Name $Name"
+        Write-Verbose -Message "Getting configuration of the Defender Subscription Plan with SubscriptionName {$($this.SubscriptionName)} and PlanName {$($this.PlanName)}"
 
         try
         {
@@ -119,6 +119,7 @@ class DefenderSubscriptionPlan : M365DSCResourceBase
                 throw "No Microsoft Defender for Cloud subscription plan found for SubscriptionId $($this.SubscriptionId) and PlanName $($this.PlanName)"
             }
 
+            Write-Verbose -Message "Found the Defender Subscription Plan with SubscriptionName {$($this.SubscriptionName)} and PlanName {$($this.PlanName)}"
             $results = @{
                 SubscriptionId   = $instance.SubscriptionId
                 SubscriptionName = $instance.SubscriptionName
@@ -147,7 +148,7 @@ class DefenderSubscriptionPlan : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Defender Device Authenticated Scan Definition with Name $Name"
+        Write-Verbose -Message "Setting configuration of the Defender Subscription Plan with SubscriptionName {$($this.SubscriptionName)} and PlanName {$($this.PlanName)}"
 
         Confirm-M365DSCDependencies
 

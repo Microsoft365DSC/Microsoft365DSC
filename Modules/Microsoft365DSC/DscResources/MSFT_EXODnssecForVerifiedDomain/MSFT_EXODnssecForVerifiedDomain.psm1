@@ -55,7 +55,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for DnssecForVerifiedDomain with DomainName $($this.DomainName)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online DNSSEC for Verified Domain with DomainName {$($this.DomainName)}"
 
         try
         {
@@ -77,6 +77,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Exchange Online DNSSEC for Verified Domain with DomainName {$($this.DomainName)}"
             $results = @{
                 DomainName          = $this.DomainName
                 DnssecFeatureStatus = $instance.DnssecFeatureStatus.ToString()
@@ -99,7 +100,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for DnssecForVerifiedDomain with DomainName $($this.DomainName)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online DNSSEC for Verified Domain with DomainName {$($this.DomainName)}"
 
         Confirm-M365DSCDependencies
 

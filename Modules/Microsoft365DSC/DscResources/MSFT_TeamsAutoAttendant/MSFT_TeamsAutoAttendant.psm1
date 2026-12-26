@@ -128,7 +128,7 @@ class TeamsAutoAttendant : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Teams Auto Attendant {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Teams Auto Attendant with Name {$($this.Name)}"
 
         try
         {
@@ -152,11 +152,11 @@ class TeamsAutoAttendant : M365DSCResourceBase
 
             if ($null -eq $autoAttendant)
             {
-                Write-Verbose -Message "No Teams Auto Attendant with Name {$($this.Name)} was found"
+                Write-Verbose -Message "Could not find the Teams Auto Attendant with Name {$($this.Name)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Auto Attendant with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Teams Auto Attendant with Name {$($this.Name)}"
 
             $cache = $this.ResourceCache
 
@@ -282,7 +282,7 @@ class TeamsAutoAttendant : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Teams Auto Attendant {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Teams Auto Attendant with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -298,7 +298,7 @@ class TeamsAutoAttendant : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Teams Auto Attendant {$($this.Name)}"
+                Write-Verbose -Message "Creating the Teams Auto Attendant with Name {$($this.Name)}"
 
                 foreach ($requiredProperty in @('LanguageId', 'TimeZoneId', 'DefaultCallFlow'))
                 {
@@ -391,7 +391,7 @@ class TeamsAutoAttendant : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Teams Auto Attendant {$($this.Name)}"
+                Write-Verbose -Message "Updating the Teams Auto Attendant with Name {$($this.Name)}"
 
                 $autoAttendant = [TeamsAutoAttendant]::GetAutoAttendantInstance($this.Name)
                 $currentApplicationInstances = @($autoAttendant.ApplicationInstances)
@@ -489,7 +489,7 @@ class TeamsAutoAttendant : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Teams Auto Attendant {$($this.Name)}"
+                Write-Verbose -Message "Removing the Teams Auto Attendant with Name {$($this.Name)}"
 
                 $autoAttendant = [TeamsAutoAttendant]::GetAutoAttendantInstance($this.Name)
                 $associatedIds = @($autoAttendant.ApplicationInstances | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })

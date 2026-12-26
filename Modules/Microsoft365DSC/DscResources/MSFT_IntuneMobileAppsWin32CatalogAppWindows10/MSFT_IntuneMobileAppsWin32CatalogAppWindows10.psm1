@@ -180,7 +180,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune Mobile Apps Win32 Catalog App for Windows10 {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Win32 Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -215,7 +215,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Mobile Apps Win32 Catalog App for Windows10 with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Win32 Catalog App for Windows 10 with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
 
@@ -229,7 +229,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
                     -ErrorAction SilentlyContinue
             }
 
-            Write-Verbose -Message "Found Intune Mobile Apps Win32 Catalog App for Windows10 with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Intune Mobile Apps Win32 Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $complexReturnCodes = @()
             foreach ($currentReturnCodes in $getValue.returnCodes)
@@ -333,7 +333,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune Mobile Apps Win32 Catalog App for Windows10 {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Win32 Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -367,7 +367,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Intune Mobile Apps Win32 Catalog App for Windows10 {$($this.Id)}"
+                Write-Verbose -Message "Creating the Intune Mobile Apps Win32 Catalog App for Windows 10 with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
                 $createdInstance = New-MgBetaDeviceAppManagementMobileApp -BodyParameter $createParameters
@@ -388,7 +388,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Intune Mobile Apps Win32 Catalog App for Windows10 {$($this.Id)}"
+                Write-Verbose -Message "Updating the Intune Mobile Apps Win32 Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                 $updateParameters = $boundParameters
                 $updateParameters.Remove('MobileAppCatalogPackageId') | Out-Null
@@ -412,7 +412,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Intune Mobile Apps Win32 Catalog App for Windows10 {$($this.Id)}"
+                Write-Verbose -Message "Removing the Intune Mobile Apps Win32 Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 Remove-MgBetaDeviceAppManagementMobileApp -MobileAppId $currentInstance.Id | Out-Null
             }
         }

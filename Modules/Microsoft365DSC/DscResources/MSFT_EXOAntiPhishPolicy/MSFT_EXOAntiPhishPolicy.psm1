@@ -199,7 +199,7 @@ class EXOAntiPhishPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AntiPhishPolicy for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Anti Phish Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -218,7 +218,7 @@ class EXOAntiPhishPolicy : M365DSCResourceBase
                 $AntiPhishPolicy = Get-AntiPhishPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $AntiPhishPolicy)
                 {
-                    Write-Verbose -Message "AntiPhishPolicy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Anti Phish Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -245,7 +245,7 @@ class EXOAntiPhishPolicy : M365DSCResourceBase
                 $TargetedDomainProtectionActionValue = 'NoAction'
             }
 
-            Write-Verbose -Message "Found AntiPhishPolicy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Anti Phish Policy with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity                                      = $this.Identity
@@ -305,7 +305,7 @@ class EXOAntiPhishPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AntiPhishPolicy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Anti Phish Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -317,7 +317,7 @@ class EXOAntiPhishPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new instance of AntiPhish Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Exchange Online Anti Phish Policy with Identity {$($this.Identity)}"
             $createParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $createParams.Remove('Ensure') | Out-Null
             $createParams.Add('Name', $this.Identity)
@@ -326,14 +326,14 @@ class EXOAntiPhishPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing AntiPhishPolicy {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Exchange Online Anti Phish Policy with Identity {$($this.Identity)}"
             $UpdateParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $UpdateParams.Remove('Ensure') | Out-Null
             Set-AntiphishPolicy @UpdateParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AntiPhishPolicy $($this.Identity)"
+            Write-Verbose -Message "Removing the Exchange Online Anti Phish Policy with Identity {$($this.Identity)}"
             Remove-AntiPhishPolicy -Identity $this.Identity -Confirm:$false -Force
         }
     }

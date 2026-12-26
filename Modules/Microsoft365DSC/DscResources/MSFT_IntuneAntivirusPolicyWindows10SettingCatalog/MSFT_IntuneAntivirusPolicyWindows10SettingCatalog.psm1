@@ -445,7 +445,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Antivirus Policy for Windows10 Setting Catalog with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -473,8 +473,6 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "Could not find an Intune Antivirus Policy for Windows10 Setting Catalog with Id {$($this.Identity)}"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -494,7 +492,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "Could not find an Intune Antivirus Policy for Windows10 Setting Catalog with Name {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -503,7 +501,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
                 $policy = $this.ExportedInstance
             }
             $resolvedId = $policy.Id
-            Write-Verbose -Message "An Intune Antivirus Policy for Windows10 Setting Catalog with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Antivirus Policy for Windows 10 Setting Catalog with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #Retrieve policy specific settings
             if ($null -eq $settings)
@@ -577,7 +575,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy for Windows10 Setting Catalog with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -625,7 +623,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Endpoint Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Identity') | Out-Null
             $boundParameters.Remove('Assignments') | Out-Null
 
@@ -655,7 +653,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Endpoint Protection Policy {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Identity') | Out-Null
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('TemplateId') | Out-Null
@@ -685,7 +683,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Endpoint Protection Policy {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }

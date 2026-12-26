@@ -106,7 +106,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of QuarantinePolicy for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -131,7 +131,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
                 }
                 if ($null -eq $QuarantinePolicy)
                 {
-                    Write-Verbose -Message "QuarantinePolicy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -140,7 +140,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
                 $QuarantinePolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found QuarantinePolicy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
 
             if ($QuarantinePolicy.QuarantinePolicyType -eq 'GlobalQuarantineTag')
             {
@@ -273,7 +273,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of QuarantinePolicy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

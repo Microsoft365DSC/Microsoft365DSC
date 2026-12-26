@@ -71,7 +71,7 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Tenant App Management Policy with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message 'Getting configuration of the Entra ID Tenant App Management Policy'
 
         try
         {
@@ -98,6 +98,7 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
             $appRestrictionsValue = $this.ConvertRestrictions($instance.ApplicationRestrictions)
             $spnRestrictionsValue = $this.ConvertRestrictions($instance.ServicePrincipalRestrictions)
 
+            Write-Verbose -Message 'Found the Entra ID Tenant App Management Policy'
             $results = @{
                 DisplayName                  = $instance.DisplayName
                 Description                  = $instance.Description
@@ -124,7 +125,7 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Default App Management Policy"
+        Write-Verbose -Message 'Setting configuration of the Entra ID Tenant App Management Policy'
 
         Confirm-M365DSCDependencies
 

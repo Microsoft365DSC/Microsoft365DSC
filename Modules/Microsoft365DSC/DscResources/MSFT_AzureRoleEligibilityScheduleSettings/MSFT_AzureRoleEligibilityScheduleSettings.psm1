@@ -238,7 +238,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Role Eligibility Schedule Settings for Role {$($this.RoleDefinitionDisplayName)} at Scope {$($this.ScopeId)}"
+        Write-Verbose -Message "Getting configuration of the Azure Role Eligibility Schedule Settings with RoleDefinitionDisplayName {$($this.RoleDefinitionDisplayName)} and ScopeId {$($this.ScopeId)}"
 
         if ($null -eq $this.ExportedInstance)
         {
@@ -414,7 +414,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             [string[]]$result.ActivationApproveNotificationAdditionalRecipient = ($rules | Where-Object { $_.id -eq 'Notification_Approver_EndUser_Assignment' }).notificationRecipients
             $result.ActivationApproveNotificationOnlyCritical = (($rules | Where-Object { $_.id -eq 'Notification_Approver_EndUser_Assignment' }).notificationLevel) -eq 'Critical'
 
-            Write-Verbose -Message "Found configuration for Role {$($this.RoleDefinitionDisplayName)} at Scope {$($this.ScopeId)}"
+            Write-Verbose -Message "Found the Azure Role Eligibility Schedule Settings with RoleDefinitionDisplayName {$($this.RoleDefinitionDisplayName)} and ScopeId {$($this.ScopeId)}"
             $resultObj = @{
                 RoleDefinitionDisplayName                         = $this.RoleDefinitionDisplayName
                 ScopeId                                           = $this.ScopeId
@@ -482,7 +482,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Role Eligibility Schedule Settings for Role {$($this.RoleDefinitionDisplayName)} at Scope {$($this.ScopeId)}"
+        Write-Verbose -Message "Setting configuration of the Azure Role Eligibility Schedule Settings with RoleDefinitionDisplayName {$($this.RoleDefinitionDisplayName)} and ScopeId {$($this.ScopeId)}"
 
         try
         {

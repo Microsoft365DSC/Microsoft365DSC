@@ -101,7 +101,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Access Review Definition '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Access Review Definition with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -125,7 +125,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 }
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Access Review Definition with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Access Review Definition with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -138,7 +138,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Access Review Definition with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Entra ID Access Review Definition with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -147,7 +147,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Access Review Definition with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Entra ID Access Review Definition with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             $complexScope = [ordered]@{}
@@ -529,7 +529,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Access Review Definition '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Access Review Definition with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -684,7 +684,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Access Review Definition with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Access Review Definition with DisplayName {$($this.DisplayName)}"
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
 
@@ -696,7 +696,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Access Review Definition with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Access Review Definition with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
 
@@ -710,7 +710,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Access Review Definition with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Access Review Definition with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaIdentityGovernanceAccessReviewDefinition -AccessReviewScheduleDefinitionId $currentInstance.Id
             #endregion

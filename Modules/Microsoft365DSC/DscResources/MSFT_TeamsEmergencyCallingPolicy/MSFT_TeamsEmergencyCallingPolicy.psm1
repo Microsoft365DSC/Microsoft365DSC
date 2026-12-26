@@ -87,7 +87,7 @@ class TeamsEmergencyCallingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Emergency Calling Policy {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -112,7 +112,7 @@ class TeamsEmergencyCallingPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "Could not find Teams Emergency Calling Policy {$($this.Identity)}"
+                Write-Verbose -Message "Could not find the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
@@ -143,7 +143,7 @@ class TeamsEmergencyCallingPolicy : M365DSCResourceBase
                 $externalLocationLookupModeValue = $policy.ExternalLocationLookupMode.ToString()
             }
 
-            Write-Verbose -Message "Found Teams Emergency Calling Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
             $result = @{
                 Identity                           = $this.Identity
                 Description                        = $policy.Description
@@ -179,7 +179,7 @@ class TeamsEmergencyCallingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Teams Emergency Calling Policy {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
 
         # Check that at least one optional parameter is specified
         $inputValues = @()
@@ -234,17 +234,17 @@ class TeamsEmergencyCallingPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new Teams Emergency Calling Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
             New-CsTeamsEmergencyCallingPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating settings for Teams Emergency Calling Policy {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
             Set-CsTeamsEmergencyCallingPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Teams Emergency Calling Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
             Remove-CsTeamsEmergencyCallingPolicy -Identity $this.Identity
         }
     }

@@ -71,7 +71,7 @@ class EXOATPBuiltInProtectionRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting ATP Built-In Protection Rule with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online ATP Built In Protection Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -89,6 +89,7 @@ class EXOATPBuiltInProtectionRule : M365DSCResourceBase
                 $instance = Get-ATPBuiltInProtectionRule -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Exchange Online ATP Built In Protection Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -97,7 +98,7 @@ class EXOATPBuiltInProtectionRule : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found ATP Built-In Protection Rule with Identity $($instance.Identity)"
+            Write-Verbose -Message "Found the Exchange Online ATP Built In Protection Rule with Identity {$($this.Identity)}"
             $results = @{
                 Identity                  = $instance.Identity
                 ExceptIfRecipientDomainIs = [System.String[]]$instance.ExceptIfRecipientDomainIs
@@ -123,7 +124,7 @@ class EXOATPBuiltInProtectionRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting ATP Built-In Protection Rule with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online ATP Built In Protection Rule with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

@@ -93,7 +93,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of HostedContentFilterRule for [$($this.Identity)]"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -117,7 +117,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
 
                 if ($null -eq $HostedContentFilterRule)
                 {
-                    Write-Verbose -Message "HostedContentFilterRule $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -126,7 +126,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
                 $HostedContentFilterRule = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found HostedContentFilterRule $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure                    = 'Present'
@@ -171,7 +171,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of HostedContentFilterRule for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -198,7 +198,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
                 throw "Policy $($this.Identity) is marked as the default. Creating a rule to apply the default policy is not allowed."
             }
 
-            Write-Verbose -Message "Creating new HostedContentFilterRule {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
             Write-Verbose -Message "With Parameters: $(Convert-M365DscHashtableToString -Hashtable $createParameters)"
             $createParameters.Add('Name', $this.Identity)
             $createParameters.Remove('Identity') | Out-Null
@@ -226,7 +226,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
             {
                 $updateParameters.Remove('HostedContentFilterPolicy') | Out-Null
             }
-            Write-Verbose -Message "Updating HostedContentFilterRule {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
             Set-HostedContentFilterRule @updateParameters
             if ($null -ne $this.Enabled -and $this.Enabled -ne $CurrentValues.Enabled)
             {
@@ -242,7 +242,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing HostedContentFilterRule {$($this.Identity)}."
+            Write-Verbose -Message "Removing the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
             Remove-HostedContentFilterRule -Identity $this.Identity -Confirm:$false
         }
     }

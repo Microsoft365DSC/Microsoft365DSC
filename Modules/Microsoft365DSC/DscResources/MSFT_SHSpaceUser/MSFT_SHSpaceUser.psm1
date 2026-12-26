@@ -63,7 +63,7 @@ class SHSpaceUser : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting SHSpaceUser configuration for Space: $($this.SpaceName), Email: $($this.Email)"
+        Write-Verbose -Message "Getting configuration of the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
 
         try
         {
@@ -106,6 +106,7 @@ class SHSpaceUser : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
             $results = @{
                 SpaceName = $this.SpaceName
                 Email     = $instance.email
@@ -131,7 +132,7 @@ class SHSpaceUser : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting SHSpaceUser configuration for Space: $($this.SpaceName), Email: $($this.Email)"
+        Write-Verbose -Message "Setting configuration of the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
 
         Confirm-M365DSCDependencies
 
@@ -154,7 +155,7 @@ class SHSpaceUser : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Adding new user {$($this.Email)} with Roles {$($this.Roles -join ',')}"
+            Write-Verbose -Message "Creating the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
             $body = @{
                 email = $this.Email
                 roles = $this.Roles
@@ -169,6 +170,7 @@ class SHSpaceUser : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
             $body = @{
                 roles = $this.Roles
                 email = $this.Email
@@ -183,7 +185,7 @@ class SHSpaceUser : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing user {$($this.Email)}"
+            Write-Verbose -Message "Removing the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
             $uri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/users/' + $user.id
             Invoke-M365DSCServicesHubWebRequest -Uri $uri `
                 -Method DELETE

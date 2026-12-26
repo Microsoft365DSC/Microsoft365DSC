@@ -80,7 +80,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune Diagnostic Settings for Name $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Intune Diagnostic Settings with Name {$($this.Name)}"
 
         try
         {
@@ -108,6 +108,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Intune Diagnostic Settings with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -120,6 +121,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Intune Diagnostic Settings with Name {$($this.Name)}"
             $results = @{
                 Name                        = $instance.Name
                 StorageAccountId            = $instance.properties.storageAccountId
@@ -148,7 +150,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune Diagnostic Settings for Name $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Intune Diagnostic Settings with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -211,7 +213,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing diagnostic setting {$($this.Name)}"
+            Write-Verbose -Message "Removing the Intune Diagnostic Settings with Name {$($this.Name)}"
             $null = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method DELETE
         }

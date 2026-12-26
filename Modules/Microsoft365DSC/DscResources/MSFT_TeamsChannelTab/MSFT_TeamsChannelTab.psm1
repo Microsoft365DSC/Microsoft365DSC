@@ -82,7 +82,7 @@ class TeamsChannelTab : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Tab $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Teams Channel Tab with DisplayName {$($this.DisplayName)}, TeamName {$($this.TeamName)} and ChannelName {$($this.ChannelName)}"
 
         try
         {
@@ -123,7 +123,7 @@ class TeamsChannelTab : M365DSCResourceBase
                 {
                     $this.LogError($_, 'Error retrieving data:')
 
-                    Write-Verbose "The specified Service Principal doesn't have access to read Group information. Permission Required: GroupMember.Read.All & Team.ReadBasic.All"
+                    Write-Verbose -Message "The specified Service Principal doesn't have access to read Group information. Permission Required: GroupMember.Read.All & Team.ReadBasic.All"
                 }
 
                 if ($null -eq $teamInstance)
@@ -174,6 +174,7 @@ class TeamsChannelTab : M365DSCResourceBase
                 $tabInstance = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Teams Channel Tab with DisplayName {$($this.DisplayName)}, TeamName {$($this.TeamName)} and ChannelName {$($this.ChannelName)}"
             $result = @{
                 DisplayName    = $tabInstance.DisplayName
                 TeamName       = $this.TeamName
@@ -203,7 +204,7 @@ class TeamsChannelTab : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Team $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Teams Channel Tab with DisplayName {$($this.DisplayName)}, TeamName {$($this.TeamName)} and ChannelName {$($this.ChannelName)}"
 
         Confirm-M365DSCDependencies
 

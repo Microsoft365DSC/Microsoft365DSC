@@ -83,7 +83,7 @@ class AADPasswordRuleSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Password Rule Settings'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Password Rule Settings'
 
         try
         {
@@ -103,11 +103,12 @@ class AADPasswordRuleSettings : M365DSCResourceBase
 
             if ($null -eq $Policy)
             {
+                Write-Verbose -Message 'Could not find the Entra ID Password Rule Settings'
                 return $this.AsResult($nullReturn)
             }
             else
             {
-                Write-Verbose -Message 'Found existing AzureAD DirectorySetting for Password Rule Settings'
+                Write-Verbose -Message 'Found the Entra ID Password Rule Settings'
                 $valueBannedPasswordCheckOnPremisesMode = $Policy.Values | Where-Object -FilterScript { $_.Name -eq 'BannedPasswordCheckOnPremisesMode' }
                 $valueEnableBannedPasswordCheckOnPremises = $Policy.Values | Where-Object -FilterScript { $_.Name -eq 'EnableBannedPasswordCheckOnPremises' }
                 $valueEnableBannedPasswordCheck = $Policy.Values | Where-Object -FilterScript { $_.Name -eq 'EnableBannedPasswordCheck' }
@@ -151,7 +152,7 @@ class AADPasswordRuleSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD Password Rule Settings'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Password Rule Settings'
 
         Confirm-M365DSCDependencies
 
@@ -163,7 +164,7 @@ class AADPasswordRuleSettings : M365DSCResourceBase
         $needToUpdate = $false
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose "Create new DirectorySetting for 'Password Rule Settings' with default values"
+            Write-Verbose -Message 'Creating the Entra ID Password Rule Settings'
             $template = Get-MgBetaDirectorySettingTemplate -All | Where-Object -FilterScript { $_.Displayname -eq 'Password Rule Settings' }
             # need to build a new array for values since the template-values contain property DefaultValue but Value is required
             $defaultValues = @()
@@ -220,7 +221,7 @@ class AADPasswordRuleSettings : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "An existing Directory Setting entry exists, and we don't allow to have it removed."
+            Write-Verbose -Message 'Removing the Entra ID Password Rule Settings'
             throw 'The AADPasswordRuleSettings resource cannot delete existing Directory Setting entries. Please specify Present.'
         }
     }

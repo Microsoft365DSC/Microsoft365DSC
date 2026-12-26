@@ -164,7 +164,7 @@ class O365OrgSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Office 365 Org Settings'
+        Write-Verbose -Message 'Getting configuration of the Microsoft 365 Org Settings'
 
         try
         {
@@ -181,6 +181,7 @@ class O365OrgSettings : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
+            Write-Verbose -Message 'Found the Microsoft 365 Org Settings'
             $results = @{
                 IsSingleInstance = 'Yes'
             }
@@ -356,7 +357,7 @@ class O365OrgSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Office 365 Org Settings'
+        Write-Verbose -Message 'Setting configuration of the Microsoft 365 Org Settings'
 
         Confirm-M365DSCDependencies
 

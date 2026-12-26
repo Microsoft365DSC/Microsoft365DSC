@@ -161,7 +161,7 @@ class EXOTransportConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting EXOTransportConfig'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Transport Config'
 
         try
         {
@@ -180,6 +180,7 @@ class EXOTransportConfig : M365DSCResourceBase
                 $TransportConfigSettings = $this.ExportedInstance
             }
 
+            Write-Verbose -Message 'Found the Exchange Online Transport Config'
             $results = @{
                 IsSingleInstance                        = 'Yes'
                 AddressBookPolicyRoutingEnabled         = $TransportConfigSettings.AddressBookPolicyRoutingEnabled
@@ -230,7 +231,7 @@ class EXOTransportConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting EXOTransportConfig'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Transport Config'
 
         Confirm-M365DSCDependencies
 

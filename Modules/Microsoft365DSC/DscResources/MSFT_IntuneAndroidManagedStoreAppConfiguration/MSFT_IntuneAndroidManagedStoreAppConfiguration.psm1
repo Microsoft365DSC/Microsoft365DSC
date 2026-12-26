@@ -109,7 +109,7 @@ class IntuneAndroidManagedStoreAppConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Android Managed Store App Configuration Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Android Managed Store App Configuration with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -139,7 +139,7 @@ class IntuneAndroidManagedStoreAppConfiguration : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Android Managed Store App Configuration Policy with id {$($this.Id)} and display name {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Android Managed Store App Configuration with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -178,6 +178,7 @@ class IntuneAndroidManagedStoreAppConfiguration : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Intune Android Managed Store App Configuration with DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Id                          = $getValue.Id
@@ -217,6 +218,8 @@ class IntuneAndroidManagedStoreAppConfiguration : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Android Managed Store App Configuration with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -262,7 +265,7 @@ class IntuneAndroidManagedStoreAppConfiguration : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating the Intune Android Managed Store App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Android Managed Store App Configuration with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Remove('id') | Out-Null
@@ -282,7 +285,7 @@ class IntuneAndroidManagedStoreAppConfiguration : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Android Managed Store App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Android Managed Store App Configuration with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Remove('Id') | Out-Null
@@ -302,7 +305,7 @@ class IntuneAndroidManagedStoreAppConfiguration : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Android Managed Store App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Android Managed Store App Configuration with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementMobileAppConfiguration -ManagedDeviceMobileAppConfigurationId $currentInstance.Id
             #endregion

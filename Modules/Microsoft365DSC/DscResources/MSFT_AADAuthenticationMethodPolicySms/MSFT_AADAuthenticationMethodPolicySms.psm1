@@ -74,7 +74,7 @@ class AADAuthenticationMethodPolicySms : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy Sms with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy SMS with Id {$($this.Id)}"
 
         try
         {
@@ -96,7 +96,7 @@ class AADAuthenticationMethodPolicySms : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Authentication Method Policy Sms with id {$($this.id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy SMS with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -105,7 +105,7 @@ class AADAuthenticationMethodPolicySms : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Authentication Method Policy Sms with Id {$($resolvedId)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy SMS with Id {$($this.Id)}"
 
             #region resource generator code
             Write-Verbose -Message 'Processing ExcludeTargets'
@@ -144,7 +144,7 @@ class AADAuthenticationMethodPolicySms : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy Sms with Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy SMS with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -172,7 +172,7 @@ class AADAuthenticationMethodPolicySms : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy Sms with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy SMS with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $currentInstance.Id
             #endregion

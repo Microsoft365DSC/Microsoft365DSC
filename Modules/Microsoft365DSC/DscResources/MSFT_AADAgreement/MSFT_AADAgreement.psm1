@@ -92,7 +92,7 @@ class AADAgreement : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Agreement with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Agreement with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -116,13 +116,13 @@ class AADAgreement : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find Azure AD Agreement with ID {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Agreement with Id {$($this.Id)}"
                     $instance = Get-MgBetaAgreement -All -Filter "displayName eq '$($this.DisplayName.Replace("'", "''"))'" -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find Azure AD Agreement with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Agreement with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -162,6 +162,7 @@ class AADAgreement : M365DSCResourceBase
             }
 
             # TODO: Recheck or possibly regenerate the resource entirely to include all supported properties with the correct structure
+            Write-Verbose -Message "Found the Entra ID Agreement with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName                       = $instance.DisplayName
                 Id                                = $instance.Id
@@ -192,7 +193,7 @@ class AADAgreement : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for the Azure AD Agreement with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Agreement with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -211,6 +212,7 @@ class AADAgreement : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Agreement with DisplayName {$($this.DisplayName)}"
             # Prepare the file content
             $fileContent = @()
             $fileContent += @{
@@ -238,6 +240,7 @@ class AADAgreement : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Agreement with DisplayName {$($this.DisplayName)}"
             $boundParameters = $this.GetBoundParameters()
             foreach ($propertyName in @('IsPerDeviceAcceptanceRequired', 'UserReacceptRequiredFrequency'))
             {
@@ -312,7 +315,7 @@ class AADAgreement : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Azure AD Agreement with DisplayName {$($this.DisplayName)} with ID {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Agreement with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             Remove-MgBetaAgreement -AgreementId $currentInstance.Id
         }
     }

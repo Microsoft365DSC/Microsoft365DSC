@@ -100,7 +100,7 @@ class TeamsUpdateManagementPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Update Management Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Update Management Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -127,11 +127,11 @@ class TeamsUpdateManagementPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose "No Teams Update Management Policy with Identity {$($this.Identity)} was found"
+                Write-Verbose -Message "Could not find the Teams Update Management Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Update Management Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Update Management Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                  = $policy.Identity
                 DisabledInProductMessages = $policy.DisabledInProductMessages
@@ -168,7 +168,7 @@ class TeamsUpdateManagementPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams Update Management Policy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Update Management Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -179,19 +179,19 @@ class TeamsUpdateManagementPolicy : M365DSCResourceBase
 
         if ($CurrentValues.Ensure -eq 'Absent' -and $this.Ensure -eq 'Present')
         {
-            Write-Verbose "Creating new Teams Update Management Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating new Teams Update Management Policy {$($this.Identity)}"
             $createParameters = $boundParameters
             New-CsTeamsUpdateManagementPolicy @createParameters | Out-Null
         }
         elseif ($CurrentValues.Ensure -eq 'Present' -and $this.Ensure -eq 'Present')
         {
-            Write-Verbose "Updating existing Teams Update Management Policy {$($this.Identity)}"
+            Write-Verbose -Message "Updating existing Teams Update Management Policy {$($this.Identity)}"
             $updateParameters = $boundParameters
             Set-CsTeamsUpdateManagementPolicy @updateParameters | Out-Null
         }
         elseif ($CurrentValues.Ensure -eq 'Present' -and $this.Ensure -eq 'Absent')
         {
-            Write-Verbose "Removing existing Teams Update Management Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing existing Teams Update Management Policy {$($this.Identity)}"
             Remove-CsTeamsUpdateManagementPolicy -Identity $this.Identity | Out-Null
         }
     }

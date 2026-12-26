@@ -73,7 +73,7 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Cross-Tenant Identity Sync Policy for Tenant {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Cross Tenant Identity Sync Policy Partner with CrossTenantAccessPolicyConfigurationPartnerTenantId {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
 
         try
         {
@@ -94,7 +94,7 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "No AAD Cross Tenant Identity Sync Policy Partner for TenantId {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)} found."
+                    Write-Verbose -Message "Could not find the Entra ID Cross Tenant Identity Sync Policy Partner with CrossTenantAccessPolicyConfigurationPartnerTenantId {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -109,6 +109,7 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
                 $roleEnabledGroupSyncAllowed = $instance.roleEnabledGroupSyncInbound.IsSyncAllowed
             }
 
+            Write-Verbose -Message "Found the Entra ID Cross Tenant Identity Sync Policy Partner with CrossTenantAccessPolicyConfigurationPartnerTenantId {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
             $results = @{
                 DisplayName                                         = $instance.DisplayName
                 CrossTenantAccessPolicyConfigurationPartnerTenantId = $instance.TenantId
@@ -135,6 +136,8 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Entra ID Cross Tenant Identity Sync Policy Partner with CrossTenantAccessPolicyConfigurationPartnerTenantId {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -151,12 +154,14 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Cross Tenant Identity Sync Policy Partner with CrossTenantAccessPolicyConfigurationPartnerTenantId {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
             Write-Verbose -Message "Creating Cross-Tenant Identity Sync Policy for Tenant {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)} with:`r`n$(ConvertTo-Json $params -Depth 10)"
             Set-MgBetaPolicyCrossTenantAccessPolicyPartnerIdentitySynchronization -BodyParameter $params `
                 -CrossTenantAccessPolicyConfigurationPartnerTenantId $this.CrossTenantAccessPolicyConfigurationPartnerTenantId
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Cross Tenant Identity Sync Policy Partner with CrossTenantAccessPolicyConfigurationPartnerTenantId {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
             $body = $params | ConvertTo-Json -Depth 10
             Write-Verbose -Message "Updating Cross-Tenant Identity Sync Policy for Tenant {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)} with:`r`n$body"
             Invoke-M365DSCGraphRequest -Method 'PATCH' `
@@ -166,7 +171,7 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Cross-Tenant Identity Sync Policy for Tenant {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
+            Write-Verbose -Message "Removing the Entra ID Cross Tenant Identity Sync Policy Partner with CrossTenantAccessPolicyConfigurationPartnerTenantId {$($this.CrossTenantAccessPolicyConfigurationPartnerTenantId)}"
             Remove-MgBetaPolicyCrossTenantAccessPolicyPartnerIdentitySynchronization `
                 -CrossTenantAccessPolicyConfigurationPartnerTenantId $this.CrossTenantAccessPolicyConfigurationPartnerTenantId -ErrorAction Stop
         }

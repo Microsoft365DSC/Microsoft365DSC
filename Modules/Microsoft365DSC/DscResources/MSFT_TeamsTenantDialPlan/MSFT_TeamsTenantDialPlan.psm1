@@ -71,7 +71,7 @@ class TeamsTenantDialPlan : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Tenant Dial Plan'
+        Write-Verbose -Message "Getting configuration of the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
 
         try
         {
@@ -95,11 +95,11 @@ class TeamsTenantDialPlan : M365DSCResourceBase
 
             if ($null -eq $config)
             {
-                Write-Verbose -Message "Could not find existing Dial Plan {$($this.Identity)}"
+                Write-Verbose -Message "Could not find the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found existing Dial Plan {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
             $rules = @()
             if ($config.NormalizationRules.Count -gt 0)
             {
@@ -133,7 +133,7 @@ class TeamsTenantDialPlan : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Guest Calling'
+        Write-Verbose -Message "Setting configuration of the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -144,7 +144,7 @@ class TeamsTenantDialPlan : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose "Tenant Dial Plan {$($this.Identity)} doesn't exist but it should. Creating it."
+            Write-Verbose -Message "Creating the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
             $createParameters = $boundParameters
             #region VoiceNormalizationRules
             $AllRules = @()
@@ -152,7 +152,7 @@ class TeamsTenantDialPlan : M365DSCResourceBase
             foreach ($rule in $this.NormalizationRules)
             {
                 # Need to create the rule
-                Write-Verbose "Creating VoiceNormalizationRule {$($rule.Identity)}"
+                Write-Verbose -Message "Creating VoiceNormalizationRule {$($rule.Identity)}"
                 $ruleObject = New-CsVoiceNormalizationRule -Identity "Global/$($rule.Identity.Replace('Tag:', ''))" `
                     -Description $rule.Description `
                     -Pattern $rule.Pattern `
@@ -171,7 +171,7 @@ class TeamsTenantDialPlan : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Tenant Dial Plan {$($this.Identity)} already exists. Updating it."
+            Write-Verbose -Message "Updating the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
 
             $updateParameters = $boundParameters
             $desiredRules = @()
@@ -193,15 +193,15 @@ class TeamsTenantDialPlan : M365DSCResourceBase
             $differences = $this.GetVoiceNormalizationRulesDifference($CurrentValues.NormalizationRules, $desiredRules)
             foreach ($ruleToAdd in $differences.RulesToAdd)
             {
-                Write-Verbose "Adding new VoiceNormalizationRule {$($ruleToAdd.Identity)}"
+                Write-Verbose -Message "Adding new VoiceNormalizationRule {$($ruleToAdd.Identity)}"
                 $ruleObject = New-CsVoiceNormalizationRule -Identity "Global/$($ruleToAdd.Identity.Replace('Tag:', ''))" `
                     -Description $ruleToAdd.Description `
                     -Pattern $ruleToAdd.Pattern `
                     -Translation $ruleToAdd.Translation `
                     -InMemory
-                Write-Verbose 'VoiceNormalizationRule created'
+                Write-Verbose -Message 'VoiceNormalizationRule created'
                 Set-CsTenantDialPlan -Identity $this.Identity -NormalizationRules @{ Add = $ruleObject }
-                Write-Verbose 'Updated the Tenant Dial Plan'
+                Write-Verbose -Message 'Updated the Tenant Dial Plan'
             }
             foreach ($ruleToRemove in $differences.RulesToRemove)
             {
@@ -213,10 +213,10 @@ class TeamsTenantDialPlan : M365DSCResourceBase
 
                 if ($null -ne $ruleObject)
                 {
-                    Write-Verbose "Removing VoiceNormalizationRule {$($ruleToRemove.Identity)}"
-                    Write-Verbose 'VoiceNormalizationRule created'
+                    Write-Verbose -Message "Removing VoiceNormalizationRule {$($ruleToRemove.Identity)}"
+                    Write-Verbose -Message 'VoiceNormalizationRule created'
                     Set-CsTenantDialPlan -Identity $this.Identity -NormalizationRules @{ Remove = $ruleObject }
-                    Write-Verbose 'Updated the Tenant Dial Plan'
+                    Write-Verbose -Message 'Updated the Tenant Dial Plan'
                 }
             }
             foreach ($ruleToUpdate in $differences.RulesToUpdate)
@@ -229,22 +229,22 @@ class TeamsTenantDialPlan : M365DSCResourceBase
 
                 if ($null -ne $ruleObject)
                 {
-                    Write-Verbose "Updating VoiceNormalizationRule {$($ruleToUpdate.Identity)}"
+                    Write-Verbose -Message "Updating VoiceNormalizationRule {$($ruleToUpdate.Identity)}"
                     Set-CsTenantDialPlan -Identity $this.Identity -NormalizationRules @{ Remove = $ruleObject }
                     $ruleObject = New-CsVoiceNormalizationRule -Identity "Global/$($ruleToUpdate.Identity.Replace('Tag:', ''))" `
                         -Description $ruleToUpdate.Description `
                         -Pattern $ruleToUpdate.Pattern `
                         -Translation $ruleToUpdate.Translation `
                         -InMemory
-                    Write-Verbose 'VoiceNormalizationRule Updated'
+                    Write-Verbose -Message 'VoiceNormalizationRule Updated'
                     Set-CsTenantDialPlan -Identity $this.Identity -NormalizationRules @{ Add = $ruleObject }
-                    Write-Verbose 'Updated the Tenant Dial Plan'
+                    Write-Verbose -Message 'Updated the Tenant Dial Plan'
                 }
             }
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Tenant Dial Plan {$($this.Identity)} exists and shouldn't. Removing it."
+            Write-Verbose -Message "Removing the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
             Remove-CsTenantDialPlan -Identity $this.Identity
         }
     }
@@ -327,7 +327,7 @@ class TeamsTenantDialPlan : M365DSCResourceBase
             # Case the current rule is not listed in the Desired rules, we need to remove it
             if ($null -eq $equivalentDesiredRule)
             {
-                Write-Verbose "Adding Rule {$($currentRule.Identity)} to the RulesToRemove"
+                Write-Verbose -Message "Adding Rule {$($currentRule.Identity)} to the RulesToRemove"
                 $rulesToRemove += $currentRule
             }
             # Case the rule exists but is not in the desired state
@@ -344,7 +344,7 @@ class TeamsTenantDialPlan : M365DSCResourceBase
 
                 if ($differenceFound)
                 {
-                    Write-Verbose "Adding Rule {$($currentRule.Identity)} to the RulesToUpdate"
+                    Write-Verbose -Message "Adding Rule {$($currentRule.Identity)} to the RulesToUpdate"
                     $rulesToUpdate += $equivalentDesiredRule
                 }
             }
@@ -357,7 +357,7 @@ class TeamsTenantDialPlan : M365DSCResourceBase
             # Case the desired rule doesn't exist, we need to create it
             if ($null -eq $equivalentCurrentRule)
             {
-                Write-Verbose "Adding Rule {$($desiredRule.Identity)} to the RulesToAdd"
+                Write-Verbose -Message "Adding Rule {$($desiredRule.Identity)} to the RulesToAdd"
                 $rulesToAdd += $desiredRule
             }
         }

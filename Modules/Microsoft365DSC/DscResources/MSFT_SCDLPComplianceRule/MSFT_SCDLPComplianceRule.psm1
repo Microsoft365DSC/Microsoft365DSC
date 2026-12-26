@@ -563,7 +563,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of DLPCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview DLP Compliance Rule with Name {$($this.Name)}"
 
         try
         {
@@ -582,7 +582,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
 
                 if ($null -eq $PolicyRule -or $PolicyRule.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "DLPComplianceRule $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview DLP Compliance Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -591,7 +591,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 $PolicyRule = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing DLPComplianceRule $($this.Name)"
+            Write-Verbose -Message "Found the Purview DLP Compliance Rule with Name {$($this.Name)}"
 
             # Cmdlet returns a string, but in order to properly validate valid values, we need to convert
             # to a String array
@@ -822,7 +822,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of DLPComplianceRule for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview DLP Compliance Rule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -902,26 +902,26 @@ class SCDLPComplianceRule : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} doesn't exists but need to. Creating Rule."
+            Write-Verbose -Message "Creating the Purview DLP Compliance Rule with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $boundParameters
             Write-Verbose -Message "Calling New-DLPComplianceRule with Values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             New-DLPComplianceRule @CreationParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Present')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} already exists and needs to get updated. Updating Rule."
+            Write-Verbose -Message "Updating the Purview DLP Compliance Rule with Name {$($this.Name)}"
             $UpdateParams = Remove-M365DSCAuthenticationParameter -BoundParameters $boundParameters
 
             $UpdateParams.Remove('Name') | Out-Null
             $UpdateParams.Remove('Policy') | Out-Null
             $UpdateParams.Add('Identity', $this.Name)
 
-            Write-Verbose "Updating Rule with values: $(Convert-M365DscHashtableToString -Hashtable $UpdateParams)"
+            Write-Verbose -Message "Updating Rule with values: $(Convert-M365DscHashtableToString -Hashtable $UpdateParams)"
             Set-DLPComplianceRule @UpdateParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentRule.Ensure -eq 'Present')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} already exists but shouldn't. Deleting Rule."
+            Write-Verbose -Message "Removing the Purview DLP Compliance Rule with Name {$($this.Name)}"
             Remove-DLPComplianceRule -Identity $CurrentRule.Name -Confirm:$false
         }
     }

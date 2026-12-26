@@ -191,7 +191,7 @@ class EXOCASMailboxSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Exchange Online CAS Mailbox Settings for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online CAS Mailbox Settings with Identity {$($this.Identity)}"
 
         try
         {
@@ -220,7 +220,7 @@ class EXOCASMailboxSettings : M365DSCResourceBase
                 $mailboxCasSettings = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found an existing instance of Mailbox '$($this.Identity)'"
+            Write-Verbose -Message "Found the Exchange Online CAS Mailbox Settings with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure                                  = 'Present'
@@ -279,7 +279,7 @@ class EXOCASMailboxSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Exchange Online CAS Mailbox settings for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online CAS Mailbox Settings with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

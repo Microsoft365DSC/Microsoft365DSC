@@ -69,7 +69,7 @@ class SCCaseHoldRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCCaseHoldRule for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Case Hold Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
 
         try
         {
@@ -88,7 +88,7 @@ class SCCaseHoldRule : M365DSCResourceBase
 
                 if ($null -eq $Rule)
                 {
-                    Write-Verbose -Message "SCCaseHoldRule $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Case Hold Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -97,7 +97,7 @@ class SCCaseHoldRule : M365DSCResourceBase
                 $Rule = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing SCCaseHoldRule $($this.Name)"
+            Write-Verbose -Message "Found the Purview Case Hold Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
 
             $result = @{
                 Name              = $Rule.Name
@@ -126,7 +126,7 @@ class SCCaseHoldRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCCaseHoldRule for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Case Hold Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
 
         Confirm-M365DSCDependencies
 
@@ -138,7 +138,7 @@ class SCCaseHoldRule : M365DSCResourceBase
         {
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-            Write-Verbose "Creating new Case Hold Rule $($this.Name) calling the New-CaseHoldRule cmdlet."
+            Write-Verbose -Message "Creating the Purview Case Hold Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
             try
             {
                 New-CaseHoldRule @CreationParams -ErrorAction Stop
@@ -157,7 +157,7 @@ class SCCaseHoldRule : M365DSCResourceBase
                 Disabled          = $this.Disabled
                 ContentMatchQuery = $this.ContentMatchQuery
             }
-            Write-Verbose "Updating Case Hold Rule $($this.Name) by calling the Set-CaseHoldRule cmdlet."
+            Write-Verbose -Message "Updating the Purview Case Hold Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
             try
             {
                 Set-CaseHoldRule @UpdateParams -ErrorAction Stop
@@ -170,6 +170,7 @@ class SCCaseHoldRule : M365DSCResourceBase
         # Compliance Case exists but it shouldn't. Remove it.
         elseif ($this.Ensure -eq 'Absent' -and $CurrentRule.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Case Hold Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
             try
             {
                 Remove-CaseHoldRule -Identity $this.Name -Confirm:$false -ErrorAction Stop

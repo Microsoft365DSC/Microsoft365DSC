@@ -194,7 +194,7 @@ class IntuneVPNConfigurationPolicyIOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune VPN Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune VPN Configuration Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -224,7 +224,7 @@ class IntuneVPNConfigurationPolicyIOS : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune VPN Policy for iOS with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune VPN Configuration Policy for iOS with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -234,7 +234,7 @@ class IntuneVPNConfigurationPolicyIOS : M365DSCResourceBase
             }
             $resolvedId = $getValue.Id
 
-            Write-Verbose -Message "An Intune VPN Policy for iOS with id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune VPN Configuration Policy for iOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $complexServer = $null
             if ($null -ne $getValue.server)
@@ -406,7 +406,7 @@ class IntuneVPNConfigurationPolicyIOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune VPN Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Remove('Id') | Out-Null
@@ -426,7 +426,7 @@ class IntuneVPNConfigurationPolicyIOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune VPN Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
@@ -447,7 +447,7 @@ class IntuneVPNConfigurationPolicyIOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune VPN Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion

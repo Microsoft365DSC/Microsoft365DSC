@@ -65,7 +65,7 @@ class TeamsApplicationInstance : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsApplicationInstance $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
 
         try
         {
@@ -89,6 +89,7 @@ class TeamsApplicationInstance : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -105,6 +106,7 @@ class TeamsApplicationInstance : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
             $results = @{
                 DisplayName         = $instance.DisplayName
                 UserPrincipalName   = $instance.UserPrincipalName
@@ -129,7 +131,7 @@ class TeamsApplicationInstance : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsApplicationInstance $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
 
         Confirm-M365DSCDependencies
 
@@ -160,12 +162,13 @@ class TeamsApplicationInstance : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
             New-CsOnlineApplicationInstance @params -ErrorAction SilentlyContinue
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating application instance {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
 
             if ($ConnectionMode -ne 'Credentials')
             {
@@ -185,6 +188,7 @@ class TeamsApplicationInstance : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
             throw 'Resource instances of type {TeamsApplicationInstance} cannot be removed.'
         }
     }

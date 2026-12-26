@@ -65,7 +65,7 @@ class TeamsNotificationAndFeedsPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Teams Notification And Feeds Policy"
+        Write-Verbose -Message 'Getting configuration of the Teams Notification and Feeds Policy'
 
         try
         {
@@ -92,7 +92,7 @@ class TeamsNotificationAndFeedsPolicy : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "A Teams Notification And Feeds Policy with Identity {Global} was found"
+            Write-Verbose -Message 'Found the Teams Notification and Feeds Policy'
             $results = @{
                 IsSingleInstance          = 'Yes'
                 Description               = $instance.Description
@@ -126,7 +126,7 @@ class TeamsNotificationAndFeedsPolicy : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-        Write-Verbose -Message "Updating a Teams Notification And Feeds Policy with Identity {Global}"
+        Write-Verbose -Message 'Setting configuration of the Teams Notification and Feeds Policy'
 
         $updateParameters = ([Hashtable]$boundParameters).Clone()
         $updateParameters.Remove('IsSingleInstance') | Out-Null

@@ -93,7 +93,7 @@ class EXOHostedOutboundSpamFilterPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of HostedOutboundSpamFilterPolicy for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -111,7 +111,7 @@ class EXOHostedOutboundSpamFilterPolicy : M365DSCResourceBase
                 $HostedOutboundSpamFilterPolicy = Get-HostedOutboundSpamFilterPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
                 if (-not $HostedOutboundSpamFilterPolicy)
                 {
-                    Write-Verbose -Message "HostedOutboundSpamFilterPolicy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -120,7 +120,7 @@ class EXOHostedOutboundSpamFilterPolicy : M365DSCResourceBase
                 $HostedOutboundSpamFilterPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found HostedOutboundSpamFilterPolicy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure                                    = 'Present'
@@ -155,6 +155,8 @@ class EXOHostedOutboundSpamFilterPolicy : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
+
         Write-Verbose -Message "Testing configuration of HostedOutboundSpamFilterPolicy for $($this.Identity)"
 
         $currentHostedOutboundSpamFilterPolicyConfig = $this.Get().ToHashtable()
@@ -170,7 +172,7 @@ class EXOHostedOutboundSpamFilterPolicy : M365DSCResourceBase
         # CASE: Hosted Outbound Spam Filter Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentHostedOutboundSpamFilterPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Hosted Outbound Spam Filter Policy '$($this.Identity)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
             $HostedOutboundSpamFilterPolicyParams.Add('Name', $this.Identity)
             $HostedOutboundSpamFilterPolicyParams.Remove('Identity') | Out-Null
             New-HostedOutboundSpamFilterPolicy @HostedOutboundSpamFilterPolicyParams
@@ -178,13 +180,13 @@ class EXOHostedOutboundSpamFilterPolicy : M365DSCResourceBase
         # CASE: Hosted Outbound Spam Filter Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentHostedOutboundSpamFilterPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Hosted Outbound Spam Filter Policy '$($this.Identity)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
             Remove-HostedOutboundSpamFilterPolicy -Identity $this.Identity -Force
         }
         # CASE: Hosted Outbound Spam Filter Policy exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentHostedOutboundSpamFilterPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Hosted Outbound Spam Filter Policy '$($this.Identity)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
             Write-Verbose -Message "Setting Hosted Outbound Spam Filter Policy $($this.Identity) with values: $(Convert-M365DscHashtableToString -Hashtable $HostedOutboundSpamFilterPolicyParams)"
             Set-HostedOutboundSpamFilterPolicy @HostedOutboundSpamFilterPolicyParams -Confirm:$false
         }

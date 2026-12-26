@@ -18,7 +18,7 @@ class <ResourceName> : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of <ResourceDescription> {$($this.<PrimaryKey>)}"
+        Write-Verbose -Message "Getting configuration of the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 
         try
         {
@@ -44,11 +44,11 @@ class <ResourceName> : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)} was found"
+                Write-Verbose -Message "Could not find the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
+            Write-Verbose -Message "Found the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 
 <#IF ComplexConversionBlock#>
 <ComplexConversionBlock>
@@ -79,7 +79,7 @@ class <ResourceName> : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of <ResourceDescription> {$($this.<PrimaryKey>)}"
+        Write-Verbose -Message "Setting configuration of the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 
         Confirm-M365DSCDependencies
 
@@ -96,24 +96,24 @@ class <ResourceName> : M365DSCResourceBase
 <#IF HasEnsure#>
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new <ResourceDescription> {$($this.<PrimaryKey>)}"
+                Write-Verbose -Message "Creating the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 
 <NewInvocationBlock>
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating <ResourceDescription> {$($this.<PrimaryKey>)}"
+                Write-Verbose -Message "Updating the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 
 <UpdateInvocationBlock>
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing <ResourceDescription> {$($this.<PrimaryKey>)}"
+                Write-Verbose -Message "Removing the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 
 <RemoveInvocationBlock>
             }
 <#ELSE#>
-            Write-Verbose -Message "Updating <ResourceDescription> {$($this.<PrimaryKey>)}"
+            Write-Verbose -Message "Updating the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 
 <UpdateInvocationBlock>
 <#ENDIF HasEnsure#>

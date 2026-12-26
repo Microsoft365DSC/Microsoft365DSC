@@ -224,7 +224,7 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Mailbox Calendar Configuration with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Calendar Configuration with Identity {$($this.Identity)}"
 
         try
         {
@@ -247,11 +247,11 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
 
             if ($null -eq $config)
             {
-                Write-Verbose -Message "Mailbox Calendar Configuration with Identity $($this.Identity) not found"
+                Write-Verbose -Message "Could not find the Exchange Online Mailbox Calendar Configuration with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Mailbox Calendar Configuration for $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Mailbox Calendar Configuration with Identity {$($this.Identity)}"
 
             $results = @{
                 Ensure                                   = 'Present'
@@ -318,7 +318,7 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Mailbox Calendar Configuration with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Calendar Configuration with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 

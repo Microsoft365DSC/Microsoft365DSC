@@ -65,7 +65,7 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Apple Push Notification Certificate with Id {$($this.AppleIdentifier)}."
+        Write-Verbose -Message "Getting configuration of the Intune Apple MDM Push Notification Certificate with AppleIdentifier {$($this.AppleIdentifier)}"
 
         try
         {
@@ -98,6 +98,7 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Intune Apple MDM Push Notification Certificate with AppleIdentifier {$($this.AppleIdentifier)}"
             $results = @{
                 AppleIdentifier = $instance.AppleIdentifier
                 Ensure          = 'Present'
@@ -134,6 +135,8 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Apple MDM Push Notification Certificate with AppleIdentifier {$($this.AppleIdentifier)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -164,7 +167,7 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Apple Push Notification Certificate with Apple ID: '$($this.AppleIdentifier)'."
+            Write-Verbose -Message "Creating the Intune Apple MDM Push Notification Certificate with AppleIdentifier {$($this.AppleIdentifier)}"
 
             # There is only PATCH request hence using Update cmdlet to post the certificate
             Update-MgBetaDeviceManagementApplePushNotificationCertificate -BodyParameter $SetParameters
@@ -172,13 +175,13 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Apple Push Notification Certificate with Apple ID: '$($this.AppleIdentifier)'."
+            Write-Verbose -Message "Updating the Intune Apple MDM Push Notification Certificate with AppleIdentifier {$($this.AppleIdentifier)}"
             Update-MgBetaDeviceManagementApplePushNotificationCertificate -BodyParameter $SetParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Apple Push Notification Certificate with Apple ID: '$($this.AppleIdentifier)' by patching with empty certificate."
+            Write-Verbose -Message "Removing the Intune Apple MDM Push Notification Certificate with AppleIdentifier {$($this.AppleIdentifier)}"
 
             # There is only PATCH request hence using Update cmdlet to remove the certificate by passing empty certificate as param.
             $params = @{

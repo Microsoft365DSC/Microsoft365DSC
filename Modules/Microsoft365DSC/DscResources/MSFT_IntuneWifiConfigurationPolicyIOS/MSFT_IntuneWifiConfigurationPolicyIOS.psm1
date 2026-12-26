@@ -125,7 +125,7 @@ class IntuneWifiConfigurationPolicyIOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for iOS with id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -157,7 +157,7 @@ class IntuneWifiConfigurationPolicyIOS : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Wifi Configuration Policy for iOS with id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Wifi Configuration Policy for iOS with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -167,7 +167,7 @@ class IntuneWifiConfigurationPolicyIOS : M365DSCResourceBase
             }
             $resolvedId = $getValue.Id
 
-            Write-Verbose -Message "Found an Intune Wifi Configuration Policy for iOS with id {$($resolvedId)}"
+            Write-Verbose -Message "Found the Intune Wifi Configuration Policy for iOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Id                             = $getValue.Id
@@ -211,6 +211,8 @@ class IntuneWifiConfigurationPolicyIOS : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
+
         $this.ValidateBoundParameters()
 
         if ($this.Ensure -ne 'Absent' -and $this.WiFiSecurityType -eq 'wpaPersonal' -and [string]::IsNullOrEmpty($this.PreSharedKey))
@@ -234,7 +236,7 @@ class IntuneWifiConfigurationPolicyIOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Wifi Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Wifi Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
             $createParameters.Remove('Assignments') | Out-Null

@@ -67,7 +67,7 @@ class EXOTeamsProtectionPolicyRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of EXO Teams Protection Policy Rule {$($this.IsSingleInstance)}"
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Teams Protection Policy Rule'
 
         try
         {
@@ -96,11 +96,11 @@ class EXOTeamsProtectionPolicyRule : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No EXO Teams Protection Policy Rule with IsSingleInstance {$($this.IsSingleInstance)} was found"
+                Write-Verbose -Message 'Could not find the Exchange Online Teams Protection Policy Rule'
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found EXO Teams Protection Policy Rule with IsSingleInstance {$($this.IsSingleInstance)}"
+            Write-Verbose -Message 'Found the Exchange Online Teams Protection Policy Rule'
 
             $result = @{
                 Comments                  = $getValue.Comments
@@ -128,7 +128,7 @@ class EXOTeamsProtectionPolicyRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of EXO Teams Protection Policy Rule {$($this.IsSingleInstance)}"
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Teams Protection Policy Rule'
 
         Confirm-M365DSCDependencies
 

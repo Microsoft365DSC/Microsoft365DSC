@@ -172,7 +172,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -199,8 +199,6 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager with Id {$($this.Identity)} was found"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -211,7 +209,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
                     if ($null -eq $policy)
                     {
-                        Write-Verbose -Message "No Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager with Name {$($this.DisplayName)} was found"
+                        Write-Verbose -Message "Could not find the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                 }
@@ -224,7 +222,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
             $resolvedId = $policy.Id
 
-            Write-Verbose -Message "Found Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager with Id {$($resolvedId)} and Name {$($policy.Name)}"
+            Write-Verbose -Message "Found the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -249,8 +247,6 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
             }
             $returnHashtable.Add('Assignments', $returnAssignments)
 
-            Write-Verbose -Message "Found Endpoint Protection Policy {$($policy.name)}"
-
             $returnHashtable.Add('Ensure', 'Present')
 
             return $this.AsResult($returnHashtable)
@@ -271,6 +267,8 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -290,7 +288,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -320,7 +318,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -352,7 +350,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }

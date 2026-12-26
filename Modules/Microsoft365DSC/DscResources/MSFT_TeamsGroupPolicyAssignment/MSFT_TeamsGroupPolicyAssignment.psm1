@@ -70,7 +70,7 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Teams Group Policy Assignment for Group: $($this.GroupDisplayName)"
+        Write-Verbose -Message "Getting configuration of the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)} and PolicyType {$($this.PolicyType)}"
 
         try
         {
@@ -123,7 +123,7 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
             $GroupPolicyAssignment = $AllGroupPolicyAssignment | Where-Object { $_.GroupId -eq $Group.Id -and $_.PolicyType -eq $this.PolicyType }
             if ($null -eq $GroupPolicyAssignment)
             {
-                Write-Verbose -Message "GroupPolicyAssignment not found for Group {$($this.GroupDisplayName)}"
+                Write-Verbose -Message "Could not find the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)}"
                 $nullReturn.GroupId = $Group.Id
                 return $this.AsResult($nullReturn)
             }
@@ -137,6 +137,7 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
             $Message = "Found GroupPolicyAssignment with PolicyType {$($GroupPolicyAssignment.PolicyType)}, " + `
                 "PolicyName {$($GroupPolicyAssignment.PolicyName)} and Priority {$($GroupPolicyAssignment.Priority)} for Group {$($Group.Displayname)}"
             Write-Verbose -Message $Message
+            Write-Verbose -Message "Found the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)} and PolicyType {$($this.PolicyType)}"
             $result = @{
                 GroupId          = $Group.Id
                 GroupDisplayName = $Group.DisplayName
@@ -164,6 +165,8 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)} and PolicyType {$($this.PolicyType)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -174,7 +177,7 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
         {
             if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Adding GroupPolicyAssignment for $($this.GroupDisplayName)"
+                Write-Verbose -Message "Creating the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)} and PolicyType {$($this.PolicyType)}"
                 $parameters = @{
                     GroupId    = $CurrentValues.GroupId
                     PolicyType = $this.PolicyType
@@ -190,6 +193,7 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
             {
+                Write-Verbose -Message "Updating the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)} and PolicyType {$($this.PolicyType)}"
                 #Set-CsGroupPolicyAssignment not implemented jet / use remove-add as described in docs
                 Write-Verbose -Message "Remove GroupPolicyAssignment for $($this.GroupDisplayName)"
                 Remove-CsGroupPolicyAssignment -GroupId $CurrentValues.GroupId -PolicyType $CurrentValues.PolicyType
@@ -202,7 +206,7 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Remove GroupPolicyAssignment for $($this.GroupDisplayName)"
+                Write-Verbose -Message "Removing the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)} and PolicyType {$($this.PolicyType)}"
                 Remove-CsGroupPolicyAssignment -GroupId $CurrentValues.GroupId -PolicyType $CurrentValues.PolicyType
             }
         }

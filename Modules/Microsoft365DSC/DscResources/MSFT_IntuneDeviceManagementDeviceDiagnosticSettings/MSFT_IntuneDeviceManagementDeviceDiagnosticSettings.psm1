@@ -83,6 +83,7 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCResourceBase
             $uri = '/beta/deviceManagement/settings'
             $settings = Invoke-M365DSCGraphRequest -Method 'GET' -Uri $uri
 
+            Write-Verbose -Message 'Found the Intune Device Management Device Diagnostic Settings'
             $results = @{
                 IsSingleInstance           = 'Yes'
                 EnableLogCollection        = $settings.enableLogCollection
@@ -108,7 +109,7 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Intune Device Management Device Diagnostic Settings'
+        Write-Verbose -Message 'Setting configuration of the Intune Device Management Device Diagnostic Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 

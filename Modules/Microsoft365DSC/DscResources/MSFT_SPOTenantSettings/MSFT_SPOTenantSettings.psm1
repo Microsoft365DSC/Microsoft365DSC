@@ -604,7 +604,7 @@ class SPOTenantSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for SPO Tenant'
+        Write-Verbose -Message 'Getting configuration of the SharePoint Online Tenant Settings'
 
         try
         {
@@ -675,6 +675,7 @@ class SPOTenantSettings : M365DSCResourceBase
                 $FilePreviewAllowedDomainListValue = $SPOTenantSettings.FilePreviewAllowedDomainList.Split(' ')
             }
 
+            Write-Verbose -Message 'Found the SharePoint Online Tenant Settings'
             $results = @{
                 IsSingleInstance                                               = 'Yes'
                 ExemptNativeUsersFromTenantLevelRestricedAccessControl         = $response.ExemptNativeUsersFromTenantLevelRestricedAccessControl
@@ -847,7 +848,7 @@ class SPOTenantSettings : M365DSCResourceBase
             Write-Warning -Message "The 'IsFluidEnabled' property is present together with the 'IsLoopEnabled' property but they have different values. Both parameters refer to the same functionality and should be set to the same value if both are specified. Please update your configuration to ensure only one of the parameters is specified in order to avoid unexpected results."
         }
 
-        Write-Verbose -Message 'Updating configuration for the SPO Tenant Settings'
+        Write-Verbose -Message 'Setting configuration of the SharePoint Online Tenant Settings'
 
         Confirm-M365DSCDependencies
 

@@ -92,7 +92,7 @@ class IntuneDeviceConfigurationCustomPolicyMacOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune Device Configuration Custom Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Custom Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -131,11 +131,11 @@ class IntuneDeviceConfigurationCustomPolicyMacOS : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Intune Device Configuration Custom Policy for macOS with Id {$($this.Id)} was found"
+                Write-Verbose -Message "Could not find the Intune Device Configuration Custom Policy for macOS with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Intune Device Configuration Custom Policy for macOS with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Intune Device Configuration Custom Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $result = @{
                 DeploymentChannel = $getValue.deploymentChannel
@@ -172,7 +172,7 @@ class IntuneDeviceConfigurationCustomPolicyMacOS : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune Device Configuration Custom Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Custom Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -203,7 +203,7 @@ class IntuneDeviceConfigurationCustomPolicyMacOS : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Intune Device Configuration Custom Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Creating the Intune Device Configuration Custom Policy for macOS with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
                 $createdInstance = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
@@ -219,7 +219,7 @@ class IntuneDeviceConfigurationCustomPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Intune Device Configuration Custom Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Updating the Intune Device Configuration Custom Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                 $updateParameters = $boundParameters
                 Update-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
@@ -238,7 +238,7 @@ class IntuneDeviceConfigurationCustomPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Intune Device Configuration Custom Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Removing the Intune Device Configuration Custom Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id | Out-Null
             }
         }

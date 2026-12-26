@@ -283,7 +283,7 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Policy Android for Work Profile {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -303,7 +303,7 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Intune Device Configuration Policy Android for Work Profile with {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -313,7 +313,7 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
             }
             $resolvedId = $policy.Id
 
-            Write-Verbose -Message "An Intune Device Configuration Policy Android for Work Profile with {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Description                                               = $policy.Description
                 Id                                                        = $policy.Id
@@ -395,6 +395,8 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -411,7 +413,7 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Device Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.androidWorkProfileGeneralDeviceConfiguration')
@@ -429,7 +431,7 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Device Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Add('@odata.type', '#microsoft.graph.androidWorkProfileGeneralDeviceConfiguration')
@@ -449,7 +451,7 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Device Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentPolicy.Id
         }
     }

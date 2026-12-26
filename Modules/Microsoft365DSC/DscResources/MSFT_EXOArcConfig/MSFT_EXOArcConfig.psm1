@@ -55,7 +55,7 @@ class EXOArcConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting EXO Arc Settings'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Arc Config'
 
         try
         {
@@ -72,7 +72,7 @@ class EXOArcConfig : M365DSCResourceBase
                 $ArcConfigSettings = Get-ArcConfig -ErrorAction SilentlyContinue
                 if ($null -eq $ArcConfigSettings)
                 {
-                    Write-Verbose -Message 'No Arc config settings found'
+                    Write-Verbose -Message 'Could not find the Exchange Online Arc Config'
                     return $this.AsResult($nullResult)
                 }
             }
@@ -81,7 +81,7 @@ class EXOArcConfig : M365DSCResourceBase
                 $ArcConfigSettings = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found Arc config settings'
+            Write-Verbose -Message 'Found the Exchange Online Arc Config'
 
             $result = @{
                 IsSingleInstance  = 'Yes'
@@ -109,7 +109,7 @@ class EXOArcConfig : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
-        Write-Verbose -Message 'Setting configuration of Arc Config'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Arc Config'
 
         $null = $this.Connect('ExchangeOnline')
 

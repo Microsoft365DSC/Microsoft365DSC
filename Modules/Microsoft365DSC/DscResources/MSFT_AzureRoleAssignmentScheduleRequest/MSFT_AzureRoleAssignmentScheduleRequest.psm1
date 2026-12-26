@@ -95,7 +95,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Role Assignment Schedule Request"
+        Write-Verbose -Message "Getting configuration of the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         try
         {
@@ -243,7 +243,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                             }
                             if ($requests.Count -eq 0)
                             {
-                                Write-Verbose -Message "No schedules found for custom role definition"
+                                Write-Verbose -Message "Could not find the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
                                 return $this.AsResult($nullResult)
                             }
                         }
@@ -295,6 +295,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                 $principalTypeValue = $schedule.PrincipalType
             }
 
+            Write-Verbose -Message "Found the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $results = @{
                 Principal        = $PrincipalValue
                 PrincipalType    = $principalTypeValue
@@ -324,6 +325,8 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         Confirm-M365DSCDependencies
 
@@ -399,21 +402,21 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
         {
             $instanceParams.Add('RequestType', 'AdminAssign')
             $instanceParams.Add('Justification', 'AdminAssign by Microsoft365DSC')
-            Write-Verbose -Message "Creating a Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Creating the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             New-AzRoleAssignmentScheduleRequest @instanceParams
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             $instanceParams.Add('RequestType', 'AdminUpdate')
             $instanceParams.Add('Justification', 'AdminUpdate by Microsoft365DSC')
-            Write-Verbose -Message "Updating the Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Updating the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             New-AzRoleAssignmentScheduleRequest @instanceParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             $instanceParams.Add('RequestType', 'AdminRemove')
             $instanceParams.Add('Justification', 'AdminRemove by Microsoft365DSC')
-            Write-Verbose -Message "Removing the Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Removing the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             New-AzRoleAssignmentScheduleRequest @instanceParams
         }
     }

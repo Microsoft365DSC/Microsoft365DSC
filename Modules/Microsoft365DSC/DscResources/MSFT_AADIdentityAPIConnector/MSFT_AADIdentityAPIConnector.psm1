@@ -72,7 +72,7 @@ class AADIdentityAPIConnector : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Identity API Connector with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Identity API Connector with Id {$($this.Id)}"
 
         try
         {
@@ -93,8 +93,6 @@ class AADIdentityAPIConnector : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Identity A P I Connector with Id {$($this.Id)}"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $getValue = Get-MgBetaIdentityApiConnector `
@@ -110,10 +108,10 @@ class AADIdentityAPIConnector : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Azure AD Identity API Connector with DisplayName {$($this.DisplayName)}."
+                Write-Verbose -Message "Could not find the Entra ID Identity API Connector with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
-            Write-Verbose -Message "An Azure AD Identity API Connector with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Entra ID Identity API Connector with Id {$($this.Id)}"
 
             #region resource generator code
             $currentPassword = $this.AuthenticationConfiguration.Password
@@ -176,6 +174,8 @@ class AADIdentityAPIConnector : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Entra ID Identity API Connector with Id {$($this.Id)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -196,7 +196,7 @@ class AADIdentityAPIConnector : M365DSCResourceBase
         {
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating an Azure AD Identity API Connector with DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Creating the Entra ID Identity API Connector with Id {$($this.Id)}"
 
                 $createParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
                 $createParameters.Remove('Id') | Out-Null
@@ -217,7 +217,7 @@ class AADIdentityAPIConnector : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating the Azure AD Identity API Connector with Id {$($currentInstance.Id)}"
+                Write-Verbose -Message "Updating the Entra ID Identity API Connector with Id {$($this.Id)}"
 
                 $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
@@ -238,7 +238,7 @@ class AADIdentityAPIConnector : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing the Azure AD Identity API Connector with Id {$($currentInstance.Id)}"
+                Write-Verbose -Message "Removing the Entra ID Identity API Connector with Id {$($this.Id)}"
                 Remove-MgBetaIdentityApiConnector -IdentityApiConnectorId $currentInstance.Id
             }
         }

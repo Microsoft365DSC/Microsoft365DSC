@@ -86,6 +86,7 @@ class IntuneDeviceManagementComplianceSettings : M365DSCResourceBase
                 Write-Verbose -Message 'DeviceComplianceCheckinThresholdDays is set to 0, which means it is not configured. Setting to the default value of 30.'
                 $thresholdInDays = 30
             }
+            Write-Verbose -Message 'Found the Intune Device Management Compliance Settings'
             $results = @{
                 IsSingleInstance                     = 'Yes'
                 DeviceComplianceCheckinThresholdDays = $thresholdInDays
@@ -110,7 +111,7 @@ class IntuneDeviceManagementComplianceSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Intune Device Management Compliance Settings'
+        Write-Verbose -Message 'Setting configuration of the Intune Device Management Compliance Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 

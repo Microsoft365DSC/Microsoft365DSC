@@ -77,7 +77,7 @@ class SCCaseHoldPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCCaseHoldPolicy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Case Hold Policy with Name {$($this.Name)} and Case {$($this.Case)}"
 
         try
         {
@@ -102,7 +102,7 @@ class SCCaseHoldPolicy : M365DSCResourceBase
 
                 if ($null -eq $PolicyObject -or "$($PolicyObject.Mode)" -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "SCCaseHoldPolicy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Case Hold Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -111,7 +111,7 @@ class SCCaseHoldPolicy : M365DSCResourceBase
                 $PolicyObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing SCCaseHoldPolicy $($this.Name)"
+            Write-Verbose -Message "Found the Purview Case Hold Policy with Name {$($this.Name)} and Case {$($this.Case)}"
 
             $result = @{
                 Ensure               = 'Present'
@@ -142,7 +142,7 @@ class SCCaseHoldPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCCaseHoldPolicy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Case Hold Policy with Name {$($this.Name)} and Case {$($this.Case)}"
 
         Confirm-M365DSCDependencies
 
@@ -152,6 +152,7 @@ class SCCaseHoldPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Case Hold Policy with Name {$($this.Name)} and Case {$($this.Case)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             try
             {
@@ -164,6 +165,7 @@ class SCCaseHoldPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Case Hold Policy with Name {$($this.Name)} and Case {$($this.Case)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $CreationParams.Remove('Name')
             $CreationParams.Remove('Case')
@@ -176,7 +178,7 @@ class SCCaseHoldPolicy : M365DSCResourceBase
                 -DesiredValues $this `
                 -LocationNames @('SharePointLocation', 'ExchangeLocation', 'PublicFolderLocation')
 
-            Write-Verbose "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
+            Write-Verbose -Message "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             try
             {
                 Set-CaseHoldPolicy @CreationParams -ErrorAction Stop
@@ -188,6 +190,7 @@ class SCCaseHoldPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Case Hold Policy with Name {$($this.Name)} and Case {$($this.Case)}"
             # If the Policy exists and it shouldn't, simply remove it;
             $policy = Get-CaseHoldPolicy -Identity $this.Name -Case $this.Case
             try

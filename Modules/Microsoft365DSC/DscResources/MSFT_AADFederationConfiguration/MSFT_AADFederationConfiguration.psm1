@@ -89,7 +89,7 @@ class AADFederationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Federation Configuration with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Federation Configuration with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -122,9 +122,11 @@ class AADFederationConfiguration : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Entra ID Federation Configuration with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Entra ID Federation Configuration with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id                              = $instance.id
                 DisplayName                     = $instance.displayName
@@ -154,6 +156,8 @@ class AADFederationConfiguration : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Federation Configuration with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -192,6 +196,7 @@ class AADFederationConfiguration : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Federation Configuration with DisplayName {$($this.DisplayName)}"
             $uri = '/beta/directory/federationConfigurations/microsoft.graph.samlOrWsFedExternalDomainFederation'
             $body = ConvertTo-Json $instanceParams -Depth 10 -Compress
             Write-Verbose -Message "Creating federation configuration {$($this.DisplayName)} with:`r`n$body"
@@ -200,6 +205,7 @@ class AADFederationConfiguration : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Federation Configuration with DisplayName {$($this.DisplayName)}"
             $instanceParams.Remove('domains') | Out-Null
             $uri = "/beta/directory/federationConfigurations/microsoft.graph.samlOrWsFedExternalDomainFederation/$($currentInstance.Id)"
             $body = ConvertTo-Json $instanceParams -Depth 10 -Compress
@@ -226,7 +232,7 @@ class AADFederationConfiguration : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             $uri = "/beta/directory/federationConfigurations/microsoft.graph.samlOrWsFedExternalDomainFederation/$($currentInstance.Id)"
-            Write-Verbose -Message "Removing federation configuration {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Federation Configuration with DisplayName {$($this.DisplayName)}"
             Invoke-M365DSCGraphRequest -Uri $uri -Method DELETE
         }
     }

@@ -78,7 +78,7 @@ class TeamsCallParkPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsCallParkPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Call Park Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -102,10 +102,11 @@ class TeamsCallParkPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Call Park Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Call Park Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity           = $instance.Identity
                 AllowCallPark      = $instance.AllowCallPark
@@ -133,7 +134,7 @@ class TeamsCallParkPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsCallParkPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Call Park Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -144,7 +145,7 @@ class TeamsCallParkPolicy : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-            Write-Verbose -Message "Creating a Teams Call Park Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Call Park Policy with Identity {$($this.Identity)}"
             New-CsTeamsCallParkPolicy @createParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')

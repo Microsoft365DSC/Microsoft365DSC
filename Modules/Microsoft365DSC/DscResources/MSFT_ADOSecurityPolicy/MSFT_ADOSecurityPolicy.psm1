@@ -86,7 +86,7 @@ class ADOSecurityPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of ADO Security Policy for organization $($this.OrganizationName)"
+        Write-Verbose -Message "Getting configuration of the Azure DevOps Security Policy with OrganizationName {$($this.OrganizationName)}"
 
         try
         {
@@ -99,6 +99,7 @@ class ADOSecurityPolicy : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
+            Write-Verbose -Message "Found the Azure DevOps Security Policy with OrganizationName {$($this.OrganizationName)}"
             $results = @{
                 OrganizationName = $this.OrganizationName
             }
@@ -131,7 +132,7 @@ class ADOSecurityPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of ADO Security Policy for organization $($this.OrganizationName)"
+        Write-Verbose -Message "Setting configuration of the Azure DevOps Security Policy with OrganizationName {$($this.OrganizationName)}"
 
         Confirm-M365DSCDependencies
 

@@ -158,7 +158,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCResourc
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy Android Enterprise Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for Android Enterprise Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -188,7 +188,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCResourc
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Nothing with id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Wifi Configuration Policy for Android Enterprise Device Owner with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -198,7 +198,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCResourc
             }
             $resolvedId = $getValue.Id
 
-            Write-Verbose -Message "Found something with id {$($resolvedId)}"
+            Write-Verbose -Message "Found the Intune Wifi Configuration Policy for Android Enterprise Device Owner with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Id                                    = $getValue.Id
@@ -250,7 +250,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCResourc
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy Android Enterprise Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy for Android Enterprise Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -269,7 +269,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCResourc
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating the Intune Wifi Configuration Policy Android Enterprise Device Owner with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Wifi Configuration Policy for Android Enterprise Device Owner with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
 
@@ -288,7 +288,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCResourc
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Wifi Configuration Policy Android Enterprise Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Wifi Configuration Policy for Android Enterprise Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
 
@@ -308,7 +308,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCResourc
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Wifi Configuration Policy for Android Enterprise Device Owner with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion

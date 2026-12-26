@@ -73,7 +73,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD VerifiedId Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Verified ID Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
         try
         {
@@ -110,6 +110,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Entra ID Verified ID Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
             $results = @{
                 Id               = $instance.Id
                 Name             = $instance.Name
@@ -137,6 +138,8 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Entra ID Verified ID Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -149,7 +152,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an VerifiedId Authority with Name {$($this.Name)} and Id $($currentInstance.Id)"
+            Write-Verbose -Message "Creating the Entra ID Verified ID Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
             $body = @{
                 name             = $this.Name
@@ -169,7 +172,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating an VerifiedId Authority with Name {$($this.Name)} and Id $($currentInstance.Id)"
+            Write-Verbose -Message "Updating the Entra ID Verified ID Authority with Id {$($currentInstance.Id)} and LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
             Write-Warning -Message 'You can only update Name of the VerifiedId Authority, if you want to update other properties, please delete and recreate the VerifiedId Authority.'
             $body = @{
@@ -179,7 +182,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing VerifiedId Authority with Name {$($this.Name)} and Id $($currentInstance.Id)"
+            Write-Verbose -Message "Removing the Entra ID Verified ID Authority with Id {$($currentInstance.Id)} and LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
             $uri = 'https://verifiedid.did.msidentity.com/beta/verifiableCredentials/authorities/' + $currentInstance.Id
             $null = $this.InvokeVerifiedIdWebRequest($uri, 'DELETE')

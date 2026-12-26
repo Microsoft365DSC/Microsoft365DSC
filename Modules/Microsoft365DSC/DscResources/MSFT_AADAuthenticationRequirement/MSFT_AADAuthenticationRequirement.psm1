@@ -59,7 +59,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Requirement for {$($this.UserPrincipalName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Requirement with UserPrincipalName {$($this.UserPrincipalName)}"
 
         try
         {
@@ -93,7 +93,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "An Azure AD Authentication Method Policy Requirement for a user with UPN {$($this.UserPrincipalName)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Requirement with UserPrincipalName {$($this.UserPrincipalName)}"
 
             $results = @{
                 PerUserMfaState   = $getValue.perUserMfaState
@@ -118,7 +118,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Requirement for {$($this.UserPrincipalName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Requirement with UserPrincipalName {$($this.UserPrincipalName)}"
 
         Confirm-M365DSCDependencies
 

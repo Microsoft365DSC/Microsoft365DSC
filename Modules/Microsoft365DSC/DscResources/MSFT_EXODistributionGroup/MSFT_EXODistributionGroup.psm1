@@ -280,7 +280,7 @@ class EXODistributionGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Distribution Group for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Distribution Group with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -309,7 +309,7 @@ class EXODistributionGroup : M365DSCResourceBase
 
                 if ($null -eq $distributionGroup)
                 {
-                    Write-Verbose -Message "Distribution Group $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Distribution Group with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -346,7 +346,7 @@ class EXODistributionGroup : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Found existing Distribution Group {$($this.Identity)}."
+            Write-Verbose -Message "Found the Exchange Online Distribution Group with Identity {$($this.Identity)}"
             $descriptionValue = $null
             if ($distributionGroup.Description.Length -gt 0)
             {
@@ -451,7 +451,7 @@ class EXODistributionGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Distribution Group for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Distribution Group with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -468,7 +468,7 @@ class EXODistributionGroup : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentDistributionGroup.Ensure -eq 'Absent')
         {
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters ([Hashtable]$boundParameters).Clone()
-            Write-Verbose -Message "The Distribution Group {$($this.Identity)} does not exist but it should. Creating it."
+            Write-Verbose -Message "Creating the Exchange Online Distribution Group with Identity {$($this.Identity)}"
             $createParameters.Remove('Identity') | Out-Null
             $createParameters.Remove('AcceptMessagesOnlyFrom') | Out-Null
             $createParameters.Remove('AcceptMessagesOnlyFromSendersOrMembers') | Out-Null
@@ -512,7 +512,7 @@ class EXODistributionGroup : M365DSCResourceBase
         # Distribution group exists but shouldn't
         elseif ($this.Ensure -eq 'Absent' -and $currentDistributionGroup.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "The Distribution Group {$($this.Identity)} exists but shouldn't. Removing it."
+            Write-Verbose -Message "Removing the Exchange Online Distribution Group with Identity {$($this.Identity)}"
             # Use the group identity value retrieved from Get(), in case we got the group using PrimarySmtpAddress
             Remove-DistributionGroup -Identity $currentDistributionGroup.Identity `
                 -BypassSecurityGroupManagerCheck `

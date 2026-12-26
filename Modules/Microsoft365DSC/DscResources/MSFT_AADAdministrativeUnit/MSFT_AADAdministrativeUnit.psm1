@@ -95,7 +95,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Administrative Unit '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -128,7 +128,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Administrative Unit with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -143,7 +143,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Administrative Unit with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Entra ID Administrative Unit with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Description                  = $getValue.Description
@@ -293,7 +293,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Administrative Unit '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -406,7 +406,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Administrative Unit with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             Write-Verbose -Message "Creating new Administrative Unit with: $(Convert-M365DscHashtableToString -Hashtable $createParameters)"
@@ -438,7 +438,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Administrative Unit with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Administrative Unit with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $updateParameters
@@ -600,7 +600,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AU {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
             # If switching to Beta in future, must use *-MgBetaAdministrativeUnit cmdlets instead of *-MgBetaDirectoryAdministrativeUnit
             # See https://github.com/microsoft/Microsoft365DSC/pull/6145
             Remove-MgDirectoryAdministrativeUnit -AdministrativeUnitId $currentInstance.Id

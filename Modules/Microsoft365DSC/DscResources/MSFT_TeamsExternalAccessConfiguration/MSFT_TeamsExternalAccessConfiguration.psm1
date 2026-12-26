@@ -57,7 +57,7 @@ class TeamsExternalAccessConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams External Access Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams External Access Configuration'
 
         try
         {
@@ -69,6 +69,7 @@ class TeamsExternalAccessConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsExternalAccessConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams External Access Configuration'
             $result = @{
                 IsSingleInstance        = 'Yes'
                 BlockedUsers            = [System.String[]] $config.BlockedUsers
@@ -93,7 +94,7 @@ class TeamsExternalAccessConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams External Access Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams External Access Configuration'
 
         $null = $this.Connect('MicrosoftTeams')
 

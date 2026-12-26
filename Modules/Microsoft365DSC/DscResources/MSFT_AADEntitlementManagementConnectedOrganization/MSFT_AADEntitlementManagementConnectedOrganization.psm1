@@ -85,7 +85,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Entitlement Management Connected Organization for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Connected Organization with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -112,7 +112,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
                 {
                     if (-not [System.String]::IsNullOrEmpty($this.Id))
                     {
-                        Write-Verbose -Message "Entitlement Management Connected Organization with id {$($this.Id)} was not found."
+                        Write-Verbose -Message "Could not find the Entra ID Entitlement Management Connected Organization with Id {$($this.Id)}"
                     }
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
@@ -130,11 +130,11 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Entitlement Management Connected Organization with displayName {$($this.DisplayName)} was not found."
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Connected Organization with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Entitlement Management Connected Organization with id {$($getValue.id)} and displayName {$($getValue.DisplayName)} was found."
+            Write-Verbose -Message "Found the Entra ID Entitlement Management Connected Organization with Id {$($getValue.id)} and DisplayName {$($this.DisplayName)}"
             [Array]$getExternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationExternalSponsor -ConnectedOrganizationId $getValue.id
             $ExternalSponsorsValues = $this.GetSponsorNames($getExternalSponsors)
             [Array]$getInternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationInternalSponsor -ConnectedOrganizationId $getValue.id
@@ -208,7 +208,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Entitlement Management Connected Organization for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Connected Organization with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -234,7 +234,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new Entitlement Management Connected Organization {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Entitlement Management Connected Organization with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
@@ -249,7 +249,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating a new Entitlement Management Connected Organization {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Entitlement Management Connected Organization with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -283,7 +283,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing a new Entitlement Management Connected Organization  {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Entitlement Management Connected Organization with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaEntitlementManagementConnectedOrganization -ConnectedOrganizationId $currentInstance.Id
         }
     }

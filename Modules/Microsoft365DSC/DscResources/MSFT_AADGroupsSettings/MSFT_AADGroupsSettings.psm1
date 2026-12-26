@@ -94,7 +94,7 @@ class AADGroupsSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Groups Settings'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Groups Settings'
         try
         {
             $null = $this.Connect('MicrosoftGraph')
@@ -112,11 +112,12 @@ class AADGroupsSettings : M365DSCResourceBase
 
             if ($null -eq $Policy)
             {
+                Write-Verbose -Message 'Could not find the Entra ID Groups Settings'
                 return $this.AsResult($nullReturn)
             }
             else
             {
-                Write-Verbose -Message 'Found existing AzureAD DirectorySetting for Group.Unified'
+                Write-Verbose -Message 'Found the Entra ID Groups Settings'
                 $AllowedGroupName = $null
                 $GroupCreationValue = $Policy.Values | Where-Object -FilterScript { $_.Name -eq 'GroupCreationAllowedGroupId' }
                 if (-not [System.String]::IsNullOrEmpty($GroupCreationValue.Value))
@@ -179,7 +180,7 @@ class AADGroupsSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD Groups Settings'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Groups Settings'
 
         Confirm-M365DSCDependencies
 
@@ -191,6 +192,7 @@ class AADGroupsSettings : M365DSCResourceBase
         $needToUpdate = $false
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message 'Creating the Entra ID Groups Settings'
             $Policy = New-MgBetaDirectorySetting -TemplateId '62375ab9-6b52-47ed-826b-58e47e0e304b'
             $needToUpdate = $true
         }
@@ -245,7 +247,7 @@ class AADGroupsSettings : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "An existing Directory Setting entry exists, and we don't allow to have it removed."
+            Write-Verbose -Message 'Removing the Entra ID Groups Settings'
             throw 'The AADGroupsSettings resource cannot delete existing Directory Setting entries. Please specify Present.'
         }
     }

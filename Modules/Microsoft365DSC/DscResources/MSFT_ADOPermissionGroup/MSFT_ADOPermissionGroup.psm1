@@ -85,7 +85,7 @@ class ADOPermissionGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of ADO Permission Group for Organization {$($this.OrganizationName)} and Principal {$($this.PrincipalName)}"
+        Write-Verbose -Message "Getting configuration of the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
 
         try
         {
@@ -113,6 +113,7 @@ class ADOPermissionGroup : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -146,6 +147,7 @@ class ADOPermissionGroup : M365DSCResourceBase
                 $MembersValue += $member.user.principalName
             }
 
+            Write-Verbose -Message "Found the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
             $results = @{
                 OrganizationName = $this.OrganizationName
                 PrincipalName    = $instance.principalName
@@ -176,7 +178,7 @@ class ADOPermissionGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of ADO Permission Group for Organization {$($this.OrganizationName)} and Principal {$($this.PrincipalName)}"
+        Write-Verbose -Message "Setting configuration of the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
 
         Confirm-M365DSCDependencies
 
@@ -187,6 +189,7 @@ class ADOPermissionGroup : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
             $newGroup = $null
             if ($this.Level -eq 'Organization')
             {
@@ -221,6 +224,7 @@ class ADOPermissionGroup : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
             if ($this.Description -ne $currentInstance.Description)
             {
                 Write-Verbose -Message "Updating group {$($this.PrincipalName)} description to {$($this.Description)}"
@@ -246,7 +250,7 @@ class ADOPermissionGroup : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing group {$($this.principalName)} with Descriptor {$($currentInstance.Descriptor)}"
+            Write-Verbose -Message "Removing the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
             $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/graph/groups/$($currentInstance.Descriptor)?api-version=7.1-preview.1"
             Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'DELETE' -ContentType 'application/json' | Out-Null
         }

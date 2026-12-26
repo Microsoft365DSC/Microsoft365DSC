@@ -69,7 +69,7 @@ class AADAuthenticationFlowPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Authentication Flow Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Authentication Flow Policy'
 
         try
         {
@@ -90,7 +90,7 @@ class AADAuthenticationFlowPolicy : M365DSCResourceBase
             }
             else
             {
-                Write-Verbose -Message 'Found existing Authentication Flow Policy'
+                Write-Verbose -Message 'Found the Entra ID Authentication Flow Policy'
                 $result = @{
                     IsSingleInstance         = 'Yes'
                     Id                       = $flowPolicy.Id
@@ -117,7 +117,7 @@ class AADAuthenticationFlowPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Authentication flow policy.'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Authentication Flow Policy'
 
         $null = $this.Connect('MicrosoftGraph')
 

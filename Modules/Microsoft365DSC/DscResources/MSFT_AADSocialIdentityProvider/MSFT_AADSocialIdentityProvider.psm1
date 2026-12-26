@@ -72,7 +72,7 @@ class AADSocialIdentityProvider : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Social Identity Provider with Client Id {$($this.ClientId)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Social Identity Provider with Id {$($this.ClientId)} and ClientId {$($this.ClientId)}"
 
         try
         {
@@ -90,7 +90,7 @@ class AADSocialIdentityProvider : M365DSCResourceBase
                 $getValue = Get-MgBetaIdentityProvider -Filter "Id eq '$($this.ClientId)' and isof('microsoft.graph.socialIdentityProvider')" -ErrorAction SilentlyContinue
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find Social Identity Provider Client Id {$($this.ClientId)}"
+                    Write-Verbose -Message "Could not find the Entra ID Social Identity Provider with Id {$($this.ClientId)} and ClientId {$($this.ClientId)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -99,7 +99,7 @@ class AADSocialIdentityProvider : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Social Identity Provider with ClientId {$($this.ClientId)} was found."
+            Write-Verbose -Message "Found the Entra ID Social Identity Provider with ClientId {$($this.ClientId)}"
 
             $ClientSecretValue = $null
             if ($getValue.clientSecret)
@@ -132,6 +132,8 @@ class AADSocialIdentityProvider : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Entra ID Social Identity Provider with ClientId {$($this.ClientId)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -142,7 +144,7 @@ class AADSocialIdentityProvider : M365DSCResourceBase
         $boundParameters.Add('@odata.type', 'microsoft.graph.socialIdentityProvider')
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Social Identity Provider with Client Id {$($this.ClientId)}"
+            Write-Verbose -Message "Creating the Entra ID Social Identity Provider with ClientId {$($this.ClientId)}"
             $createParameters = $boundParameters
             New-MgBetaIdentityProvider -BodyParameter $createParameters | Out-Null
         }
@@ -150,12 +152,12 @@ class AADSocialIdentityProvider : M365DSCResourceBase
         {
             $updateParameters = $boundParameters
             $updateParameters.Remove('IdentityProviderType') | Out-Null
-            Write-Verbose -Message "Updating the Social Identity Provider with Client Id {$($this.ClientId)}"
+            Write-Verbose -Message "Updating the Entra ID Social Identity Provider with Id {$($this.ClientId)} and ClientId {$($this.ClientId)}"
             Update-MgBetaIdentityProvider -IdentityProviderBaseId $this.ClientId -BodyParameter $updateParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Social Identity Provider with Client Id {$($this.ClientId)}"
+            Write-Verbose -Message "Removing the Entra ID Social Identity Provider with Id {$($this.ClientId)} and ClientId {$($this.ClientId)}"
             Remove-MgBetaIdentityProvider -IdentityProviderBaseId $this.ClientId | Out-Null
         }
     }

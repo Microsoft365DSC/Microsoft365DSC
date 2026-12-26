@@ -83,7 +83,7 @@ class AzureRoleDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Role Definition with Name {$($this.CustomRoleName)}"
+        Write-Verbose -Message "Getting configuration of the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
 
         try
         {
@@ -118,6 +118,7 @@ class AzureRoleDefinition : M365DSCResourceBase
 
                 if ($null -eq $AzureRoleDefinition)
                 {
+                    Write-Verbose -Message "Could not find the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -132,6 +133,7 @@ class AzureRoleDefinition : M365DSCResourceBase
                 $AzureRoleDefinition = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
             $result = @{
                 CustomRoleName   = $AzureRoleDefinition.Name
                 Id               = $AzureRoleDefinition.Id
@@ -163,7 +165,7 @@ class AzureRoleDefinition : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Role Definition with Name {$($this.CustomRoleName)}"
+        Write-Verbose -Message "Setting configuration of the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
 
         Confirm-M365DSCDependencies
 
@@ -174,7 +176,7 @@ class AzureRoleDefinition : M365DSCResourceBase
         # Role definition should exist but does not
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Azure Role Definition {$($this.CustomRoleName)}"
+            Write-Verbose -Message "Creating the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
 
             # Create role definition through the REST API if description is empty
             if ([System.String]::IsNullOrWhiteSpace($this.Description))
@@ -197,7 +199,7 @@ class AzureRoleDefinition : M365DSCResourceBase
         # Role definition exists and will be configured to desired state
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Azure Role Definition {$($this.CustomRoleName)}"
+            Write-Verbose -Message "Updating the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
 
             if ([System.String]::IsNullOrWhiteSpace($this.Description))
             {
@@ -220,7 +222,7 @@ class AzureRoleDefinition : M365DSCResourceBase
         # Role definition exists but should not
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Azure Role Definition {$($this.CustomRoleName)}"
+            Write-Verbose -Message "Removing the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
             Remove-AzRoleDefinition -Id $currentInstance.Id -Force
         }
     }

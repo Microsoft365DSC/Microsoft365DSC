@@ -109,7 +109,7 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Online Voicemail Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Online Voicemail Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -134,11 +134,11 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "Could not find Teams Online Voicemail Policy ${$Identity}"
+                Write-Verbose -Message "Could not find the Teams Online Voicemail Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Online Voicemail Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Online Voicemail Policy with Identity {$($this.Identity)}"
             $result = @{
                 Identity                            = $policy.Identity.Replace('Tag:', '')
                 Description                         = $policy.Description
@@ -175,7 +175,7 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Teams Online Voicemail Policy'
+        Write-Verbose -Message "Setting configuration of the Teams Online Voicemail Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -192,7 +192,7 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new Teams Online Voicemail Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Online Voicemail Policy with Identity {$($this.Identity)}"
             New-CsOnlineVoicemailPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')

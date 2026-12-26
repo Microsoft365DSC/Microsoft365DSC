@@ -66,7 +66,7 @@ class TeamsCallHoldPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsAudioConferencingPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Call Hold Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -90,10 +90,11 @@ class TeamsCallHoldPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Call Hold Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Call Hold Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity    = $instance.Identity
                 AudioFileId = $instance.AudioFileId
@@ -118,7 +119,7 @@ class TeamsCallHoldPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsCallHoldPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Call Hold Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -128,6 +129,7 @@ class TeamsCallHoldPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Teams Call Hold Policy with Identity {$($this.Identity)}"
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             Write-Verbose -Message "Creating a Teams Call Hold Policy {$($this.Identity)} with Parameters:`r`n$(Convert-M365DscHashtableToString -Hashtable $createParameters)"
             New-CsTeamsCallHoldPolicy @createParameters | Out-Null

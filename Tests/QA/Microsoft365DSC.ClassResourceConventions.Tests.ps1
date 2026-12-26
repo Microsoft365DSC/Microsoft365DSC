@@ -144,6 +144,7 @@ BeforeDiscovery {
     $thisWrites            = [System.Collections.Generic.List[string]]::new()
     $methodResultWrites    = [System.Collections.Generic.List[string]]::new()
     $fromHashtableInGet    = [System.Collections.Generic.List[string]]::new()
+    $startMessages         = [System.Collections.Generic.List[string]]::new()
     $scriptEraVariables    = [System.Collections.Generic.List[string]]::new()
     $scriptScopeVariables  = [System.Collections.Generic.List[string]]::new()
     $unsanctionedGlobals   = [System.Collections.Generic.List[string]]::new()
@@ -268,6 +269,20 @@ BeforeDiscovery {
                     $call.Member.Value -eq 'FromHashtable')
                 {
                     $fromHashtableInGet.Add(('{0} L{1}' -f $resourceName, $call.Extent.StartLineNumber))
+                }
+            }
+        }
+        #endregion
+
+        #region Start messages of Get() and Set()
+        if ($resourceName -notin @('MSFT_M365DSCRuleEvaluation', 'MSFT_M365DSCGraphAPIRuleEvaluation'))
+        {
+            foreach ($entry in @{ Get = 'Getting'; Set = 'Setting' }.GetEnumerator())
+            {
+                if ($methods.ContainsKey($entry.Key) -and
+                    $methods[$entry.Key].Extent.Text -notmatch "Write-Verbose -Message [`"']$($entry.Value) configuration of the ")
+                {
+                    $startMessages.Add("$resourceName $($entry.Key)()")
                 }
             }
         }
@@ -529,6 +544,12 @@ BeforeDiscovery {
             Name      = 'never calls $this.FromHashtable() inside Get()'
             Offenders = @($fromHashtableInGet)
             Because   = 'it overwrites the instance wholesale, which corrupts desired state for the rest of the run'
+        }
+        @{
+            Name      = 'writes the standard start message in Get() and Set()'
+            Offenders = @($startMessages)
+            Because   = 'all resources write "Getting configuration of the <name> with <key>" and ' +
+                        '"Setting configuration of the <name> with <key>"'
         }
         @{
             Name      = 'uses no script-era automatic variables'

@@ -108,7 +108,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Authorization Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Authorization Policy'
 
         try
         {
@@ -123,6 +123,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
 
             $Policy = Get-MgBetaPolicyAuthorizationPolicy -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Entra ID Authorization Policy'
             $result = @{
                 IsSingleInstance                                  = 'Yes'
                 DisplayName                                       = $Policy.DisplayName
@@ -158,7 +159,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AzureAD Authorization Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Authorization Policy'
 
         Confirm-M365DSCDependencies
 
@@ -298,11 +299,11 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             if ($guestUserRoleIdTable.$key -eq $GuestUserRoleId)
             {
                 $roleName = $key
-                Write-Verbose "`tRoleName matching GuestUserRoleId is $roleName"
+                Write-Verbose -Message "`tRoleName matching GuestUserRoleId is $roleName"
                 break
             }
         }
-        Write-Verbose "return $roleName"
+        Write-Verbose -Message "return $roleName"
         return $roleName
     }
 }

@@ -146,7 +146,7 @@ class IntuneWifiConfigurationPolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -178,7 +178,7 @@ class IntuneWifiConfigurationPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Wifi Configuration Policy for Windows10 with id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Wifi Configuration Policy for Windows 10 with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -188,7 +188,7 @@ class IntuneWifiConfigurationPolicyWindows10 : M365DSCResourceBase
             }
             $resolvedId = $getValue.Id
 
-            Write-Verbose -Message "Found an Intune Wifi Configuration Policy for Windows10 with id {$($resolvedId)}"
+            Write-Verbose -Message "Found the Intune Wifi Configuration Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
@@ -240,6 +240,8 @@ class IntuneWifiConfigurationPolicyWindows10 : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
+
         $this.ValidateBoundParameters()
 
         if ($this.Ensure -ne 'Absent' -and $this.WiFiSecurityType -eq 'wpaPersonal' -and [string]::IsNullOrEmpty($this.PreSharedKey))
@@ -263,7 +265,7 @@ class IntuneWifiConfigurationPolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Wifi Configuration Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Wifi Configuration Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
@@ -290,7 +292,7 @@ class IntuneWifiConfigurationPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Wifi Configuration Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Wifi Configuration Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
@@ -317,7 +319,7 @@ class IntuneWifiConfigurationPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Wifi Configuration Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id

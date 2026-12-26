@@ -68,7 +68,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Category {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Category with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -86,7 +86,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
                 $category = Get-MgBetaDeviceManagementDeviceCategory -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -All
                 if ($null -eq $category)
                 {
-                    Write-Verbose -Message "No Device Category with DisplayName {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Category with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -95,7 +95,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
                 $category = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Device Category with Identity {$Identity}"
+            Write-Verbose -Message "Found the Intune Device Category with DisplayName {$($this.DisplayName)}"
             $result = @{
                 DisplayName     = $category.DisplayName
                 Description     = $category.Description
@@ -121,7 +121,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Updating the Intune Device Category with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Category with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -137,7 +137,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentCategory.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Device Category {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Category with DisplayName {$($this.DisplayName)}"
             $createParameters = @{
                 DisplayName = $this.DisplayName
             }
@@ -153,7 +153,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentCategory.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Device Category {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Category with DisplayName {$($this.DisplayName)}"
             $category = Get-MgBetaDeviceManagementDeviceCategory -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
             $updateParameters = @{
                 DisplayName = $this.DisplayName
@@ -170,7 +170,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentCategory.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Device Category {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Category with DisplayName {$($this.DisplayName)}"
             $category = Get-MgBetaDeviceManagementDeviceCategory -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
             Remove-MgBetaDeviceManagementDeviceCategory -DeviceCategoryId $category.id
         }

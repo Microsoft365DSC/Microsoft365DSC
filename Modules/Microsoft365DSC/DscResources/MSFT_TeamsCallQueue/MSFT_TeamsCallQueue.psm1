@@ -435,7 +435,7 @@ class TeamsCallQueue : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Teams Call Queue {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Teams Call Queue with Name {$($this.Name)}"
 
         try
         {
@@ -460,6 +460,7 @@ class TeamsCallQueue : M365DSCResourceBase
 
             if ($null -eq $queue)
             {
+                Write-Verbose -Message "Could not find the Teams Call Queue with Name {$($this.Name)}"
                 return $this.AsResult($nullReturn)
             }
 
@@ -467,6 +468,7 @@ class TeamsCallQueue : M365DSCResourceBase
             $authorizedUsersValue = $this.GetUserNames($queue.AuthorizedUsers, $this.AuthorizedUsers, 'authorized user')
             $hideAuthorizedUsersValue = $this.GetUserNames($queue.HideAuthorizedUsers, $this.HideAuthorizedUsers, 'hidden authorized user')
 
+            Write-Verbose -Message "Found the Teams Call Queue with Name {$($this.Name)}"
             $returnHashtable = @{
                 Name                                          = $queue.Name
                 AgentAlertTime                                = $queue.AgentAlertTime
@@ -589,7 +591,7 @@ class TeamsCallQueue : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Teams Call Queue {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Teams Call Queue with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 

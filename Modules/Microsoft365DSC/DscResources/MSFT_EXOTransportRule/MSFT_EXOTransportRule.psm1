@@ -718,7 +718,7 @@ class EXOTransportRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Transport Rule configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Transport Rule with Name {$($this.Name)}"
 
         try
         {
@@ -736,7 +736,7 @@ class EXOTransportRule : M365DSCResourceBase
                 $TransportRule = Get-TransportRule -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $TransportRule)
                 {
-                    Write-Verbose -Message "Transport Rule $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Transport Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -935,7 +935,7 @@ class EXOTransportRule : M365DSCResourceBase
                 $result.$sizeProperty = [EXOTransportRule]::ConvertToSizeString($result.$sizeProperty)
             }
 
-            Write-Verbose -Message "Found Transport Rule $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Transport Rule with Name {$($this.Name)}"
             return $this.AsResult($result)
         }
         catch
@@ -954,7 +954,7 @@ class EXOTransportRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Transport Rule configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Transport Rule with Name {$($this.Name)}"
 
         $currentTransportRuleConfig = $this.Get().ToHashtable()
 
@@ -971,7 +971,7 @@ class EXOTransportRule : M365DSCResourceBase
         # CASE: Transport Rule doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentTransportRuleConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Transport Rule '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Transport Rule with Name {$($this.Name)}"
 
             $nullKeysToRemove = @()
             foreach ($key in $newTransportRuleParams.Keys)
@@ -995,7 +995,7 @@ class EXOTransportRule : M365DSCResourceBase
         # CASE: Transport Rule exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentTransportRuleConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Transport Rule '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Transport Rule with Name {$($this.Name)}"
             Remove-TransportRule -Identity $this.Name -Confirm:$false
         }
         # CASE: Transport Rule exists and it should, but has different values than the desired ones
@@ -1106,7 +1106,7 @@ class EXOTransportRule : M365DSCResourceBase
                 }
             }
             $SetTransportRuleParams.Remove('Enabled') | Out-Null
-            Write-Verbose -Message "Transport Rule '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Transport Rule with Name {$($this.Name)}"
             Write-Verbose -Message "Setting Transport Rule $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetTransportRuleParams)"
             Set-TransportRule @SetTransportRuleParams
         }

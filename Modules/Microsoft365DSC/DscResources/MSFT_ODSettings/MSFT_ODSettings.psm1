@@ -121,7 +121,7 @@ class ODSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of OneDrive Settings'
+        Write-Verbose -Message 'Getting configuration of the OneDrive Settings'
 
         try
         {
@@ -189,6 +189,7 @@ class ODSettings : M365DSCResourceBase
             {
                 $ODBMembersCanShareValue = 'Unspecified'
             }
+            Write-Verbose -Message 'Found the OneDrive Settings'
             $result = @{
                 IsSingleInstance                              = 'Yes'
                 BlockMacSync                                  = $tenantRestrictions.BlockMacSync
@@ -228,7 +229,7 @@ class ODSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of OneDrive Settings'
+        Write-Verbose -Message 'Setting configuration of the OneDrive Settings'
 
         $null = $this.Connect('PnP')
 

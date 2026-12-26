@@ -58,7 +58,7 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for the Intune Windows Backup For Organization Configuration'
+        Write-Verbose -Message 'Getting configuration of the Intune Windows Backup for Organization Configuration'
 
         try
         {
@@ -80,7 +80,7 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCResourceBase
                 throw 'Could not find the Intune Windows Backup For Organization Configuration.'
             }
             $this.ResourceCache['IntuneWindowsBackupForOrganizationConfigurationId'] = $getValue.Id
-            Write-Verbose -Message 'An Intune Windows Backup For Organization Configuration was found'
+            Write-Verbose -Message 'Found the Intune Windows Backup for Organization Configuration'
 
             $results = @{
                 #region resource generator code
@@ -109,7 +109,7 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCResourceBase
 
         $null = $this.Connect('MicrosoftGraph')
 
-        Write-Verbose -Message 'Setting configuration of the Intune Windows Backup For Organization Configuration'
+        Write-Verbose -Message 'Setting configuration of the Intune Windows Backup for Organization Configuration'
 
         Confirm-M365DSCDependencies
 

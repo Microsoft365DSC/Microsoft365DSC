@@ -87,7 +87,7 @@ class IntuneDeviceConfigurationCustomPolicyiOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Custom Configuration Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Custom Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -119,7 +119,7 @@ class IntuneDeviceConfigurationCustomPolicyiOS : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Custom Configuration Policy for iOS with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Custom Policy for iOS with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -130,7 +130,7 @@ class IntuneDeviceConfigurationCustomPolicyiOS : M365DSCResourceBase
 
             $resolvedId = $getValue.Id
 
-            Write-Verbose -Message "An Intune Custom Configuration Policy for iOS with id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Device Configuration Custom Policy for iOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -185,7 +185,7 @@ class IntuneDeviceConfigurationCustomPolicyiOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Custom Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.iosCustomConfiguration')
@@ -205,7 +205,7 @@ class IntuneDeviceConfigurationCustomPolicyiOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Custom Policy for iOS with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Remove('Id') | Out-Null
@@ -226,7 +226,7 @@ class IntuneDeviceConfigurationCustomPolicyiOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Custom Policy for iOS with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion

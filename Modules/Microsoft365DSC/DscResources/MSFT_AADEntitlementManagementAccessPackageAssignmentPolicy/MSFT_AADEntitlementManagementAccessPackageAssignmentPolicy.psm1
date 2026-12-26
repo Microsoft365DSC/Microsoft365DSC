@@ -111,7 +111,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure AD Entitlement Management Access Package Assignment Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Access Package Assignment Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -138,7 +138,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "The access package assignment policy with id {$($this.id)} was not found"
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Assignment Policy with Id {$($this.id)}"
                 $getValue = Get-MgBetaEntitlementManagementAccessPackageAssignmentPolicy `
                     -Filter "displayName eq '$($this.DisplayName -replace "'", "''")'" `
                     -ExpandProperty "customExtensionHandlers(`$expand=customExtension)" `
@@ -147,11 +147,11 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "The access package assignment policy with displayName {$($this.DisplayName)} was not found"
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found access package assignment policy with id {$($getValue.Id)} and DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Entra ID Entitlement Management Access Package Assignment Policy with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)}"
 
             #region Format AccessReviewSettings
             $formattedAccessReviewSettings = Get-M365DSCDRGComplexTypeToHashtable -ComplexObject $getValue.AccessReviewSettings
@@ -373,7 +373,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Entitlement Management Access Package Assignment Policy for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -527,7 +527,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new access package assignment policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $commonParameters
             $createParameters.Remove('Id') | Out-Null
@@ -537,7 +537,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the access package assignment policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $commonParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -548,7 +548,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the access package assignment policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaEntitlementManagementAccessPackageAssignmentPolicy -AccessPackageAssignmentPolicyId $currentInstance.Id
         }
     }

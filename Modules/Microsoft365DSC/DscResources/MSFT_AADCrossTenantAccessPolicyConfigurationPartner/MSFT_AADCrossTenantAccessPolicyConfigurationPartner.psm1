@@ -113,7 +113,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Cross Tenant Access Policy Configuration Partner for TenantId {$($this.PartnerTenantId)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Cross Tenant Access Policy Configuration Partner with PartnerTenantId {$($this.PartnerTenantId)}"
 
         try
         {
@@ -134,7 +134,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Cross Tenant Access Configuration Partner with TenantId {$($this.PartnerTenantId)}"
+                    Write-Verbose -Message "Could not find the Entra ID Cross Tenant Access Policy Configuration Partner with PartnerTenantId {$($this.PartnerTenantId)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -300,6 +300,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
                         })
                 }
             }
+            Write-Verbose -Message "Found the Entra ID Cross Tenant Access Policy Configuration Partner with PartnerTenantId {$($this.PartnerTenantId)}"
             $results = @{
                 PartnerTenantId                    = $getValue.TenantId
                 AppServiceConnectInbound           = $AppServiceConnectInboundValue
@@ -336,7 +337,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Cross Tenant Access Policy Configuration Partner for TenantId {$($this.PartnerTenantId)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Cross Tenant Access Policy Configuration Partner with PartnerTenantId {$($this.PartnerTenantId)}"
 
         Confirm-M365DSCDependencies
 
@@ -406,7 +407,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Cross Tenant Access Policy Configuration Partner entry for TenantId {$($this.PartnerTenantId)}"
+            Write-Verbose -Message "Creating the Entra ID Cross Tenant Access Policy Configuration Partner with PartnerTenantId {$($this.PartnerTenantId)}"
             $OperationParams.Add('tenantId', $this.PartnerTenantId)
             $OperationParams.Remove('PartnerTenantId') | Out-Null
             $newPartner = New-MgBetaPolicyCrossTenantAccessPolicyPartner -BodyParameter $OperationParams
@@ -418,7 +419,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Cross Tenant Access Policy Configuration Partner entry with TenantId {$($this.PartnerTenantId)}"
+            Write-Verbose -Message "Updating the Entra ID Cross Tenant Access Policy Configuration Partner with PartnerTenantId {$($this.PartnerTenantId)}"
             $OperationParams.Remove('PartnerTenantId') | Out-Null
             Update-MgBetaPolicyCrossTenantAccessPolicyPartner -CrossTenantAccessPolicyConfigurationPartnerTenantId $this.PartnerTenantId -BodyParameter $OperationParams
             if ($null -ne $identitySynchronizationValue)
@@ -428,7 +429,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Cross Tenant Access Policy Configuration Partner entry with TenantId {$($this.PartnerTenantId)}"
+            Write-Verbose -Message "Removing the Entra ID Cross Tenant Access Policy Configuration Partner with PartnerTenantId {$($this.PartnerTenantId)}"
             Remove-MgBetaPolicyCrossTenantAccessPolicyPartner -CrossTenantAccessPolicyConfigurationPartnerTenantId $this.PartnerTenantId
         }
     }

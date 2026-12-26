@@ -77,7 +77,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Epm Certificate Policy Setting with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune EPM Certificate Policy Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -110,7 +110,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Epm Certificate Policy Setting with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune EPM Certificate Policy Setting with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -127,7 +127,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Epm Certificate Policy Setting with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune EPM Certificate Policy Setting with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -136,7 +136,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Epm Certificate Policy Setting with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune EPM Certificate Policy Setting with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -167,7 +167,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Epm Certificate Policy Setting with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune EPM Certificate Policy Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -192,7 +192,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Epm Certificate Policy Setting with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune EPM Certificate Policy Setting with DisplayName {$($this.DisplayName)}"
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
             $createParameters.Remove('Id') | Out-Null
@@ -203,7 +203,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Epm Certificate Policy Setting with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune EPM Certificate Policy Setting with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             $updateParameters.Remove('Id') | Out-Null
@@ -214,7 +214,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Epm Certificate Policy Setting with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune EPM Certificate Policy Setting with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             try
             {

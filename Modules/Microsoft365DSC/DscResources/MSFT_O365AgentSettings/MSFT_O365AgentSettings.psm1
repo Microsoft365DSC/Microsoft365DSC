@@ -65,7 +65,7 @@ class O365AgentSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the agent settings'
+        Write-Verbose -Message 'Getting configuration of the Microsoft 365 Agent Settings'
 
         try
         {
@@ -76,6 +76,7 @@ class O365AgentSettings : M365DSCResourceBase
             $this.AddTelemetry('Get')
 
             $valueObjects = $this.GetValueObjects()
+            Write-Verbose -Message 'Found the Microsoft 365 Agent Settings'
             $results = @{
                 IsSingleInstance = 'Yes'
             }
@@ -135,7 +136,7 @@ class O365AgentSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the agent settings'
+        Write-Verbose -Message 'Setting configuration of the Microsoft 365 Agent Settings'
 
         Confirm-M365DSCDependencies
 

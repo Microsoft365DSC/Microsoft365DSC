@@ -57,7 +57,7 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of DLPSensitiveInformationTypeRulePackage for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview DLP Sensitive Information Type Rule Package with Name {$($this.Name)}"
 
         try
         {
@@ -76,7 +76,7 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
 
                 if ($null -eq $SIT)
                 {
-                    Write-Verbose -Message "DLPSensitiveInformationTypeRulePackage $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview DLP Sensitive Information Type Rule Package with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -85,7 +85,7 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
                 $SIT = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing DLPSensitiveInformationTypeRulePackage $($this.Name)"
+            Write-Verbose -Message "Found the Purview DLP Sensitive Information Type Rule Package with Name {$($this.Name)}"
 
             $result = @{
                 Ensure      = 'Present'
@@ -112,6 +112,8 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Purview DLP Sensitive Information Type Rule Package with Name {$($this.Name)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -122,19 +124,19 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new DLPSensitiveInformationTypeRulePackage with RuleCollectionName $($this.Name)"
+            Write-Verbose -Message "Creating the Purview DLP Sensitive Information Type Rule Package with Name {$($this.Name)}"
             New-DLPSensitiveInformationTypeRulePackage -FileData ([System.Text.Encoding]::Unicode.GetBytes($this.XmlFileData))
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating a DLPSensitiveInformationTypeRulePackage with RuleCollectionName $($this.Name)"
+            Write-Verbose -Message "Updating the Purview DLP Sensitive Information Type Rule Package with Name {$($this.Name)}"
             Set-DLPSensitiveInformationTypeRulePackage -FileData ([System.Text.Encoding]::Unicode.GetBytes($this.XmlFileData))
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing a DLPSensitiveInformationTypeRulePackage with RuleCollectionName $($this.Name)"
+            Write-Verbose -Message "Removing the Purview DLP Sensitive Information Type Rule Package with Name {$($this.Name)}"
             Remove-DLPSensitiveInformationTypeRulePackage -Identity $currentInstance.Identity -Confirm:$false
         }
     }

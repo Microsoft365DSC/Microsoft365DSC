@@ -133,7 +133,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of RetentionCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Retention Compliance Policy with Name {$($this.Name)}"
 
         try
         {
@@ -152,7 +152,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
 
                 if ($null -eq $PolicyObject -or $PolicyObject.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "RetentionCompliancePolicy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Retention Compliance Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -161,7 +161,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
                 $PolicyObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing RetentionCompliancePolicy $($this.Name)"
+            Write-Verbose -Message "Found the Purview Retention Compliance Policy with Name {$($this.Name)}"
 
             $result = @{
                 Ensure               = 'Present'
@@ -192,7 +192,6 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
                 $result.Add($locationName, (Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.$locationName.Name -ElementType ([System.String])))
             }
 
-            Write-Verbose -Message "Found RetentionCompliancePolicy $($this.Name)"
             return $this.AsResult($result)
         }
         catch
@@ -232,7 +231,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             throw 'Skype Location must be a any value that uniquely identifies the user.Ex Name, email address, GUID'
         }
 
-        Write-Verbose -Message "Setting configuration of RetentionCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Retention Compliance Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -299,6 +298,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
         }
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Retention Compliance Policy with Name {$($this.Name)}"
             $pendingPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-RetentionCompliancePolicy -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
             if ($null -ne $pendingPolicy -and "$($pendingPolicy.Mode)" -eq 'PendingDeletion')
             {
@@ -336,12 +336,13 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Retention Compliance Policy with Name {$($this.Name)}"
             if ($isTeamsBased)
             {
                 $CreationParams.Remove('RestrictiveRetention') | Out-Null
             }
 
-            Write-Verbose "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
+            Write-Verbose -Message "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             $success = $false
             $retries = 1
             while (!$success -and $retries -le 10)
@@ -373,6 +374,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Retention Compliance Policy with Name {$($this.Name)}"
             $success = $false
             $retries = 1
             while (!$success -and $retries -le 10)

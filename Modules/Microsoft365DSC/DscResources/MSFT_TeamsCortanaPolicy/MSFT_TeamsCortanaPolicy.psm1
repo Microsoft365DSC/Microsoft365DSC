@@ -67,7 +67,7 @@ class TeamsCortanaPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsComplianceRecordingPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Cortana Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -91,10 +91,11 @@ class TeamsCortanaPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Cortana Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Cortana Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                   = $instance.Identity
                 CortanaVoiceInvocationMode = $instance.CortanaVoiceInvocationMode
@@ -119,7 +120,7 @@ class TeamsCortanaPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsComplianceRecordingPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Cortana Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -129,6 +130,7 @@ class TeamsCortanaPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Teams Cortana Policy with Identity {$($this.Identity)}"
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             Write-Verbose -Message "Creating a Teams Cortana Policy {$($this.Identity)} with Parameters:`r`n$(Convert-M365DscHashtableToString -Hashtable $createParameters)"
             New-CsTeamsCortanaPolicy @createParameters | Out-Null

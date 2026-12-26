@@ -78,6 +78,7 @@ class IntuneWindowsDataProcessingSettings : M365DSCResourceBase
 
             $settings = Invoke-M365DSCGraphRequest -Method GET -Uri '/beta/deviceManagement/dataProcessorServiceForWindowsFeaturesOnboarding'
 
+            Write-Verbose -Message 'Found the Intune Windows Data Processing Settings'
             $results = @{
                 IsSingleInstance                                 = 'Yes'
                 AreDataProcessorServiceForWindowsFeaturesEnabled = $settings.areDataProcessorServiceForWindowsFeaturesEnabled
@@ -102,7 +103,7 @@ class IntuneWindowsDataProcessingSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Intune Windows Data Processing Settings'
+        Write-Verbose -Message 'Setting configuration of the Intune Windows Data Processing Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 

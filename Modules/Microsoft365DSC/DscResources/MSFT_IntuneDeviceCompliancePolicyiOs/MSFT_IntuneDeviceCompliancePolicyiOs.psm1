@@ -158,7 +158,7 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Compliance iOS Policy {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -184,7 +184,7 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
                 }
                 if ($null -eq $devicePolicy)
                 {
-                    Write-Verbose -Message "No iOS Device Compliance Policy with displayName {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -222,7 +222,7 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
                 $complexScheduledActionsForRule += $scheduledAction
             }
 
-            Write-Verbose -Message "Found iOS Device Compliance Policy with displayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName                                    = $devicePolicy.DisplayName
                 Id                                             = $devicePolicy.Id
@@ -273,6 +273,8 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
 
         Write-Verbose -Message "Intune Device Compliance iOS Policy {$($this.DisplayName)}"
 
@@ -350,7 +352,7 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentDeviceiOsPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune Device Compliance iOS Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.iosCompliancePolicy')
@@ -369,7 +371,7 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentDeviceiOsPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Intune Device Compliance iOS Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Add('@odata.type', '#microsoft.graph.iosCompliancePolicy')
@@ -393,7 +395,7 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentDeviceiOsPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune Device Compliance iOS Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceCompliancePolicy -DeviceCompliancePolicyId $currentDeviceiOsPolicy.Id
         }
     }

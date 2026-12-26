@@ -103,7 +103,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Entitlement Management Access Package Catalog Resource for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -171,11 +171,11 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "The access package resource with id {$($this.id)} was NOT found in catalog {$($resolvedCatalogId)}."
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Catalog Resource with Id {$($this.id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "The access package resource {$($this.DisplayName)} was found in catalog {$($resolvedCatalogId)}."
+            Write-Verbose -Message "Found the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
             $hashAttributes = @()
             foreach ($attribute in ([Array]$getValue.attributes))
             {
@@ -241,7 +241,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Entitlement Management Access Package Catalog Resource for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -294,7 +294,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Assigning resource {$($this.DisplayName)} to catalog {$($resolvedCatalogId)}"
+            Write-Verbose -Message "Creating the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
 
             $resource.Remove('Id') | Out-Null
             $resource.Remove('CatalogId') | Out-Null
@@ -322,7 +322,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating resource {$($this.DisplayName)} in catalog {$($resolvedCatalogId)}"
+            Write-Verbose -Message "Updating the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $resource = ([Hashtable]$updateParameters).Clone()
@@ -350,7 +350,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing resource {$($this.DisplayName)} from catalog {$($resolvedCatalogId)}"
+            Write-Verbose -Message "Removing the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
             $resourceRequest = @{
                 catalogId             = $resolvedCatalogId
                 requestType           = 'AdminRemove'

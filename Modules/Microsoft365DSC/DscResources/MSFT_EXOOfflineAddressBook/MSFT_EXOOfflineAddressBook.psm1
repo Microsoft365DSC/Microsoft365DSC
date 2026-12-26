@@ -70,7 +70,7 @@ class EXOOfflineAddressBook : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Offline Address Book configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Offline Address Book with Name {$($this.Name)}"
 
         try
         {
@@ -88,7 +88,7 @@ class EXOOfflineAddressBook : M365DSCResourceBase
                 $OfflineAddressBook = Get-OfflineAddressBook -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $OfflineAddressBook)
                 {
-                    Write-Verbose -Message "Offline Address Book $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Offline Address Book with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -97,7 +97,7 @@ class EXOOfflineAddressBook : M365DSCResourceBase
                 $OfflineAddressBook = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Offline Address Book with Name $($OfflineAddressBook.Name) found"
+            Write-Verbose -Message "Found the Exchange Online Offline Address Book with Name {$($this.Name)}"
 
             $result = @{
                 Name                 = $OfflineAddressBook.Name
@@ -126,7 +126,7 @@ class EXOOfflineAddressBook : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Offline Address Book configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Offline Address Book with Name {$($this.Name)}"
 
         $currentOfflineAddressBookConfig = $this.Get().ToHashtable()
         Confirm-M365DSCDependencies
@@ -158,7 +158,7 @@ class EXOOfflineAddressBook : M365DSCResourceBase
         # CASE: Offline Address Book doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentOfflineAddressBookConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Offline Address Book '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Offline Address Book with Name {$($this.Name)}"
             # Create Offline Address Book
             New-OfflineAddressBook @NewOfflineAddressBookParams
 
@@ -166,13 +166,13 @@ class EXOOfflineAddressBook : M365DSCResourceBase
         # CASE: Offline Address Book exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentOfflineAddressBookConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Offline Address Book '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Offline Address Book with Name {$($this.Name)}"
             Remove-OfflineAddressBook -Identity $this.Name -Confirm:$false -Force
         }
         # CASE: Offline Address Book exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentOfflineAddressBookConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Offline Address Book '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Offline Address Book with Name {$($this.Name)}"
             Write-Verbose -Message "Setting Offline Address Book $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetOfflineAddressBookParams)"
             Set-OfflineAddressBook @SetOfflineAddressBookParams
         }

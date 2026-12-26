@@ -71,7 +71,7 @@ class EXOManagementScope : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Management Scope configuration for {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Management Scope with Identity {$($this.Identity)}"
 
         try
         {
@@ -89,7 +89,7 @@ class EXOManagementScope : M365DSCResourceBase
                 $ManagementScope = Get-ManagementScope -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $ManagementScope)
                 {
-                    Write-Verbose -Message "Management Scope with Identity $($this.Identity) not found"
+                    Write-Verbose -Message "Could not find the Exchange Online Management Scope with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -98,7 +98,7 @@ class EXOManagementScope : M365DSCResourceBase
                 $ManagementScope = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Management Scope with Identity $($this.Identity) found"
+            Write-Verbose -Message "Found the Exchange Online Management Scope with Identity {$($this.Identity)}"
 
             $results = @{
                 Identity                   = $this.Identity
@@ -126,7 +126,7 @@ class EXOManagementScope : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Management Scope configuration for {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Management Scope with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -138,6 +138,7 @@ class EXOManagementScope : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Management Scope with Identity {$($this.Identity)}"
             if ($setParameters.ContainsKey('Identity'))
             {
                 $setParameters.Remove('Identity') | Out-Null
@@ -151,6 +152,7 @@ class EXOManagementScope : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online Management Scope with Identity {$($this.Identity)}"
             if ($setParameters.ContainsKey('Exclusive'))
             {
                 $setParameters.Remove('Exclusive') | Out-Null
@@ -160,6 +162,7 @@ class EXOManagementScope : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Exchange Online Management Scope with Identity {$($this.Identity)}"
             Remove-ManagementScope -Identity $this.Identity -Confirm:$false
         }
     }

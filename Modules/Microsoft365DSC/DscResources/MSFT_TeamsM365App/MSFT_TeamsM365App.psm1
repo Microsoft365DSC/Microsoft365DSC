@@ -68,7 +68,7 @@ class TeamsM365App : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams M365App $($this.Id)"
+        Write-Verbose -Message "Getting configuration of the Teams M365 App with Id {$($this.Id)}"
 
         try
         {
@@ -92,6 +92,7 @@ class TeamsM365App : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams M365 App with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -115,7 +116,7 @@ class TeamsM365App : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Found an instance with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Teams M365 App with Id {$($this.Id)}"
             $results = @{
                 Id             = $instance.Id
                 IsBlocked      = [Boolean]$instance.IsBlocked
@@ -141,7 +142,7 @@ class TeamsM365App : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams M365App $($this.Id)"
+        Write-Verbose -Message "Setting configuration of the Teams M365 App with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -267,7 +268,7 @@ class TeamsM365App : M365DSCResourceBase
             }
             catch
             {
-                Write-Verbose $_
+                Write-Verbose -Message $_
                 $this.SkipExport($_)
             }
 

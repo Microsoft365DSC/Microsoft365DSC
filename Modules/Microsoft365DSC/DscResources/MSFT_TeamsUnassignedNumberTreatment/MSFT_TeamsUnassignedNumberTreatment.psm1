@@ -79,7 +79,7 @@ class TeamsUnassignedNumberTreatment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Unassigned Number Treatment $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Unassigned Number Treatment with Identity {$($this.Identity)}"
 
         try
         {
@@ -103,10 +103,11 @@ class TeamsUnassignedNumberTreatment : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Unassigned Number Treatment with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Unassigned Number Treatment with Identity {$($this.Identity)}"
             $results = @{
                 Identity          = $instance.Identity
                 Description       = $instance.Description
@@ -134,7 +135,7 @@ class TeamsUnassignedNumberTreatment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams Unassigned Number Treatment $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Unassigned Number Treatment with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -144,7 +145,7 @@ class TeamsUnassignedNumberTreatment : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Unassigned Number Treatment with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Unassigned Number Treatment with Identity {$($this.Identity)}"
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             New-CsTeamsUnassignedNumberTreatment @createParameters | Out-Null
         }

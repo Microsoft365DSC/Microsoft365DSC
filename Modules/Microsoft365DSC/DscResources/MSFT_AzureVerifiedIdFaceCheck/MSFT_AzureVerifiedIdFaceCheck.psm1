@@ -71,7 +71,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Verified ID Face Check for Verified ID Authority {$($this.VerifiedIdAuthorityId)}"
+        Write-Verbose -Message "Getting configuration of the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
 
         try
         {
@@ -90,6 +90,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             $resourceGroupInstance = Get-AzResourceGroup -Id "/subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)" -ErrorAction SilentlyContinue
             if ($null -eq $resourceGroupInstance)
             {
+                Write-Verbose -Message "Could not find the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -103,6 +104,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
                 $EnabledValue = $true
             }
 
+            Write-Verbose -Message "Found the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
             $results = @{
                 SubscriptionId              = $this.SubscriptionId
                 ResourceGroupName           = $this.ResourceGroupName
@@ -129,7 +131,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Verified ID Face Check for Verified ID Authority {$($this.VerifiedIdAuthorityId)}"
+        Write-Verbose -Message "Setting configuration of the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
 
         Confirm-M365DSCDependencies
 

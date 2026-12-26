@@ -75,7 +75,7 @@ class EXOAcceptedDomain : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Accepted Domain for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Accepted Domain with Identity {$($this.Identity)}"
 
         try
         {
@@ -95,7 +95,7 @@ class EXOAcceptedDomain : M365DSCResourceBase
 
                 if ($null -eq $AcceptedDomain)
                 {
-                    Write-Verbose -Message "AcceptedDomain configuration for {$($this.Identity)} does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Accepted Domain with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -104,7 +104,7 @@ class EXOAcceptedDomain : M365DSCResourceBase
                 $AcceptedDomain = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found AcceptedDomain configuration for $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Accepted Domain with Identity {$($this.Identity)}"
 
             $result = @{
                 DomainType                = $AcceptedDomain.DomainType
@@ -134,7 +134,7 @@ class EXOAcceptedDomain : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Accepted Domain for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Accepted Domain with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

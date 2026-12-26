@@ -128,7 +128,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCInsiderRiskEntityList for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Insider Risk Entity List with Name {$($this.Name)}"
 
         try
         {
@@ -148,9 +148,11 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Purview Insider Risk Entity List with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Purview Insider Risk Entity List with Name {$($this.Name)}"
             $results = @{
                 DisplayName               = $instance.DisplayName
                 Name                      = $instance.Name
@@ -247,7 +249,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCInsiderRiskEntityList for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Insider Risk Entity List with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -266,6 +268,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Insider Risk Entity List with Name {$($this.Name)}"
             $entityType = $this.GetEntityType($this.ListType, $null)
             if ([System.String]::IsNullOrEmpty($entityType))
             {
@@ -294,6 +297,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Insider Risk Entity List with Name {$($this.Name)}"
             $entityType = $this.GetEntityType($this.ListType, $this.Name)
             if (-not [System.String]::IsNullOrEmpty($entityType))
             {
@@ -384,7 +388,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing group {$($this.Name)}"
+            Write-Verbose -Message "Removing the Purview Insider Risk Entity List with Name {$($this.Name)}"
             Remove-InsiderRiskEntityList -Identity $this.Name -ForceDeletion
         }
     }
