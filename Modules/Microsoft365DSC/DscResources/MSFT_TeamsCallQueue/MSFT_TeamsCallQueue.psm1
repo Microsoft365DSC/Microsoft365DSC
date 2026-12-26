@@ -463,65 +463,9 @@ class TeamsCallQueue : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            $usersValue = @()
-            foreach ($user in $queue.Users)
-            {
-                $onlineUser = Get-CsOnlineUser -Identity $user -Properties UserPrincipalName -ErrorAction SilentlyContinue
-                if ($null -eq $onlineUser)
-                {
-                    Write-Warning -Message "Unable to retrieve details for user with object id $user. Ensure the user exists and the account used for authentication has the necessary permissions to read user details."
-                    continue
-                }
-
-                if ($this.Users -contains $onlineUser.Identity)
-                {
-                    $usersValue += $onlineUser.Identity
-                }
-                else
-                {
-                    $usersValue += $onlineUser.UserPrincipalName
-                }
-            }
-
-            $authorizedUsersValue = @()
-            foreach ($authorizedUser in $queue.AuthorizedUsers)
-            {
-                $user = Get-CsOnlineUser -Identity $authorizedUser -Properties UserPrincipalName -ErrorAction SilentlyContinue
-                if ($null -eq $user)
-                {
-                    Write-Warning -Message "Unable to retrieve details for authorized user with object id $authorizedUser. Ensure the user exists and the account used for authentication has the necessary permissions to read user details."
-                    continue
-                }
-
-                if ($this.AuthorizedUsers -contains $user.Identity)
-                {
-                    $authorizedUsersValue += $user.Identity
-                }
-                else
-                {
-                    $authorizedUsersValue += $user.UserPrincipalName
-                }
-            }
-
-            $hideAuthorizedUsersValue = @()
-            foreach ($authorizedUser in $queue.HideAuthorizedUsers)
-            {
-                $user = Get-CsOnlineUser -Identity $authorizedUser -Properties UserPrincipalName -ErrorAction SilentlyContinue
-                if ($null -eq $user)
-                {
-                    Write-Warning -Message "Unable to retrieve details for hidden authorized user with object id $authorizedUser. Ensure the user exists and the account used for authentication has the necessary permissions to read user details."
-                    continue
-                }
-
-                if ($this.HideAuthorizedUsers -contains $user.Identity)
-                {
-                    $hideAuthorizedUsersValue += $user.Identity
-                }
-                else
-                {
-                    $hideAuthorizedUsersValue += $user.UserPrincipalName
-                }
-            }
+            $usersValue = $this.GetUserNames($queue.Users, $this.Users, 'user')
+            $authorizedUsersValue = $this.GetUserNames($queue.AuthorizedUsers, $this.AuthorizedUsers, 'authorized user')
+            $hideAuthorizedUsersValue = $this.GetUserNames($queue.HideAuthorizedUsers, $this.HideAuthorizedUsers, 'hidden authorized user')
 
             $returnHashtable = @{
                 Name                                          = $queue.Name
@@ -542,7 +486,7 @@ class TeamsCallQueue : M365DSCResourceBase
                 RoutingMethod                                 = $queue.RoutingMethod
                 PresenceBasedRouting                          = $queue.PresenceBasedRouting
                 ConferenceMode                                = $queue.ConferenceMode
-                Users                                         = [String[]]$usersValue
+                Users                                         = $usersValue
                 LanguageId                                    = $queue.LanguageId
                 OboResourceAccountIds                         = [String[]]$queue.OboResourceAccountIds
                 EnableOverflowSharedVoicemailSystemPromptSuppression = $queue.EnableOverflowSharedVoicemailSystemPromptSuppression
@@ -619,17 +563,12 @@ class TeamsCallQueue : M365DSCResourceBase
                 Ensure                                        = 'Present'
             }
 
-            if ($returnHashtable.OverflowActionCallPriority -eq 0)
+            foreach ($priorityName in @('OverflowActionCallPriority', 'TimeoutActionCallPriority', 'NoAgentActionCallPriority'))
             {
-                $returnHashtable.Remove('OverflowActionCallPriority') | Out-Null
-            }
-            if ($returnHashtable.TimeoutActionCallPriority -eq 0)
-            {
-                $returnHashtable.Remove('TimeoutActionCallPriority') | Out-Null
-            }
-            if ($returnHashtable.NoAgentActionCallPriority -eq 0)
-            {
-                $returnHashtable.Remove('NoAgentActionCallPriority') | Out-Null
+                if ($returnHashtable.$priorityName -eq 0)
+                {
+                    $returnHashtable.Remove($priorityName)
+                }
             }
 
             return $this.AsResult($returnHashtable)
@@ -659,11 +598,15 @@ class TeamsCallQueue : M365DSCResourceBase
         $currentValues = $this.Get().ToHashtable()
         $opsParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-        if ($this.GetBoundParameters().ContainsKey('Users') -and $this.Users.Count -gt 0)
+        foreach ($propertyName in @('Users', 'AuthorizedUsers', 'HideAuthorizedUsers'))
         {
-            $opsParameters.Remove('Users') | Out-Null
+            if ($this.$propertyName.Count -eq 0)
+            {
+                continue
+            }
+
             $userIds = @()
-            foreach ($user in $this.Users)
+            foreach ($user in $this.$propertyName)
             {
                 $onlineUser = Get-CsOnlineUser -Identity $user -Properties Id -ErrorAction SilentlyContinue
                 if ($null -eq $onlineUser)
@@ -675,45 +618,7 @@ class TeamsCallQueue : M365DSCResourceBase
                 $userIds += $onlineUser.Identity
             }
 
-            $opsParameters.Add('Users', $userIds)
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('AuthorizedUsers') -and $this.AuthorizedUsers.Count -gt 0)
-        {
-            $opsParameters.Remove('AuthorizedUsers') | Out-Null
-            $authorizedUserIds = @()
-            foreach ($user in $this.AuthorizedUsers)
-            {
-                $userDetails = Get-CsOnlineUser -Identity $user -Properties Id -ErrorAction SilentlyContinue
-                if ($null -eq $userDetails)
-                {
-                    Write-Warning -Message "Unable to retrieve details for user $user. Ensure the user exists and the account used for authentication has the necessary permissions to read user details."
-                    continue
-                }
-
-                $authorizedUserIds += $userDetails.Identity
-            }
-
-            $opsParameters.Add('AuthorizedUsers', $authorizedUserIds)
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('HideAuthorizedUsers') -and $this.HideAuthorizedUsers.Count -gt 0)
-        {
-            $opsParameters.Remove('HideAuthorizedUsers') | Out-Null
-            $hideAuthorizedUserIds = @()
-            foreach ($user in $this.HideAuthorizedUsers)
-            {
-                $userDetails = Get-CsOnlineUser -Identity $user -Properties Id -ErrorAction SilentlyContinue
-                if ($null -eq $userDetails)
-                {
-                    Write-Warning -Message "Unable to retrieve details for user $user. Ensure the user exists and the account used for authentication has the necessary permissions to read user details."
-                    continue
-                }
-
-                $hideAuthorizedUserIds += $userDetails.Identity
-            }
-
-            $opsParameters.Add('HideAuthorizedUsers', $hideAuthorizedUserIds)
+            $opsParameters[$propertyName] = $userIds
         }
 
         if ($currentValues.Ensure -eq 'Absent' -and 'Present' -eq $this.Ensure )
@@ -828,5 +733,31 @@ class TeamsCallQueue : M365DSCResourceBase
         }
 
         return $queue
+    }
+
+    # Returns the user principal names of the users. A user that is configured with its Id keeps the Id.
+    hidden [System.String[]] GetUserNames([System.String[]] $UserIds, [System.String[]] $ConfiguredUsers, [System.String] $Description)
+    {
+        $userNames = @()
+        foreach ($userId in $UserIds)
+        {
+            $onlineUser = Get-CsOnlineUser -Identity $userId -Properties UserPrincipalName -ErrorAction SilentlyContinue
+            if ($null -eq $onlineUser)
+            {
+                Write-Warning -Message "Unable to retrieve details for $Description with object id $userId. Ensure the user exists and the account used for authentication has the necessary permissions to read user details."
+                continue
+            }
+
+            if ($ConfiguredUsers -contains $onlineUser.Identity)
+            {
+                $userNames += $onlineUser.Identity
+            }
+            else
+            {
+                $userNames += $onlineUser.UserPrincipalName
+            }
+        }
+
+        return $userNames
     }
 }

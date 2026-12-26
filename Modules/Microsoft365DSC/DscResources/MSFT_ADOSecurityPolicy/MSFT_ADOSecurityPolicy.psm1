@@ -99,81 +99,20 @@ class ADOSecurityPolicy : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowAadGuestUserAccess?defaultValue"
-            $DisallowAadGuestUserAccessValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($DisallowAadGuestUserAccessValue))
-            {
-                $DisallowAadGuestUserAccessValue = $false
-            }
-
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowOAuthAuthentication?defaultValue"
-            $DisallowOAuthAuthenticationValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($DisallowOAuthAuthenticationValue))
-            {
-                $DisallowOAuthAuthenticationValue = $false
-            }
-
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowSecureShell?defaultValue"
-            $DisallowSecureShellValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($DisallowSecureShellValue))
-            {
-                $DisallowSecureShellValue = $false
-            }
-
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.LogAuditEvents?defaultValue"
-            $LogAuditEventsValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($LogAuditEventsValue))
-            {
-                $LogAuditEventsValue = $false
-            }
-
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.AllowAnonymousAccess?defaultValue"
-            $AllowAnonymousAccessValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($AllowAnonymousAccessValue))
-            {
-                $AllowAnonymousAccessValue = $false
-            }
-
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.ArtifactsExternalPackageProtectionToken?defaultValue"
-            $ArtifactsExternalPackageProtectionTokenValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($ArtifactsExternalPackageProtectionTokenValue))
-            {
-                $ArtifactsExternalPackageProtectionTokenValue = $true
-            }
-
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.EnforceAADConditionalAccess?defaultValue"
-            $EnforceAADConditionalAccessValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($EnforceAADConditionalAccessValue))
-            {
-                $EnforceAADConditionalAccessValue = $false
-            }
-
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.AllowTeamAdminsInvitationsAccessToken?defaultValue"
-            $AllowTeamAdminsInvitationsAccessTokenValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($AllowTeamAdminsInvitationsAccessTokenValue))
-            {
-                $AllowTeamAdminsInvitationsAccessTokenValue = $true
-            }
-
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.AllowRequestAccessToken?defaultValue"
-            $AllowRequestAccessTokenValue = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
-            if ([System.String]::IsNullOrEmpty($AllowRequestAccessTokenValue))
-            {
-                $AllowRequestAccessTokenValue = $true
-            }
-
             $results = @{
-                OrganizationName                        = $this.OrganizationName
-                DisallowAadGuestUserAccess              = [Boolean]::Parse($DisallowAadGuestUserAccessValue)
-                DisallowOAuthAuthentication             = [Boolean]::Parse($DisallowOAuthAuthenticationValue)
-                DisallowSecureShell                     = [Boolean]::Parse($DisallowSecureShellValue)
-                LogAuditEvents                          = [Boolean]::Parse($LogAuditEventsValue)
-                AllowAnonymousAccess                    = [Boolean]::Parse($AllowAnonymousAccessValue)
-                ArtifactsExternalPackageProtectionToken = [Boolean]::Parse($ArtifactsExternalPackageProtectionTokenValue)
-                EnforceAADConditionalAccess             = [Boolean]::Parse($EnforceAADConditionalAccessValue)
-                AllowTeamAdminsInvitationsAccessToken   = [Boolean]::Parse($AllowTeamAdminsInvitationsAccessTokenValue)
-                AllowRequestAccessToken                 = [Boolean]::Parse($AllowRequestAccessTokenValue)
+                OrganizationName = $this.OrganizationName
             }
+            foreach ($policy in $this.GetPolicyDefaults().GetEnumerator())
+            {
+                $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.$($policy.Key)?defaultValue"
+                $value = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
+                if ([System.String]::IsNullOrEmpty($value))
+                {
+                    $value = $policy.Value
+                }
+                $results.Add($policy.Key, [System.Boolean]::Parse($value))
+            }
+
             return $this.AsResult($results)
         }
         catch
@@ -200,83 +139,17 @@ class ADOSecurityPolicy : M365DSCResourceBase
 
         $null = $this.Connect('AzureDevOPS')
 
-        if ($this.GetBoundParameters().ContainsKey('DisallowAadGuestUserAccess'))
+        $boundParameters = $this.GetBoundParameters()
+        foreach ($policyName in $this.GetPolicyDefaults().Keys)
         {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowAadGuestUserAccess?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.DisallowAadGuestUserAccess.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating DisallowAadGuestUserAccess policy with values: $($body)"
+            if (-not $boundParameters.ContainsKey($policyName))
+            {
+                continue
+            }
 
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('DisallowOAuthAuthentication'))
-        {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowOAuthAuthentication?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.DisallowOAuthAuthentication.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating DisallowOAuthAuthentication policy with values: $($body)"
-
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('DisallowSecureShell'))
-        {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.DisallowSecureShell?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.DisallowSecureShell.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating DisallowSecureShell policy with values: $($body)"
-
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('LogAuditEvents'))
-        {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.LogAuditEvents?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.LogAuditEvents.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating LogAuditEvents policy with values: $($body)"
-
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('AllowAnonymousAccess'))
-        {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.AllowAnonymousAccess?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.AllowAnonymousAccess.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating AllowAnonymousAccess policy with values: $($body)"
-
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('ArtifactsExternalPackageProtectionToken'))
-        {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.ArtifactsExternalPackageProtectionToken?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.ArtifactsExternalPackageProtectionToken.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating ArtifactsExternalPackageProtectionToken policy with values: $($body)"
-
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('EnforceAADConditionalAccess'))
-        {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.EnforceAADConditionalAccess?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.EnforceAADConditionalAccess.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating EnforceAADConditionalAccess policy with values: $($body)"
-
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('AllowTeamAdminsInvitationsAccessToken'))
-        {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.AllowTeamAdminsInvitationsAccessToken?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.AllowTeamAdminsInvitationsAccessToken.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating AllowTeamAdminsInvitationsAccessToken policy with values: $($body)"
-
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('AllowRequestAccessToken'))
-        {
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.AllowRequestAccessToken?api-version=5.0-preview"
-            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.AllowRequestAccessToken.ToString().ToLower())`"}]"
-            Write-Verbose -Message "Updating AllowRequestAccessToken policy with values: $($body)"
+            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.$($policyName)?api-version=5.0-preview"
+            $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.$policyName.ToString().ToLower())`"}]"
+            Write-Verbose -Message "Updating $policyName policy with values: $($body)"
 
             Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
         }
@@ -348,6 +221,22 @@ class ADOSecurityPolicy : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    # Returns the value that applies to each policy when the organization has not set it.
+    hidden [System.Collections.Specialized.OrderedDictionary] GetPolicyDefaults()
+    {
+        return [ordered]@{
+            DisallowAadGuestUserAccess              = $false
+            DisallowOAuthAuthentication             = $false
+            DisallowSecureShell                     = $false
+            LogAuditEvents                          = $false
+            AllowAnonymousAccess                    = $false
+            ArtifactsExternalPackageProtectionToken = $true
+            EnforceAADConditionalAccess             = $false
+            AllowTeamAdminsInvitationsAccessToken   = $true
+            AllowRequestAccessToken                 = $true
         }
     }
 }

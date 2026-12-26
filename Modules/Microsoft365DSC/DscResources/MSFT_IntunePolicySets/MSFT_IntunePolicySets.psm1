@@ -419,120 +419,36 @@ class IntunePolicySets : M365DSCResourceBase
 
     hidden [System.String] GetPayloadIdFromItem([System.Object] $Item)
     {
-        $object = $null
-        switch ($Item.dataType)
+        # Cmdlet and name of its Id parameter for each item type
+        $payloadCommands = @{
+            '#microsoft.graph.windowsAutopilotDeploymentProfilePolicySetItem'              = @('Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile', 'WindowsAutopilotDeploymentProfileId')
+            '#microsoft.graph.deviceCompliancePolicyPolicySetItem'                         = @('Get-MgBetaDeviceManagementDeviceCompliancePolicy', 'DeviceCompliancePolicyId')
+            '#microsoft.graph.deviceConfigurationPolicySetItem'                            = @('Get-MgBetaDeviceManagementDeviceConfiguration', 'DeviceConfigurationId')
+            '#microsoft.graph.mobileAppPolicySetItem'                                      = @('Get-MgBetaDeviceAppManagementMobileApp', 'MobileAppId')
+            '#microsoft.graph.targetedManagedAppConfigurationPolicySetItem'                = @('Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration', 'TargetedManagedAppConfigurationId')
+            '#microsoft.graph.managedAppProtectionPolicySetItem'                           = @('Get-MgBetaDeviceAppManagementManagedAppPolicy', 'ManagedAppPolicyId')
+            '#microsoft.graph.windows10EnrollmentCompletionPageConfigurationPolicySetItem' = @('Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration', 'DeviceEnrollmentConfigurationId')
+        }
+        $command, $idParameterName = $payloadCommands[[System.String]$Item.dataType]
+        if ($null -eq $command)
         {
-            '#microsoft.graph.windowsAutopilotDeploymentProfilePolicySetItem'
+            return $null
+        }
+
+        $idParameter = @{
+            $idParameterName = $Item.payloadId
+        }
+        $object = & $command @idParameter -ErrorAction SilentlyContinue
+        if ($null -eq $object)
+        {
+            if ($null -eq $Item.displayName)
             {
-                $object = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -WindowsAutopilotDeploymentProfileId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
+                throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
             }
-            '#microsoft.graph.deviceCompliancePolicyPolicySetItem'
+            $object = & $command -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
+            if ($null -eq $object)
             {
-                $object = Get-MgBetaDeviceManagementDeviceCompliancePolicy -DeviceCompliancePolicyId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceManagementDeviceCompliancePolicy -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.deviceConfigurationPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceManagementDeviceConfiguration -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.mobileAppPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceAppManagementMobileApp -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.targetedManagedAppConfigurationPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -TargetedManagedAppConfigurationId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.managedAppProtectionPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceAppManagementManagedAppPolicy -ManagedAppPolicyId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceAppManagementManagedAppPolicy -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.windows10EnrollmentCompletionPageConfigurationPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration -DeviceEnrollmentConfigurationId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
+                throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
             }
         }
 

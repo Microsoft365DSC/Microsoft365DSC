@@ -182,6 +182,15 @@ class SCRetentionComplianceRule : M365DSCResourceBase
         $this.AddTelemetry('Set')
 
         $CurrentRule = $this.Get().ToHashtable()
+        $unsupportedTeamsParameters = @(
+            'ApplyComplianceTag'
+            'ContentContainsSensitiveInformation'
+            'ContentMatchQuery'
+            'ExcludedItemClasses'
+            'ExpirationDateOption'
+            'PublishComplianceTag'
+            'RetentionDurationDisplayHint'
+        )
 
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
@@ -202,33 +211,9 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             elseif ($AssociatedPolicy.TeamsPolicy)
             {
                 Write-Verbose -Message 'The current policy is a Teams based one, removing invalid parameters for Creation.'
-                if ($CreationParams.ContainsKey('ApplyComplianceTag'))
+                foreach ($parameterName in $unsupportedTeamsParameters)
                 {
-                    $CreationParams.Remove('ApplyComplianceTag') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ContentContainsSensitiveInformation'))
-                {
-                    $CreationParams.Remove('ContentContainsSensitiveInformation') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ContentMatchQuery'))
-                {
-                    $CreationParams.Remove('ContentMatchQuery') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ExcludedItemClasses'))
-                {
-                    $CreationParams.Remove('ExcludedItemClasses') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ExpirationDateOption'))
-                {
-                    $CreationParams.Remove('ExpirationDateOption') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('PublishComplianceTag'))
-                {
-                    $CreationParams.Remove('PublishComplianceTag') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('RetentionDurationDisplayHint'))
-                {
-                    $CreationParams.Remove('RetentionDurationDisplayHint') | Out-Null
+                    $CreationParams.Remove($parameterName)
                 }
             }
 
@@ -273,33 +258,9 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             {
                 Write-Verbose -Message 'The current policy is a Teams based one, removing invalid parameters for Update.'
 
-                if ($CreationParams.ContainsKey('ApplyComplianceTag'))
+                foreach ($parameterName in $unsupportedTeamsParameters)
                 {
-                    $CreationParams.Remove('ApplyComplianceTag') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ContentContainsSensitiveInformation'))
-                {
-                    $CreationParams.Remove('ContentContainsSensitiveInformation') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ContentMatchQuery'))
-                {
-                    $CreationParams.Remove('ContentMatchQuery') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ExcludedItemClasses'))
-                {
-                    $CreationParams.Remove('ExcludedItemClasses') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ExpirationDateOption'))
-                {
-                    $CreationParams.Remove('ExpirationDateOption') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('PublishComplianceTag'))
-                {
-                    $CreationParams.Remove('PublishComplianceTag') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('RetentionDurationDisplayHint'))
-                {
-                    $CreationParams.Remove('RetentionDurationDisplayHint') | Out-Null
+                    $CreationParams.Remove($parameterName)
                 }
             }
 

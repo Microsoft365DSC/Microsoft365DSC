@@ -347,66 +347,25 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
         {
             $ruleValues = @{}
             $attestations = @{}
-            if ($null -ne $Contract.rules.attestations.idTokenHints)
-            {
-                $idTokenHints = @()
-                foreach ($idTokenHint in $Contract.rules.attestations.idTokenHints)
-                {
-                    $mapping = @()
-                    foreach ($map in $idTokenHint.mapping)
-                    {
-                        $mapping += @{
-                            outputClaim = $map.outputClaim
-                            inputClaim  = $map.inputClaim
-                            required    = $map.required
-                            indexed     = $map.indexed
-                            type        = $map.type
-                        }
-                    }
-                    $idTokenHints += @{
-                        required       = $idTokenHint.required
-                        mapping        = $mapping
-                        trustedIssuers = $idTokenHint.trustedIssuers
-                    }
-                }
-                $attestations.Add('idTokenHints', $idTokenHints)
+            $attestationProperties = [ordered]@{
+                idTokenHints  = @('trustedIssuers')
+                idTokens      = @('configuration', 'clientId', 'redirectUri')
+                presentations = @('trustedIssuers', 'credentialType')
+                selfIssued    = @()
+                accessTokens  = @()
             }
-
-            if ($null -ne $Contract.rules.attestations.idTokens)
+            foreach ($attestationType in $attestationProperties.Keys)
             {
-                $idTokens = @()
-                foreach ($idToken in $Contract.rules.attestations.idTokens)
+                if ($null -eq $Contract.rules.attestations.$attestationType)
                 {
-                    $mapping = @()
-                    foreach ($map in $idToken.mapping)
-                    {
-                        $mapping += @{
-                            outputClaim = $map.outputClaim
-                            inputClaim  = $map.inputClaim
-                            required    = $map.required
-                            indexed     = $map.indexed
-                            type        = $map.type
-                        }
-                    }
-                    $idTokens += @{
-                        required      = $idToken.required
-                        mapping       = $mapping
-                        configuration = $idToken.configuration
-                        clientId      = $idToken.clientId
-                        redirectUri   = $idToken.redirectUri
-                        scopeValue    = $idToken.scope
-                    }
+                    continue
                 }
-                $attestations.Add('idTokens', $idTokens)
-            }
 
-            if ($null -ne $Contract.rules.attestations.presentations)
-            {
-                $presentations = @()
-                foreach ($presentation in $Contract.rules.attestations.presentations)
+                $attestationValues = @()
+                foreach ($attestation in $Contract.rules.attestations.$attestationType)
                 {
                     $mapping = @()
-                    foreach ($map in $presentation.mapping)
+                    foreach ($map in $attestation.mapping)
                     {
                         $mapping += @{
                             outputClaim = $map.outputClaim
@@ -416,62 +375,22 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
                             type        = $map.type
                         }
                     }
-                    $presentations += @{
-                        required       = $presentation.required
-                        mapping        = $mapping
-                        trustedIssuers = $presentation.trustedIssuers
-                        credentialType = $presentation.credentialType
-                    }
-                }
-                $attestations.Add('presentations', $presentations)
-            }
 
-            if ($null -ne $Contract.rules.attestations.selfIssued)
-            {
-                $mySelfIssueds = @()
-                foreach ($mySelfIssued in $Contract.rules.attestations.selfIssued)
-                {
-                    $mapping = @()
-                    foreach ($map in $mySelfIssued.mapping)
-                    {
-                        $mapping += @{
-                            outputClaim = $map.outputClaim
-                            inputClaim  = $map.inputClaim
-                            required    = $map.required
-                            indexed     = $map.indexed
-                            type        = $map.type
-                        }
-                    }
-                    $mySelfIssueds += @{
-                        required = $mySelfIssued.required
+                    $attestationValue = @{
+                        required = $attestation.required
                         mapping  = $mapping
                     }
-                }
-                $attestations.Add('selfIssued', $mySelfIssueds)
-            }
-
-            if ($null -ne $Contract.rules.attestations.accessTokens)
-            {
-                $accessTokenValues = @()
-                foreach ($accessToken in $Contract.rules.attestations.accessTokens)
-                {
-                    $mapping = @()
-                    foreach ($map in $accessToken.mapping)
+                    foreach ($propertyName in $attestationProperties[$attestationType])
                     {
-                        $mapping += @{
-                            outputClaim = $map.outputClaim
-                            inputClaim  = $map.inputClaim
-                            required    = $map.required
-                            indexed     = $map.indexed
-                            type        = $map.type
-                        }
+                        $attestationValue.Add($propertyName, $attestation.$propertyName)
                     }
-                    $accessTokenValues += @{
-                        required = $accessToken.required
-                        mapping  = $mapping
+                    if ($attestationType -eq 'idTokens')
+                    {
+                        $attestationValue.Add('scopeValue', $attestation.scope)
                     }
+                    $attestationValues += $attestationValue
                 }
-                $attestations.Add('accessTokens', $accessTokenValues)
+                $attestations.Add($attestationType, $attestationValues)
             }
 
             $ruleValues.Add('attestations', $attestations)
