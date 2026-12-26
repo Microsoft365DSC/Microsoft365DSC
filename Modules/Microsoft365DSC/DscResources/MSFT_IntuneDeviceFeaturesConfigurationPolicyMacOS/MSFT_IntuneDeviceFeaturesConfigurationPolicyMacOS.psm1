@@ -292,247 +292,24 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
 
             Write-Verbose -Message "Found Intune Device Features Configuration Policy for macOS with Id {$($this.Id)}"
 
-            $complexAirPrintDestinations = @()
-            foreach ($currentAirPrintDestinations in $getValue.airPrintDestinations)
-            {
-                $myAirPrintDestinations = [ordered]@{}
-                $myAirPrintDestinations.Add('ForceTls', $currentAirPrintDestinations.forceTls)
-                $myAirPrintDestinations.Add('IpAddress', $currentAirPrintDestinations.ipAddress)
-                $myAirPrintDestinations.Add('Port', $currentAirPrintDestinations.port)
-                $myAirPrintDestinations.Add('ResourcePath', $currentAirPrintDestinations.resourcePath)
-                if ($myAirPrintDestinations.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAirPrintDestinations += $myAirPrintDestinations
-                }
-            }
-
-            $complexAppAssociatedDomains = @()
-            foreach ($currentAppAssociatedDomains in $getValue.appAssociatedDomains)
-            {
-                $myAppAssociatedDomains = [ordered]@{}
-                $myAppAssociatedDomains.Add('ApplicationIdentifier', $currentAppAssociatedDomains.applicationIdentifier)
-                $myAppAssociatedDomains.Add('DirectDownloadsEnabled', $currentAppAssociatedDomains.directDownloadsEnabled)
-                $myAppAssociatedDomains.Add('Domains', [Array]$currentAppAssociatedDomains.domains)
-                if ($myAppAssociatedDomains.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAppAssociatedDomains += $myAppAssociatedDomains
-                }
-            }
-
-            $complexAssociatedDomains = @()
-            foreach ($currentAssociatedDomains in $getValue.associatedDomains)
-            {
-                $myAssociatedDomains = [ordered]@{}
-                $myAssociatedDomains.Add('Name', $currentAssociatedDomains.name)
-                $myAssociatedDomains.Add('Value', $currentAssociatedDomains.value)
-                if ($myAssociatedDomains.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAssociatedDomains += $myAssociatedDomains
-                }
-            }
-
-            $complexAutoLaunchItems = @()
-            foreach ($currentAutoLaunchItems in $getValue.autoLaunchItems)
-            {
-                $myAutoLaunchItems = [ordered]@{}
-                $myAutoLaunchItems.Add('Hide', $currentAutoLaunchItems.hide)
-                $myAutoLaunchItems.Add('Path', $currentAutoLaunchItems.path)
-                if ($myAutoLaunchItems.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAutoLaunchItems += $myAutoLaunchItems
-                }
-            }
-
-            $complexContentCachingClientListenRanges = @()
-            foreach ($currentContentCachingClientListenRanges in $getValue.contentCachingClientListenRanges)
-            {
-                $myContentCachingClientListenRanges = [ordered]@{}
-                $myContentCachingClientListenRanges.Add('LowerAddress', $currentContentCachingClientListenRanges.lowerAddress)
-                if ($null -ne $currentContentCachingClientListenRanges.'@odata.type')
-                {
-                    $myContentCachingClientListenRanges.Add('ODataType', $currentContentCachingClientListenRanges.'@odata.type')
-                }
-                $myContentCachingClientListenRanges.Add('UpperAddress', $currentContentCachingClientListenRanges.upperAddress)
-                if ($myContentCachingClientListenRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexContentCachingClientListenRanges += $myContentCachingClientListenRanges
-                }
-            }
-
-            $complexContentCachingPeerFilterRanges = @()
-            foreach ($currentContentCachingPeerFilterRanges in $getValue.contentCachingPeerFilterRanges)
-            {
-                $myContentCachingPeerFilterRanges = [ordered]@{}
-                $myContentCachingPeerFilterRanges.Add('LowerAddress', $currentContentCachingPeerFilterRanges.lowerAddress)
-                if ($null -ne $currentContentCachingPeerFilterRanges.'@odata.type')
-                {
-                    $myContentCachingPeerFilterRanges.Add('ODataType', $currentContentCachingPeerFilterRanges.'@odata.type')
-                }
-                $myContentCachingPeerFilterRanges.Add('UpperAddress', $currentContentCachingPeerFilterRanges.upperAddress)
-                if ($myContentCachingPeerFilterRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexContentCachingPeerFilterRanges += $myContentCachingPeerFilterRanges
-                }
-            }
-
-            $complexContentCachingPeerListenRanges = @()
-            foreach ($currentContentCachingPeerListenRanges in $getValue.contentCachingPeerListenRanges)
-            {
-                $myContentCachingPeerListenRanges = [ordered]@{}
-                $myContentCachingPeerListenRanges.Add('LowerAddress', $currentContentCachingPeerListenRanges.lowerAddress)
-                if ($null -ne $currentContentCachingPeerListenRanges.'@odata.type')
-                {
-                    $myContentCachingPeerListenRanges.Add('ODataType', $currentContentCachingPeerListenRanges.'@odata.type')
-                }
-                $myContentCachingPeerListenRanges.Add('UpperAddress', $currentContentCachingPeerListenRanges.upperAddress)
-                if ($myContentCachingPeerListenRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexContentCachingPeerListenRanges += $myContentCachingPeerListenRanges
-                }
-            }
-
-            $complexContentCachingPublicRanges = @()
-            foreach ($currentContentCachingPublicRanges in $getValue.contentCachingPublicRanges)
-            {
-                $myContentCachingPublicRanges = [ordered]@{}
-                $myContentCachingPublicRanges.Add('LowerAddress', $currentContentCachingPublicRanges.lowerAddress)
-                if ($null -ne $currentContentCachingPublicRanges.'@odata.type')
-                {
-                    $myContentCachingPublicRanges.Add('ODataType', $currentContentCachingPublicRanges.'@odata.type')
-                }
-                $myContentCachingPublicRanges.Add('UpperAddress', $currentContentCachingPublicRanges.upperAddress)
-                if ($myContentCachingPublicRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexContentCachingPublicRanges += $myContentCachingPublicRanges
-                }
-            }
-
-            $complexMacOSSingleSignOnExtension = [ordered]@{}
-            $complexMacOSSingleSignOnExtension.Add('ActiveDirectorySiteCode', $getValue.macOSSingleSignOnExtension.activeDirectorySiteCode)
-            $complexMacOSSingleSignOnExtension.Add('BlockActiveDirectorySiteAutoDiscovery', $getValue.macOSSingleSignOnExtension.blockActiveDirectorySiteAutoDiscovery)
-            $complexMacOSSingleSignOnExtension.Add('BlockAutomaticLogin', $getValue.macOSSingleSignOnExtension.blockAutomaticLogin)
-            $complexMacOSSingleSignOnExtension.Add('BundleIdAccessControlList', [Array]$getValue.macOSSingleSignOnExtension.bundleIdAccessControlList)
-            $complexMacOSSingleSignOnExtension.Add('CacheName', $getValue.macOSSingleSignOnExtension.cacheName)
-            $complexConfigurations = @()
-            foreach ($currentConfigurations in $getValue.macOSSingleSignOnExtension.configurations)
-            {
-                $myConfigurations = [ordered]@{}
-                $myConfigurations.Add('Key', $currentConfigurations.key)
-                if ($null -ne $currentConfigurations.'@odata.type')
-                {
-                    $myConfigurations.Add('ODataType', $currentConfigurations.'@odata.type')
-                }
-                $myConfigurations.Add('Value', $currentConfigurations.value)
-                if ($myConfigurations.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexConfigurations += $myConfigurations
-                }
-            }
-            $complexMacOSSingleSignOnExtension.Add('Configurations', $complexConfigurations)
-            $complexMacOSSingleSignOnExtension.Add('CredentialBundleIdAccessControlList', [Array]$getValue.macOSSingleSignOnExtension.credentialBundleIdAccessControlList)
-            $complexMacOSSingleSignOnExtension.Add('CredentialsCacheMonitored', $getValue.macOSSingleSignOnExtension.credentialsCacheMonitored)
-            $complexMacOSSingleSignOnExtension.Add('DomainRealms', [Array]$getValue.macOSSingleSignOnExtension.domainRealms)
-            $complexMacOSSingleSignOnExtension.Add('Domains', [Array]$getValue.macOSSingleSignOnExtension.domains)
-            $complexMacOSSingleSignOnExtension.Add('EnableSharedDeviceMode', $getValue.macOSSingleSignOnExtension.enableSharedDeviceMode)
-            $complexMacOSSingleSignOnExtension.Add('ExtensionIdentifier', $getValue.macOSSingleSignOnExtension.extensionIdentifier)
-            $complexMacOSSingleSignOnExtension.Add('IsDefaultRealm', $getValue.macOSSingleSignOnExtension.isDefaultRealm)
-            $complexMacOSSingleSignOnExtension.Add('KerberosAppsInBundleIdACLIncluded', $getValue.macOSSingleSignOnExtension.kerberosAppsInBundleIdACLIncluded)
-            $complexMacOSSingleSignOnExtension.Add('ManagedAppsInBundleIdACLIncluded', $getValue.macOSSingleSignOnExtension.managedAppsInBundleIdACLIncluded)
-            $complexMacOSSingleSignOnExtension.Add('ModeCredentialUsed', $getValue.macOSSingleSignOnExtension.modeCredentialUsed)
-            if ($null -ne $getValue.macOSSingleSignOnExtension.'@odata.type')
-            {
-                $complexMacOSSingleSignOnExtension.Add('ODataType', $getValue.macOSSingleSignOnExtension.'@odata.type')
-            }
-            $complexMacOSSingleSignOnExtension.Add('PasswordBlockModification', $getValue.macOSSingleSignOnExtension.passwordBlockModification)
-            $complexMacOSSingleSignOnExtension.Add('PasswordChangeUrl', $getValue.macOSSingleSignOnExtension.passwordChangeUrl)
-            $complexMacOSSingleSignOnExtension.Add('PasswordEnableLocalSync', $getValue.macOSSingleSignOnExtension.passwordEnableLocalSync)
-            $complexMacOSSingleSignOnExtension.Add('PasswordExpirationDays', $getValue.macOSSingleSignOnExtension.passwordExpirationDays)
-            $complexMacOSSingleSignOnExtension.Add('PasswordExpirationNotificationDays', $getValue.macOSSingleSignOnExtension.passwordExpirationNotificationDays)
-            $complexMacOSSingleSignOnExtension.Add('PasswordMinimumAgeDays', $getValue.macOSSingleSignOnExtension.passwordMinimumAgeDays)
-            $complexMacOSSingleSignOnExtension.Add('PasswordMinimumLength', $getValue.macOSSingleSignOnExtension.passwordMinimumLength)
-            $complexMacOSSingleSignOnExtension.Add('PasswordPreviousPasswordBlockCount', $getValue.macOSSingleSignOnExtension.passwordPreviousPasswordBlockCount)
-            $complexMacOSSingleSignOnExtension.Add('PasswordRequireActiveDirectoryComplexity', $getValue.macOSSingleSignOnExtension.passwordRequireActiveDirectoryComplexity)
-            $complexMacOSSingleSignOnExtension.Add('PasswordRequirementsDescription', $getValue.macOSSingleSignOnExtension.passwordRequirementsDescription)
-            $complexMacOSSingleSignOnExtension.Add('PreferredKDCs', [Array]($getValue.macOSSingleSignOnExtension.preferredKDCs | Select-Object -Unique))
-            $complexMacOSSingleSignOnExtension.Add('Realm', $getValue.macOSSingleSignOnExtension.realm)
-            $complexMacOSSingleSignOnExtension.Add('RequireUserPresence', $getValue.macOSSingleSignOnExtension.requireUserPresence)
-            $complexMacOSSingleSignOnExtension.Add('SignInHelpText', $getValue.macOSSingleSignOnExtension.signInHelpText)
-            $complexMacOSSingleSignOnExtension.Add('TeamIdentifier', $getValue.macOSSingleSignOnExtension.teamIdentifier)
-            $complexMacOSSingleSignOnExtension.Add('TlsForLDAPRequired', $getValue.macOSSingleSignOnExtension.tlsForLDAPRequired)
-            $complexMacOSSingleSignOnExtension.Add('UrlPrefixes', [Array]$getValue.macOSSingleSignOnExtension.urlPrefixes)
-            $complexMacOSSingleSignOnExtension.Add('UsernameLabelCustom', $getValue.macOSSingleSignOnExtension.usernameLabelCustom)
-            $complexMacOSSingleSignOnExtension.Add('UserPrincipalName', $getValue.macOSSingleSignOnExtension.userPrincipalName)
-            $complexMacOSSingleSignOnExtension.Add('UserSetupDelayed', $getValue.macOSSingleSignOnExtension.userSetupDelayed)
-            if ($complexMacOSSingleSignOnExtension.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMacOSSingleSignOnExtension = $null
-            }
-
-            $complexSingleSignOnExtension = [ordered]@{}
-            $complexSingleSignOnExtension.Add('ActiveDirectorySiteCode', $getValue.singleSignOnExtension.activeDirectorySiteCode)
-            $complexSingleSignOnExtension.Add('BlockActiveDirectorySiteAutoDiscovery', $getValue.singleSignOnExtension.blockActiveDirectorySiteAutoDiscovery)
-            $complexSingleSignOnExtension.Add('BlockAutomaticLogin', $getValue.singleSignOnExtension.blockAutomaticLogin)
-            $complexSingleSignOnExtension.Add('CacheName', $getValue.singleSignOnExtension.cacheName)
-            $complexConfigurations = @()
-            foreach ($currentConfigurations in $getValue.singleSignOnExtension.configurations)
-            {
-                $myConfigurations = [ordered]@{}
-                $myConfigurations.Add('Key', $currentConfigurations.key)
-                if ($null -ne $currentConfigurations.'@odata.type')
-                {
-                    $myConfigurations.Add('ODataType', $currentConfigurations.'@odata.type')
-                }
-                $myConfigurations.Add('Value', $currentConfigurations.value)
-                if ($myConfigurations.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexConfigurations += $myConfigurations
-                }
-            }
-            $complexSingleSignOnExtension.Add('Configurations', $complexConfigurations)
-            $complexSingleSignOnExtension.Add('CredentialBundleIdAccessControlList', [Array]$getValue.singleSignOnExtension.credentialBundleIdAccessControlList)
-            $complexSingleSignOnExtension.Add('DomainRealms', [Array]$getValue.singleSignOnExtension.domainRealms)
-            $complexSingleSignOnExtension.Add('Domains', [Array]$getValue.singleSignOnExtension.domains)
-            $complexSingleSignOnExtension.Add('ExtensionIdentifier', $getValue.singleSignOnExtension.extensionIdentifier)
-            $complexSingleSignOnExtension.Add('IsDefaultRealm', $getValue.singleSignOnExtension.isDefaultRealm)
-            if ($null -ne $getValue.singleSignOnExtension.'@odata.type')
-            {
-                $complexSingleSignOnExtension.Add('ODataType', $getValue.singleSignOnExtension.'@odata.type')
-            }
-            $complexSingleSignOnExtension.Add('PasswordBlockModification', $getValue.singleSignOnExtension.passwordBlockModification)
-            $complexSingleSignOnExtension.Add('PasswordChangeUrl', $getValue.singleSignOnExtension.passwordChangeUrl)
-            $complexSingleSignOnExtension.Add('PasswordEnableLocalSync', $getValue.singleSignOnExtension.passwordEnableLocalSync)
-            $complexSingleSignOnExtension.Add('PasswordExpirationDays', $getValue.singleSignOnExtension.passwordExpirationDays)
-            $complexSingleSignOnExtension.Add('PasswordExpirationNotificationDays', $getValue.singleSignOnExtension.passwordExpirationNotificationDays)
-            $complexSingleSignOnExtension.Add('PasswordMinimumAgeDays', $getValue.singleSignOnExtension.passwordMinimumAgeDays)
-            $complexSingleSignOnExtension.Add('PasswordMinimumLength', $getValue.singleSignOnExtension.passwordMinimumLength)
-            $complexSingleSignOnExtension.Add('PasswordPreviousPasswordBlockCount', $getValue.singleSignOnExtension.passwordPreviousPasswordBlockCount)
-            $complexSingleSignOnExtension.Add('PasswordRequireActiveDirectoryComplexity', $getValue.singleSignOnExtension.passwordRequireActiveDirectoryComplexity)
-            $complexSingleSignOnExtension.Add('PasswordRequirementsDescription', $getValue.singleSignOnExtension.passwordRequirementsDescription)
-            $complexSingleSignOnExtension.Add('Realm', $getValue.singleSignOnExtension.realm)
-            $complexSingleSignOnExtension.Add('RequireUserPresence', $getValue.singleSignOnExtension.requireUserPresence)
-            $complexSingleSignOnExtension.Add('TeamIdentifier', $getValue.singleSignOnExtension.teamIdentifier)
-            $complexSingleSignOnExtension.Add('UrlPrefixes', [Array]$getValue.singleSignOnExtension.urlPrefixes)
-            $complexSingleSignOnExtension.Add('UserPrincipalName', $getValue.singleSignOnExtension.userPrincipalName)
-            if ($complexSingleSignOnExtension.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexSingleSignOnExtension = $null
-            }
+            $complexMacOSSingleSignOnExtension = $this.GetComplexValue($getValue, 'MacOSSingleSignOnExtension')
+            $complexMacOSSingleSignOnExtension.PreferredKDCs = [System.Array]($getValue.macOSSingleSignOnExtension.preferredKDCs | Select-Object -Unique)
 
             $result = @{
                 AdminShowHostInfo                        = $getValue.adminShowHostInfo
-                AirPrintDestinations                     = [Array]$complexAirPrintDestinations
-                AppAssociatedDomains                     = [Array]$complexAppAssociatedDomains
-                AssociatedDomains                        = [Array]$complexAssociatedDomains
+                AirPrintDestinations                     = $this.GetComplexValue($getValue, 'AirPrintDestinations')
+                AppAssociatedDomains                     = $this.GetComplexValue($getValue, 'AppAssociatedDomains')
+                AssociatedDomains                        = $this.GetComplexValue($getValue, 'AssociatedDomains')
                 AuthorizedUsersListHidden                = $getValue.authorizedUsersListHidden
                 AuthorizedUsersListHideAdminUsers        = $getValue.authorizedUsersListHideAdminUsers
                 AuthorizedUsersListHideLocalUsers        = $getValue.authorizedUsersListHideLocalUsers
                 AuthorizedUsersListHideMobileAccounts    = $getValue.authorizedUsersListHideMobileAccounts
                 AuthorizedUsersListIncludeNetworkUsers   = $getValue.authorizedUsersListIncludeNetworkUsers
                 AuthorizedUsersListShowOtherManagedUsers = $getValue.authorizedUsersListShowOtherManagedUsers
-                AutoLaunchItems                          = [Array]$complexAutoLaunchItems
+                AutoLaunchItems                          = $this.GetComplexValue($getValue, 'AutoLaunchItems')
                 ConsoleAccessDisabled                    = $getValue.consoleAccessDisabled
                 ContentCachingBlockDeletion              = $getValue.contentCachingBlockDeletion
-                ContentCachingClientListenRanges         = [Array]$complexContentCachingClientListenRanges
+                ContentCachingClientListenRanges         = $this.GetComplexValue($getValue, 'ContentCachingClientListenRanges')
                 ContentCachingClientPolicy               = $getValue.contentCachingClientPolicy
                 ContentCachingDataPath                   = $getValue.contentCachingDataPath
                 ContentCachingDisableConnectionSharing   = $getValue.contentCachingDisableConnectionSharing
@@ -543,11 +320,11 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
                 ContentCachingMaxSizeBytes               = $getValue.contentCachingMaxSizeBytes
                 ContentCachingParents                    = $getValue.contentCachingParents
                 ContentCachingParentSelectionPolicy      = $getValue.contentCachingParentSelectionPolicy
-                ContentCachingPeerFilterRanges           = [Array]$complexContentCachingPeerFilterRanges
-                ContentCachingPeerListenRanges           = [Array]$complexContentCachingPeerListenRanges
+                ContentCachingPeerFilterRanges           = $this.GetComplexValue($getValue, 'ContentCachingPeerFilterRanges')
+                ContentCachingPeerListenRanges           = $this.GetComplexValue($getValue, 'ContentCachingPeerListenRanges')
                 ContentCachingPeerPolicy                 = $getValue.contentCachingPeerPolicy
                 ContentCachingPort                       = $getValue.contentCachingPort
-                ContentCachingPublicRanges               = [Array]$complexContentCachingPublicRanges
+                ContentCachingPublicRanges               = $this.GetComplexValue($getValue, 'ContentCachingPublicRanges')
                 ContentCachingShowAlerts                 = $getValue.contentCachingShowAlerts
                 ContentCachingType                       = $getValue.contentCachingType
                 Description                              = $getValue.Description
@@ -563,7 +340,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
                 ScreenLockDisableImmediate               = $getValue.screenLockDisableImmediate
                 ShutDownDisabled                         = $getValue.shutDownDisabled
                 ShutDownDisabledWhileLoggedIn            = $getValue.shutDownDisabledWhileLoggedIn
-                SingleSignOnExtension                    = $complexSingleSignOnExtension
+                SingleSignOnExtension                    = $this.GetComplexValue($getValue, 'SingleSignOnExtension')
                 SleepDisabled                            = $getValue.sleepDisabled
                 Ensure                                   = 'Present'
             }

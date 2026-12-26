@@ -700,116 +700,6 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
 
             Write-Verbose -Message "Found something with id {$($this.id)}"
 
-            $complexAndroidDeviceOwnerDelegatedScopeAppSettings = @()
-            $currentValueArray = $getValue.androidDeviceOwnerDelegatedScopeAppSettings
-            if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
-            {
-                foreach ($currentValue in $currentValueArray)
-                {
-                    $complexAppDetail = [ordered]@{}
-                    $currentChildValue = $currentValue.appDetail
-                    if ($null -ne $currentChildValue)
-                    {
-                        $complexAppDetail.Add('appId', $currentChildValue.appId)
-                        $complexAppDetail.Add('publisher', $currentChildValue.publisher)
-                        $complexAppDetail.Add('appStoreUrl', $currentChildValue.appStoreUrl)
-                        $complexAppDetail.Add('name', $currentChildValue.name)
-                        $complexAppDetail.Add('odataType', $currentChildValue.'@odata.type')
-                    }
-                    if ($complexAppDetail.Values.Where({ $null -ne $_ }).Count -eq 0)
-                    {
-                        $complexAppDetail = $null
-                    }
-
-                    $currentHash = [ordered]@{}
-                    $currentHash.Add('appDetail', $complexAppDetail)
-                    $currentHash.Add('appScopes', $currentValue.appScopes)
-                    $complexAndroidDeviceOwnerDelegatedScopeAppSettings += $currentHash
-                }
-            }
-
-            $complexAzureAdSharedDeviceDataClearApps = @()
-            $currentValueArray = $getValue.azureAdSharedDeviceDataClearApps
-            if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
-            {
-                foreach ($currentValue in $currentValueArray)
-                {
-                    $currentHash = @{
-                        appId       = $currentValue.appId
-                        publisher   = $currentValue.publisher
-                        appStoreUrl = $currentValue.appStoreUrl
-                        name        = $currentValue.name
-                        odataType   = $currentValue.'@odata.type'
-                    }
-                    $complexAzureAdSharedDeviceDataClearApps += $currentHash
-                }
-            }
-
-            $complexDetailedHelpText = [ordered]@{}
-            $currentValue = $getValue.detailedHelpText
-            if ($null -ne $currentValue)
-            {
-                $complexDetailedHelpText.Add('DefaultMessage', $currentValue.defaultMessage)
-                $complexLocalizedMessages = @()
-                $currentValueArray = $currentValue.localizedMessages
-                if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
-                {
-                    foreach ($currentChildValue in $currentValueArray)
-                    {
-                        $currentHash = @{
-                            Name  = $currentChildValue.name
-                            Value = $currentChildValue.value
-                        }
-                        $complexLocalizedMessages += $currentHash
-                    }
-                }
-                $complexDetailedHelpText.Add('LocalizedMessages', $complexLocalizedMessages)
-            }
-            if ($complexDetailedHelpText.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDetailedHelpText = $null
-            }
-
-            $complexDeviceOwnerLockScreenMessage = [ordered]@{}
-            $currentValue = $getValue.deviceOwnerLockScreenMessage
-            if ($null -ne $currentValue)
-            {
-                $complexDeviceOwnerLockScreenMessage.Add('DefaultMessage', $currentValue.defaultMessage)
-                $complexLocalizedMessages = @()
-                $currentValueArray = $currentValue.localizedMessages
-                if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
-                {
-                    foreach ($currentChildValue in $currentValueArray)
-                    {
-                        $currentHash = @{
-                            Name  = $currentChildValue.name
-                            Value = $currentChildValue.value
-                        }
-                        $complexLocalizedMessages += $currentHash
-                    }
-                }
-                $complexDeviceOwnerLockScreenMessage.Add('LocalizedMessages', $complexLocalizedMessages)
-            }
-            if ($complexDeviceOwnerLockScreenMessage.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceOwnerLockScreenMessage = $null
-            }
-
-            $complexGlobalProxy = [ordered]@{}
-            $currentValue = $getValue.globalProxy
-            if ($null -ne $currentValue)
-            {
-                $complexGlobalProxy.Add('ProxyAutoConfigURL', $currentValue.proxyAutoConfigURL)
-                $complexGlobalProxy.Add('ExcludedHosts', $currentValue.excludedHosts)
-                $complexGlobalProxy.Add('Host', $currentValue.host)
-                $complexGlobalProxy.Add('Port', $currentValue.port)
-                $complexGlobalProxy.Add('oDataType', $currentValue.'@odata.type')
-            }
-            if ($complexGlobalProxy.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexGlobalProxy = $null
-            }
-
             $complexKioskModeAppPositions = @()
             foreach ($currentValue in $getValue.kioskModeAppPositions)
             {
@@ -828,101 +718,22 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 $complexKioskModeAppPositions += $currentHash
             }
 
-            $complexKioskModeManagedFolders = @()
-            foreach ($currentValue in $getValue.kioskModeManagedFolders)
+            $complexDetailedHelpText = $null
+            if ($null -ne $getValue.detailedHelpText)
             {
-                $currentHash = [ordered]@{}
-                $currentHash.Add('folderIdentifier', $currentValue.folderIdentifier)
-                $currentHash.Add('folderName', $currentValue.folderName)
-                $currentHash.Add('items', $this.GetKioskModeFolderItems($currentValue.items))
-                $complexKioskModeManagedFolders += $currentHash
+                $complexDetailedHelpText = $this.GetComplexValue($getValue, 'DetailedHelpText')
             }
 
-            $complexKioskModeApps = @()
-            $currentValueArray = $getValue.kioskModeApps
-            if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
+            $complexDeviceOwnerLockScreenMessage = $null
+            if ($null -ne $getValue.deviceOwnerLockScreenMessage)
             {
-                foreach ($currentValue in $currentValueArray)
-                {
-                    $currentHash = [ordered]@{}
-                    $currentHash.Add('AppId', $currentValue.appId)
-                    $currentHash.Add('Publisher', $currentValue.publisher)
-                    $currentHash.Add('AppStoreUrl', $currentValue.appStoreUrl)
-                    $currentHash.Add('Name', $currentValue.name)
-                    $currentHash.Add('oDataType', $currentValue.'@odata.type')
-                    $complexKioskModeApps += $currentHash
-                }
+                $complexDeviceOwnerLockScreenMessage = $this.GetComplexValue($getValue, 'DeviceOwnerLockScreenMessage')
             }
 
-            $complexKioskModeManagedHomeScreenAppSettings = @()
-            $currentValueArray = $getValue.kioskModeManagedHomeScreenAppSettings
-            if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
+            $complexShortHelpText = $null
+            if ($null -ne $getValue.shortHelpText)
             {
-                foreach ($currentValue in $currentValueArray)
-                {
-                    $currentHash = [ordered]@{}
-                    $currentHash.Add('ClassName', $currentValue.className)
-                    $currentHash.Add('OfflineAppAccessEnabled', $currentValue.offlineAppAccessEnabled)
-                    $currentHash.Add('Package', $currentValue.package)
-                    $currentHash.Add('PreSignInAppAccessEnabled', $currentValue.preSignInAppAccessEnabled)
-                    $complexKioskModeManagedHomeScreenAppSettings += $currentHash
-                }
-            }
-
-            $complexPersonalProfilePersonalApplications = @()
-            $currentValueArray = $getValue.personalProfilePersonalApplications
-            if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
-            {
-                foreach ($currentValue in $currentValueArray)
-                {
-                    $currentHash = [ordered]@{}
-                    $currentHash.Add('AppId', $currentValue.appId)
-                    $currentHash.Add('Publisher', $currentValue.publisher)
-                    $currentHash.Add('AppStoreUrl', $currentValue.appStoreUrl)
-                    $currentHash.Add('Name', $currentValue.name)
-                    $currentHash.Add('oDataType', $currentValue.'@odata.type')
-                    $complexPersonalProfilePersonalApplications += $currentHash
-                }
-            }
-
-            $complexShortHelpText = [ordered]@{}
-            $currentValue = $getValue.shortHelpText
-            if ($null -ne $currentValue)
-            {
-                $complexShortHelpText.Add('DefaultMessage', $currentValue.defaultMessage)
-                $complexLocalizedMessages = @()
-                $currentValueArray = $currentValue.localizedMessages
-                if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
-                {
-                    foreach ($currentChildValue in $currentValueArray)
-                    {
-                        $currentHash = @{
-                            Name  = $currentChildValue.name
-                            Value = $currentChildValue.value
-                        }
-                        $complexLocalizedMessages += $currentHash
-                    }
-                }
-                $complexShortHelpText.Add('LocalizedMessages', $complexLocalizedMessages)
-            }
-            if ($complexShortHelpText.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexShortHelpText = $null
-            }
-
-            $complexSystemUpdateFreezePeriods = @()
-            $currentValueArray = $getValue.systemUpdateFreezePeriods
-            if ($null -ne $currentValueArray -and $currentValueArray.Count -gt 0)
-            {
-                foreach ($currentValue in $currentValueArray)
-                {
-                    $currentHash = @{}
-                    $currentHash.Add('StartDay', $currentValue.startDay)
-                    $currentHash.Add('EndDay', $currentValue.endDay)
-                    $currentHash.Add('StartMonth', $currentValue.startMonth)
-                    $currentHash.Add('EndMonth', $currentValue.endMonth)
-                    $complexSystemUpdateFreezePeriods += $currentHash
-                }
+                $complexShortHelpText = $this.GetComplexValue($getValue, 'ShortHelpText')
             }
 
             $results = @{
@@ -932,12 +743,12 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 DisplayName                                              = $getValue.DisplayName
                 RoleScopeTagIds                                          = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 AccountsBlockModification                                = $getValue.accountsBlockModification
-                AndroidDeviceOwnerDelegatedScopeAppSettings              = $complexAndroidDeviceOwnerDelegatedScopeAppSettings
+                AndroidDeviceOwnerDelegatedScopeAppSettings              = $this.GetComplexValue($getValue, 'AndroidDeviceOwnerDelegatedScopeAppSettings')
                 AppsAllowInstallFromUnknownSources                       = $getValue.appsAllowInstallFromUnknownSources
                 AppsAutoUpdatePolicy                                     = $getValue.appsAutoUpdatePolicy
                 AppsDefaultPermissionPolicy                              = $getValue.appsDefaultPermissionPolicy
                 AppsRecommendSkippingFirstUseHints                       = $getValue.appsRecommendSkippingFirstUseHints
-                AzureAdSharedDeviceDataClearApps                         = $complexAzureAdSharedDeviceDataClearApps
+                AzureAdSharedDeviceDataClearApps                         = $this.GetComplexValue($getValue, 'AzureAdSharedDeviceDataClearApps')
                 BluetoothBlockConfiguration                              = $getValue.bluetoothBlockConfiguration
                 BluetoothBlockContactSharing                             = $getValue.bluetoothBlockContactSharing
                 CameraBlocked                                            = $getValue.cameraBlocked
@@ -954,7 +765,7 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 EnrollmentProfile                                        = $getValue.enrollmentProfile
                 FactoryResetBlocked                                      = $getValue.factoryResetBlocked
                 FactoryResetDeviceAdministratorEmails                    = $getValue.factoryResetDeviceAdministratorEmails
-                GlobalProxy                                              = $complexGlobalProxy
+                GlobalProxy                                              = $this.GetComplexValue($getValue, 'GlobalProxy')
                 GoogleAccountsBlocked                                    = $getValue.googleAccountsBlocked
                 KioskCustomizationDeviceSettingsBlocked                  = $getValue.kioskCustomizationDeviceSettingsBlocked
                 KioskCustomizationPowerButtonActionsBlocked              = $getValue.kioskCustomizationPowerButtonActionsBlocked
@@ -963,7 +774,7 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 KioskCustomizationSystemNavigation                       = $getValue.kioskCustomizationSystemNavigation
                 KioskModeAppOrderEnabled                                 = $getValue.kioskModeAppOrderEnabled
                 KioskModeAppPositions                                    = $complexKioskModeAppPositions
-                KioskModeApps                                            = $complexKioskModeApps
+                KioskModeApps                                            = $this.GetComplexValue($getValue, 'KioskModeApps')
                 KioskModeAppsInFolderOrderedByName                       = $getValue.kioskModeAppsInFolderOrderedByName
                 KioskModeBluetoothConfigurationEnabled                   = $getValue.kioskModeBluetoothConfigurationEnabled
                 KioskModeDebugMenuEasyAccessEnabled                      = $getValue.kioskModeDebugMenuEasyAccessEnabled
@@ -974,8 +785,8 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 KioskModeGridWidth                                       = $getValue.kioskModeGridWidth
                 KioskModeIconSize                                        = $getValue.kioskModeIconSize
                 KioskModeLockHomeScreen                                  = $getValue.kioskModeLockHomeScreen
-                KioskModeManagedFolders                                  = $complexKioskModeManagedFolders
-                KioskModeManagedHomeScreenAppSettings                    = $complexKioskModeManagedHomeScreenAppSettings
+                KioskModeManagedFolders                                  = $this.GetComplexValue($getValue, 'KioskModeManagedFolders')
+                KioskModeManagedHomeScreenAppSettings                    = $this.GetComplexValue($getValue, 'KioskModeManagedHomeScreenAppSettings')
                 KioskModeManagedHomeScreenAutoSignout                    = $getValue.kioskModeManagedHomeScreenAutoSignout
                 KioskModeManagedHomeScreenInactiveSignOutDelayInSeconds  = $getValue.kioskModeManagedHomeScreenInactiveSignOutDelayInSeconds
                 KioskModeManagedHomeScreenInactiveSignOutNoticeInSeconds = $getValue.kioskModeManagedHomeScreenInactiveSignOutNoticeInSeconds
@@ -1032,7 +843,7 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 PasswordSignInFailureCountBeforeFactoryReset             = $getValue.passwordSignInFailureCountBeforeFactoryReset
                 PersonalProfileAppsAllowInstallFromUnknownSources        = $getValue.personalProfileAppsAllowInstallFromUnknownSources
                 PersonalProfileCameraBlocked                             = $getValue.personalProfileCameraBlocked
-                PersonalProfilePersonalApplications                      = $complexPersonalProfilePersonalApplications
+                PersonalProfilePersonalApplications                      = $this.GetComplexValue($getValue, 'PersonalProfilePersonalApplications')
                 PersonalProfilePlayStoreMode                             = $getValue.personalProfilePlayStoreMode
                 PersonalProfileScreenCaptureBlocked                      = $getValue.personalProfileScreenCaptureBlocked
                 PlayStoreMode                                            = $getValue.playStoreMode
@@ -1047,7 +858,7 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 StorageAllowUsb                                          = $getValue.storageAllowUsb
                 StorageBlockExternalMedia                                = $getValue.storageBlockExternalMedia
                 StorageBlockUsbFileTransfer                              = $getValue.storageBlockUsbFileTransfer
-                SystemUpdateFreezePeriods                                = $complexSystemUpdateFreezePeriods
+                SystemUpdateFreezePeriods                                = $this.GetComplexValue($getValue, 'SystemUpdateFreezePeriods')
                 SystemUpdateInstallType                                  = $getValue.systemUpdateInstallType
                 SystemUpdateWindowEndMinutesAfterMidnight                = $getValue.systemUpdateWindowEndMinutesAfterMidnight
                 SystemUpdateWindowStartMinutesAfterMidnight              = $getValue.systemUpdateWindowStartMinutesAfterMidnight
@@ -1295,23 +1106,6 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
 
         # Every code path must return in a method with a declared return type.
         return ''
-    }
-
-    hidden [System.Object[]] GetKioskModeFolderItems([System.Object[]] $FolderItems)
-    {
-        $complexItems = @()
-        foreach ($folderItem in $FolderItems)
-        {
-            $currentHash = [ordered]@{}
-            $currentHash.Add('odataType', $folderItem.'@odata.type')
-            $currentHash.Add('className', $folderItem.className)
-            $currentHash.Add('package', $folderItem.package)
-            $currentHash.Add('label', $folderItem.label)
-            $currentHash.Add('link', $folderItem.link)
-            $complexItems += $currentHash
-        }
-
-        return $complexItems
     }
 }
 

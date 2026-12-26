@@ -213,184 +213,10 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
             Write-Verbose -Message "An Intune Windows Information Protection Policy for Windows10 Mdm Enrolled with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
 
             #region resource generator code
-            $complexDataRecoveryCertificate = [ordered]@{}
-            $complexDataRecoveryCertificate.Add('Certificate', $getValue.DataRecoveryCertificate.certificate)
-            $complexDataRecoveryCertificate.Add('Description', $getValue.DataRecoveryCertificate.description)
-            if ($null -ne $getValue.DataRecoveryCertificate.expirationDateTime)
+            $complexDataRecoveryCertificate = $this.GetComplexValue($getValue, 'DataRecoveryCertificate')
+            if ($null -ne $complexDataRecoveryCertificate.ExpirationDateTime)
             {
-                $complexDataRecoveryCertificate.Add('ExpirationDateTime', ([DateTimeOffset]$getValue.DataRecoveryCertificate.expirationDateTime).ToString('o'))
-            }
-            $complexDataRecoveryCertificate.Add('SubjectName', $getValue.DataRecoveryCertificate.subjectName)
-            if ($complexDataRecoveryCertificate.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDataRecoveryCertificate = $null
-            }
-
-            $complexEnterpriseInternalProxyServers = @()
-            foreach ($currentEnterpriseInternalProxyServers in $getValue.enterpriseInternalProxyServers)
-            {
-                $myEnterpriseInternalProxyServers = [ordered]@{}
-                $myEnterpriseInternalProxyServers.Add('DisplayName', $currentEnterpriseInternalProxyServers.displayName)
-                $myEnterpriseInternalProxyServers.Add('Resources', $currentEnterpriseInternalProxyServers.resources)
-                if ($myEnterpriseInternalProxyServers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseInternalProxyServers += $myEnterpriseInternalProxyServers
-                }
-            }
-
-            $complexEnterpriseIPRanges = @()
-            foreach ($currentEnterpriseIPRanges in $getValue.enterpriseIPRanges)
-            {
-                $myEnterpriseIPRanges = [ordered]@{}
-                $myEnterpriseIPRanges.Add('DisplayName', $currentEnterpriseIPRanges.displayName)
-                $complexRanges = @()
-                foreach ($currentRanges in $currentEnterpriseIPRanges.ranges)
-                {
-                    $myRanges = [ordered]@{}
-                    $myRanges.Add('CidrAddress', $currentRanges.cidrAddress)
-                    $myRanges.Add('LowerAddress', $currentRanges.lowerAddress)
-                    $myRanges.Add('UpperAddress', $currentRanges.upperAddress)
-                    if ($null -ne $currentRanges.'@odata.type')
-                    {
-                        $myRanges.Add('odataType', $currentRanges.'@odata.type')
-                    }
-                    if ($myRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexRanges += $myRanges
-                    }
-                }
-                $myEnterpriseIPRanges.Add('Ranges', $complexRanges)
-                if ($myEnterpriseIPRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseIPRanges += $myEnterpriseIPRanges
-                }
-            }
-
-            $complexEnterpriseNetworkDomainNames = @()
-            foreach ($currentEnterpriseNetworkDomainNames in $getValue.enterpriseNetworkDomainNames)
-            {
-                $myEnterpriseNetworkDomainNames = [ordered]@{}
-                $myEnterpriseNetworkDomainNames.Add('DisplayName', $currentEnterpriseNetworkDomainNames.displayName)
-                $myEnterpriseNetworkDomainNames.Add('Resources', $currentEnterpriseNetworkDomainNames.resources)
-                if ($myEnterpriseNetworkDomainNames.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseNetworkDomainNames += $myEnterpriseNetworkDomainNames
-                }
-            }
-
-            $complexEnterpriseProtectedDomainNames = @()
-            foreach ($currentEnterpriseProtectedDomainNames in $getValue.enterpriseProtectedDomainNames)
-            {
-                $myEnterpriseProtectedDomainNames = [ordered]@{}
-                $myEnterpriseProtectedDomainNames.Add('DisplayName', $currentEnterpriseProtectedDomainNames.displayName)
-                $myEnterpriseProtectedDomainNames.Add('Resources', $currentEnterpriseProtectedDomainNames.resources)
-                if ($myEnterpriseProtectedDomainNames.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseProtectedDomainNames += $myEnterpriseProtectedDomainNames
-                }
-            }
-
-            $complexEnterpriseProxiedDomains = @()
-            foreach ($currentEnterpriseProxiedDomains in $getValue.enterpriseProxiedDomains)
-            {
-                $myEnterpriseProxiedDomains = [ordered]@{}
-                $myEnterpriseProxiedDomains.Add('DisplayName', $currentEnterpriseProxiedDomains.displayName)
-                $complexProxiedDomains = @()
-                foreach ($currentProxiedDomains in $currentEnterpriseProxiedDomains.proxiedDomains)
-                {
-                    $myProxiedDomains = [ordered]@{}
-                    $myProxiedDomains.Add('IpAddressOrFQDN', $currentProxiedDomains.ipAddressOrFQDN)
-                    $myProxiedDomains.Add('Proxy', $currentProxiedDomains.proxy)
-                    if ($myProxiedDomains.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexProxiedDomains += $myProxiedDomains
-                    }
-                }
-                $myEnterpriseProxiedDomains.Add('ProxiedDomains', $complexProxiedDomains)
-                if ($myEnterpriseProxiedDomains.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseProxiedDomains += $myEnterpriseProxiedDomains
-                }
-            }
-
-            $complexEnterpriseProxyServers = @()
-            foreach ($currentEnterpriseProxyServers in $getValue.enterpriseProxyServers)
-            {
-                $myEnterpriseProxyServers = [ordered]@{}
-                $myEnterpriseProxyServers.Add('DisplayName', $currentEnterpriseProxyServers.displayName)
-                $myEnterpriseProxyServers.Add('Resources', $currentEnterpriseProxyServers.resources)
-                if ($myEnterpriseProxyServers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseProxyServers += $myEnterpriseProxyServers
-                }
-            }
-
-            $complexExemptApps = @()
-            foreach ($currentExemptApps in $getValue.exemptApps)
-            {
-                $myExemptApps = [ordered]@{}
-                $myExemptApps.Add('Denied', $currentExemptApps.denied)
-                $myExemptApps.Add('Description', $currentExemptApps.description)
-                $myExemptApps.Add('DisplayName', $currentExemptApps.displayName)
-                $myExemptApps.Add('ProductName', $currentExemptApps.productName)
-                $myExemptApps.Add('PublisherName', $currentExemptApps.publisherName)
-                $myExemptApps.Add('BinaryName', $currentExemptApps.binaryName)
-                $myExemptApps.Add('BinaryVersionHigh', $currentExemptApps.binaryVersionHigh)
-                $myExemptApps.Add('BinaryVersionLow', $currentExemptApps.binaryVersionLow)
-                if ($null -ne $currentExemptApps.'@odata.type')
-                {
-                    $myExemptApps.Add('odataType', $currentExemptApps.'@odata.type')
-                }
-                if ($myExemptApps.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExemptApps += $myExemptApps
-                }
-            }
-
-            $complexNeutralDomainResources = @()
-            foreach ($currentNeutralDomainResources in $getValue.neutralDomainResources)
-            {
-                $myNeutralDomainResources = [ordered]@{}
-                $myNeutralDomainResources.Add('DisplayName', $currentNeutralDomainResources.displayName)
-                $myNeutralDomainResources.Add('Resources', $currentNeutralDomainResources.resources)
-                if ($myNeutralDomainResources.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexNeutralDomainResources += $myNeutralDomainResources
-                }
-            }
-
-            $complexProtectedApps = @()
-            foreach ($currentProtectedApps in $getValue.protectedApps)
-            {
-                $myProtectedApps = [ordered]@{}
-                $myProtectedApps.Add('Denied', $currentProtectedApps.denied)
-                $myProtectedApps.Add('Description', $currentProtectedApps.description)
-                $myProtectedApps.Add('DisplayName', $currentProtectedApps.displayName)
-                $myProtectedApps.Add('ProductName', $currentProtectedApps.productName)
-                $myProtectedApps.Add('PublisherName', $currentProtectedApps.publisherName)
-                $myProtectedApps.Add('BinaryName', $currentProtectedApps.binaryName)
-                $myProtectedApps.Add('BinaryVersionHigh', $currentProtectedApps.binaryVersionHigh)
-                $myProtectedApps.Add('BinaryVersionLow', $currentProtectedApps.binaryVersionLow)
-                if ($null -ne $currentProtectedApps.'@odata.type')
-                {
-                    $myProtectedApps.Add('odataType', $currentProtectedApps.'@odata.type')
-                }
-                if ($myProtectedApps.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexProtectedApps += $myProtectedApps
-                }
-            }
-
-            $complexSmbAutoEncryptedFileExtensions = @()
-            foreach ($currentSmbAutoEncryptedFileExtensions in $getValue.smbAutoEncryptedFileExtensions)
-            {
-                $mySmbAutoEncryptedFileExtensions = [ordered]@{}
-                $mySmbAutoEncryptedFileExtensions.Add('DisplayName', $currentSmbAutoEncryptedFileExtensions.displayName)
-                $mySmbAutoEncryptedFileExtensions.Add('Resources', $currentSmbAutoEncryptedFileExtensions.resources)
-                if ($mySmbAutoEncryptedFileExtensions.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexSmbAutoEncryptedFileExtensions += $mySmbAutoEncryptedFileExtensions
-                }
+                $complexDataRecoveryCertificate.ExpirationDateTime = ([System.DateTimeOffset]$complexDataRecoveryCertificate.ExpirationDateTime).ToString('o')
             }
             #endregion
 
@@ -400,23 +226,23 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
                 DataRecoveryCertificate                = $complexDataRecoveryCertificate
                 EnforcementLevel                       = $getValue.EnforcementLevel
                 EnterpriseDomain                       = $getValue.EnterpriseDomain
-                EnterpriseInternalProxyServers         = $complexEnterpriseInternalProxyServers
-                EnterpriseIPRanges                     = $complexEnterpriseIPRanges
+                EnterpriseInternalProxyServers         = $this.GetComplexValue($getValue, 'EnterpriseInternalProxyServers')
+                EnterpriseIPRanges                     = $this.GetComplexValue($getValue, 'EnterpriseIPRanges')
                 EnterpriseIPRangesAreAuthoritative     = $getValue.EnterpriseIPRangesAreAuthoritative
-                EnterpriseNetworkDomainNames           = $complexEnterpriseNetworkDomainNames
-                EnterpriseProtectedDomainNames         = $complexEnterpriseProtectedDomainNames
-                EnterpriseProxiedDomains               = $complexEnterpriseProxiedDomains
-                EnterpriseProxyServers                 = $complexEnterpriseProxyServers
+                EnterpriseNetworkDomainNames           = $this.GetComplexValue($getValue, 'EnterpriseNetworkDomainNames')
+                EnterpriseProtectedDomainNames         = $this.GetComplexValue($getValue, 'EnterpriseProtectedDomainNames')
+                EnterpriseProxiedDomains               = $this.GetComplexValue($getValue, 'EnterpriseProxiedDomains')
+                EnterpriseProxyServers                 = $this.GetComplexValue($getValue, 'EnterpriseProxyServers')
                 EnterpriseProxyServersAreAuthoritative = $getValue.EnterpriseProxyServersAreAuthoritative
-                ExemptApps                             = $complexExemptApps
+                ExemptApps                             = $this.GetComplexValue($getValue, 'ExemptApps')
                 IconsVisible                           = $getValue.IconsVisible
                 IndexingEncryptedStoresOrItemsBlocked  = $getValue.IndexingEncryptedStoresOrItemsBlocked
-                NeutralDomainResources                 = $complexNeutralDomainResources
-                ProtectedApps                          = $complexProtectedApps
+                NeutralDomainResources                 = $this.GetComplexValue($getValue, 'NeutralDomainResources')
+                ProtectedApps                          = $this.GetComplexValue($getValue, 'ProtectedApps')
                 ProtectionUnderLockConfigRequired      = $getValue.ProtectionUnderLockConfigRequired
                 RevokeOnUnenrollDisabled               = $getValue.RevokeOnUnenrollDisabled
                 RightsManagementServicesTemplateId     = $getValue.RightsManagementServicesTemplateId
-                SmbAutoEncryptedFileExtensions         = $complexSmbAutoEncryptedFileExtensions
+                SmbAutoEncryptedFileExtensions         = $this.GetComplexValue($getValue, 'SmbAutoEncryptedFileExtensions')
                 Description                            = $getValue.Description
                 DisplayName                            = $getValue.DisplayName
                 Id                                     = $getValue.Id
