@@ -76,7 +76,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Filtering Policy Rule with Id {$($this.Id)} and Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Filtering Policy Rule with Id {$($this.Id)}, Name {$($this.Name)} and Policy {$($this.Policy)}"
 
         try
         {
@@ -112,6 +112,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Entra ID Filtering Policy Rule with Id {$($this.Id)}, Name {$($this.Name)} and Policy {$($this.Policy)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -132,6 +133,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Entra ID Filtering Policy Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
             $results = @{
                 Name         = $instance.Name
                 Policy       = $this.Policy
@@ -159,7 +161,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for the Azure AD Filtering Policy Rule with Id {$($this.Id)} and Name {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Filtering Policy Rule with Id {$($this.Id)}, Name {$($this.Name)} and Policy {$($this.Policy)}"
 
         Confirm-M365DSCDependencies
 
@@ -206,6 +208,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Filtering Policy Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
             Write-Verbose -Message "Creating new Filtering Policy Rule {$($this.Name)} with:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
             New-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id `
                 -BodyParameter $instanceParams
@@ -213,6 +216,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Filtering Policy Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
             $instanceParams.Remove('ruleType') | Out-Null
             Write-Verbose -Message "Updating Filtering Policy Rule {$($this.Name)} with:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
             Update-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id `
@@ -222,7 +226,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Filtering Policy Rule {$($this.Name)}"
+            Write-Verbose -Message "Removing the Entra ID Filtering Policy Rule with Name {$($this.Name)} and Policy {$($this.Policy)}"
             Remove-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id `
                 -PolicyRuleId $currentInstance.Id
         }

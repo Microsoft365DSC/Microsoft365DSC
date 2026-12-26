@@ -91,7 +91,7 @@ class DefenderRoleDefinition : M365DSCResourceBase
                 }
                 if ($null -eq $definition -or $definition.Length -eq 0)
                 {
-                    Write-Verbose -Message "No Defender Role Definition {$($this.Id)} was found by Identity. Trying to retrieve by DisplayName"
+                    Write-Verbose -Message "Could not find the Defender Role Definition with Id {$($this.Id)}"
                     $uri = "/beta/roleManagement/defender/roleDefinitions/?`$filter=displayName eq '$($this.DisplayName -replace "'", "''")'"
                     $response = Invoke-M365DSCGraphRequest -Method GET -Uri $uri -ErrorAction SilentlyContinue
                     [Array]$definition = $response.value
@@ -103,7 +103,7 @@ class DefenderRoleDefinition : M365DSCResourceBase
                 }
                 elseif ($null -eq $definition -or $definition.Length -eq 0)
                 {
-                    Write-Verbose -Message "No Defender Role Definition {$($this.DisplayName)} was found by Display Name. Instance doesn't exist."
+                    Write-Verbose -Message "Could not find the Defender Role Definition with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -122,6 +122,7 @@ class DefenderRoleDefinition : M365DSCResourceBase
                 )
             }
 
+            Write-Verbose -Message "Found the Defender Role Definition with DisplayName {$($this.DisplayName)}"
             $result = @{
                 Id              = $definition.Id
                 DisplayName     = $definition.DisplayName
@@ -157,7 +158,7 @@ class DefenderRoleDefinition : M365DSCResourceBase
         $currentDefinition = $this.Get().ToHashtable()
         if ($this.Ensure -eq 'Present' -and $currentDefinition.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Defender Role Definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Defender Role Definition with DisplayName {$($this.DisplayName)}"
 
             $newParams = @{
                 displayName = $this.DisplayName
@@ -174,7 +175,7 @@ class DefenderRoleDefinition : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentDefinition.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Defender Role Definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Defender Role Definition with DisplayName {$($this.DisplayName)}"
 
             $updateParams = @{
                 displayName = $this.DisplayName
@@ -191,7 +192,7 @@ class DefenderRoleDefinition : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentDefinition.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Defender Role Definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Defender Role Definition with DisplayName {$($this.DisplayName)}"
             $uri = "/beta/roleManagement/defender/roleDefinitions/$($currentDefinition.Id)"
             $response = Invoke-M365DSCGraphRequest -Method DELETE -Uri $uri
         }

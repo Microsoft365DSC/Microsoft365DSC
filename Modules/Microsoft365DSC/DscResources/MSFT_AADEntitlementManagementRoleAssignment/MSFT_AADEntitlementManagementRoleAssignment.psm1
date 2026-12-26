@@ -77,7 +77,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Entitlement Management Role Assignment for Principal {$($this.Principal)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
         try
         {
@@ -132,7 +132,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message 'No existing assignments were found'
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -152,7 +152,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Found existing role assignment with ID {$($getValue.id)}."
+            Write-Verbose -Message "Found the Entra ID Entitlement Management Role Assignment with Id {$($getValue.id)}, Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
             $results = @{
                 Id               = $getValue.Id
@@ -182,7 +182,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Entitlement Management Role Assignment for Principal {$($this.Principal)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
         Confirm-M365DSCDependencies
 
@@ -247,15 +247,16 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $setParameters.Remove('Id') | Out-Null
-            Write-Verbose -Message "Creating a new Entitlement Management Role Assignment for Principal {$($this.Principal)} with Role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Creating the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
             New-MgBetaRoleManagementEntitlementManagementRoleAssignment -BodyParameter $setParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Entitlement Management Role Assignments cannot be updated.'
+            Write-Verbose -Message "Updating the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
             Remove-MgBetaRoleManagementEntitlementManagementRoleAssignment -UnifiedRoleAssignmentId $currentInstance.Id
         }
     }

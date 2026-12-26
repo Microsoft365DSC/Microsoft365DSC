@@ -161,7 +161,7 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Enrollment Configuration for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Enrollment Status Page for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -177,7 +177,7 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Enrollment Configuration for Windows10 with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Device Enrollment Status Page for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
 
@@ -192,7 +192,7 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCResourceBase
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Enrollment Configuration for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Device Enrollment Status Page for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $SelectedMobileAppNamesValue = @()
             foreach ($mobileApp in $getValue.selectedMobileAppIds)
@@ -281,7 +281,7 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Enrollment Configuration for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Enrollment Status Page for Windows 10 with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
@@ -328,7 +328,7 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Enrollment Configuration for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Enrollment Status Page for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
@@ -370,7 +370,7 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Enrollment Configuration for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Enrollment Status Page for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceEnrollmentConfiguration -DeviceEnrollmentConfigurationId $currentInstance.Id
             #endregion

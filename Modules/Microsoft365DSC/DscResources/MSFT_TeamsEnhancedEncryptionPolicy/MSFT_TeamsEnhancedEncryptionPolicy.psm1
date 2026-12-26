@@ -70,7 +70,7 @@ class TeamsEnhancedEncryptionPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsEnhancedEncryptionPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Enhanced Encryption Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -94,10 +94,11 @@ class TeamsEnhancedEncryptionPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Enhanced Encryption Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Enhanced Encryption Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                             = $instance.Identity
                 CallingEndtoEndEncryptionEnabledType = $instance.CallingEndtoEndEncryptionEnabledType
@@ -123,7 +124,7 @@ class TeamsEnhancedEncryptionPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsEnhancedEncryptionPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Enhanced Encryption Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -133,6 +134,7 @@ class TeamsEnhancedEncryptionPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Teams Enhanced Encryption Policy with Identity {$($this.Identity)}"
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             Write-Verbose -Message "Creating a Teams Enhanced Encryption Policy {$($this.Identity)} with Parameters:`r`n$(Convert-M365DscHashtableToString -Hashtable $createParameters)"
             New-CsTeamsEnhancedEncryptionPolicy @createParameters | Out-Null

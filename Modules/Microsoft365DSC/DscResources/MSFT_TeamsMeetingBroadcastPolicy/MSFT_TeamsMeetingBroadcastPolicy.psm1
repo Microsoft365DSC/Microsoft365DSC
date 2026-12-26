@@ -78,7 +78,7 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Teams Meeting Broadcast Policy {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Meeting Broadcast Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -103,6 +103,7 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
 
             if ($null -ne $config)
             {
+                Write-Verbose -Message "Found the Teams Meeting Broadcast Policy with Identity {$($this.Identity)}"
                 $result = @{
                     Identity                        = $this.Identity
                     Description                     = $config.Description
@@ -133,7 +134,7 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Teams Meeting Broadcast Policy {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Teams Meeting Broadcast Policy with Identity {$($this.Identity)}"
 
         # Check that at least one optional parameter is specified
         $inputValues = @()
@@ -160,14 +161,17 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Teams Meeting Broadcast Policy with Identity {$($this.Identity)}"
             New-CsTeamsMeetingBroadcastPolicy @SetParams
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Teams Meeting Broadcast Policy with Identity {$($this.Identity)}"
             Set-CsTeamsMeetingBroadcastPolicy @SetParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Teams Meeting Broadcast Policy with Identity {$($this.Identity)}"
             Remove-CsTeamsMeetingBroadcastPolicy -Identity $this.Identity
         }
     }

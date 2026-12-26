@@ -175,7 +175,7 @@ class SCPolicyConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Policy Config for Security and Compliance'
+        Write-Verbose -Message 'Getting configuration of the Purview Policy Config'
 
         try
         {
@@ -393,6 +393,7 @@ class SCPolicyConfig : M365DSCResourceBase
                 $EnableLabelCoauthValue = $instance.EnableLabelCoauth
             }
 
+            Write-Verbose -Message 'Found the Purview Policy Config'
             $results = @{
                 IsSingleInstance                        = 'Yes'
                 EvidenceStoreSettings                   = $EvidenceStoreSettingsValue
@@ -468,7 +469,7 @@ class SCPolicyConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Policy Config for Security and Compliance'
+        Write-Verbose -Message 'Setting configuration of the Purview Policy Config'
 
         $null = $this.Connect('SecurityComplianceCenter')
 

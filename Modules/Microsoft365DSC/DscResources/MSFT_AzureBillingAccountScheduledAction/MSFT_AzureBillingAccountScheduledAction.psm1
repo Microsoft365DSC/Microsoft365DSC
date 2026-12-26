@@ -83,7 +83,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Billing Account Scheduled Action for Billing Account $($this.BillingAccount) with Display Name $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -107,6 +107,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -153,6 +154,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName       = $this.DisplayName
                 BillingAccount    = $this.BillingAccount
@@ -182,7 +184,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Billing Account Scheduled Action for Billing Account $($this.BillingAccount) with Display Name $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -236,6 +238,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message "Removing scheduled action {$($this.DisplayName)} with payload:`r`n$($payload)"
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/providers/Microsoft.CostManagement/scheduledActions/$($this.DisplayName)?api-version=2023-11-01"
             $response = Invoke-AzRestMethod -Uri $uri -Method DELETE

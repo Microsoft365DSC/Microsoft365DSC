@@ -54,7 +54,7 @@ class O365AdminAuditLogConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for Office 365 Audit Log'
+        Write-Verbose -Message 'Getting configuration of the Microsoft 365 Admin Audit Log Config'
 
         try
         {
@@ -74,7 +74,7 @@ class O365AdminAuditLogConfig : M365DSCResourceBase
             $GetResults = Get-AdminAuditLogConfig -ErrorAction Stop
             if (-not $GetResults)
             {
-                Write-Warning 'Unable to determine Unified Audit Log Ingestion State.'
+                Write-Warning -Message 'Unable to determine Unified Audit Log Ingestion State.'
                 return $this.AsResult($nullReturn)
             }
             else
@@ -88,6 +88,7 @@ class O365AdminAuditLogConfig : M365DSCResourceBase
                     $UnifiedAuditLogIngestionEnabledReturnValue = 'Disabled'
                 }
 
+                Write-Verbose -Message 'Found the Microsoft 365 Admin Audit Log Config'
                 $Result = @{
                     IsSingleInstance                = $this.IsSingleInstance
                     UnifiedAuditLogIngestionEnabled = $UnifiedAuditLogIngestionEnabledReturnValue
@@ -112,7 +113,7 @@ class O365AdminAuditLogConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for Office 365 Audit Log'
+        Write-Verbose -Message 'Setting configuration of the Microsoft 365 Admin Audit Log Config'
 
         Confirm-M365DSCDependencies
 

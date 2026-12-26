@@ -119,7 +119,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
 
                 if ($null -eq $configPolicy)
                 {
-                    Write-Verbose -Message "Could not find an Intune App Configuration Policy with Id {$($this.Id)}, searching by DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune App Configuration Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                     try
                     {
@@ -133,7 +133,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
 
                     if ($null -eq $configPolicy)
                     {
-                        Write-Verbose -Message "No App Configuration Policy with DisplayName {$($this.DisplayName)} was found"
+                        Write-Verbose -Message "Could not find the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                     if (([array]$configPolicy).Count -gt 1)
@@ -147,7 +147,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
                 $configPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found App Configuration Policy with Id {$($configPolicy.Id)} and DisplayName {$($configPolicy.DisplayName)}"
+            Write-Verbose -Message "Found the Intune App Configuration Policy with Id {$($configPolicy.Id)} and DisplayName {$($this.DisplayName)}"
             #get the full app details and replace what was retrieved using Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration
             if ($null -ne $configPolicy.Apps)
             {
@@ -221,7 +221,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune App Configuration Policy {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -237,7 +237,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentconfigPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
             $creationParams = @{
                 displayName     = $this.DisplayName
                 description     = $this.Description
@@ -304,7 +304,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentconfigPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Intune App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
 
             $updateParams = @{
                 displayName     = $this.DisplayName
@@ -373,7 +373,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentconfigPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -TargetedManagedAppConfigurationId $currentconfigPolicy.Id
         }
     }

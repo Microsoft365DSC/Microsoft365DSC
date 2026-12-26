@@ -135,7 +135,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Global Address List configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Global Address List with Name {$($this.Name)}"
 
         try
         {
@@ -159,7 +159,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
                 $GlobalAddressList = Get-GlobalAddressList -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $GlobalAddressList)
                 {
-                    Write-Verbose -Message "Global Address List $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Global Address List with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -199,7 +199,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
                 Ensure                       = 'Present'
             }
 
-            Write-Verbose -Message "Found Global Address List $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Global Address List with Name {$($this.Name)}"
             return $this.AsResult($result)
         }
         catch
@@ -218,7 +218,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Global Address List configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Global Address List with Name {$($this.Name)}"
 
         $currentGlobalAddressListConfig = $this.Get().ToHashtable()
 
@@ -260,7 +260,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
         # CASE: Global Address List doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentGlobalAddressListConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Global Address List '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Global Address List with Name {$($this.Name)}"
             # Create Global Address List
             # RecipientFilter cannot be combined with the precanned filters
             if ($this.RecipientFilter)
@@ -277,13 +277,13 @@ class EXOGlobalAddressList : M365DSCResourceBase
         # CASE: Global Address List exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentGlobalAddressListConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Global Address List '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Global Address List with Name {$($this.Name)}"
             Remove-GlobalAddressList -Identity $this.Name -Confirm:$false
         }
         # CASE: Global Address List exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentGlobalAddressListConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Global Address List '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Global Address List with Name {$($this.Name)}"
             $globalAddressListParams += $precannedFilters
             $globalAddressListParams.Add('Identity', $this.Name)
             if (-not [System.String]::IsNullOrEmpty($this.RecipientFilter))

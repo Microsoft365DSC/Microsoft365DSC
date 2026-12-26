@@ -70,7 +70,7 @@ class O365PeopleSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the Microsoft 365 people settings'
+        Write-Verbose -Message 'Getting configuration of the Microsoft 365 People Settings'
 
         try
         {
@@ -93,6 +93,7 @@ class O365PeopleSettings : M365DSCResourceBase
                 $allowedRoleNames += (Get-MgBetaRoleManagementDirectoryRoleDefinition -UnifiedRoleDefinitionId $roleId -ErrorAction Stop).DisplayName
             }
 
+            Write-Verbose -Message 'Found the Microsoft 365 People Settings'
             $result = @{
                 IsSingleInstance                         = 'Yes'
                 IsPronounsEnabledInOrganization          = $pronounSettings.IsEnabledInOrganization
@@ -119,7 +120,7 @@ class O365PeopleSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the Microsoft 365 people settings'
+        Write-Verbose -Message 'Setting configuration of the Microsoft 365 People Settings'
 
         Confirm-M365DSCDependencies
 

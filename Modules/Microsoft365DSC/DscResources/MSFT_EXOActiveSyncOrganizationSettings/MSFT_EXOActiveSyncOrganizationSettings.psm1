@@ -80,7 +80,7 @@ class EXOActiveSyncOrganizationSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of EXO Active Sync Organization Settings"
+        Write-Verbose -Message 'Getting configuration of the Exchange Online ActiveSync Organization Settings'
 
         try
         {
@@ -107,7 +107,7 @@ class EXOActiveSyncOrganizationSettings : M365DSCResourceBase
                 $activeSyncOrganizationSettings = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found existing EXO Active Sync Organization Settings'
+            Write-Verbose -Message 'Found the Exchange Online ActiveSync Organization Settings'
             $result = @{
                 IsSingleInstance                       = 'Yes'
                 AdminMailRecipients                    = $activeSyncOrganizationSettings.AdminMailRecipients
@@ -136,7 +136,7 @@ class EXOActiveSyncOrganizationSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of EXO Active Sync Organization Settings"
+        Write-Verbose -Message 'Setting configuration of the Exchange Online ActiveSync Organization Settings'
 
         Confirm-M365DSCDependencies
 

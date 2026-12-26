@@ -66,7 +66,7 @@ class EXOReportSubmissionRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of ReportSubmissionRule'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Report Submission Rule'
 
         try
         {
@@ -85,7 +85,7 @@ class EXOReportSubmissionRule : M365DSCResourceBase
                 $ReportSubmissionRule = Get-ReportSubmissionRule -ErrorAction SilentlyContinue
                 if ($null -eq $ReportSubmissionRule)
                 {
-                    Write-Verbose -Message 'ReportSubmissionRule does not exist.'
+                    Write-Verbose -Message 'Could not find the Exchange Online Report Submission Rule'
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -94,7 +94,7 @@ class EXOReportSubmissionRule : M365DSCResourceBase
                 $ReportSubmissionRule = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found ReportSubmissionRule with Identity {$($this.Identity)}"
+            Write-Verbose -Message 'Found the Exchange Online Report Submission Rule'
 
             $result = @{
                 IsSingleInstance = 'Yes'
@@ -125,7 +125,7 @@ class EXOReportSubmissionRule : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
-        Write-Verbose -Message 'Setting configuration of ReportSubmissionRule'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Report Submission Rule'
 
         $currentReportSubmissionRule = $this.Get().ToHashtable()
 
@@ -134,7 +134,7 @@ class EXOReportSubmissionRule : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentReportSubmissionRule.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message 'Creating ReportSubmissionRule'
+            Write-Verbose -Message 'Creating the Exchange Online Report Submission Rule'
 
             $ReportSubmissionRuleParams.Add('Name', $this.Identity) | Out-Null
             $ReportSubmissionRuleParams.Remove('Identity') | Out-Null
@@ -145,12 +145,13 @@ class EXOReportSubmissionRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentReportSubmissionRule.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Updating the Exchange Online Report Submission Rule'
             Write-Verbose -Message "Setting ReportSubmissionRule with values: $(Convert-M365DscHashtableToString -Hashtable $ReportSubmissionRuleParams)"
             Set-ReportSubmissionRule @ReportSubmissionRuleParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentReportSubmissionRule.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Removing ReportSubmissionRule'
+            Write-Verbose -Message 'Removing the Exchange Online Report Submission Rule'
             Remove-ReportSubmissionRule -Identity $this.Identity -Confirm:$false
         }
     }

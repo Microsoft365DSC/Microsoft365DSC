@@ -53,7 +53,7 @@ class EXOPerimeterConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting Perimeter Configuration'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Perimeter Configuration'
 
         try
         {
@@ -72,7 +72,7 @@ class EXOPerimeterConfiguration : M365DSCResourceBase
                 $PerimeterConfiguration = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found Perimeter Configuration'
+            Write-Verbose -Message 'Found the Exchange Online Perimeter Configuration'
 
             $result = @{
                 IsSingleInstance   = 'Yes'
@@ -101,7 +101,7 @@ class EXOPerimeterConfiguration : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message 'Setting configuration of Perimeter Configuration'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Perimeter Configuration'
 
         $null = $this.Connect('ExchangeOnline')
 

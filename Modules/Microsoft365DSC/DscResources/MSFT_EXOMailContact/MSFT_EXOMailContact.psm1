@@ -343,7 +343,7 @@ class EXOMailContact : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Mail Contact for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mail Contact with Name {$($this.Name)}"
 
         try
         {
@@ -361,7 +361,7 @@ class EXOMailContact : M365DSCResourceBase
                 $contact = Get-MailContact -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $contact)
                 {
-                    Write-Verbose -Message "Contact $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Mail Contact with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -370,7 +370,7 @@ class EXOMailContact : M365DSCResourceBase
                 $contact = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Mail Contact $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Mail Contact with Name {$($this.Name)}"
 
             $contactDetails = $null
             if ($null -ne $this.ResourceCache['ContactDetails'])
@@ -480,7 +480,7 @@ class EXOMailContact : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Mail Contact configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mail Contact with Name {$($this.Name)}"
 
         $currentContact = $this.Get().ToHashtable()
 
@@ -495,7 +495,7 @@ class EXOMailContact : M365DSCResourceBase
         $boundParameters.Remove('Name') | Out-Null
         if ($this.Ensure -eq 'Present' -and $currentContact.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "The Mail Contact '$($this.Name)' does not exist but it should. Creating Mail Contact."
+            Write-Verbose -Message "Creating the Exchange Online Mail Contact with Name {$($this.Name)}"
             $createParameters = @{ Name = $this.Name }
             $updateParameters = @{}
             foreach ($param in $this.ResourceCache['NewParameters'])
@@ -529,7 +529,7 @@ class EXOMailContact : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentContact.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Mail Contact '$($this.Name)' already exists. Updating settings"
+            Write-Verbose -Message "Updating the Exchange Online Mail Contact with Name {$($this.Name)}"
             $updateParameters = @{}
             foreach ($param in $this.ResourceCache['SetParameters'])
             {
@@ -549,7 +549,7 @@ class EXOMailContact : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentContact.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Mail Contact'$($this.Name)' exists but shouldn't. Removing Mail Contact."
+            Write-Verbose -Message "Removing the Exchange Online Mail Contact with Name {$($this.Name)}"
             Remove-MailContact -Identity $this.Name -Confirm:$false
         }
     }

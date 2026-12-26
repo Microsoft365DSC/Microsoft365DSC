@@ -67,7 +67,7 @@ class SPORetentionLabelsSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting current SharePoint Online Retention Labels Settings configuration'
+        Write-Verbose -Message 'Getting configuration of the SharePoint Online Retention Labels Settings'
 
         try
         {
@@ -84,6 +84,7 @@ class SPORetentionLabelsSettings : M365DSCResourceBase
             $AllowFilesWithKeepLabelToBeDeletedSPOValue = $this.InvokeRetentionLabelsSetting('GetAllowFilesWithKeepLabelToBeDeletedSPO')
             $AdvancedRecordVersioningDisabledValue      = $this.InvokeRetentionLabelsSetting('GetAdvancedRecordVersioningDisabled')
             $MetadataEditBlockingEnabledValue           = $this.InvokeRetentionLabelsSetting('GetMetadataEditBlockingEnabled')
+            Write-Verbose -Message 'Found the SharePoint Online Retention Labels Settings'
             $results = @{
                 IsSingleInstance                      = 'Yes'
                 AllowFilesWithKeepLabelToBeDeletedODB = $AllowFilesWithKeepLabelToBeDeletedODBValue
@@ -109,7 +110,7 @@ class SPORetentionLabelsSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting SPORetentionLabelsSettings configuration'
+        Write-Verbose -Message 'Setting configuration of the SharePoint Online Retention Labels Settings'
 
         Confirm-M365DSCDependencies
 

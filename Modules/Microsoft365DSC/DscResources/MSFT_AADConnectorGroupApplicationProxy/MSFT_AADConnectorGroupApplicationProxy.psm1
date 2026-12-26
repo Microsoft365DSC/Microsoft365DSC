@@ -68,7 +68,7 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Connector Group Application Proxy for {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Connector Group Application Proxy with Name {$($this.Name)}"
 
         try
         {
@@ -92,7 +92,6 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
 
                 if ($null -eq $getValue -and -not [string]::IsNullOrEmpty($this.Id))
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Connector Group Application Proxy with Name {$($this.Name)}"
                     if (-not [string]::IsNullOrEmpty($this.Name))
                     {
                         $getValue = Get-MgBetaOnPremisePublishingProfileConnectorGroup -OnPremisesPublishingProfileId 'applicationProxy' -Filter "Name eq '$($this.Name -replace "'", "''")'" -ErrorAction Stop
@@ -101,7 +100,7 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Connector Group Application Proxy with Name {$($this.Name)}"
+                    Write-Verbose -Message "Could not find the Entra ID Connector Group Application Proxy with Name {$($this.Name)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -111,7 +110,7 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Connector Group Application Proxy with Id {$($resolvedId)} and Name {$($this.Name)} was found"
+            Write-Verbose -Message "Found the Entra ID Connector Group Application Proxy with Id {$($resolvedId)} and Name {$($this.Name)}"
 
             #endregion
 
@@ -143,7 +142,7 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Connector Group Application Proxy for {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Connector Group Application Proxy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -155,7 +154,7 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Connector Group Application Proxy with Name {$DisplayName}"
+            Write-Verbose -Message "Creating the Entra ID Connector Group Application Proxy with Name {$($this.Name)}"
 
             $createParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
             $createParameters.Remove('Id') | Out-Null
@@ -168,7 +167,7 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Connector Group Application Proxy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Connector Group Application Proxy with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             $updateParameters.Remove('Id') | Out-Null
@@ -181,7 +180,7 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Connector Group Application Proxy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Connector Group Application Proxy with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
             #region resource generator code
             Remove-MgBetaOnPremisePublishingProfileConnectorGroup `
                 -ConnectorGroupId $currentInstance.Id `

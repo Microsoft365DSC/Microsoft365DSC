@@ -70,7 +70,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the AAD Lifecycle Workflow Settings'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Lifecycle Workflow Settings'
 
         try
         {
@@ -92,6 +92,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message 'Could not find the Entra ID Lifecycle Workflow Settings'
                 return $this.AsResult($nullResult)
             }
 
@@ -122,6 +123,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
                 $complexQuarantineConfiguration = $null
             }
 
+            Write-Verbose -Message 'Found the Entra ID Lifecycle Workflow Settings'
             $results = @{
                 IsSingleInstance                = 'Yes'
                 WorkflowScheduleIntervalInHours = $instance.WorkflowScheduleIntervalInHours
@@ -147,7 +149,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the AAD Lifecycle Workflow Settings'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Lifecycle Workflow Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 

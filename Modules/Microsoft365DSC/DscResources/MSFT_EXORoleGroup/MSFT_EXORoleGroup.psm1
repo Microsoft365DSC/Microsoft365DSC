@@ -72,7 +72,7 @@ class EXORoleGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Role Group configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Role Group with Name {$($this.Name)}"
 
         try
         {
@@ -90,7 +90,7 @@ class EXORoleGroup : M365DSCResourceBase
                 $RoleGroup = Get-RoleGroup -Filter "Name -eq '$($this.Name -replace "'", "''")'" -ErrorAction SilentlyContinue
                 if ($null -eq $RoleGroup)
                 {
-                    Write-Verbose -Message "Role Group $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Role Group with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -145,7 +145,7 @@ class EXORoleGroup : M365DSCResourceBase
                 Ensure      = 'Present'
             }
 
-            Write-Verbose -Message "Found Role Group $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Role Group with Name {$($this.Name)}"
             return $this.AsResult($result)
         }
         catch
@@ -164,7 +164,7 @@ class EXORoleGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Role Group configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Role Group with Name {$($this.Name)}"
 
         $currentRoleGroupConfig = $this.Get().ToHashtable()
 
@@ -191,7 +191,7 @@ class EXORoleGroup : M365DSCResourceBase
         # CASE: Role Group doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentRoleGroupConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Role Group '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Role Group with Name {$($this.Name)}"
             # Create Role Group
             if ($this.Members.Length -gt 0)
             {
@@ -206,12 +206,13 @@ class EXORoleGroup : M365DSCResourceBase
         # CASE: Role Group exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentRoleGroupConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Role Group '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Role Group with Name {$($this.Name)}"
             Remove-RoleGroup -Identity $this.Name -BypassSecurityGroupManagerCheck -Confirm:$false -Force
         }
         # CASE: Role Group exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentRoleGroupConfig.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online Role Group with Name {$($this.Name)}"
             $boundParameters = $this.GetBoundParameters()
 
             if ($boundParameters.ContainsKey('Description') -and $this.Description -ne $currentRoleGroupConfig.Description)

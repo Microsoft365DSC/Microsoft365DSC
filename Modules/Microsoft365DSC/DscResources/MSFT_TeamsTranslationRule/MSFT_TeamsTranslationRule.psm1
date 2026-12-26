@@ -69,7 +69,7 @@ class TeamsTranslationRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Translation Rule $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Translation Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -87,6 +87,7 @@ class TeamsTranslationRule : M365DSCResourceBase
                 $instance = Get-CsTeamsTranslationRule -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Teams Translation Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -95,7 +96,7 @@ class TeamsTranslationRule : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Translation Rule with Identity {$($this.Identity)}"
             $results = @{
                 Identity    = $instance.Identity
                 Description = $instance.Description
@@ -121,7 +122,7 @@ class TeamsTranslationRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams Translation Rule $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Translation Rule with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -131,7 +132,7 @@ class TeamsTranslationRule : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Translation Rule with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Translation Rule with Identity {$($this.Identity)}"
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             New-CsTeamsTranslationRule @createParameters | Out-Null
         }

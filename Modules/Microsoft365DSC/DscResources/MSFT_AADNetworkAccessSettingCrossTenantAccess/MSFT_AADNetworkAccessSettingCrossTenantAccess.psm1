@@ -57,7 +57,7 @@ class AADNetworkAccessSettingCrossTenantAccess : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the AAD Network Access Setting Cross Tenant Access'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Network Access Setting Cross Tenant Access'
 
         try
         {
@@ -71,6 +71,7 @@ class AADNetworkAccessSettingCrossTenantAccess : M365DSCResourceBase
             #endregion
 
             $instance = Get-MgBetaNetworkAccessSettingCrossTenantAccess -ErrorAction Stop
+            Write-Verbose -Message 'Found the Entra ID Network Access Setting Cross Tenant Access'
             $results = @{
                 IsSingleInstance           = 'Yes'
                 NetworkPacketTaggingStatus = $instance.NetworkPacketTaggingStatus
@@ -93,7 +94,7 @@ class AADNetworkAccessSettingCrossTenantAccess : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the AAD Network Access Setting Cross Tenant Access'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Network Access Setting Cross Tenant Access'
 
         $null = $this.Connect('MicrosoftGraph')
 

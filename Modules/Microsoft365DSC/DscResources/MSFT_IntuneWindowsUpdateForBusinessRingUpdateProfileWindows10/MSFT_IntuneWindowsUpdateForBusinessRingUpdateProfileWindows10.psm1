@@ -258,7 +258,7 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Window Update For Business Ring Update Profile for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Windows Update for Business Ring Update Profile for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -282,7 +282,7 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Window Update For Business Ring Update Profile for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Windows Update for Business Ring Update Profile for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -295,7 +295,7 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Window Update For Business Ring Update Profile for Windows10 with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Windows Update for Business Ring Update Profile for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -304,7 +304,7 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Window Update For Business Ring Update Profile for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Windows Update for Business Ring Update Profile for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             $complexInstallationSchedule = [ordered]@{}
@@ -449,6 +449,8 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Windows Update for Business Ring Update Profile for Windows 10 with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -473,7 +475,7 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Window Update For Business Ring Update Profile for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Windows Update for Business Ring Update Profile for Windows 10 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Remove('Id') | Out-Null
@@ -498,7 +500,7 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Window Update For Business Ring Update Profile for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Windows Update for Business Ring Update Profile for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Remove('Id') | Out-Null
@@ -547,7 +549,7 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Window Update For Business Ring Update Profile for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Windows Update for Business Ring Update Profile for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion

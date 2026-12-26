@@ -264,7 +264,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of DLPCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
 
         try
         {
@@ -280,7 +280,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
                 if ($null -eq $PolicyRule -or $PolicyRule.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "AutoSensitivityLabelRule $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Auto Sensitivity Label Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -289,7 +289,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
                 $PolicyRule = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing AutoSensitivityLabelRule $($this.Name)"
+            Write-Verbose -Message "Found the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
 
             if ($null -ne $PolicyRule.AnyOfRecipientAddressContainsWords -and $PolicyRule.AnyOfRecipientAddressContainsWords.Count -gt 0)
             {
@@ -395,7 +395,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of DLPComplianceRule for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
 
         #region Telemetry
         $this.AddTelemetry('Set')
@@ -427,7 +427,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} doesn't exists but need to. Creating Rule."
+            Write-Verbose -Message "Creating the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
             Write-Verbose -Message 'Flipping the parent policy to Mode = TestWithoutNotification while we create the rule'
             $parentPolicy = Get-AutoSensitivityLabelPolicy -Identity $this.Policy
             $currentMode = $parentPolicy.Mode
@@ -441,7 +441,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Present')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} already exists and needs to. Updating Rule."
+            Write-Verbose -Message "Updating the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
             foreach ($key in @('DocumentSizeOver', 'ExceptIfDocumentSizeOver'))
             {
                 if ($ruleParameters.ContainsKey($key) -and [System.String]::IsNullOrEmpty($ruleParameters.$key))
@@ -466,7 +466,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentRule.Ensure -eq 'Present')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} already exists but shouldn't. Deleting Rule."
+            Write-Verbose -Message "Removing the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
             Remove-AutoSensitivityLabelRule -Identity $CurrentRule.Name -Confirm:$false
         }
     }

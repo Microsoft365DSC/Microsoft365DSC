@@ -89,7 +89,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for PowerApps Environment {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Power Platform PowerApps Environment with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -113,11 +113,11 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
 
             if ($null -eq $environment)
             {
-                Write-Verbose -Message "Could not find PowerApps Environment {$($this.DisplayName)}"
+                Write-Verbose -Message "Could not find the Power Platform PowerApps Environment with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found PowerApps Environment {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Power Platform PowerApps Environment with DisplayName {$($this.DisplayName)}"
             if ($null -ne $environment.properties.linkedEnvironmentMetadata)
             {
                 $ProvisionDatabaseparam = $true
@@ -157,7 +157,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for PowerApps Environment {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Power Platform PowerApps Environment with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -173,7 +173,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
                 throw "EnvironmentSKU {$($this.EnvironmentSKU)} is a legacy type and cannot be used to create new environments."
             }
 
-            Write-Verbose -Message "Creating new PowerApps environment {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Power Platform PowerApps Environment with DisplayName {$($this.DisplayName)}"
             try
             {
                 $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
@@ -218,11 +218,12 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Power Platform PowerApps Environment with DisplayName {$($this.DisplayName)}"
             Write-Warning -Message "Resource doesn't support updating existing environments. Please delete and recreate {$($this.DisplayName)}"
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing instance of PowerApps environment {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Power Platform PowerApps Environment with DisplayName {$($this.DisplayName)}"
             $environment = $this.FindEnvironment()
             $environmentUri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/Microsoft.BusinessAppPlatform/scopes/admin/environments/$($environment.name)"

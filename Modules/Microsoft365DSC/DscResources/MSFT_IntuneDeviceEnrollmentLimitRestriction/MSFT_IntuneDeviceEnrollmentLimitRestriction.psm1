@@ -85,7 +85,7 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Enrollment Limit Restriction {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Enrollment Limit Restriction with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -109,7 +109,7 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
 
                 if ($null -eq $config)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Enrollment Limit Restriction with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Enrollment Limit Restriction with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -123,7 +123,7 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
                 #endregion
                 if ($null -eq $config)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Enrollment Limit Restriction with Name {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Device Enrollment Limit Restriction with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -132,7 +132,7 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
                 $config = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Device Enrollment Limit Restriction with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Device Enrollment Limit Restriction with DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 Id              = $config.Id
@@ -193,7 +193,7 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Device Enrollment Limit Restriction {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Enrollment Limit Restriction with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
@@ -222,7 +222,7 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Device Enrollment Limit Restriction {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Enrollment Limit Restriction with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
@@ -256,7 +256,7 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Device Enrollment Limit Restriction {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Enrollment Limit Restriction with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceEnrollmentConfiguration -DeviceEnrollmentConfigurationId $currentInstance.Id
         }
     }

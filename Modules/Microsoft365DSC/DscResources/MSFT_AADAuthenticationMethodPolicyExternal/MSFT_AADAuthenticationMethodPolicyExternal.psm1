@@ -78,7 +78,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy External with Id {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -104,7 +104,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -113,7 +113,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An Azure AD Authentication Method Policy External with displayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
 
             $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.excludeTargets
 
@@ -149,7 +149,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy External with Id {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -167,12 +167,12 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating the Azure AD Authentication Method Policy External with name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
             $null = New-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -BodyParameter $params
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Authentication Method Policy External with name {$($currentInstance.displayName)}"
+            Write-Verbose -Message "Updating the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
             $getValue = (Get-MgBetaPolicyAuthenticationMethodPolicy).AuthenticationMethodConfigurations |
                 Where-Object -FilterScript { $_.displayName -eq $currentInstance.displayName }
 
@@ -183,7 +183,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy External with Id {$($currentInstance.displayName)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
             $getValue = (Get-MgBetaPolicyAuthenticationMethodPolicy).AuthenticationMethodConfigurations |
                 Where-Object -FilterScript { $_.displayName -eq $currentInstance.displayName }
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $getValue.Id

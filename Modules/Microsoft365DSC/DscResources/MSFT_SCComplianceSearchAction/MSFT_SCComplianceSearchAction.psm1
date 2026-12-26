@@ -91,7 +91,7 @@ class SCComplianceSearchAction : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCComplianceSearchAction for $($this.SearchName) - $($this.Action)"
+        Write-Verbose -Message "Getting configuration of the Purview Compliance Search Action with Action {$($this.Action)} and SearchName {$($this.SearchName)}"
 
         try
         {
@@ -110,7 +110,7 @@ class SCComplianceSearchAction : M365DSCResourceBase
 
                 if ($null -eq $currentAction)
                 {
-                    Write-Verbose -Message "SCComplianceSearchAction $ActionName does not exist."
+                    Write-Verbose -Message "Could not find the Purview Compliance Search Action with Action {$($this.Action)} and SearchName {$($this.SearchName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -183,7 +183,7 @@ class SCComplianceSearchAction : M365DSCResourceBase
                 $result.Add('IncludeCredential', $true)
             }
 
-            Write-Verbose "Found existing $($this.Action) SCComplianceSearchAction for Search $($this.SearchName)"
+            Write-Verbose -Message "Found the Purview Compliance Search Action with Action {$($this.Action)} and SearchName {$($this.SearchName)}"
 
             return $this.AsResult($result)
         }
@@ -204,7 +204,7 @@ class SCComplianceSearchAction : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCComplianceSearchAction for $($this.SearchName) - $($this.Action)"
+        Write-Verbose -Message "Setting configuration of the Purview Compliance Search Action with Action {$($this.Action)} and SearchName {$($this.SearchName)}"
 
         Confirm-M365DSCDependencies
 
@@ -263,7 +263,7 @@ class SCComplianceSearchAction : M365DSCResourceBase
                 {
                     try
                     {
-                        Write-Verbose "Starting Compliance Search $($this.SearchName)"
+                        Write-Verbose -Message "Starting Compliance Search $($this.SearchName)"
                         Start-ComplianceSearch -Identity $this.SearchName
 
                         $loop = 1
@@ -291,6 +291,7 @@ class SCComplianceSearchAction : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentAction.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Compliance Search Action with Action {$($this.Action)} and SearchName {$($this.SearchName)}"
             $currentAction = $this.GetCurrentAction($this.SearchName, $this.Action)
 
             # If the Rule exists and it shouldn't, simply remove it;

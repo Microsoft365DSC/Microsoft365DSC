@@ -163,7 +163,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of DLPCompliancePolicy for {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Purview DLP Compliance Policy with Name {$($this.Name)}"
 
         try
         {
@@ -183,7 +183,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
 
                 if ($null -eq $PolicyObject -or $PolicyObject.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "DLPCompliancePolicy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview DLP Compliance Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -192,7 +192,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 $PolicyObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing DLPCompliancePolicy $($this.Name)"
+            Write-Verbose -Message "Found the Purview DLP Compliance Policy with Name {$($this.Name)}"
 
             $result = @{
                 Ensure                                = 'Present'
@@ -244,7 +244,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of DLPCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview DLP Compliance Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -292,12 +292,14 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview DLP Compliance Policy with Name {$($this.Name)}"
             $createParameters = $boundParameters
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
             New-DLPCompliancePolicy @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview DLP Compliance Policy with Name {$($this.Name)}"
             $updateParameters = $boundParameters
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $updateParameters
             $CreationParams.Remove('Name') | Out-Null
@@ -327,11 +329,12 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 -DesiredValues $this `
                 -LocationNames $locationNames
 
-            Write-Verbose "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
+            Write-Verbose -Message "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             Set-DLPCompliancePolicy @CreationParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview DLP Compliance Policy with Name {$($this.Name)}"
             # If the Policy exists and it shouldn't, simply remove it;
             try
             {

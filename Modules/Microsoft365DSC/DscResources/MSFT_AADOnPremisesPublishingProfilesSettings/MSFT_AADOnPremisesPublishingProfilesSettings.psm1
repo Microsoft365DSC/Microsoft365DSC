@@ -61,7 +61,7 @@ class AADOnPremisesPublishingProfilesSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the AAD On-Premises Publishing Profiles Settings'
+        Write-Verbose -Message 'Getting configuration of the Entra ID On Premises Publishing Profiles Settings'
 
         try
         {
@@ -77,6 +77,7 @@ class AADOnPremisesPublishingProfilesSettings : M365DSCResourceBase
             $uri = "/beta/onPremisesPublishingProfiles('applicationProxy')"
             $instance = Invoke-M365DSCGraphRequest -Uri $uri -Method Get
 
+            Write-Verbose -Message 'Found the Entra ID On Premises Publishing Profiles Settings'
             $results = @{
                 IsSingleInstance       = 'Yes'
                 IsDefaultAccessEnabled = $instance.isDefaultAccessEnabled
@@ -100,7 +101,7 @@ class AADOnPremisesPublishingProfilesSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the AAD On-Premises Publishing Profiles Settings'
+        Write-Verbose -Message 'Setting configuration of the Entra ID On Premises Publishing Profiles Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 

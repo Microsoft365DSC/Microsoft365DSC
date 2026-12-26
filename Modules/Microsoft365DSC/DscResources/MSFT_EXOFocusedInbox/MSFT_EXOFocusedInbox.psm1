@@ -62,7 +62,7 @@ class EXOFocusedInbox : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of FocusedInbox with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Focused Inbox with Identity {$($this.Identity)}"
 
         try
         {
@@ -92,10 +92,11 @@ class EXOFocusedInbox : M365DSCResourceBase
             $instance = Get-FocusedInbox -Identity $this.Identity
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "FocusedInbox settings for Identity $($this.Identity) not found"
+                Write-Verbose -Message "Could not find the Exchange Online Focused Inbox with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Exchange Online Focused Inbox with Identity {$($this.Identity)}"
             $results = @{
                 Identity       = $this.Identity
                 FocusedInboxOn = [Boolean]$instance.FocusedInboxOn
@@ -119,7 +120,7 @@ class EXOFocusedInbox : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of FocusedInbox with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Focused Inbox with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

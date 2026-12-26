@@ -64,7 +64,7 @@ class EXOManagementRoleEntry : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Management Role Entry configuration for {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Management Role Entry with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -82,7 +82,7 @@ class EXOManagementRoleEntry : M365DSCResourceBase
 
                 if ($null -eq $roleEntry)
                 {
-                    Write-Verbose -Message "Management Role Entry {$($this.Identity)} does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Management Role Entry with Identity {$($this.Identity)}"
                     $nullReturn = $boundParameters
                     $nullReturn.Ensure = 'Absent'
                     return $this.AsResult($nullReturn)
@@ -100,7 +100,7 @@ class EXOManagementRoleEntry : M365DSCResourceBase
                 Ensure     = 'Present'
             }
 
-            Write-Verbose -Message "Found Management Role Entry {$($this.Identity)}."
+            Write-Verbose -Message "Found the Exchange Online Management Role Entry with Identity {$($this.Identity)}"
             return $this.AsResult($result)
         }
         catch
@@ -119,7 +119,7 @@ class EXOManagementRoleEntry : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Management Role Entry configuration for {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Management Role Entry with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

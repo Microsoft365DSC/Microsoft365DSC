@@ -477,7 +477,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Android App Protection Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune App Protection Policy for Android with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -495,7 +495,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                 $policy = $null
                 if (-not [string]::IsNullOrEmpty($this.Id))
                 {
-                    Write-Verbose -Message "Could not find an Intune App Protection Policy for Android with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune App Protection Policy for Android with Id {$($this.Id)}"
                     $policy = Get-MgBetaDeviceAppManagementAndroidManagedAppProtection -AndroidManagedAppProtectionId $this.Id -ErrorAction SilentlyContinue
                 }
 
@@ -513,7 +513,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "Could not find an Intune App Protection Policy for Android with Name {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -558,6 +558,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                 $exemptedAppPackagesArray += $exemptedapppackage.Name + '|' + $exemptedapppackage.Value
             }
 
+            Write-Verbose -Message "Found the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
             $result = @{
                 AllowedAndroidDeviceManufacturers                  = $policy.AllowedAndroidDeviceManufacturers
                 AllowedAndroidDeviceModels                         = $policy.AllowedAndroidDeviceModels
@@ -739,7 +740,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Remove('Apps') | Out-Null
 
-            Write-Verbose -Message "Creating new Android App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
             $newpolicy = New-MgBetaDeviceAppManagementAndroidManagedAppProtection -BodyParameter $createParameters
 
             if ($newPolicy.Id)
@@ -763,7 +764,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Remove('Apps') | Out-Null
 
-            Write-Verbose -Message "Updating existing Android App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
             Update-MgBetaDeviceAppManagementAndroidManagedAppProtection -AndroidManagedAppProtectionId $currentPolicy.Id -BodyParameter $updateParameters
 
             Write-Verbose -Message "Update targetApps for Android App Protection Policy with Id {$($currentPolicy.Id)} and DisplayName {$($this.DisplayName)}"
@@ -782,7 +783,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Android App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceAppManagementAndroidManagedAppProtection -AndroidManagedAppProtectionId $currentPolicy.id
         }
     }

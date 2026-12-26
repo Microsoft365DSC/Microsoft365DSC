@@ -68,7 +68,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Certificate-Based Application Configuration '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -92,7 +92,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an AAD Certificate Based Application Configuration with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Certificate Based Application Configuration with Id {$($this.Id)}"
                     $instance = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -All `
                         -Filter "displayName eq '$($this.DisplayName -replace "'", "''")'" `
                         -ErrorAction SilentlyContinue
@@ -100,7 +100,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an AAD Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -133,6 +133,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                 throw
             }
 
+            Write-Verbose -Message "Found the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName                   = $instance.DisplayName
                 Id                            = $instance.Id
@@ -159,7 +160,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Certificate-Based Application Configuration '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -181,7 +182,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Certificate-Based Application Configuration: $($this.DisplayName)"
+            Write-Verbose -Message "Creating the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
             $params = @{
                 displayName = $this.DisplayName
@@ -219,7 +220,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Certificate-Based Application Configuration: $($this.DisplayName)"
+            Write-Verbose -Message "Updating the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
             $updateParams = @{
                 DisplayName = $this.DisplayName
@@ -412,7 +413,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Certificate-Based Application Configuration: $($this.DisplayName)"
+            Write-Verbose -Message "Removing the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
             try
             {

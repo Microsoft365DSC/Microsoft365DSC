@@ -70,7 +70,7 @@ class TeamsNetworkRoamingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Network Roaming Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Network Roaming Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -94,10 +94,11 @@ class TeamsNetworkRoamingPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Network Roaming Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Network Roaming Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity       = $instance.Identity
                 AllowIPVideo   = $instance.AllowIPVideo
@@ -123,7 +124,7 @@ class TeamsNetworkRoamingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams Network Roaming Policy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Network Roaming Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -134,7 +135,7 @@ class TeamsNetworkRoamingPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Network Roaming Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Network Roaming Policy with Identity {$($this.Identity)}"
             $createParameters = $boundParameters
             New-CsTeamsNetworkRoamingPolicy @createParameters | Out-Null
         }

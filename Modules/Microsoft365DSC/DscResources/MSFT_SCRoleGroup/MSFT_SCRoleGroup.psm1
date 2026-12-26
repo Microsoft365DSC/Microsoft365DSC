@@ -67,7 +67,7 @@ class SCRoleGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Role Group configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Role Group with Name {$($this.Name)}"
 
         try
         {
@@ -87,7 +87,7 @@ class SCRoleGroup : M365DSCResourceBase
 
                 if ($null -eq $RoleGroup)
                 {
-                    Write-Verbose -Message "Role Group $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Role Group with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -104,7 +104,7 @@ class SCRoleGroup : M365DSCResourceBase
                 Ensure      = 'Present'
             }
 
-            Write-Verbose -Message "Found Role Group $($this.Name)"
+            Write-Verbose -Message "Found the Purview Role Group with Name {$($this.Name)}"
             return $this.AsResult($result)
         }
         catch
@@ -124,7 +124,7 @@ class SCRoleGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Role Group configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Role Group with Name {$($this.Name)}"
 
         $currentRoleGroupConfig = $this.Get().ToHashtable()
 
@@ -157,7 +157,7 @@ class SCRoleGroup : M365DSCResourceBase
         # CASE: Role Group doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentRoleGroupConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Role Group '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Purview Role Group with Name {$($this.Name)}"
             # Create Role Group
             if ($Members.Length -gt 0)
             {
@@ -167,7 +167,7 @@ class SCRoleGroup : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentRoleGroupConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Role Group '$($this.Name)' already exists. Update its display name and description."
+            Write-Verbose -Message "Updating the Purview Role Group with Name {$($this.Name)}"
             $UpdateRoleGroupParams = @{
                 Identity = $this.Name
                 Confirm  = $false
@@ -188,7 +188,7 @@ class SCRoleGroup : M365DSCResourceBase
         # CASE: Role Group exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentRoleGroupConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Role Group '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Purview Role Group with Name {$($this.Name)}"
             Remove-RoleGroup -Identity $this.Name -Confirm:$false -Force
         }
     }

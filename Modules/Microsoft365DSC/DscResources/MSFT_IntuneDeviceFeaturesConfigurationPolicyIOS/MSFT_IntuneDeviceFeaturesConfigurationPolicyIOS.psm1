@@ -170,13 +170,13 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Device Features Policy for iOS with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Features Configuration Policy for iOS with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
 
                 $resolvedId = $getValue.Id
 
-                Write-Verbose -Message "An Intune Device Features Policy for iOS with id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+                Write-Verbose -Message "Found the Intune Device Features Configuration Policy for iOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             }
             else
             {
@@ -268,7 +268,7 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $this.GetPolicyParameters($boundParameters)
 
             #region resource generator code
@@ -285,7 +285,7 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $this.GetPolicyParameters($boundParameters)
 
@@ -303,7 +303,7 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion

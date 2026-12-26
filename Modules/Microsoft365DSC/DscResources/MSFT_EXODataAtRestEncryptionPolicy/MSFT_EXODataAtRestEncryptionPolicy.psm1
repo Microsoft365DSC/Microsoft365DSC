@@ -71,7 +71,7 @@ class EXODataAtRestEncryptionPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for DataAtRestEncryptionPolicy with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Data at Rest Encryption Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -89,7 +89,7 @@ class EXODataAtRestEncryptionPolicy : M365DSCResourceBase
                 $instance = Get-M365DataAtRestEncryptionPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "No EXO DataAtRestEncryptionPolicy with Identity $($this.Identity) was found"
+                    Write-Verbose -Message "Could not find the Exchange Online Data at Rest Encryption Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -98,7 +98,7 @@ class EXODataAtRestEncryptionPolicy : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An EXO DataAtRestEncryptionPolicy with Identity $($this.Identity) was found"
+            Write-Verbose -Message "Found the Exchange Online Data at Rest Encryption Policy with Identity {$($this.Identity)}"
 
             $results = @{
                 Identity    = $this.Identity
@@ -126,7 +126,7 @@ class EXODataAtRestEncryptionPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for DataAtRestEncryptionPolicy with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Data at Rest Encryption Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -139,19 +139,22 @@ class EXODataAtRestEncryptionPolicy : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Data at Rest Encryption Policy with Identity {$($this.Identity)}"
             $setParameters.Remove('Identity')
             New-M365DataAtRestEncryptionPolicy @SetParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online Data at Rest Encryption Policy with Identity {$($this.Identity)}"
             $setParameters.Remove('AzureKeyIDs')
             $setParameters.Remove('Name')
             Set-M365DataAtRestEncryptionPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Warning 'Removal of M365DataAtRestEncryptionPolicy is not supported.'
+            Write-Verbose -Message "Removing the Exchange Online Data at Rest Encryption Policy with Identity {$($this.Identity)}"
+            Write-Warning -Message 'Removal of M365DataAtRestEncryptionPolicy is not supported.'
         }
     }
 

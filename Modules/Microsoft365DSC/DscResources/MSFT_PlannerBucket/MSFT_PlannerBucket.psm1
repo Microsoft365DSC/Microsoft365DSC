@@ -67,7 +67,7 @@ class PlannerBucket : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Planner Bucket {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
 
         try
         {
@@ -100,9 +100,11 @@ class PlannerBucket : M365DSCResourceBase
 
             if ($null -eq $bucket)
             {
+                Write-Verbose -Message "Could not find the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
                 return $this.AsResult($nullReturn)
             }
 
+            Write-Verbose -Message "Found the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             $results = @{
                 Name   = $this.Name
                 PlanId = $this.PlanId
@@ -128,7 +130,7 @@ class PlannerBucket : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Planner Bucket {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
 
         Confirm-M365DSCDependencies
 
@@ -139,11 +141,12 @@ class PlannerBucket : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Planner Bucket {$($this.Name)} doesn't already exist. Creating it."
+            Write-Verbose -Message "Creating the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             New-MgPlannerBucket -Name $this.Name -PlanId $this.PlanId | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             Write-Verbose -Message ("Planner Bucket {$Bucket} already exists, but is not in the " + `
                     'Desired State. Updating it.')
             $SetParams.Remove('PlanId') | Out-Null
@@ -151,7 +154,7 @@ class PlannerBucket : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "This resource doesn't allow for removal of Planner Bucket."
+            Write-Verbose -Message "Removing the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             # TODO - Implement when available in the MSGraph PowerShell SDK
         }
     }

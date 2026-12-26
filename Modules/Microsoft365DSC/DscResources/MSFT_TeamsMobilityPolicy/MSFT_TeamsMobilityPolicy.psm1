@@ -82,7 +82,7 @@ class TeamsMobilityPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Mobility Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Mobility Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -106,10 +106,11 @@ class TeamsMobilityPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Mobility Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Mobility Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity               = $instance.Identity
                 Description            = $instance.Description
@@ -137,7 +138,7 @@ class TeamsMobilityPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams Mobility Policy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Mobility Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -148,7 +149,7 @@ class TeamsMobilityPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Mobility Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Mobility Policy with Identity {$($this.Identity)}"
             $createParameters = $boundParameters
             New-CsTeamsMobilityPolicy @createParameters | Out-Null
         }

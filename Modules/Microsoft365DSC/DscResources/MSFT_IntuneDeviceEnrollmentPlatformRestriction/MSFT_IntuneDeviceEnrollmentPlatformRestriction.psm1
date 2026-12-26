@@ -124,7 +124,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Enrollment Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -161,7 +161,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
 
                 if ($null -eq $config)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Enrollment Platform Restriction with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Enrollment Platform Restriction with Id {$($this.Id)}"
                     $config = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" `
                         -ErrorAction SilentlyContinue | Where-Object -FilterScript {
                             $_.'@odata.type' -in @('#microsoft.graph.deviceEnrollmentPlatformRestrictionConfiguration', '#microsoft.graph.deviceEnrollmentPlatformRestrictionsConfiguration') -and
@@ -170,7 +170,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
 
                     if ($null -eq $config)
                     {
-                        Write-Verbose -Message "Could not find an Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
+                        Write-Verbose -Message "Could not find the Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                 }
@@ -180,7 +180,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
                 $config = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Intune Device Enrollment Platform Restriction with Name {$($config.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id                                = $config.Id
                 DisplayName                       = $config.DisplayName
@@ -246,7 +246,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $createParameters = $this.GetPolicyParameters($boundParameters)
             if ($this.DeviceEnrollmentConfigurationType -eq 'platformRestrictions')
@@ -272,7 +272,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $this.GetPolicyParameters($boundParameters)
             $updateParameters.Remove('platformType')
@@ -299,7 +299,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceEnrollmentConfiguration -DeviceEnrollmentConfigurationId $currentInstance.Id
         }
     }

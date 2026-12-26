@@ -86,7 +86,7 @@ class TeamsTenantNetworkSite : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Tenant Network Site $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Tenant Network Site with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -112,10 +112,11 @@ class TeamsTenantNetworkSite : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Tenant Network Site with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Tenant Network Site with Identity {$($this.Identity)}"
             $results = @{
                 Identity                   = $instance.Identity
                 Description                = $instance.Description
@@ -145,7 +146,7 @@ class TeamsTenantNetworkSite : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Tenant Network Site $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Tenant Network Site with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -158,7 +159,7 @@ class TeamsTenantNetworkSite : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Tenant Network Site with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Tenant Network Site with Identity {$($this.Identity)}"
             $createParameters = $boundParameters
             New-CsTenantNetworkSite @createParameters | Out-Null
         }

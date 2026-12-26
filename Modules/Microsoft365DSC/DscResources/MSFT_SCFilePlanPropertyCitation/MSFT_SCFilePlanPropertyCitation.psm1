@@ -61,7 +61,7 @@ class SCFilePlanPropertyCitation : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCFilePlanPropertyCitation for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview File Plan Property Citation with Name {$($this.Name)}"
 
         try
         {
@@ -80,7 +80,7 @@ class SCFilePlanPropertyCitation : M365DSCResourceBase
 
                 if ($null -eq $property)
                 {
-                    Write-Verbose -Message "SCFilePlanPropertyCitation $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview File Plan Property Citation with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -89,7 +89,7 @@ class SCFilePlanPropertyCitation : M365DSCResourceBase
                 $property = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing SCFilePlanPropertyCitation $($this.Name)"
+            Write-Verbose -Message "Found the Purview File Plan Property Citation with Name {$($this.Name)}"
 
             $result = @{
                 Name                 = $property.Name
@@ -116,7 +116,7 @@ class SCFilePlanPropertyCitation : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCFilePlanPropertyCitation for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview File Plan Property Citation with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -126,15 +126,18 @@ class SCFilePlanPropertyCitation : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $Current.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview File Plan Property Citation with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             New-FilePlanPropertyCitation @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $Current.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview File Plan Property Citation with Name {$($this.Name)}"
             Set-FilePlanPropertyCitation -Identity $this.Name -CitationUrl $this.CitationUrl -CitationJurisdiction $this.CitationJurisdiction
         }
         elseif ($this.Ensure -eq 'Absent' -and $Current.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview File Plan Property Citation with Name {$($this.Name)}"
             try
             {
                 $property = Get-FilePlanPropertyCitation | Where-Object -FilterScript { $_.Name -eq $this.Name }

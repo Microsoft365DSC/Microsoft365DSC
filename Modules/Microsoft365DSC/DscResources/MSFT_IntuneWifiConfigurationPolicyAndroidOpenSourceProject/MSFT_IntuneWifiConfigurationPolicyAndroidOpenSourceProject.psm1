@@ -125,7 +125,7 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceBas
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -157,7 +157,7 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceBas
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Wifi Configuration Policy Android Open Source Project with id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Wifi Configuration Policy for Android Open Source Project with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -167,7 +167,7 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceBas
             }
             $resolvedId = $getValue.Id
 
-            Write-Verbose -Message "Found an Intune Wifi Configuration Policy Android Open Source Project with id {$($resolvedId)}"
+            Write-Verbose -Message "Found the Intune Wifi Configuration Policy for Android Open Source Project with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Id                             = $getValue.Id
@@ -212,7 +212,7 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceBas
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy for Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -231,7 +231,7 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceBas
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Wifi Configuration Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
 
@@ -250,7 +250,7 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Wifi Configuration Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
 
@@ -270,7 +270,7 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Wifi Configuration Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion

@@ -69,7 +69,7 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Emergency Call Routing Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -94,11 +94,11 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "Could not find Teams Emergency Call Routing Policy ${$Identity}"
+                Write-Verbose -Message "Could not find the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Emergency Call Routing Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                       = $this.Identity
                 Description                    = $policy.Description
@@ -138,7 +138,7 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Teams Emergency Call Routing Policy {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
 
         # Check that at least one optional parameter is specified
         $inputValues = @()
@@ -170,7 +170,7 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new Teams Emergency Call Routing Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
             $numbers = @()
             if ($null -ne $SetParameters['EmergencyNumbers'])
             {
@@ -185,7 +185,7 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating settings for Teams Emergency Call Routing Policy {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
             $numbers = @()
             if ($null -ne $SetParameters['EmergencyNumbers'])
             {
@@ -200,7 +200,7 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Teams Meeting Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
             Remove-CsTeamsEmergencyCallRoutingPolicy -Identity $this.Identity
         }
     }

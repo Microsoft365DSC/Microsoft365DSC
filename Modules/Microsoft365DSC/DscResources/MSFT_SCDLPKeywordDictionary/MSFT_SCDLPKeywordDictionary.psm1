@@ -64,7 +64,7 @@ class SCDLPKeywordDictionary : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SC DLP Keyword Dictionary {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Purview DLP Keyword Dictionary with Name {$($this.Name)}"
 
         try
         {
@@ -92,11 +92,11 @@ class SCDLPKeywordDictionary : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No SC DLP Keyword Dictionary with Name {$($this.Name)} was found"
+                Write-Verbose -Message "Could not find the Purview DLP Keyword Dictionary with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found SC DLP Keyword Dictionary with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Purview DLP Keyword Dictionary with Name {$($this.Name)}"
 
             $result = @{
                 Description = $getValue.Description
@@ -124,7 +124,7 @@ class SCDLPKeywordDictionary : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SC DLP Keyword Dictionary {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Purview DLP Keyword Dictionary with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -145,13 +145,13 @@ class SCDLPKeywordDictionary : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new SC DLP Keyword Dictionary {$($this.Name)}"
+                Write-Verbose -Message "Creating the Purview DLP Keyword Dictionary with Name {$($this.Name)}"
 
                 New-DlpKeywordDictionary @boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating SC DLP Keyword Dictionary {$($this.Name)}"
+                Write-Verbose -Message "Updating the Purview DLP Keyword Dictionary with Name {$($this.Name)}"
 
                 $boundParameters.Remove('Name') | Out-Null
 
@@ -159,7 +159,7 @@ class SCDLPKeywordDictionary : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing SC DLP Keyword Dictionary {$($this.Name)}"
+                Write-Verbose -Message "Removing the Purview DLP Keyword Dictionary with Name {$($this.Name)}"
 
                 Remove-DlpKeywordDictionary -Identity $this.Name -Confirm:$false -ErrorAction Stop | Out-Null
             }

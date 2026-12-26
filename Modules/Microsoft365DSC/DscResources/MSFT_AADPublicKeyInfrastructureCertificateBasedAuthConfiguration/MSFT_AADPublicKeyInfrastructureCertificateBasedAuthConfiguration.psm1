@@ -67,7 +67,7 @@ class AADPublicKeyInfrastructureCertificateBasedAuthConfiguration : M365DSCResou
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Entra ID Public Key Infrastructure Certificate Based Auth Configuration {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -103,11 +103,11 @@ class AADPublicKeyInfrastructureCertificateBasedAuthConfiguration : M365DSCResou
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)} was found"
+                Write-Verbose -Message "Could not find the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
 
             $getCertificateAuthorities = Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority `
                 -CertificateBasedAuthPkiId $getValue.Id `
@@ -154,7 +154,7 @@ class AADPublicKeyInfrastructureCertificateBasedAuthConfiguration : M365DSCResou
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Entra ID Public Key Infrastructure Certificate Based Auth Configuration {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -168,7 +168,7 @@ class AADPublicKeyInfrastructureCertificateBasedAuthConfiguration : M365DSCResou
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Entra ID Public Key Infrastructure Certificate Based Auth Configuration {$($this.DisplayName)}"
+                Write-Verbose -Message "Creating the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = @{
                     displayName = $this.DisplayName
@@ -188,7 +188,7 @@ class AADPublicKeyInfrastructureCertificateBasedAuthConfiguration : M365DSCResou
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Entra ID Public Key Infrastructure Certificate Based Auth Configuration {$($this.DisplayName)}"
+                Write-Verbose -Message "Updating the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
 
                 if ($currentInstance.DisplayName -cne $this.DisplayName)
                 {
@@ -251,7 +251,7 @@ class AADPublicKeyInfrastructureCertificateBasedAuthConfiguration : M365DSCResou
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Entra ID Public Key Infrastructure Certificate Based Auth Configuration {$($this.DisplayName)}"
+                Write-Verbose -Message "Removing the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
 
                 $currentCertificateAuthorities = Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority `
                     -CertificateBasedAuthPkiId $currentInstance.Id `

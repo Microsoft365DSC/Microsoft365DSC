@@ -67,7 +67,7 @@ class SPOPropertyBag : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SPOPropertyBag for $($this.Key)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Property Bag with Url {$($this.Url)}, Key {$($this.Key)} and Value {$($this.Value)}"
 
         try
         {
@@ -90,7 +90,7 @@ class SPOPropertyBag : M365DSCResourceBase
                 }
                 catch
                 {
-                    Write-Verbose "Credential or service principal specified does not have admin access to site {$($this.Url)}"
+                    Write-Verbose -Message "Credential or service principal specified does not have admin access to site {$($this.Url)}"
                     if ($_.Exception -like '*Unable to cast object of type*')
                     {
                         [array]$property = (Get-PnPPropertyBag | Where-Object -Property Key -CEQ $this.Key).Value
@@ -105,7 +105,7 @@ class SPOPropertyBag : M365DSCResourceBase
                     else
                     {
                         $this.LogError($_, "Couldn't get Property Bag for {$($this.Url)}")
-                        Write-Verbose "Credential specified does not have admin access to site {$($this.Url)}"
+                        Write-Verbose -Message "Credential specified does not have admin access to site {$($this.Url)}"
                     }
                 }
             }
@@ -116,12 +116,12 @@ class SPOPropertyBag : M365DSCResourceBase
 
             if ($property.Count -eq 0)
             {
-                Write-Verbose -Message "SPOPropertyBag $($this.Key) does not exist at {$($this.Url)}."
+                Write-Verbose -Message "Could not find the SharePoint Online Property Bag with Url {$($this.Url)} and Key {$($this.Key)}"
                 return $this.AsResult($nullReturn)
             }
             else
             {
-                Write-Verbose "Found existing SPOPropertyBag Key $($this.Key) at {$($this.Url)}"
+                Write-Verbose -Message "Found the SharePoint Online Property Bag with Url {$($this.Url)}, Key {$($this.Key)} and Value {$($this.Value)}"
                 $result = @{
                     Ensure = 'Present'
                     Url    = $this.Url
@@ -149,7 +149,7 @@ class SPOPropertyBag : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SPOPropertyBag property for $($this.Key) at {$($this.Url)}"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Property Bag with Url {$($this.Url)}, Key {$($this.Key)} and Value {$($this.Value)}"
 
         Confirm-M365DSCDependencies
 
@@ -166,6 +166,7 @@ class SPOPropertyBag : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the SharePoint Online Property Bag with Url {$($this.Url)}, Key {$($this.Key)} and Value {$($this.Value)}"
             Remove-PnPPropertyBagValue -Key $this.Key -Force
         }
     }

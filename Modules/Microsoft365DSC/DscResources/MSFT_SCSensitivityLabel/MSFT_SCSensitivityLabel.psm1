@@ -347,7 +347,7 @@ class SCSensitivityLabel : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Sensitivity Label for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Sensitivity Label with Name {$($this.Name)}"
 
         try
         {
@@ -382,7 +382,7 @@ class SCSensitivityLabel : M365DSCResourceBase
 
                 if ($null -eq $label)
                 {
-                    Write-Verbose -Message "Sensitivity label $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Sensitivity Label with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -410,7 +410,7 @@ class SCSensitivityLabel : M365DSCResourceBase
             {
                 [array]$advancedSettingsValue = $this.ConvertStringToAdvancedSettings($label.Settings)
             }
-            Write-Verbose "Found existing Sensitivity Label $($this.Name)"
+            Write-Verbose -Message "Found the Purview Sensitivity Label with Name {$($this.Name)}"
 
             [Array]$labelActions = $label.LabelActions
             $actions = @()
@@ -754,7 +754,7 @@ class SCSensitivityLabel : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Sensitivity label for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Sensitivity Label with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -780,15 +780,15 @@ class SCSensitivityLabel : M365DSCResourceBase
 
         if ('Present' -eq $this.Ensure -and $this.GetBoundParameters().ContainsKey('AutoLabelingSettings'))
         {
-            Write-Verbose 'Generating required JSON string for AutoLabelingSettings'
+            Write-Verbose -Message 'Generating required JSON string for AutoLabelingSettings'
 
-            Write-Verbose 'Retrieving all existing Sensitive Information Types'
+            Write-Verbose -Message 'Retrieving all existing Sensitive Information Types'
             $existingSITs = Get-DlpSensitiveInformationType | Select-Object -Property Name, Id, RulePackId
 
             # Convert the AutoLabelingSettings to the correct JSON format, ready to be inserted into the label cmdlets
             $autoLabelingSettingsHT = Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.AutoLabelingSettings
 
-            Write-Verbose 'Processing all setting groups'
+            Write-Verbose -Message 'Processing all setting groups'
             [array]$grps = foreach ($group in $autoLabelingSettingsHT.Groups)
             {
                 $groupCollection = @()
@@ -813,7 +813,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                     }
                 }
 
-                Write-Verbose 'Processing all Sensitive Information Types'
+                Write-Verbose -Message 'Processing all Sensitive Information Types'
                 foreach ($sit in $group.SensitiveInformationType)
                 {
                     $currentSIT = $existingSITs | Where-Object { $_.Name -eq $sit.Name }
@@ -843,7 +843,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                     }
                 }
 
-                Write-Verbose 'Processing all Trainable Classifiers'
+                Write-Verbose -Message 'Processing all Trainable Classifiers'
                 foreach ($trainableClassifier in $group.TrainableClassifier)
                 {
                     $currentTrainableClassifier = $this.ResourceCache['allTrainableClassifiers'] | Where-Object { $_.Name -eq $trainableClassifier.name }
@@ -852,7 +852,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                         if ([String]::IsNullOrEmpty($trainableClassifier.id) -eq $false -and `
                                 $trainableClassifier.id -ne $currentTrainableClassifier.Id)
                         {
-                            Write-Verbose ("[WARNING] Provided ID ($($trainableClassifier.id)) does not match the known " + `
+                            Write-Verbose -Message ("[WARNING] Provided ID ($($trainableClassifier.id)) does not match the known " + `
                                     "ID ($($currentTrainableClassifier.id)) for trainable classifier '$($trainableClassifier.name)'.")
                         }
                         $requiredId = $currentTrainableClassifier.Id
@@ -891,12 +891,12 @@ class SCSensitivityLabel : M365DSCResourceBase
             $desiredAutoLabelingSettings = @{
                 $autoLabelingSettingsHT.Operator = $grps
             }
-            Write-Verbose 'Completed generating required JSON string for AutoLabelingSettings'
+            Write-Verbose -Message 'Completed generating required JSON string for AutoLabelingSettings'
         }
 
         if ($this.Ensure -eq 'Present' -and $label.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Label {$($this.Name)} doesn't already exist, creating it"
+            Write-Verbose -Message "Creating the Purview Sensitivity Label with Name {$($this.Name)}"
             $CreationParams = $this.GetLabelParameters($desiredAutoLabelingSettings)
 
             try
@@ -921,7 +921,7 @@ class SCSensitivityLabel : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $label.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Label {$($this.Name)} already exist, updating it"
+            Write-Verbose -Message "Updating the Purview Sensitivity Label with Name {$($this.Name)}"
             $SetParams = $this.GetLabelParameters($desiredAutoLabelingSettings)
             $SetParams.Remove('IsLabelGroup')
             $SetParams.Remove('Name')
@@ -949,7 +949,7 @@ class SCSensitivityLabel : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $label.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Deleting Sensitivity label $($this.Name)."
+            Write-Verbose -Message "Removing the Purview Sensitivity Label with Name {$($this.Name)}"
 
             try
             {

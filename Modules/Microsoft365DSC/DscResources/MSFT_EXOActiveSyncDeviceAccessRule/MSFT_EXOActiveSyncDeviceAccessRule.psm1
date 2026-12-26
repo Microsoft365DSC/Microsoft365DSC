@@ -67,7 +67,7 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Active Sync Device Access Rule configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -90,7 +90,7 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
 
                     if ($null -eq $ActiveSyncDeviceAccessRule)
                     {
-                        Write-Verbose -Message "Active Sync Device Access Rule $($this.Identity) does not exist."
+                        Write-Verbose -Message "Could not find the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
                         return $this.AsResult($nullReturn)
                     }
                 }
@@ -100,7 +100,7 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
                 $ActiveSyncDeviceAccessRule = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Active Sync Device Access Rule $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity       = $ActiveSyncDeviceAccessRule.Identity
@@ -128,7 +128,7 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Active Sync Device Access Rule configuration for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
 
         $currentActiveSyncDeviceAccessRuleConfig = $this.Get().ToHashtable()
 
@@ -154,7 +154,7 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
         # CASE: Active Sync Device Access Rule doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentActiveSyncDeviceAccessRuleConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Active Sync Device Access Rule '$($this.Identity)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
             # Create Active Sync Device Access Rule
             New-ActiveSyncDeviceAccessRule @NewActiveSyncDeviceAccessRuleParams
 
@@ -162,13 +162,13 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
         # CASE: Active Sync Device Access Rule exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentActiveSyncDeviceAccessRuleConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Active Sync Device Access Rule '$($this.Identity)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
             Remove-ActiveSyncDeviceAccessRule -Identity $currentActiveSyncDeviceAccessRuleConfig.Identity -Confirm:$false
         }
         # CASE: Active Sync Device Access Rule exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentActiveSyncDeviceAccessRuleConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Active Sync Device Access Rule '$($this.Identity)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
             $SetActiveSyncDeviceAccessRuleParams.Identity = $currentActiveSyncDeviceAccessRuleConfig.Identity
             Write-Verbose -Message "Setting Active Sync Device Access Rule $($this.Identity) with values: $(Convert-M365DscHashtableToString -Hashtable $SetActiveSyncDeviceAccessRuleParams)"
             Set-ActiveSyncDeviceAccessRule @SetActiveSyncDeviceAccessRuleParams

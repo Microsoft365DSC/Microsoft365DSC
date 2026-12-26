@@ -130,7 +130,7 @@ class PlacesWorkspace : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Microsoft Places workspace {$($this.EmailAddress)}"
+        Write-Verbose -Message "Getting configuration of the Microsoft Places Workspace with EmailAddress {$($this.EmailAddress)}"
 
         try
         {
@@ -162,11 +162,11 @@ class PlacesWorkspace : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Microsoft Places workspace with EmailAddress {$($this.EmailAddress)} was found"
+                Write-Verbose -Message "Could not find the Microsoft Places Workspace with EmailAddress {$($this.EmailAddress)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Microsoft Places workspace with EmailAddress {$($this.EmailAddress)}"
+            Write-Verbose -Message "Found the Microsoft Places Workspace with EmailAddress {$($this.EmailAddress)}"
 
             $parent = $this.GetParent($getValue.ParentId)
 
@@ -210,7 +210,7 @@ class PlacesWorkspace : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Microsoft Places workspace {$($this.EmailAddress)}"
+        Write-Verbose -Message "Setting configuration of the Microsoft Places Workspace with EmailAddress {$($this.EmailAddress)}"
 
         Confirm-M365DSCDependencies
 
@@ -251,7 +251,7 @@ class PlacesWorkspace : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Microsoft Places workspace {$($this.EmailAddress)}"
+                Write-Verbose -Message "Creating the Microsoft Places Workspace with EmailAddress {$($this.EmailAddress)}"
 
                 # The endpoint rejects some of the properties on creation.
                 $createParameters = @{
@@ -271,7 +271,7 @@ class PlacesWorkspace : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Microsoft Places workspace {$($this.EmailAddress)}"
+                Write-Verbose -Message "Removing the Microsoft Places Workspace with EmailAddress {$($this.EmailAddress)}"
 
                 # The endpoint accepts only the identifier for a removal.
                 $place = Get-MgBetaPlaceAsWorkspace -PlaceId $this.EmailAddress -ErrorAction Stop

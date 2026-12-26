@@ -413,6 +413,8 @@
     Exchange Online and Intune resources.
   * Fixed an issue where Intune apps and policies that are only assigned through a policy
     set could not be read.
+  * Updated all resources to write their verbose messages with the same structure and name
+     of the resource.
 
 # 2.26.1223.1
 

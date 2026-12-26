@@ -147,7 +147,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Windows Office Suite App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Windows Office Suite App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -172,7 +172,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an Intune Windows Office Suite App with Id {$($this.Id)}."
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Windows Office Suite App with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -192,7 +192,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an Intune Windows Office Suite App with DisplayName {$($this.DisplayName)} was found."
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Windows Office Suite App with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -203,7 +203,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
                     -ErrorAction SilentlyContinue
             }
 
-            Write-Verbose "An Intune Windows Office Suite App with Id {$($instance.Id)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Mobile Apps Windows Office Suite App with Id {$($instance.Id)} and DisplayName {$($this.DisplayName)}"
 
             #region complex types
 
@@ -285,6 +285,8 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Windows Office Suite App with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -303,7 +305,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Windows Office Suite App with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Mobile Apps Windows Office Suite App with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -347,7 +349,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Windows Office Suite App with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Mobile Apps Windows Office Suite App with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -424,7 +426,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Remove the Intune Windows Office Suite App with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Mobile Apps Windows Office Suite App with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceAppManagementMobileApp -MobileAppId $currentInstance.Id
         }
     }

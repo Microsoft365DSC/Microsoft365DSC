@@ -305,7 +305,7 @@ class EXOMailboxSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Office 365 Mailbox Settings for $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Settings with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -332,12 +332,11 @@ class EXOMailboxSettings : M365DSCResourceBase
                 $mailboxInfo = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found an existing instance of Mailbox '$($this.DisplayName)'"
 
             $mailboxSettings = Get-MailboxRegionalConfiguration -Identity $this.DisplayName -ErrorAction SilentlyContinue
             if ($null -eq $mailboxSettings -or $null -eq $mailboxInfo)
             {
-                Write-Verbose -Message "The specified Mailbox doesn't already exist."
+                Write-Verbose -Message "Could not find the Exchange Online Mailbox Settings with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullReturn)
             }
 
@@ -359,6 +358,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Exchange Online Mailbox Settings with DisplayName {$($this.DisplayName)}"
             $result = @{
                 DisplayName                               = $this.DisplayName
                 TimeZone                                  = $mailboxSettings.TimeZone
@@ -437,7 +437,7 @@ class EXOMailboxSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Office 365 Mailbox Settings for $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Settings with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 

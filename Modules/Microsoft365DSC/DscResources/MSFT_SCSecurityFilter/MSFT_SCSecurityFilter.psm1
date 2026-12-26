@@ -75,7 +75,7 @@ class SCSecurityFilter : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Security Filter for $($this.FilterName)"
+        Write-Verbose -Message "Getting configuration of the Purview Security Filter with FilterName {$($this.FilterName)}"
 
         try
         {
@@ -94,7 +94,7 @@ class SCSecurityFilter : M365DSCResourceBase
 
                 if ($null -eq $secFilter)
                 {
-                    Write-Verbose -Message "Security Filter $($this.FilterName) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Security Filter with FilterName {$($this.FilterName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -103,7 +103,7 @@ class SCSecurityFilter : M365DSCResourceBase
                 $secFilter = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing Security Filter $($this.FilterName)"
+            Write-Verbose -Message "Found the Purview Security Filter with FilterName {$($this.FilterName)}"
             $result = $this.MapSecurityFilter($secFilter)
 
             return $this.AsResult($result)
@@ -124,7 +124,7 @@ class SCSecurityFilter : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Security Filter for $($this.FilterName)"
+        Write-Verbose -Message "Setting configuration of the Purview Security Filter with FilterName {$($this.FilterName)}"
 
         Confirm-M365DSCDependencies
 
@@ -134,7 +134,7 @@ class SCSecurityFilter : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentFilter.Ensure -eq 'Absent')
         {
-            Write-Verbose "Creating new Security Filter '$($this.FilterName)'."
+            Write-Verbose -Message "Creating the Purview Security Filter with FilterName {$($this.FilterName)}"
 
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
@@ -142,7 +142,7 @@ class SCSecurityFilter : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentFilter.Ensure -eq 'Present')
         {
-            Write-Verbose "Updating existing Security Filter '$($this.FilterName)'."
+            Write-Verbose -Message "Updating the Purview Security Filter with FilterName {$($this.FilterName)}"
 
             $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
@@ -151,7 +151,7 @@ class SCSecurityFilter : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $CurrentFilter.Ensure -eq 'Present')
         {
             # If the filter exists and it shouldn't, simply remove it;Need to force deletion
-            Write-Verbose -Message "Deleting Security Filter $($this.FilterName)."
+            Write-Verbose -Message "Removing the Purview Security Filter with FilterName {$($this.FilterName)}"
 
             Remove-ComplianceSecurityFilter -FilterName $this.FilterName -Confirm:$false
         }

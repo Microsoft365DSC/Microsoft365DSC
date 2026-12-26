@@ -82,7 +82,7 @@ class O365Group : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Office 365 Group $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
 
         try
         {
@@ -105,7 +105,7 @@ class O365Group : M365DSCResourceBase
                     [array]$ADGroup = Get-MgGroup -All | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
                     if ($null -eq $ADGroup)
                     {
-                        Write-Verbose -Message "Office 365 Group {$($this.DisplayName)} was not found."
+                        Write-Verbose -Message "Could not find the Microsoft 365 Group with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullReturn)
                     }
                 }
@@ -120,7 +120,7 @@ class O365Group : M365DSCResourceBase
             {
                 $ADGroup = $this.ExportedInstance
             }
-            Write-Verbose -Message "Found Existing Instance of Group {$($ADGroup.DisplayName)}"
+            Write-Verbose -Message "Found the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
 
             try
             {
@@ -188,7 +188,7 @@ class O365Group : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Office 365 Group $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
 
         Confirm-M365DSCDependencies
 
@@ -351,12 +351,12 @@ class O365Group : M365DSCResourceBase
                         {
                             if ($diff.SideIndicator -eq '<=')
                             {
-                                Write-Verbose "Will be removing Member: {$($diff.InputObject)}"
+                                Write-Verbose -Message "Will be removing Member: {$($diff.InputObject)}"
                                 $membersToRemove += $diff.InputObject
                             }
                             elseif ($diff.SideIndicator -eq '=>')
                             {
-                                Write-Verbose "Will be adding Member: {$($diff.InputObject)}"
+                                Write-Verbose -Message "Will be adding Member: {$($diff.InputObject)}"
                                 $membersToAdd += $diff.InputObject
                             }
                         }
@@ -364,7 +364,7 @@ class O365Group : M365DSCResourceBase
 
                     foreach ($member in $membersToAdd)
                     {
-                        Write-Verbose "Adding members {$member}"
+                        Write-Verbose -Message "Adding members {$member}"
                         $userId = (Get-MgUser -UserId $member).Id
                         New-MgGroupMemberByRef -GroupId $ADGroup[0].Id -BodyParameter @{
                             '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$userId"
@@ -373,7 +373,7 @@ class O365Group : M365DSCResourceBase
 
                     foreach ($member in $membersToRemove)
                     {
-                        Write-Verbose "Removing members {$member}"
+                        Write-Verbose -Message "Removing members {$member}"
                         $userId = (Get-MgUser -UserId $member).Id
 
                         # There are no cmldet to remove members from group available at the time of writing this resource (March 8th 2022)
@@ -408,12 +408,12 @@ class O365Group : M365DSCResourceBase
                     {
                         if ($diff.SideIndicator -eq '<=')
                         {
-                            Write-Verbose "Will be removing Member: {$($diff.InputObject)}"
+                            Write-Verbose -Message "Will be removing Member: {$($diff.InputObject)}"
                             $ownersToRemove += $diff.InputObject
                         }
                         elseif ($diff.SideIndicator -eq '=>')
                         {
-                            Write-Verbose "Will be adding Owner: {$($diff.InputObject)}"
+                            Write-Verbose -Message "Will be adding Owner: {$($diff.InputObject)}"
                             $ownersToAdd += $diff.InputObject
                         }
                     }
@@ -431,7 +431,7 @@ class O365Group : M365DSCResourceBase
 
                     foreach ($owner in $ownersToRemove)
                     {
-                        Write-Verbose "Removing owner {$owner}"
+                        Write-Verbose -Message "Removing owner {$owner}"
                         $userId = (Get-MgUser -UserId $owner).Id
 
                         # There are no cmldet to remove members from group available at the time of writing this resource (March 8th 2022)

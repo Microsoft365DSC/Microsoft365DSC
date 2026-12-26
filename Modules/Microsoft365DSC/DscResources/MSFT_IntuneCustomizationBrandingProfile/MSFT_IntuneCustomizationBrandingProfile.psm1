@@ -165,7 +165,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Customization Branding Profile with Id {$($this.Id)} and ProfileName {$($this.ProfileName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Customization Branding Profile with Id {$($this.Id)} and ProfileName {$($this.ProfileName)}"
 
         try
         {
@@ -191,7 +191,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Customization Branding Profile with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Customization Branding Profile with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -203,7 +203,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Customization Branding Profile with ProfileName {$($this.ProfileName)}."
+                    Write-Verbose -Message "Could not find the Intune Customization Branding Profile with ProfileName {$($this.ProfileName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -212,7 +212,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Customization Branding Profile with Id {$($resolvedId)} and ProfileName {$($this.ProfileName)} was found"
+            Write-Verbose -Message "Found the Intune Customization Branding Profile with Id {$($resolvedId)} and ProfileName {$($this.ProfileName)}"
 
             $batchRequests = @(
                 @{
@@ -372,7 +372,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Customization Branding Profile with ProfileName {$($this.ProfileName)}"
+            Write-Verbose -Message "Creating the Intune Customization Branding Profile with ProfileName {$($this.ProfileName)}"
             $boundParameters.Remove("Assignments") | Out-Null
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
@@ -400,7 +400,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Customization Branding Profile with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Customization Branding Profile with Id {$($currentInstance.Id)} and ProfileName {$($this.ProfileName)}"
             $boundParameters.Remove("Assignments") | Out-Null
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
@@ -423,7 +423,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Customization Branding Profile with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Customization Branding Profile with Id {$($currentInstance.Id)} and ProfileName {$($this.ProfileName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementIntuneBrandingProfile -IntuneBrandingProfileId $currentInstance.Id
             #endregion

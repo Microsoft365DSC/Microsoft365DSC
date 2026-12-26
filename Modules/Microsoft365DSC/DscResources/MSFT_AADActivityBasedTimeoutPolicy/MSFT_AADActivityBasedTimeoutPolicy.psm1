@@ -71,7 +71,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Activity Based Timeout Policy '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -101,7 +101,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -109,7 +109,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
             {
                 $getValue = $this.ExportedInstance
             }
-            Write-Verbose -Message "An Azure AD Activity Based Timeout Policy with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Entra ID Activity Based Timeout Policy with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)}"
 
             #Azure portal timeout
             $timeout = $getValue.Definition | ConvertFrom-Json
@@ -144,7 +144,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Activity Based Timeout Policy '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -182,7 +182,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
             if ($applicationPolicies.Count -gt 0)
             {
                 New-MgBetaPolicyActivityBasedTimeoutPolicy -BodyParameter $params
@@ -190,7 +190,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating an Azure AD Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
             if ($applicationPolicies.Count -gt 0)
             {
                 Update-MgBetaPolicyActivityBasedTimeoutPolicy -ActivityBasedTimeoutPolicyId $currentInstance.Id -BodyParameter $params
@@ -198,7 +198,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Activity Based Timeout Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Activity Based Timeout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             Remove-MgBetaPolicyActivityBasedTimeoutPolicy -ActivityBasedTimeoutPolicyId $currentInstance.Id
         }
     }

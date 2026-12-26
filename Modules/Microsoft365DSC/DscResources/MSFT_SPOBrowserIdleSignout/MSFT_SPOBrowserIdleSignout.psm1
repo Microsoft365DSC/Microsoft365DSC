@@ -67,7 +67,7 @@ class SPOBrowserIdleSignout : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for SPO Browser Idle Signout settings'
+        Write-Verbose -Message 'Getting configuration of the SharePoint Online Browser Idle Signout'
 
         try
         {
@@ -86,6 +86,7 @@ class SPOBrowserIdleSignout : M365DSCResourceBase
                 $BrowserIdleSignout = $this.ExportedInstance
             }
 
+            Write-Verbose -Message 'Found the SharePoint Online Browser Idle Signout'
             $result = @{
                 IsSingleInstance = 'Yes'
                 Enabled          = $BrowserIdleSignout.Enabled
@@ -111,7 +112,7 @@ class SPOBrowserIdleSignout : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for SPO Browser Idle Signout settings'
+        Write-Verbose -Message 'Setting configuration of the SharePoint Online Browser Idle Signout'
 
         Confirm-M365DSCDependencies
 

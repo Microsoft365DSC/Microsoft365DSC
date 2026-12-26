@@ -74,7 +74,7 @@ class EXOPartnerApplication : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Partner Application configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Partner Application with Name {$($this.Name)}"
 
         try
         {
@@ -92,7 +92,7 @@ class EXOPartnerApplication : M365DSCResourceBase
                 $PartnerApplication = Get-PartnerApplication -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $PartnerApplication)
                 {
-                    Write-Verbose -Message "Partner Application $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Partner Application with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -101,7 +101,7 @@ class EXOPartnerApplication : M365DSCResourceBase
                 $PartnerApplication = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Partner Application with Name $($PartnerApplication.Name) found"
+            Write-Verbose -Message "Found the Exchange Online Partner Application with Name {$($this.Name)}"
 
             $result = @{
                 Name                                = $PartnerApplication.Name
@@ -131,7 +131,7 @@ class EXOPartnerApplication : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Partner Application configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Partner Application with Name {$($this.Name)}"
 
         $currentPartnerApplicationConfig = $this.Get().ToHashtable()
 
@@ -173,7 +173,7 @@ class EXOPartnerApplication : M365DSCResourceBase
         # CASE: Partner Application doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentPartnerApplicationConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Partner Application '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Partner Application with Name {$($this.Name)}"
             # Create Partner Application
             New-PartnerApplication @NewPartnerApplicationParams
 
@@ -181,13 +181,13 @@ class EXOPartnerApplication : M365DSCResourceBase
         # CASE: Partner Application exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentPartnerApplicationConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Partner Application '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Partner Application with Name {$($this.Name)}"
             Remove-PartnerApplication -Identity $this.Name -Confirm:$false
         }
         # CASE: Partner Application exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentPartnerApplicationConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Partner Application '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Partner Application with Name {$($this.Name)}"
             if ($this.ApplicationIdentifier -eq $currentPartnerApplicationConfig.ApplicationIdentifier)
             {
                 $SetPartnerApplicationParams.Remove('ApplicationIdentifier') | Out-Null

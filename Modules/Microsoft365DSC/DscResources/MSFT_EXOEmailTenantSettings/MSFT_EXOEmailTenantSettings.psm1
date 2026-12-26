@@ -69,7 +69,7 @@ class EXOEmailTenantSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting EXO Email Tenant Settings'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Email Tenant Settings'
 
         try
         {
@@ -92,7 +92,7 @@ class EXOEmailTenantSettings : M365DSCResourceBase
                 $EmailTenantSettings = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found Email Tenant Settings config '
+            Write-Verbose -Message 'Found the Exchange Online Email Tenant Settings'
 
             $result = @{
                 IsSingleInstance                = 'Yes'
@@ -121,7 +121,7 @@ class EXOEmailTenantSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Email tenant setings'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Email Tenant Settings'
 
         Confirm-M365DSCDependencies
 

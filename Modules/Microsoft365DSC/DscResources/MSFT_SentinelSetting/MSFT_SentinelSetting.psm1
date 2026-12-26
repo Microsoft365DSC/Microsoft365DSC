@@ -74,7 +74,7 @@ class SentinelSetting : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Sentinel Settings for Resource Group: $($this.ResourceGroupName), Workspace: $($this.WorkspaceName)"
+        Write-Verbose -Message "Getting configuration of the Sentinel Setting with ResourceGroupName {$($this.ResourceGroupName)}"
 
         try
         {
@@ -113,7 +113,7 @@ class SentinelSetting : M365DSCResourceBase
                 throw "Failed to get configuration for Sentinel Workspace {$($this.WorkspaceName)} in Resource Group {$($this.ResourceGroupName)}"
             }
 
-            Write-Verbose -Message "Found an instance of Sentinel Workspace {$($this.WorkspaceName)}"
+            Write-Verbose -Message "Found the Sentinel Setting with ResourceGroupName {$($this.ResourceGroupName)}"
             $Anomalies = $instance | Where-Object -FilterScript { $_.Name -eq 'Anomalies' }
             $AnomaliesIsEnabledValue = $false
             if ($null -ne $Anomalies)
@@ -173,7 +173,7 @@ class SentinelSetting : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Sentinel Settings for Resource Group: $($this.ResourceGroupName), Workspace: $($this.WorkspaceName)"
+        Write-Verbose -Message "Setting configuration of the Sentinel Setting with ResourceGroupName {$($this.ResourceGroupName)}"
 
         $null = $this.Connect('Azure')
 

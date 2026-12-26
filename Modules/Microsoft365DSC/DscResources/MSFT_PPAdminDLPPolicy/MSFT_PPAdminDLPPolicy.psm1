@@ -103,9 +103,11 @@ class PPAdminDLPPolicy : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Power Platform Admin DLP Policy with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Power Platform Admin DLP Policy with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName  = $instance.properties.displayName
                 PolicyName   = $instance.name
@@ -215,7 +217,7 @@ class PPAdminDLPPolicy : M365DSCResourceBase
         $policyNameValue = $currentInstance.PolicyName
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Data Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Power Platform Admin DLP Policy with DisplayName {$($this.DisplayName)}"
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 '/providers/Microsoft.BusinessAppPlatform/scopes/admin/apiPolicies?api-version=2016-11-01'
 
@@ -251,7 +253,7 @@ class PPAdminDLPPolicy : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Data Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Power Platform Admin DLP Policy with DisplayName {$($this.DisplayName)}"
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/Microsoft.BusinessAppPlatform/scopes/admin/apiPolicies/$($policyNameValue)?api-version=2016-11-01"
 

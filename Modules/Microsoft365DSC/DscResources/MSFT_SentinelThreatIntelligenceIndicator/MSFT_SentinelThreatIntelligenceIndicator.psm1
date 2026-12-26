@@ -120,7 +120,7 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Sentinel Threat Intelligence Indicator configuration for $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -155,9 +155,11 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName            = $instance.properties.displayName
                 SubscriptionId         = $this.SubscriptionId
@@ -197,7 +199,7 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Sentinel Threat Intelligence Indicator configuration for $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -245,19 +247,19 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new indicator {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
             $this.NewIndicator($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $instanceParameters)
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating indicator {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
             $this.SetIndicator($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $currentInstance.Id, $instanceParameters)
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing indicator {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
             $this.RemoveIndicator($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $currentInstance.Id)
         }
     }

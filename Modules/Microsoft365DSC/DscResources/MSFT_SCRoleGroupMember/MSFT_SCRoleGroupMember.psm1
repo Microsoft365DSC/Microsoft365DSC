@@ -62,7 +62,7 @@ class SCRoleGroupMember : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Role Group configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Role Group Member with Name {$($this.Name)}"
 
         try
         {
@@ -109,6 +109,7 @@ class SCRoleGroupMember : M365DSCResourceBase
                 $roleGroupMembersValue += $member.Name
             }
 
+            Write-Verbose -Message "Found the Purview Role Group Member with Name {$($this.Name)}"
             $result = @{
                 Name        = $RoleGroup.Name
                 Description = $RoleGroup.Description
@@ -135,7 +136,7 @@ class SCRoleGroupMember : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Role Group configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Role Group Member with Name {$($this.Name)}"
 
         $currentRoleGroupConfig = $this.Get().ToHashtable()
 
@@ -180,6 +181,7 @@ class SCRoleGroupMember : M365DSCResourceBase
         # CASE: Role Group Membership should be removed
         elseif ($this.Ensure -eq 'Absent' -and $currentRoleGroupConfig.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Role Group Member with Name {$($this.Name)}"
             foreach ($member in $this.Members)
             {
                 Write-Verbose -Message "Removing Member {$member} from Role Group {$($this.Name)}"

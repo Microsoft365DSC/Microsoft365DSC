@@ -95,7 +95,7 @@ class AADDomain : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Domain for Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Domain with Id {$($this.Id)}"
 
         try
         {
@@ -114,6 +114,7 @@ class AADDomain : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Entra ID Domain with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -122,6 +123,7 @@ class AADDomain : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Entra ID Domain with Id {$($this.Id)}"
             $results = @{
                 Id                               = $instance.Id
                 AuthenticationType               = $instance.AuthenticationType
@@ -153,7 +155,7 @@ class AADDomain : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Domain for Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Domain with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -186,7 +188,7 @@ class AADDomain : M365DSCResourceBase
                 $setParameters.Remove($property) | Out-Null
             }
 
-            Write-Verbose -Message "Creating new custom domain name {$($this.Id)}"
+            Write-Verbose -Message "Creating the Entra ID Domain with Id {$($this.Id)}"
             $domain = New-MgBetaDomain -BodyParameter $setParameters
 
             if ($NeedAdditionalUpdate -and -not $domain.IsVerified)
@@ -217,13 +219,13 @@ class AADDomain : M365DSCResourceBase
             {
                 $setParameters.Remove($property) | Out-Null
             }
-            Write-Verbose -Message "Updating custom domain name {$($this.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Domain with Id {$($this.Id)}"
             Update-MgBetaDomain -DomainId $this.Id -BodyParameter $setParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing custom domain name {$($this.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Domain with Id {$($this.Id)}"
             Invoke-MgBetaForceDomainDelete -DomainId $this.Id
         }
     }

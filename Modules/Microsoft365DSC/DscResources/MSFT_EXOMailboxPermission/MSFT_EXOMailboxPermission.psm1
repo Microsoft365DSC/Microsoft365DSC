@@ -76,7 +76,7 @@ class EXOMailboxPermission : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting permissions for Mailbox {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Permission with Identity {$($this.Identity)}, User {$($this.User)} and InheritanceType {$($this.InheritanceType)}"
 
         try
         {
@@ -120,7 +120,7 @@ class EXOMailboxPermission : M365DSCResourceBase
                 Ensure          = 'Present'
             }
 
-            Write-Verbose -Message "Found permissions for mailbox {$($this.Identity)}"
+            Write-Verbose -Message "Found the Exchange Online Mailbox Permission with Identity {$($this.Identity)}, User {$($this.User)} and InheritanceType {$($this.InheritanceType)}"
             return $this.AsResult($result)
         }
         catch
@@ -139,7 +139,7 @@ class EXOMailboxPermission : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Mailbox Permissions for {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Permission with Identity {$($this.Identity)}, User {$($this.User)} and InheritanceType {$($this.InheritanceType)}"
 
         Confirm-M365DSCDependencies
 
@@ -150,7 +150,7 @@ class EXOMailboxPermission : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Adding new permission for user {$($this.User)} on Mailbox {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Exchange Online Mailbox Permission with Identity {$($this.Identity)}, User {$($this.User)} and InheritanceType {$($this.InheritanceType)}"
             Add-MailboxPermission @instanceParams | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent')

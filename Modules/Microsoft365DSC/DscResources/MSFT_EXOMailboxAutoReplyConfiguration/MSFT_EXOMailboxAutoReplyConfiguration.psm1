@@ -113,7 +113,7 @@ class EXOMailboxAutoReplyConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Mailbox AutoReply Configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox AutoReply Configuration with Identity {$($this.Identity)}"
 
         try
         {
@@ -160,6 +160,7 @@ class EXOMailboxAutoReplyConfiguration : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Exchange Online Mailbox AutoReply Configuration with Identity {$($this.Identity)}"
             $result = @{
                 Identity                         = $userPrincipalName
                 Owner                            = $userPrincipalName
@@ -197,7 +198,7 @@ class EXOMailboxAutoReplyConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AntiPhishPolicy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox AutoReply Configuration with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

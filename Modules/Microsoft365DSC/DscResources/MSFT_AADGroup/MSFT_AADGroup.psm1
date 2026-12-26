@@ -138,7 +138,7 @@ class AADGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Group with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
 
         try
         {
@@ -201,7 +201,7 @@ class AADGroup : M365DSCResourceBase
                 $Group = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found existing AzureAD Group'
+            Write-Verbose -Message "Found the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
             $prefetched = $null
             $navigationCache = $this.ResourceCache['NavigationCache']
             if ($null -ne $navigationCache -and $navigationCache.ContainsKey($Group.Id))
@@ -395,7 +395,7 @@ class AADGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD Groups'
+        Write-Verbose -Message "Setting configuration of the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
 
         Confirm-M365DSCDependencies
 
@@ -526,6 +526,7 @@ class AADGroup : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentGroup.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
             Write-Verbose -Message "Checking to see if an existing deleted group exists with DisplayName {$($this.DisplayName)}"
             $restoringExisting = $false
             [Array]$groups = Get-MgBetaDirectoryDeletedItemAsGroup -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
@@ -639,6 +640,7 @@ class AADGroup : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentGroup.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
             try
             {
                 Remove-MgBetaGroup -GroupId $currentGroup.Id | Out-Null

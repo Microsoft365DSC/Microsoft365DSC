@@ -61,7 +61,7 @@ class AADEntitlementManagementSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for Entitlement Management Settings'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Entitlement Management Settings'
 
         try
         {
@@ -76,6 +76,7 @@ class AADEntitlementManagementSettings : M365DSCResourceBase
 
             $instance = Get-MgBetaEntitlementManagementSetting -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Entra ID Entitlement Management Settings'
             $results = @{
                 IsSingleInstance                         = 'Yes'
                 DaysUntilExternalUserDeletedAfterBlocked = $instance.DaysUntilExternalUserDeletedAfterBlocked
@@ -99,7 +100,7 @@ class AADEntitlementManagementSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for Entitlement Management Settings'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Entitlement Management Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 

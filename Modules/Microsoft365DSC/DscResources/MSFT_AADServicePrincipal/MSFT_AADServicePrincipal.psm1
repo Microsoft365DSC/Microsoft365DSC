@@ -183,7 +183,7 @@ class AADServicePrincipal : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AAD Service Principal with AppId {$($this.AppId)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Service Principal with AppId {$($this.AppId)}"
 
         try
         {
@@ -227,7 +227,7 @@ class AADServicePrincipal : M365DSCResourceBase
                 }
                 if ($null -eq $AADServicePrincipal)
                 {
-                    Write-Verbose -Message "Service Principal with AppId '$($this.AppId)' not found."
+                    Write-Verbose -Message "Could not find the Entra ID Service Principal with AppId {$($this.AppId)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -473,6 +473,7 @@ class AADServicePrincipal : M365DSCResourceBase
                 $notificationEmailAddressesValue = Get-M365DSCArrayFromProperty -PropertyValue ($AADServicePrincipal.NotificationEmailAddresses) -ElementType ([System.String])
             }
 
+            Write-Verbose -Message "Found the Entra ID Service Principal with AppId {$($this.AppId)}"
             $result = @{
                 AppId                              = $appIdToExport
                 AppRoleAssignedTo                  = $AppRoleAssignedToValues
@@ -526,7 +527,7 @@ class AADServicePrincipal : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD ServicePrincipal'
+        Write-Verbose -Message "Setting configuration of the Entra ID Service Principal with AppId {$($this.AppId)}"
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -592,7 +593,7 @@ class AADServicePrincipal : M365DSCResourceBase
             }
 
             $currentParameters.AppId = $resolvedAppId
-            Write-Verbose -Message 'Creating new Service Principal'
+            Write-Verbose -Message "Creating the Entra ID Service Principal with AppId {$($this.AppId)}"
             $newSP = New-MgBetaServicePrincipal -BodyParameter $currentParameters
             Start-Sleep -Seconds 4
 
@@ -668,7 +669,7 @@ class AADServicePrincipal : M365DSCResourceBase
         # ServicePrincipal should exist and will be configured to desired state
         elseif ($this.Ensure -eq 'Present' -and $currentAADServicePrincipal.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Updating existing Service Principal'
+            Write-Verbose -Message "Updating the Entra ID Service Principal with AppId {$($this.AppId)}"
             $currentParameters.Remove('AppId') | Out-Null
             $currentParameters.Remove("ReplyUrls") | Out-Null
             Write-Verbose -Message "CurrentParameters: $($currentParameters | Out-String)"
@@ -886,7 +887,7 @@ class AADServicePrincipal : M365DSCResourceBase
         # ServicePrincipal exists but should not
         elseif ($this.Ensure -eq 'Absent' -and $currentAADServicePrincipal.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Removing Service Principal'
+            Write-Verbose -Message "Removing the Entra ID Service Principal with AppId {$($this.AppId)}"
             Remove-MgBetaServicePrincipal -ServicePrincipalId $currentAADServicePrincipal.ObjectID
         }
     }

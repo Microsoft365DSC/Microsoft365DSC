@@ -133,7 +133,7 @@ class SPOSearchManagedProperty : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Managed Property instance $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Search Managed Property with Name {$($this.Name)} and Type {$($this.Type)}"
 
         try
         {
@@ -162,7 +162,7 @@ class SPOSearchManagedProperty : M365DSCResourceBase
 
             if ($null -eq $property)
             {
-                Write-Verbose -Message "The specified Managed Property {$($this.Name)} doesn't already exist."
+                Write-Verbose -Message "Could not find the SharePoint Online Search Managed Property with Name {$($this.Name)}"
                 return $this.AsResult($nullReturn)
             }
 
@@ -200,6 +200,7 @@ class SPOSearchManagedProperty : M365DSCResourceBase
                 $fixedSortable = 'Yes'
             }
             Write-Verbose -Message 'Retrieved Property'
+            Write-Verbose -Message "Found the SharePoint Online Search Managed Property with Name {$($this.Name)} and Type {$($this.Type)}"
             $result = @{
                 Name                        = [System.String] $property.Value.Name
                 Type                        = [System.String] $property.Value.ManagedType
@@ -240,6 +241,8 @@ class SPOSearchManagedProperty : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Search Managed Property with Name {$($this.Name)} and Type {$($this.Type)}"
 
         Confirm-M365DSCDependencies
 
@@ -395,7 +398,7 @@ class SPOSearchManagedProperty : M365DSCResourceBase
                 -ChildPath ((New-Guid).ToString().Split('-')[0] + '.config')
             $SearchConfigXML.OuterXml | Out-File $tempPath
             Write-Verbose -Message 'Configuring SPO Search Schema with the following XML Document'
-            Write-Verbose $SearchConfigXML.OuterXML
+            Write-Verbose -Message $SearchConfigXML.OuterXML
 
             # Create the aliases on the Managed Property
             Write-Verbose -Message "Updating Aliases for Search Managed Property {$($this.Name)}"

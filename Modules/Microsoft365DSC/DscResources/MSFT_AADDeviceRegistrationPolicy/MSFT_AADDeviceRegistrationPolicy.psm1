@@ -104,7 +104,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Device Registration Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Device Registration Policy'
 
         try
         {
@@ -171,6 +171,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             {
                 $localAdminsEnableGlobalAdminsValue = $false
             }
+            Write-Verbose -Message 'Found the Entra ID Device Registration Policy'
             $results = @{
                 IsSingleInstance                        = 'Yes'
                 AzureADJoinIsAdminConfigurable          = [Boolean]$getValue.AzureAdJoin.IsAdminConfigurable
@@ -205,7 +206,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AzureAD Device Registration Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Device Registration Policy'
 
         $null = $this.Connect('MicrosoftGraph')
 

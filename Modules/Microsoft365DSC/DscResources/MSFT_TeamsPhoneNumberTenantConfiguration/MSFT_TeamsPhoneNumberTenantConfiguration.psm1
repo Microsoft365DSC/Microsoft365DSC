@@ -70,7 +70,7 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams Phone Number Tenant Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams Phone Number Tenant Configuration'
 
         try
         {
@@ -82,6 +82,7 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
 
             $config = Get-CsPhoneNumberTenantConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Phone Number Tenant Configuration'
             $result = @{
                 IsSingleInstance             = 'Yes'
                 AllowOnPremToOnlineMigration = $config.AllowOnPremToOnlineMigration
@@ -109,7 +110,7 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams Phone Number Tenant Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams Phone Number Tenant Configuration'
 
         $null = $this.Connect('MicrosoftTeams')
 

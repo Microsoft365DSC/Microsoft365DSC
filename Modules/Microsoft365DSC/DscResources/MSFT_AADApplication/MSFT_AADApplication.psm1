@@ -236,7 +236,7 @@ class AADApplication : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure AD Application '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Application with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -290,7 +290,7 @@ class AADApplication : M365DSCResourceBase
             {
                 $AADApp = $this.ExportedInstance
             }
-            Write-Verbose -Message 'An instance of Azure AD App was retrieved.'
+            Write-Verbose -Message "Found the Entra ID Application with DisplayName {$($this.DisplayName)}"
 
             $AADAppKeyCredentials = $AADApp.KeyCredentials
 
@@ -680,7 +680,7 @@ class AADApplication : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure AD Application '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Application with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -857,12 +857,12 @@ class AADApplication : M365DSCResourceBase
 
         if ($currentParameters.ContainsKey('Api'))
         {
-            Write-Verbose "Found existing API parameter. Updating with $(Convert-M365DscHashtableToString -Hashtable $apiValue)"
+            Write-Verbose -Message "Found existing API parameter. Updating with $(Convert-M365DscHashtableToString -Hashtable $apiValue)"
             $currentParameters.Api = $apiValue
         }
         else
         {
-            Write-Verbose "Adding API parameter with $(Convert-M365DscHashtableToString -Hashtable $apiValue)"
+            Write-Verbose -Message "Adding API parameter with $(Convert-M365DscHashtableToString -Hashtable $apiValue)"
             $currentParameters.Add('Api', $apiValue)
         }
 
@@ -912,16 +912,17 @@ class AADApplication : M365DSCResourceBase
         $skipToUpdate = $false
         if ($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Application with DisplayName {$($this.DisplayName)}"
             # Before attempting to create a new instance, let's first check to see if there is already an existing instance that is soft deleted
             if (-not [System.String]::IsNullOrEmpty($this.AppId))
             {
-                Write-Verbose "Trying to retrieve existing deleted Applications from soft delete by Id {$($this.AppId)}."
+                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by Id {$($this.AppId)}."
                 [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "AppId eq '$($this.AppId)'" -ErrorAction Stop
             }
 
             if ($null -eq $deletedApp)
             {
-                Write-Verbose "Trying to retrieve existing deleted Applications from soft delete by DisplayName {$($this.DisplayName)}."
+                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by DisplayName {$($this.DisplayName)}."
                 [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction Stop
             }
 
@@ -1092,7 +1093,7 @@ class AADApplication : M365DSCResourceBase
         # App exists but should not
         elseif ($this.Ensure -eq 'Absent' -and $currentAADApp.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AzureAD Application {$($this.DisplayName)} by ObjectID {$($currentAADApp.ObjectID)}"
+            Write-Verbose -Message "Removing the Entra ID Application with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaApplication -ApplicationId $currentAADApp.ObjectID
         }
 

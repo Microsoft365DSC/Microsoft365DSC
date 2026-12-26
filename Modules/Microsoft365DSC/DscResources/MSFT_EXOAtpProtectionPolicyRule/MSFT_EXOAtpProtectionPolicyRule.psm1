@@ -103,7 +103,7 @@ class EXOAtpProtectionPolicyRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for ATP Protection Policy Rule with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online ATP Protection Policy Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -122,6 +122,7 @@ class EXOAtpProtectionPolicyRule : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Exchange Online ATP Protection Policy Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -130,7 +131,7 @@ class EXOAtpProtectionPolicyRule : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found ATP Protection Policy Rule with Identity $($instance.Identity)"
+            Write-Verbose -Message "Found the Exchange Online ATP Protection Policy Rule with Identity {$($this.Identity)}"
 
             $results = @{
                 Identity                  = $instance.Identity
@@ -166,7 +167,7 @@ class EXOAtpProtectionPolicyRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for ATP Protection Policy Rule with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online ATP Protection Policy Rule with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -179,12 +180,14 @@ class EXOAtpProtectionPolicyRule : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online ATP Protection Policy Rule with Identity {$($this.Identity)}"
             $SetParameters.Remove('Identity') | Out-Null
             New-ATPProtectionPolicyRule @SetParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online ATP Protection Policy Rule with Identity {$($this.Identity)}"
             if ($SetParameters.ContainsKey('SafeAttachmentPolicy') -and $currentInstance.SafeAttachmentPolicy -ne $SetParameters.SafeAttachmentPolicy)
             {
                 throw 'SafeAttachmentPolicy cannot be changed after creation'
@@ -216,6 +219,7 @@ class EXOAtpProtectionPolicyRule : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Exchange Online ATP Protection Policy Rule with Identity {$($this.Identity)}"
             Remove-ATPProtectionPolicyRule -Identity $currentInstance.Identity -Confirm:$false
         }
     }

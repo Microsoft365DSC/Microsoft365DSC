@@ -86,7 +86,7 @@ class TeamsAppPermissionPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsAppPermissionPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams App Permission Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -110,6 +110,7 @@ class TeamsAppPermissionPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams App Permission Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -131,7 +132,7 @@ class TeamsAppPermissionPolicy : M365DSCResourceBase
                 $PrivateCatalogAppsValue = @()
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams App Permission Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity               = $instance.Identity.Replace('Tag:', '')
                 Description            = $instance.Description
@@ -161,7 +162,7 @@ class TeamsAppPermissionPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsAppPermissionPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams App Permission Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -197,7 +198,7 @@ class TeamsAppPermissionPolicy : M365DSCResourceBase
         {
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $createParameters.Remove('Verbose') | Out-Null
-            Write-Verbose -Message "Creating a Teams App Permission Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams App Permission Policy with Identity {$($this.Identity)}"
 
             $createParameters.GlobalCatalogApps = $GlobalCatalogAppsValue
             $createParameters.PrivateCatalogApps = $PrivateCatalogAppsValue

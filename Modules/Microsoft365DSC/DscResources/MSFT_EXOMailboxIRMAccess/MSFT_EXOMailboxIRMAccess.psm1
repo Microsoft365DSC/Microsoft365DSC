@@ -66,7 +66,7 @@ class EXOMailboxIRMAccess : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
 
         try
         {
@@ -84,7 +84,7 @@ class EXOMailboxIRMAccess : M365DSCResourceBase
                 $instance = Get-MailboxIRMAccess -Identity $this.Identity -User $this.User -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "No Mailbox IRM Access found for Identity {$($this.Identity)} and User {$($this.User)}"
+                    Write-Verbose -Message "Could not find the Exchange Online Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -93,7 +93,7 @@ class EXOMailboxIRMAccess : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "A Mailbox IRM Access with Identity {$($this.Identity)} for User {$($this.User)} was found."
+            Write-Verbose -Message "Found the Exchange Online Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
 
             $results = @{
                 Identity    = $this.Identity
@@ -119,7 +119,7 @@ class EXOMailboxIRMAccess : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
 
         Confirm-M365DSCDependencies
 
@@ -132,11 +132,13 @@ class EXOMailboxIRMAccess : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
             Set-MailboxIRMAccess @setParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Exchange Online Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
             $setParameters.Remove('AccessLevel') | Out-Null
             Remove-MailboxIRMAccess @SetParameters
         }

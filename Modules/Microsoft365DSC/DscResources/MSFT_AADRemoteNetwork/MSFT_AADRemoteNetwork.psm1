@@ -76,7 +76,7 @@ class AADRemoteNetwork : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Network Access Forwarding Profile with Id {$($this.Id)} and Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Remote Network with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
         {
@@ -100,7 +100,7 @@ class AADRemoteNetwork : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Remote Network with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Remote Network with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.Name))
                     {
@@ -115,11 +115,11 @@ class AADRemoteNetwork : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Azure AD Remote Network with Name {$($this.Name)}."
+                Write-Verbose -Message "Could not find the Entra ID Remote Network with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Remote Network with Id {$($resolvedId)} and Name {$($this.Name)} was found"
+            Write-Verbose -Message "Found the Entra ID Remote Network with Id {$($resolvedId)} and Name {$($this.Name)}"
 
             #region resource generator code
             $forwardingProfilesList = @()
@@ -159,6 +159,8 @@ class AADRemoteNetwork : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Entra ID Remote Network with Name {$($this.Name)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -182,7 +184,7 @@ class AADRemoteNetwork : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Remote Network with Name {$($this.Name)}"
+            Write-Verbose -Message "Creating the Entra ID Remote Network with Name {$($this.Name)}"
             $createParameters = $boundParameters
             $params = @{
                 name               = $createParameters.Name
@@ -195,7 +197,7 @@ class AADRemoteNetwork : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Remote Network with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Remote Network with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
             $currentRemoteNetwork = Get-MgBetaNetworkAccessConnectivityRemoteNetwork -RemoteNetworkId $currentInstance.Id
 
             #removing the old device links
@@ -206,7 +208,7 @@ class AADRemoteNetwork : M365DSCResourceBase
             # updating the list of device links
             foreach ($deviceLinkItem in $deviceLinksHashtable)
             {
-                Write-Verbose "Device Link Hashtable: $deviceLinksItem"
+                Write-Verbose -Message "Device Link Hashtable: $deviceLinksItem"
                 New-MgBetaNetworkAccessConnectivityRemoteNetworkDeviceLink -RemoteNetworkId $currentInstance.Id -BodyParameter $deviceLinkItem
             }
 
@@ -229,7 +231,7 @@ class AADRemoteNetwork : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Remote Network with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Remote Network with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
             #region resource generator code
             Remove-MgBetaNetworkAccessConnectivityRemoteNetwork -RemoteNetworkId $currentInstance.Id
             #endregion

@@ -73,7 +73,7 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Meeting Broadcast'
+        Write-Verbose -Message 'Getting configuration of the Teams Meeting Broadcast Configuration'
 
         try
         {
@@ -89,6 +89,7 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
             $config = Get-CsTeamsMeetingBroadcastConfiguration -ExposeSDNConfigurationJsonBlob:$true `
                 -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Meeting Broadcast Configuration'
             $result = @{
                 AllowSdnProviderForBroadcastMeeting = $config.AllowSdnProviderForBroadcastMeeting
                 SdnProviderName                     = $config.SdnName
@@ -117,7 +118,7 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Meeting Broadcast'
+        Write-Verbose -Message 'Setting configuration of the Teams Meeting Broadcast Configuration'
 
         Confirm-M365DSCDependencies
 

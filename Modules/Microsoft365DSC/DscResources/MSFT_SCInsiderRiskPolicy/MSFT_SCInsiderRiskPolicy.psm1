@@ -843,7 +843,7 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCInsiderRiskPolicy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
 
         try
         {
@@ -861,6 +861,7 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
                 $instance = $this.GetPolicyInstance()
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -875,6 +876,7 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
                 $nameValue = $this.Name
             }
 
+            Write-Verbose -Message "Found the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
             $results = @{
                 Name                = $nameValue
                 InsiderRiskScenario = $instance.InsiderRiskScenario
@@ -1138,7 +1140,7 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCInsiderRiskPolicy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
 
         Confirm-M365DSCDependencies
 
@@ -1219,6 +1221,7 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
             Write-Verbose -Message "Creating new Insider Risk Policy {$($this.Name)} with values:`r`nIndicators: $($indicatorValues)`r`n`r`nExtensibleIndicators: $($extensibleIndicatorsValues)"
             New-InsiderRiskPolicy -Name $this.Name -InsiderRiskScenario $this.InsiderRiskScenario @policyParameters | Out-Null
 
@@ -1229,12 +1232,13 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
             Write-Verbose -Message "Updating existing Insider Risk Policy {$($this.Name)} with values:`r`nIndicators: $($indicatorValues)`r`n`r`nExtensibleIndicators: $($extensibleIndicatorsValues)"
             Set-InsiderRiskPolicy -Identity $this.Name @policyParameters @timeSpanParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Insider Risk Policy {$($this.Name)}"
+            Write-Verbose -Message "Removing the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
             Remove-InsiderRiskPolicy -Identity $this.Name -Confirm:$false
         }
     }

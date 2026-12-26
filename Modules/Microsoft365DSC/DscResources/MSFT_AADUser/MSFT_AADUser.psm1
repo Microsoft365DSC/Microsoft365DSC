@@ -215,7 +215,7 @@ class AADUser : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Office 365 User $($this.UserPrincipalName)"
+        Write-Verbose -Message "Getting configuration of the Entra ID User with UserPrincipalName {$($this.UserPrincipalName)}"
 
         try
         {
@@ -246,7 +246,7 @@ class AADUser : M365DSCResourceBase
                 $user = Get-MgUser -UserId $this.UserPrincipalName -Property $this.ResourceCache['propertiesToRetrieve'] -ErrorAction SilentlyContinue
                 if ($null -eq $user)
                 {
-                    Write-Verbose -Message "The specified User doesn't already exist."
+                    Write-Verbose -Message "Could not find the Entra ID User with UserPrincipalName {$($this.UserPrincipalName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -303,7 +303,7 @@ class AADUser : M365DSCResourceBase
                 return $this.AsResult(@{})
             }
 
-            Write-Verbose -Message "Found User $($this.UserPrincipalName)"
+            Write-Verbose -Message "Found the Entra ID User with UserPrincipalName {$($this.UserPrincipalName)}"
             $currentLicenseAssignment = @()
             $skus = $licenseResponse.body.value
             foreach ($sku in $skus)
@@ -435,7 +435,7 @@ class AADUser : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Office 365 User $($this.UserPrincipalName)"
+        Write-Verbose -Message "Setting configuration of the Entra ID User with UserPrincipalName {$($this.UserPrincipalName)}"
 
         Confirm-M365DSCDependencies
 

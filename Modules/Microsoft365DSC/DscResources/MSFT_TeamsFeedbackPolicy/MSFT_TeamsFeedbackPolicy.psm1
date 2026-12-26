@@ -83,7 +83,7 @@ class TeamsFeedbackPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsFeedbackPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Feedback Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -107,10 +107,11 @@ class TeamsFeedbackPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Feedback Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Feedback Policy with Identity {$($this.Identity)}"
             $results = @{
                 UserInitiatedMode         = $instance.UserInitiatedMode
                 ReceiveSurveysMode        = $instance.ReceiveSurveysMode
@@ -139,7 +140,7 @@ class TeamsFeedbackPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsFeedbackPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Feedback Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -150,7 +151,7 @@ class TeamsFeedbackPolicy : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-            Write-Verbose -Message "Creating a Teams Feedback Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Feedback Policy with Identity {$($this.Identity)}"
             New-CsTeamsFeedbackPolicy @createParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')

@@ -69,7 +69,7 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Home Realm Discovery Policy with Id {$Id} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Home Realm Discovery Policy with Id {$Id} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -97,7 +97,7 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Azure AD Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}."
+                Write-Verbose -Message "Could not find the Entra ID Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             # if multiple objects with same name exist
@@ -107,7 +107,7 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "An Azure AD Home Realm Discovery Policy with DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Entra ID Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}"
 
             $DefinitionArray = @()
             foreach ($definitionValue in $getValue.definition)
@@ -149,6 +149,8 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -193,7 +195,7 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             #region resource generator code
@@ -202,7 +204,7 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Home Realm Discovery Policy with DisplayName {$($currentInstance.DisplayName)}"
+            Write-Verbose -Message "Updating the Entra ID Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             #region resource generator code
@@ -213,7 +215,7 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Home Realm Discovery Policy with DisplayName {$($currentInstance.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaPolicyHomeRealmDiscoveryPolicy -HomeRealmDiscoveryPolicyId $getValue.Id
             #endregion

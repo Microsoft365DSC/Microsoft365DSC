@@ -84,7 +84,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Azure Diagnostic Settings Custom Security Attribute for Name $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
 
         try
         {
@@ -111,6 +111,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -123,6 +124,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
             $results = @{
                 Name                        = $instance.Name
                 StorageAccountId            = $instance.properties.storageAccountId
@@ -152,7 +154,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Azure Diagnostic Settings Custom Security Attribute for Name $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -217,7 +219,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing diagnostic setting {$($this.Name)}"
+            Write-Verbose -Message "Removing the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
             $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method DELETE
             Assert-M365DSCAzureResponse -Response $response -Operation "Removing the diagnostic setting {$($this.Name)}"

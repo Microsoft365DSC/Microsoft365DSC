@@ -455,7 +455,7 @@ class IntuneSecurityBaselineHoloLens2Advanced : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Security Baseline HoloLens2 Advanced with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Security Baseline HoloLens 2 Advanced with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -481,7 +481,7 @@ class IntuneSecurityBaselineHoloLens2Advanced : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Security Baseline HoloLens2 Advanced with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Security Baseline HoloLens 2 Advanced with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -494,7 +494,7 @@ class IntuneSecurityBaselineHoloLens2Advanced : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Security Baseline HoloLens2 Advanced with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Security Baseline HoloLens 2 Advanced with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -504,7 +504,7 @@ class IntuneSecurityBaselineHoloLens2Advanced : M365DSCResourceBase
                 $settings = $getValue.settings
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Security Baseline HoloLens2 Advanced with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Security Baseline HoloLens 2 Advanced with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -553,7 +553,7 @@ class IntuneSecurityBaselineHoloLens2Advanced : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Security Baseline HoloLens2 Advanced with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Security Baseline HoloLens 2 Advanced with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -574,7 +574,7 @@ class IntuneSecurityBaselineHoloLens2Advanced : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Security Baseline HoloLens2 Advanced with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Security Baseline HoloLens 2 Advanced with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -606,7 +606,7 @@ class IntuneSecurityBaselineHoloLens2Advanced : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Security Baseline HoloLens2 Advanced with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Security Baseline HoloLens 2 Advanced with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -636,7 +636,7 @@ class IntuneSecurityBaselineHoloLens2Advanced : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Security Baseline HoloLens2 Advanced with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Security Baseline HoloLens 2 Advanced with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             #endregion

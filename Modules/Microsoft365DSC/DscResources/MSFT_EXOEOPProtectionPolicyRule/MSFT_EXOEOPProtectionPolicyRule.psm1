@@ -97,7 +97,7 @@ class EXOEOPProtectionPolicyRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of EOPProtectionPolicyRule with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online EOP Protection Policy Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -115,7 +115,7 @@ class EXOEOPProtectionPolicyRule : M365DSCResourceBase
                 $instance = Get-EOPProtectionPolicyRule -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "No EXO EOPProtectionPolicyRule found with Identity {$($this.Identity)}"
+                    Write-Verbose -Message "Could not find the Exchange Online EOP Protection Policy Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -124,7 +124,7 @@ class EXOEOPProtectionPolicyRule : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Exchange Online EOP Protection Policy Rule with Identity {$($this.Identity)}"
 
             $results = @{
                 Comments                  = $instance.Comments
@@ -159,7 +159,7 @@ class EXOEOPProtectionPolicyRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of EOPProtectionPolicyRule with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online EOP Protection Policy Rule with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 
@@ -173,11 +173,11 @@ class EXOEOPProtectionPolicyRule : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             #following Microsoft recommendation, we will not create new EOPProtectionPolicyRule, instead we will enable the rule if not already done
-            Write-Verbose -Message 'We not create new EOPProtectionPolicyRule if it is not present'
+            Write-Verbose -Message "Creating the Exchange Online EOP Protection Policy Rule with Identity {$($this.Identity)}"
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Exchange Online EOP Protection Policy Rule with Identity {$($this.Identity)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             $updateParameters.Remove('State') | Out-Null
@@ -199,7 +199,7 @@ class EXOEOPProtectionPolicyRule : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             #following Microsoft recommendation, we will not remove EOPProtectionPolicyRules.
-            Write-Verbose -Message 'We will not remove EOPProtectionPolicyRules'
+            Write-Verbose -Message "Removing the Exchange Online EOP Protection Policy Rule with Identity {$($this.Identity)}"
         }
     }
 

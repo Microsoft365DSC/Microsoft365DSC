@@ -81,7 +81,7 @@ class IntuneDerivedCredential : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Derived Credential with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}."
+        Write-Verbose -Message "Getting configuration of the Intune Derived Credential with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -104,7 +104,7 @@ class IntuneDerivedCredential : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find Derived Credential by Id {$($this.Id)}."
+                    Write-Verbose -Message "Could not find the Intune Derived Credential with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -115,7 +115,7 @@ class IntuneDerivedCredential : M365DSCResourceBase
 
                         if ($null -eq $instance)
                         {
-                            Write-Verbose -Message "Could not find Derived Credential by DisplayName {$($this.DisplayName)}."
+                            Write-Verbose -Message "Could not find the Intune Derived Credential with DisplayName {$($this.DisplayName)}"
                             return $this.AsResult($nullResult)
                         }
                     }
@@ -126,6 +126,7 @@ class IntuneDerivedCredential : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Intune Derived Credential with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Ensure                     = 'Present'
                 Id                         = $instance.Id
@@ -154,6 +155,8 @@ class IntuneDerivedCredential : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Derived Credential with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -166,7 +169,7 @@ class IntuneDerivedCredential : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Derived Credential with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Derived Credential with DisplayName {$($this.DisplayName)}"
             New-MgBetaDeviceManagementDerivedCredential -BodyParameter $setParameters
         }
         # UPDATE is not supported API, it always creates a new Derived Credential instance

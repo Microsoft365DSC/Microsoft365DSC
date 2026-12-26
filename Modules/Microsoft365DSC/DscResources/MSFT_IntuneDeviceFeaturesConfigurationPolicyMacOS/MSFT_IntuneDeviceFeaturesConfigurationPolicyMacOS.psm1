@@ -247,7 +247,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -286,11 +286,11 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} was found"
+                Write-Verbose -Message "Could not find the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Intune Device Features Configuration Policy for macOS with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $complexMacOSSingleSignOnExtension = $this.GetComplexValue($getValue, 'MacOSSingleSignOnExtension')
             $complexMacOSSingleSignOnExtension.PreferredKDCs = [System.Array]($getValue.macOSSingleSignOnExtension.preferredKDCs | Select-Object -Unique)
@@ -368,7 +368,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -425,7 +425,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Creating the Intune Device Features Configuration Policy for macOS with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
                 $createdInstance = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
@@ -441,7 +441,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Updating the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                 $updateParameters = $boundParameters
                 Update-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
@@ -460,7 +460,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Removing the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id | Out-Null
             }
         }

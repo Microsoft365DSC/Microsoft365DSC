@@ -78,7 +78,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy QR Code with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
 
         try
         {
@@ -103,6 +103,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -110,6 +111,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
 
             $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $instance.includeTargets
 
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
             $results = @{
                 Id                           = $instance.Id
                 State                        = $instance.State
@@ -137,7 +139,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy QR Code with Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -165,7 +167,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy QR Code Image with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $currentInstance.Id
             #endregion

@@ -122,7 +122,7 @@ class IntuneRoleAssignment : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Role Assignment with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Role Assignment with Id {$($this.Id)}"
 
                     $getValue = Get-MgBetaDeviceManagementRoleAssignment `
                         -All `
@@ -132,7 +132,7 @@ class IntuneRoleAssignment : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Role Assignment with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Role Assignment with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -141,7 +141,7 @@ class IntuneRoleAssignment : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An Intune Role Assignment with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Role Assignment with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)}"
 
             # Get Roledefinition first, loop through all roledefinitions and find the assignment that matches the Id
             $currentRoleDefinitionId = $null
@@ -293,7 +293,7 @@ class IntuneRoleAssignment : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Role Assignment with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Role Assignment with DisplayName {$($this.DisplayName)}"
 
             $null = New-MgBetaDeviceManagementRoleAssignment -BodyParameter $parameters
         }

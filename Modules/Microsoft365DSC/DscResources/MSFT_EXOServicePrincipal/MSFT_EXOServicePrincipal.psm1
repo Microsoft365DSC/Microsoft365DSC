@@ -67,7 +67,7 @@ class EXOServicePrincipal : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Exchange Service Principal configuration for $($this.AppName)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Service Principal with AppName {$($this.AppName)}"
 
         try
         {
@@ -87,14 +87,14 @@ class EXOServicePrincipal : M365DSCResourceBase
                 $servicePrincipal = Get-MgServicePrincipal -Filter "DisplayName eq '$($this.AppName -replace "'", "''")'"
                 if ($null -eq $servicePrincipal)
                 {
-                    Write-Verbose -Message "Microsoft Graph Service Principal with AppName {$($this.AppName)} not found."
+                    Write-Verbose -Message "Could not find the Exchange Online Service Principal with AppName {$($this.AppName)}"
                     return $this.AsResult($nullResult)
                 }
 
                 $instance = Get-ServicePrincipal -Identity $servicePrincipal.Id -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "EXO Service Principal with Id {$($servicePrincipal.Id)} not found."
+                    Write-Verbose -Message "Could not find the Exchange Online Service Principal with Id {$($servicePrincipal.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -104,7 +104,7 @@ class EXOServicePrincipal : M365DSCResourceBase
                 $servicePrincipal = $this.ResourceCache['exportedInstance2']
             }
 
-            Write-Verbose -Message "Found Service Principal with AppName {$($this.AppName)}"
+            Write-Verbose -Message "Found the Exchange Online Service Principal with AppName {$($this.AppName)}"
 
             $results = @{
                 Identity    = $servicePrincipal.Id
@@ -131,7 +131,7 @@ class EXOServicePrincipal : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Exchange Service Principal configuration for $($this.AppName)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Service Principal with AppName {$($this.AppName)}"
 
         Confirm-M365DSCDependencies
 
@@ -146,17 +146,20 @@ class EXOServicePrincipal : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Service Principal with AppName {$($this.AppName)}"
             New-ServicePrincipal -AppId $servicePrincipal.AppId -ObjectId $servicePrincipal.Id
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online Service Principal with AppName {$($this.AppName)}"
             $setParameters.Remove('AppId')
             Set-ServicePrincipal -DisplayName $this.DisplayName -Identity $servicePrincipal.Id
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Exchange Online Service Principal with AppName {$($this.AppName)}"
             Remove-ServicePrincipal -Identity $servicePrincipal.Id -Confirm:$false
         }
     }

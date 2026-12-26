@@ -310,7 +310,7 @@ class SPOSite : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for site collection $($this.Url)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Site with Url {$($this.Url)}"
 
         try
         {
@@ -330,7 +330,7 @@ class SPOSite : M365DSCResourceBase
                 $site = Get-PnPTenantSite -Identity $this.Url -ErrorAction 'SilentlyContinue'
                 if ($null -eq $site)
                 {
-                    Write-Verbose -Message "The specified Site Collection {$($this.Url)} doesn't exist."
+                    Write-Verbose -Message "Could not find the SharePoint Online Site with Url {$($this.Url)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -362,7 +362,7 @@ class SPOSite : M365DSCResourceBase
                 }
                 else
                 {
-                    Write-Warning "The site {$($this.Url)} is associated with Hub Site {$hubId} which no longer exists."
+                    Write-Warning -Message "The site {$($this.Url)} is associated with Hub Site {$hubId} which no longer exists."
                 }
             }
 
@@ -419,6 +419,7 @@ class SPOSite : M365DSCResourceBase
                 $siteOwnerEmail = $site.Owner
             }
 
+            Write-Verbose -Message "Found the SharePoint Online Site with Url {$($this.Url)}"
             $result = @{
                 Url                                                            = $this.Url
                 Title                                                          = $site.Title
@@ -504,7 +505,7 @@ class SPOSite : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for site collection $($this.Url)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Site with Url {$($this.Url)}"
 
         Confirm-M365DSCDependencies
 
@@ -514,7 +515,7 @@ class SPOSite : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Site {$($this.Url)} doesn't exist. Creating it."
+            Write-Verbose -Message "Creating the SharePoint Online Site with Url {$($this.Url)}"
 
             $CreationParams = @{
                 Title    = $this.Title
@@ -566,7 +567,7 @@ class SPOSite : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing site {$($this.Url)}"
+            Write-Verbose -Message "Removing the SharePoint Online Site with Url {$($this.Url)}"
             try
             {
                 Remove-PnPTenantSite -Url $this.Url -SkipRecycleBin -Force

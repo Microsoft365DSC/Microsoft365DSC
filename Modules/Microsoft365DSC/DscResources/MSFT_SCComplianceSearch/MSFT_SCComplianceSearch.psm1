@@ -101,7 +101,7 @@ class SCComplianceSearch : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCComplianceSearch for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Compliance Search with Name {$($this.Name)}"
 
         try
         {
@@ -127,7 +127,7 @@ class SCComplianceSearch : M365DSCResourceBase
 
                 if ($null -eq $Search)
                 {
-                    Write-Verbose -Message "SCComplianceSearch $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Compliance Search with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -136,7 +136,7 @@ class SCComplianceSearch : M365DSCResourceBase
                 $Search = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing SCComplianceSearch $($this.Name)"
+            Write-Verbose -Message "Found the Purview Compliance Search with Name {$($this.Name)}"
 
             $result = @{
                 Name                                  = $this.Name
@@ -187,7 +187,7 @@ class SCComplianceSearch : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCComplianceSearch for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Compliance Search with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -199,11 +199,12 @@ class SCComplianceSearch : M365DSCResourceBase
         {
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-            Write-Verbose "Creating new Compliance Search $($this.Name) calling the New-ComplianceSearch cmdlet."
+            Write-Verbose -Message "Creating the Purview Compliance Search with Name {$($this.Name)}"
             New-ComplianceSearch @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentSearch.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Compliance Search with Name {$($this.Name)}"
             $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
             # Remove unused parameters for Set-ComplianceSearch cmdlet
@@ -214,6 +215,7 @@ class SCComplianceSearch : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentSearch.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Compliance Search with Name {$($this.Name)}"
             # If the Search exists and it shouldn't, simply remove it;
             Remove-ComplianceSearch -Identity $this.Name -Confirm:$false
         }

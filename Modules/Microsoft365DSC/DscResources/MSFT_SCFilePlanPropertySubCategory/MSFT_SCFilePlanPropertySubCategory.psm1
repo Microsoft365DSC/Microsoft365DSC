@@ -57,7 +57,7 @@ class SCFilePlanPropertySubCategory : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCFilePlanPropertySubCategory for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview File Plan Property Sub Category with Name {$($this.Name)}"
 
         try
         {
@@ -76,7 +76,7 @@ class SCFilePlanPropertySubCategory : M365DSCResourceBase
 
                 if ($null -eq $parent)
                 {
-                    Write-Warning "Invalid Parent Category {$($this.Category)} detected in the Get() method"
+                    Write-Warning -Message "Invalid Parent Category {$($this.Category)} detected in the Get() method"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -86,7 +86,7 @@ class SCFilePlanPropertySubCategory : M365DSCResourceBase
 
                 if ($null -eq $property)
                 {
-                    Write-Verbose -Message "SCFilePlanPropertySubCategory $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview File Plan Property Sub Category with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -95,7 +95,7 @@ class SCFilePlanPropertySubCategory : M365DSCResourceBase
                 $property = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing SCFilePlanPropertySubCategory $($this.Name)"
+            Write-Verbose -Message "Found the Purview File Plan Property Sub Category with Name {$($this.Name)}"
 
             $result = @{
                 Name     = $property.DisplayName
@@ -121,7 +121,7 @@ class SCFilePlanPropertySubCategory : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCFilePlanPropertySubCategory for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview File Plan Property Sub Category with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -131,6 +131,7 @@ class SCFilePlanPropertySubCategory : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $Current.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview File Plan Property Sub Category with Name {$($this.Name)}"
             $pendingProperty = Get-FilePlanPropertySubCategory -ErrorAction Stop | Where-Object -FilterScript { $_.DisplayName -eq $this.Name -and "$($_.Mode)" -eq 'PendingDeletion' }
             foreach ($pending in $pendingProperty)
             {
@@ -146,10 +147,12 @@ class SCFilePlanPropertySubCategory : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $Current.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview File Plan Property Sub Category with Name {$($this.Name)}"
             # Do Nothing
         }
         elseif ($this.Ensure -eq 'Absent' -and $Current.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview File Plan Property Sub Category with Name {$($this.Name)}"
             try
             {
                 $parentId = (Get-FilePlanPropertyCategory -ErrorAction Stop | Where-Object -Property DisplayName -EQ $this.Category).Guid

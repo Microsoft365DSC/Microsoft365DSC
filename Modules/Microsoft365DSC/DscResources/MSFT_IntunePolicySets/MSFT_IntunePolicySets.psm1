@@ -108,7 +108,7 @@ class IntunePolicySets : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Policy Sets with Id {$($this.Id)}"
+                Write-Verbose -Message "Could not find the Intune Policy Sets with Id {$($this.Id)}"
 
                 if (-not [string]::IsNullOrEmpty($this.DisplayName))
                 {
@@ -118,7 +118,7 @@ class IntunePolicySets : M365DSCResourceBase
 
                     if ($null -eq $getValue)
                     {
-                        Write-Verbose -Message "Could not find an Intune Policy Sets with DisplayName {$($this.DisplayName)}"
+                        Write-Verbose -Message "Could not find the Intune Policy Sets with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                     else
@@ -138,11 +138,11 @@ class IntunePolicySets : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Policy Sets with DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Could not find the Intune Policy Sets with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Policy Sets with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Policy Sets with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -210,6 +210,8 @@ class IntunePolicySets : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Policy Sets with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -220,7 +222,7 @@ class IntunePolicySets : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Policy Sets with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Policy Sets with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             # remove complex values
             $createParameters.Remove('Assignments') | Out-Null
@@ -255,7 +257,7 @@ class IntunePolicySets : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Policy Sets with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Policy Sets with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             # remove complex values
             $updateParameters.Remove('Assignments') | Out-Null
@@ -268,7 +270,7 @@ class IntunePolicySets : M365DSCResourceBase
 
             if ($null -ne ($itemamendments = $this.GetItemsAmendmentsObject($this.ResourceCache['itemResultCache'], $this.items)))
             {
-                Write-Verbose $($itemamendments | ConvertTo-Json -Depth 10) -Verbose
+                Write-Verbose -Message $($itemamendments | ConvertTo-Json -Depth 10) -Verbose
                 Update-MgBetaDeviceAppManagementMultiplePolicySet -PolicySetId $currentInstance.Id `
                     -BodyParameter $itemamendments
             }
@@ -283,7 +285,7 @@ class IntunePolicySets : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Policy Sets with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Policy Sets with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementPolicySet -PolicySetId $currentInstance.Id
             #endregion

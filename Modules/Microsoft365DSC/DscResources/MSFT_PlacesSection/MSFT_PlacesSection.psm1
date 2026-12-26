@@ -95,7 +95,7 @@ class PlacesSection : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Microsoft Places section {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Microsoft Places Section with Building {$($this.Building)}, DisplayName {$($this.DisplayName)} and Floor {$($this.Floor)}"
 
         try
         {
@@ -139,11 +139,11 @@ class PlacesSection : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Microsoft Places section with DisplayName {$($this.DisplayName)} was found"
+                Write-Verbose -Message "Could not find the Microsoft Places Section with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Microsoft Places section with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Microsoft Places Section with Building {$($this.Building)}, DisplayName {$($this.DisplayName)} and Floor {$($this.Floor)}"
 
             $parentFloor = $this.GetFloor($getValue.ParentId)
 
@@ -178,7 +178,7 @@ class PlacesSection : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Microsoft Places section {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Microsoft Places Section with Building {$($this.Building)}, DisplayName {$($this.DisplayName)} and Floor {$($this.Floor)}"
 
         Confirm-M365DSCDependencies
 
@@ -220,19 +220,19 @@ class PlacesSection : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Microsoft Places section {$($this.DisplayName)}"
+                Write-Verbose -Message "Creating the Microsoft Places Section with Building {$($this.Building)}, DisplayName {$($this.DisplayName)} and Floor {$($this.Floor)}"
 
                 New-MgBetaPlace -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Microsoft Places section {$($this.DisplayName)}"
+                Write-Verbose -Message "Updating the Microsoft Places Section with Building {$($this.Building)}, DisplayName {$($this.DisplayName)} and Floor {$($this.Floor)}"
 
                 Update-MgBetaPlace -PlaceId $currentInstance.Id -BodyParameter $boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Microsoft Places section {$($this.DisplayName)}"
+                Write-Verbose -Message "Removing the Microsoft Places Section with Building {$($this.Building)}, DisplayName {$($this.DisplayName)} and Floor {$($this.Floor)}"
 
                 Remove-MgBetaPlace -PlaceId $currentInstance.Id -ErrorAction Stop | Out-Null
             }

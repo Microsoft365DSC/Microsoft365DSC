@@ -104,7 +104,7 @@ class SentinelWatchlist : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Sentinel Watchlist with Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Sentinel Watchlist with Name {$($this.Name)}"
 
         try
         {
@@ -160,11 +160,11 @@ class SentinelWatchlist : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Watchlist {$($this.Name)} was not found"
+                Write-Verbose -Message "Could not find the Sentinel Watchlist with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found watchlist {$($this.Name)}"
+            Write-Verbose -Message "Found the Sentinel Watchlist with Name {$($this.Name)}"
             $results = @{
                 SubscriptionId      = $this.SubscriptionId
                 ResourceGroupName   = $this.ResourceGroupName
@@ -200,7 +200,7 @@ class SentinelWatchlist : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Sentinel Watchlist with Name {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Sentinel Watchlist with Name {$($this.Name)}"
 
         $null = $this.Connect('Azure')
 

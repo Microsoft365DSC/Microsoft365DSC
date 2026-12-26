@@ -72,7 +72,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Tenant Allow/Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
 
         try
         {
@@ -97,7 +97,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
                 }
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "No existing configuration found for SpoofedUser {$($this.SpoofedUser)}"
+                    Write-Verbose -Message "Could not find the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -106,7 +106,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An EXO Tenant Allow/Block List Spoof Item with SpoofedUser {$($instance.SpoofedUser)} was found."
+            Write-Verbose -Message "Found the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
 
             $results = @{
                 SpoofedUser           = $instance.SpoofedUser
@@ -134,7 +134,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Tenant Allow/Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
 
         Confirm-M365DSCDependencies
 
@@ -145,7 +145,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating blocked spoofed item {$($this.SpoofedUser)}"
+            Write-Verbose -Message "Creating the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
             $instanceParams = @{
                 Action                = $this.Action
                 SpoofedUser           = $this.SpoofedUser
@@ -158,7 +158,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating blocked spoofed item {$($this.SpoofedUser)}"
+            Write-Verbose -Message "Updating the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
             $instanceParams = @{
                 Action   = $this.Action
                 Ids      = @($currentInstance.Identity)
@@ -169,7 +169,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing blocked spoofed item {$($this.SpoofedUser)}"
+            Write-Verbose -Message "Removing the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
             Remove-TenantAllowBlockListSpoofItems -Identity 'Default' -Ids @($currentInstance.Identity) -Confirm:$false
         }
     }

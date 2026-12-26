@@ -145,7 +145,7 @@ class EXOSmimeConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the S/MIME settings'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online S/MIME Config'
 
         try
         {
@@ -164,6 +164,7 @@ class EXOSmimeConfig : M365DSCResourceBase
                 $smimeConfiguration = $this.ExportedInstance
             }
 
+            Write-Verbose -Message 'Found the Exchange Online S/MIME Config'
             $result = @{
                 IsSingleInstance                                 = 'Yes'
                 NoSignOnReply                                    = $smimeConfiguration.NoSignOnReply
@@ -210,7 +211,7 @@ class EXOSmimeConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the S/MIME settings'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online S/MIME Config'
 
         Confirm-M365DSCDependencies
 

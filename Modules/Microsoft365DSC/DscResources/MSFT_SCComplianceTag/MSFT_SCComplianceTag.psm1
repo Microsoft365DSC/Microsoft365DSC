@@ -99,7 +99,7 @@ class SCComplianceTag : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of ComplianceTag for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Compliance Tag with Name {$($this.Name)}"
 
         try
         {
@@ -119,7 +119,7 @@ class SCComplianceTag : M365DSCResourceBase
 
                 if ($null -eq $tagObject)
                 {
-                    Write-Verbose -Message "ComplianceTag $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Compliance Tag with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -138,7 +138,7 @@ class SCComplianceTag : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose "Found existing ComplianceTag $($this.Name)"
+            Write-Verbose -Message "Found the Purview Compliance Tag with Name {$($this.Name)}"
             $result = @{
                 Name              = $tagObject.Name
                 Comment           = $tagObject.Comment
@@ -190,7 +190,7 @@ class SCComplianceTag : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of ComplianceTag for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Compliance Tag with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -214,11 +214,12 @@ class SCComplianceTag : M365DSCResourceBase
             {
                 $CreationParams.MultiStageReviewProperty = $this.GetMultiStageReviewPropertyJson($this.MultiStageReviewProperty, @())
             }
-            Write-Verbose "Creating new Compliance Tag $($this.Name) calling the New-ComplianceTag cmdlet."
+            Write-Verbose -Message "Creating the Purview Compliance Tag with Name {$($this.Name)}"
             New-ComplianceTag @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentTag.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Compliance Tag with Name {$($this.Name)}"
             $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
             # Remove unused parameters for Set-ComplianceTag cmdlet
@@ -288,6 +289,7 @@ class SCComplianceTag : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentTag.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Compliance Tag with Name {$($this.Name)}"
             # If the Rule exists and it shouldn't, simply remove it;
             Remove-ComplianceTag -Identity $this.Name -Confirm:$false
         }

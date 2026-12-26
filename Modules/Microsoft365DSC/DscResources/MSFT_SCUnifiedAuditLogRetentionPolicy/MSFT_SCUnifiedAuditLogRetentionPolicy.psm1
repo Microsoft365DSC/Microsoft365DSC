@@ -83,7 +83,7 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SC Unified Audit Log Retention Policy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Unified Audit Log Retention Policy with Name {$($this.Name)}"
 
         try
         {
@@ -116,7 +116,7 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an SC Unified Audit Log Retention Policy with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Purview Unified Audit Log Retention Policy with Name {$($this.Name)}"
             $results = @{
                 Identity          = $instance.Identity
                 Description       = $instance.Description
@@ -146,7 +146,7 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SC Unified Audit Log Retention Policy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Unified Audit Log Retention Policy with Name {$($this.Name)}"
 
         $null = $this.Connect('SecurityComplianceCenter')
 
@@ -173,12 +173,12 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
             }
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
-            Write-Verbose -Message "Creating a Unified Audit Log Retention Policy with Name {$($this.Name)}"
+            Write-Verbose -Message "Creating the Purview Unified Audit Log Retention Policy with Name {$($this.Name)}"
             New-UnifiedAuditLogRetentionPolicy @createParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Unified Audit Log Retention Policy with Name {$($this.Name)}"
+            Write-Verbose -Message "Updating the Purview Unified Audit Log Retention Policy with Name {$($this.Name)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             $updateParameters.Remove('Name') | Out-Null
@@ -187,7 +187,7 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Unified Audit Log Retention Policy with Name {$($this.Name)}"
+            Write-Verbose -Message "Removing the Purview Unified Audit Log Retention Policy with Name {$($this.Name)}"
             Remove-UnifiedAuditLogRetentionPolicy -Identity $this.Name -Confirm:$false
             Remove-UnifiedAuditLogRetentionPolicy -Identity $this.Name -ForceDeletion -Confirm:$false
         }

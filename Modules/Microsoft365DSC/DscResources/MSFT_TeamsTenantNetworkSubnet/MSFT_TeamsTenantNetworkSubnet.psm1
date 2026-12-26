@@ -70,7 +70,7 @@ class TeamsTenantNetworkSubnet : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams Tenant Network Subnet $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Tenant Network Subnet with MaskBits {$($this.MaskBits)} and Identity {$($this.Identity)}"
 
         try
         {
@@ -94,10 +94,11 @@ class TeamsTenantNetworkSubnet : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Tenant Network Subnet with MaskBits {$($this.MaskBits)} and Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Tenant Network Subnet with MaskBits {$($this.MaskBits)} and Identity {$($this.Identity)}"
             $results = @{
                 MaskBits      = $instance.MaskBits
                 Identity      = $instance.Identity
@@ -123,7 +124,7 @@ class TeamsTenantNetworkSubnet : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams Tenant Network Subnet $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Tenant Network Subnet with MaskBits {$($this.MaskBits)} and Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -134,19 +135,19 @@ class TeamsTenantNetworkSubnet : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Tenant Network Subnet with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Tenant Network Subnet with MaskBits {$($this.MaskBits)} and Identity {$($this.Identity)}"
             $createParameters = $boundParameters
             New-CsTenantNetworkSubnet @createParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Teams Tenant Network Subnet with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Tenant Network Subnet with MaskBits {$($this.MaskBits)} and Identity {$($this.Identity)}"
             $updateParameters = $boundParameters
             Set-CsTenantNetworkSubnet @updateParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Teams Tenant Network Subnet with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Tenant Network Subnet with MaskBits {$($this.MaskBits)} and Identity {$($this.Identity)}"
             Remove-CsTenantNetworkSubnet -Identity $currentInstance.Identity
         }
     }

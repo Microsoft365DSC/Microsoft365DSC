@@ -62,7 +62,7 @@ class TeamsUser : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of member $($this.User) to Team $($this.TeamName)"
+        Write-Verbose -Message "Getting configuration of the Teams User with TeamName {$($this.TeamName)} and User {$($this.User)}"
 
         try
         {
@@ -81,6 +81,7 @@ class TeamsUser : M365DSCResourceBase
                 $team = Get-TeamByName ([System.Net.WebUtility]::UrlEncode($this.TeamName)) -ErrorAction SilentlyContinue
                 if ($null -eq $team)
                 {
+                    Write-Verbose -Message "Could not find the Teams User with TeamName {$($this.TeamName)} and User {$($this.User)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -88,12 +89,12 @@ class TeamsUser : M365DSCResourceBase
 
                 try
                 {
-                    Write-Verbose 'Retrieving user without a specific Role specified'
+                    Write-Verbose -Message 'Retrieving user without a specific Role specified'
                     $allMembers = Get-TeamUser -GroupId $team.GroupId -ErrorAction SilentlyContinue
                 }
                 catch
                 {
-                    Write-Warning "The current user doesn't have the rights to access the list of members for Team {$($this.TeamName)}."
+                    Write-Warning -Message "The current user doesn't have the rights to access the list of members for Team {$($this.TeamName)}."
                     Write-Verbose -Message $_
                     return $this.AsResult($nullReturn)
                 }
@@ -116,7 +117,7 @@ class TeamsUser : M365DSCResourceBase
                 $myUser = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found team user $($myUser.User) with role:$($myUser.Role)"
+            Write-Verbose -Message "Found the Teams User with TeamName {$($this.TeamName)} and User {$($this.User)}"
             $result = @{
                 User     = $myUser.User
                 Role     = $myUser.Role
@@ -142,7 +143,7 @@ class TeamsUser : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of member $($this.User) to Team $($this.TeamName)"
+        Write-Verbose -Message "Setting configuration of the Teams User with TeamName {$($this.TeamName)} and User {$($this.User)}"
 
         Confirm-M365DSCDependencies
 
@@ -172,7 +173,7 @@ class TeamsUser : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing team user $($this.User)"
+            Write-Verbose -Message "Removing the Teams User with TeamName {$($this.TeamName)} and User {$($this.User)}"
             Remove-TeamUser -GroupId $team.GroupId -User $this.User
         }
     }

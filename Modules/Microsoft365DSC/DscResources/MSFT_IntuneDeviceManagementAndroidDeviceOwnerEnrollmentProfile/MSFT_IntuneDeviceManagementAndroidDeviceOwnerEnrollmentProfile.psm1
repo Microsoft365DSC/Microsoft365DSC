@@ -116,7 +116,7 @@ class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCResourc
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Android Device Owner Enrollment Profile with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Management Android Device Owner Enrollment Profile with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -151,7 +151,7 @@ class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCResourc
 
                 if ($null -eq $androidDeviceOwnerEnrollmentProfile)
                 {
-                    Write-Verbose -Message "No AndroidDeviceOwnerEnrollmentProfile with {$($this.Id)} was found."
+                    Write-Verbose -Message "Could not find the Intune Device Management Android Device Owner Enrollment Profile with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -170,6 +170,7 @@ class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCResourc
                 $tokenExpirationDateTimeString = [System.DateTime]::Parse($tokenExpirationDateTimeString).ToString('yyyy-MM-ddTHH:mm:ssZ')
             }
 
+            Write-Verbose -Message "Found the Intune Device Management Android Device Owner Enrollment Profile with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id                      = $androidDeviceOwnerEnrollmentProfile.Id
                 DisplayName             = $androidDeviceOwnerEnrollmentProfile.DisplayName
@@ -207,6 +208,8 @@ class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCResourc
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Device Management Android Device Owner Enrollment Profile with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -227,21 +230,21 @@ class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCResourc
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Create AndroidDeviceOwnerEnrollmentProfile: $($this.DisplayName) with Enrollment Mode: $($this.EnrollmentMode)"
+            Write-Verbose -Message "Creating the Intune Device Management Android Device Owner Enrollment Profile with DisplayName {$($this.DisplayName)}"
             $setParameters.Remove('Id') | Out-Null
             $null = New-MgBetaDeviceManagementAndroidDeviceOwnerEnrollmentProfile -BodyParameter $setParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating AndroidDeviceOwnerEnrollmentProfile: $($this.DisplayName)"
+            Write-Verbose -Message "Updating the Intune Device Management Android Device Owner Enrollment Profile with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementAndroidDeviceOwnerEnrollmentProfile -AndroidDeviceOwnerEnrollmentProfileId $currentInstance.Id
             $null = New-MgBetaDeviceManagementAndroidDeviceOwnerEnrollmentProfile -BodyParameter $setParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AndroidDeviceOwnerEnrollmentProfile: $($this.DisplayName)"
+            Write-Verbose -Message "Removing the Intune Device Management Android Device Owner Enrollment Profile with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementAndroidDeviceOwnerEnrollmentProfile -AndroidDeviceOwnerEnrollmentProfileId $currentInstance.Id
         }
     }

@@ -139,7 +139,7 @@ class EXOPlace : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Place for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Place with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -167,6 +167,7 @@ class EXOPlace : M365DSCResourceBase
 
                     if ($null -eq $place)
                     {
+                        Write-Verbose -Message "Could not find the Exchange Online Place with Identity {$($this.Identity)}"
                         return $this.AsResult($nullReturn)
                     }
                 }
@@ -176,7 +177,7 @@ class EXOPlace : M365DSCResourceBase
                 $place = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Place with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Exchange Online Place with Identity {$($this.Identity)}"
 
             $TagsValue = [Array] $place.Tags
             if ($null -eq $place.Tags)
@@ -231,7 +232,7 @@ class EXOPlace : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message "Setting configuration of Place for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Place with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 

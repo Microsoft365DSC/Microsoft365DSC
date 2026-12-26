@@ -150,7 +150,7 @@ class TeamsOnlinePSTNGateway : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Online PSTN Gateway {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Online PSTN Gateway with Identity {$($this.Identity)}"
 
         try
         {
@@ -175,10 +175,11 @@ class TeamsOnlinePSTNGateway : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find the Teams Online PSTN Gateway {$($this.Identity)}"
+                Write-Verbose -Message "Could not find the Teams Online PSTN Gateway with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
+            Write-Verbose -Message "Found the Teams Online PSTN Gateway with Identity {$($this.Identity)}"
             $result = @{
                 Identity                            = $this.Identity
                 BypassMode                          = $instance.BypassMode
@@ -225,7 +226,7 @@ class TeamsOnlinePSTNGateway : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Teams Online PSTN Gateway {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Teams Online PSTN Gateway with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -236,17 +237,17 @@ class TeamsOnlinePSTNGateway : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating the Teams Online PSTN Gateway {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Online PSTN Gateway with Identity {$($this.Identity)}"
             New-CsOnlinePSTNGateway @setParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Teams Online PSTN Gateway {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Online PSTN Gateway with Identity {$($this.Identity)}"
             Set-CsOnlinePSTNGateway @setParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Teams Online PSTN Gateway {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Online PSTN Gateway with Identity {$($this.Identity)}"
             Remove-CsOnlinePSTNGateway -Identity $this.Identity | Out-Null
         }
     }

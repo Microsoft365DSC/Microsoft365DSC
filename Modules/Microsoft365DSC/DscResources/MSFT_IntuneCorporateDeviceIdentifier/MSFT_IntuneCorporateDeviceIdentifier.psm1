@@ -63,7 +63,7 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Corporate Device Identifier"
+        Write-Verbose -Message 'Getting configuration of the Intune Corporate Device Identifier'
 
         try
         {
@@ -84,11 +84,11 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
 
             if ($allDevices.Count -eq 0)
             {
-                Write-Verbose -Message 'No corporate device identifiers found in Intune'
+                Write-Verbose -Message 'Could not find the Intune Corporate Device Identifier'
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found $($allDevices.Count) corporate device identifiers in Intune"
+            Write-Verbose -Message 'Found the Intune Corporate Device Identifier'
 
             # Convert to CIM instances
             $deviceArray = @()
@@ -134,6 +134,8 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message 'Setting configuration of the Intune Corporate Device Identifier'
 
         $null = $this.Connect('MicrosoftGraph')
 

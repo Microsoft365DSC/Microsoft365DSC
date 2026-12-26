@@ -170,7 +170,7 @@ class SentinelAlertRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Sentinel Alert Rule configuration for $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -203,6 +203,7 @@ class SentinelAlertRule : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -292,6 +293,7 @@ class SentinelAlertRule : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
             $results = @{
                 ProductFilter             = $instance.properties.ProductFilter
                 Enabled                   = $instance.properties.Enabled
@@ -343,7 +345,7 @@ class SentinelAlertRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Sentinel Alert Rule configuration for $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -493,19 +495,19 @@ class SentinelAlertRule : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Alert Rule {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
             $this.NewAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $instance, $null)
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Alert Rule {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
             $this.NewAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $instance, $currentInstance.Id)
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Alert Rule {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
             $this.RemoveAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $currentInstance.Id)
         }
     }

@@ -105,7 +105,7 @@ class AADTenantDetails : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Tenant Details'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Tenant Details'
 
         try
         {
@@ -120,7 +120,7 @@ class AADTenantDetails : M365DSCResourceBase
 
             $aadTenantDetails = Get-MgBetaOrganization -ErrorAction Stop
 
-            Write-Verbose -Message 'Found existing AzureAD Tenant Details'
+            Write-Verbose -Message 'Found the Entra ID Tenant Details'
 
             $quotaResponse = Get-MgBetaOrganization -OrganizationId $aadTenantDetails.Id -Property 'resourceQuotas' -ErrorAction Stop
 
@@ -158,7 +158,7 @@ class AADTenantDetails : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AzureAD Tenant Details'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Tenant Details'
 
         $null = $this.Connect('MicrosoftGraph')
 

@@ -75,7 +75,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Power Platform Tenant Isolation Settings Configuration'
+        Write-Verbose -Message 'Getting configuration of the Power Platform Tenant Isolation Settings'
 
         try
         {
@@ -134,6 +134,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message 'Found the Power Platform Tenant Isolation Settings'
             $result = @{
                 IsSingleInstance = 'Yes'
                 Enabled          = ($tenantIsolationPolicy.properties.isDisabled -eq $false)
@@ -158,7 +159,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Power Platform Tenant Isolation Settings configuration'
+        Write-Verbose -Message 'Setting configuration of the Power Platform Tenant Isolation Settings'
 
         if ($this.GetBoundParameters().ContainsKey('Rules') -and `
             ($this.GetBoundParameters().ContainsKey('RulesToInclude') -or `
@@ -200,7 +201,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
         if ($this.GetBoundParameters().ContainsKey('Rules'))
         {
-            Write-Verbose 'Processing parameter Rules'
+            Write-Verbose -Message 'Processing parameter Rules'
             $existingAllowedRules = $this.MergeRules($existingAllowedRules, $this.Rules, @{})
 
             # Resolved up front rather than inside the Where-Object below because $this does not resolve
@@ -217,7 +218,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
                 # Check if rules are not in the specified list
                 if ($existingRule.tenantId -notin $desiredTenantIds)
                 {
-                    Write-Verbose "Rule for tenant id $($existingRule.tenantId) does not exist in the Rules parameter. Deleting rule."
+                    Write-Verbose -Message "Rule for tenant id $($existingRule.tenantId) does not exist in the Rules parameter. Deleting rule."
                     $removeRules += $existingRule.tenantId
                 }
             }
@@ -227,24 +228,24 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
         if ($this.GetBoundParameters().ContainsKey('RulesToInclude'))
         {
-            Write-Verbose 'Processing parameter RulesToInclude'
+            Write-Verbose -Message 'Processing parameter RulesToInclude'
             $existingAllowedRules = $this.MergeRules($existingAllowedRules, $this.RulesToInclude, @{ tenantDisplayName = '' })
             $tenantIsolationPolicy.Properties.allowedTenants = $existingAllowedRules
         }
 
         if ($this.GetBoundParameters().ContainsKey('RulesToExclude'))
         {
-            Write-Verbose 'Processing parameter RulesToExclude'
+            Write-Verbose -Message 'Processing parameter RulesToExclude'
             $removeRules = @()
             foreach ($rule in $this.RulesToExclude)
             {
-                Write-Verbose "Checking rule for TenantName $($rule.TenantName) RulesToExclude"
+                Write-Verbose -Message "Checking rule for TenantName $($rule.TenantName) RulesToExclude"
                 $ruleTenantId = $this.GetM365TenantId($rule.TenantName)
                 Write-Verbose -Message "Found TenantName {$($rule.TenantName)}"
 
                 if ($null -ne ($existingAllowedRules | Where-Object -FilterScript { $_.tenantId -eq $ruleTenantId }))
                 {
-                    Write-Verbose "Rule for $($rule.TenantName) is currently configured in the rules. Deleting rule."
+                    Write-Verbose -Message "Rule for $($rule.TenantName) is currently configured in the rules. Deleting rule."
                     $removeRules += $ruleTenantId
                 }
             }

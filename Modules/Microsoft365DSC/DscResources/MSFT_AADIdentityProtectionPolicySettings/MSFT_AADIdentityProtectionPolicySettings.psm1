@@ -57,7 +57,7 @@ class AADIdentityProtectionPolicySettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Identity Protection Policy settings"
+        Write-Verbose -Message 'Getting configuration of the Entra ID Identity Protection Policy Settings'
 
         try
         {
@@ -84,6 +84,7 @@ class AADIdentityProtectionPolicySettings : M365DSCResourceBase
                 throw 'Could not retrieve the AAD Identity Protection Policy settings.'
             }
 
+            Write-Verbose -Message 'Found the Entra ID Identity Protection Policy Settings'
             $results = @{
                 IsSingleInstance                 = 'Yes'
                 IsUserRiskClearedOnPasswordReset = $instance.IsUserRiskClearedOnPasswordReset
@@ -105,6 +106,8 @@ class AADIdentityProtectionPolicySettings : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message 'Setting configuration of the Entra ID Identity Protection Policy Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 

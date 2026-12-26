@@ -93,7 +93,7 @@ class EXOSweepRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Sweep Rule with Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Sweep Rule with Name {$($this.Name)} and Mailbox {$($this.Mailbox)}"
 
         try
         {
@@ -113,7 +113,7 @@ class EXOSweepRule : M365DSCResourceBase
                     Select-Object -First 1
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "No Sweep Rule found with Name {$($this.Name)}"
+                    Write-Verbose -Message "Could not find the Exchange Online Sweep Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -122,7 +122,7 @@ class EXOSweepRule : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An EXO Sweep Rule with Name {$($instance.Name)} was found."
+            Write-Verbose -Message "Found the Exchange Online Sweep Rule with Name {$($this.Name)} and Mailbox {$($this.Mailbox)}"
 
             $userInfo = Get-User -Identity $instance.MailboxOwnerId
 
@@ -163,7 +163,7 @@ class EXOSweepRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Sweep Rule with Name {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Sweep Rule with Name {$($this.Name)} and Mailbox {$($this.Mailbox)}"
 
         Confirm-M365DSCDependencies
 
@@ -182,13 +182,13 @@ class EXOSweepRule : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message 'Creating new Sweep Rule.'
+            Write-Verbose -Message "Creating the Exchange Online Sweep Rule with Name {$($this.Name)} and Mailbox {$($this.Mailbox)}"
             New-SweepRule @SetParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Updating existing Sweep Rule.'
+            Write-Verbose -Message "Updating the Exchange Online Sweep Rule with Name {$($this.Name)} and Mailbox {$($this.Mailbox)}"
             $instance = Get-SweepRule -Mailbox $this.Mailbox | Where-Object -FilterScript { $_.Name -eq $this.Name }
             $SetParameters.Add('Identity', $instance.RuleId)
             Write-Verbose -Message "Parameters:`r`n$(ConvertTo-Json $SetParameters -Depth 10)"
@@ -197,7 +197,7 @@ class EXOSweepRule : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Removing existing Sweep Rule.'
+            Write-Verbose -Message "Removing the Exchange Online Sweep Rule with Name {$($this.Name)} and Mailbox {$($this.Mailbox)}"
             $instance = Get-SweepRule -Mailbox $this.Mailbox | Where-Object -FilterScript { $_.Name -eq $this.Name }
             Remove-SweepRule -Identity $instance.RuleId -Mailbox $this.Mailbox -Confirm:$false
         }

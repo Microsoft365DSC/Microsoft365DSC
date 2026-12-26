@@ -91,7 +91,7 @@ class EXORetentionPolicyTag : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Retention Policy Tag with Identity {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Retention Policy Tag with Identity {$($this.Identity)}"
 
         try
         {
@@ -109,7 +109,7 @@ class EXORetentionPolicyTag : M365DSCResourceBase
                 $instance = Get-RetentionPolicyTag -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Retention Policy Tag {$($this.Identity)} not found"
+                    Write-Verbose -Message "Could not find the Exchange Online Retention Policy Tag with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -118,7 +118,7 @@ class EXORetentionPolicyTag : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found existing instance of retention policy tag {$($this.Identity)}"
+            Write-Verbose -Message "Found the Exchange Online Retention Policy Tag with Identity {$($this.Identity)}"
 
             $results = @{
                 Identity                        = $instance.Identity
@@ -154,7 +154,7 @@ class EXORetentionPolicyTag : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Retention Policy Tag with Identity {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Retention Policy Tag with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -166,7 +166,7 @@ class EXORetentionPolicyTag : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new retention policy tag {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Exchange Online Retention Policy Tag with Identity {$($this.Identity)}"
             $setParameters.Add('Name', $this.Identity)
             $setParameters.Remove('Identity') | Out-Null
             New-RetentionPolicyTag @SetParameters
@@ -174,14 +174,14 @@ class EXORetentionPolicyTag : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating retention policy tag {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Exchange Online Retention Policy Tag with Identity {$($this.Identity)}"
             $setParameters.Remove('Type') | Out-Null
             Set-RetentionPolicyTag @SetParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing retention policy tag {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Exchange Online Retention Policy Tag with Identity {$($this.Identity)}"
             Remove-RetentionPolicyTag -Identity $this.Identity -Confirm:$false
         }
     }

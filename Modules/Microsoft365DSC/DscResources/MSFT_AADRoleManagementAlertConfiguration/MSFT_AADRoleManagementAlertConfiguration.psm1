@@ -79,7 +79,7 @@ class AADRoleManagementAlertConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Entra ID Role Management Alert Configuration {$($this.AlertName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Role Management Alert Configuration with AlertName {$($this.AlertName)}"
 
         try
         {
@@ -100,14 +100,14 @@ class AADRoleManagementAlertConfiguration : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Entra ID Role Management Alert Configuration with AlertName {$($this.AlertName)} was found"
+                Write-Verbose -Message "Could not find the Entra ID Role Management Alert Configuration with AlertName {$($this.AlertName)}"
                 $nullResult = @{
                     AlertName = $this.AlertName
                 }
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Entra ID Role Management Alert Configuration with AlertName {$($this.AlertName)}"
+            Write-Verbose -Message "Found the Entra ID Role Management Alert Configuration with AlertName {$($this.AlertName)}"
 
             $result = @{
                 AlertName                                   = $this.AlertName
@@ -137,7 +137,7 @@ class AADRoleManagementAlertConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Entra ID Role Management Alert Configuration {$($this.AlertName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Role Management Alert Configuration with AlertName {$($this.AlertName)}"
 
         Confirm-M365DSCDependencies
 

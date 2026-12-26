@@ -138,7 +138,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Meeting'
+        Write-Verbose -Message 'Getting configuration of the Teams Meeting Configuration'
 
         try
         {
@@ -153,6 +153,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsMeetingConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Meeting Configuration'
             $result = @{
                 IsSingleInstance                        = 'Yes'
                 LogoURL                                = $config.LogoURL
@@ -196,7 +197,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Meetings'
+        Write-Verbose -Message 'Setting configuration of the Teams Meeting Configuration'
 
         Confirm-M365DSCDependencies
 

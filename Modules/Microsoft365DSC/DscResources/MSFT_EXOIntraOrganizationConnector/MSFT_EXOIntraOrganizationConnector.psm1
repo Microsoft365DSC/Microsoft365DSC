@@ -69,7 +69,7 @@ class EXOIntraOrganizationConnector : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of IntraOrganizationConnector for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Intra Organization Connector with Identity {$($this.Identity)}"
 
         try
         {
@@ -87,7 +87,7 @@ class EXOIntraOrganizationConnector : M365DSCResourceBase
                 $IntraOrganizationConnector = Get-IntraOrganizationConnector -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $IntraOrganizationConnector)
                 {
-                    Write-Verbose -Message "IntraOrganizationConnector $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Intra Organization Connector with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -96,7 +96,7 @@ class EXOIntraOrganizationConnector : M365DSCResourceBase
                 $IntraOrganizationConnector = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found IntraOrganizationConnector $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Intra Organization Connector with Identity {$($this.Identity)}"
 
             $DiscoveryEndpointValue = $null
             if ($null -ne $IntraOrganizationConnector.DiscoveryEndpoint)
@@ -143,7 +143,7 @@ class EXOIntraOrganizationConnector : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message "Setting configuration of IntraOrganizationConnector for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Intra Organization Connector with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 

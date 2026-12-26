@@ -70,7 +70,7 @@ class TeamsVdiPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams VDI Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams VDI Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -94,10 +94,11 @@ class TeamsVdiPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams VDI Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams VDI Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                            = $instance.Identity
                 DisableAudioVideoInCallsAndMeetings = $instance.DisableAudioVideoInCallsAndMeetings
@@ -123,7 +124,7 @@ class TeamsVdiPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams VDI Policy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams VDI Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -133,7 +134,7 @@ class TeamsVdiPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams VDI Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams VDI Policy with Identity {$($this.Identity)}"
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             New-CsTeamsVdiPolicy @createParameters | Out-Null
         }

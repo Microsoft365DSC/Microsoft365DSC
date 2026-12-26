@@ -295,7 +295,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Conditional Access Policy for {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -316,7 +316,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     }
                     catch
                     {
-                        Write-Verbose -Message "Couldn't find existing policy by ID {$($this.Id)}"
+                        Write-Verbose -Message "Could not find the Entra ID Conditional Access Policy with Id {$($this.Id)}"
                         $Policy = Get-MgBetaIdentityConditionalAccessPolicy -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
 
                         if ($Policy.Length -gt 1)
@@ -339,7 +339,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
 
                 if ([String]::IsNullOrEmpty($Policy.id))
                 {
-                    Write-Verbose -Message "No existing Policy with name {$($this.DisplayName)} were found"
+                    Write-Verbose -Message "Could not find the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
                     $currentValues = $this.GetBoundParameters()
                     $currentValues.Ensure = 'Absent'
                     return $this.AsResult($currentValues)
@@ -351,7 +351,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 $Policy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Get(): Found existing Conditional Access policy'
+            Write-Verbose -Message "Found the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
             $PolicyDisplayName = $Policy.DisplayName
 
             Write-Verbose -Message 'Get(): Process IncludeUsers'
@@ -830,7 +830,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Conditional Access Policy for {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -1674,7 +1674,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Set(): Change policy $($this.DisplayName)"
+            Write-Verbose -Message "Updating the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
             try
             {
                 Write-Verbose -Message "Updating existing policy with values: $(Convert-M365DscHashtableToString -Hashtable $NewParameters)"
@@ -1691,7 +1691,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Set(): create policy $($this.DisplayName)"
+            Write-Verbose -Message "Creating the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message 'Create Parameters:'
             Write-Verbose -Message (Convert-M365DscHashtableToString $NewParameters)
 
@@ -1715,7 +1715,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Set(): delete policy $($this.DisplayName)"
+            Write-Verbose -Message "Removing the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
             try
             {
                 Remove-MgBetaIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $currentPolicy.Id

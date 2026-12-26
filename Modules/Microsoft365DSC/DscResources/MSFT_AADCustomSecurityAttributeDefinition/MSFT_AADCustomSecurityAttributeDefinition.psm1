@@ -95,7 +95,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Custom Security Attribute Definition for {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
 
         try
         {
@@ -124,6 +124,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
                 }
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -141,6 +142,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
             $results = @{
                 Name                    = $instance.Name
                 AllowedValues           = $complexAllowedValues
@@ -172,7 +174,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Custom Security Attribute Definition for {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
 
         Confirm-M365DSCDependencies
 
@@ -185,6 +187,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
             $setParameters.Remove('Id') | Out-Null
             if ($this.AllowedValues.Count -gt 0)
             {
@@ -204,7 +207,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Atribute Definition {$($this.Name)}"
+            Write-Verbose -Message "Updating the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
             $setParameters.Remove('Id') | Out-Null
             $setParameters.Remove('AttributeSet') | Out-Null
             $setParameters.Remove('IsCollection') | Out-Null
@@ -242,7 +245,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Atribute Definition {$($this.Name)}. Setting its status to 'Deprecated'"
+            Write-Verbose -Message "Removing the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
             Update-MgBetaDirectoryCustomSecurityAttributeDefinition -CustomSecurityAttributeDefinitionId $currentInstance.Id `
                 -Status 'Deprecated'
         }

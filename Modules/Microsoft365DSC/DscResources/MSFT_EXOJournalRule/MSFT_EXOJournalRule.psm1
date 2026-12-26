@@ -70,7 +70,7 @@ class EXOJournalRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Journal Rule for {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Journal Rule with Name {$($this.Name)} and JournalEmailAddress {$($this.JournalEmailAddress)}"
 
         try
         {
@@ -88,7 +88,7 @@ class EXOJournalRule : M365DSCResourceBase
                 $rule = Get-JournalRule -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $rule)
                 {
-                    Write-Verbose -Message "Can't find the existing journal rule {$($this.Name)}."
+                    Write-Verbose -Message "Could not find the Exchange Online Journal Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -97,7 +97,7 @@ class EXOJournalRule : M365DSCResourceBase
                 $rule = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found configuration of the Journal Rule {$($this.Name)}}"
+            Write-Verbose -Message "Found the Exchange Online Journal Rule with Name {$($this.Name)} and JournalEmailAddress {$($this.JournalEmailAddress)}"
 
             $result = @{
                 Name                = $this.Name
@@ -126,7 +126,7 @@ class EXOJournalRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Journal Rule {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Journal Rule with Name {$($this.Name)} and JournalEmailAddress {$($this.JournalEmailAddress)}"
 
         Confirm-M365DSCDependencies
 
@@ -143,13 +143,13 @@ class EXOJournalRule : M365DSCResourceBase
         # If the Rule should exist, but it doesn't - Create the Rule
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Journal Rule {$($this.Name)} with Enabled set to {$($this.Enabled)}"
+            Write-Verbose -Message "Creating the Exchange Online Journal Rule with Name {$($this.Name)} and JournalEmailAddress {$($this.JournalEmailAddress)}"
             New-JournalRule @opsParams | Out-Null
         }
         # If the Rule should exist and it already does - Update the Rule
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Journal Rule {$($this.Name)}"
+            Write-Verbose -Message "Updating the Exchange Online Journal Rule with Name {$($this.Name)} and JournalEmailAddress {$($this.JournalEmailAddress)}"
             $opsParams.Add('Identity', $this.Name) | Out-Null
             $opsParams.Remove('Enabled') | Out-Null
 
@@ -172,7 +172,7 @@ class EXOJournalRule : M365DSCResourceBase
         # If the Rule exists and it should not - Delete the Rule
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Journal Rule {$($this.Name)}"
+            Write-Verbose -Message "Removing the Exchange Online Journal Rule with Name {$($this.Name)} and JournalEmailAddress {$($this.JournalEmailAddress)}"
             Remove-JournalRule -Identity $this.Name -Confirm:$false | Out-Null
         }
     }

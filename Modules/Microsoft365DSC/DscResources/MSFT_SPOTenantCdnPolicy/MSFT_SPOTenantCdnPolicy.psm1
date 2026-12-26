@@ -61,7 +61,7 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for SPOTenantCdnPolicy {$($this.CDNType)}"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Tenant CDN Policy with CDNType {$($this.CDNType)}"
 
         try
         {
@@ -89,6 +89,7 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the SharePoint Online Tenant CDN Policy with CDNType {$($this.CDNType)}"
             $result = @{
                 CDNType                              = $this.CDNType
                 ExcludeRestrictedSiteClassifications = $excludeRestrictedSiteClassificationsValue
@@ -113,7 +114,7 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for SPOTenantCdnPolicy {$($this.CDNType)}"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Tenant CDN Policy with CDNType {$($this.CDNType)}"
 
         Confirm-M365DSCDependencies
 
@@ -124,7 +125,7 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
         if ($null -ne `
             (Compare-Object -ReferenceObject $curPolicies.IncludeFileExtensions -DifferenceObject $this.IncludeFileExtensions))
         {
-            Write-Verbose 'Found difference in IncludeFileExtensions'
+            Write-Verbose -Message 'Found difference in IncludeFileExtensions'
 
             $includeFileExtensionsPolicyValue = [String[]]$this.IncludeFileExtensions -join ','
             Set-PnPTenantCdnPolicy -CdnType $this.CDNType `
@@ -135,7 +136,7 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
         if ($null -ne (Compare-Object -ReferenceObject $curPolicies.ExcludeRestrictedSiteClassifications `
                     -DifferenceObject $this.ExcludeRestrictedSiteClassifications))
         {
-            Write-Verbose 'Found difference in ExcludeRestrictedSiteClassifications'
+            Write-Verbose -Message 'Found difference in ExcludeRestrictedSiteClassifications'
 
             $excludeRestrictedSiteClassificationsPolicyValue = [String[]]$this.ExcludeRestrictedSiteClassifications -join ','
             Set-PnPTenantCdnPolicy -CdnType $this.CDNType `

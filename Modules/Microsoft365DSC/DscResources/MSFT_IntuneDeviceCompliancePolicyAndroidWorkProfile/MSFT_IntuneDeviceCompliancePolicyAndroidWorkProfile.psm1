@@ -214,7 +214,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Android Work Profile Device Compliance Policy {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Compliance Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -241,7 +241,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
                 }
                 if ($null -eq $devicePolicy)
                 {
-                    Write-Verbose -Message "No Intune Android Work Profile Device Compliance Policy with displayName {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Compliance Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -250,7 +250,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
                 $devicePolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Intune Android Work Profile Device Compliance Policy with displayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Device Compliance Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
 
             $complexScheduledActionsForRule = @()
             foreach ($actionConfiguration in $devicePolicy.ScheduledActionsForRule.ScheduledActionConfigurations)
@@ -344,7 +344,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Android Work Profile Device Compliance Policy {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Compliance Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -408,7 +408,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentDeviceAndroidPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune Android Work Profile Device Compliance Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Compliance Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.androidWorkProfileCompliancePolicy')
@@ -427,7 +427,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentDeviceAndroidPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Intune Android Work Profile Device Compliance Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Compliance Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Add('@odata.type', '#microsoft.graph.androidWorkProfileCompliancePolicy')
@@ -450,7 +450,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentDeviceAndroidPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune Android Work Profile Device Compliance Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Compliance Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceCompliancePolicy -DeviceCompliancePolicyId $currentDeviceAndroidPolicy.Id
         }
     }

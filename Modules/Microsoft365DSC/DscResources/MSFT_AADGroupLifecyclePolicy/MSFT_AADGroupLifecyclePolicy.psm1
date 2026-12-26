@@ -72,7 +72,7 @@ class AADGroupLifecyclePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Groups Lifecycle Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Group Lifecycle Policy'
 
         try
         {
@@ -99,11 +99,12 @@ class AADGroupLifecyclePolicy : M365DSCResourceBase
 
             if ($null -eq $Policy)
             {
+                Write-Verbose -Message 'Could not find the Entra ID Group Lifecycle Policy'
                 return $this.AsResult($nullReturn)
             }
             else
             {
-                Write-Verbose 'Found existing AzureAD Groups Lifecycle Policy'
+                Write-Verbose -Message 'Found the Entra ID Group Lifecycle Policy'
                 $result = @{
                     IsSingleInstance            = 'Yes'
                     GroupLifetimeInDays         = $Policy.GroupLifetimeInDays
@@ -131,7 +132,7 @@ class AADGroupLifecyclePolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD Groups Lifecycle Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Group Lifecycle Policy'
 
         Confirm-M365DSCDependencies
 
@@ -145,7 +146,7 @@ class AADGroupLifecyclePolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "The Group Lifecycle Policy should exist but it doesn't. Creating it."
+            Write-Verbose -Message 'Creating the Entra ID Group Lifecycle Policy'
             $createParameters = $boundParameters
             $createParameters.Remove('IsSingleInstance') | Out-Null
 
@@ -171,12 +172,12 @@ class AADGroupLifecyclePolicy : M365DSCResourceBase
             $emails = $emails.TrimEnd(';')
             $updateParameters.alternateNotificationEmails = $emails
 
-            Write-Verbose -Message "The Group Lifecycle Policy exists but it's not in the Desired State. Updating it."
+            Write-Verbose -Message 'Updating the Entra ID Group Lifecycle Policy'
             Update-MgGroupLifecyclePolicy -GroupLifecyclePolicyId (Get-MgGroupLifecyclePolicy).Id -BodyParameter $updateParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'The Group Lifecycle Policy should NOT exist but it DOES. Removing it.'
+            Write-Verbose -Message 'Removing the Entra ID Group Lifecycle Policy'
             Remove-MgGroupLifecyclePolicy -GroupLifecyclePolicyId (Get-MgGroupLifecyclePolicy).Id
         }
     }

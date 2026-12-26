@@ -81,7 +81,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Identity Governance Lifecycle Workflow Custom Task Extension with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -129,6 +129,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -151,6 +152,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                 }
             }
 
+            Write-Verbose -Message "Found the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName           = $this.DisplayName
                 Id                    = $instance.Id
@@ -177,6 +179,8 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -233,6 +237,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
             try
             {
                 Write-Verbose -Message "Creating new Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
@@ -254,6 +259,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
             try
             {
                 Write-Verbose -Message "Updating Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
@@ -275,6 +281,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
             try
             {
                 Write-Verbose -Message "Removing Workflow Custom Task Extension {$($this.DisplayName)}"

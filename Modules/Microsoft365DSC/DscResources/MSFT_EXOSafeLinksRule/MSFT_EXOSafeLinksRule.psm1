@@ -93,7 +93,7 @@ class EXOSafeLinksRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SafeLinksRule for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Safe Links Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -111,7 +111,7 @@ class EXOSafeLinksRule : M365DSCResourceBase
                 $SafeLinksRule = Get-SafeLinksRule -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $SafeLinksRule)
                 {
-                    Write-Verbose -Message "SafeLinksRule $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Safe Links Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -120,6 +120,7 @@ class EXOSafeLinksRule : M365DSCResourceBase
                 $SafeLinksRule = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Exchange Online Safe Links Rule with Identity {$($this.Identity)}"
             $result = @{
                 Identity                  = $SafeLinksRule.Identity
                 SafeLinksPolicy           = $SafeLinksRule.SafeLinksPolicy
@@ -163,7 +164,7 @@ class EXOSafeLinksRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SafeLinksRule for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Safe Links Rule with Identity {$($this.Identity)}"
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

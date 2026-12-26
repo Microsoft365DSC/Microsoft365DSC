@@ -117,7 +117,7 @@ class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for the Intune Windows Hello For Business Global Policy'
+        Write-Verbose -Message 'Getting configuration of the Intune Windows Hello for Business Global Policy'
 
         try
         {
@@ -142,7 +142,7 @@ class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'An Intune Windows Hello For Business Global Policy was found'
+            Write-Verbose -Message 'Found the Intune Windows Hello for Business Global Policy'
 
             $results = @{
                 #region resource generator code
@@ -182,7 +182,7 @@ class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the Intune Windows Hello For Business Global Policy'
+        Write-Verbose -Message 'Setting configuration of the Intune Windows Hello for Business Global Policy'
 
         Confirm-M365DSCDependencies
 

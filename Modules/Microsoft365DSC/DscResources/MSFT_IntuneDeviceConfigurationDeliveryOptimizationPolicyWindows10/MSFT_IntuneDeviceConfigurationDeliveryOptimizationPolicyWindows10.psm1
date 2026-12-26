@@ -248,7 +248,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Device Configuration Delivery Optimization Policy for Windows10 Setting Catalog with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Delivery Optimization Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -276,7 +276,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Delivery Optimization Policy for Windows10 Setting Catalog with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Delivery Optimization Policy for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -289,7 +289,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Delivery Optimization Policy for Windows10 Setting Catalog with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Delivery Optimization Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -299,7 +299,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
                 $settings = $getValue.settings
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Configuration Delivery Optimization Policy for Windows10 Setting Catalog with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Device Configuration Delivery Optimization Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -348,7 +348,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Delivery Optimization Policy for Windows10 Setting Catalog with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Delivery Optimization Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -369,7 +369,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Configuration Delivery Optimization Policy for Windows10 Setting Catalog with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Delivery Optimization Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -401,7 +401,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Configuration Delivery Optimization Policy for Windows10 Setting Catalog with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Delivery Optimization Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -431,7 +431,7 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCReso
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Configuration Delivery Optimization Policy for Windows10 Setting Catalog with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Delivery Optimization Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             #endregion

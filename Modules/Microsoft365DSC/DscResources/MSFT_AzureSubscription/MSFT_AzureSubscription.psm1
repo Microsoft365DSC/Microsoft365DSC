@@ -69,7 +69,7 @@ class AzureSubscription : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Azure Subscription with Name $Name"
+        Write-Verbose -Message "Getting configuration of the Azure Subscription with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -100,6 +100,7 @@ class AzureSubscription : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Azure Subscription with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -116,6 +117,7 @@ class AzureSubscription : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Azure Subscription with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName      = $instance.properties.displayName
                 Id               = $instance.name
@@ -143,7 +145,7 @@ class AzureSubscription : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Azure Subscription with Name $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Azure Subscription with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -154,6 +156,7 @@ class AzureSubscription : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Azure Subscription with DisplayName {$($this.DisplayName)}"
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Subscription/aliases/$((New-Guid).ToString())?api-version=2021-10-01"
             $params = @{
                 properties = @{
@@ -171,6 +174,7 @@ class AzureSubscription : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Azure Subscription with DisplayName {$($this.DisplayName)}"
             if ($this.Status -eq 'Active')
             {
                 Write-Verbose -Message "Enabling subscription {$Name}"
@@ -185,7 +189,7 @@ class AzureSubscription : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Deleting subscription {$Name}"
+            Write-Verbose -Message "Removing the Azure Subscription with DisplayName {$($this.DisplayName)}"
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)subscriptions/$($currentInstance.Id)/providers/Microsoft.Subscription/cancel?api-version=2019-03-01-preview&ImmediateDelete=true"
             $response = Invoke-AzRestMethod -Uri $uri -Method POST
             Assert-M365DSCAzureResponse -Response $response -Operation "Deleting the subscription {$($this.DisplayName)}"

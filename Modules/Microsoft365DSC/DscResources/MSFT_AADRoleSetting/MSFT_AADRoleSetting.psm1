@@ -228,7 +228,7 @@ class AADRoleSetting : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the AAD Role Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Role Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         if (-not $this.ExportedInstance -or $this.ExportedInstance.DisplayName -ne $this.DisplayName)
         {
@@ -393,7 +393,7 @@ class AADRoleSetting : M365DSCResourceBase
 
         try
         {
-            Write-Verbose -Message "Found configuration of Rule $DisplayNameValue"
+            Write-Verbose -Message "Found the Entra ID Role Setting with DisplayName {$($this.DisplayName)}"
             $result = @{
                 Id                                                        = $RoleDefinition.Id
                 DisplayName                                               = $DisplayNameValue
@@ -458,7 +458,7 @@ class AADRoleSetting : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Role settings: $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Entra ID Role Setting with DisplayName {$($this.DisplayName)}"
 
         $null = $this.Connect('MicrosoftGraph')
 

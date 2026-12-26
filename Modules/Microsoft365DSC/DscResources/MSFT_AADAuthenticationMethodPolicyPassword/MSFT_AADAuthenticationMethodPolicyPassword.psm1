@@ -59,7 +59,7 @@ class AADAuthenticationMethodPolicyPassword : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Entra ID Authentication Method Policy Password {$($this.IsSingleInstance)}"
+        Write-Verbose -Message 'Getting configuration of the Entra ID Authentication Method Policy Password'
 
         try
         {
@@ -82,11 +82,11 @@ class AADAuthenticationMethodPolicyPassword : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Entra ID Authentication Method Policy Password with IsSingleInstance {$($this.IsSingleInstance)} was found"
+                Write-Verbose -Message 'Could not find the Entra ID Authentication Method Policy Password'
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Entra ID Authentication Method Policy Password with IsSingleInstance {$($this.IsSingleInstance)}"
+            Write-Verbose -Message 'Found the Entra ID Authentication Method Policy Password'
 
             $result = @{
                 AllowPasswordChangeAfterSecureSignIn = $getValue.allowPasswordChangeAfterSecureSignIn
@@ -111,7 +111,7 @@ class AADAuthenticationMethodPolicyPassword : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Entra ID Authentication Method Policy Password {$($this.IsSingleInstance)}"
+        Write-Verbose -Message 'Setting configuration of the Entra ID Authentication Method Policy Password'
 
         Confirm-M365DSCDependencies
 

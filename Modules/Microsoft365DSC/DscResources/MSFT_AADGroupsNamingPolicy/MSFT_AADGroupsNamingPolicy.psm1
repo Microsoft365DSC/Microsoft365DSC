@@ -66,7 +66,7 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Groups Naming Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Groups Naming Policy'
 
         try
         {
@@ -86,11 +86,12 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
 
             if ($null -eq $Policy)
             {
+                Write-Verbose -Message 'Could not find the Entra ID Groups Naming Policy'
                 return $this.AsResult($nullReturn)
             }
             else
             {
-                Write-Verbose 'Found existing AzureAD Groups Naming Policy'
+                Write-Verbose -Message 'Found the Entra ID Groups Naming Policy'
                 $valuePrefix = $Policy.Values | Where-Object -FilterScript { $_.Name -eq 'PrefixSuffixNamingRequirement' }
                 $valueBlockedWords = $Policy.Values | Where-Object -FilterScript { $_.Name -eq 'CustomBlockedWordsList' }
                 $customBlockedWordsListValue = @()
@@ -128,7 +129,7 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD Groups Naming Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Groups Naming Policy'
 
         Confirm-M365DSCDependencies
 
@@ -140,7 +141,7 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
         $needToUpdate = $false
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message 'Creating new Groups Naming Policy'
+            Write-Verbose -Message 'Creating the Entra ID Groups Naming Policy'
             $Policy = New-MgBetaDirectorySetting -TemplateId '62375ab9-6b52-47ed-826b-58e47e0e304b' | Out-Null
             $needToUpdate = $true
         }
@@ -174,7 +175,7 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Groups Naming Policy {$($policy.Id)}"
+            Write-Verbose -Message 'Removing the Entra ID Groups Naming Policy'
             $Policy = Get-MgBetaDirectorySetting | Where-Object -FilterScript { $_.DisplayName -eq 'Group.Unified' }
             Remove-MgBetaDirectorySetting -DirectorySettingId $policy.Id | Out-Null
         }

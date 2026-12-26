@@ -59,7 +59,7 @@ class AADMultiTenantOrganizationIdentitySyncPolicyTemplate : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for the AAD Multi Tenant Organization Identity Sync Policy Template'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Multi Tenant Organization Identity Sync Policy Template'
 
         try
         {
@@ -79,6 +79,7 @@ class AADMultiTenantOrganizationIdentitySyncPolicyTemplate : M365DSCResourceBase
                 throw 'There was an error retrieving values from the Get function in AADMultiTenantOrganizationIdentitySyncPolicyTemplate.'
             }
 
+            Write-Verbose -Message 'Found the Entra ID Multi Tenant Organization Identity Sync Policy Template'
             $results = @{
                 IsSingleInstance         = 'Yes'
                 TemplateApplicationLevel = $instance.TemplateApplicationLevel
@@ -102,7 +103,7 @@ class AADMultiTenantOrganizationIdentitySyncPolicyTemplate : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the AAD Multi Tenant Organization Identity Sync Policy Template'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Multi Tenant Organization Identity Sync Policy Template'
 
         $null = $this.Connect('MicrosoftGraph')
 

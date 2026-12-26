@@ -81,7 +81,7 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Entitlement Management Access Package Catalog for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -107,7 +107,7 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
                 {
                     if (-not [System.String]::IsNullOrEmpty($this.Id))
                     {
-                        Write-Verbose -Message "No Azure AD Entitlement Management Access Package Catalog with id {$($this.id)} was found"
+                        Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Catalog with Id {$($this.id)}"
                     }
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
@@ -127,11 +127,11 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Azure AD Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)} was found"
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "An Azure AD Entitlement Management Access Package Catalog with id {$($this.id)} was found"
+            Write-Verbose -Message "Found the Entra ID Entitlement Management Access Package Catalog with Id {$($this.id)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Id                  = $getValue.Id
@@ -161,7 +161,7 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Entitlement Management Access Package Catalog for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -171,7 +171,7 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)}"
 
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $createParameters.Remove('Id') | Out-Null
@@ -187,7 +187,7 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Entra ID Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
@@ -205,7 +205,7 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)}"
 
             Remove-MgBetaEntitlementManagementAccessPackageCatalog -AccessPackageCatalogId $currentInstance.Id
         }

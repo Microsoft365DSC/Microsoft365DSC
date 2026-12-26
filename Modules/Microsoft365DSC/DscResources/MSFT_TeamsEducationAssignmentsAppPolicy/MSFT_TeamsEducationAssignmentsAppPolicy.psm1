@@ -59,7 +59,7 @@ class TeamsEducationAssignmentsAppPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams Education Assignments App Policy'
+        Write-Verbose -Message 'Getting configuration of the Teams Education Assignments App Policy'
 
         try
         {
@@ -71,6 +71,7 @@ class TeamsEducationAssignmentsAppPolicy : M365DSCResourceBase
 
             $config = Get-CsTeamsEducationAssignmentsAppPolicy -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Education Assignments App Policy'
             $result = @{
                 IsSingleInstance        = 'Yes'
                 MakeCodeEnabledType     = $config.MakeCodeEnabledType
@@ -95,7 +96,7 @@ class TeamsEducationAssignmentsAppPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams Education Assignments App Policy'
+        Write-Verbose -Message 'Setting configuration of the Teams Education Assignments App Policy'
 
         $null = $this.Connect('MicrosoftTeams')
 

@@ -74,7 +74,7 @@ class AADAppManagementPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of App Management Policy '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -97,7 +97,7 @@ class AADAppManagementPolicy : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find App Management Policy with ID {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID App Management Policy with Id {$($this.Id)}"
                     [array] $instance = Get-MgBetaPolicyAppManagementPolicy -All -ErrorAction Stop | Where-Object -Property DisplayName -EQ $this.DisplayName
                     if ($instance.Count -gt 1)
                     {
@@ -107,7 +107,7 @@ class AADAppManagementPolicy : M365DSCResourceBase
 
                 if ($null -eq $instance -or $instance.Count -eq 0)
                 {
-                    Write-Verbose -Message "Could not find App Management Policy with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -153,6 +153,7 @@ class AADAppManagementPolicy : M365DSCResourceBase
                 $restrictionsValue.keyCredentials += $newItem
             }
 
+            Write-Verbose -Message "Found the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName  = $instance.DisplayName
                 Id           = $instance.Id
@@ -179,7 +180,7 @@ class AADAppManagementPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of App Management Policy '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -230,19 +231,21 @@ class AADAppManagementPolicy : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message "Creating new App Management Policy {$($this.DisplayName)} with:`r`n$(ConvertTo-Json $setParameters -Depth 10)"
             New-MgBetaPolicyAppManagementPolicy -BodyParameter $setParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message "Updating App Management Policy {$($this.DisplayName)} with:`r`n$(ConvertTo-Json $setParameters -Depth 10)"
             Update-MgBetaPolicyAppManagementPolicy -AppManagementPolicyId $currentInstance.Id -BodyParameter $setParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing App Management Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaPolicyAppManagementPolicy -AppManagementPolicyId $currentInstance.Id
         }
     }

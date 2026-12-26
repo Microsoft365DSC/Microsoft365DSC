@@ -115,7 +115,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune App Configuration Device Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune App Configuration Device Policy with Id {$($this.Id)}"
 
         try
         {
@@ -139,8 +139,6 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune App Configuration Device Policy with Id {$($this.Id)}"
-
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
                         $getValue = Get-MgBetaDeviceAppManagementMobileAppConfiguration `
@@ -152,7 +150,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune App Configuration Device Policy with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune App Configuration Device Policy with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -161,7 +159,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $policyId = $getValue.Id
-            Write-Verbose -Message "An Intune App Configuration Device Policy with Id {$policyId} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune App Configuration Device Policy with Id {$($this.Id)}"
 
             $platform = 'android'
             if ($null -ne $getValue.encodedSettingXml -or $null -ne $getValue.settings)
@@ -241,6 +239,8 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune App Configuration Device Policy with Id {$($this.Id)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -285,7 +285,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune App Configuration Device Policy with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Configuration Device Policy with Id {$($this.Id)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -315,7 +315,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune App Configuration Device Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune App Configuration Device Policy with Id {$($this.Id)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -347,7 +347,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune App Configuration Device Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune App Configuration Device Policy with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementMobileAppConfiguration -ManagedDeviceMobileAppConfigurationId $currentInstance.Id
             #endregion

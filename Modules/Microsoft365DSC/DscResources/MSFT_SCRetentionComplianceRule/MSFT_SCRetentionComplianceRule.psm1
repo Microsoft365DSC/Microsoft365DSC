@@ -92,7 +92,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of RetentionComplianceRule for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Retention Compliance Rule with Name {$($this.Name)}"
 
         try
         {
@@ -118,7 +118,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
 
                 if ($null -eq $RuleObject -or $RuleObject.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "RetentionComplianceRule $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Retention Compliance Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -127,7 +127,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                 $RuleObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing RetentionComplianceRule $($this.Name)"
+            Write-Verbose -Message "Found the Purview Retention Compliance Rule with Name {$($this.Name)}"
             $AssociatedPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-RetentionCompliancePolicy -Identity $RuleObject.Policy -ErrorAction Stop }
             $PublishComplianceTagValue = $null
             if (-not [System.String]::IsNullOrEmpty($RuleObject.PublishComplianceTag))
@@ -156,7 +156,6 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                 $result.Add('ContentMatchQuery', $RuleObject.ContentMatchQuery)
             }
 
-            Write-Verbose -Message "Found RetentionComplianceRule $($this.Name)"
             return $this.AsResult($result)
         }
         catch
@@ -175,7 +174,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of RetentionComplianceRule for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Retention Compliance Rule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -194,6 +193,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Retention Compliance Rule with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
             Write-Verbose -Message 'Checking to see if the policy is a Teams based one.'
@@ -234,6 +234,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Retention Compliance Rule with Name {$($this.Name)}"
             if (-not [System.String]::IsNullOrEmpty($this.PublishComplianceTag))
             {
                 Write-Verbose -Message "The rule publishes the retention label {$($this.PublishComplianceTag)} and has no settings to update."
@@ -297,6 +298,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentRule.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Retention Compliance Rule with Name {$($this.Name)}"
             # If the Rule exists and it shouldn't, simply remove it;
             try
             {

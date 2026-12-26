@@ -79,7 +79,7 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Verified Id Authority Contract with Name {$($this.Name)} for Authority with Linked Domain Url {$($this.linkedDomainUrl)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
         try
         {
@@ -129,6 +129,7 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
             $results = @{
                 id              = $contract.id
                 name            = $contract.name
@@ -157,6 +158,8 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
         Confirm-M365DSCDependencies
 
@@ -194,20 +197,21 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
             $authorities = $response.value
             $authority = $this.GetVerifiedIdAuthorityObject(($authorities | Where-Object -FilterScript { $_.didModel.linkedDomainUrls[0] -eq $this.linkedDomainUrl }))
 
-            Write-Verbose -Message "Creating an VerifiedId Authority Contract with Name {$($this.name)} for Authority Id $($authority.Id)"
+            Write-Verbose -Message "Creating the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
             $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($authority.Id)/contracts"
             $null = $this.InvokeVerifiedIdWebRequest($uri, 'POST', $body)
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating an VerifiedId Authority Contract with Name {$($this.name)} for Authority Id $($currentInstance.authorityId)"
+            Write-Verbose -Message "Updating the Entra ID Verified ID Authority Contract with Id {$($currentInstance.authorityId)}, linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
             $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($currentInstance.authorityId)/contracts/$($currentInstance.id)"
             $body.Remove('name') | Out-Null
             $null = $this.InvokeVerifiedIdWebRequest($uri, 'PATCH', $body)
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
             Write-Warning -Message 'Removal of Contracts is not supported'
         }
     }

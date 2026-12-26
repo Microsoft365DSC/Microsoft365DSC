@@ -70,7 +70,7 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Authentication Method Policy '$DisplayName'"
+        Write-Verbose -Message 'Getting configuration of the Entra ID Authentication Method Policy'
 
         try
         {
@@ -88,7 +88,7 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
             {
                 $getValue = $this.ExportedInstance
             }
-            Write-Verbose -Message "An Azure AD Authentication Method Policy was found."
+            Write-Verbose -Message 'Found the Entra ID Authentication Method Policy'
 
             #region resource generator code
             $complexRegistrationEnforcement = [ordered]@{}
@@ -331,7 +331,7 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Authentication Method Policy '$DisplayName'"
+        Write-Verbose -Message 'Setting configuration of the Entra ID Authentication Method Policy'
 
         Confirm-M365DSCDependencies
 

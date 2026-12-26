@@ -66,7 +66,7 @@ class TeamsAudioConferencingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsAudioConferencingPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Audio Conferencing Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -90,10 +90,11 @@ class TeamsAudioConferencingPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Audio Conferencing Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Audio Conferencing Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                  = $instance.Identity
                 AllowTollFreeDialin       = $instance.AllowTollFreeDialin
@@ -118,7 +119,7 @@ class TeamsAudioConferencingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsAudioConferencingPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams Audio Conferencing Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -144,7 +145,7 @@ class TeamsAudioConferencingPolicy : M365DSCResourceBase
                     $createParameters.Add($key, $keyValue)
                 }
             }
-            Write-Verbose -Message "Creating a Teams Audio Conferencing Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Audio Conferencing Policy with Identity {$($this.Identity)}"
             New-CsTeamsAudioConferencingPolicy @createParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')

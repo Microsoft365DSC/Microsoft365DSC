@@ -140,7 +140,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune MacOS Lob App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Apps macOS LOB App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -162,7 +162,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an Intune MacOS Lob App with Id {$($this.Id)}."
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps macOS LOB App with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -182,7 +182,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an Intune MacOS Lob App with DisplayName {$($this.DisplayName)} was found."
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps macOS LOB App with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -194,7 +194,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
             }
             $resolvedId = $instance.Id
 
-            Write-Verbose "An Intune MacOS Lob App with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Mobile Apps macOS LOB App with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region complex types
 
@@ -257,6 +257,8 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Mobile Apps macOS LOB App with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -273,7 +275,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune MacOS Lob App with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Mobile Apps macOS LOB App with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -302,7 +304,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune MacOS Lob App with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Mobile Apps macOS LOB App with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -327,7 +329,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Remove the Intune MacOS Lob App with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Mobile Apps macOS LOB App with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceAppManagementMobileApp -MobileAppId $currentInstance.Id
         }
     }

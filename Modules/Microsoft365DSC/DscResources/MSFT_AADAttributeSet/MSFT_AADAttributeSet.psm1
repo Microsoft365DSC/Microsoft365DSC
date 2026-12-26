@@ -68,7 +68,7 @@ class AADAttributeSet : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Attribute Set '$($this.Id)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Attribute Set with Id {$($this.Id)}"
 
         try
         {
@@ -91,7 +91,7 @@ class AADAttributeSet : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find Attribute Set with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Attribute Set with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -99,7 +99,7 @@ class AADAttributeSet : M365DSCResourceBase
             {
                 $getValue = $this.ExportedInstance
             }
-            Write-Verbose -Message "Attribute Set with Id {$($this.Id)} was found."
+            Write-Verbose -Message "Found the Entra ID Attribute Set with Id {$($this.Id)}"
 
             $results = @{
                 Id                  = $getValue.Id
@@ -126,7 +126,7 @@ class AADAttributeSet : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Attribute Set '$($this.Id)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Attribute Set with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -138,19 +138,20 @@ class AADAttributeSet : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Attribute Set with Id {$($this.Id)}"
+            Write-Verbose -Message "Creating the Entra ID Attribute Set with Id {$($this.Id)}"
             $createParameters = $boundParameters
             New-MgBetaDirectoryAttributeSet -BodyParameter $createParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Attribute Set with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Attribute Set with Id {$($this.Id)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
             Update-MgBetaDirectoryAttributeSet -AttributeSetId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Attribute Set with Id {$($this.Id)}"
             throw "The Attribute Set with Id {$($currentInstance.Id)} cannot be deleted. Deletion of Attribute Sets is not supported."
         }
     }

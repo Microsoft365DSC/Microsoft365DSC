@@ -85,7 +85,7 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure AD Policy Feature Rollout Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Feature Rollout Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -111,7 +111,7 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
                 }
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Policy Feature Rollout Policy with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Feature Rollout Policy with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -130,11 +130,11 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Azure AD Policy Feature Rollout Policy with DisplayName {$($this.DisplayName)}."
+                Write-Verbose -Message "Could not find the Entra ID Feature Rollout Policy with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Policy Feature Rollout Policy with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Entra ID Feature Rollout Policy with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $batchRequests = @()
             foreach ($group in $getValue.AppliesTo)
@@ -178,6 +178,8 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Feature Rollout Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -236,7 +238,7 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Policy Feature Rollout Policy with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Feature Rollout Policy with DisplayName {$($this.DisplayName)}"
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
             $createParameters.Remove('Id') | Out-Null
@@ -247,7 +249,7 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Policy Feature Rollout Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Feature Rollout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             $updateParameters.Remove('Id') | Out-Null
@@ -262,7 +264,7 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Policy Feature Rollout Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Feature Rollout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaPolicyFeatureRolloutPolicy -FeatureRolloutPolicyId $currentInstance.Id
             #endregion

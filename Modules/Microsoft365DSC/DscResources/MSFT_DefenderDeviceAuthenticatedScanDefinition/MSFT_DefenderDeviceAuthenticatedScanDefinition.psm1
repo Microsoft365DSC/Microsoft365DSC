@@ -85,7 +85,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Defender Device Authenticated Scan Definition with Name $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
 
         try
         {
@@ -118,6 +118,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -148,6 +149,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
             $results = @{
                 Name                     = $instance.scanName
                 Id                       = $instance.id
@@ -177,7 +179,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Defender Device Authenticated Scan Definition with Name $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -246,6 +248,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
             Write-Verbose -Message "Creating new device authenticated scan definition {$($this.Name)} with payload:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
             $response = Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
                 -Method POST `
@@ -255,6 +258,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
             Write-Verbose -Message "Updating device authenticated scan definition {$($this.Name)} with payload:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
             $response = Invoke-M365DSCDefenderREST -Uri "https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/$($currentInstance.Id)" `
                 -Method PATCH `
@@ -264,6 +268,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
             $instanceParams = @{
                 ScanDefinitionIds = @($currentInstance.Id)
             }

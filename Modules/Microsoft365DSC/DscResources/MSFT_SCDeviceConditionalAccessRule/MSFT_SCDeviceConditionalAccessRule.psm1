@@ -257,7 +257,7 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Purview Device Conditional Access Rule for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Device Conditional Access Rule with Name {$($this.Name)}"
 
         $policyName = $this.Policy
         if ([System.String]::IsNullOrEmpty($policyName))
@@ -288,6 +288,7 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
                 }
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Purview Device Conditional Access Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -312,6 +313,7 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Purview Device Conditional Access Rule with Name {$($this.Name)}"
             $results = @{
                 Name                          = $instance.Name
                 Policy                        = $policyObj.Name
@@ -384,7 +386,7 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Purview Device Conditional Access Rule for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Device Conditional Access Rule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -411,7 +413,7 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new device conditional access rule {$($this.Name)}"
+            Write-Verbose -Message "Creating the Purview Device Conditional Access Rule with Name {$($this.Name)}"
             New-DeviceConditionalAccessRule @setParameters
         }
         # UPDATE
@@ -419,13 +421,13 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
         {
             $setParameters.Remove('Policy') | Out-Null
             $setParameters.Add('Identity', $currentInstance.Name)
-            Write-Verbose -Message "Updating device conditional access rule {$($this.Name)}"
+            Write-Verbose -Message "Updating the Purview Device Conditional Access Rule with Name {$($this.Name)}"
             Set-DeviceConditionalAccessRule @setParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing device conditional access rule {$($this.Name)}"
+            Write-Verbose -Message "Removing the Purview Device Conditional Access Rule with Name {$($this.Name)}"
             Remove-DeviceConditionalAccessRule -Identity $currentInstance.Name -Confirm:$false
         }
     }

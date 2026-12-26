@@ -77,7 +77,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
+        Write-Verbose -Message "Getting configuration of the Intune Alert Rule for Windows 365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
 
         try
         {
@@ -103,7 +103,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}."
+                    Write-Verbose -Message "Could not find the Intune Alert Rule for Windows 365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -112,7 +112,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)} was found."
+            Write-Verbose -Message "Found the Intune Alert Rule for Windows 365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
 
             $complexNotificationChannels = @()
             foreach ($channel in $getValue.NotificationChannels)
@@ -158,7 +158,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
+        Write-Verbose -Message "Setting configuration of the Intune Alert Rule for Windows 365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
 
         Confirm-M365DSCDependencies
 

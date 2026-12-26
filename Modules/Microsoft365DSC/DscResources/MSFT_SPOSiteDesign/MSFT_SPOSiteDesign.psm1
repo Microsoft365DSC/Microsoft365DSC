@@ -87,7 +87,7 @@ class SPOSiteDesign : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for SPO SiteDesign for $($this.Title)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Site Design with Title {$($this.Title)}"
 
         try
         {
@@ -112,7 +112,7 @@ class SPOSiteDesign : M365DSCResourceBase
 
             if ($null -eq $siteDesign)
             {
-                Write-Verbose -Message "No Site Design found for $($this.Title)"
+                Write-Verbose -Message "Could not find the SharePoint Online Site Design with Title {$($this.Title)}"
                 return $this.AsResult($nullReturn)
             }
 
@@ -142,6 +142,7 @@ class SPOSiteDesign : M365DSCResourceBase
                 $webtemp = 'CommunicationSite'
             }
 
+            Write-Verbose -Message "Found the SharePoint Online Site Design with Title {$($this.Title)}"
             $result = @{
                 Title               = $siteDesign.Title
                 SiteScriptNames     = $scriptTitles
@@ -172,7 +173,7 @@ class SPOSiteDesign : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for SPO SiteDesign for $($this.Title)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Site Design with Title {$($this.Title)}"
 
         Confirm-M365DSCDependencies
 

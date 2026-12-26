@@ -93,7 +93,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AAD Named Location Policy with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Named Location Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -133,7 +133,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
                 }
                 if ($null -eq $NamedLocation)
                 {
-                    Write-Verbose "No existing AAD Named Location found with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Named Location Policy with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -141,7 +141,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
             {
                 $NamedLocation = $this.ExportedInstance
             }
-            Write-Verbose "Found existing AAD Named Location {$($NamedLocation.DisplayName)}"
+            Write-Verbose -Message "Found the Entra ID Named Location Policy with DisplayName {$($this.DisplayName)}"
             $Result = @{
                 OdataType                         = $NamedLocation.'@odata.type'
                 Id                                = $NamedLocation.Id
@@ -174,7 +174,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AAD Named Location'
+        Write-Verbose -Message "Setting configuration of the Entra ID Named Location Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -242,7 +242,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentAADNamedLocation.Ensure -eq 'Absent')
         {
             $VerboseAttributes = ($desiredValues | Out-String)
-            Write-Verbose -Message "Creating New AAD Named Location {$($this.Displayname)} with attributes: $VerboseAttributes"
+            Write-Verbose -Message "Creating the Entra ID Named Location Policy with DisplayName {$($this.DisplayName)}"
 
             New-MgBetaIdentityConditionalAccessNamedLocation -BodyParameter $desiredValues | Out-Null
         }
@@ -250,7 +250,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentAADNamedLocation.Ensure -eq 'Present')
         {
             $VerboseAttributes = ($desiredValues | Out-String)
-            Write-Verbose -Message "Updating existing AAD Named Location {$($this.Displayname)} with attributes: $VerboseAttributes"
+            Write-Verbose -Message "Updating the Entra ID Named Location Policy with DisplayName {$($this.DisplayName)}"
 
             Update-MgBetaIdentityConditionalAccessNamedLocation -NamedLocationId $currentAADNamedLocation.Id `
                 -BodyParameter $desiredValues | Out-Null
@@ -258,7 +258,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
         # Named Location exist but should not
         elseif ($this.Ensure -eq 'Absent' -and $CurrentAADNamedLocation.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AAD Named Location {$($this.Displayname)} with id {$($currentAADNamedLocation.ID)}"
+            Write-Verbose -Message "Removing the Entra ID Named Location Policy with Id {$($currentAADNamedLocation.ID)} and DisplayName {$($this.DisplayName)}"
 
             $attempts = 1
             if ($currentAADNamedLocation.IsTrusted)

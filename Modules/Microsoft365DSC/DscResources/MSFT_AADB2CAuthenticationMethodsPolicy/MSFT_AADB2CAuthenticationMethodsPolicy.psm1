@@ -63,7 +63,7 @@ class AADB2CAuthenticationMethodsPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Azure AD B2C Authentication Methods Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID B2C Authentication Methods Policy'
 
         try
         {
@@ -83,6 +83,7 @@ class AADB2CAuthenticationMethodsPolicy : M365DSCResourceBase
                 throw 'There was an error retrieving values from the Get function in AADB2CAuthenticationMethodsPolicy.'
             }
 
+            Write-Verbose -Message 'Found the Entra ID B2C Authentication Methods Policy'
             $results = @{
                 IsSingleInstance                            = 'Yes'
                 IsEmailPasswordAuthenticationEnabled        = $instance.IsEmailPasswordAuthenticationEnabled
@@ -107,7 +108,7 @@ class AADB2CAuthenticationMethodsPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the Azure AD B2C Authentication Methods Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID B2C Authentication Methods Policy'
 
         $null = $this.Connect('MicrosoftGraph')
 

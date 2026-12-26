@@ -87,7 +87,7 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SC App Retention Compliance Policy {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
         try
         {
@@ -107,7 +107,7 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
 
                 if ($null -eq $instance -or $instance.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "No SC App Retention Compliance Policy with Name {$($this.Name)} was found"
+                    Write-Verbose -Message "Could not find the Purview App Retention Compliance Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -116,7 +116,7 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found SC App Retention Compliance Policy with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
             $commentValue = $null
             if (-not [System.String]::IsNullOrEmpty($instance.Comment))
@@ -156,7 +156,7 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SC App Retention Compliance Policy {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -179,13 +179,13 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new SC App Retention Compliance Policy {$($this.Name)}"
+                Write-Verbose -Message "Creating the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
                 [SCAppRetentionCompliancePolicy]::InvokeWithDeploymentRetry('New-AppRetentionCompliancePolicy', $boundParameters)
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating SC App Retention Compliance Policy {$($this.Name)}"
+                Write-Verbose -Message "Updating the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
                 if ($isAdaptive -ne (@($currentInstance.AdaptiveScopeLocation | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) }).Count -gt 0))
                 {
@@ -222,7 +222,7 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing SC App Retention Compliance Policy {$($this.Name)}"
+                Write-Verbose -Message "Removing the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
                 [SCAppRetentionCompliancePolicy]::InvokeWithDeploymentRetry('Remove-AppRetentionCompliancePolicy', @{ Identity = $this.Name; Confirm = $false })
             }

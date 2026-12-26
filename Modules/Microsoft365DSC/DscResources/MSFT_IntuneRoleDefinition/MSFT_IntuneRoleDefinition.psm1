@@ -83,7 +83,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Role Definition {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Role Definition with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -110,7 +110,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Role Definition with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Role Definition with Id {$($this.Id)}"
                     $displayNameFilter = "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
                     $getValue = Get-MgBetaDeviceManagementRoleDefinition -All -Filter $displayNameFilter -ErrorAction SilentlyContinue
                     if ($null -ne $getValue)
@@ -119,7 +119,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
                     }
                     else
                     {
-                        Write-Verbose -Message "No Intune Role Definition with displayname {$($this.DisplayName)} was found"
+                        Write-Verbose -Message "Could not find the Intune Role Definition with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                 }
@@ -129,6 +129,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Intune Role Definition with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id              = $getValue.Id
                 Description     = $getValue.Description
@@ -161,7 +162,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Intune Role Definition {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Role Definition with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -177,19 +178,19 @@ class IntuneRoleDefinition : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating Role Definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Role Definition with DisplayName {$($this.DisplayName)}"
             $null = New-MgBetaDeviceManagementRoleDefinition -BodyParameter $this.GetRoleDefinition($resolvedRoleScopeTagIds)
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Role Definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Role Definition with DisplayName {$($this.DisplayName)}"
             Update-MgBetaDeviceManagementRoleDefinition -BodyParameter $this.GetRoleDefinition($resolvedRoleScopeTagIds) `
                 -RoleDefinitionId $currentInstance.Id
 
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Role Definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Role Definition with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementRoleDefinition -RoleDefinitionId $currentInstance.Id
         }
     }

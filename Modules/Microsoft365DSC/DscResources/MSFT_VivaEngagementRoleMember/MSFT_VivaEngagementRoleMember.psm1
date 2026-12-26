@@ -54,7 +54,7 @@ class VivaEngagementRoleMember : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Viva Engagement Role Member for role $($this.Role)"
+        Write-Verbose -Message "Getting configuration of the Viva Engagement Role Member with Role {$($this.Role)}"
 
         try
         {
@@ -90,6 +90,7 @@ class VivaEngagementRoleMember : M365DSCResourceBase
                 $membersValue += $userInfo.UserPrincipalName
             }
 
+            Write-Verbose -Message "Found the Viva Engagement Role Member with Role {$($this.Role)}"
             $results = @{
                 Role    = $this.Role
                 Members = $membersValue
@@ -112,7 +113,7 @@ class VivaEngagementRoleMember : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Viva Engagement Role Member for role $($this.Role)"
+        Write-Verbose -Message "Setting configuration of the Viva Engagement Role Member with Role {$($this.Role)}"
 
         Confirm-M365DSCDependencies
 

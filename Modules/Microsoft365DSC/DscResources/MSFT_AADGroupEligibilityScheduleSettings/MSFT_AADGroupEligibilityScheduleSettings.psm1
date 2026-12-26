@@ -88,7 +88,7 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Group Eligibility Schedule Settings with Id {$($this.Id)} and GroupDisplayName {$($this.GroupDisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Group Eligibility Schedule Settings with Id {$($this.Id)}, GroupDisplayName {$($this.GroupDisplayName)} and PIMGroupRole {$($this.PIMGroupRole)}"
 
         try
         {
@@ -141,6 +141,7 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
             Write-Verbose -Message "An Azure AD Role Management Policy Rule with Id {$ruleId} and PolicyId {$policyId} was found"
             $rule = $this.GetRoleManagementPolicyRuleObject($getValue)
 
+            Write-Verbose -Message "Found the Entra ID Group Eligibility Schedule Settings with Id {$($this.Id)}, GroupDisplayName {$($this.GroupDisplayName)} and PIMGroupRole {$($this.PIMGroupRole)}"
             $results = @{
                 Id                        = $ruleId
                 GroupDisplayName          = $this.groupDisplayName
@@ -172,7 +173,7 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the AAD Group Eligibility Schedule Settings with Id {$($this.Id)} and GroupDisplayName {$($this.GroupDisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Group Eligibility Schedule Settings with Id {$($this.Id)}, GroupDisplayName {$($this.GroupDisplayName)} and PIMGroupRole {$($this.PIMGroupRole)}"
 
         Confirm-M365DSCDependencies
 

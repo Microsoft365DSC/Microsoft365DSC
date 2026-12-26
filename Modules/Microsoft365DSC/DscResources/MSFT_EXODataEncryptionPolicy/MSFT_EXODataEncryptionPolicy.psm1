@@ -77,7 +77,7 @@ class EXODataEncryptionPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Data encryption policy for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Data Encryption Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -96,7 +96,7 @@ class EXODataEncryptionPolicy : M365DSCResourceBase
 
                 if ($null -eq $DataEncryptionPolicy)
                 {
-                    Write-Verbose -Message "Data encryption policy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Data Encryption Policy with Identity {$($this.Identity)}"
                     $nullReturn.Identity = $null
                     return $this.AsResult($nullReturn)
                 }
@@ -106,7 +106,7 @@ class EXODataEncryptionPolicy : M365DSCResourceBase
                 $DataEncryptionPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Data encryption policy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Data Encryption Policy with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity                  = $this.Identity
@@ -137,7 +137,7 @@ class EXODataEncryptionPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Data encryption policy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Data Encryption Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

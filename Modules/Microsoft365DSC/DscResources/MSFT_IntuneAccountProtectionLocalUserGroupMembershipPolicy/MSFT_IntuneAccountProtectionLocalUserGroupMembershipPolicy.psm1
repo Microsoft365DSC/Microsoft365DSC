@@ -79,7 +79,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Account Protection Local User Group Membership Policy with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -105,7 +105,6 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Account Protection Local User Group Membership Policy with identity {$($this.Identity)} was found"
                     if (-not [String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -120,7 +119,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
 
                         if ($null -eq $policy)
                         {
-                            Write-Verbose -Message "No Account Protection Local User Group Membership Policy with displayName {$($this.DisplayName)} was found"
+                            Write-Verbose -Message "Could not find the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
                             return $this.AsResult($nullResult)
                         }
                     }
@@ -186,7 +185,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
                 }
             }
 
-            Write-Verbose -Message "Found Account Protection Local User Group Membership Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
             $returnHashtable.Add('Ensure', 'Present')
 
@@ -213,7 +212,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Account Protection Local User Group Membership Policy with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -270,7 +269,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Account Protection Local User Group Membership Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Identity') | Out-Null
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('DisplayName') | Out-Null
@@ -301,7 +300,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Account Protection Local User Group Membership Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
             $boundParameters.Remove('Identity') | Out-Null
             $boundParameters.Remove('DisplayName') | Out-Null
@@ -334,7 +333,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Account Protection Local User Group Membership Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }

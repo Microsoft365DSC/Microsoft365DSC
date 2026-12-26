@@ -106,7 +106,7 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Cross Tenant Access Policy Configuration Default'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Cross Tenant Access Policy Configuration Default'
 
         try
         {
@@ -126,10 +126,11 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message 'Could not find an Azure AD Cross Tenant Access Configuration Default'
+                Write-Verbose -Message 'Could not find the Entra ID Cross Tenant Access Policy Configuration Default'
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message 'Found the Entra ID Cross Tenant Access Policy Configuration Default'
             $results = @{
                 IsSingleInstance                   = 'Yes'
                 BlockServiceProviderOutboundAccess = $getValue.BlockServiceProviderOutboundAccess
@@ -194,7 +195,7 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AzureAD Cross Tenant Access Policy Configuration Default'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Cross Tenant Access Policy Configuration Default'
 
         Confirm-M365DSCDependencies
 
@@ -266,11 +267,13 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Updating the Entra ID Cross Tenant Access Policy Configuration Default'
             Write-Verbose -Message "Updating Cross Tenant Access Policy Configuration Default with:`r`n$(ConvertTo-Json $OperationParams -Depth 10)"
             Update-MgBetaPolicyCrossTenantAccessPolicyDefault -BodyParameter $OperationParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Removing the Entra ID Cross Tenant Access Policy Configuration Default'
             throw 'Removing Cross Tenant Access Policy Configuration Default is not supported'
         }
     }

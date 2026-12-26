@@ -62,7 +62,7 @@ class EXOAvailabilityConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Availability Config"
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Availability Config'
 
         try
         {
@@ -80,7 +80,7 @@ class EXOAvailabilityConfig : M365DSCResourceBase
                 $availabilityConfig = Get-AvailabilityConfig -ErrorAction Stop
                 if ($null -eq $availabilityConfig)
                 {
-                    Write-Verbose -Message "Availability config does not exist."
+                    Write-Verbose -Message 'Could not find the Exchange Online Availability Config'
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -89,7 +89,7 @@ class EXOAvailabilityConfig : M365DSCResourceBase
                 $availabilityConfig = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Availability Config"
+            Write-Verbose -Message 'Found the Exchange Online Availability Config'
 
             $orgWideAccountValue = $availabilityConfig.OrgWideAccount
             if ($null -ne $availabilityConfig -and -not [System.String]::IsNullOrEmpty($orgWideAccountValue) -and [System.Guid]::TryParse($orgWideAccountValue, [ref][System.Guid]::Empty))
@@ -126,7 +126,7 @@ class EXOAvailabilityConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Availability Config"
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Availability Config'
 
         Confirm-M365DSCDependencies
 
@@ -144,17 +144,17 @@ class EXOAvailabilityConfig : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentAvailabilityConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Availability Config does not exist but it should. Create it."
+            Write-Verbose -Message 'Creating the Exchange Online Availability Config'
             New-AvailabilityConfig @currentParameters -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentAvailabilityConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Availability Config exists but it shouldn't. Remove it."
+            Write-Verbose -Message 'Removing the Exchange Online Availability Config'
             Remove-AvailabilityConfig -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $currentAvailabilityConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Availability Config already exists, but needs updating."
+            Write-Verbose -Message 'Updating the Exchange Online Availability Config'
             Set-AvailabilityConfig @currentParameters -Confirm:$false
         }
     }

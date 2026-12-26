@@ -390,7 +390,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune iOS App Protection Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune App Protection Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -411,7 +411,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
                 }
                 if ($policy.Length -eq 0)
                 {
-                    Write-Verbose -Message "No iOS App Protection Policy {$($this.Id)} was found by Id. Trying to retrieve by DisplayName"
+                    Write-Verbose -Message "Could not find the Intune App Protection Policy for iOS with Id {$($this.Id)}"
                     [Array]$policy = Get-MgBetaDeviceAppManagementiOSManagedAppProtection -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
                 }
 
@@ -422,7 +422,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No iOS App Protection Policy {$($this.DisplayName)} was found by Display Name. Instance doesn't exist."
+                    Write-Verbose -Message "Could not find the Intune App Protection Policy for iOS with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -440,7 +440,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
                 $policyId = $policy.Id
             }
 
-            Write-Verbose -Message "An Intune iOS App Protection Policy with Id {$policyId} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune App Protection Policy for iOS with Id {$policyId} and DisplayName {$($this.DisplayName)}"
 
             $policyApps = Get-MgBetaDeviceAppManagementiOSManagedAppProtectionApp -IosManagedAppProtectionId $policyId
 
@@ -617,7 +617,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new iOS App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Protection Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id')
             $createParameters.Remove('Assignments')
@@ -666,7 +666,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing iOS App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune App Protection Policy for iOS with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id')
             $updateParameters.Remove('Assignments')
@@ -716,7 +716,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing iOS App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune App Protection Policy for iOS with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceAppManagementiOSManagedAppProtection -IosManagedAppProtectionId $currentPolicy.Id
         }
     }

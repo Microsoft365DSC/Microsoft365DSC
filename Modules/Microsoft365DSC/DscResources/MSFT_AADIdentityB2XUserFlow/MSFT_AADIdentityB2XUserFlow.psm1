@@ -72,7 +72,7 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Identity B2X User Flow with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
 
         try
         {
@@ -98,13 +98,13 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Azure AD Identity B2 X User Flow with Id {$($this.Id)}"
+                Write-Verbose -Message "Could not find the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
             #endregion
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Identity B2 X User Flow with Id {$($resolvedId)} was found"
+            Write-Verbose -Message "Found the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
 
             #region Get ApiConnectorConfiguration
             $connectorConfiguration = Get-MgBetaIdentityB2XUserFlowApiConnectorConfiguration -B2XIdentityUserFlowId $resolvedId `
@@ -174,6 +174,8 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -182,7 +184,7 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Identity B2 X User Flow with Id {$($this.Id)}"
+            Write-Verbose -Message "Creating the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
 
             #region Create ApiConnectorConfiguration object
             $newApiConnectorConfiguration = @{}
@@ -257,7 +259,7 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Identity B2X User Flow with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
 
             #region Update ApiConnectorConfiguration object
             if (-not [string]::IsNullOrEmpty($this.ApiConnectorConfiguration.postFederationSignupConnectorName))
@@ -358,7 +360,7 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Identity B2 X User Flow with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
             Remove-MgBetaIdentityB2XUserFlow -B2XIdentityUserFlowId $currentInstance.Id
         }
     }

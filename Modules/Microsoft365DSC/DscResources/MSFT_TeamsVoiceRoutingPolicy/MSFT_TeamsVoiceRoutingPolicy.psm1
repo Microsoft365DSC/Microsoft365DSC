@@ -65,7 +65,7 @@ class TeamsVoiceRoutingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Voice Routing Policy {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Voice Routing Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -99,11 +99,11 @@ class TeamsVoiceRoutingPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "Could not find Voice Routing Policy ${$Identity}"
+                Write-Verbose -Message "Could not find the Teams Voice Routing Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Voice Routing Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Voice Routing Policy with Identity {$($this.Identity)}"
             $result = @{
                 Identity         = $this.Identity
                 OnlinePstnUsages = $policy.OnlinePstnUsages
@@ -128,6 +128,8 @@ class TeamsVoiceRoutingPolicy : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Teams Voice Routing Policy with Identity {$($this.Identity)}"
 
         if ($this.Ensure -eq 'Present')
         {
@@ -160,17 +162,17 @@ class TeamsVoiceRoutingPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new Voice Routing Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Voice Routing Policy with Identity {$($this.Identity)}"
             New-CsOnlineVoiceRoutingPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating settings for Voice Routing Policy {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Voice Routing Policy with Identity {$($this.Identity)}"
             Set-CsOnlineVoiceRoutingPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Voice Routing Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Voice Routing Policy with Identity {$($this.Identity)}"
             Remove-CsOnlineVoiceRoutingPolicy -Identity $this.Identity
         }
     }

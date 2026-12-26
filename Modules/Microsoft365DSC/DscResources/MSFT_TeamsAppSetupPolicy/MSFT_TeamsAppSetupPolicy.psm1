@@ -90,7 +90,7 @@ class TeamsAppSetupPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsAppSetupPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams App Setup Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -114,6 +114,7 @@ class TeamsAppSetupPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams App Setup Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -147,7 +148,7 @@ class TeamsAppSetupPolicy : M365DSCResourceBase
                 $pinnedMessageBarAppsValue = @()
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams App Setup Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity             = $instance.Identity.Replace('Tag:', '')
                 Description          = $instance.Description
@@ -178,7 +179,7 @@ class TeamsAppSetupPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for TeamsAppSetupPolicy $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Teams App Setup Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -237,6 +238,7 @@ class TeamsAppSetupPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Teams App Setup Policy with Identity {$($this.Identity)}"
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $createParameters.Remove('Verbose') | Out-Null
             Write-Verbose -Message "Creating the Teams App Setup Policy {$($this.Identity)} with Parameters:`r`n$(Convert-M365DscHashtableToString -Hashtable $createParameters)"
