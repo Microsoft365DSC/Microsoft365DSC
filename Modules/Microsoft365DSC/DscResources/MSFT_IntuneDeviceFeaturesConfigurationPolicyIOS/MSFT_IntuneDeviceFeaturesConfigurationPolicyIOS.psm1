@@ -269,68 +269,7 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating an Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
-            $createParameters = $boundParameters
-            $createParameters.Remove('Assignments') | Out-Null
-            $createParameters.Remove('Id') | Out-Null
-
-            #create params need some processing to get payload in correct format
-            $createParameters.Add('@odata.type', '#microsoft.graph.iosDeviceFeaturesConfiguration') #add odata type or payload will be rejected
-            if ($createParameters.WallpaperImage)
-            {
-                $createParameters['WallpaperImage'] = $createParameters.WallpaperImage[0] #needs the hashtable not embedded in array
-                $createParameters.WallpaperImage['value'] = [System.Convert]::FromBase64String($createParameters.WallpaperImage['value'])
-            }
-            if ($createParameters.HomeScreenPages)
-            {
-                foreach ($homeScreenPage in $createParameters.HomeScreenPages)
-                {
-                    foreach ($icon in $homeScreenPage.icons)
-                    {
-                        if ($icon.ContainsKey('pages'))
-                        {
-                            $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
-                            continue
-                        }
-                        $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
-                    }
-                }
-            }
-            if ($createParameters.HomeScreenDockIcons)
-            {
-                foreach ($homeScreenDockIcon in $createParameters.HomeScreenDockIcons)
-                {
-                    if ($homeScreenDockIcon.ContainsKey('pages'))
-                    {
-                        $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
-                        continue
-                    }
-                    $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
-                }
-            }
-            if ($createParameters.ContentFilterSettings)
-            {
-                $this.ConvertDataTypeFormat($createParameters.ContentFilterSettings)
-                $createParameters['ContentFilterSettings'] = $createParameters.ContentFilterSettings[0] #needs the hashtable not embedded in array
-            }
-            if ($createParameters.SingleSignOnSettings)
-            {
-                $createParameters['SingleSignOnSettings'] = $createParameters.SingleSignOnSettings[0] #needs the hashtable not embedded in array
-            }
-            if ($createParameters.IosSingleSignOnExtension)
-            {
-                $this.ConvertDataTypeFormat($createParameters.IosSingleSignOnExtension)
-                if ($null -ne $createParameters.IosSingleSignOnExtension.configurations)
-                {
-                    $this.ConvertStringToBooleans($createParameters.IosSingleSignOnExtension.configurations)
-                }
-                $createParameters['iosSingleSignOnExtension'] = $createParameters.IosSingleSignOnExtension[0] #needs the hashtable not embedded in array
-            }
-            #finished processing create parameters
-
-            $this.RemoveForeignSubtypeProperties($createParameters, @{
-                    '#microsoft.graph.iosHomeScreenFolder' = @('displayName', 'pages')
-                    '#microsoft.graph.iosHomeScreenApp'    = @('bundleID', 'displayName', 'isWebClip')
-                })
+            $createParameters = $this.GetPolicyParameters($boundParameters)
 
             #region resource generator code
             $policy = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
@@ -348,68 +287,7 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
         {
             Write-Verbose -Message "Updating {$($this.DisplayName)}"
 
-            $updateParameters = $boundParameters
-            $updateParameters.Remove('Assignments') | Out-Null
-            $updateParameters.Remove('Id') | Out-Null
-
-            #update params need some processing to get payload in correct format
-            $updateParameters.Add('@odata.type', '#microsoft.graph.iosDeviceFeaturesConfiguration') #add odata type or payload will be rejected
-            if ($updateParameters.WallpaperImage)
-            {
-                $updateParameters['WallpaperImage'] = $updateParameters.WallpaperImage[0] #needs the hashtable not embedded in array
-                $updateParameters.WallpaperImage['value'] = [System.Convert]::FromBase64String($updateParameters.WallpaperImage['value'])
-            }
-            if ($updateParameters.HomeScreenPages)
-            {
-                foreach ($homeScreenPage in $updateParameters.HomeScreenPages)
-                {
-                    foreach ($icon in $homeScreenPage.icons)
-                    {
-                        if ($icon.ContainsKey('pages'))
-                        {
-                            $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
-                            continue
-                        }
-                        $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
-                    }
-                }
-            }
-            if ($updateParameters.HomeScreenDockIcons)
-            {
-                foreach ($homeScreenDockIcon in $updateParameters.HomeScreenDockIcons)
-                {
-                    if ($homeScreenDockIcon.ContainsKey('pages'))
-                    {
-                        $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
-                        continue
-                    }
-                    $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
-                }
-            }
-            if ($updateParameters.ContentFilterSettings)
-            {
-                $this.ConvertDataTypeFormat($updateParameters.ContentFilterSettings)
-                $updateParameters['ContentFilterSettings'] = $updateParameters.ContentFilterSettings[0] #needs the hashtable not embedded in array
-            }
-            if ($updateParameters.SingleSignOnSettings)
-            {
-                $updateParameters['SingleSignOnSettings'] = $updateParameters.SingleSignOnSettings[0] #needs the hashtable not embedded in array
-            }
-            if ($updateParameters.IosSingleSignOnExtension)
-            {
-                $this.ConvertDataTypeFormat($updateParameters.IosSingleSignOnExtension)
-                if ($null -ne $updateParameters.IosSingleSignOnExtension.configurations)
-                {
-                    $this.ConvertStringToBooleans($updateParameters.IosSingleSignOnExtension.configurations)
-                }
-                $updateParameters['IosSingleSignOnExtension'] = $updateParameters.IosSingleSignOnExtension[0] #needs the hashtable not embedded in array
-            }
-            #finished processing update parameters
-
-            $this.RemoveForeignSubtypeProperties($updateParameters, @{
-                    '#microsoft.graph.iosHomeScreenFolder' = @('displayName', 'pages')
-                    '#microsoft.graph.iosHomeScreenApp'    = @('bundleID', 'displayName', 'isWebClip')
-                })
+            $updateParameters = $this.GetPolicyParameters($boundParameters)
 
             #region resource generator code
             Update-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $updateParameters `
@@ -644,6 +522,71 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
             }
         }
         return $Configurations
+    }
+
+    hidden [System.Collections.Hashtable] GetPolicyParameters([System.Collections.Hashtable] $Parameters)
+    {
+        $Parameters.Remove('Assignments')
+        $Parameters.Remove('Id')
+
+        $Parameters.Add('@odata.type', '#microsoft.graph.iosDeviceFeaturesConfiguration')
+        # The request needs single objects where the configuration contains arrays
+        if ($Parameters.WallpaperImage)
+        {
+            $Parameters['WallpaperImage'] = $Parameters.WallpaperImage[0]
+            $Parameters.WallpaperImage['value'] = [System.Convert]::FromBase64String($Parameters.WallpaperImage['value'])
+        }
+        if ($Parameters.HomeScreenPages)
+        {
+            foreach ($homeScreenPage in $Parameters.HomeScreenPages)
+            {
+                foreach ($icon in $homeScreenPage.icons)
+                {
+                    if ($icon.ContainsKey('pages'))
+                    {
+                        $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
+                        continue
+                    }
+                    $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
+                }
+            }
+        }
+        if ($Parameters.HomeScreenDockIcons)
+        {
+            foreach ($homeScreenDockIcon in $Parameters.HomeScreenDockIcons)
+            {
+                if ($homeScreenDockIcon.ContainsKey('pages'))
+                {
+                    $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
+                    continue
+                }
+                $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
+            }
+        }
+        if ($Parameters.ContentFilterSettings)
+        {
+            $this.ConvertDataTypeFormat($Parameters.ContentFilterSettings)
+            $Parameters['ContentFilterSettings'] = $Parameters.ContentFilterSettings[0]
+        }
+        if ($Parameters.SingleSignOnSettings)
+        {
+            $Parameters['SingleSignOnSettings'] = $Parameters.SingleSignOnSettings[0]
+        }
+        if ($Parameters.IosSingleSignOnExtension)
+        {
+            $this.ConvertDataTypeFormat($Parameters.IosSingleSignOnExtension)
+            if ($null -ne $Parameters.IosSingleSignOnExtension.configurations)
+            {
+                $this.ConvertStringToBooleans($Parameters.IosSingleSignOnExtension.configurations)
+            }
+            $Parameters['IosSingleSignOnExtension'] = $Parameters.IosSingleSignOnExtension[0]
+        }
+        $this.RemoveForeignSubtypeProperties($Parameters, @{
+                '#microsoft.graph.iosHomeScreenFolder' = @('displayName', 'pages')
+                '#microsoft.graph.iosHomeScreenApp'    = @('bundleID', 'displayName', 'isWebClip')
+            })
+
+        return $Parameters
     }
 }
 

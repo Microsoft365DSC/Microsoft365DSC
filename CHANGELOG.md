@@ -186,6 +186,7 @@
 * IntuneDeviceEnrollmentPlatformRestriction
   * Fixed an issue where an unblocked `WindowsMobileRestriction` was not reverted to
     blocked.
+  * Fixed an issue where an empty priority was sent when `Priority` was not specified.
 * IntuneDeviceFeaturesConfigurationPolicyIOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
 * IntuneDeviceFeaturesConfigurationPolicyMacOS

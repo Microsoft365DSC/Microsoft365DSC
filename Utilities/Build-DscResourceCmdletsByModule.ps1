@@ -187,6 +187,14 @@ foreach ($file in $resourceFiles)
             }, $true
         ) | ForEach-Object -Process { $_.GetCommandName() })
 
+    # Resources can invoke a cmdlet through a variable, the name is then only present as text.
+    $resourceCmdlets += @($ast.FindAll(
+            {
+                param($Item)
+                return ($Item -is [System.Management.Automation.Language.StringConstantExpressionAst])
+            }, $true
+        ) | ForEach-Object -Process { $_.Value })
+
     $resourceCmdlets = @($resourceCmdlets | Where-Object -FilterScript {
             -not [System.String]::IsNullOrEmpty($_) -and
             $_ -match '^[A-Za-z]+-[A-Za-z0-9]+$' -and
