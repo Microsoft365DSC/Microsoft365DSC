@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
+class IntuneCorporateDeviceIdentifier : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAntivirusPolicyWindows10ConfigMgr : M365DSCResourceBase
+class IntuneAntivirusPolicyWindows10ConfigMgr : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]

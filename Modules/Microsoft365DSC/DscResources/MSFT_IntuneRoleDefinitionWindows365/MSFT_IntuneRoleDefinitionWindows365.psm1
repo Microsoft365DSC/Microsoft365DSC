@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneRoleDefinitionWindows365 : M365DSCResourceBase
+class IntuneRoleDefinitionWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The description for the unifiedRoleDefinition. Read-only when isBuiltIn is true.')]

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
+class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Identity of the endpoint detection and response policy for Windows 10.')]
@@ -394,7 +394,7 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_, '*Unable to perform redirect as Location Header is not set in response*'))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

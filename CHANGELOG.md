@@ -444,6 +444,8 @@
   * Fixed an issue where settings with several parent settings were generated twice.
   * Changed the descriptions of settings catalog properties to the display name of the setting.
   * Added `-AllSettingDefinitions` to settings catalog resources that require it.
+  * Changed generated settings catalog resources to inherit `Export()` from
+    `M365DSCIntuneResourceBase`.
 * M365DSCUtil
   * Fixed an issue where the Local Configuration Manager failed with an error about the missing
     assembly `System.IO.Pipelines` on PowerShell 7.6.7 and later.
@@ -480,6 +482,10 @@
   * Changed the export to write empty lists such as `AppRoles = @()`. Entries that are
     added later in the tenant are then reported as drift. Credentials and lists that
     cannot be cleared are left out.
+  * Changed the export of 29 Intune settings catalog resources to show a message instead of
+    an error when the tenant is not registered for Intune.
+  * Fixed an issue where some Intune resources did not recognize all errors of a tenant that
+    is not registered for Intune during the export.
   * Updated all resources to write their verbose messages with the same structure and name
      of the resource.
   * Added missing Microsoft Graph permissions to the `settings.json` of 48 Entra ID,

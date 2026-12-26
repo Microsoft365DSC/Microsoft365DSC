@@ -56,7 +56,7 @@ Not lazy about: input validation at trust boundaries, error handling that preven
 ## Project-Specific Conventions
 
 - **Resource Naming:** DSC resources follow the pattern `<Workload><Resource>`, e.g., `EXOGroupSettings`. Each file is prefixed with `MSFT_`, the class inside it carries the same name without that prefix.
-- **Resource Definition:** A resource is one `[DscResource()]` class deriving from `M365DSCResourceBase`. Its `[DscProperty()]` declarations are the schema. `Modules/Microsoft365DSC/SchemaDefinition.json` is **auto-generated** by reflection over the classes and must **never** be edited by hand.
+- **Resource Definition:** A resource is one `[DscResource()]` class deriving from `M365DSCResourceBase`, or from `M365DSCIntuneResourceBase` for Intune. Its `[DscProperty()]` declarations are the schema. `Modules/Microsoft365DSC/SchemaDefinition.json` is **auto-generated** by reflection over the classes and must **never** be edited by hand.
 - **Building:** `DscResources/` is source. Run `./Utilities/Build-Microsoft365DSC.ps1` after changing it, before importing the module or running tests. It writes `Modules/Microsoft365DSC/Classes/`, which is not in version control.
 - **Testing:** Each resource has a corresponding test file in `Tests/Unit/Microsoft365DSC/`. Its name is `Microsoft365DSC.<ResourceName>.Tests.ps1`.
 - **Documentation:** Resource documentation is in `docs/` and `README.md`.
@@ -71,7 +71,7 @@ These rules apply to all DSC resource implementations. Agents **must** follow th
 1. **No helper/debug methods.** Do not add helper functions for debugging purposes. Use existing utilities only.
 2. **No status output from `Test()`.** Do not log or display the result of `Test()`. It must only return `$true` or `$false`.
 3. **No logging `Get()` results.** Do not output `Get()` results to log or console.
-4. **Export must include `$Filter` support.** Every `Export()` must honour the `$Filter` property.
+4. **Export must include `$Filter` support.** Every `Export()` or `GetExportInstances()` must honour the `$Filter` property.
 5. **Export: use `Add-Member` for DomainId.** Do not use hashtable normalization. Use `Add-Member -NotePropertyName 'DomainId'` instead.
 6. **Standard error handling only.** No extra `Write-Verbose` in catch blocks. Use only `$this.LogError($_, '<Message>')` + `throw`.
 7. **No `Test()` call in `Set()`.** DSC handles Test→Set automatically.

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneTrustedRootCertificateAndroidDeviceOwner : M365DSCResourceBase
+class IntuneTrustedRootCertificateAndroidDeviceOwner : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Id of the Intune policy.')]
@@ -300,7 +300,7 @@ class IntuneTrustedRootCertificateAndroidDeviceOwner : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
+class IntuneDeviceCompliancePolicyiOs : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the iOS device compliance policy.')]
@@ -478,7 +478,7 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

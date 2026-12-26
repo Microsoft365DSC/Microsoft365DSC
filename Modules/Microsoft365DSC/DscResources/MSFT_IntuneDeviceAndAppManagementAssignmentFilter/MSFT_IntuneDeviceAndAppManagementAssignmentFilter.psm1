@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
+class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('DisplayName of the Assignment Filter.')]
@@ -291,7 +291,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

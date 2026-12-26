@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsUpdateForBusinessQualityUpdateProfileWindows10 : M365DSCResourceBase
+class IntuneWindowsUpdateForBusinessQualityUpdateProfileWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The display name for the profile.')]

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
+class IntuneMobileAppsBundleMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]

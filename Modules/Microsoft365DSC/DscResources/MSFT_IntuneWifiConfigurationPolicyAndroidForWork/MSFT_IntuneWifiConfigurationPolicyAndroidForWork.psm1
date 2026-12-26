@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWifiConfigurationPolicyAndroidForWork : M365DSCResourceBase
+class IntuneWifiConfigurationPolicyAndroidForWork : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Id of the Intune policy.')]
@@ -319,7 +319,7 @@ class IntuneWifiConfigurationPolicyAndroidForWork : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

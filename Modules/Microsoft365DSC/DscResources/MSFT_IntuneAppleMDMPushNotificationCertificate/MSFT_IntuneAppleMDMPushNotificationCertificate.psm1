@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppleMDMPushNotificationCertificate : M365DSCResourceBase
+class IntuneAppleMDMPushNotificationCertificate : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The name of the Apple Identifier.')]

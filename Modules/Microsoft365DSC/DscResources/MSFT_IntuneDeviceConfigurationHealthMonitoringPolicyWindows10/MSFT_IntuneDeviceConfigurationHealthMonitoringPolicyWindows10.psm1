@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationHealthMonitoringPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationHealthMonitoringPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Enables device health monitoring on the device. Possible values are: notConfigured, enabled, disabled.')]
@@ -350,7 +350,7 @@ class IntuneDeviceConfigurationHealthMonitoringPolicyWindows10 : M365DSCResource
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

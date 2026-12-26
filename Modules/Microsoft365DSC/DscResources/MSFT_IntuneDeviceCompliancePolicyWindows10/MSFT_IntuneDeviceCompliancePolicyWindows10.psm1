@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceCompliancePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The id of the Windows 10 device compliance policy.')]
@@ -595,7 +595,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

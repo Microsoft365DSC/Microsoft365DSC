@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Indicates whether or not to Block the user from adding email accounts to the device that are not associated with a Microsoft account.')]
@@ -1839,7 +1839,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

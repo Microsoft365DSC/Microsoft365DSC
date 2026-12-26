@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCResourceBase
+class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Identity of the account protection local administrator password solution policy.')]
@@ -441,7 +441,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_, '*Unable to perform redirect as Location Header is not set in response*'))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

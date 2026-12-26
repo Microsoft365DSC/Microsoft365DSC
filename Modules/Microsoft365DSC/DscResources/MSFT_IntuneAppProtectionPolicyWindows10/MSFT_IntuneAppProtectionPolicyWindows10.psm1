@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppProtectionPolicyWindows10 : M365DSCResourceBase
+class IntuneAppProtectionPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Indicates the sources from which data is allowed to be transferred. Some possible values are allApps or none. Possible values are: allApps, none.')]

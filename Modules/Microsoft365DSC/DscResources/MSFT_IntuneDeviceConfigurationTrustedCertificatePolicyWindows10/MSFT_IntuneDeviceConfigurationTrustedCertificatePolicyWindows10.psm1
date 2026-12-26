@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationTrustedCertificatePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationTrustedCertificatePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('File name to display in UI.')]
@@ -330,7 +330,7 @@ class IntuneDeviceConfigurationTrustedCertificatePolicyWindows10 : M365DSCResour
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

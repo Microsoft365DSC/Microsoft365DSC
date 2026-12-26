@@ -8,8 +8,8 @@ Describe 'Get-M365DSCIntuneTemplateBinding' {
         $script:binding = @(Get-M365DSCIntuneTemplateBinding -ResourcePath $script:fixtureRoot)
     }
 
-    It 'Reads both literal spellings and skips a resource that pins none' {
-        @($script:binding.Resource) | Should -Be @('TestCatalogAlt', 'TestCatalogPolicy', 'TestCatalogVersion', 'TestCatalogVersion')
+    It 'Reads every spelling and skips a resource that pins none' {
+        @($script:binding.Resource) | Should -Be @('TestCatalogAlt', 'TestCatalogExport', 'TestCatalogPolicy', 'TestCatalogVersion', 'TestCatalogVersion')
     }
 
     It 'Reads the templateReferenceId spelling' {
@@ -20,6 +20,11 @@ Describe 'Get-M365DSCIntuneTemplateBinding' {
     It 'Reads the policyTemplateId spelling' {
         @($script:binding | Where-Object -FilterScript { $_.Resource -eq 'TestCatalogAlt' }).TemplateId |
             Should -Be '22222222-2222-2222-2222-222222222222_1'
+    }
+
+    It 'Reads the argument of GetSettingsCatalogPolicies' {
+        @($script:binding | Where-Object -Property Resource -EQ 'TestCatalogExport').TemplateId |
+            Should -Be '55555555-5555-5555-5555-555555555555_1'
     }
 
     It 'Reads every version of a resource with several baseline versions' {

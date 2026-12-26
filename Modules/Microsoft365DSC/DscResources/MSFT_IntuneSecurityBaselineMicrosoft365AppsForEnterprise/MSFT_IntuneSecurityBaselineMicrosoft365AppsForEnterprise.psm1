@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneSecurityBaselineMicrosoft365AppsForEnterprise : M365DSCResourceBase
+class IntuneSecurityBaselineMicrosoft365AppsForEnterprise : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]

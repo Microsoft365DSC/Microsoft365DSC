@@ -346,7 +346,7 @@ function Get-M365DSCSettingsCatalogUnitTestToken
     $null = $mockBuilder.AppendLine("$indent    return @()")
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
-    $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -MockWith {")
+    $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {")
     $null = $mockBuilder.AppendLine("$indent    return $($ResourceModel.Cmdlets.GetCmdlet)")
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
@@ -367,6 +367,7 @@ function Get-M365DSCSettingsCatalogUnitTestToken
         MockRemoveCmdlet    = $true
         GetMockBody         = $getMockBody
         AdditionalMockBlock = $mockBuilder.ToString()
+        ExportMockModule    = " -ModuleName '_Shared'"
         TestParamsBlock     = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel
         DriftParamsBlock    = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel -Drift
         KeysOnlyParamsBlock = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel -KeysOnly

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
+class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Whether to show admin host information on the login window.')]

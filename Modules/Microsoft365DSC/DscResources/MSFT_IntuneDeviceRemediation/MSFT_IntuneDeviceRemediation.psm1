@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceRemediation : M365DSCResourceBase
+class IntuneDeviceRemediation : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Description of the device health script')]

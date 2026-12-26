@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppConfigurationPolicy : M365DSCResourceBase
+class IntuneAppConfigurationPolicy : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Key of the entity. Read-Only.')]
@@ -455,7 +455,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

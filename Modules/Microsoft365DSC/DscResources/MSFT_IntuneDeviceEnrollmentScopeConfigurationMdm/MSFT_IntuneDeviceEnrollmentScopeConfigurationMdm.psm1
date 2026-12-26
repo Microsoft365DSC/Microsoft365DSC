@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCResourceBase
+class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]

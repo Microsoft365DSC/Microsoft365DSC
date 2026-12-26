@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneUserSettingsPolicyWindows365 : M365DSCResourceBase
+class IntuneUserSettingsPolicyWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Defines whether the user''s Cloud PC enables cross-region disaster recovery and specifies the network for the disaster recovery.')]

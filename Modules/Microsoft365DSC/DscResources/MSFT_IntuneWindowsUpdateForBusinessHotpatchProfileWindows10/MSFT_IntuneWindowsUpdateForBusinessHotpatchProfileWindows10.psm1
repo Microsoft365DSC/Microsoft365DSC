@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsUpdateForBusinessHotpatchProfileWindows10 : M365DSCResourceBase
+class IntuneWindowsUpdateForBusinessHotpatchProfileWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Indicates the display name of the device cleanup rule.')]

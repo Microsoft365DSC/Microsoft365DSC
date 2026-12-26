@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Specify the duration for which automatic authentication attempts will be blocked from occurring after a failed authentication attempt.')]
@@ -543,7 +543,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_, '*Message: Location header not present in redirection response.*'))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

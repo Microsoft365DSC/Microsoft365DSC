@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
+class IntuneMobileAppsSystemAppAndroid : M365DSCIntuneResourceBase
 {
     [DscProperty(Mandatory)]
     [System.ComponentModel.Description('The app identifier. Cannot be changed after creation.')]

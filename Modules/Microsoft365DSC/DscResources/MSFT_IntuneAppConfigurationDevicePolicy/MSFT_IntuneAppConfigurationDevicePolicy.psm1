@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
+class IntuneAppConfigurationDevicePolicy : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Setting to specify whether to allow ConnectedApps experience for this Android app.')]

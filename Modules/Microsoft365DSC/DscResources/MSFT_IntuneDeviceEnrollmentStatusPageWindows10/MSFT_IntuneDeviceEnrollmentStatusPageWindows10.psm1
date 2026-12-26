@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCResourceBase
+class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The display name of the device enrollment configuration')]
@@ -450,7 +450,7 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

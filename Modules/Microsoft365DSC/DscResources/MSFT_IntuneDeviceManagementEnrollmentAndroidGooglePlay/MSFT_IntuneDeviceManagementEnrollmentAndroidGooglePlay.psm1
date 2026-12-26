@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
+class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Primary key identifier of the Android Managed Store Account Enterprise Setting.')]

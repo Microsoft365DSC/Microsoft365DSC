@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
+class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune app.')]

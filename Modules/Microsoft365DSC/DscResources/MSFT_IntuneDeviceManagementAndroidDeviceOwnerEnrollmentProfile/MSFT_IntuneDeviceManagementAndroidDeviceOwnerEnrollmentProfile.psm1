@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCResourceBase
+class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name for the enrollment profile.')]

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
+class IntuneAzureNetworkConnectionWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The fully qualified domain name (FQDN) of the Active Directory domain you want to join. Optional.')]

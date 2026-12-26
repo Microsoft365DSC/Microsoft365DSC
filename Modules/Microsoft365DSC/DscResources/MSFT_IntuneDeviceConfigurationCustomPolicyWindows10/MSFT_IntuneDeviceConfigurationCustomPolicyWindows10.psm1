@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationCustomPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationCustomPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Admin provided name of the device configuration.')]
@@ -394,7 +394,7 @@ class IntuneDeviceConfigurationCustomPolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

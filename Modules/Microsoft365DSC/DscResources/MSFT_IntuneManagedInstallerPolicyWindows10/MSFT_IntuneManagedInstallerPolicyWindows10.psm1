@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
+class IntuneManagedInstallerPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Description of the Managed Installer Policy.')]

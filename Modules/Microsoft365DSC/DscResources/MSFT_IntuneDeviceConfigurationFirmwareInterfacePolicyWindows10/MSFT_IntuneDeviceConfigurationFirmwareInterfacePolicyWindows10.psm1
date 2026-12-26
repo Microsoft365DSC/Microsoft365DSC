@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationFirmwareInterfacePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationFirmwareInterfacePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Defines whether a user is allowed to enable Bluetooth. Possible values are: notConfigured, enabled, disabled.')]
@@ -441,7 +441,7 @@ class IntuneDeviceConfigurationFirmwareInterfacePolicyWindows10 : M365DSCResourc
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

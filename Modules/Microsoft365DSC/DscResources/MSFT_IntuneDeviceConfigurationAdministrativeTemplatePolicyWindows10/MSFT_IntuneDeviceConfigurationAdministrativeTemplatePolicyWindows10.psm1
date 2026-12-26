@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('User provided description for the resource object.')]
@@ -467,7 +467,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_, '*Unable to perform redirect as Location Header is not set in response*'))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

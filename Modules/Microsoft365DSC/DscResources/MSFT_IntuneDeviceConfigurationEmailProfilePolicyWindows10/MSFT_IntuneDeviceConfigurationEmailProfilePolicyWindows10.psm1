@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationEmailProfilePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationEmailProfilePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Account name.')]
@@ -391,7 +391,7 @@ class IntuneDeviceConfigurationEmailProfilePolicyWindows10 : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }
