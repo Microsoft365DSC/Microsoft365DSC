@@ -257,22 +257,21 @@ class EXOGlobalAddressList : M365DSCResourceBase
             $precannedFilters.Add('IncludedRecipients', $this.IncludedRecipients)
         }
 
+        if ($this.RecipientFilter)
+        {
+            Write-Verbose -Message "You can't use RecipientFilter and precanned filters at the same time. All precanned filters will be ignored."
+            $globalAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
+        }
+        else
+        {
+            $globalAddressListParams += $precannedFilters
+        }
+
         # CASE: Global Address List doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentGlobalAddressListConfig.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Exchange Online Global Address List with Name {$($this.Name)}"
-            # Create Global Address List
-            # RecipientFilter cannot be combined with the precanned filters
-            if ($this.RecipientFilter)
-            {
-                $globalAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
-            }
-            else
-            {
-                $globalAddressListParams += $precannedFilters
-            }
             New-GlobalAddressList @globalAddressListParams
-
         }
         # CASE: Global Address List exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentGlobalAddressListConfig.Ensure -eq 'Present')
@@ -284,12 +283,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentGlobalAddressListConfig.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Exchange Online Global Address List with Name {$($this.Name)}"
-            $globalAddressListParams += $precannedFilters
             $globalAddressListParams.Add('Identity', $this.Name)
-            if (-not [System.String]::IsNullOrEmpty($this.RecipientFilter))
-            {
-                $globalAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
-            }
             Write-Verbose -Message "Setting Global Address List $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $globalAddressListParams)"
             Set-GlobalAddressList @globalAddressListParams
         }

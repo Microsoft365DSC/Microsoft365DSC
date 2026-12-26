@@ -346,7 +346,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             }
 
             $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
-                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id -ErrorAction SilentlyContinue
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id
             }
             $result.Add('Assignments', $assignmentResult)
 

@@ -314,8 +314,9 @@ function Update-M365DSCLocationParameter
     {
         $currentLocations = $CurrentValues.$locationName
         $desiredLocations = $DesiredValues.$locationName
-        if ($null -eq $currentLocations -and $null -eq $desiredLocations)
+        if ($null -eq $desiredLocations)
         {
+            $Parameters.Remove($locationName)
             continue
         }
 

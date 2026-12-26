@@ -274,17 +274,14 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             $isTeamsBased = $true
             Write-Verbose -Message "Policy $($this.Name) is a Teams Policy"
             $CreationParams = @{
-                Identity             = $this.Name
-                Comment              = $this.Comment
-                Enabled              = $this.Enabled
-                RestrictiveRetention = $this.RestrictiveRetention
+                Identity = $this.Name
             }
 
-            foreach ($locationName in $this.GetTeamsLocationNames())
+            foreach ($propertyName in @('Comment', 'Enabled', 'RestrictiveRetention') + $this.GetTeamsLocationNames())
             {
-                if ($null -ne $this.$locationName)
+                if ($null -ne $this.$propertyName)
                 {
-                    $CreationParams.Add($locationName, $this.$locationName)
+                    $CreationParams.Add($propertyName, $this.$propertyName)
                 }
             }
 

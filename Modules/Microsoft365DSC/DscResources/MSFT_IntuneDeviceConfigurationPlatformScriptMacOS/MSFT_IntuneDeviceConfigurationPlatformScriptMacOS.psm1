@@ -168,15 +168,7 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
                 #endregion
             }
             # Get-MgBetaDeviceManagementDeviceShellScriptAssignment returns a 'No OData route exists that match template...' error
-            #$assignmentsValues = Get-MgBetaDeviceManagementDeviceShellScriptAssignment -DeviceShellScriptId $Id
-            $AssignmentsValues = $getValue.Assignments
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
-            }
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock { $getValue.Assignments }
             $results.Add('Assignments', $assignmentResult)
 
             return $this.AsResult($results)

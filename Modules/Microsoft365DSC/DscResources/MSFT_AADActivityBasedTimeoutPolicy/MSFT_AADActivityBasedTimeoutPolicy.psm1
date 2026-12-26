@@ -168,6 +168,11 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
                 WebSessionIdleTimeout = "$($this.DefaultTimeOut)"
             }
         }
+        if ($this.Ensure -eq 'Present' -and $applicationPolicies.Count -eq 0)
+        {
+            throw 'At least one of the parameters AzurePortalTimeOut or DefaultTimeOut must be specified'
+        }
+
         $policy = @{
             ActivityBasedTimeoutPolicy = @{
                 Version             = 1
@@ -183,18 +188,12 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
-            if ($applicationPolicies.Count -gt 0)
-            {
-                New-MgBetaPolicyActivityBasedTimeoutPolicy -BodyParameter $params
-            }
+            New-MgBetaPolicyActivityBasedTimeoutPolicy -BodyParameter $params
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
-            if ($applicationPolicies.Count -gt 0)
-            {
-                Update-MgBetaPolicyActivityBasedTimeoutPolicy -ActivityBasedTimeoutPolicyId $currentInstance.Id -BodyParameter $params
-            }
+            Update-MgBetaPolicyActivityBasedTimeoutPolicy -ActivityBasedTimeoutPolicyId $currentInstance.Id -BodyParameter $params
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {

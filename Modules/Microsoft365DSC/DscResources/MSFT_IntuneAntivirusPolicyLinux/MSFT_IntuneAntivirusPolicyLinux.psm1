@@ -130,8 +130,8 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
     [System.String] $nonExecMountPolicy
 
     [DscProperty()]
-    [System.ComponentModel.Description('Enforcement Level (0: Realtime, 1: OnDemand, 2: Passive)')]
-    [ValidateSet('0', '1', '2')]
+    [System.ComponentModel.Description('Enforcement Level (0: Realtime, 1: OnDemand, 2: Passive, 3: Audit)')]
+    [ValidateSet('0', '1', '2', '3')]
     [System.String] $antivirusengine_enforcementLevel
 
     [DscProperty()]
@@ -601,6 +601,7 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
                 real_time = '0'
                 on_demand = '1'
                 passive   = '2'
+                audit     = '3'
             }
         }
     }

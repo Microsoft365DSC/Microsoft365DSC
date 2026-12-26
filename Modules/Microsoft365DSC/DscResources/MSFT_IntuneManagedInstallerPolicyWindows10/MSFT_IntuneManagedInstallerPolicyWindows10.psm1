@@ -146,11 +146,8 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
                 #endregion
             }
 
-            $assignmentsValues = Get-MgBetaDeviceManagementDeviceHealthScriptAssignment -DeviceHealthScriptId $resolvedId
-            $assignmentResult = @()
-            foreach ($assignment in $assignmentsValues)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignment
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceHealthScriptAssignment -DeviceHealthScriptId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 

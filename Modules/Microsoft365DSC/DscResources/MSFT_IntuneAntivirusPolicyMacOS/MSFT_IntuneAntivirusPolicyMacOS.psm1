@@ -225,7 +225,7 @@ class IntuneAntivirusPolicyMacOS : M365DSCResourceBase
     [System.String] $userInitiatedFeedback
 
     [DscProperty()]
-    [System.ComponentModel.Description('Enforcement level (0: passive, 1: on_demand, 2: real_time)')]
+    [System.ComponentModel.Description('Enforcement level (0: real_time, 1: on_demand, 2: passive)')]
     [ValidateSet('0', '1', '2')]
     [System.String] $antivirusengine_enforcementLevel
 

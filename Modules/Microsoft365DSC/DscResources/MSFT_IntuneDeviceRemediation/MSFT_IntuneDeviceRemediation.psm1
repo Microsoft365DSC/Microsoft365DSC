@@ -252,10 +252,9 @@ class IntuneDeviceRemediation : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-        $resolvedRoleScopeTagIds = $this.RoleScopeTagIds
         if ($boundParameters.ContainsKey('RoleScopeTagIds'))
         {
-            $resolvedRoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
+            $boundParameters.RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
         }
 
         $boundParameters.Remove('IsGlobalScript') | Out-Null
@@ -291,7 +290,7 @@ class IntuneDeviceRemediation : M365DSCResourceBase
                 Write-Warning -Message "The Intune Device Remediation with Id {$($currentInstance.Id)} is a global script and only few properties can be updated."
                 $updateParameters = @{
                     Id              = $currentInstance.Id
-                    RoleScopeTagIds = $resolvedRoleScopeTagIds
+                    RoleScopeTagIds = $boundParameters.RoleScopeTagIds
                     RunAs32Bit      = $this.RunAs32Bit
                     RunAsAccount    = $this.RunAsAccount
                 }

@@ -212,7 +212,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
             $result += $policySettings
 
             $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
-                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId -ErrorAction SilentlyContinue
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $result.Add('Assignments', $assignmentResult)
 
