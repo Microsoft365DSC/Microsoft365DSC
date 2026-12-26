@@ -58,6 +58,7 @@ function New-M365DscUnitTestHelper
     }
 
     $Global:IsTestEnvironment = $true
+    $Global:M365DSCSkipDependenciesValidation = $true
 
     # Only the sub-module case has a file of its own to load; a DSC resource is already in memory.
     if (-not [System.String]::IsNullOrEmpty($moduleToLoad))
