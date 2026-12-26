@@ -629,94 +629,14 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
                 $this.ExportedInstance = $configDeviceWindowsPolicy
                 $Results = $this.GetForExport($params)
 
-                if ($null -ne $Results.ValidOperatingSystemBuildRanges)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ValidOperatingSystemBuildRanges `
-                        -CIMInstanceName 'MicrosoftGraphOperatingSystemVersionRange' `
-                        -IsArray
-                    if (-not [string]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ValidOperatingSystemBuildRanges = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ValidOperatingSystemBuildRanges') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.WslDistributions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WslDistributions `
-                        -CIMInstanceName 'MicrosoftGraphWslDistributionConfiguration' `
-                        -IsArray
-                    if (-not [string]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WslDistributions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WslDistributions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DeviceCompliancePolicyScript)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceCompliancePolicyScript `
-                        -CIMInstanceName 'MicrosoftGraphDeviceCompliancePolicyScript'
-                    if (-not [string]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceCompliancePolicyScript = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceCompliancePolicyScript') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ScheduledActionsForRule)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ScheduledActionsForRule `
-                        -CIMInstanceName 'MicrosoftGraphDeviceComplianceScheduledActionsForRuleConfiguration' `
-                        -IsArray
-                    if (-not [string]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ScheduledActionsForRule = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScheduledActionsForRule') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Assignments'
-                            CimInstanceName = 'MSFT_DeviceManagementConfigurationPolicyAssignments'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName 'MSFT_DeviceManagementConfigurationPolicyAssignments' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ValidOperatingSystemBuildRanges', 'WslDistributions', 'DeviceCompliancePolicyScript', 'ScheduledActionsForRule', 'Assignments') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

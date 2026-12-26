@@ -120,13 +120,6 @@ function New-M365DSCSettingsCatalogModuleFile
             $_.IsComplex -and -not (Test-M365DSCAssignmentProperty -Property $_)
         })
 
-    $noEscapeNames = @()
-    foreach ($complexSetting in $complexSettings)
-    {
-        $noEscapeNames += $complexSetting.Name
-    }
-    $noEscapeNames += 'Assignments'
-
     $containsDeviceAndUserSettingsFlag = ''
     if ($ResourceModel.SettingsCatalog.ContainsDeviceAndUserSettings)
     {
@@ -150,8 +143,6 @@ function New-M365DSCSettingsCatalogModuleFile
         AllSettingDefinitionsFlag   = $allSettingDefinitionsFlag
         SettingsConversionBlock     = New-M365DSCSettingsConversionBlock -ComplexSettings $complexSettings
         ResultHashtableBlock        = New-M365DSCSettingsResultBlock -ComplexSettings $complexSettings
-        ExportComplexToStringBlock  = New-M365DSCExportComplexToStringBlock -ResourceModel ([PSCustomObject]@{ SchemaProperties = $complexSettings })
-        NoEscapeList                = "'" + ($noEscapeNames -join "', '") + "'"
         CimInstanceClassBlock       = ($cimClassBlocks -join "`r`n`r`n")
     }
 

@@ -126,20 +126,6 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:classContent | Should -Match '\$complexProperties = \$this\.ConvertComplexProperties\(\$Results\)'
             $script:classContent | Should -Match '-NoEscape \$complexProperties'
         }
-
-        It 'passes a type mapping to the export only for nested complex types' {
-            $inner = New-M365DSCPropertyModel -Name 'Members' -CimClassName 'MSFT_TestMember' -IsArray $true -Members @(
-                New-M365DSCPropertyModel -Name 'Value' -Type 'Edm.String'
-            )
-            $middle = New-M365DSCPropertyModel -Name 'Assignment' -CimClassName 'MSFT_TestAssignment' -Members @($inner)
-            $outer = New-M365DSCPropertyModel -Name 'Settings' -CimClassName 'MSFT_TestSettings' -Members @($middle)
-
-            $block = New-M365DSCExportComplexToStringBlock -ResourceModel @{ SchemaProperties = @($outer) }
-
-            [regex]::Matches($block, "(?<!CIM)Name\s+= '(\w+)'").ForEach({ $_.Groups[1].Value }) | Should -Be @('Assignment', 'TestAssignment', 'Members', 'TestMember')
-            $block | Should -Match '-ComplexTypeMapping \$complexMapping'
-            $script:classContent | Should -Not -Match 'complexMapping'
-        }
     }
     Describe 'New-M365DSCComplexConversionBlock' {
         It 'converts a complex property inline instead of calling a helper method' {

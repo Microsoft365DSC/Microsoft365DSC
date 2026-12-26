@@ -982,68 +982,14 @@ class IntuneSecurityBaselineWindows10 : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.DeviceSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'DeviceSettings'
-                            CimInstanceName = 'MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineWindows10'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'pol_hardenedpaths'
-                            CimInstanceName = 'MicrosoftGraphIntuneSettingsCatalogpol_hardenedpaths'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceSettings `
-                        -CIMInstanceName 'MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineWindows10' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.UserSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.UserSettings `
-                        -CIMInstanceName 'MicrosoftGraphIntuneSettingsCatalogUserSettings_IntuneSecurityBaselineWindows10'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.UserSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('UserSettings') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('DeviceSettings', 'UserSettings', 'Assignments') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

@@ -441,77 +441,14 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $configPolicy
                 $Results = $this.GetForExport($params)
 
-                if ($Results.CustomSettings.Count -gt 0)
-                {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'CustomSettings'
-                            CimInstanceName = 'IntuneAppConfigurationPolicyCustomSetting'
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CustomSettings `
-                        -CIMInstanceName IntuneAppConfigurationPolicyCustomSetting `
-                        -ComplexTypeMapping $complexTypeMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.CustomSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CustomSettings') | Out-Null
-                    }
-                }
-
-                if ($Results.Apps)
-                {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'Apps'
-                            CimInstanceName = 'managedMobileApp'
-                        }
-                        @{
-                            Name            = 'mobileAppIdentifier'
-                            CimInstanceName = 'AppIdentifier'
-                            isRequired      = $true
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Apps `
-                        -CIMInstanceName managedMobileApp `
-                        -ComplexTypeMapping $complexTypeMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Apps = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Apps') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('CustomSettings', 'Assignments', 'Apps') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

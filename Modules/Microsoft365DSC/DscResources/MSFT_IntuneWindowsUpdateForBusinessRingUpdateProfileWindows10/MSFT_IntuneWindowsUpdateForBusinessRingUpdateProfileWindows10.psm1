@@ -636,84 +636,14 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCResource
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.InstallationSchedule)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.InstallationSchedule `
-                        -CIMInstanceName 'MicrosoftGraphwindowsUpdateInstallScheduleType'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.InstallationSchedule = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('InstallationSchedule') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleDeviceMode)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleDeviceMode `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleDeviceMode'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleDeviceMode = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleDeviceMode') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleOsEdition)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleOsEdition `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleOsEdition'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsEdition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsEdition') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleOsVersion)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleOsVersion `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleOsVersion'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsVersion = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsVersion') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('InstallationSchedule', 'DeviceManagementApplicabilityRuleDeviceMode', 'DeviceManagementApplicabilityRuleOsEdition', 'DeviceManagementApplicabilityRuleOsVersion', 'Assignments') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

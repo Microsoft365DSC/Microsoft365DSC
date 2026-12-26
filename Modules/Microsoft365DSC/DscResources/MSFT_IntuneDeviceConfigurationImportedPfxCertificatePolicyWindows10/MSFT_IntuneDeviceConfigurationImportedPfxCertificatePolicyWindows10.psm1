@@ -347,63 +347,14 @@ class IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10 : M365DSCRe
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.DeviceManagementApplicabilityRuleDeviceMode)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleDeviceMode -CIMInstanceName DeviceManagementApplicabilityRuleDeviceMode
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleDeviceMode = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleDeviceMode') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
-                if ($Results.DeviceManagementApplicabilityRuleOsEdition)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleOsEdition -CIMInstanceName DeviceManagementApplicabilityRuleOsEdition
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsEdition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsEdition') | Out-Null
-                    }
-                }
-
-                if ($Results.DeviceManagementApplicabilityRuleOsVersion)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleOsVersion -CIMInstanceName DeviceManagementApplicabilityRuleOsVersion
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsVersion = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsVersion') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'DeviceManagementApplicabilityRuleDeviceMode', 'DeviceManagementApplicabilityRuleOsEdition', 'DeviceManagementApplicabilityRuleOsVersion') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

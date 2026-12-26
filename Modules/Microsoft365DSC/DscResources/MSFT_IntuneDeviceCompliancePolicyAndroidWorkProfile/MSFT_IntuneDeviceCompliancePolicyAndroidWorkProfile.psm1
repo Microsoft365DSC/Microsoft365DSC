@@ -523,41 +523,14 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
                 $this.ExportedInstance = $configDeviceAndroidPolicy
                 $Results = $this.GetForExport($params)
 
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                if ($Results.ScheduledActionsForRule)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ScheduledActionsForRule `
-                        -CIMInstanceName MSFT_scheduledActionConfigurations
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.ScheduledActionsForRule = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScheduledActionsForRule') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'ScheduledActionsForRule') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

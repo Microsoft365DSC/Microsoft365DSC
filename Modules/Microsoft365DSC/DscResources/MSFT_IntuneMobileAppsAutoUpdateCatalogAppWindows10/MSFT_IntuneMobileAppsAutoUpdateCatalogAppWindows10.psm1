@@ -393,89 +393,14 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
                 $this.ExportedInstance = $exportedInstance
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AssignmentSettings'
-                            CIMInstanceName = 'DeviceManagementWindowsAutoUpdateCatalogMobileAppAssignmentSettings'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'InstallTimeSettings'
-                            CIMInstanceName = 'DeviceManagementWindowsAutoUpdateCatalogMobileAppAssignmentSettingsInstallTimeSettings'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'RestartSettings'
-                            CIMInstanceName = 'DeviceManagementWindowsAutoUpdateCatalogMobileAppAssignmentSettingsRestartSettings'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName DeviceManagementWindowsAutoUpdateCatalogMobileAppAssignment `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                if ($null -ne $Results.Categories)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Categories `
-                        -CIMInstanceName 'DeviceManagementMobileAppCategory'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Categories = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Categories') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.InstallExperience)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.InstallExperience `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphWindowsAutoUpdateCatalogAppInstallExperience'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.InstallExperience = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('InstallExperience') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.LargeIcon)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LargeIcon `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphMimeContent'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LargeIcon = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LargeIcon') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'Categories', 'InstallExperience', 'LargeIcon')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

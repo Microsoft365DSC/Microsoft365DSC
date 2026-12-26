@@ -492,68 +492,14 @@ class IntuneDeviceRemediation : M365DSCResourceBase
 
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.DetectionScriptParameters)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DetectionScriptParameters `
-                        -CIMInstanceName 'MicrosoftGraphdeviceHealthScriptParameter'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DetectionScriptParameters = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DetectionScriptParameters') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.RemediationScriptParameters)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.RemediationScriptParameters `
-                        -CIMInstanceName 'MicrosoftGraphdeviceHealthScriptParameter'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.RemediationScriptParameters = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('RemediationScriptParameters') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'RunSchedule'
-                            CimInstanceName = 'IntuneDeviceRemediationRunSchedule'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Assignment'
-                            CimInstanceName = 'DeviceManagementConfigurationPolicyAssignments'
-                            IsRequired      = $true
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName 'MSFT_IntuneDeviceRemediationPolicyAssignments' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
-                    if (-not [string]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('DetectionScriptParameters', 'RemediationScriptParameters', 'Assignments') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

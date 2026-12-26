@@ -271,55 +271,14 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.Conditions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Conditions `
-                        -CIMInstanceName 'IntuneAlertRuleCondition'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Conditions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Conditions') | Out-Null
-                    }
-                }
-                if ($Results.NotificationChannels)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'NotificationChannels'
-                            CimInstanceName = 'IntuneAlertRuleNotificationChannel'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'NotificationReceivers'
-                            CimInstanceName = 'IntuneAlertRuleNotificationChannelReceiver'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.NotificationChannels `
-                        -CIMInstanceName 'IntuneAlertRuleNotificationChannel' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.NotificationChannels = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('NotificationChannels') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, $true)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Conditions', 'NotificationChannels')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

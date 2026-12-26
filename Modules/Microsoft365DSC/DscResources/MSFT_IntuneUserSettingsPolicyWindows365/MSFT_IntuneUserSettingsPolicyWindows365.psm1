@@ -402,82 +402,14 @@ class IntuneUserSettingsPolicyWindows365 : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.CrossRegionDisasterRecoverySetting)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'CrossRegionDisasterRecoverySetting'
-                            CimInstanceName = 'MicrosoftGraphCloudPcCrossRegionDisasterRecoverySetting'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'DisasterRecoveryNetworkSetting'
-                            CimInstanceName = 'MicrosoftGraphCloudPcDisasterRecoveryNetworkSetting'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CrossRegionDisasterRecoverySetting `
-                        -CIMInstanceName 'MicrosoftGraphcloudPcCrossRegionDisasterRecoverySetting' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CrossRegionDisasterRecoverySetting = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CrossRegionDisasterRecoverySetting') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.NotificationSetting)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.NotificationSetting `
-                        -CIMInstanceName 'MicrosoftGraphcloudPcNotificationSetting'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.NotificationSetting = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('NotificationSetting') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.RestorePointSetting)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.RestorePointSetting `
-                        -CIMInstanceName 'MicrosoftGraphcloudPcRestorePointSetting'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.RestorePointSetting = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('RestorePointSetting') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'CrossRegionDisasterRecoverySetting', 'NotificationSetting', 'RestorePointSetting') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

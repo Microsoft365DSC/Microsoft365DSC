@@ -501,96 +501,14 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.CompanyPortalBlockedActions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CompanyPortalBlockedActions `
-                        -CIMInstanceName 'MicrosoftGraphcompanyPortalBlockedAction'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CompanyPortalBlockedActions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CompanyPortalBlockedActions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.LandingPageCustomizedImage)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LandingPageCustomizedImage `
-                        -CIMInstanceName 'MicrosoftGraphMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LandingPageCustomizedImage = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LandingPageCustomizedImage') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.LightBackgroundLogo)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LightBackgroundLogo `
-                        -CIMInstanceName 'MicrosoftGraphMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LightBackgroundLogo = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LightBackgroundLogo') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ThemeColor)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ThemeColor `
-                        -CIMInstanceName 'MicrosoftGraphRgbColor'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ThemeColor = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ThemeColor') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ThemeColorLogo)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ThemeColorLogo `
-                        -CIMInstanceName 'MicrosoftGraphMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ThemeColorLogo = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ThemeColorLogo') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'CompanyPortalBlockedActions', 'LandingPageCustomizedImage', 'LightBackgroundLogo', 'ThemeColor', 'ThemeColorLogo') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

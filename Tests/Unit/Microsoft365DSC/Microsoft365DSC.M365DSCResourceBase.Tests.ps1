@@ -697,6 +697,14 @@ Describe 'M365DSCResourceBase complex property export' {
         $null = $Script:PolicyConfig.ConvertComplexProperties($results, $true)
         $results.ContainsKey('SiteGroups') | Should -BeTrue
         $results.SiteGroups.Count | Should -Be 0
+
+        $results = $Script:PolicyConfig.ToHashtable()
+        $null = $Script:PolicyConfig.ConvertComplexPropertiesKeepEmpty($results, @('UnallowedApp'))
+        $results.ContainsKey('SiteGroups') | Should -BeFalse
+
+        $results = $Script:PolicyConfig.ToHashtable()
+        $null = $Script:PolicyConfig.ConvertComplexPropertiesKeepEmpty($results, @('SiteGroups'))
+        $results.ContainsKey('SiteGroups') | Should -BeTrue
     }
 
     It 'Accepts the missing results of an instance that failed to export' {
