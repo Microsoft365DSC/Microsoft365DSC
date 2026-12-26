@@ -140,7 +140,7 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
 
         try
         {
-            [array]$associations = Get-MailboxAuditBypassAssociation -ErrorAction Stop | Sort-Object -Property Identity
+            [array]$associations = Get-MailboxAuditBypassAssociation -ResultSize 'Unlimited' -ErrorAction Stop | Sort-Object -Property Identity
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
