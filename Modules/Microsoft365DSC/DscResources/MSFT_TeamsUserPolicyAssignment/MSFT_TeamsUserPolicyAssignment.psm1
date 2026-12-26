@@ -169,170 +169,18 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
                 return $this.AsResult($null)
             }
 
-            $CallingLineIdentityValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'CallingLineIdentity' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($CallingLineIdentityValue))
-            {
-                $CallingLineIdentityValue = 'Global'
-            }
-
-            $ExternalAccessPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'ExternalAccessPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($ExternalAccessPolicyValue))
-            {
-                $ExternalAccessPolicyValue = 'Global'
-            }
-
-            $OnlineVoicemailPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'OnlineVoicemailPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($OnlineVoicemailPolicyValue))
-            {
-                $OnlineVoicemailPolicyValue = 'Global'
-            }
-
-            $OnlineVoiceRoutingPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'OnlineVoiceRoutingPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($OnlineVoiceRoutingPolicyValue))
-            {
-                $OnlineVoiceRoutingPolicyValue = 'Global'
-            }
-
-            $TeamsAppPermissionPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsAppPermissionPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsAppPermissionPolicyValue))
-            {
-                $TeamsAppPermissionPolicyValue = 'Global'
-            }
-
-            $TeamsAppSetupPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsAppSetupPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsAppSetupPolicyValue))
-            {
-                $TeamsAppSetupPolicyValue = 'Global'
-            }
-
-            $TeamsAudioConferencingPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsAudioConferencingPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsAudioConferencingPolicyValue))
-            {
-                $TeamsAudioConferencingPolicyValue = 'Global'
-            }
-
-            $TeamsCallHoldPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsCallHoldPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsCallHoldPolicyValue))
-            {
-                $TeamsCallHoldPolicyValue = 'Global'
-            }
-
-            $TeamsCallingPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsCallingPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsCallingPolicyValue))
-            {
-                $TeamsCallingPolicyValue = 'Global'
-            }
-
-            $TeamsCallParkPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsCallParkPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsCallParkPolicyValue))
-            {
-                $TeamsCallParkPolicyValue = 'Global'
-            }
-
-            $TeamsChannelsPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsChannelsPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsChannelsPolicyValue))
-            {
-                $TeamsChannelsPolicyValue = 'Global'
-            }
-
-            $TeamsEmergencyCallingPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsEmergencyCallingPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsEmergencyCallingPolicyValue))
-            {
-                $TeamsEmergencyCallingPolicyValue = 'Global'
-            }
-
-            $TeamsEmergencyCallRoutingPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsEmergencyCallRoutingPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsEmergencyCallRoutingPolicyValue))
-            {
-                $TeamsEmergencyCallRoutingPolicyValue = 'Global'
-            }
-
-            $TeamsEnhancedEncryptionPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsEnhancedEncryptionPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsEnhancedEncryptionPolicyValue))
-            {
-                $TeamsEnhancedEncryptionPolicyValue = 'Global'
-            }
-
-            $TeamsEventsPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsEventsPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsEventsPolicyValue))
-            {
-                $TeamsEventsPolicyValue = 'Global'
-            }
-
-            $TeamsMeetingBroadcastPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsMeetingBroadcastPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsMeetingBroadcastPolicyValue))
-            {
-                $TeamsMeetingBroadcastPolicyValue = 'Global'
-            }
-
-            $TeamsMeetingPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsMeetingPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsMeetingPolicyValue))
-            {
-                $TeamsMeetingPolicyValue = 'Global'
-            }
-
-            $TeamsMessagingPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsMessagingPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsMessagingPolicyValue))
-            {
-                $TeamsMessagingPolicyValue = 'Global'
-            }
-
-            $TeamsMobilityPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsMobilityPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsMobilityPolicyValue))
-            {
-                $TeamsMobilityPolicyValue = 'Global'
-            }
-
-            $TeamsPersonalAttendantPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsPersonalAttendantPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsPersonalAttendantPolicyValue))
-            {
-                $TeamsPersonalAttendantPolicyValue = 'Global'
-            }
-
-            $TeamsUpdateManagementPolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsUpdateManagementPolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsUpdateManagementPolicyValue))
-            {
-                $TeamsUpdateManagementPolicyValue = 'Global'
-            }
-
-            $TeamsUpgradePolicyValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TeamsUpgradePolicy' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TeamsUpgradePolicyValue))
-            {
-                $TeamsUpgradePolicyValue = 'Global'
-            }
-
-            $TenantDialPlanValue = ($assignment | Where-Object -FilterScript { $_.PolicyType -eq 'TenantDialPlan' }).PolicyName
-            if ([System.String]::IsNullOrEmpty($TenantDialPlanValue))
-            {
-                $TenantDialPlanValue = 'Global'
-            }
-
             Write-Verbose -Message "Found Policy Assignment for user {$($this.User)}"
             $result = @{
-                User                            = $this.User
-                CallingLineIdentity             = $CallingLineIdentityValue
-                ExternalAccessPolicy            = $ExternalAccessPolicyValue
-                OnlineVoicemailPolicy           = $OnlineVoicemailPolicyValue
-                OnlineVoiceRoutingPolicy        = $OnlineVoiceRoutingPolicyValue
-                TeamsAppPermissionPolicy        = $TeamsAppPermissionPolicyValue
-                TeamsAppSetupPolicy             = $TeamsAppSetupPolicyValue
-                TeamsAudioConferencingPolicy    = $TeamsAudioConferencingPolicyValue
-                TeamsCallHoldPolicy             = $TeamsCallHoldPolicyValue
-                TeamsCallingPolicy              = $TeamsCallingPolicyValue
-                TeamsCallParkPolicy             = $TeamsCallParkPolicyValue
-                TeamsChannelsPolicy             = $TeamsChannelsPolicyValue
-                TeamsEmergencyCallingPolicy     = $TeamsEmergencyCallingPolicyValue
-                TeamsEmergencyCallRoutingPolicy = $TeamsEmergencyCallRoutingPolicyValue
-                TeamsEnhancedEncryptionPolicy   = $TeamsEnhancedEncryptionPolicyValue
-                TeamsEventsPolicy               = $TeamsEventsPolicyValue
-                TeamsMeetingBroadcastPolicy     = $TeamsMeetingBroadcastPolicyValue
-                TeamsMeetingPolicy              = $TeamsMeetingPolicyValue
-                TeamsMessagingPolicy            = $TeamsMessagingPolicyValue
-                TeamsMobilityPolicy             = $TeamsMobilityPolicyValue
-                TeamsPersonalAttendantPolicy    = $TeamsPersonalAttendantPolicyValue
-                TeamsUpdateManagementPolicy     = $TeamsUpdateManagementPolicyValue
-                TeamsUpgradePolicy              = $TeamsUpgradePolicyValue
-                TenantDialPlan                  = $TenantDialPlanValue
+                User = $this.User
+            }
+            foreach ($policyType in $this.GetPolicyTypes().Keys)
+            {
+                $assignedPolicyName = ($assignment | Where-Object -Property PolicyType -EQ $policyType).PolicyName
+                if ([System.String]::IsNullOrEmpty($assignedPolicyName))
+                {
+                    $assignedPolicyName = 'Global'
+                }
+                $result.Add($policyType, $assignedPolicyName)
             }
 
             return $this.AsResult($result)
@@ -362,235 +210,20 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
         try
         {
-            if ($null -ne $this.CallingLineIdentity -and $this.CallingLineIdentity -ne $currentInstance.CallingLineIdentity)
+            foreach ($policyType in $this.GetPolicyTypes().GetEnumerator())
             {
-                Write-Verbose -Message "Assigning the Call Line Identity Policy {$($this.CallingLineIdentity)} to user {$($this.User)}"
-                $policyName = $this.CallingLineIdentity
+                $policyName = $this.($policyType.Key)
+                if ($null -eq $policyName -or $policyName -eq $currentInstance.($policyType.Key))
+                {
+                    continue
+                }
+
+                Write-Verbose -Message "Assigning the $($policyType.Value) {$policyName} to user {$($this.User)}"
                 if ($policyName -eq 'Global')
                 {
                     $policyName = $null
                 }
-                Grant-CsCallingLineIdentity -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.ExternalAccessPolicy -and $this.ExternalAccessPolicy -ne $currentInstance.ExternalAccessPolicy)
-            {
-                Write-Verbose -Message "Assigning the External Access Policy {$($this.ExternalAccessPolicy)} to user {$($this.User)}"
-                $policyName = $this.ExternalAccessPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsExternalAccessPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.OnlineVoicemailPolicy -and $this.OnlineVoicemailPolicy -ne $currentInstance.OnlineVoicemailPolicy)
-            {
-                Write-Verbose -Message "Assigning the Online Voicemail Policy {$($this.OnlineVoicemailPolicy)} to user {$($this.User)}"
-                $policyName = $this.OnlineVoicemailPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsOnlineVoicemailPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.OnlineVoiceRoutingPolicy -and $this.OnlineVoiceRoutingPolicy -ne $currentInstance.OnlineVoiceRoutingPolicy)
-            {
-                Write-Verbose -Message "Assigning the Online Voice Routing Policy {$($this.OnlineVoiceRoutingPolicy)} to user {$($this.User)}"
-                $policyName = $this.OnlineVoiceRoutingPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsOnlineVoiceRoutingPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsAppPermissionPolicy -and $this.TeamsAppPermissionPolicy -ne $currentInstance.TeamsAppPermissionPolicy)
-            {
-                Write-Verbose -Message "Assigning the Apps Permission Policy {$($this.TeamsAppPermissionPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsAppPermissionPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsAppPermissionPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsAppSetupPolicy -and $this.TeamsAppSetupPolicy -ne $currentInstance.TeamsAppSetupPolicy)
-            {
-                Write-Verbose -Message "Assigning the Apps Setup Policy {$($this.TeamsAppSetupPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsAppSetupPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsAppSetupPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsAudioConferencingPolicy -and $this.TeamsAudioConferencingPolicy -ne $currentInstance.TeamsAudioConferencingPolicy)
-            {
-                Write-Verbose -Message "Assigning the Audio COnferencing Policy {$($this.TeamsAudioConferencingPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsAudioConferencingPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsAudioConferencingPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsCallHoldPolicy -and $this.TeamsCallHoldPolicy -ne $currentInstance.TeamsCallHoldPolicy)
-            {
-                Write-Verbose -Message "Assigning the Call Hold Policy {$($this.TeamsCallHoldPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsCallHoldPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsCallHoldPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsCallingPolicy -and $this.TeamsCallingPolicy -ne $currentInstance.TeamsCallingPolicy)
-            {
-                Write-Verbose -Message "Assigning the Calling Policy {$($this.TeamsCallingPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsCallingPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsCallingPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsCallParkPolicy -and $this.TeamsCallParkPolicy -ne $currentInstance.TeamsCallParkPolicy)
-            {
-                Write-Verbose -Message "Assigning the Call Park Policy {$($this.TeamsCallParkPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsCallParkPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsCallParkPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsChannelsPolicy -and $this.TeamsChannelsPolicy -ne $currentInstance.TeamsChannelsPolicy)
-            {
-                Write-Verbose -Message "Assigning the Channels Policy {$($this.TeamsChannelsPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsChannelsPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsChannelsPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsEmergencyCallingPolicy -and $this.TeamsEmergencyCallingPolicy -ne $currentInstance.TeamsEmergencyCallingPolicy)
-            {
-                Write-Verbose -Message "Assigning the Emergency Calling Policy {$($this.TeamsEmergencyCallingPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsEmergencyCallingPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsEmergencyCallingPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsEmergencyCallRoutingPolicy -and $this.TeamsEmergencyCallRoutingPolicy -ne $currentInstance.TeamsEmergencyCallRoutingPolicy)
-            {
-                Write-Verbose -Message "Assigning the Emergency Call Routing Policy {$($this.TeamsEmergencyCallRoutingPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsEmergencyCallRoutingPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsEmergencyCallRoutingPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsEnhancedEncryptionPolicy -and $this.TeamsEnhancedEncryptionPolicy -ne $currentInstance.TeamsEnhancedEncryptionPolicy)
-            {
-                Write-Verbose -Message "Assigning the Enhanced Encryption Policy {$($this.TeamsEnhancedEncryptionPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsEnhancedEncryptionPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsEnhancedEncryptionPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsEventsPolicy -and $this.TeamsEventsPolicy -ne $currentInstance.TeamsEventsPolicy)
-            {
-                Write-Verbose -Message "Assigning the Events Policy {$($this.TeamsEventsPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsEventsPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsEventsPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsMeetingBroadcastPolicy -and $this.TeamsMeetingBroadcastPolicy -ne $currentInstance.TeamsMeetingBroadcastPolicy)
-            {
-                Write-Verbose -Message "Assigning the Meeting Broadcast Policy {$($this.TeamsMeetingBroadcastPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsMeetingBroadcastPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsMeetingBroadcastPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsMeetingPolicy -and $this.TeamsMeetingPolicy -ne $currentInstance.TeamsMeetingPolicy)
-            {
-                Write-Verbose -Message "Assigning the Meeting Policy {$($this.TeamsMeetingPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsMeetingPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsMeetingPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsMessagingPolicy -and $this.TeamsMessagingPolicy -ne $currentInstance.TeamsMessagingPolicy)
-            {
-                Write-Verbose -Message "Assigning the Messaging Policy {$($this.TeamsMessagingPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsMessagingPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsMessagingPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsMobilityPolicy -and $this.TeamsMobilityPolicy -ne $currentInstance.TeamsMobilityPolicy)
-            {
-                Write-Verbose -Message "Assigning the Mobility Policy {$($this.TeamsMobilityPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsMobilityPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsMobilityPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsPersonalAttendantPolicy -and $this.TeamsPersonalAttendantPolicy -ne $currentInstance.TeamsPersonalAttendantPolicy)
-            {
-                Write-Verbose -Message "Assigning the Personal Attendant Policy {$($this.TeamsPersonalAttendantPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsPersonalAttendantPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsPersonalAttendantPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsUpdateManagementPolicy -and $this.TeamsUpdateManagementPolicy -ne $currentInstance.TeamsUpdateManagementPolicy)
-            {
-                Write-Verbose -Message "Assigning the Update Management Policy {$($this.TeamsUpdateManagementPolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsUpdateManagementPolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsUpdateManagementPolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TeamsUpgradePolicy -and $this.TeamsUpgradePolicy -ne $currentInstance.TeamsUpgradePolicy)
-            {
-                Write-Verbose -Message "Assigning the Upgrade Policy {$($this.TeamsUpgradePolicy)} to user {$($this.User)}"
-                $policyName = $this.TeamsUpgradePolicy
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTeamsUpgradePolicy -Identity $this.User -PolicyName $policyName | Out-Null
-            }
-            if ($null -ne $this.TenantDialPlan -and $this.TenantDialPlan -ne $currentInstance.TenantDialPlan)
-            {
-                Write-Verbose -Message "Assigning the Tenant Dial Plan {$($this.TenantDialPlan)} to user {$($this.User)}"
-                $policyName = $this.TenantDialPlan
-                if ($policyName -eq 'Global')
-                {
-                    $policyName = $null
-                }
-                Grant-CsTenantDialPlan -Identity $this.User -PolicyName $policyName | Out-Null
+                & "Grant-Cs$($policyType.Key)" -Identity $this.User -PolicyName $policyName | Out-Null
             }
         }
         catch
@@ -680,6 +313,36 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    # Returns the policy types in the order of assignment, with the name for the verbose output. Each type has a Grant-Cs cmdlet.
+    hidden [System.Collections.Specialized.OrderedDictionary] GetPolicyTypes()
+    {
+        return [ordered]@{
+            CallingLineIdentity             = 'Call Line Identity Policy'
+            ExternalAccessPolicy            = 'External Access Policy'
+            OnlineVoicemailPolicy           = 'Online Voicemail Policy'
+            OnlineVoiceRoutingPolicy        = 'Online Voice Routing Policy'
+            TeamsAppPermissionPolicy        = 'Apps Permission Policy'
+            TeamsAppSetupPolicy             = 'Apps Setup Policy'
+            TeamsAudioConferencingPolicy    = 'Audio Conferencing Policy'
+            TeamsCallHoldPolicy             = 'Call Hold Policy'
+            TeamsCallingPolicy              = 'Calling Policy'
+            TeamsCallParkPolicy             = 'Call Park Policy'
+            TeamsChannelsPolicy             = 'Channels Policy'
+            TeamsEmergencyCallingPolicy     = 'Emergency Calling Policy'
+            TeamsEmergencyCallRoutingPolicy = 'Emergency Call Routing Policy'
+            TeamsEnhancedEncryptionPolicy   = 'Enhanced Encryption Policy'
+            TeamsEventsPolicy               = 'Events Policy'
+            TeamsMeetingBroadcastPolicy     = 'Meeting Broadcast Policy'
+            TeamsMeetingPolicy              = 'Meeting Policy'
+            TeamsMessagingPolicy            = 'Messaging Policy'
+            TeamsMobilityPolicy             = 'Mobility Policy'
+            TeamsPersonalAttendantPolicy    = 'Personal Attendant Policy'
+            TeamsUpdateManagementPolicy     = 'Update Management Policy'
+            TeamsUpgradePolicy              = 'Upgrade Policy'
+            TenantDialPlan                  = 'Tenant Dial Plan'
         }
     }
 }

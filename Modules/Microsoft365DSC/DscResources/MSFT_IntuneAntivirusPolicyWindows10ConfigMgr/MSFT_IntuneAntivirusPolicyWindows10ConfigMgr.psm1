@@ -409,69 +409,7 @@ class IntuneAntivirusPolicyWindows10ConfigMgr : M365DSCResourceBase
             Write-Verbose -Message "Creating an Intune Antivirus Policy for Windows10 Config Mgr with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
-            [array]$settings = Get-IntuneSettingCatalogPolicySetting `
-                -DSCParams ([System.Collections.Hashtable]$boundParameters) `
-                -TemplateId $templateReferenceId
-
-            if ($this.GetBoundParameters().ContainsKey('DisableRestorePoint'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "defender_disablerestorepoint_$($this.DisableRestorePoint)"
-                        }
-                        settingDefinitionId = 'defender_disablerestorepoint'
-                    }
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('RandomizeScheduleTaskTimes'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "defender_randomizescheduletasktimes_$($this.RandomizeScheduleTaskTimes)"
-                        }
-                        settingDefinitionId = 'defender_randomizescheduletasktimes'
-                    }
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('SecurityIntelligenceLocation'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
-                        simpleSettingValue  = @{
-                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
-                            value         = "$($this.SecurityIntelligenceLocation)"
-                        }
-                        settingDefinitionId = 'device_vendor_msft_policy_config_defender_securityintelligencelocation'
-                    }
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('DisablePrivacyMode'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "defender_disableprivacymode_$($this.DisablePrivacyMode)"
-                        }
-                        settingDefinitionId = 'defender_disableprivacymode'
-                    }
-                }
-            }
+            $settings = $this.GetPolicySettings($boundParameters, $templateReferenceId)
 
             $createParameters = @{
                 name            = $this.DisplayName
@@ -501,69 +439,7 @@ class IntuneAntivirusPolicyWindows10ConfigMgr : M365DSCResourceBase
             Write-Verbose -Message "Updating the Intune Antivirus Policy for Windows10 Config Mgr with Id {$($currentInstance.Id)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
-            [array]$settings = Get-IntuneSettingCatalogPolicySetting `
-                -DSCParams ([System.Collections.Hashtable]$boundParameters) `
-                -TemplateId $templateReferenceId
-
-            if ($this.GetBoundParameters().ContainsKey('DisableRestorePoint'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "defender_disablerestorepoint_$($this.DisableRestorePoint)"
-                        }
-                        settingDefinitionId = 'defender_disablerestorepoint'
-                    }
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('RandomizeScheduleTaskTimes'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "defender_randomizescheduletasktimes_$($this.RandomizeScheduleTaskTimes)"
-                        }
-                        settingDefinitionId = 'defender_randomizescheduletasktimes'
-                    }
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('SecurityIntelligenceLocation'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
-                        simpleSettingValue  = @{
-                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
-                            value         = "$($this.SecurityIntelligenceLocation)"
-                        }
-                        settingDefinitionId = 'device_vendor_msft_policy_config_defender_securityintelligencelocation'
-                    }
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('DisablePrivacyMode'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "defender_disableprivacymode_$($this.DisablePrivacyMode)"
-                        }
-                        settingDefinitionId = 'defender_disableprivacymode'
-                    }
-                }
-            }
+            $settings = $this.GetPolicySettings($boundParameters, $templateReferenceId)
 
             Update-IntuneDeviceConfigurationPolicy `
                 -DeviceConfigurationPolicyId $currentInstance.Id `
@@ -681,6 +557,51 @@ class IntuneAntivirusPolicyWindows10ConfigMgr : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return $this.GetSettingsCatalogCompareParameters()
+    }
+
+    # Returns the settings of the policy, including the ones that are not part of the template.
+    hidden [System.Object[]] GetPolicySettings([System.Collections.Hashtable] $BoundParameters, [System.String] $TemplateReferenceId)
+    {
+        [System.Array]$settings = Get-IntuneSettingCatalogPolicySetting `
+            -DSCParams $BoundParameters `
+            -TemplateId $TemplateReferenceId
+
+        $resourceParameters = $this.GetBoundParameters()
+        foreach ($settingName in @('DisableRestorePoint', 'RandomizeScheduleTaskTimes', 'DisablePrivacyMode'))
+        {
+            if ($resourceParameters.ContainsKey($settingName))
+            {
+                $settingDefinitionId = "defender_$($settingName.ToLower())"
+                $settings += @{
+                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
+                    settingInstance = @{
+                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+                        choiceSettingValue  = @{
+                            children = @()
+                            value    = "$($settingDefinitionId)_$($this.$settingName)"
+                        }
+                        settingDefinitionId = $settingDefinitionId
+                    }
+                }
+            }
+        }
+
+        if ($resourceParameters.ContainsKey('SecurityIntelligenceLocation'))
+        {
+            $settings += @{
+                '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
+                settingInstance = @{
+                    '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
+                    simpleSettingValue  = @{
+                        '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
+                        value         = "$($this.SecurityIntelligenceLocation)"
+                    }
+                    settingDefinitionId = 'device_vendor_msft_policy_config_defender_securityintelligencelocation'
+                }
+            }
+        }
+
+        return $settings
     }
 }
 

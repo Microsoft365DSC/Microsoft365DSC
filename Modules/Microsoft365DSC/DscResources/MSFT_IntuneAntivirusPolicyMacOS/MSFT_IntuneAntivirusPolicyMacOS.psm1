@@ -357,144 +357,20 @@ class IntuneAntivirusPolicyMacOS : M365DSCResourceBase
             $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -AllSettingDefinitions $settingDefinitions
 
             #region resource generator code
-            $complexExclusions = @()
-            foreach ($currentExclusions in $policySettings.exclusions)
-            {
-                $myExclusions = [ordered]@{}
-                if ($null -ne $currentExclusions.exclusions_item_type)
-                {
-                    $myExclusions.Add('Exclusions_item_type', $currentExclusions.exclusions_item_type)
-                }
-                if ($null -ne $currentExclusions.exclusions_item_extension)
-                {
-                    $myExclusions.Add('Exclusions_item_extension', $currentExclusions.exclusions_item_extension)
-                }
-                if ($null -ne $currentExclusions.exclusions_item_isDirectory)
-                {
-                    $myExclusions.Add('Exclusions_item_isDirectory', $currentExclusions.exclusions_item_isDirectory)
-                }
-                if ($null -ne $currentExclusions.exclusions_item_name)
-                {
-                    $myExclusions.Add('Exclusions_item_name', $currentExclusions.exclusions_item_name)
-                }
-                if ($null -ne $currentExclusions.exclusions_item_path)
-                {
-                    $myExclusions.Add('Exclusions_item_path', $currentExclusions.exclusions_item_path)
-                }
-                if ($myExclusions.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExclusions += $myExclusions
-                }
-            }
+            $complexExclusions = $this.GetComplexValue($policySettings, 'exclusions')
             $policySettings.Remove('exclusions')
-
-            $complexThreatTypeSettings = @()
-            foreach ($currentThreatTypeSettings in $policySettings.threatTypeSettings)
-            {
-                $myThreatTypeSettings = [ordered]@{}
-                $myThreatTypeSettings.Add('ThreatTypeSettings_item_key', $currentThreatTypeSettings.threatTypeSettings_item_key)
-                $myThreatTypeSettings.Add('ThreatTypeSettings_item_value', $currentThreatTypeSettings.threatTypeSettings_item_value)
-                if ($myThreatTypeSettings.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexThreatTypeSettings += $myThreatTypeSettings
-                }
-            }
+            $complexThreatTypeSettings = $this.GetComplexValue($policySettings, 'threatTypeSettings')
             $policySettings.Remove('threatTypeSettings')
-
-            $complexExclusionsTamperProtection = @()
-            foreach ($currentExclusionsTamperProtection in $policySettings.exclusions_tamperProtection)
-            {
-                $myExclusionsTamperProtection = [ordered]@{}
-                if ($null -ne $currentExclusionsTamperProtection.exclusions_item_args_tamperProtection)
-                {
-                    $myExclusionsTamperProtection.Add('exclusions_item_args_tamperProtection', $currentExclusionsTamperProtection.exclusions_item_args_tamperProtection)
-                }
-                if ($null -ne $currentExclusionsTamperProtection.exclusions_item_path_tamperProtection)
-                {
-                    $myExclusionsTamperProtection.Add('exclusions_item_path_tamperProtection', $currentExclusionsTamperProtection.exclusions_item_path_tamperProtection)
-                }
-                if ($null -ne $currentExclusionsTamperProtection.exclusions_item_signingId_tamperProtection)
-                {
-                    $myExclusionsTamperProtection.Add('exclusions_item_signingId_tamperProtection', $currentExclusionsTamperProtection.exclusions_item_signingId_tamperProtection)
-                }
-                if ($null -ne $currentExclusionsTamperProtection.exclusions_item_teamId_tamperProtection)
-                {
-                    $myExclusionsTamperProtection.Add('exclusions_item_teamId_tamperProtection', $currentExclusionsTamperProtection.exclusions_item_teamId_tamperProtection)
-                }
-                if ($myExclusionsTamperProtection.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExclusionsTamperProtection += $myExclusionsTamperProtection
-                }
-            }
+            $complexExclusionsTamperProtection = $this.GetComplexValue($policySettings, 'exclusions_tamperProtection')
             $policySettings.Remove('exclusions_tamperProtection')
             #endregion
 
-            # TODO: Remove during next breaking change and update mof schema
-            if ($policySettings.ContainsKey('diagnosticLevel'))
+            foreach ($valueMap in $this.GetSettingValueMaps().GetEnumerator())
             {
-                switch ($policySettings.diagnosticLevel)
+                $optionName = [System.String]$policySettings[$valueMap.Key]
+                if ($valueMap.Value.ContainsKey($optionName))
                 {
-                    'optional' { $policySettings.diagnosticLevel = '0' }
-                    'required' { $policySettings.diagnosticLevel = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('exclusionsMergePolicy'))
-            {
-                switch ($policySettings.exclusionsMergePolicy)
-                {
-                    'merge' { $policySettings.exclusionsMergePolicy = '0' }
-                    'admin_only' { $policySettings.exclusionsMergePolicy = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('threatTypeSettingsMergePolicy'))
-            {
-                switch ($policySettings.threatTypeSettingsMergePolicy)
-                {
-                    'merge' { $policySettings.threatTypeSettingsMergePolicy = '0' }
-                    'admin_only' { $policySettings.threatTypeSettingsMergePolicy = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('enforcementLevel'))
-            {
-                switch ($policySettings.enforcementLevel)
-                {
-                    'disabled' { $policySettings.enforcementLevel = '0' }
-                    'audit' { $policySettings.enforcementLevel = '1' }
-                    'block' { $policySettings.enforcementLevel = '2' }
-                }
-            }
-            if ($policySettings.ContainsKey('enforcementLevel_tamperProtection'))
-            {
-                switch ($policySettings.enforcementLevel_tamperProtection)
-                {
-                    'disabled' { $policySettings.enforcementLevel_tamperProtection = '0' }
-                    'audit' { $policySettings.enforcementLevel_tamperProtection = '1' }
-                    'block' { $policySettings.enforcementLevel_tamperProtection = '2' }
-                }
-            }
-            if ($policySettings.ContainsKey('consumerExperience'))
-            {
-                switch ($policySettings.consumerExperience)
-                {
-                    'enabled' { $policySettings.consumerExperience = '0' }
-                    'disabled' { $policySettings.consumerExperience = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('userInitiatedFeedback'))
-            {
-                switch ($policySettings.userInitiatedFeedback)
-                {
-                    'enabled' { $policySettings.userInitiatedFeedback = '0' }
-                    'disabled' { $policySettings.userInitiatedFeedback = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('antivirusengine_enforcementLevel'))
-            {
-                switch ($policySettings.antivirusengine_enforcementLevel)
-                {
-                    'real_time' { $policySettings.antivirusengine_enforcementLevel = '0' }
-                    'on_demand' { $policySettings.antivirusengine_enforcementLevel = '1' }
-                    'passive' { $policySettings.antivirusengine_enforcementLevel = '2' }
+                    $policySettings[$valueMap.Key] = $valueMap.Value[$optionName]
                 }
             }
 
@@ -552,72 +428,12 @@ class IntuneAntivirusPolicyMacOS : M365DSCResourceBase
         $platforms = 'macOS'
         $technologies = 'mdm,microsoftSense'
 
-        # TODO: Remove during next breaking change and update mof schema
-        if ($boundParameters.ContainsKey('diagnosticLevel'))
+        foreach ($valueMap in $this.GetSettingValueMaps().GetEnumerator())
         {
-            switch ($boundParameters.diagnosticLevel)
+            $mappedValue = ($valueMap.Value.GetEnumerator() | Where-Object -Property Value -EQ $boundParameters[$valueMap.Key]).Key
+            if ($null -ne $mappedValue)
             {
-                '0' { $boundParameters.diagnosticLevel = 'optional' }
-                '1' { $boundParameters.diagnosticLevel = 'required' }
-            }
-        }
-        if ($boundParameters.ContainsKey('exclusionsMergePolicy'))
-        {
-            switch ($boundParameters.exclusionsMergePolicy)
-            {
-                '0' { $boundParameters.exclusionsMergePolicy = 'merge' }
-                '1' { $boundParameters.exclusionsMergePolicy = 'admin_only' }
-            }
-        }
-        if ($boundParameters.ContainsKey('threatTypeSettingsMergePolicy'))
-        {
-            switch ($boundParameters.threatTypeSettingsMergePolicy)
-            {
-                '0' { $boundParameters.threatTypeSettingsMergePolicy = 'merge' }
-                '1' { $boundParameters.threatTypeSettingsMergePolicy = 'admin_only' }
-            }
-        }
-        if ($boundParameters.ContainsKey('enforcementLevel'))
-        {
-            switch ($boundParameters.enforcementLevel)
-            {
-                '0' { $boundParameters.enforcementLevel = 'disabled' }
-                '1' { $boundParameters.enforcementLevel = 'audit' }
-                '2' { $boundParameters.enforcementLevel = 'block' }
-            }
-        }
-        if ($boundParameters.ContainsKey('enforcementLevel_tamperProtection'))
-        {
-            switch ($boundParameters.enforcementLevel_tamperProtection)
-            {
-                '0' { $boundParameters.enforcementLevel_tamperProtection = 'disabled' }
-                '1' { $boundParameters.enforcementLevel_tamperProtection = 'audit' }
-                '2' { $boundParameters.enforcementLevel_tamperProtection = 'block' }
-            }
-        }
-        if ($boundParameters.ContainsKey('consumerExperience'))
-        {
-            switch ($boundParameters.consumerExperience)
-            {
-                '0' { $boundParameters.consumerExperience = 'enabled' }
-                '1' { $boundParameters.consumerExperience = 'disabled' }
-            }
-        }
-        if ($boundParameters.ContainsKey('userInitiatedFeedback'))
-        {
-            switch ($boundParameters.userInitiatedFeedback)
-            {
-                '0' { $boundParameters.userInitiatedFeedback = 'enabled' }
-                '1' { $boundParameters.userInitiatedFeedback = 'disabled' }
-            }
-        }
-        if ($boundParameters.ContainsKey('antivirusengine_enforcementLevel'))
-        {
-            switch ($boundParameters.antivirusengine_enforcementLevel)
-            {
-                '0' { $boundParameters.antivirusengine_enforcementLevel = 'real_time' }
-                '1' { $boundParameters.antivirusengine_enforcementLevel = 'on_demand' }
-                '2' { $boundParameters.antivirusengine_enforcementLevel = 'passive' }
+                $boundParameters[$valueMap.Key] = $mappedValue
             }
         }
 
@@ -776,6 +592,49 @@ class IntuneAntivirusPolicyMacOS : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return $this.GetSettingsCatalogCompareParameters()
+    }
+
+    # Returns the value of the resource for each option of the settings.
+    # TODO: Remove during the next breaking change and use the option names as values of the properties
+    hidden [System.Collections.Hashtable] GetSettingValueMaps()
+    {
+        return @{
+            diagnosticLevel                   = @{
+                optional = '0'
+                required = '1'
+            }
+            exclusionsMergePolicy             = @{
+                merge      = '0'
+                admin_only = '1'
+            }
+            threatTypeSettingsMergePolicy     = @{
+                merge      = '0'
+                admin_only = '1'
+            }
+            enforcementLevel                  = @{
+                disabled = '0'
+                audit    = '1'
+                block    = '2'
+            }
+            enforcementLevel_tamperProtection = @{
+                disabled = '0'
+                audit    = '1'
+                block    = '2'
+            }
+            consumerExperience                = @{
+                enabled  = '0'
+                disabled = '1'
+            }
+            userInitiatedFeedback             = @{
+                enabled  = '0'
+                disabled = '1'
+            }
+            antivirusengine_enforcementLevel  = @{
+                real_time = '0'
+                on_demand = '1'
+                passive   = '2'
+            }
+        }
     }
 }
 

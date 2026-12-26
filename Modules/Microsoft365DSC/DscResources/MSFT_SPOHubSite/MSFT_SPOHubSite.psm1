@@ -229,6 +229,16 @@ class SPOHubSite : M365DSCResourceBase
         }
 
         $currentValues = $this.Get().ToHashtable()
+        $boundParameters = $this.GetBoundParameters()
+        $propertyNames = @(
+            'Title'
+            'Description'
+            'LogoUrl'
+            'RequiresJoinApproval'
+            'SiteDesignId'
+            'EnablePermissionsSync'
+            'HideNameInNavigation'
+        )
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
@@ -239,39 +249,12 @@ class SPOHubSite : M365DSCResourceBase
                 Identity = $site.Url
             }
 
-            if ($this.GetBoundParameters().ContainsKey('Title') -eq $true)
+            foreach ($propertyName in $propertyNames)
             {
-                $params.Title = $this.Title
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('Description') -eq $true)
-            {
-                $params.Description = $this.Description
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('LogoUrl') -eq $true)
-            {
-                $params.LogoUrl = $this.LogoUrl
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('RequiresJoinApproval') -eq $true)
-            {
-                $params.RequiresJoinApproval = $this.RequiresJoinApproval
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('SiteDesignId') -eq $true)
-            {
-                $params.SiteDesignId = $this.SiteDesignId
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('EnablePermissionsSync') -eq $true)
-            {
-                $params.EnablePermissionsSync = $this.EnablePermissionsSync
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('HideNameInNavigation') -eq $true)
-            {
-                $params.HideNameInNavigation = $this.HideNameInNavigation
+                if ($boundParameters.ContainsKey($propertyName))
+                {
+                    $params.$propertyName = $this.$propertyName
+                }
             }
 
             if (-not [System.String]::IsNullOrEmpty($this.ParentHubSiteUrl))
@@ -288,24 +271,7 @@ class SPOHubSite : M365DSCResourceBase
             if ($this.GetBoundParameters().ContainsKey('AllowedToJoin') -eq $true)
             {
                 $groups = Get-MgGroup -All
-                $regex = "^[a-zA-Z0-9.!£#$%&'^_`{}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
-
-                Write-Verbose -Message 'Validating AllowedToJoin principals'
-                foreach ($principal in $this.AllowedToJoin)
-                {
-                    Write-Verbose -Message "Processing $principal"
-                    if ($principal -notmatch $regex)
-                    {
-                        $group = $groups | Where-Object -FilterScript {
-                            $_.DisplayName -eq $principal
-                        }
-
-                        if ($group.Count -ne 1)
-                        {
-                            throw "Error for principal $principal. Number of occurences: $($group.Count)"
-                        }
-                    }
-                }
+                $this.AssertPrincipals($groups)
                 Grant-PnPHubSiteRights -Identity $site.Url `
                     -Principals $this.AllowedToJoin | Out-Null
             }
@@ -317,46 +283,12 @@ class SPOHubSite : M365DSCResourceBase
                 Identity = $site.Url
             }
 
-            if ($this.GetBoundParameters().ContainsKey('Title') -eq $true -and
-                $currentValues.Title -ne $this.Title)
+            foreach ($propertyName in $propertyNames)
             {
-                $params.Title = $this.Title
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('Description') -eq $true -and
-                $currentValues.Description -ne $this.Description)
-            {
-                $params.Description = $this.Description
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('LogoUrl') -eq $true -and
-                $currentValues.LogoUrl -ne $this.LogoUrl)
-            {
-                $params.LogoUrl = $this.LogoUrl
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('RequiresJoinApproval') -eq $true -and
-                $currentValues.RequiresJoinApproval -ne $this.RequiresJoinApproval)
-            {
-                $params.RequiresJoinApproval = $this.RequiresJoinApproval
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('SiteDesignId') -eq $true -and
-                $currentValues.SiteDesignId -ne $this.SiteDesignId)
-            {
-                $params.SiteDesignId = $this.SiteDesignId
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('EnablePermissionsSync') -eq $true -and
-                $currentValues.EnablePermissionsSync -ne $this.EnablePermissionsSync)
-            {
-                $params.EnablePermissionsSync = $this.EnablePermissionsSync
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('HideNameInNavigation') -eq $true -and
-                $currentValues.HideNameInNavigation -ne $this.HideNameInNavigation)
-            {
-                $params.HideNameInNavigation = $this.HideNameInNavigation
+                if ($boundParameters.ContainsKey($propertyName) -and $currentValues.$propertyName -ne $this.$propertyName)
+                {
+                    $params.$propertyName = $this.$propertyName
+                }
             }
 
             if ($this.GetBoundParameters().ContainsKey('ParentHubSiteUrl') -eq $true -and
@@ -389,29 +321,13 @@ class SPOHubSite : M365DSCResourceBase
                 if ($null -ne $differences)
                 {
                     $groups = Get-MgGroup -All
-                    $regex = "^[a-zA-Z0-9.!£#$%&'^_`{}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
 
                     Write-Verbose -Message 'Updating Hub Site permissions'
                     foreach ($item in $differences)
                     {
                         if ($item.SideIndicator -eq '<=')
                         {
-                            Write-Verbose -Message 'Validating AllowedToJoin principals'
-                            foreach ($principal in $this.AllowedToJoin)
-                            {
-                                Write-Verbose -Message "Processing $principal"
-                                if ($principal -notmatch $regex)
-                                {
-                                    $group = $groups | Where-Object -FilterScript {
-                                        $_.DisplayName -eq $principal
-                                    }
-
-                                    if ($group.Count -ne 1)
-                                    {
-                                        throw "Error for principal $principal. Number of occurences: $($group.Count)"
-                                    }
-                                }
-                            }
+                            $this.AssertPrincipals($groups)
                             Grant-PnPHubSiteRights -Identity $site.Url `
                                 -Principals $item.InputObject | Out-Null
                         }
@@ -528,6 +444,27 @@ class SPOHubSite : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    # Throws if a group in AllowedToJoin does not exist or is not unique.
+    hidden [void] AssertPrincipals([System.Object[]] $Groups)
+    {
+        $regex = "^[a-zA-Z0-9.!£#$%&'^_`{}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
+
+        Write-Verbose -Message 'Validating AllowedToJoin principals'
+        foreach ($principal in $this.AllowedToJoin)
+        {
+            Write-Verbose -Message "Processing $principal"
+            if ($principal -notmatch $regex)
+            {
+                $group = $Groups | Where-Object -Property DisplayName -EQ $principal
+
+                if ($group.Count -ne 1)
+                {
+                    throw "Error for principal $principal. Number of occurences: $($group.Count)"
+                }
+            }
         }
     }
 }

@@ -616,220 +616,45 @@ class PlannerTask : M365DSCResourceBase
         }
     }
 
+    hidden [System.Collections.Hashtable] GetTaskCategories()
+    {
+        return @{
+            'Pink'        = 'category1'
+            'Red'         = 'category2'
+            'Yellow'      = 'category3'
+            'Green'       = 'category4'
+            'Blue'        = 'category5'
+            'Purple'      = 'category6'
+            'Bronze'      = 'category7'
+            'Lime'        = 'category8'
+            'Aqua'        = 'category9'
+            'Gray'        = 'category10'
+            'Silver'      = 'category11'
+            'Brown'       = 'category12'
+            'Cranberry'   = 'category13'
+            'Orange'      = 'category14'
+            'Peach'       = 'category15'
+            'Marigold'    = 'category16'
+            'Light green' = 'category17'
+            'Dark green'  = 'category18'
+            'Teal'        = 'category19'
+            'Light blue'  = 'category20'
+            'Dark blue'   = 'category21'
+            'Lavender'    = 'category22'
+            'Plum'        = 'category23'
+            'Light gray'  = 'category24'
+            'Dark gray'   = 'category25'
+        }
+    }
+
     hidden [System.String] GetTaskCategoryNameByColor([System.String] $ColorName)
     {
-        switch ($ColorName)
-        {
-            'Pink'
-            {
-                return 'category1'
-            }
-            'Red'
-            {
-                return 'category2'
-            }
-            'Yellow'
-            {
-                return 'category3'
-            }
-            'Green'
-            {
-                return 'category4'
-            }
-            'Blue'
-            {
-                return 'category5'
-            }
-            'Purple'
-            {
-                return 'category6'
-            }
-            'Bronze'
-            {
-                return 'category7'
-            }
-            'Lime'
-            {
-                return 'category8'
-            }
-            'Aqua'
-            {
-                return 'category9'
-            }
-            'Gray'
-            {
-                return 'category10'
-            }
-            'Silver'
-            {
-                return 'category11'
-            }
-            'Brown'
-            {
-                return 'category12'
-            }
-            'Cranberry'
-            {
-                return 'category13'
-            }
-            'Orange'
-            {
-                return 'category14'
-            }
-            'Peach'
-            {
-                return 'category15'
-            }
-            'Marigold'
-            {
-                return 'category16'
-            }
-            'Light green'
-            {
-                return 'category17'
-            }
-            'Dark green'
-            {
-                return 'category18'
-            }
-            'Teal'
-            {
-                return 'category19'
-            }
-            'Light blue'
-            {
-                return 'category20'
-            }
-            'Dark blue'
-            {
-                return 'category21'
-            }
-            'Lavender'
-            {
-                return 'category22'
-            }
-            'Plum'
-            {
-                return 'category23'
-            }
-            'Light gray'
-            {
-                return 'category24'
-            }
-            'Dark gray'
-            {
-                return 'category25'
-            }
-        }
-        return $null
+        return $this.GetTaskCategories()[$ColorName]
     }
 
     hidden [System.String] GetTaskColorNameByCategory([System.String] $CategoryName)
     {
-        switch ($CategoryName)
-        {
-            'category1'
-            {
-                return 'Pink'
-            }
-            'category2'
-            {
-                return 'Red'
-            }
-            'category3'
-            {
-                return 'Yellow'
-            }
-            'category4'
-            {
-                return 'Green'
-            }
-            'category5'
-            {
-                return 'Blue'
-            }
-            'category6'
-            {
-                return 'Purple'
-            }
-            'category7'
-            {
-                return 'Bronze'
-            }
-            'category8'
-            {
-                return 'Lime'
-            }
-            'category9'
-            {
-                return 'Aqua'
-            }
-            'category10'
-            {
-                return 'Gray'
-            }
-            'category11'
-            {
-                return 'Silver'
-            }
-            'category12'
-            {
-                return 'Brown'
-            }
-            'category13'
-            {
-                return 'Cranberry'
-            }
-            'category14'
-            {
-                return 'Orange'
-            }
-            'category15'
-            {
-                return 'Peach'
-            }
-            'category16'
-            {
-                return 'Marigold'
-            }
-            'category17'
-            {
-                return 'Light green'
-            }
-            'category18'
-            {
-                return 'Dark green'
-            }
-            'category19'
-            {
-                return 'Teal'
-            }
-            'category20'
-            {
-                return 'Light blue'
-            }
-            'category21'
-            {
-                return 'Dark blue'
-            }
-            'category22'
-            {
-                return 'Lavender'
-            }
-            'category23'
-            {
-                return 'Plum'
-            }
-            'category24'
-            {
-                return 'Light gray'
-            }
-            'category25'
-            {
-                return 'Dark gray'
-            }
-        }
-        return $null
+        return ($this.GetTaskCategories().GetEnumerator() | Where-Object -Property Value -EQ $CategoryName).Key
     }
 }
 
