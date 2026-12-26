@@ -77,7 +77,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
     [System.String[]] $SkypeLocationException
 
     [DscProperty()]
-    [System.ComponentModel.Description('The TeamsChannelLocation parameter specifies the Teams Channel to include in the policy.')]
+    [System.ComponentModel.Description('The TeamsChannelLocation parameter specifies the Teams Channel to include in the policy. If the service refuses a new policy, use SCAppRetentionCompliancePolicy with the application Group:MicrosoftTeams.')]
     [System.String[]] $TeamsChannelLocation
 
     [DscProperty()]
@@ -85,7 +85,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
     [System.String[]] $TeamsChannelLocationException
 
     [DscProperty()]
-    [System.ComponentModel.Description('The TeamsChatLocation parameter specifies the Teams Chat to include in the policy.')]
+    [System.ComponentModel.Description('The TeamsChatLocation parameter specifies the Teams Chat to include in the policy. If the service refuses a new policy, use SCAppRetentionCompliancePolicy with the application User:TeamsChatUserInteractions.')]
     [System.String[]] $TeamsChatLocation
 
     [DscProperty()]

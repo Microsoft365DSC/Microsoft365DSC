@@ -115,8 +115,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
             {
                 Write-Verbose -Message "GET: Fetching trusted certificate authorities for $($instance.Id)"
                 $certificateAuthorities = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                    -CertificateBasedApplicationConfigurationId $instance.Id `
-                    -ErrorAction SilentlyContinue
+                    -CertificateBasedApplicationConfigurationId $instance.Id
 
                 foreach ($ca in $certificateAuthorities)
                 {
@@ -277,22 +276,8 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                     Write-Verbose -Message "Certificate authorities need to be updated"
 
                     # Get current certificate authorities to compare
-                    $currentCAs = @()
-                    try
-                    {
-                        $currentCertAuthorities = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                            -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                            -ErrorAction SilentlyContinue
-
-                        if ($null -ne $currentCertAuthorities)
-                        {
-                            $currentCAs = $currentCertAuthorities
-                        }
-                    }
-                    catch
-                    {
-                        Write-Verbose -Message "Could not retrieve current certificate authorities: $_"
-                    }
+                    $currentCAs = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                        -CertificateBasedApplicationConfigurationId $currentInstance.Id
 
                     # Remove certificate authorities that are no longer needed
                     foreach ($currentCA in $currentCAs)
@@ -317,17 +302,10 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                         if (-not $found)
                         {
                             Write-Verbose -Message "Removing certificate authority: $($currentCA.Issuer)"
-                            try
-                            {
-                                Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                                    -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                                    -CertificateAuthorityAsEntityId $currentCA.Id `
-                                    -ErrorAction Stop
-                            }
-                            catch
-                            {
-                                Write-Verbose -Message "Error removing certificate authority: $_"
-                            }
+                            Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                                -CertificateBasedApplicationConfigurationId $currentInstance.Id `
+                                -CertificateAuthorityAsEntityId $currentCA.Id `
+                                -ErrorAction Stop
                         }
                     }
 
@@ -359,16 +337,9 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                                     IsRootAuthority = $desiredCA.IsRootAuthority
                                 }
 
-                                try
-                                {
-                                    New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                                        -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                                        -BodyParameter $caParams
-                                }
-                                catch
-                                {
-                                    Write-Verbose -Message "Error adding certificate authority: $_"
-                                }
+                                New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                                    -CertificateBasedApplicationConfigurationId $currentInstance.Id `
+                                    -BodyParameter $caParams
                             }
                             else
                             {
@@ -387,17 +358,10 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                                         IsRootAuthority = $desiredCA.IsRootAuthority
                                     }
 
-                                    try
-                                    {
-                                        Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                                            -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                                            -CertificateAuthorityAsEntityId $existingCA.Id `
-                                            -BodyParameter $updateCAParams
-                                    }
-                                    catch
-                                    {
-                                        Write-Verbose -Message "Error updating certificate authority: $_"
-                                    }
+                                    Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                                        -CertificateBasedApplicationConfigurationId $currentInstance.Id `
+                                        -CertificateAuthorityAsEntityId $existingCA.Id `
+                                        -BodyParameter $updateCAParams
                                 }
                             }
                         }
