@@ -882,107 +882,35 @@ class SCDLPComplianceRule : M365DSCResourceBase
             $boundParameters.RestrictAccess = $restrictAccessValue
         }
 
+        foreach ($propertyName in @('ContentContainsSensitiveInformation', 'ExceptIfContentContainsSensitiveInformation'))
+        {
+            if ($null -ne $boundParameters[$propertyName])
+            {
+                $boundParameters[$propertyName] = [SCDLPComplianceRule]::ConvertToSensitiveInformationParameter($boundParameters[$propertyName])
+            }
+        }
+
+        if ($null -ne $boundParameters.ContentContainsSensitiveInformation)
+        {
+            $boundParameters.Remove('AdvancedRule')
+        }
+
+        if ($null -ne $boundParameters.EndpointDlpRestrictions)
+        {
+            $boundParameters.EndpointDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($boundParameters.EndpointDlpRestrictions)
+        }
+
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
             Write-Verbose "Rule {$($CurrentRule.Name)} doesn't exists but need to. Creating Rule."
-            $createParameters = $boundParameters
-            $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
-            if ($null -ne $CreationParams.ContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $CreationParams.ContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $CreationParams.ContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $CreationParams.ExceptIfContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $CreationParams.ExceptIfContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $CreationParams.ExceptIfContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $CreationParams.ContentContainsSensitiveInformation)
-            {
-                $CreationParams.Remove('AdvancedRule')
-            }
-
-            if ($null -ne $CreationParams.EndpointDlpRestrictions)
-            {
-                $CreationParams.EndpointDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($CreationParams.EndpointDlpRestrictions)
-            }
-
+            $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $boundParameters
             Write-Verbose -Message "Calling New-DLPComplianceRule with Values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             New-DLPComplianceRule @CreationParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Present')
         {
             Write-Verbose "Rule {$($CurrentRule.Name)} already exists and needs to get updated. Updating Rule."
-            $updateParameters = $boundParameters
-            $UpdateParams = Remove-M365DSCAuthenticationParameter -BoundParameters $updateParameters
-
-            if ($null -ne $UpdateParams.ContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $UpdateParams.ContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $UpdateParams.ContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $UpdateParams.ExceptIfContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $UpdateParams.ExceptIfContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $UpdateParams.ExceptIfContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $UpdateParams.ContentContainsSensitiveInformation)
-            {
-                $UpdateParams.Remove('AdvancedRule')
-            }
-
-            if ($null -ne $UpdateParams.EndpointDlpRestrictions)
-            {
-                $UpdateParams.EndpointDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($UpdateParams.EndpointDlpRestrictions)
-            }
+            $UpdateParams = Remove-M365DSCAuthenticationParameter -BoundParameters $boundParameters
 
             $UpdateParams.Remove('Name') | Out-Null
             $UpdateParams.Remove('Policy') | Out-Null
@@ -1267,77 +1195,11 @@ class SCDLPComplianceRule : M365DSCResourceBase
             $sits = @()
             foreach ($item in $group.SensitiveInformation)
             {
-                $sit = @{
-                    name = $item.name
-                }
-
-                if ($null -ne $item.id)
-                {
-                    $sit.Add('id', $item.id)
-                }
-
-                if ($null -ne $item.maxconfidence)
-                {
-                    $sit.Add('maxconfidence', $item.maxconfidence)
-                }
-
-                if ($null -ne $item.minconfidence)
-                {
-                    $sit.Add('minconfidence', $item.minconfidence)
-                }
-
-                if ($null -ne $item.classifiertype)
-                {
-                    $sit.Add('classifiertype', $item.classifiertype)
-                }
-
-                if ($null -ne $item.mincount)
-                {
-                    $sit.Add('mincount', $item.mincount)
-                }
-
-                if ($null -ne $item.maxcount)
-                {
-                    $sit.Add('maxcount', $item.maxcount)
-                }
-                $sits += $sit
+                $sits += [SCDLPComplianceRule]::GetSensitiveInformationType($item)
             }
             foreach ($item in $group.SensitiveTypes)
             {
-                $sit = @{
-                    name = $item.name
-                }
-
-                if ($null -ne $item.id)
-                {
-                    $sit.Add('id', $item.id)
-                }
-
-                if ($null -ne $item.maxconfidence)
-                {
-                    $sit.Add('maxconfidence', $item.maxconfidence)
-                }
-
-                if ($null -ne $item.minconfidence)
-                {
-                    $sit.Add('minconfidence', $item.minconfidence)
-                }
-
-                if ($null -ne $item.classifiertype)
-                {
-                    $sit.Add('classifiertype', $item.classifiertype)
-                }
-
-                if ($null -ne $item.mincount)
-                {
-                    $sit.Add('mincount', $item.mincount)
-                }
-
-                if ($null -ne $item.maxcount)
-                {
-                    $sit.Add('maxcount', $item.maxcount)
-                }
-                $sits += $sit
+                $sits += [SCDLPComplianceRule]::GetSensitiveInformationType($item)
             }
             if ($sits.Length -gt 0)
             {
@@ -1496,42 +1358,44 @@ class SCDLPComplianceRule : M365DSCResourceBase
 
         foreach ($item in $SensitiveInformationItems.SensitiveInformation)
         {
-            $result = @{
-                name = $item.name
-            }
-
-            if ($null -ne $item.id)
-            {
-                $result.Add('id', $item.id)
-            }
-
-            if ($null -ne $item.maxconfidence)
-            {
-                $result.Add('maxconfidence', $item.maxconfidence)
-            }
-
-            if ($null -ne $item.minconfidence)
-            {
-                $result.Add('minconfidence', $item.minconfidence)
-            }
-
-            if ($null -ne $item.classifiertype)
-            {
-                $result.Add('classifiertype', $item.classifiertype)
-            }
-
-            if ($null -ne $item.mincount)
-            {
-                $result.Add('mincount', $item.mincount)
-            }
-
-            if ($null -ne $item.maxcount)
-            {
-                $result.Add('maxcount', $item.maxcount)
-            }
-            $returnValue += $result
+            $returnValue += [SCDLPComplianceRule]::GetSensitiveInformationType($item)
         }
         return $returnValue
+    }
+
+    hidden static [System.Collections.Hashtable] GetSensitiveInformationType([System.Object] $Item)
+    {
+        $sensitiveInformationType = @{
+            name = $Item.name
+        }
+        foreach ($propertyName in @('id', 'maxconfidence', 'minconfidence', 'classifiertype', 'mincount', 'maxcount'))
+        {
+            if ($null -ne $Item.$propertyName)
+            {
+                $sensitiveInformationType.Add($propertyName, $Item.$propertyName)
+            }
+        }
+
+        return $sensitiveInformationType
+    }
+
+    # Returns the sensitive information in the format of the rule cmdlets.
+    hidden static [System.Object[]] ConvertToSensitiveInformationParameter([System.Object[]] $SensitiveInformation)
+    {
+        $values = @()
+        foreach ($item in $SensitiveInformation)
+        {
+            if ($null -ne $item.groups)
+            {
+                $values += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
+            }
+            else
+            {
+                $values += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
+            }
+        }
+
+        return $values
     }
 }
 

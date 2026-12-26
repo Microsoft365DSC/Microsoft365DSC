@@ -403,63 +403,38 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
         $CurrentRule = $this.Get().ToHashtable()
 
+        $ruleParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+        if ([System.String]::IsNullOrEmpty($ruleParameters.RuleErrorAction))
+        {
+            $ruleParameters.RuleErrorAction = $null
+        }
+
+        foreach ($propertyName in @('ContentContainsSensitiveInformation', 'ExceptIfContentContainsSensitiveInformation'))
+        {
+            if ($null -ne $ruleParameters[$propertyName])
+            {
+                $ruleParameters[$propertyName] = [SCAutoSensitivityLabelRule]::ConvertToSensitiveInformationParameter($ruleParameters[$propertyName])
+            }
+        }
+
+        foreach ($propertyName in @('HeaderMatchesPatterns', 'ExceptIfHeaderMatchesPatterns'))
+        {
+            if ($ruleParameters.ContainsKey($propertyName))
+            {
+                $ruleParameters[$propertyName] = [SCAutoSensitivityLabelRule]::NewHeaderPatternParameter($ruleParameters[$propertyName])
+            }
+        }
+
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
             Write-Verbose "Rule {$($CurrentRule.Name)} doesn't exists but need to. Creating Rule."
-            $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-            if ([System.String]::IsNullOrEmpty($CreationParams.RuleErrorAction))
-            {
-                $CreationParams.RuleErrorAction = $null
-            }
-            if ($null -ne $CreationParams.ContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $CreationParams.ContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $CreationParams.ContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $CreationParams.ExceptIfContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $CreationParams.ExceptIfContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $CreationParams.ExceptIfContentContainsSensitiveInformation = $value
-            }
-
             Write-Verbose -Message 'Flipping the parent policy to Mode = TestWithoutNotification while we create the rule'
             $parentPolicy = Get-AutoSensitivityLabelPolicy -Identity $this.Policy
             $currentMode = $parentPolicy.Mode
             Set-AutoSensitivityLabelPolicy -Identity $this.Policy -Mode 'TestWithoutNotifications'
 
-            foreach ($key in @('HeaderMatchesPatterns', 'ExceptIfHeaderMatchesPatterns'))
-            {
-                if ($CreationParams.ContainsKey($key))
-                {
-                    $CreationParams.$key = [SCAutoSensitivityLabelRule]::NewHeaderPatternParameter($CreationParams.$key)
-                }
-            }
-
-            Write-Verbose -Message "Calling New-AutoSensitivityLabelRule with Values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
-            New-AutoSensitivityLabelRule @CreationParams
+            Write-Verbose -Message "Calling New-AutoSensitivityLabelRule with Values: $(Convert-M365DscHashtableToString -Hashtable $ruleParameters)"
+            New-AutoSensitivityLabelRule @ruleParameters
 
             Write-Verbose -Message "Flipping the parent policy back to Mode $currentMode while we create the rule"
             Set-AutoSensitivityLabelPolicy -Identity $this.Policy -Mode $currentMode
@@ -467,71 +442,24 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Present')
         {
             Write-Verbose "Rule {$($CurrentRule.Name)} already exists and needs to. Updating Rule."
-            $UpdateParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-            if ([System.String]::IsNullOrEmpty($UpdateParams.RuleErrorAction))
-            {
-                $UpdateParams.RuleErrorAction = $null
-            }
-
-            if ($null -ne $UpdateParams.ContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $UpdateParams.ContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $UpdateParams.ContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $UpdateParams.ExceptIfContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $UpdateParams.ExceptIfContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $UpdateParams.ExceptIfContentContainsSensitiveInformation = $value
-            }
-
             foreach ($key in @('DocumentSizeOver', 'ExceptIfDocumentSizeOver'))
             {
-                if ($UpdateParams.ContainsKey($key) -and [System.String]::IsNullOrEmpty($UpdateParams.$key))
+                if ($ruleParameters.ContainsKey($key) -and [System.String]::IsNullOrEmpty($ruleParameters.$key))
                 {
-                    $UpdateParams.$key = $null
+                    $ruleParameters.$key = $null
                 }
             }
 
-            $UpdateParams.Remove('Name') | Out-Null
-            $UpdateParams.Remove('Policy') | Out-Null
-            $UpdateParams.Add('Identity', $this.Name)
+            $ruleParameters.Remove('Name') | Out-Null
+            $ruleParameters.Remove('Policy') | Out-Null
+            $ruleParameters.Add('Identity', $this.Name)
 
             Write-Verbose -Message 'Flipping the parent policy to Mode = TestWithoutNotification while we editing the rule'
             $parentPolicy = Get-AutoSensitivityLabelPolicy -Identity $this.Policy
             $currentMode = $parentPolicy.Mode
             Set-AutoSensitivityLabelPolicy -Identity $this.Policy -Mode 'TestWithoutNotifications'
 
-            foreach ($key in @('HeaderMatchesPatterns', 'ExceptIfHeaderMatchesPatterns'))
-            {
-                if ($UpdateParams.ContainsKey($key))
-                {
-                    $UpdateParams.$key = [SCAutoSensitivityLabelRule]::NewHeaderPatternParameter($UpdateParams.$key)
-                }
-            }
-            Set-AutoSensitivityLabelRule @UpdateParams
+            Set-AutoSensitivityLabelRule @ruleParameters
 
             Write-Verbose -Message "Flipping the parent policy to Mode back to $currentMode while we create the rule"
             Set-AutoSensitivityLabelPolicy -Identity $this.Policy -Mode $currentMode
@@ -745,40 +673,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
         foreach ($item in $SensitiveInformationItems.SensitiveInformation)
         {
-            $result = [ordered]@{
-                name = $item.name
-            }
-
-            if ($null -ne $item.id)
-            {
-                $result.Add('id', $item.id)
-            }
-
-            if ($null -ne $item.maxconfidence)
-            {
-                $result.Add('maxconfidence', $item.maxconfidence)
-            }
-
-            if ($null -ne $item.minconfidence)
-            {
-                $result.Add('minconfidence', $item.minconfidence)
-            }
-
-            if ($null -ne $item.classifiertype)
-            {
-                $result.Add('classifiertype', $item.classifiertype)
-            }
-
-            if ($null -ne $item.mincount)
-            {
-                $result.Add('mincount', $item.mincount)
-            }
-
-            if ($null -ne $item.maxcount)
-            {
-                $result.Add('maxcount', $item.maxcount)
-            }
-            $returnValue += $result
+            $returnValue += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($item)
         }
         return $returnValue
     }
@@ -805,40 +700,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             $sits = @()
             foreach ($item in $group.SensitiveInformation)
             {
-                $sit = [ordered]@{
-                    name = $item.name
-                }
-
-                if ($null -ne $item.id)
-                {
-                    $sit.Add('id', $item.id)
-                }
-
-                if ($null -ne $item.maxconfidence)
-                {
-                    $sit.Add('maxconfidence', $item.maxconfidence)
-                }
-
-                if ($null -ne $item.minconfidence)
-                {
-                    $sit.Add('minconfidence', $item.minconfidence)
-                }
-
-                if ($null -ne $item.classifiertype)
-                {
-                    $sit.Add('classifiertype', $item.classifiertype)
-                }
-
-                if ($null -ne $item.mincount)
-                {
-                    $sit.Add('mincount', $item.mincount)
-                }
-
-                if ($null -ne $item.maxcount)
-                {
-                    $sit.Add('maxcount', $item.maxcount)
-                }
-                $sits += $sit
+                $sits += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($item)
             }
             if ($sits.Length -gt 0)
             {
@@ -871,6 +733,41 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         $result.Add('groups', $groups)
         $returnValue += $result
         return $returnValue
+    }
+
+    hidden static [System.Collections.Specialized.OrderedDictionary] GetSensitiveInformationType([System.Object] $Item)
+    {
+        $sensitiveInformationType = [ordered]@{
+            name = $Item.name
+        }
+        foreach ($propertyName in @('id', 'maxconfidence', 'minconfidence', 'classifiertype', 'mincount', 'maxcount'))
+        {
+            if ($null -ne $Item.$propertyName)
+            {
+                $sensitiveInformationType.Add($propertyName, $Item.$propertyName)
+            }
+        }
+
+        return $sensitiveInformationType
+    }
+
+    # Returns the sensitive information in the format of the rule cmdlets.
+    hidden static [System.Object[]] ConvertToSensitiveInformationParameter([System.Object[]] $SensitiveInformation)
+    {
+        $values = @()
+        foreach ($item in $SensitiveInformation)
+        {
+            if ($null -ne $item.groups)
+            {
+                $values += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
+            }
+            else
+            {
+                $values += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
+            }
+        }
+
+        return $values
     }
 }
 

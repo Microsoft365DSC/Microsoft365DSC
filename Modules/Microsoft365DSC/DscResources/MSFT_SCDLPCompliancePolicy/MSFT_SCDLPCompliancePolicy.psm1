@@ -194,60 +194,6 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
 
             Write-Verbose "Found existing DLPCompliancePolicy $($this.Name)"
 
-            $ExchangeSenderMemberOfValue = @()
-            if ($null -ne $PolicyObject.ExchangeSenderMemberOf)
-            {
-                foreach ($member in $PolicyObject.ExchangeSenderMemberOf)
-                {
-                    $ExchangeSenderMemberOfValue += (ConvertFrom-Json $member).PrimarySmtpAddress
-                }
-            }
-
-            $ExchangeSenderMemberOfExceptionValue = @()
-            if ($null -ne $PolicyObject.ExchangeSenderMemberOfException)
-            {
-                foreach ($member in $PolicyObject.ExchangeSenderMemberOfException)
-                {
-                    $ExchangeSenderMemberOfExceptionValue += (ConvertFrom-Json $member).PrimarySmtpAddress
-                }
-            }
-
-            $oneDriveSharedByValue = @()
-            if ($null -ne $PolicyObject.OneDriveSharedBy)
-            {
-                foreach ($member in $PolicyObject.OneDriveSharedBy)
-                {
-                    $oneDriveSharedByValue += (ConvertFrom-Json $member).PrimarySmtpAddress
-                }
-            }
-
-            $oneDriveSharedByMemberOfValue = @()
-            if ($null -ne $PolicyObject.OneDriveSharedByMemberOf)
-            {
-                foreach ($member in $PolicyObject.OneDriveSharedByMemberOf)
-                {
-                    $oneDriveSharedByMemberOfValue += (ConvertFrom-Json $member).DisplayName
-                }
-            }
-
-            $exceptIfOneDriveSharedByValue = @()
-            if ($null -ne $PolicyObject.ExceptIfOneDriveSharedBy)
-            {
-                foreach ($member in $PolicyObject.ExceptIfOneDriveSharedBy)
-                {
-                    $exceptIfOneDriveSharedByValue += (ConvertFrom-Json $member).PrimarySmtpAddress
-                }
-            }
-
-            $exceptIfOneDriveSharedByMemberOfValue = @()
-            if ($null -ne $PolicyObject.ExceptIfOneDriveSharedByMemberOf)
-            {
-                foreach ($member in $PolicyObject.ExceptIfOneDriveSharedByMemberOf)
-                {
-                    $exceptIfOneDriveSharedByMemberOfValue += (ConvertFrom-Json $member).DisplayName
-                }
-            }
-
             $result = @{
                 Ensure                                = 'Present'
                 Name                                  = $PolicyObject.Name
@@ -256,15 +202,15 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 EndpointDlpLocation                   = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.EndpointDlpLocation.Name -ElementType ([System.String])
                 EndpointDlpLocationException          = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.EndpointDlpLocationException.Name -ElementType ([System.String])
                 ExchangeLocation                      = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ExchangeLocation.Name -ElementType ([System.String])
-                ExchangeSenderMemberOf                = $ExchangeSenderMemberOfValue
-                ExchangeSenderMemberOfException       = $ExchangeSenderMemberOfExceptionValue
+                ExchangeSenderMemberOf                = $this.GetMemberValues($PolicyObject.ExchangeSenderMemberOf, 'PrimarySmtpAddress')
+                ExchangeSenderMemberOfException       = $this.GetMemberValues($PolicyObject.ExchangeSenderMemberOfException, 'PrimarySmtpAddress')
                 Mode                                  = $PolicyObject.Mode
                 OneDriveLocation                      = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OneDriveLocation.Name -ElementType ([System.String])
                 OneDriveLocationException             = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OneDriveLocationException.Name -ElementType ([System.String])
-                OneDriveSharedBy                      = $oneDriveSharedByValue
-                OneDriveSharedByMemberOf              = $oneDriveSharedByMemberOfValue
-                ExceptIfOneDriveSharedBy              = $exceptIfOneDriveSharedByValue
-                ExceptIfOneDriveSharedByMemberOf      = $exceptIfOneDriveSharedByMemberOfValue
+                OneDriveSharedBy                      = $this.GetMemberValues($PolicyObject.OneDriveSharedBy, 'PrimarySmtpAddress')
+                OneDriveSharedByMemberOf              = $this.GetMemberValues($PolicyObject.OneDriveSharedByMemberOf, 'DisplayName')
+                ExceptIfOneDriveSharedBy              = $this.GetMemberValues($PolicyObject.ExceptIfOneDriveSharedBy, 'PrimarySmtpAddress')
+                ExceptIfOneDriveSharedByMemberOf      = $this.GetMemberValues($PolicyObject.ExceptIfOneDriveSharedByMemberOf, 'DisplayName')
                 OnPremisesScannerDlpLocation          = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OnPremisesScannerDlpLocation.Name -ElementType ([System.String])
                 OnPremisesScannerDlpLocationException = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OnPremisesScannerDlpLocationException.Name -ElementType ([System.String])
                 PowerBIDlpLocation                    = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.PowerBIDlpLocation.Name -ElementType ([System.String])
@@ -310,42 +256,24 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
 
         $boundParameters = $this.GetBoundParameters()
 
-        if ($boundParameters.ContainsKey('OneDriveSharedByMemberOf') -and $this.OneDriveSharedByMemberOf.Count -gt 0)
+        foreach ($propertyName in @('OneDriveSharedByMemberOf', 'ExceptIfOneDriveSharedByMemberOf'))
         {
-            $groupIds = @()
-            foreach ($group in $this.OneDriveSharedByMemberOf)
+            if ($this.$propertyName.Count -eq 0)
             {
-                $groupObject = Get-MgGroup -Filter "displayName eq '$($group -replace "'", "''")'" -Property Id -ErrorAction Stop
-                if ($null -ne $groupObject)
-                {
-                    $groupIds += $groupObject.Id
-                }
-                else
-                {
-                    throw "Failed to find group with display name '$group' to add to OneDriveSharedByMemberOf. Ensure the group exists and the display name is correct."
-                }
+                continue
             }
-            $boundParameters.Remove('OneDriveSharedByMemberOf') | Out-Null
-            $boundParameters.Add('OneDriveSharedByMemberOf', $groupIds)
-        }
 
-        if ($boundParameters.ContainsKey('ExceptIfOneDriveSharedByMemberOf') -and $this.ExceptIfOneDriveSharedByMemberOf.Count -gt 0)
-        {
-            $exceptGroupIds = @()
-            foreach ($group in $this.ExceptIfOneDriveSharedByMemberOf)
+            $groupIds = @()
+            foreach ($group in $this.$propertyName)
             {
                 $groupObject = Get-MgGroup -Filter "displayName eq '$($group -replace "'", "''")'" -Property Id -ErrorAction Stop
-                if ($null -ne $groupObject)
+                if ($null -eq $groupObject)
                 {
-                    $exceptGroupIds += $groupObject.Id
+                    throw "Failed to find group with display name '$group' to add to $propertyName. Ensure the group exists and the display name is correct."
                 }
-                else
-                {
-                    throw "Failed to find group with display name '$group' to add to ExceptIfOneDriveSharedByMemberOf. Ensure the group exists and the display name is correct."
-                }
+                $groupIds += $groupObject.Id
             }
-            $boundParameters.Remove('ExceptIfOneDriveSharedByMemberOf') | Out-Null
-            $boundParameters.Add('ExceptIfOneDriveSharedByMemberOf', $exceptGroupIds)
+            $boundParameters[$propertyName] = $groupIds
         }
 
         $endpointDlpLocationSupported = (Get-Command -Name 'New-DlpCompliancePolicy').Parameters.ContainsKey('EndpointDlpLocation')
@@ -375,326 +303,29 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             $CreationParams.Remove('Name') | Out-Null
             $CreationParams.Add('Identity', $this.Name) | Out-Null
 
-            # SharePoint Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.SharePointLocation -or `
-                    $null -ne $this.SharePointLocation)
+            $locationNames = @(
+                'SharePointLocation'
+                'ExchangeLocation'
+                'OneDriveLocation'
+                'OnPremisesScannerDlpLocation'
+                'PowerBIDlpLocation'
+                'TeamsLocation'
+                'ThirdPartyAppDlpLocation'
+                'OneDriveLocationException'
+                'SharePointLocationException'
+                'TeamsLocationException'
+                'OnPremisesScannerDlpLocationException'
+                'PowerBIDlpLocationException'
+                'ThirdPartyAppDlpLocationException'
+            )
+            if ($endpointDlpLocationSupported)
             {
-                $ToBeRemoved = $CurrentPolicy.SharePointLocation | `
-                        Where-Object { $this.SharePointLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveSharePointLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.SharePointLocation | `
-                        Where-Object { $CurrentPolicy.SharePointLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddSharePointLocation', $ToBeAdded)
-                }
-
-                $CreationParams.Remove('SharePointLocation')
+                $locationNames += @('EndpointDlpLocation', 'EndpointDlpLocationException')
             }
-
-            # Exchange Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.ExchangeLocation -or `
-                    $null -ne $this.ExchangeLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.ExchangeLocation | `
-                        Where-Object { $this.ExchangeLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveExchangeLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.ExchangeLocation | `
-                        Where-Object { $CurrentPolicy.ExchangeLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddExchangeLocation', $ToBeAdded)
-                }
-
-                $CreationParams.Remove('ExchangeLocation')
-            }
-
-            # OneDrive Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.OneDriveLocation -or `
-                    $null -ne $this.OneDriveLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.OneDriveLocation | `
-                        Where-Object { $this.OneDriveLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveOneDriveLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.OneDriveLocation | `
-                        Where-Object { $CurrentPolicy.OneDriveLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddOneDriveLocation', $ToBeAdded)
-                }
-                $CreationParams.Remove('OneDriveLocation')
-            }
-
-            # Endpoint Location is specified or already existing, we need to determine
-            # the delta.
-            if ($endpointDlpLocationSupported -and ($null -ne $CurrentPolicy.EndpointDlpLocation -or `
-                    $null -ne $this.EndpointDlpLocation))
-            {
-                $ToBeRemoved = $CurrentPolicy.EndpointDlpLocation | `
-                        Where-Object { $this.EndpointDlpLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveEndpointDlpLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.EndpointDlpLocation | `
-                        Where-Object { $CurrentPolicy.EndpointDlpLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddEndpointDlpLocation', $ToBeAdded)
-                }
-
-                $CreationParams.Remove('EndpointDlpLocation')
-            }
-
-            # On-Prem Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.OnPremisesScannerDlpLocation -or `
-                    $null -ne $this.OnPremisesScannerDlpLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.OnPremisesScannerDlpLocation | `
-                        Where-Object { $this.OnPremisesScannerDlpLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveOnPremisesScannerDlpLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.OnPremisesScannerDlpLocation | `
-                        Where-Object { $CurrentPolicy.OnPremisesScannerDlpLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddOnPremisesScannerDlpLocation', $ToBeAdded)
-                }
-
-                $CreationParams.Remove('OnPremisesScannerDlpLocation')
-            }
-
-            # PowerBI Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.PowerBIDlpLocation -or `
-                    $null -ne $this.PowerBIDlpLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.PowerBIDlpLocation | `
-                        Where-Object { $this.PowerBIDlpLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemovePowerBIDlpLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.PowerBIDlpLocation | `
-                        Where-Object { $CurrentPolicy.PowerBIDlpLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddPowerBIDlpLocation', $ToBeAdded)
-                }
-
-                $CreationParams.Remove('PowerBIDlpLocation')
-            }
-
-            # Teams Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.TeamsLocation -or `
-                    $null -ne $this.TeamsLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.TeamsLocation | `
-                        Where-Object { $this.TeamsLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveTeamsLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.TeamsLocation | `
-                        Where-Object { $CurrentPolicy.TeamsLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddTeamsLocation', $ToBeAdded)
-                }
-                $CreationParams.Remove('TeamsLocation')
-            }
-
-            # 3rd party Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.ThirdPartyAppDlpLocation -or `
-                    $null -ne $this.ThirdPartyAppDlpLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.ThirdPartyAppDlpLocation | `
-                        Where-Object { $this.ThirdPartyAppDlpLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveThirdPartyAppDlpLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.ThirdPartyAppDlpLocation | `
-                        Where-Object { $CurrentPolicy.ThirdPartyAppDlpLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddThirdPartyAppDlpLocation', $ToBeAdded)
-                }
-
-                $CreationParams.Remove('ThirdPartyAppDlpLocation')
-            }
-
-            # OneDrive Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.OneDriveLocationException -or `
-                    $null -ne $this.OneDriveLocationException)
-            {
-                $ToBeRemoved = $CurrentPolicy.OneDriveLocationException | `
-                        Where-Object { $this.OneDriveLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveOneDriveLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.OneDriveLocationException | `
-                        Where-Object { $CurrentPolicy.OneDriveLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddOneDriveLocationException', $ToBeAdded)
-                }
-                $CreationParams.Remove('OneDriveLocationException')
-            }
-
-            # SharePoint Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.SharePointLocationException -or `
-                    $null -ne $this.SharePointLocationException)
-            {
-                $ToBeRemoved = $CurrentPolicy.SharePointLocationException | `
-                        Where-Object { $this.SharePointLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveSharePointLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.SharePointLocationException | `
-                        Where-Object { $CurrentPolicy.SharePointLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddSharePointLocationException', $ToBeAdded)
-                }
-                $CreationParams.Remove('SharePointLocationException')
-            }
-
-            # Teams Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.TeamsLocationException -or `
-                    $null -ne $this.TeamsLocationException)
-            {
-                $ToBeRemoved = $CurrentPolicy.TeamsLocationException | `
-                        Where-Object { $this.TeamsLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveTeamsLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.TeamsLocationException | `
-                        Where-Object { $CurrentPolicy.TeamsLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddTeamsLocationException', $ToBeAdded)
-                }
-                $CreationParams.Remove('TeamsLocationException')
-            }
-
-            # Endpoint Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($endpointDlpLocationSupported -and ($null -ne $CurrentPolicy.EndpointDlpLocationException -or `
-                    $null -ne $this.EndpointDlpLocationException))
-            {
-                $ToBeRemoved = $CurrentPolicy.EndpointDlpLocationException | `
-                        Where-Object { $this.EndpointDlpLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveEndpointDlpLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.EndpointDlpLocationException | `
-                        Where-Object { $CurrentPolicy.EndpointDlpLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddEndpointDlpLocationException', $ToBeAdded)
-                }
-                $CreationParams.Remove('EndpointDlpLocationException')
-            }
-
-            # On-Prem Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.OnPremisesScannerDlpLocationException -or `
-                    $null -ne $this.OnPremisesScannerDlpLocationException)
-            {
-                $ToBeRemoved = $CurrentPolicy.OnPremisesScannerDlpLocationException | `
-                        Where-Object { $this.OnPremisesScannerDlpLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveOnPremisesScannerDlpLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.OnPremisesScannerDlpLocationException | `
-                        Where-Object { $CurrentPolicy.OnPremisesScannerDlpLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddOnPremisesScannerDlpLocationException', $ToBeAdded)
-                }
-                $CreationParams.Remove('OnPremisesScannerDlpLocationException')
-            }
-
-            # PowerBI Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.PowerBIDlpLocationException -or `
-                    $null -ne $this.PowerBIDlpLocationException)
-            {
-                $ToBeRemoved = $CurrentPolicy.PowerBIDlpLocationException | `
-                        Where-Object { $this.PowerBIDlpLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemovePowerBIDlpLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.PowerBIDlpLocationException | `
-                        Where-Object { $CurrentPolicy.PowerBIDlpLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddPowerBIDlpLocationException', $ToBeAdded)
-                }
-                $CreationParams.Remove('PowerBIDlpLocationException')
-            }
-
-            # 3rd party Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.ThirdPartyAppDlpLocationException -or `
-                    $null -ne $this.ThirdPartyAppDlpLocationException)
-            {
-                $ToBeRemoved = $CurrentPolicy.ThirdPartyAppDlpLocationException | `
-                        Where-Object { $this.ThirdPartyAppDlpLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveThirdPartyAppDlpLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.ThirdPartyAppDlpLocationException | `
-                        Where-Object { $CurrentPolicy.ThirdPartyAppDlpLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddThirdPartyAppDlpLocationException', $ToBeAdded)
-                }
-                $CreationParams.Remove('ThirdPartyAppDlpLocationException')
-            }
+            Update-M365DSCLocationParameter -Parameters $CreationParams `
+                -CurrentValues $CurrentPolicy `
+                -DesiredValues $this `
+                -LocationNames $locationNames
 
             Write-Verbose "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             Set-DLPCompliancePolicy @CreationParams
@@ -892,6 +523,18 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 Type     = $member.Type
                 Identity = $identity
             }
+        }
+
+        return $values
+    }
+
+    # Returns one property of the members, which the cmdlet returns as JSON.
+    hidden [System.String[]] GetMemberValues([System.Object[]] $Members, [System.String] $PropertyName)
+    {
+        $values = @()
+        foreach ($member in $Members)
+        {
+            $values += (ConvertFrom-Json $member).$PropertyName
         }
 
         return $values

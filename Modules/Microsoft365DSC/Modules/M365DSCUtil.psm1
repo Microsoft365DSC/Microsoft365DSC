@@ -264,6 +264,81 @@ function Get-M365DSCArrayFromProperty
 
 <#
 .SYNOPSIS
+    Replaces location parameters with the parameters that add and remove the differences.
+
+.DESCRIPTION
+    The update cmdlets of Security and Compliance do not accept a full list of locations. The function removes each
+    location from the parameters and adds Add<Location> and Remove<Location> for the values that differ.
+
+.PARAMETER Parameters
+    Specifies the parameters of the update cmdlet. The function changes this hashtable.
+
+.PARAMETER CurrentValues
+    Specifies the current values of the policy.
+
+.PARAMETER DesiredValues
+    Specifies the resource instance with the desired values.
+
+.PARAMETER LocationNames
+    Specifies the names of the location properties.
+
+.EXAMPLE
+    PS> Update-M365DSCLocationParameter -Parameters $parameters -CurrentValues $currentPolicy -DesiredValues $this -LocationNames @('ExchangeLocation')
+
+.FUNCTIONALITY
+    Internal
+#>
+function Update-M365DSCLocationParameter
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Parameters,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $CurrentValues,
+
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $DesiredValues,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $LocationNames
+    )
+
+    foreach ($locationName in $LocationNames)
+    {
+        $currentLocations = $CurrentValues.$locationName
+        $desiredLocations = $DesiredValues.$locationName
+        if ($null -eq $currentLocations -and $null -eq $desiredLocations)
+        {
+            continue
+        }
+
+        $locationsToRemove = $currentLocations | Where-Object -FilterScript { $desiredLocations -notcontains $_ }
+        if ($null -ne $locationsToRemove)
+        {
+            Write-Verbose -Message "Adding the Remove$locationName property."
+            $Parameters.Add("Remove$locationName", $locationsToRemove)
+        }
+
+        $locationsToAdd = $desiredLocations | Where-Object -FilterScript { $currentLocations -notcontains $_ }
+        if ($null -ne $locationsToAdd)
+        {
+            Write-Verbose -Message "Adding the Add$locationName property."
+            $Parameters.Add("Add$locationName", $locationsToAdd)
+        }
+
+        $Parameters.Remove($locationName)
+    }
+}
+
+<#
+.SYNOPSIS
     Tests whether the current Windows identity is a local administrator.
 
 .DESCRIPTION
@@ -4810,6 +4885,7 @@ Export-ModuleMember -Function @(
     'Test-M365DSCTargetResource',
     'Update-M365DSCAuthenticationConfiguration',
     'Update-M365DSCAuthenticationTargets',
+    'Update-M365DSCLocationParameter',
     'Write-M365DSCHost'
 )
 
