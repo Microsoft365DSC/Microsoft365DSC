@@ -1330,7 +1330,7 @@ class M365DSCResourceBase
     # The settings object is removed from PolicySettings.
     hidden [System.Collections.Hashtable] ConvertSettingsCatalogObject([System.Collections.Hashtable] $PolicySettings, [System.String] $PropertyName)
     {
-        $values = [M365DSCResourceBase]::GetSettingsCatalogValues($PolicySettings.$PropertyName, $this.GetSchemaPropertyType($PropertyName))
+        $values = [M365DSCResourceBase]::GetComplexTypeValues($PolicySettings.$PropertyName, $this.GetSchemaPropertyType($PropertyName), $false)
         $PolicySettings.Remove($PropertyName)
         if ($values.Count -eq 0)
         {
@@ -1340,29 +1340,71 @@ class M365DSCResourceBase
         return $values
     }
 
-    hidden static [System.Collections.Hashtable] GetSettingsCatalogValues([System.Object] $Settings, [System.Type] $Type)
+    # Returns the value of a complex property from a Microsoft Graph object, or $null if a single object has no values.
+    # Lists are never $null, also the ones in a complex value.
+    hidden [System.Object] GetComplexValue([System.Object] $Instance, [System.String] $PropertyName)
+    {
+        $type = $this.GetSchemaPropertyType($PropertyName)
+        if ($type.IsArray)
+        {
+            return [M365DSCResourceBase]::GetComplexTypeItems($Instance.$PropertyName, $type.GetElementType(), $true)
+        }
+
+        $values = [M365DSCResourceBase]::GetComplexTypeValues($Instance.$PropertyName, $type, $true)
+        if ($values.Count -eq 0)
+        {
+            return $null
+        }
+
+        return $values
+    }
+
+    # Returns the values of all items that have at least one value.
+    hidden static [System.Object[]] GetComplexTypeItems([System.Object] $Items, [System.Type] $Type, [System.Boolean] $KeepEmptyCollections)
+    {
+        $result = @()
+        foreach ($item in $Items)
+        {
+            $values = [M365DSCResourceBase]::GetComplexTypeValues($item, $Type, $KeepEmptyCollections)
+            if ($values.Count -gt 0)
+            {
+                $result += $values
+            }
+        }
+
+        return $result
+    }
+
+    # Returns the values of an object that are part of the complex type. KeepEmptyCollections adds missing complex lists as @().
+    hidden static [System.Collections.Hashtable] GetComplexTypeValues([System.Object] $Object, [System.Type] $Type, [System.Boolean] $KeepEmptyCollections)
     {
         $values = @{}
         foreach ($entry in [M365DSCResourceBase]::GetComplexPropertyMetadata($Type).GetEnumerator())
         {
-            $value = $Settings.($entry.Key)
-            if ($null -eq $value)
+            $name = $entry.Key
+            if ($name -eq 'odataType')
+            {
+                $name = '@odata.type'
+            }
+
+            $value = $Object.$name
+            $isComplexList = $entry.Value.IsComplex -and $entry.Value.Type.IsArray
+            if ($null -eq $value -and -not ($isComplexList -and $KeepEmptyCollections))
             {
                 continue
             }
 
-            if ($entry.Value.IsComplex -and $entry.Value.Type.IsArray)
+            if ($isComplexList)
             {
-                $items = @()
-                foreach ($item in $value)
+                $value = [M365DSCResourceBase]::GetComplexTypeItems($value, $entry.Value.Type.GetElementType(), $KeepEmptyCollections)
+            }
+            elseif ($entry.Value.IsComplex)
+            {
+                $value = [M365DSCResourceBase]::GetComplexTypeValues($value, $entry.Value.Type, $KeepEmptyCollections)
+                if ($value.Count -eq 0)
                 {
-                    $itemValues = [M365DSCResourceBase]::GetSettingsCatalogValues($item, $entry.Value.Type.GetElementType())
-                    if ($itemValues.Count -gt 0)
-                    {
-                        $items += $itemValues
-                    }
+                    continue
                 }
-                $value = $items
             }
 
             $values.Add($entry.Key, $value)
