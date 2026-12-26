@@ -252,8 +252,7 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
             }
             if ($getValue.assignments.Count -gt 0)
             {
-                [array]$assignmentsValues = $getValue.assignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $results.Add('Assignments', (ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $false))
+                $results.Add('Assignments', (ConvertFrom-IntunePolicyAssignment -Assignments $getValue.assignments -IncludeDeviceFilter $false))
             }
 
             return $this.AsResult($results)

@@ -705,15 +705,20 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 }
                 elseif ($currentRule.id -eq 'AuthenticationContext_EndUser_Assignment')
                 {
-                    if ($boundParameters.ContainsKey('ActivationReqAuthContext'))
+                    if ($boundParameters.ContainsKey('ActivationReqAuthContext') -or $boundParameters.ContainsKey('ActivationAuthContextId'))
                     {
+                        $isEnabled = $currentRule.isEnabled
+                        if ($boundParameters.ContainsKey('ActivationReqAuthContext'))
+                        {
+                            $isEnabled = $this.ActivationReqAuthContext
+                        }
                         $claimValue = $currentRule.claimValue
                         if ($boundParameters.ContainsKey('ActivationAuthContextId'))
                         {
                             $claimValue = $this.ActivationAuthContextId
                         }
                         $params = @{
-                            isEnabled  = $this.ActivationReqAuthContext
+                            isEnabled  = $isEnabled
                             claimValue = $claimValue
                         }
                     }

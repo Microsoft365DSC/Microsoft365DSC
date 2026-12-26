@@ -245,28 +245,11 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
                 Ensure                               = 'Present'
             }
 
-            #Assignments
-            $resultAssignments = @()
-            $appAssignments = Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $instance.Id
-            if ($null -ne $appAssignments -and $appAssignments.Count -gt 0)
-            {
-                [array]$appAssignments = $appAssignments | Where-Object -Property source -EQ 'direct'
-                $convertedAssignments = ConvertFrom-IntuneMobileAppAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($appAssignments)
-
-                # Filter out 'source' from the assignment objects
-                foreach ($assignment in $convertedAssignments)
-                {
-                    if ($assignment.ContainsKey('source'))
-                    {
-                        $assignment.Remove('source')
-                    }
-                }
-
-                $resultAssignments += $convertedAssignments
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $instance.Id
             }
-            $results.Add('Assignments', $resultAssignments)
+            $results.Add('Assignments', $assignmentResult)
+
             return $this.AsResult($results)
         }
         catch

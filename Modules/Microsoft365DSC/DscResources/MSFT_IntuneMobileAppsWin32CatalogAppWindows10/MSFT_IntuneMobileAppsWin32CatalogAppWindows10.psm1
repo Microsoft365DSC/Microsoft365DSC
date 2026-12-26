@@ -225,8 +225,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
             else
             {
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories' `
-                    -ErrorAction SilentlyContinue
+                    -ExpandProperty 'categories'
             }
 
             Write-Verbose -Message "Found the Intune Mobile Apps Win32 Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
@@ -311,7 +310,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
             }
 
             $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
-                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $getValue.Id -ErrorAction SilentlyContinue
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $getValue.Id
             }
             $result.Add('Assignments', $assignmentResult)
 

@@ -8,6 +8,9 @@
   * Fixed an issue where reviewers of type `Owner` were set to the group members.
   * Fixed an issue where a review with `StageSettings` was created again instead of
     removed.
+* AADActivityBasedTimeoutPolicy
+  * Fixed an issue where a configuration without any timeout was silently ignored. It
+    now returns an error.
 * AADApplication
   * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
@@ -89,6 +92,8 @@
 * AzureRoleEligibilityScheduleSettings
   * Fixed an issue where the approval and expiration rules were skipped unless all their
     properties were specified.
+  * Fixed an issue where `ActivationAuthContextId` was ignored without
+    `ActivationReqAuthContext`.
 * DefenderCustomDetectionRule
   * Initial release.
 * EXOAcceptedDomain
@@ -97,6 +102,9 @@
   * Added properties `ExtensionCustomAttribute1` to `ExtensionCustomAttribute5`,
     `MailTip`, `MailTipTranslations`, `ReportToManagerEnabled`,
     `ReportToOriginatorEnabled` and `SimpleDisplayName`.
+* EXOGlobalAddressList
+  * Fixed an issue where an update combined `RecipientFilter` with the conditional
+    filters.
 * EXOInboundConnector
   * Added property `TrustedOrganizations`.
 * EXOMailboxSettings
@@ -161,6 +169,10 @@
   * Initial release.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
+* IntuneAntivirusPolicyLinux
+  * Added the value `3` (Audit) to `antivirusengine_enforcementLevel`.
+* IntuneAntivirusPolicyMacOS
+  * Fixed the description of the values of `antivirusengine_enforcementLevel`.
 * IntuneAppControlForBusinessPolicyWindows10
   * Fixed an issue where `RoleScopeTagIds` was not applied during creation.
 * IntuneDeviceConfigurationCustomPolicyiOS
@@ -183,6 +195,8 @@
 * IntuneDeviceConfigurationPolicyMacOS
   * Fixed an issue where `appleEventsAllowedReceivers` in `PrivacyAccessControls`
     was exported incorrectly.
+* IntuneDeviceEnrollmentLimitRestriction
+  * Fixed an issue where an update without `Priority` sent an empty priority.
 * IntuneDeviceEnrollmentPlatformRestriction
   * Fixed an issue where an unblocked `WindowsMobileRestriction` was not reverted to
     blocked.
@@ -192,6 +206,8 @@
 * IntuneDeviceFeaturesConfigurationPolicyMacOS
   * Fixed an issue where `Configurations` in `MacOSSingleSignOnExtension` and
     `SingleSignOnExtension` were exported incorrectly.
+* IntuneDeviceRemediation
+  * Fixed an issue where the names in `RoleScopeTagIds` were not resolved to ids.
 * IntuneExploitProtectionPolicyWindows10SettingCatalog
   * Fixed an issue where a changed `DisplayName` was not applied.
 * IntuneSecurityBaselineDefenderForEndpoint
@@ -265,9 +281,14 @@
   * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
     `DocumentSizeOver`, `ExceptIfContentPropertyContainsWords`,
     `ExceptIfDocumentNameMatchesWords` and `ExceptIfDocumentSizeOver`.
+* SCCaseHoldPolicy
+  * Fixed an issue where locations missing in the configuration were removed from the
+    policy. Use an empty list to remove them.
 * SCDLPCompliancePolicy
   * Added properties `EnforcementPlanes` and `Locations`.
   * Fixed an issue where location exceptions were returned with their display name.
+  * Fixed an issue where locations missing in the configuration were removed from the
+    policy. Use an empty list to remove them.
 * SCDLPComplianceRule
   * Added properties `AddRecipients`, `ApplyBrandingTemplate`, `ApplyHtmlDisclaimer`,
     `DocumentCreatedBy`, `DocumentMatchesPatterns`, `DocumentSizeOver`,
@@ -316,6 +337,11 @@
   * Fixed an issue where `usbPrinter` and `FileCopiedToCloudFullUrlEnabled` were not
     applied.
   * Fixed an issue where disabled printer options were returned as enabled.
+* SCRetentionCompliancePolicy
+  * Fixed an issue where locations missing in the configuration were removed from the
+    policy. Use an empty list to remove them.
+  * Fixed an issue where a Teams policy without `Enabled` or `RestrictiveRetention`
+    failed with a conversion error.
 * SCSecurityFilter
   * Fixed an issue where a rejected change was not reported by `Set()`.
   * Fixed an issue where an error during retrieval was reported as a missing instance.
@@ -413,6 +439,8 @@
     Exchange Online and Intune resources.
   * Fixed an issue where Intune apps and policies that are only assigned through a policy
     set could not be read.
+  * Fixed an issue where errors were hidden when the assignments of eight Intune
+    resources for macOS, Windows 10 and catalog apps were read.
   * Updated all resources to write their verbose messages with the same structure and name
      of the resource.
 

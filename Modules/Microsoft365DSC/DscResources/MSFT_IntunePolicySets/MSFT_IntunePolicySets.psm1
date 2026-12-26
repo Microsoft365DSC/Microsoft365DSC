@@ -160,14 +160,7 @@ class IntunePolicySets : M365DSCResourceBase
                 $results.GuidedDeploymentTags = @()
             }
 
-            $assignmentsValues = $getValue.Assignments
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
-            }
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock { $getValue.Assignments }
             $results.Add('Assignments', $assignmentResult)
 
             $itemsValues = $getValue.Items

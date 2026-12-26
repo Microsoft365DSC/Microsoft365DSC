@@ -185,7 +185,7 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
         }
 
         $priorityPresent = $false
-        if ($boundParameters.Keys.Contains('Priority'))
+        if ($boundParameters.ContainsKey('Priority'))
         {
             $priorityPresent = $true
             $boundParameters.Remove('Priority') | Out-Null

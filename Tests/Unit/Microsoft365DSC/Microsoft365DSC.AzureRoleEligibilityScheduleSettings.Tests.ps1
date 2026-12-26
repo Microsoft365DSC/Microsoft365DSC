@@ -374,6 +374,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     RoleDefinitionDisplayName                        = "Owner"
                     ScopeId                                          = "subscriptions/00000000-0000-0000-0000-000000000000"
                     ActiveAssigneeNotificationAdditionalRecipient    = @("foo@test.com")
+                    ActivationAuthContextId                          = "c1"
                     ApprovaltoActivate                               = $false
                     ExpireEligibleAssignment                         = "P90D"
                     PermanentActiveAssignmentisExpirationRequired    = $false
@@ -394,6 +395,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $eligibilityRule.maximumDuration | Should -Be 'P90D'
                 $eligibilityRule.isExpirationRequired | Should -Be $true
                 ($rules | Where-Object -Property id -EQ 'Expiration_Admin_Assignment').isExpirationRequired | Should -Be $false
+                $authContextRule = $rules | Where-Object -Property id -EQ 'AuthenticationContext_EndUser_Assignment'
+                $authContextRule.claimValue | Should -Be 'c1'
+                $authContextRule.isEnabled | Should -Be $false
 
                 Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
                     return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }

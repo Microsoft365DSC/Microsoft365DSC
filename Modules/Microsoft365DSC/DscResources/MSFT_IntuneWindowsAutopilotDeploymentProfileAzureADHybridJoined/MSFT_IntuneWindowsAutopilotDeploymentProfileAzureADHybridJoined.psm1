@@ -178,13 +178,8 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
                 Ensure                                 = 'Present'
                 #endregion
             }
-            $rawAssignments = @()
-            $rawAssignments = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfileAssignment -WindowsAutopilotDeploymentProfileId $resolvedId -All
-            $assignmentResult = @()
-            if ($null -ne $rawAssignments -and $rawAssignments.Count -gt 0)
-            {
-                [array]$rawAssignments = $rawAssignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $rawAssignments -IncludeDeviceFilter $false
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfileAssignment -WindowsAutopilotDeploymentProfileId $resolvedId -All
             }
             $results.Add('Assignments', $assignmentResult)
 

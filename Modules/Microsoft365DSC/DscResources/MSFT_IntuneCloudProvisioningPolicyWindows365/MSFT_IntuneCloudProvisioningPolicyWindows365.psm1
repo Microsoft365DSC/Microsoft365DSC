@@ -217,12 +217,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
                 Ensure                   = 'Present'
                 #endregion
             }
-            $assignmentsValues = $getValue.Assignments
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
-            }
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock { $getValue.Assignments }
             $results.Add('Assignments', $assignmentResult)
 
             return $this.AsResult([System.Collections.Hashtable] $results)
