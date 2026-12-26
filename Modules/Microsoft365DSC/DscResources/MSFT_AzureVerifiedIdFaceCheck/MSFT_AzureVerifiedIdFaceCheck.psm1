@@ -200,8 +200,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
                 {
                     $Global:M365DSCExportResourceInstancesCount++
                 }
-                $displayedKey = $resourceGroup.ResourceGroupName
-                Write-M365DSCHost -Message "    |---[$j/$($resourceGroups.Length)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$j/$($resourceGroups.Length)] $($resourceGroup.ResourceGroupName)" -DeferWrite
 
                 if ($authorities.Length -eq 0)
                 {
@@ -220,8 +219,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
 
                     $Global:M365DSCExportResourceInstancesCount++
 
-                    $displayedKey = $authority.name
-                    Write-M365DSCHost -Message "        |---[$i/$($authorities.value.Length)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$i/$($authorities.value.Length)] $($authority.name)" -DeferWrite
 
                     $resourceIdParts = $resourceGroup.ResourceId.Split('/')
 

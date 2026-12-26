@@ -453,12 +453,8 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
                 }
             }
 
-            $assignmentsValues = Get-MgBetaDeviceAppManagementiOSManagedAppProtectionAssignment -IosManagedAppProtectionId $policyId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                [array]$assignmentsValues = $assignmentsValues | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceAppManagementiOSManagedAppProtectionAssignment -IosManagedAppProtectionId $policyId
             }
 
             $exemptedAppProtocolsArray = @()

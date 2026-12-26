@@ -179,17 +179,8 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
                 Ensure                               = 'Present'
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id -ErrorAction SilentlyContinue
-            }
-            $assignmentResult = @()
-            if ($null -ne $assignmentsValues -and $assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments $assignmentsValues
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id -ErrorAction SilentlyContinue
             }
             $result.Add('Assignments', $assignmentResult)
 

@@ -245,16 +245,7 @@ class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                $displayedKey = $config.Id
-                if (-not [System.String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [System.String]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     IsSingleInstance = 'Yes'
                 }

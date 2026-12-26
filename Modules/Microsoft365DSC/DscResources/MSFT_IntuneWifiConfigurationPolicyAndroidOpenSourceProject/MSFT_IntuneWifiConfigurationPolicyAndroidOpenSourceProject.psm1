@@ -189,17 +189,8 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCResourceBas
                 Ensure                         = 'Present'
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 

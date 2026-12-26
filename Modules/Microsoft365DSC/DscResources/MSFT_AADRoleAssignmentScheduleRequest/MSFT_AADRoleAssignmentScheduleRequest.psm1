@@ -491,8 +491,7 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $request.Id
-                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($request.Id)" -DeferWrite
 
                 # Find the Principal Type
                 $principalTypeValue = 'User'

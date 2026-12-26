@@ -542,12 +542,8 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                 }
             }
 
-            $assignmentsValues = Get-MgBetaDeviceAppManagementAndroidManagedAppProtectionAssignment -AndroidManagedAppProtectionId $policy.Id
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                [array]$assignmentsValues = $assignmentsValues | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceAppManagementAndroidManagedAppProtectionAssignment -AndroidManagedAppProtectionId $policy.Id
             }
 
             $approvedKeyboardArray = @()

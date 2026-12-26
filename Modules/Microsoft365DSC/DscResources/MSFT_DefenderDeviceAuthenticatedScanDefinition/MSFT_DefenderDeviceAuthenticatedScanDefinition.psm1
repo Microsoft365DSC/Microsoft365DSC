@@ -325,8 +325,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.scanName
-                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.scanName)" -DeferWrite
                 $params = @{
                     Name = $config.scanName
                     id   = $config.id

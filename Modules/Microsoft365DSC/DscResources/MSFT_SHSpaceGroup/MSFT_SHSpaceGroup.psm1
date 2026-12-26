@@ -246,8 +246,7 @@ class SHSpaceGroup : M365DSCResourceBase
             $j = 1
             foreach ($space in $spaces)
             {
-                $displayedKey = $space.name
-                Write-M365DSCHost -Message "    |---[$j/$($spaces.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$j/$($spaces.Count)] $($space.name)" -DeferWrite
 
                 $groupsUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups'
                 $response = Invoke-M365DSCServicesHubWebRequest -Uri $groupsUri -Method GET
@@ -270,8 +269,7 @@ class SHSpaceGroup : M365DSCResourceBase
                         $Global:M365DSCExportResourceInstancesCount++
                     }
 
-                    $displayedKey = $group.groupName
-                    Write-M365DSCHost -Message "        |---[$i/$($groups.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$i/$($groups.Count)] $($group.groupName)" -DeferWrite
                     $params = @{
                         SpaceName = $space.name
                         GroupName = $group.groupName

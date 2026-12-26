@@ -309,8 +309,7 @@ class TeamsAppSetupPolicy : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                     Ensure   = 'Present'

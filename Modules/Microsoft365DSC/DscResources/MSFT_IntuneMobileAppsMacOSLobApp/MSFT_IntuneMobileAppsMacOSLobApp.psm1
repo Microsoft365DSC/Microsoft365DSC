@@ -259,14 +259,8 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
             }
 
             #Assignments
-            $resultAssignments = @()
-            $appAssignments = Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $instance.Id
-            if ($null -ne $appAssignments -and $appAssignments.Count -gt 0)
-            {
-                [array]$appAssignments = $appAssignments | Where-Object -Property source -EQ 'direct'
-                $resultAssignments += ConvertFrom-IntuneMobileAppAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($appAssignments)
+            $resultAssignments = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $instance.Id
             }
             $results.Add('Assignments', $resultAssignments)
 
@@ -412,8 +406,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
 
                 $params = @{
                     Id          = $config.Id

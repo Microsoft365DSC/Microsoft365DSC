@@ -552,17 +552,8 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
             }
             $returnHashtable += $policySettings
 
-            $returnAssignments = @()
-            $graphAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $policy
-            if ($null -eq $graphAssignments)
-            {
-                $graphAssignments = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            if ($graphAssignments.Count -gt 0)
-            {
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $returnHashtable.Add('Assignments', $returnAssignments)
 

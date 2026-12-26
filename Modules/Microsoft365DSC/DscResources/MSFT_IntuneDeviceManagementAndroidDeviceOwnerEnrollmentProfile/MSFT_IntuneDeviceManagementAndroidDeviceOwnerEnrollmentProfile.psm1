@@ -288,8 +288,7 @@ class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCResourc
                 {
                     $Global:M365DSCExportResourceInstancesCount++
                 }
-                $displayedKey = $config.DisplayName
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     Id          = $config.Id
                     DisplayName = $config.DisplayName

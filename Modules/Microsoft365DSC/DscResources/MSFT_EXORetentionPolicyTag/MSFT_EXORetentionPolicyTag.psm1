@@ -225,8 +225,7 @@ class EXORetentionPolicyTag : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($retentionPolicyTags.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($retentionPolicyTags.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                 }

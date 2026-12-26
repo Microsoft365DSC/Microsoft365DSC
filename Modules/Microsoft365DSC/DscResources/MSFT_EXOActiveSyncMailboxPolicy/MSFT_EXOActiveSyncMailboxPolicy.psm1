@@ -462,8 +462,7 @@ class EXOActiveSyncMailboxPolicy : M365DSCResourceBase
             }
             foreach ($config in $policies)
             {
-                $displayedKey = $config.Name
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Identity = $config.Name
                 }

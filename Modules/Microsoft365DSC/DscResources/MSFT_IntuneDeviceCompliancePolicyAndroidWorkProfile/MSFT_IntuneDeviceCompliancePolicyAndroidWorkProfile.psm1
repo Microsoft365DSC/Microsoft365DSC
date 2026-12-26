@@ -321,18 +321,8 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCResourceBase
                 Ensure                                             = 'Present'
             }
 
-            $returnAssignments = @()
-            $graphAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $devicePolicy
-            if ($null -eq $graphAssignments)
-            {
-                $graphAssignments = Get-MgBetaDeviceManagementDeviceCompliancePolicyAssignment -DeviceCompliancePolicyId $devicePolicy.Id
-            }
-            if ($graphAssignments.Count -gt 0)
-            {
-                [array]$graphAssignments = $graphAssignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -Instance $devicePolicy -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceCompliancePolicyAssignment -DeviceCompliancePolicyId $devicePolicy.Id
             }
             $results.Add('Assignments', $returnAssignments)
 

@@ -224,8 +224,7 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCResourceBase
 
             foreach ($config in $getValue)
             {
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.AppleIdentifier)" -DeferWrite
 
                 $Params = @{
                     AppleIdentifier = $config.AppleIdentifier

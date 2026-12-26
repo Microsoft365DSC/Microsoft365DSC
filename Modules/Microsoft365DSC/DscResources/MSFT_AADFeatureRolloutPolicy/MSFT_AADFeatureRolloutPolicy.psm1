@@ -309,13 +309,8 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
 
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     Id          = $config.Id
                     DisplayName = $config.DisplayName

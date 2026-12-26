@@ -190,17 +190,8 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
 
             $returnHashtable.Add('Ensure', 'Present')
 
-            $returnAssignments = @()
-            $graphAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $policy
-            if ($null -eq $graphAssignments)
-            {
-                $graphAssignments = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $policy.Id
-            }
-            if ($graphAssignments.Count -gt 0)
-            {
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $policy.Id
             }
             $returnHashtable.Add('Assignments', $returnAssignments)
 

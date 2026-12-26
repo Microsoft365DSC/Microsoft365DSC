@@ -331,8 +331,7 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
 
                 foreach ($indicator in $indicators)
                 {
-                    $displayedKey = $indicator.properties.DisplayName
-                    Write-M365DSCHost -Message "        |---[$j/$($indicators.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($indicators.Count)] $($indicator.properties.DisplayName)" -DeferWrite
                     $params = @{
                         DisplayName       = $indicator.properties.displayName
                         Id                = $indicator.name

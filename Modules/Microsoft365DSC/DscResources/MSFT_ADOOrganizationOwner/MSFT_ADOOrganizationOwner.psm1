@@ -169,8 +169,7 @@ class ADOOrganizationOwner : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $organization
-                Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $organization" -DeferWrite
                 $params = @{
                     OrganizationName = $organization
                 }

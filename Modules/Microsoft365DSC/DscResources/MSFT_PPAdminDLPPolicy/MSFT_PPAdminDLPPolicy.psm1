@@ -301,8 +301,7 @@ class PPAdminDLPPolicy : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.properties.displayName
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.properties.displayName)" -DeferWrite
                 $params = @{
                     DisplayName = $config.properties.displayName
                     PolicyName  = $config.name

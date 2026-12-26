@@ -301,8 +301,7 @@ class EXOMigrationEndpoint : M365DSCResourceBase
             }
             foreach ($config in $migrationEndpoints)
             {
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($migrationEndpoints.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($migrationEndpoints.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                 }

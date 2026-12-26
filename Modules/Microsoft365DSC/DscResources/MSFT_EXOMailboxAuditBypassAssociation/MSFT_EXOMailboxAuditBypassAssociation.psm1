@@ -153,8 +153,7 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
             }
             foreach ($config in $associations)
             {
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($associations.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($associations.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity.Replace("`r", '')
                 }

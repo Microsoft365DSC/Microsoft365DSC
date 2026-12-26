@@ -212,13 +212,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.DisplayName))
-                {
-                    $displayedKey = $config.DisplayName
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.UserPrincipalName)" -DeferWrite
                 $params = @{
                     UserPrincipalName = $config.UserPrincipalName
                 }

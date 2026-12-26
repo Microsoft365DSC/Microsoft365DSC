@@ -254,8 +254,7 @@ class EXOSweepRule : M365DSCResourceBase
                     {
                         $Global:M365DSCExportResourceInstancesCount++
                     }
-                    $displayedKey = $config.Name
-                    Write-M365DSCHost -Message "        |---[$i/$($currentInstances.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$i/$($currentInstances.Count)] $($config.Name)" -DeferWrite
                     $params = @{
                         Name    = $config.Name
                         Mailbox = $mailbox.UserPrincipalName

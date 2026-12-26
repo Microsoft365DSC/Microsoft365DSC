@@ -182,12 +182,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.DomainName
-                if (-not [String]::IsNullOrEmpty($config.DisplayName))
-                {
-                    $displayedKey = $config.DisplayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DomainName)" -DeferWrite
                 $params = @{
                     DomainName = $config.DomainName
                     Ensure     = 'Present'

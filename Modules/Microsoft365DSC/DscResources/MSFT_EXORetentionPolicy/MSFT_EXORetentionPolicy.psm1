@@ -195,8 +195,7 @@ class EXORetentionPolicy : M365DSCResourceBase
             }
             foreach ($config in $retentionPolicies)
             {
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($retentionPolicies.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($retentionPolicies.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                 }

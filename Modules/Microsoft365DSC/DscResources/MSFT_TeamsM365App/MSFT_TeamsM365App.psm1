@@ -283,8 +283,7 @@ class TeamsM365App : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     Id = $config.Id
                 }

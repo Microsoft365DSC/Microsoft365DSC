@@ -400,12 +400,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
             foreach ($catalog in $catalogs)
             {
-                $displayedKey = $catalog.id
-                if (-not [String]::IsNullOrEmpty($catalog.displayName))
-                {
-                    $displayedKey = $catalog.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($catalogs.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($catalogs.Count)] $($catalog.displayName)" -DeferWrite
 
                 [array]$resources = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -AccessPackageCatalogId $catalog.Id -ErrorAction Stop
 

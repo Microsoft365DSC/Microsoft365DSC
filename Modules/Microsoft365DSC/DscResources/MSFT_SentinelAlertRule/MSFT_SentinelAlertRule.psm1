@@ -668,8 +668,7 @@ class SentinelAlertRule : M365DSCResourceBase
 
                 foreach ($rule in $rules)
                 {
-                    $displayedKey = $rule.properties.DisplayName
-                    Write-M365DSCHost -Message "        |---[$j/$($rules.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($rules.Count)] $($rule.properties.DisplayName)" -DeferWrite
                     $params = @{
                         DisplayName       = $rule.properties.displayName
                         Id                = $rule.name
