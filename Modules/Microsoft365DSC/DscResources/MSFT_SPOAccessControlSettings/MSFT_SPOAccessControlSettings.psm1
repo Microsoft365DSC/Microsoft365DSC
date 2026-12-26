@@ -258,7 +258,7 @@ class SPOAccessControlSettings : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message.Contains("This operation can't be performed as the tenant doesn't have the required license"))
+            if ("$_".Contains("This operation can't be performed as the tenant doesn't have the required license"))
             {
                 Write-Warning -Message "The tenant doesn't have the required license to configure Restricted Access Control."
             }

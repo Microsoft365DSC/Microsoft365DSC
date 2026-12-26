@@ -124,9 +124,9 @@ class O365Group : M365DSCResourceBase
 
             try
             {
-                $membersList = Get-MgGroupMember -GroupId $ADGroup.Id
+                $membersList = Get-MgGroupMember -GroupId $ADGroup.Id -All
                 Write-Verbose -Message "Found Members for Group {$($ADGroup.DisplayName)}"
-                $owners = Get-MgGroupOwner -GroupId $ADGroup.Id
+                $owners = Get-MgGroupOwner -GroupId $ADGroup.Id -All
                 Write-Verbose -Message "Found Owners for Group {$($ADGroup.DisplayName)}"
                 $ownersUPN = @()
                 if ($null -ne $owners)
@@ -315,7 +315,7 @@ class O365Group : M365DSCResourceBase
             {
                 try
                 {
-                    $membersList = Get-MgGroupMember -GroupId $ADGroup[0].Id -ErrorAction Stop
+                    $membersList = Get-MgGroupMember -GroupId $ADGroup[0].Id -All -ErrorAction Stop
                     break
                 }
                 catch
@@ -385,7 +385,7 @@ class O365Group : M365DSCResourceBase
             #endregion
 
             #region Owners
-            $ownersList = Get-MgGroupOwner -GroupId $ADGroup[0].Id
+            $ownersList = Get-MgGroupOwner -GroupId $ADGroup[0].Id -All
 
             $curOwners = @()
             foreach ($owner in $ownersList)

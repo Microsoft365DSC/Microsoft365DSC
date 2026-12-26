@@ -163,7 +163,7 @@ class TeamsApplicationInstance : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
-            New-CsOnlineApplicationInstance @params -ErrorAction SilentlyContinue
+            New-CsOnlineApplicationInstance @params -ErrorAction Stop
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
@@ -183,7 +183,7 @@ class TeamsApplicationInstance : M365DSCResourceBase
             {
                 $updateParameters.Add('ApplicationId', $params.ApplicationId)
             }
-            Set-CsOnlineApplicationInstance @updateParameters
+            Set-CsOnlineApplicationInstance @updateParameters -ErrorAction Stop
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')

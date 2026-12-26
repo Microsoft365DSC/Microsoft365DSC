@@ -224,6 +224,10 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         {
             $instanceParams.scanAuthenticationParams.Add('isGMSAUser', $this.ScanAuthenticationParams.IsGMSAUser)
         }
+        if ($this.Ensure -eq 'Present')
+        {
+            Write-Verbose -Message "Device authenticated scan definition {$($this.Name)} without secrets:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
+        }
         if ($null -ne $this.ScanAuthenticationParams.CommunityString)
         {
             $instanceParams.scanAuthenticationParams.Add('communityString', $this.ScanAuthenticationParams.CommunityString)
@@ -249,7 +253,6 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
-            Write-Verbose -Message "Creating new device authenticated scan definition {$($this.Name)} with payload:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
             $response = Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
                 -Method POST `
                 -Body $instanceParams
@@ -259,7 +262,6 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
-            Write-Verbose -Message "Updating device authenticated scan definition {$($this.Name)} with payload:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
             $response = Invoke-M365DSCDefenderREST -Uri "https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/$($currentInstance.Id)" `
                 -Method PATCH `
                 -Body $instanceParams

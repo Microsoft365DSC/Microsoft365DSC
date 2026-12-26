@@ -395,7 +395,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
             for ($i = 0; $i -lt $commonParameters.AccessReviewSettings.Reviewers.Length; $i++)
             {
                 $reviewer = $commonParameters.AccessReviewSettings.Reviewers[$i]
-                $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($reviewer.Id.Split('@')[0])')" -ErrorAction SilentlyContinue
+                $user = Get-MgUser -Filter "UserPrincipalName eq '$($reviewer.Id -replace "'", "''")'" -ErrorAction SilentlyContinue
                 if ($null -ne $user)
                 {
                     $commonParameters.AccessReviewSettings.Reviewers[$i].Id = $user.Id
@@ -410,7 +410,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                 $primaryApprover = $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers[$i]
                 if ($null -ne $primaryApprover.id)
                 {
-                    $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($primaryApprover.Id.Split('@')[0])')" -ErrorAction SilentlyContinue
+                    $user = Get-MgUser -Filter "UserPrincipalName eq '$($primaryApprover.Id -replace "'", "''")'" -ErrorAction SilentlyContinue
                     if ($null -ne $user)
                     {
                         $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers[$i].Id = $user.Id
@@ -426,7 +426,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                 $escalationApprover = $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers[$i]
                 if ($null -ne $escalationApprover.id)
                 {
-                    $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($escalationApprover.Id.Split('@')[0])')" -ErrorAction SilentlyContinue
+                    $user = Get-MgUser -Filter "UserPrincipalName eq '$($escalationApprover.Id -replace "'", "''")'" -ErrorAction SilentlyContinue
                     if ($null -ne $user)
                     {
                         $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers[$i].Id = $user.Id
@@ -447,7 +447,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                     # Handle single user - convert UPN to GUID
                     if ($requestor.Id -like '*@*')
                     {
-                        $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($requestor.Id.Split('@')[0])')" -ErrorAction SilentlyContinue
+                        $user = Get-MgUser -Filter "UserPrincipalName eq '$($requestor.Id -replace "'", "''")'" -ErrorAction SilentlyContinue
                         if ($null -ne $user)
                         {
                             $commonParameters.RequestorSettings.AllowedRequestors[$i].Id = $user.Id
