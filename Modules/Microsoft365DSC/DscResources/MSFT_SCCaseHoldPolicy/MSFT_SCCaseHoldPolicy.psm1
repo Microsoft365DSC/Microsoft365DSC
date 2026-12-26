@@ -171,70 +171,10 @@ class SCCaseHoldPolicy : M365DSCResourceBase
             $policy = Get-CaseHoldPolicy -Identity $this.Name -Case $this.Case
             $CreationParams.Add('Identity', $policy.Name)
 
-            # SharePoint Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.SharePointLocation -or `
-                    $null -ne $this.SharePointLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.SharePointLocation | `
-                        Where-Object { $this.SharePointLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveSharePointLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.SharePointLocation | `
-                        Where-Object { $CurrentPolicy.SharePointLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddSharePointLocation', $ToBeAdded)
-                }
-
-                $CreationParams.Remove('SharePointLocation')
-            }
-
-            # Exchange Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.ExchangeLocation -or `
-                    $null -ne $this.ExchangeLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.ExchangeLocation | `
-                        Where-Object { $this.ExchangeLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemoveExchangeLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.ExchangeLocation | `
-                        Where-Object { $CurrentPolicy.ExchangeLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddExchangeLocation', $ToBeAdded)
-                }
-
-                $CreationParams.Remove('ExchangeLocation')
-            }
-
-            # OneDrive Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.PublicFolderLocation -or `
-                    $null -ne $this.PublicFolderLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.PublicFolderLocation | `
-                        Where-Object { $this.PublicFolderLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    $CreationParams.Add('RemovePublicFolderLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.PublicFolderLocation | `
-                        Where-Object { $CurrentPolicy.PublicFolderLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    $CreationParams.Add('AddPublicFolderLocation', $ToBeAdded)
-                }
-                $CreationParams.Remove('PublicFolderLocation')
-            }
+            Update-M365DSCLocationParameter -Parameters $CreationParams `
+                -CurrentValues $CurrentPolicy `
+                -DesiredValues $this `
+                -LocationNames @('SharePointLocation', 'ExchangeLocation', 'PublicFolderLocation')
 
             Write-Verbose "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             try

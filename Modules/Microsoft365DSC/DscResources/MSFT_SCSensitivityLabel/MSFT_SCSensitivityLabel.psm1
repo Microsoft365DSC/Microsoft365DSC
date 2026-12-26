@@ -792,6 +792,27 @@ class SCSensitivityLabel : M365DSCResourceBase
             [array]$grps = foreach ($group in $autoLabelingSettingsHT.Groups)
             {
                 $groupCollection = @()
+                $groupSettings = @(
+                    @{
+                        Key   = 'groupname'
+                        Value = $group.Name
+                    }
+                )
+                if ($autoLabelingSettingsHT.ContainsKey('PolicyTip'))
+                {
+                    $groupSettings += @{
+                        Key   = 'policytip'
+                        Value = $autoLabelingSettingsHT.PolicyTip
+                    }
+                }
+                if ($autoLabelingSettingsHT.ContainsKey('AutoApplyType') -and $autoLabelingSettingsHT.AutoApplyType -eq 'Recommend')
+                {
+                    $groupSettings += @{
+                        Key   = 'autoapplytype'
+                        Value = $autoLabelingSettingsHT.AutoApplyType
+                    }
+                }
+
                 Write-Verbose 'Processing all Sensitive Information Types'
                 foreach ($sit in $group.SensitiveInformationType)
                 {
@@ -812,26 +833,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                         Key   = 'rulepackage'
                         Value = $currentSIT.RulePackId
                     }
-                    $settingsCollection += @{
-                        Key   = 'groupname'
-                        Value = $group.Name
-                    }
-
-                    if ($autoLabelingSettingsHT.ContainsKey('PolicyTip'))
-                    {
-                        $settingsCollection += @{
-                            Key   = 'policytip'
-                            Value = $autoLabelingSettingsHT.PolicyTip
-                        }
-                    }
-
-                    if ($autoLabelingSettingsHT.ContainsKey('AutoApplyType') -and $autoLabelingSettingsHT.AutoApplyType -eq 'Recommend')
-                    {
-                        $settingsCollection += @{
-                            Key   = 'autoapplytype'
-                            Value = $autoLabelingSettingsHT.AutoApplyType
-                        }
-                    }
+                    $settingsCollection += $groupSettings
 
                     $groupCollection += @{
                         Key        = 'CCSI'
@@ -871,26 +873,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                             Value = $trainableClassifier[$key]
                         }
                     }
-                    $settingsCollection += @{
-                        Key   = 'groupname'
-                        Value = $group.Name
-                    }
-
-                    if ($autoLabelingSettingsHT.ContainsKey('PolicyTip'))
-                    {
-                        $settingsCollection += @{
-                            Key   = 'policytip'
-                            Value = $autoLabelingSettingsHT.PolicyTip
-                        }
-                    }
-
-                    if ($autoLabelingSettingsHT.ContainsKey('AutoApplyType') -and $autoLabelingSettingsHT.AutoApplyType -eq 'Recommend')
-                    {
-                        $settingsCollection += @{
-                            Key   = 'autoapplytype'
-                            Value = $autoLabelingSettingsHT.AutoApplyType
-                        }
-                    }
+                    $settingsCollection += $groupSettings
 
                     $groupCollection += @{
                         Key        = 'ContentMatchesModule'
@@ -914,39 +897,7 @@ class SCSensitivityLabel : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $label.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Label {$($this.Name)} doesn't already exist, creating it"
-            $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-
-            if ($this.GetBoundParameters().ContainsKey('AdvancedSettings'))
-            {
-                $advanced = $this.ConvertCIMToAdvancedSettings($this.AdvancedSettings)
-                $CreationParams['AdvancedSettings'] = $advanced
-                $isLabelGroup = $null -ne ($this.AdvancedSettings | Where-Object -FilterScript { $_.Key -eq 'islabelgroup' -and $_.Value -eq $true })
-                if ($isLabelGroup)
-                {
-                    $CreationParams.Add('IsLabelGroup', $true)
-                    $CreationParams.Remove('ContentType') | Out-Null
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('LocaleSettings'))
-            {
-                $locale = $this.ConvertCIMToLocaleSettings($this.LocaleSettings)
-                $CreationParams['LocaleSettings'] = $locale
-            }
-
-            if ($CreationParams.ContainsKey('SiteAndGroupExternalSharingControlType'))
-            {
-                $CreationParams.SiteExternalSharingControlType = $CreationParams.SiteAndGroupExternalSharingControlType
-                $CreationParams.Remove('SiteAndGroupExternalSharingControlType')
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('AutoLabelingSettings') -and $null -ne $desiredAutoLabelingSettings)
-            {
-                $CreationParams.Conditions = $desiredAutoLabelingSettings | ConvertTo-Json -Depth 20
-                $CreationParams.Remove('AutoLabelingSettings')
-            }
-
-            $CreationParams.Remove('Priority') | Out-Null
+            $CreationParams = $this.GetLabelParameters($desiredAutoLabelingSettings)
 
             try
             {
@@ -971,41 +922,9 @@ class SCSensitivityLabel : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $label.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Label {$($this.Name)} already exist, updating it"
-            $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-
-            if ($this.GetBoundParameters().ContainsKey('AdvancedSettings'))
-            {
-                $advanced = $this.ConvertCIMToAdvancedSettings($this.AdvancedSettings)
-                $SetParams['AdvancedSettings'] = $advanced
-                $isLabelGroup = $null -ne ($this.AdvancedSettings | Where-Object -FilterScript { $_.Key -eq 'islabelgroup' -and $_.Value -eq $true })
-                if ($isLabelGroup)
-                {
-                    $SetParams.Remove('ContentType') | Out-Null
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('LocaleSettings'))
-            {
-                $locale = $this.ConvertCIMToLocaleSettings($this.LocaleSettings)
-                $SetParams['LocaleSettings'] = $locale
-            }
-
-            if ($SetParams.ContainsKey('SiteAndGroupExternalSharingControlType'))
-            {
-                $SetParams.SiteExternalSharingControlType = $SetParams.SiteAndGroupExternalSharingControlType
-                $SetParams.Remove('SiteAndGroupExternalSharingControlType')
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('AutoLabelingSettings') -and $null -ne $desiredAutoLabelingSettings)
-            {
-                $SetParams.Conditions = $desiredAutoLabelingSettings | ConvertTo-Json -Depth 20
-                $SetParams.Remove('AutoLabelingSettings')
-            }
-
-            #Remove unused parameters for Set-Label cmdlet
-            $SetParams.Remove('Name') | Out-Null
-
-            $SetParams.Remove('Priority') | Out-Null
+            $SetParams = $this.GetLabelParameters($desiredAutoLabelingSettings)
+            $SetParams.Remove('IsLabelGroup')
+            $SetParams.Remove('Name')
 
             try
             {
@@ -1309,6 +1228,44 @@ class SCSensitivityLabel : M365DSCResourceBase
         }
 
         return $settings
+    }
+
+    # Returns the parameters for New-Label. Set() removes the ones that do not apply to Set-Label.
+    hidden [System.Collections.Hashtable] GetLabelParameters([System.Collections.Hashtable] $DesiredAutoLabelingSettings)
+    {
+        $parameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+
+        if ($parameters.ContainsKey('AdvancedSettings'))
+        {
+            $parameters['AdvancedSettings'] = $this.ConvertCIMToAdvancedSettings($this.AdvancedSettings)
+            $isLabelGroup = $null -ne ($this.AdvancedSettings | Where-Object -FilterScript { $_.Key -eq 'islabelgroup' -and $_.Value -eq $true })
+            if ($isLabelGroup)
+            {
+                $parameters.Add('IsLabelGroup', $true)
+                $parameters.Remove('ContentType')
+            }
+        }
+
+        if ($parameters.ContainsKey('LocaleSettings'))
+        {
+            $parameters['LocaleSettings'] = $this.ConvertCIMToLocaleSettings($this.LocaleSettings)
+        }
+
+        if ($parameters.ContainsKey('SiteAndGroupExternalSharingControlType'))
+        {
+            $parameters.SiteExternalSharingControlType = $parameters.SiteAndGroupExternalSharingControlType
+            $parameters.Remove('SiteAndGroupExternalSharingControlType')
+        }
+
+        if ($parameters.ContainsKey('AutoLabelingSettings') -and $null -ne $DesiredAutoLabelingSettings)
+        {
+            $parameters.Conditions = $DesiredAutoLabelingSettings | ConvertTo-Json -Depth 20
+            $parameters.Remove('AutoLabelingSettings')
+        }
+
+        $parameters.Remove('Priority')
+
+        return $parameters
     }
 }
 
