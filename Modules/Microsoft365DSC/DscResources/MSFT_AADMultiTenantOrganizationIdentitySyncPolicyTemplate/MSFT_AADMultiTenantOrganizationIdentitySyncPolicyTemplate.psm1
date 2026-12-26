@@ -79,14 +79,10 @@ class AADMultiTenantOrganizationIdentitySyncPolicyTemplate : M365DSCResourceBase
                 throw 'There was an error retrieving values from the Get function in AADMultiTenantOrganizationIdentitySyncPolicyTemplate.'
             }
 
-            $UserSyncInboundValue = @{
-                isSyncAllowed = $instance.UserSyncInbound.isSyncAllowed
-            }
-
             $results = @{
                 IsSingleInstance         = 'Yes'
                 TemplateApplicationLevel = $instance.TemplateApplicationLevel
-                UserSyncInbound          = $UserSyncInboundValue
+                UserSyncInbound          = $this.GetComplexValue($instance, 'UserSyncInbound')
             }
             return $this.AsResult($results)
         }

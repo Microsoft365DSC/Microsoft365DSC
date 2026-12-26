@@ -114,18 +114,6 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
 
             Write-Verbose -Message "An Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)} was found."
 
-            $complexConditions = @()
-            foreach ($condition in $getValue.Conditions)
-            {
-                $complexConditions += [ordered]@{
-                    Aggregation       = $condition.aggregation
-                    ConditionCategory = $condition.conditionCategory
-                    Operator          = $condition.operator
-                    RelationshipType  = $condition.relationshipType
-                    ThresholdValue    = $condition.thresholdValue
-                }
-            }
-
             $complexNotificationChannels = @()
             foreach ($channel in $getValue.NotificationChannels)
             {
@@ -143,7 +131,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
             $results = @{
                 #region resource generator code
                 AlertRuleTemplate    = $getValue.AlertRuleTemplate
-                Conditions           = $complexConditions
+                Conditions           = $this.GetComplexValue($getValue, 'Conditions')
                 Enabled              = $getValue.Enabled
                 NotificationChannels = $complexNotificationChannels
                 Severity             = $getValue.Severity

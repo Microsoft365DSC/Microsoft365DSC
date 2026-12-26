@@ -99,25 +99,9 @@ class AADOrganizationCertificateBasedAuthConfiguration : M365DSCResourceBase
             $Id = $getValue.Id
             Write-Verbose -Message "An Azure AD Organization Certificate Based Auth Configuration with Id {$Id} was found"
 
-            #region resource generator code
-            $complexCertificateAuthorities = @()
-            foreach ($currentCertificateAuthorities in $getValue.certificateAuthorities)
-            {
-                $myCertificateAuthorities = [ordered]@{}
-                $myCertificateAuthorities.Add('Certificate', $currentCertificateAuthorities.certificate)
-                $myCertificateAuthorities.Add('CertificateRevocationListUrl', $currentCertificateAuthorities.certificateRevocationListUrl)
-                $myCertificateAuthorities.Add('DeltaCertificateRevocationListUrl', $currentCertificateAuthorities.deltaCertificateRevocationListUrl)
-                $myCertificateAuthorities.Add('IsRootAuthority', $currentCertificateAuthorities.isRootAuthority)
-                if ($myCertificateAuthorities.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCertificateAuthorities += $myCertificateAuthorities
-                }
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
-                CertificateAuthorities = $complexCertificateAuthorities
+                CertificateAuthorities = $this.GetComplexValue($getValue, 'CertificateAuthorities')
                 OrganizationId         = $this.OrganizationId
                 Ensure                 = 'Present'
                 #endregion

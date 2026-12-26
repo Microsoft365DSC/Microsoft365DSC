@@ -139,16 +139,6 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
                 $enumBrandingOptions = $getValue.BrandingOptions.Split(',')
             }
 
-            $messages = @()
-            foreach ($message in $getValue.LocalizedNotificationMessages)
-            {
-                $messages += @{
-                    IsDefault       = $message.IsDefault
-                    Locale          = $message.Locale
-                    MessageTemplate = $message.MessageTemplate
-                    Subject         = $message.Subject
-                }
-            }
             #endregion
 
             $results = @{
@@ -156,7 +146,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
                 BrandingOptions               = $enumBrandingOptions
                 Description                   = $getValue.Description
                 DisplayName                   = $getValue.DisplayName
-                LocalizedNotificationMessages = $messages
+                LocalizedNotificationMessages = $this.GetComplexValue($getValue, 'LocalizedNotificationMessages')
                 RoleScopeTagIds               = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Id                            = $getValue.Id
                 Ensure                        = 'Present'

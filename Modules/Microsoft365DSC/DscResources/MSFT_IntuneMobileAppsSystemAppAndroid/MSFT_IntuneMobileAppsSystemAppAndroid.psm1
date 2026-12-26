@@ -164,16 +164,6 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Mobile Apps System App for Android with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
 
-            #region resource generator code
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
                 AppIdentifier         = $getValue.appIdentifier
@@ -183,7 +173,7 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
                 Developer             = $getValue.Developer
                 InformationUrl        = $getValue.InformationUrl
                 IsFeatured            = $getValue.IsFeatured
-                LargeIcon             = $complexLargeIcon
+                LargeIcon             = $this.GetComplexValue($getValue, 'LargeIcon')
                 Notes                 = $getValue.Notes
                 Owner                 = $getValue.Owner
                 PrivacyInformationUrl = $getValue.PrivacyInformationUrl

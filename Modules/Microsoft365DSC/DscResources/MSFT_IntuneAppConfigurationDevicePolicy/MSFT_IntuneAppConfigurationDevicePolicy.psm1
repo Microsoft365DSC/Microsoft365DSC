@@ -163,39 +163,6 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
             $policyId = $getValue.Id
             Write-Verbose -Message "An Intune App Configuration Device Policy with Id {$policyId} and DisplayName {$($this.DisplayName)} was found."
 
-            #region resource generator code
-            $complexPermissionActions = @()
-            foreach ($currentpermissionActions in $getValue.permissionActions)
-            {
-                $mypermissionActions = [ordered]@{}
-                if ($null -ne $currentpermissionActions.action)
-                {
-                    $mypermissionActions.Add('Action', $currentpermissionActions.action)
-                }
-                $mypermissionActions.Add('Permission', $currentpermissionActions.permission)
-                if ($mypermissionActions.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexPermissionActions += $mypermissionActions
-                }
-            }
-
-            $complexSettings = @()
-            foreach ($currentsettings in $getValue.settings)
-            {
-                $mysettings = [ordered]@{}
-                $mysettings.Add('AppConfigKey', $currentsettings.appConfigKey)
-                if ($null -ne $currentsettings.appConfigKeyType)
-                {
-                    $mysettings.Add('AppConfigKeyType', $currentsettings.appConfigKeyType)
-                }
-                $mysettings.Add('AppConfigKeyValue', $currentsettings.appConfigKeyValue)
-                if ($mysettings.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexSettings += $mysettings
-                }
-            }
-            #endregion
-
             $platform = 'android'
             if ($null -ne $getValue.encodedSettingXml -or $null -ne $getValue.settings)
             {
@@ -234,10 +201,10 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
                 CredentialProviderRoleState = $getValue.credentialProviderRoleState
                 PackageId                   = $getValue.packageId
                 PayloadJson                 = $payloadJsonValue
-                PermissionActions           = $complexPermissionActions
+                PermissionActions           = $this.GetComplexValue($getValue, 'PermissionActions')
                 ProfileApplicability        = $getValue.profileApplicability
                 EncodedSettingXml           = $getValue.encodedSettingXml
-                Settings                    = $complexSettings
+                Settings                    = $this.GetComplexValue($getValue, 'Settings')
                 Description                 = $getValue.Description
                 DisplayName                 = $getValue.DisplayName
                 RoleScopeTagIds             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds

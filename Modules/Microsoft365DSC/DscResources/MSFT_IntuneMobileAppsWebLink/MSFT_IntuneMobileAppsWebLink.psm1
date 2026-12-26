@@ -231,24 +231,6 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
 
             Write-Verbose -Message "An Intune Mobile Apps Web Link with Id {$resolvedId} and DisplayName {$($this.DisplayName)} was found"
 
-            #region resource generator code
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
                 TargetType                        = $getValue.'@odata.type'.Replace('#microsoft.graph.', '')
@@ -258,13 +240,13 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
                 PreComposedIconEnabled            = $getValue.preComposedIconEnabled
                 IgnoreManifestScope               = $getValue.ignoreManifestScope
                 TargetApplicationBundleIdentifier = $getValue.targetApplicationBundleIdentifier
-                Categories                        = $complexCategories
+                Categories                        = $this.GetComplexValue($getValue, 'Categories')
                 Description                       = $getValue.Description
                 Developer                         = $getValue.Developer
                 DisplayName                       = $getValue.DisplayName
                 InformationUrl                    = $getValue.InformationUrl
                 IsFeatured                        = $getValue.IsFeatured
-                LargeIcon                         = $complexLargeIcon
+                LargeIcon                         = $this.GetComplexValue($getValue, 'LargeIcon')
                 Notes                             = $getValue.Notes
                 Owner                             = $getValue.Owner
                 PrivacyInformationUrl             = $getValue.PrivacyInformationUrl

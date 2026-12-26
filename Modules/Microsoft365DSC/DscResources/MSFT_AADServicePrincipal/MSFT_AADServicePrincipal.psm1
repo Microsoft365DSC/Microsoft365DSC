@@ -473,14 +473,6 @@ class AADServicePrincipal : M365DSCResourceBase
                 $notificationEmailAddressesValue = Get-M365DSCArrayFromProperty -PropertyValue ($AADServicePrincipal.NotificationEmailAddresses) -ElementType ([System.String])
             }
 
-            $samlSingleSignOnSettingsValue = $null
-            if ($null -ne $AADServicePrincipal.SamlSingleSignOnSettings)
-            {
-                $samlSingleSignOnSettingsValue = @{
-                    RelayState = $AADServicePrincipal.SamlSingleSignOnSettings.relayState
-                }
-            }
-
             $result = @{
                 AppId                              = $appIdToExport
                 AppRoleAssignedTo                  = $AppRoleAssignedToValues
@@ -505,7 +497,7 @@ class AADServicePrincipal : M365DSCResourceBase
                 PublisherName                      = $AADServicePrincipal.PublisherName
                 ReplyURLs                          = $replyUrlsValue
                 SamlMetadataURL                    = $AADServicePrincipal.SamlMetadataURL
-                SamlSingleSignOnSettings           = $samlSingleSignOnSettingsValue
+                SamlSingleSignOnSettings           = $this.GetComplexValue($AADServicePrincipal, 'SamlSingleSignOnSettings')
                 ServicePrincipalNames              = $servicePrincipalNamesValue
                 ServicePrincipalType               = $AADServicePrincipal.ServicePrincipalType
                 Tags                               = $tagsValue

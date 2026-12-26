@@ -207,46 +207,21 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
                 }
             }
 
-            $complexCertificateUserBindings = @()
-            foreach ($currentcertificateUserBindings in $getValue.certificateUserBindings)
-            {
-                $mycertificateUserBindings = [ordered]@{}
-                $mycertificateUserBindings.Add('Priority', $currentcertificateUserBindings.priority)
-                $mycertificateUserBindings.Add('UserProperty', $currentcertificateUserBindings.userProperty)
-                $mycertificateUserBindings.Add('X509CertificateField', $currentcertificateUserBindings.x509CertificateField)
-                if ($mycertificateUserBindings.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCertificateUserBindings += $mycertificateUserBindings
-                }
-            }
-
             Write-Verbose 'Processing ExcludeTargets'
             $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.excludeTargets
             #endregion
 
             Write-Verbose 'Processing IncludeTargets'
             $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets -AdditionalProperties @('IsRegistrationRequired')
-            #region resource generator code
-            $complexIssuerHintsConfiguration = [ordered]@{}
-            if ($null -ne $getValue.issuerHintsConfiguration.state)
-            {
-                $complexIssuerHintsConfiguration.Add('State', $getValue.issuerHintsConfiguration.state)
-            }
-            if ($complexIssuerHintsConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexIssuerHintsConfiguration = $null
-            }
-
-            #endregion
 
             $results = @{
                 #region resource generator code
                 AuthenticationModeConfiguration = $complexAuthenticationModeConfiguration
                 CertificateAuthorityScopes      = $complexCertificateAuthorityScopes
-                CertificateUserBindings         = $complexCertificateUserBindings
+                CertificateUserBindings         = $this.GetComplexValue($getValue, 'CertificateUserBindings')
                 ExcludeTargets                  = $complexExcludeTargets
                 IncludeTargets                  = $complexIncludeTargets
-                IssuerHintsConfiguration        = $complexIssuerHintsConfiguration
+                IssuerHintsConfiguration        = $this.GetComplexValue($getValue, 'IssuerHintsConfiguration')
                 RequireCertificateSidAlignment  = $getValue.requireCertificateSidAlignment
                 State                           = $getValue.State
                 Id                              = $getValue.Id

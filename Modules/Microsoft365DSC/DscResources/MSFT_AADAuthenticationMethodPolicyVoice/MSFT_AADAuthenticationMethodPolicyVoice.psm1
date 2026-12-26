@@ -123,24 +123,13 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
             Write-Verbose -Message 'Processing IncludeTargets'
             $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets
 
-            $complexTelecomProviderSettings = $null
-            if ($null -ne $getValue.telecomProviderSettings)
-            {
-                $complexTelecomProviderSettings = @{
-                    AppId                   = $getValue.telecomProviderSettings.appId
-                    IsEvaluationModeEnabled = $getValue.telecomProviderSettings.isEvaluationModeEnabled
-                    MigrationPercentage     = $getValue.telecomProviderSettings.migrationPercentage
-                    Url                     = $getValue.telecomProviderSettings.url
-                }
-            }
-
             $results = @{
                 #region resource generator code
                 CallerIdNumber          = $getValue.callerIdNumber
                 IsOfficePhoneAllowed    = $getValue.isOfficePhoneAllowed
                 ExcludeTargets          = $complexExcludeTargets
                 IncludeTargets          = $complexIncludeTargets
-                TelecomProviderSettings = $complexTelecomProviderSettings
+                TelecomProviderSettings = $this.GetComplexValue($getValue, 'TelecomProviderSettings')
                 State                   = $getValue.State
                 Id                      = $getValue.Id
                 Ensure                  = 'Present'

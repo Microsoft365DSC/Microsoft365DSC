@@ -188,70 +188,6 @@ class IntuneVPNConfigurationPolicyAndroidWork : M365DSCResourceBase
 
             Write-Verbose -Message "An Intune VPN Policy for Android Work with id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
 
-            $complexServers = @()
-            foreach ($currentservers in $getValue.servers)
-            {
-                $myservers = [ordered]@{}
-                $myservers.Add('address', $currentservers.address)
-                $myservers.Add('description', $currentservers.description)
-                $myservers.Add('isDefaultServer', $currentservers.isDefaultServer)
-                if ($myservers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexServers += $myservers
-                }
-            }
-
-            $complexProxyServers = @()
-            foreach ($currentservers in $getValue.proxyServer)
-            {
-                $myservers = [ordered]@{}
-                $myservers.Add('automaticConfigurationScriptUrl', $currentservers.automaticConfigurationScriptUrl)
-                $myservers.Add('address', $currentservers.address)
-                $myservers.Add('port', $currentservers.port)
-                if ($myservers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexProxyServers += $myservers
-                }
-            }
-
-            $complexCustomData = @()
-            foreach ($value in $getValue.customData)
-            {
-                $myCustomdata = [ordered]@{}
-                $myCustomdata.Add('key', $value.key)
-                $myCustomdata.Add('value', $value.value)
-                if ($myCustomdata.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCustomData += $myCustomdata
-                }
-            }
-
-            $complexCustomKeyValueData = @()
-            foreach ($value in $getValue.customKeyValueData)
-            {
-                $myCVdata = [ordered]@{}
-                $myCVdata.Add('name', $value.name)
-                $myCVdata.Add('value', $value.value)
-                if ($myCVdata.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCustomKeyValueData += $myCVdata
-                }
-            }
-
-            $complexTargetedMobileApps = @()
-            foreach ($value in $getValue.targetedMobileApps)
-            {
-                $myTMAdata = [ordered]@{}
-                $myTMAdata.Add('name', $value.name)
-                $myTMAdata.Add('publisher', $value.publisher)
-                $myTMAdata.Add('appStoreUrl', $value.appStoreUrl)
-                $myTMAdata.Add('appId', $value.appId)
-                if ($myTMAdata.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexTargetedMobileApps += $myTMAdata
-                }
-            }
-
             $results = @{
                 #region resource generator code
                 Id                    = $getValue.Id
@@ -263,18 +199,18 @@ class IntuneVPNConfigurationPolicyAndroidWork : M365DSCResourceBase
                 role                  = $getValue.role
                 realm                 = $getValue.realm
                 fingerprint           = $getValue.fingerprint
-                servers               = $complexServers
+                servers               = $this.GetComplexValue($getValue, 'servers')
                 connectionType        = $getValue.connectionType
-                proxyServer           = $complexProxyServers
+                proxyServer           = $this.GetComplexValue($getValue, 'proxyServer')
                 targetedPackageIds    = $getValue.targetedPackageIds
-                targetedMobileApps    = $complexTargetedMobileApps
+                targetedMobileApps    = $this.GetComplexValue($getValue, 'targetedMobileApps')
                 alwaysOn              = $getValue.alwaysOn
                 alwaysOnLockdown      = $getValue.alwaysOnLockdown
                 lockdownExclusionList = $getValue.lockdownExclusionList
                 microsoftTunnelSiteId = $getValue.microsoftTunnelSiteId
                 proxyExclusionList    = $getValue.proxyExclusionList
-                customData            = $complexCustomData
-                customKeyValueData    = $complexCustomKeyValueData
+                customData            = $this.GetComplexValue($getValue, 'customData')
+                customKeyValueData    = $this.GetComplexValue($getValue, 'customKeyValueData')
                 Ensure                = 'Present'
             }
 

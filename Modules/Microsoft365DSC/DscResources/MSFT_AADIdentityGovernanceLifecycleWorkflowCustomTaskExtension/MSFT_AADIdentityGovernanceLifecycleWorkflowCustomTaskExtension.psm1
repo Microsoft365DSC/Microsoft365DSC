@@ -151,27 +151,13 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                 }
             }
 
-            # Client Configuration
-            $ClientConfigurationValue = @{
-                MaximumRetries        = $instance.ClientConfiguration.MaximumRetries
-                TimeoutInMilliseconds = $instance.ClientConfiguration.TimeoutInMilliseconds
-            }
-
-            # EndpointConfiguration
-            $EndpointConfigurationValue = @{
-                SubscriptionId       = $instance.EndpointConfiguration.subscriptionId
-                resourceGroupName    = $instance.EndpointConfiguration.resourceGroupName
-                logicAppWorkflowName = $instance.EndpointConfiguration.logicAppWorkflowName
-                url                  = $instance.EndpointConfiguration.url
-            }
-
             $results = @{
                 DisplayName           = $this.DisplayName
                 Id                    = $instance.Id
                 Description           = $instance.Description
                 CallbackConfiguration = $CallbackConfigurationValue
-                ClientConfiguration   = $ClientConfigurationValue
-                EndpointConfiguration = $EndpointConfigurationValue
+                ClientConfiguration   = $this.GetComplexValue($instance, 'ClientConfiguration')
+                EndpointConfiguration = $this.GetComplexValue($instance, 'EndpointConfiguration')
                 Ensure                = 'Present'
             }
             return $this.AsResult($results)

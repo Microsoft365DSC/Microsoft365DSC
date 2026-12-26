@@ -107,30 +107,11 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 "/providers/PowerPlatform.Governance/v1/tenants/$($this.PPTenantId)/policies/$($policy.Name)/policyconnectorconfigurations"
 
             $ActionList = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET'
-            $ActionsValue = @()
-            foreach ($action in $ActionList.connectorActionConfigurations)
-            {
-                $entry = @{
-                    connectorId                        = $action.connectorId
-                    defaultConnectorActionRuleBehavior = $action.defaultConnectorActionRuleBehavior
-                }
-
-                $actionRulesValues = @()
-                foreach ($rule in $action.actionRules)
-                {
-                    $actionRulesValues += @{
-                        actionId = $rule.actionId
-                        behavior = $rule.behavior
-                    }
-                }
-                $entry.Add('actionRules', $actionRulesValues)
-                $ActionsValue += $entry
-            }
 
             $results = @{
                 PPTenantId                    = $this.PPTenantId
                 PolicyName                    = $this.PolicyName
-                ConnectorActionConfigurations = $ActionsValue
+                ConnectorActionConfigurations = $this.GetComplexValue($ActionList, 'ConnectorActionConfigurations')
                 Ensure                        = 'Present'
             }
             return $this.AsResult($results)

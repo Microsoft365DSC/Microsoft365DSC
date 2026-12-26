@@ -339,15 +339,6 @@ class AADUser : M365DSCResourceBase
 
             $complexOnPremisesExtensionAttributes = $this.GetOnPremisesExtensionAttributes($user)
 
-            $complexEmployeeOrgData = $null
-            if ($null -ne $user.EmployeeOrgData)
-            {
-                $complexEmployeeOrgData = @{
-                    CostCenter = $user.EmployeeOrgData.costCenter
-                    Division   = $user.EmployeeOrgData.division
-                }
-            }
-
             $complexAuthorizationInfo = $null
             if ($null -ne $user.AuthorizationInfo)
             {
@@ -418,7 +409,7 @@ class AADUser : M365DSCResourceBase
                 UserType                      = $user.UserType
                 Roles                         = $rolesValue
                 CustomSecurityAttributes      = $complexCustomSecurityAttributes
-                EmployeeOrgData               = $complexEmployeeOrgData
+                EmployeeOrgData               = $this.GetComplexValue($user, 'EmployeeOrgData')
                 AuthorizationInfo             = $complexAuthorizationInfo
                 Manager                       = $managerValue
                 Sponsors                      = $sponsorsValue

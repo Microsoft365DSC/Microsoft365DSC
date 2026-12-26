@@ -168,44 +168,18 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
                     -ErrorAction SilentlyContinue
             }
 
-
             Write-Verbose -Message "Found Intune Mobile Apps Auto Update Catalog App for Windows10 with Id {$($this.Id)}"
 
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-
-            $complexInstallExperience = [ordered]@{}
-            $complexInstallExperience.Add('DeviceRestartBehavior', $getValue.installExperience.deviceRestartBehavior)
-            $complexInstallExperience.Add('RunAsAccount', $getValue.installExperience.runAsAccount)
-            if ($complexInstallExperience.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexInstallExperience = $null
-            }
-
-            $complexLargeIcon = [ordered]@{}
-            $complexLargeIcon.Add('Type', $getValue.LargeIcon.type)
-            $complexLargeIcon.Add('Value', $getValue.LargeIcon.value)
-            if ($complexLargeIcon.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexLargeIcon = $null
-            }
-
             $result = @{
-                Categories                      = $complexCategories
+                Categories                      = $this.GetComplexValue($getValue, 'Categories')
                 Description                     = $getValue.Description
                 Developer                       = $getValue.Developer
                 DisplayName                     = $getValue.DisplayName
                 Id                              = $getValue.Id
                 InformationUrl                  = $getValue.InformationUrl
-                InstallExperience               = $complexInstallExperience
+                InstallExperience               = $this.GetComplexValue($getValue, 'InstallExperience')
                 IsFeatured                      = $getValue.IsFeatured
-                LargeIcon                       = $complexLargeIcon
+                LargeIcon                       = $this.GetComplexValue($getValue, 'LargeIcon')
                 MobileAppCatalogPackageBranchId = $getValue.mobileAppCatalogPackageBranchId
                 Notes                           = $getValue.Notes
                 Owner                           = $getValue.Owner

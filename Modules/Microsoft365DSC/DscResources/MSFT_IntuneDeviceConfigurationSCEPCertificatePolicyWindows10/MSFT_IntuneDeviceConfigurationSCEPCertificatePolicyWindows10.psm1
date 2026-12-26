@@ -212,35 +212,6 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
             $policyId = $getValue.Id
             Write-Verbose -Message "An Intune Device Configuration Scep Certificate Policy for Windows10 with Id {$policyId} and DisplayName {$($this.DisplayName)} was found."
 
-            #region resource generator code
-            $complexCustomSubjectAlternativeNames = @()
-            foreach ($currentcustomSubjectAlternativeNames in $getValue.customSubjectAlternativeNames)
-            {
-                $mycustomSubjectAlternativeNames = [ordered]@{}
-                $mycustomSubjectAlternativeNames.Add('Name', $currentcustomSubjectAlternativeNames.name)
-                if ($null -ne $currentcustomSubjectAlternativeNames.sanType)
-                {
-                    $mycustomSubjectAlternativeNames.Add('SanType', $currentcustomSubjectAlternativeNames.sanType)
-                }
-                if ($mycustomSubjectAlternativeNames.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCustomSubjectAlternativeNames += $mycustomSubjectAlternativeNames
-                }
-            }
-
-            $complexExtendedKeyUsages = @()
-            foreach ($currentextendedKeyUsages in $getValue.extendedKeyUsages)
-            {
-                $myextendedKeyUsages = [ordered]@{}
-                $myextendedKeyUsages.Add('Name', $currentextendedKeyUsages.name)
-                $myextendedKeyUsages.Add('ObjectIdentifier', $currentextendedKeyUsages.objectIdentifier)
-                if ($myextendedKeyUsages.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExtendedKeyUsages += $myextendedKeyUsages
-                }
-            }
-            #endregion
-
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
             $RootCertificate = $this.GetDeviceConfigurationPolicyRootCertificate($getValue.Id)
@@ -256,8 +227,8 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCResourceB
                 ScepServerUrls                              = $getValue.scepServerUrls
                 SubjectAlternativeNameFormatString          = $getValue.subjectAlternativeNameFormatString
                 SubjectNameFormatString                     = $getValue.subjectNameFormatString
-                CustomSubjectAlternativeNames               = $complexCustomSubjectAlternativeNames
-                ExtendedKeyUsages                           = $complexExtendedKeyUsages
+                CustomSubjectAlternativeNames               = $this.GetComplexValue($getValue, 'CustomSubjectAlternativeNames')
+                ExtendedKeyUsages                           = $this.GetComplexValue($getValue, 'ExtendedKeyUsages')
                 CertificateValidityPeriodScale              = $getValue.certificateValidityPeriodScale
                 CertificateValidityPeriodValue              = $getValue.certificateValidityPeriodValue
                 KeyStorageProvider                          = $getValue.keyStorageProvider

@@ -197,31 +197,6 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
             Write-Verbose "An Intune MacOS Lob App with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
 
             #region complex types
-            $complexCategories = @()
-            foreach ($category in $instance.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-
-            $complexChildApps = @()
-            foreach ($childApp in $instance.childApps)
-            {
-                $myChildApp = [ordered]@{}
-                $myChildApp.Add('BundleId', $childApp.bundleId)
-                $myChildApp.Add('BuildNumber', $childApp.buildNumber)
-                $myChildApp.Add('VersionNumber', $childApp.versionNumber)
-                $complexChildApps += $myChildApp
-            }
-
-            $complexLargeIcon = [ordered]@{}
-            if ($null -ne $instance.LargeIcon.Value)
-            {
-                $complexLargeIcon.Add('Type', $instance.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $instance.LargeIcon.Value)
-            }
 
             $complexMinimumSupportedOperatingSystem = [ordered]@{}
             if ($null -ne $instance.minimumSupportedOperatingSystem)
@@ -238,8 +213,8 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
                 Id                              = $instance.Id
                 BundleId                        = $instance.bundleId
                 BuildNumber                     = $instance.buildNumber
-                Categories                      = $complexCategories
-                ChildApps                       = $complexChildApps
+                Categories                      = $this.GetComplexValue($instance, 'Categories')
+                ChildApps                       = $this.GetComplexValue($instance, 'ChildApps')
                 Description                     = $instance.Description
                 Developer                       = $instance.Developer
                 DisplayName                     = $instance.DisplayName
@@ -247,7 +222,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCResourceBase
                 InformationUrl                  = $instance.InformationUrl
                 IsFeatured                      = $instance.IsFeatured
                 InstallAsManaged                = $instance.installAsManaged
-                LargeIcon                       = $complexLargeIcon
+                LargeIcon                       = $this.GetComplexValue($instance, 'LargeIcon')
                 MinimumSupportedOperatingSystem = $complexMinimumSupportedOperatingSystem
                 Notes                           = $instance.Notes
                 Owner                           = $instance.Owner

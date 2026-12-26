@@ -121,16 +121,6 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
-            $ScannerAgentValue = $null
-            if ($null -ne $instance.scannerAgent)
-            {
-                $ScannerAgentValue = @{
-                    id          = $instance.scannerAgent.id
-                    machineId   = $instance.scannerAgent.machineId
-                    machineName = $instance.scannerAgent.machineName
-                }
-            }
-
             # This property cannot be retrieve, nor changed once set.
             $ScanAuthenticationParamsValue = $null
             if ($null -ne $instance.scanAuthenticationParams)
@@ -165,7 +155,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 Target                   = $instance.Target
                 IsActive                 = $instance.isActive
                 ScanType                 = $instance.scanType
-                ScannerAgent             = $ScannerAgentValue
+                ScannerAgent             = $this.GetComplexValue($instance, 'ScannerAgent')
                 ScanAuthenticationParams = $ScanAuthenticationParamsValue
                 Ensure                   = 'Present'
             }

@@ -182,27 +182,9 @@ class IntuneMobileAppsMicrosoftEdge : M365DSCResourceBase
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Mobile Apps Microsoft Edge with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
 
-            #region resource generator code
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
-                Categories            = $complexCategories
+                Categories            = $this.GetComplexValue($getValue, 'Categories')
                 Channel               = $getValue.channel
                 DisplayLanguageLocale = $getValue.displayLanguageLocale
                 Description           = $getValue.Description
@@ -210,7 +192,7 @@ class IntuneMobileAppsMicrosoftEdge : M365DSCResourceBase
                 DisplayName           = $getValue.DisplayName
                 InformationUrl        = $getValue.InformationUrl
                 IsFeatured            = $getValue.IsFeatured
-                LargeIcon             = $complexLargeIcon
+                LargeIcon             = $this.GetComplexValue($getValue, 'LargeIcon')
                 Notes                 = $getValue.Notes
                 Owner                 = $getValue.Owner
                 PrivacyInformationUrl = $getValue.PrivacyInformationUrl

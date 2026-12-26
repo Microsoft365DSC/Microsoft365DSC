@@ -178,28 +178,8 @@ class PlacesRoom : M365DSCResourceBase
 
             $parent = $this.GetParent($getValue.ParentId)
 
-            $complexAddress = [ordered]@{}
-            $complexAddress.Add('City', $getValue.Address.city)
-            $complexAddress.Add('CountryOrRegion', $getValue.Address.countryOrRegion)
-            $complexAddress.Add('PostalCode', $getValue.Address.postalCode)
-            $complexAddress.Add('State', $getValue.Address.state)
-            $complexAddress.Add('Street', $getValue.Address.street)
-            if ($complexAddress.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexAddress = $null
-            }
-
-            $complexGeoCoordinates = [ordered]@{}
-            $complexGeoCoordinates.Add('Altitude', $getValue.GeoCoordinates.altitude)
-            $complexGeoCoordinates.Add('Latitude', $getValue.GeoCoordinates.latitude)
-            $complexGeoCoordinates.Add('Longitude', $getValue.GeoCoordinates.longitude)
-            if ($complexGeoCoordinates.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexGeoCoordinates = $null
-            }
-
             $result = @{
-                Address                = $complexAddress
+                Address                = $this.GetComplexValue($getValue, 'Address')
                 AudioDeviceName        = $getValue.AudioDeviceName
                 Building               = $getValue.Building
                 Capacity               = $getValue.Capacity
@@ -208,7 +188,7 @@ class PlacesRoom : M365DSCResourceBase
                 EmailAddress           = $getValue.EmailAddress
                 FloorLabel             = $getValue.FloorLabel
                 FloorNumber            = $getValue.FloorNumber
-                GeoCoordinates         = $complexGeoCoordinates
+                GeoCoordinates         = $this.GetComplexValue($getValue, 'GeoCoordinates')
                 IsTeamsEnabled         = $getValue.IsTeamsEnabled
                 IsWheelChairAccessible = $getValue.IsWheelChairAccessible
                 Label                  = $getValue.Label

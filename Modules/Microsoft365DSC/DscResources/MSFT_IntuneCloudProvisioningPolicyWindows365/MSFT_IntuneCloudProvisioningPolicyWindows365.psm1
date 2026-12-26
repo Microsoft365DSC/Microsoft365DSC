@@ -193,66 +193,16 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
                 $complexAutopatch = $null
             }
 
-            $complexAutopilotConfiguration = @{}
-            $complexAutopilotConfiguration.Add('ApplicationTimeoutInMinutes', $getValue.AutopilotConfiguration.applicationTimeoutInMinutes)
-            $complexAutopilotConfiguration.Add('DevicePreparationProfileId', $getValue.AutopilotConfiguration.devicePreparationProfileId)
-            $complexAutopilotConfiguration.Add('OnFailureDeviceAccessDenied', $getValue.AutopilotConfiguration.onFailureDeviceAccessDenied)
-            if ($complexAutopilotConfiguration.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexAutopilotConfiguration = $null
-            }
-
-            $complexDomainJoinConfigurations = @()
-            foreach ($currentDomainJoinConfigurations in $getValue.domainJoinConfigurations)
-            {
-                $myDomainJoinConfigurations = @{}
-                if ($null -ne $currentDomainJoinConfigurations.domainJoinType)
-                {
-                    $myDomainJoinConfigurations.Add('DomainJoinType', $currentDomainJoinConfigurations.domainJoinType)
-                }
-                $myDomainJoinConfigurations.Add('OnPremisesConnectionId', $currentDomainJoinConfigurations.onPremisesConnectionId)
-                if ($null -ne $currentDomainJoinConfigurations.regionGroup)
-                {
-                    $myDomainJoinConfigurations.Add('RegionGroup', $currentDomainJoinConfigurations.regionGroup)
-                }
-                $myDomainJoinConfigurations.Add('RegionName', $currentDomainJoinConfigurations.regionName)
-                if ($null -ne $currentDomainJoinConfigurations.type)
-                {
-                    $myDomainJoinConfigurations.Add('Type', $currentDomainJoinConfigurations.type)
-                }
-                if ($null -ne $currentDomainJoinConfigurations.geographicLocationType)
-                {
-                    $myDomainJoinConfigurations.Add('GeographicLocationType', $currentDomainJoinConfigurations.geographicLocationType)
-                }
-                if ($myDomainJoinConfigurations.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexDomainJoinConfigurations += $myDomainJoinConfigurations
-                }
-            }
-
-            $complexWindowsSetting = @{}
-            $complexWindowsSetting.Add('Locale', $getValue.WindowsSetting.locale)
-            if ($complexWindowsSetting.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexWindowsSetting = $null
-            }
-
-            $complexWindowsSettings = @{}
-            $complexWindowsSettings.Add('Language', $getValue.WindowsSettings.language)
-            if ($complexWindowsSettings.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexWindowsSettings = $null
-            }
             #endregion
 
             $results = @{
                 #region resource generator code
                 Autopatch                = $complexAutopatch
-                AutopilotConfiguration   = $complexAutopilotConfiguration
+                AutopilotConfiguration   = $this.GetComplexValue($getValue, 'AutopilotConfiguration')
                 CloudPcNamingTemplate    = $getValue.CloudPcNamingTemplate
                 Description              = $getValue.Description
                 DisplayName              = $getValue.DisplayName
-                DomainJoinConfigurations = $complexDomainJoinConfigurations
+                DomainJoinConfigurations = $this.GetComplexValue($getValue, 'DomainJoinConfigurations')
                 EnableSingleSignOn       = $getValue.EnableSingleSignOn
                 ImageDisplayName         = $getValue.ImageDisplayName
                 ImageId                  = $getValue.ImageId
@@ -261,8 +211,8 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
                 ProvisioningType         = $getValue.ProvisioningType
                 ScopeIds                 = $getValue.ScopeIds
                 UserExperienceType       = $getValue.UserExperienceType
-                WindowsSetting           = $complexWindowsSetting
-                WindowsSettings          = $complexWindowsSettings
+                WindowsSetting           = $this.GetComplexValue($getValue, 'WindowsSetting')
+                WindowsSettings          = $this.GetComplexValue($getValue, 'WindowsSettings')
                 Id                       = $getValue.Id
                 Ensure                   = 'Present'
                 #endregion

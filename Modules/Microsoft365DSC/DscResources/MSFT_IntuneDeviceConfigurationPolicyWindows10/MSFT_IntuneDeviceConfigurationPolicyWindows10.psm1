@@ -1315,64 +1315,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
             Write-Verbose -Message "An Intune Device Configuration Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
 
             #region resource generator code
-            $complexDefenderDetectedMalwareActions = [ordered]@{}
-            if ($null -ne $getValue.defenderDetectedMalwareActions.highSeverity)
-            {
-                $complexDefenderDetectedMalwareActions.Add('HighSeverity', $getValue.defenderDetectedMalwareActions.highSeverity)
-            }
-            if ($null -ne $getValue.defenderDetectedMalwareActions.lowSeverity)
-            {
-                $complexDefenderDetectedMalwareActions.Add('LowSeverity', $getValue.defenderDetectedMalwareActions.lowSeverity)
-            }
-            if ($null -ne $getValue.defenderDetectedMalwareActions.moderateSeverity)
-            {
-                $complexDefenderDetectedMalwareActions.Add('ModerateSeverity', $getValue.defenderDetectedMalwareActions.moderateSeverity)
-            }
-            if ($null -ne $getValue.defenderDetectedMalwareActions.severeSeverity)
-            {
-                $complexDefenderDetectedMalwareActions.Add('SevereSeverity', $getValue.defenderDetectedMalwareActions.severeSeverity)
-            }
-            if ($complexDefenderDetectedMalwareActions.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDefenderDetectedMalwareActions = $null
-            }
-
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
-
-            $complexEdgeHomeButtonConfiguration = [ordered]@{}
-            $complexEdgeHomeButtonConfiguration.Add('HomeButtonCustomURL', $getValue.edgeHomeButtonConfiguration.homeButtonCustomURL)
-            if ($null -ne $getValue.edgeHomeButtonConfiguration.'@odata.type')
-            {
-                $complexEdgeHomeButtonConfiguration.Add('odataType', $getValue.edgeHomeButtonConfiguration.'@odata.type')
-            }
-            if ($complexEdgeHomeButtonConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexEdgeHomeButtonConfiguration = $null
-            }
-
-            $complexEdgeSearchEngine = [ordered]@{}
-            if ($null -ne $getValue.edgeSearchEngine.edgeSearchEngineType)
-            {
-                $complexEdgeSearchEngine.Add('EdgeSearchEngineType', $getValue.edgeSearchEngine.edgeSearchEngineType)
-            }
-            $complexEdgeSearchEngine.Add('EdgeSearchEngineOpenSearchXmlUrl', $getValue.edgeSearchEngine.edgeSearchEngineOpenSearchXmlUrl)
-            if ($null -ne $getValue.edgeSearchEngine.'@odata.type')
-            {
-                $complexEdgeSearchEngine.Add('odataType', $getValue.edgeSearchEngine.'@odata.type')
-            }
-            if ($complexEdgeSearchEngine.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexEdgeSearchEngine = $null
-            }
-
-            $complexNetworkProxyServer = [ordered]@{}
-            $complexNetworkProxyServer.Add('Address', $getValue.networkProxyServer.address)
-            $complexNetworkProxyServer.Add('Exceptions', $getValue.networkProxyServer.exceptions)
-            $complexNetworkProxyServer.Add('UseForLocalAddresses', $getValue.networkProxyServer.useForLocalAddresses)
-            if ($complexNetworkProxyServer.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexNetworkProxyServer = $null
-            }
 
             $complexWindows10AppsForceUpdateSchedule = [ordered]@{}
             if ($null -ne $getValue.windows10AppsForceUpdateSchedule.recurrence)
@@ -1441,7 +1384,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 DefenderCloudExtendedTimeout                          = $getValue.defenderCloudExtendedTimeout
                 DefenderCloudExtendedTimeoutInSeconds                 = $getValue.defenderCloudExtendedTimeoutInSeconds
                 DefenderDaysBeforeDeletingQuarantinedMalware          = $getValue.defenderDaysBeforeDeletingQuarantinedMalware
-                DefenderDetectedMalwareActions                        = $complexDefenderDetectedMalwareActions
+                DefenderDetectedMalwareActions                        = $this.GetComplexValue($getValue, 'DefenderDetectedMalwareActions')
                 DefenderDisableCatchupFullScan                        = $getValue.defenderDisableCatchupFullScan
                 DefenderDisableCatchupQuickScan                       = $getValue.defenderDisableCatchupQuickScan
                 DefenderFileExtensionsToExclude                       = $getValue.defenderFileExtensionsToExclude
@@ -1511,7 +1454,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 EdgeFavoritesBarVisibility                            = $getValue.edgeFavoritesBarVisibility
                 EdgeFavoritesListLocation                             = $getValue.edgeFavoritesListLocation
                 EdgeFirstRunUrl                                       = $getValue.edgeFirstRunUrl
-                EdgeHomeButtonConfiguration                           = $complexEdgeHomeButtonConfiguration
+                EdgeHomeButtonConfiguration                           = $this.GetComplexValue($getValue, 'EdgeHomeButtonConfiguration')
                 EdgeHomeButtonConfigurationEnabled                    = $getValue.edgeHomeButtonConfigurationEnabled
                 EdgeHomepageUrls                                      = $getValue.edgeHomepageUrls
                 EdgeKioskModeRestriction                              = $getValue.edgeKioskModeRestriction
@@ -1521,7 +1464,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 EdgePreventCertificateErrorOverride                   = $getValue.edgePreventCertificateErrorOverride
                 EdgeRequiredExtensionPackageFamilyNames               = $getValue.edgeRequiredExtensionPackageFamilyNames
                 EdgeRequireSmartScreen                                = $getValue.edgeRequireSmartScreen
-                EdgeSearchEngine                                      = $complexEdgeSearchEngine
+                EdgeSearchEngine                                      = $this.GetComplexValue($getValue, 'EdgeSearchEngine')
                 EdgeSendIntranetTrafficToInternetExplorer             = $getValue.edgeSendIntranetTrafficToInternetExplorer
                 EdgeShowMessageWhenOpeningInternetExplorerSites       = $getValue.edgeShowMessageWhenOpeningInternetExplorerSites
                 EdgeSyncFavoritesWithInternetExplorer                 = $getValue.edgeSyncFavoritesWithInternetExplorer
@@ -1562,7 +1505,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 NetworkProxyApplySettingsDeviceWide                   = $getValue.networkProxyApplySettingsDeviceWide
                 NetworkProxyAutomaticConfigurationUrl                 = $getValue.networkProxyAutomaticConfigurationUrl
                 NetworkProxyDisableAutoDetect                         = $getValue.networkProxyDisableAutoDetect
-                NetworkProxyServer                                    = $complexNetworkProxyServer
+                NetworkProxyServer                                    = $this.GetComplexValue($getValue, 'NetworkProxyServer')
                 NfcBlocked                                            = $getValue.nfcBlocked
                 OneDriveDisableFileSync                               = $getValue.oneDriveDisableFileSync
                 PasswordBlockSimple                                   = $getValue.passwordBlockSimple

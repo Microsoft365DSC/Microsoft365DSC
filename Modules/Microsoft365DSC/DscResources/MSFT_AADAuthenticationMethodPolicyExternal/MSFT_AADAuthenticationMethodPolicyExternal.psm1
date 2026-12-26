@@ -119,16 +119,11 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
 
             $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets
 
-            $complexOpenIdConnectSetting = @{
-                clientId     = $getValue.OpenIdConnectSetting.ClientId
-                discoveryUrl = $getValue.OpenIdConnectSetting.DiscoveryUrl
-            }
-
             $results = @{
                 #region resource generator code
                 ExcludeTargets       = $complexExcludeTargets
                 IncludeTargets       = $complexincludeTargets
-                OpenIdConnectSetting = $complexOpenIdConnectSetting
+                OpenIdConnectSetting = $this.GetComplexValue($getValue, 'OpenIdConnectSetting')
                 State                = $getValue.State
                 AppId                = $getValue.appId
                 DisplayName          = $getValue.displayName

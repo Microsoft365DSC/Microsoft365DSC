@@ -229,48 +229,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
                     -ErrorAction SilentlyContinue
             }
 
-
             Write-Verbose -Message "Found Intune Mobile Apps Win32 Catalog App for Windows10 with Id {$($this.Id)}"
-
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-
-            $complexInstallExperience = [ordered]@{}
-            $complexInstallExperience.Add('DeviceRestartBehavior', $getValue.installExperience.deviceRestartBehavior)
-            $complexInstallExperience.Add('InUseBehavior', $getValue.installExperience.inUseBehavior)
-            $complexInstallExperience.Add('MaxRunTimeInMinutes', $getValue.installExperience.maxRunTimeInMinutes)
-            $complexInstallExperience.Add('RunAsAccount', $getValue.installExperience.runAsAccount)
-            if ($complexInstallExperience.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexInstallExperience = $null
-            }
-
-            $complexLargeIcon = [ordered]@{}
-            $complexLargeIcon.Add('Type', $getValue.LargeIcon.type)
-            $complexLargeIcon.Add('Value', $getValue.LargeIcon.value)
-            if ($complexLargeIcon.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexLargeIcon = $null
-            }
-
-            $complexMsiInformation = [ordered]@{}
-            $complexMsiInformation.Add('PackageType', $getValue.msiInformation.packageType)
-            $complexMsiInformation.Add('ProductCode', $getValue.msiInformation.productCode)
-            $complexMsiInformation.Add('ProductName', $getValue.msiInformation.productName)
-            $complexMsiInformation.Add('ProductVersion', $getValue.msiInformation.productVersion)
-            $complexMsiInformation.Add('Publisher', $getValue.msiInformation.publisher)
-            $complexMsiInformation.Add('RequiresReboot', $getValue.msiInformation.requiresReboot)
-            $complexMsiInformation.Add('UpgradeCode', $getValue.msiInformation.upgradeCode)
-            if ($complexMsiInformation.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMsiInformation = $null
-            }
 
             $complexReturnCodes = @()
             foreach ($currentReturnCodes in $getValue.returnCodes)
@@ -320,7 +279,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
             $result = @{
                 AllowAvailableUninstall        = $getValue.allowAvailableUninstall
                 AllowedArchitectures           = $getValue.allowedArchitectures
-                Categories                     = $complexCategories
+                Categories                     = $this.GetComplexValue($getValue, 'Categories')
                 Description                    = $getValue.Description
                 Developer                      = $getValue.Developer
                 DisplayName                    = $getValue.DisplayName
@@ -329,16 +288,16 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
                 Id                             = $getValue.Id
                 InformationUrl                 = $getValue.InformationUrl
                 InstallCommandLine             = $getValue.installCommandLine
-                InstallExperience              = $complexInstallExperience
+                InstallExperience              = $this.GetComplexValue($getValue, 'InstallExperience')
                 IsFeatured                     = $getValue.IsFeatured
-                LargeIcon                      = $complexLargeIcon
+                LargeIcon                      = $this.GetComplexValue($getValue, 'LargeIcon')
                 MinimumCpuSpeedInMHz           = $getValue.minimumCpuSpeedInMHz
                 MinimumFreeDiskSpaceInMB       = $getValue.minimumFreeDiskSpaceInMB
                 MinimumMemoryInMB              = $getValue.minimumMemoryInMB
                 MinimumNumberOfProcessors      = $getValue.minimumNumberOfProcessors
                 MinimumSupportedWindowsRelease = $getValue.minimumSupportedWindowsRelease
                 MobileAppCatalogPackageId      = $getValue.mobileAppCatalogPackageId
-                MsiInformation                 = $complexMsiInformation
+                MsiInformation                 = $this.GetComplexValue($getValue, 'MsiInformation')
                 Notes                          = $getValue.Notes
                 Owner                          = $getValue.Owner
                 PrivacyInformationUrl          = $getValue.PrivacyInformationUrl

@@ -123,15 +123,6 @@ class AADAuthorizationPolicy : M365DSCResourceBase
 
             $Policy = Get-MgBetaPolicyAuthorizationPolicy -ErrorAction Stop
 
-            $complexDefaultUserRolePermissions = @{
-                AllowedToCreateAgentIdentityBlueprints   = $Policy.DefaultUserRolePermissions.AllowedToCreateAgentIdentityBlueprints
-                AllowedToCreateApps                      = $Policy.DefaultUserRolePermissions.AllowedToCreateApps
-                AllowedToCreateSecurityGroups            = $Policy.DefaultUserRolePermissions.AllowedToCreateSecurityGroups
-                AllowedToCreateTenants                   = $Policy.DefaultUserRolePermissions.AllowedToCreateTenants
-                AllowedToReadBitlockerKeysForOwnedDevice = $Policy.DefaultUserRolePermissions.AllowedToReadBitlockerKeysForOwnedDevice
-                AllowedToReadOtherUsers                  = $Policy.DefaultUserRolePermissions.AllowedToReadOtherUsers
-            }
-
             $result = @{
                 IsSingleInstance                                  = 'Yes'
                 DisplayName                                       = $Policy.DisplayName
@@ -142,7 +133,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
                 AllowInvitesFrom                                  = $Policy.AllowInvitesFrom
                 AllowUserConsentForRiskyApps                      = $Policy.AllowUserConsentForRiskyApps
                 BlockMsolPowerShell                               = $Policy.BlockMsolPowerShell
-                DefaultUserRolePermissions                        = $complexDefaultUserRolePermissions
+                DefaultUserRolePermissions                        = $this.GetComplexValue($Policy, 'DefaultUserRolePermissions')
                 EnabledPreviewFeatures                            = $Policy.EnabledPreviewFeatures
                 PermissionGrantPolicyIdsAssignedToDefaultUserRole = $Policy.PermissionGrantPolicyIdsAssignedToDefaultUserRole
                 GuestUserRole                                     = $this.GetGuestUserRoleNameFromId($Policy.GuestUserRoleId)

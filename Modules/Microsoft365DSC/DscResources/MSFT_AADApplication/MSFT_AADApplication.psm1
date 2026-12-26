@@ -317,51 +317,6 @@ class AADApplication : M365DSCResourceBase
                 $complexAuthenticationBehaviors.RemoveUnverifiedEmailClaim = $AADApp.authenticationBehaviors.removeUnverifiedEmailClaim.ToString()
             }
 
-            $complexOptionalClaims = [ordered]@{}
-            $complexAccessToken = @()
-            foreach ($currentAccessToken in $AADApp.optionalClaims.accessToken)
-            {
-                $myAccessToken = [ordered]@{}
-                $myAccessToken.Add('Essential', $currentAccessToken.essential)
-                $myAccessToken.Add('Name', $currentAccessToken.name)
-                $myAccessToken.Add('Source', $currentAccessToken.source)
-                if ($myAccessToken.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAccessToken += $myAccessToken
-                }
-            }
-            $complexOptionalClaims.Add('AccessToken', $complexAccessToken)
-            $complexIdToken = @()
-            foreach ($currentIdToken in $AADApp.optionalClaims.idToken)
-            {
-                $myIdToken = [ordered]@{}
-                $myIdToken.Add('Essential', $currentIdToken.essential)
-                $myIdToken.Add('Name', $currentIdToken.name)
-                $myIdToken.Add('Source', $currentIdToken.source)
-                if ($myIdToken.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexIdToken += $myIdToken
-                }
-            }
-            $complexOptionalClaims.Add('IdToken', $complexIdToken)
-            $complexSaml2Token = @()
-            foreach ($currentSaml2Token in $AADApp.optionalClaims.saml2Token)
-            {
-                $mySaml2Token = [ordered]@{}
-                $mySaml2Token.Add('Essential', $currentSaml2Token.essential)
-                $mySaml2Token.Add('Name', $currentSaml2Token.name)
-                $mySaml2Token.Add('Source', $currentSaml2Token.source)
-                if ($mySaml2Token.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexSaml2Token += $mySaml2Token
-                }
-            }
-            $complexOptionalClaims.Add('Saml2Token', $complexSaml2Token)
-            if ($complexOptionalClaims.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexOptionalClaims = $null
-            }
-
             $complexApi = [ordered]@{}
             $complexPreAuthorizedApplications = @()
             foreach ($currentPreAuthorizedApplications in $AADApp.api.preAuthorizedApplications)
@@ -649,64 +604,11 @@ class AADApplication : M365DSCResourceBase
                 $TagsValue = $AADApp.Tags
             }
 
-            $complexInfoValue = $null
-            if ($null -ne $AADApp.Info)
-            {
-                $complexInfoValue = @{
-                    MarketingUrl        = $AADApp.Info.MarketingUrl
-                    PrivacyStatementUrl = $AADApp.Info.PrivacyStatementUrl
-                    SupportUrl          = $AADApp.Info.SupportUrl
-                    TermsOfServiceUrl   = $AADApp.Info.TermsOfServiceUrl
-                }
-            }
-
             $spaValue = $null
             if ($null -ne $AADApp.Spa -and $AADApp.Spa.RedirectUris.Length -gt 0)
             {
                 $spaValue = @{
                     RedirectUris = $AADApp.Spa.RedirectUris
-                }
-            }
-
-            $complexServicePrincipalLockConfiguration = $null
-            if ($null -ne $AADApp.servicePrincipalLockConfiguration)
-            {
-                $complexServicePrincipalLockConfiguration = @{
-                    AllProperties              = $AADApp.servicePrincipalLockConfiguration.allProperties
-                    CredentialsWithUsageSign   = $AADApp.servicePrincipalLockConfiguration.credentialsWithUsageSign
-                    CredentialsWithUsageVerify = $AADApp.servicePrincipalLockConfiguration.credentialsWithUsageVerify
-                    EnforcementScope           = $AADApp.servicePrincipalLockConfiguration.enforcementScope
-                    IdentifierUris             = $AADApp.servicePrincipalLockConfiguration.identifierUris
-                    IsEnabled                  = $AADApp.servicePrincipalLockConfiguration.isEnabled
-                    TokenEncryptionKeyId       = $AADApp.servicePrincipalLockConfiguration.tokenEncryptionKeyId
-                }
-            }
-
-            $complexRequestSignatureVerification = $null
-            if ($null -ne $AADApp.requestSignatureVerification)
-            {
-                $complexRequestSignatureVerification = @{
-                    AllowedWeakAlgorithms   = $AADApp.requestSignatureVerification.allowedWeakAlgorithms
-                    IsSignedRequestRequired = $AADApp.requestSignatureVerification.isSignedRequestRequired
-                }
-            }
-
-            $complexParentalControlSettings = $null
-            if ($null -ne $AADApp.parentalControlSettings)
-            {
-                $complexParentalControlSettings = @{
-                    CountriesBlockedForMinors = $AADApp.parentalControlSettings.countriesBlockedForMinors
-                    LegalAgeGroupRule         = $AADApp.parentalControlSettings.legalAgeGroupRule
-                }
-            }
-
-            $complexSignInAudienceRestrictions = $null
-            if ($null -ne $AADApp.signInAudienceRestrictions)
-            {
-                $complexSignInAudienceRestrictions = @{
-                    AllowedTenantIds    = $AADApp.signInAudienceRestrictions.allowedTenantIds
-                    IsHomeTenantAllowed = $AADApp.signInAudienceRestrictions.isHomeTenantAllowed
-                    odataType           = $AADApp.signInAudienceRestrictions.'@odata.type'
                 }
             }
 
@@ -724,7 +626,7 @@ class AADApplication : M365DSCResourceBase
                 GroupMembershipClaims             = $AADApp.GroupMembershipClaims
                 Homepage                          = $AADApp.web.HomepageUrl
                 IdentifierUris                    = $IdentifierUrisValue
-                Info                              = $complexInfoValue
+                Info                              = $this.GetComplexValue($AADApp, 'Info')
                 IsDeviceOnlyAuthSupported         = $AADApp.IsDeviceOnlyAuthSupported
                 IsDisabled                        = $AADApp.IsDisabled
                 IsFallbackPublicClient            = $IsFallbackPublicClientValue
@@ -736,20 +638,20 @@ class AADApplication : M365DSCResourceBase
                 Notes                             = $AADApp.Notes
                 ObjectId                          = $AADApp.Id
                 OnPremisesPublishing              = $onPremisesPublishingValue
-                OptionalClaims                    = $complexOptionalClaims
+                OptionalClaims                    = $this.GetComplexValue($AADApp, 'OptionalClaims')
                 Owners                            = $OwnersValues
-                ParentalControlSettings           = $complexParentalControlSettings
+                ParentalControlSettings           = $this.GetComplexValue($AADApp, 'ParentalControlSettings')
                 PasswordCredentials               = $complexPasswordCredentials
                 RequiredResourceAccess            = $permissionsObj
                 PublicClient                      = $isPublicClient
                 PublicClientRedirectUris          = $PublicClientRedirectUrisValue
                 ReplyURLs                         = $AADApp.web.RedirectUris
-                RequestSignatureVerification      = $complexRequestSignatureVerification
+                RequestSignatureVerification      = $this.GetComplexValue($AADApp, 'RequestSignatureVerification')
                 SamlMetadataUrl                   = $AADApp.SamlMetadataUrl
                 ServiceManagementReference        = $AADApp.ServiceManagementReference
-                ServicePrincipalLockConfiguration = $complexServicePrincipalLockConfiguration
+                ServicePrincipalLockConfiguration = $this.GetComplexValue($AADApp, 'ServicePrincipalLockConfiguration')
                 SignInAudience                    = $AADApp.SignInAudience
-                SignInAudienceRestrictions        = $complexSignInAudienceRestrictions
+                SignInAudienceRestrictions        = $this.GetComplexValue($AADApp, 'SignInAudienceRestrictions')
                 Spa                               = $spaValue
                 Tags                              = $TagsValue
                 TokenEncryptionKeyId              = $AADApp.TokenEncryptionKeyId

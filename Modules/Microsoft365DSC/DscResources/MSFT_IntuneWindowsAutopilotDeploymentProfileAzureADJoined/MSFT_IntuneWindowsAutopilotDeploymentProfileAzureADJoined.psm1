@@ -164,39 +164,6 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADJoined : M365DSCResourceBase
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Windows Autopilot Deployment Profile Azure AD Joined with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
 
-            #region resource generator code
-            $complexEnrollmentStatusScreenSettings = [ordered]@{}
-            $complexEnrollmentStatusScreenSettings.Add('AllowDeviceUseBeforeProfileAndAppInstallComplete', $getValue.EnrollmentStatusScreenSettings.allowDeviceUseBeforeProfileAndAppInstallComplete)
-            $complexEnrollmentStatusScreenSettings.Add('AllowDeviceUseOnInstallFailure', $getValue.EnrollmentStatusScreenSettings.allowDeviceUseOnInstallFailure)
-            $complexEnrollmentStatusScreenSettings.Add('AllowLogCollectionOnInstallFailure', $getValue.EnrollmentStatusScreenSettings.allowLogCollectionOnInstallFailure)
-            $complexEnrollmentStatusScreenSettings.Add('BlockDeviceSetupRetryByUser', $getValue.EnrollmentStatusScreenSettings.blockDeviceSetupRetryByUser)
-            $complexEnrollmentStatusScreenSettings.Add('CustomErrorMessage', $getValue.EnrollmentStatusScreenSettings.customErrorMessage)
-            $complexEnrollmentStatusScreenSettings.Add('HideInstallationProgress', $getValue.EnrollmentStatusScreenSettings.hideInstallationProgress)
-            $complexEnrollmentStatusScreenSettings.Add('InstallProgressTimeoutInMinutes', $getValue.EnrollmentStatusScreenSettings.installProgressTimeoutInMinutes)
-            if ($complexEnrollmentStatusScreenSettings.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexEnrollmentStatusScreenSettings = $null
-            }
-
-            $complexOutOfBoxExperienceSetting = [ordered]@{}
-            if ($null -ne $getValue.OutOfBoxExperienceSetting.deviceUsageType)
-            {
-                $complexOutOfBoxExperienceSetting.Add('DeviceUsageType', $getValue.OutOfBoxExperienceSetting.deviceUsageType)
-            }
-            $complexOutOfBoxExperienceSetting.Add('EscapeLinkHidden', $getValue.OutOfBoxExperienceSetting.escapeLinkHidden)
-            $complexOutOfBoxExperienceSetting.Add('EulaHidden', $getValue.OutOfBoxExperienceSetting.eulaHidden)
-            $complexOutOfBoxExperienceSetting.Add('KeyboardSelectionPageSkipped', $getValue.OutOfBoxExperienceSetting.keyboardSelectionPageSkipped)
-            $complexOutOfBoxExperienceSetting.Add('PrivacySettingsHidden', $getValue.OutOfBoxExperienceSetting.privacySettingsHidden)
-            if ($null -ne $getValue.OutOfBoxExperienceSetting.userType)
-            {
-                $complexOutOfBoxExperienceSetting.Add('UserType', $getValue.OutOfBoxExperienceSetting.userType)
-            }
-            if ($complexOutOfBoxExperienceSetting.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexOutOfBoxExperienceSetting = $null
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
                 Description                    = $getValue.Description
@@ -204,11 +171,11 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADJoined : M365DSCResourceBase
                 DeviceType                     = $getValue.DeviceType
                 DisplayName                    = $getValue.DisplayName
                 PreprovisioningAllowed         = $getValue.PreprovisioningAllowed
-                EnrollmentStatusScreenSettings = $complexEnrollmentStatusScreenSettings
+                EnrollmentStatusScreenSettings = $this.GetComplexValue($getValue, 'EnrollmentStatusScreenSettings')
                 HardwareHashExtractionEnabled  = $getValue.HardwareHashExtractionEnabled
                 Locale                         = $getValue.Locale
                 ManagementServiceAppId         = $getValue.ManagementServiceAppId
-                OutOfBoxExperienceSetting      = $complexOutOfBoxExperienceSetting
+                OutOfBoxExperienceSetting      = $this.GetComplexValue($getValue, 'OutOfBoxExperienceSetting')
                 Id                             = $getValue.Id
                 RoleScopeTagIds                = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Ensure                         = 'Present'

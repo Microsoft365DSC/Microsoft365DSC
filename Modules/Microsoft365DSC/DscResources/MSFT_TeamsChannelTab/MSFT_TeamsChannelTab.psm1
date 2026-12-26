@@ -174,23 +174,13 @@ class TeamsChannelTab : M365DSCResourceBase
                 $tabInstance = $this.ExportedInstance
             }
 
-            $complexConfiguration = [ordered]@{}
-            $complexConfiguration.Add('ContentUrl', $tabInstance.configuration.contentUrl)
-            $complexConfiguration.Add('EntityId', $tabInstance.configuration.entityId)
-            $complexConfiguration.Add('RemoveUrl', $tabInstance.configuration.removeUrl)
-            $complexConfiguration.Add('WebsiteUrl', $tabInstance.configuration.websiteUrl)
-            if ($complexConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexConfiguration = $null
-            }
-
             $result = @{
                 DisplayName    = $tabInstance.DisplayName
                 TeamName       = $this.TeamName
                 TeamId         = $teamInstance.Id
                 ChannelName    = $channelInstance.DisplayName
                 SortOrderIndex = $tabInstance.SortOrderIndex
-                Configuration  = $complexConfiguration
+                Configuration  = $this.GetComplexValue($tabInstance, 'Configuration')
                 TeamsApp       = $tabInstance.teamsApp.id
                 Ensure         = 'Present'
             }

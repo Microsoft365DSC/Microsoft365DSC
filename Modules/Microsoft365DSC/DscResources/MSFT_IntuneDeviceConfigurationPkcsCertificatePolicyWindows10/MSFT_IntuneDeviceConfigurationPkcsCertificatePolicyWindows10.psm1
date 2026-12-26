@@ -196,35 +196,6 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyWindows10 : M365DSCResourceB
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Device Configuration Pkcs Certificate Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
 
-            #region resource generator code
-            $complexCustomSubjectAlternativeNames = @()
-            foreach ($currentcustomSubjectAlternativeNames in $getValue.customSubjectAlternativeNames)
-            {
-                $mycustomSubjectAlternativeNames = [ordered]@{}
-                $mycustomSubjectAlternativeNames.Add('Name', $currentcustomSubjectAlternativeNames.name)
-                if ($null -ne $currentcustomSubjectAlternativeNames.sanType)
-                {
-                    $mycustomSubjectAlternativeNames.Add('SanType', $currentcustomSubjectAlternativeNames.sanType)
-                }
-                if ($mycustomSubjectAlternativeNames.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCustomSubjectAlternativeNames += $mycustomSubjectAlternativeNames
-                }
-            }
-
-            $complexExtendedKeyUsages = @()
-            foreach ($currentextendedKeyUsages in $getValue.extendedKeyUsages)
-            {
-                $myextendedKeyUsages = [ordered]@{}
-                $myextendedKeyUsages.Add('Name', $currentextendedKeyUsages.name)
-                $myextendedKeyUsages.Add('ObjectIdentifier', $currentextendedKeyUsages.objectIdentifier)
-                if ($myextendedKeyUsages.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExtendedKeyUsages += $myextendedKeyUsages
-                }
-            }
-            #endregion
-
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
             $results = @{
@@ -233,8 +204,8 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyWindows10 : M365DSCResourceB
                 CertificateTemplateName                     = $getValue.certificateTemplateName
                 CertificationAuthority                      = $getValue.certificationAuthority
                 CertificationAuthorityName                  = $getValue.certificationAuthorityName
-                CustomSubjectAlternativeNames               = $complexCustomSubjectAlternativeNames
-                ExtendedKeyUsages                           = $complexExtendedKeyUsages
+                CustomSubjectAlternativeNames               = $this.GetComplexValue($getValue, 'CustomSubjectAlternativeNames')
+                ExtendedKeyUsages                           = $this.GetComplexValue($getValue, 'ExtendedKeyUsages')
                 SubjectAlternativeNameFormatString          = $getValue.subjectAlternativeNameFormatString
                 SubjectNameFormatString                     = $getValue.subjectNameFormatString
                 CertificateValidityPeriodScale              = $getValue.certificateValidityPeriodScale

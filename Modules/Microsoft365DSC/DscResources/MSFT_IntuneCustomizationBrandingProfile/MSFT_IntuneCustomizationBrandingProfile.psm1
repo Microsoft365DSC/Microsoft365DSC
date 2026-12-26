@@ -275,15 +275,6 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 $complexLightBackgroundLogo = $null
             }
 
-            $complexThemeColor = [ordered]@{}
-            $complexThemeColor.Add('B', $getValue.ThemeColor.b)
-            $complexThemeColor.Add('G', $getValue.ThemeColor.g)
-            $complexThemeColor.Add('R', $getValue.ThemeColor.r)
-            if ($complexThemeColor.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexThemeColor = $null
-            }
-
             $complexThemeColorLogo = [ordered]@{}
             $complexThemeColorLogo.Add('Type', $themeColorLogoResponse.type)
             $complexThemeColorLogo.Add('Value', $themeColorLogoResponse.value)
@@ -323,7 +314,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 ShowDisplayNameNextToLogo      = $getValue.ShowDisplayNameNextToLogo
                 ShowLogo                       = $getValue.ShowLogo
                 ShowOfficeWebApps              = $getValue.ShowOfficeWebApps
-                ThemeColor                     = $complexThemeColor
+                ThemeColor                     = $this.GetComplexValue($getValue, 'ThemeColor')
                 ThemeColorLogo                 = $complexThemeColorLogo
                 Id                             = $getValue.Id
                 Ensure                         = 'Present'

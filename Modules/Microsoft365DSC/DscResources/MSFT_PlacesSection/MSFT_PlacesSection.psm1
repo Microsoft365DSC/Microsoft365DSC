@@ -147,20 +147,11 @@ class PlacesSection : M365DSCResourceBase
 
             $parentFloor = $this.GetFloor($getValue.ParentId)
 
-            $complexGeoCoordinates = [ordered]@{}
-            $complexGeoCoordinates.Add('Altitude', $getValue.GeoCoordinates.altitude)
-            $complexGeoCoordinates.Add('Latitude', $getValue.GeoCoordinates.latitude)
-            $complexGeoCoordinates.Add('Longitude', $getValue.GeoCoordinates.longitude)
-            if ($complexGeoCoordinates.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexGeoCoordinates = $null
-            }
-
             $result = @{
                 Building               = $parentFloor.Building
                 DisplayName            = $getValue.DisplayName
                 Floor                  = $parentFloor.DisplayName
-                GeoCoordinates         = $complexGeoCoordinates
+                GeoCoordinates         = $this.GetComplexValue($getValue, 'GeoCoordinates')
                 Id                     = $getValue.Id
                 IsWheelChairAccessible = $getValue.IsWheelChairAccessible
                 Label                  = $getValue.Label
