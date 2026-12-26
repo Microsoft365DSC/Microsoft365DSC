@@ -120,19 +120,6 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
             Write-Verbose -Message "An Azure AD Authentication Method Policy Fido2 with Id {$($resolvedId)} was found."
 
             #region resource generator code
-            Write-Verbose 'Processing KeyRestrictions'
-            $complexKeyRestrictions = [ordered]@{}
-            $complexKeyRestrictions.Add('AaGuids', $getValue.keyRestrictions.aaGuids)
-            if ($null -ne $getValue.keyRestrictions.enforcementType)
-            {
-                $complexKeyRestrictions.Add('EnforcementType', $getValue.keyRestrictions.enforcementType)
-            }
-            $complexKeyRestrictions.Add('IsEnforced', $getValue.keyRestrictions.isEnforced)
-            if ($complexKeyRestrictions.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexKeyRestrictions = $null
-            }
-
             Write-Verbose 'Processing ExcludeTargets'
             $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.excludeTargets -AdditionalProperties @('IsRegistrationRequired', 'AllowedPasskeyProfiles')
             #endregion
@@ -184,7 +171,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
                 #region resource generator code
                 IsAttestationEnforced            = $getValue.isAttestationEnforced
                 IsSelfServiceRegistrationAllowed = $getValue.isSelfServiceRegistrationAllowed
-                KeyRestrictions                  = $complexKeyRestrictions
+                KeyRestrictions                  = $this.GetComplexValue($getValue, 'KeyRestrictions')
                 ExcludeTargets                   = $complexExcludeTargets
                 IncludeTargets                   = $complexIncludeTargets
                 PasskeyProfiles                  = $complexPasskeyProfiles

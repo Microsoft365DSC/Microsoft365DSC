@@ -164,24 +164,6 @@ class PlacesDesk : M365DSCResourceBase
 
             $parent = $this.GetSection($getValue.ParentId)
 
-            $complexGeoCoordinates = [ordered]@{}
-            $complexGeoCoordinates.Add('Altitude', $getValue.GeoCoordinates.altitude)
-            $complexGeoCoordinates.Add('Latitude', $getValue.GeoCoordinates.latitude)
-            $complexGeoCoordinates.Add('Longitude', $getValue.GeoCoordinates.longitude)
-            if ($complexGeoCoordinates.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexGeoCoordinates = $null
-            }
-
-            $complexMode = [ordered]@{}
-            $complexMode.Add('AssignedUserEmailAddress', $getValue.Mode.assignedUserEmailAddress)
-            $complexMode.Add('odataType', $getValue.Mode.'@odata.type')
-            $complexMode.Add('Reason', $getValue.Mode.reason)
-            if ($complexMode.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMode = $null
-            }
-
             $currentHeightAdjustableState = $getValue.HeightAdjustableState
             if ($currentHeightAdjustableState -eq 'unknown')
             {
@@ -193,12 +175,12 @@ class PlacesDesk : M365DSCResourceBase
                 DisplayDeviceName      = $getValue.DisplayDeviceName
                 DisplayName            = $getValue.DisplayName
                 Floor                  = $parent.Floor
-                GeoCoordinates         = $complexGeoCoordinates
+                GeoCoordinates         = $this.GetComplexValue($getValue, 'GeoCoordinates')
                 HeightAdjustableState  = $currentHeightAdjustableState
                 Id                     = $getValue.Id
                 IsWheelChairAccessible = $getValue.IsWheelChairAccessible
                 Label                  = $getValue.Label
-                Mode                   = $complexMode
+                Mode                   = $this.GetComplexValue($getValue, 'Mode')
                 Phone                  = $getValue.Phone
                 Section                = $parent.DisplayName
                 Tags                   = $getValue.Tags

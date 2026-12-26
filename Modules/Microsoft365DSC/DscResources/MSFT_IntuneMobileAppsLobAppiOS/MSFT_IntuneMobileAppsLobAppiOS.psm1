@@ -190,60 +190,14 @@ class IntuneMobileAppsLobAppiOS : M365DSCResourceBase
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Mobile Apps Lob App iOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
 
-            #region resource generator code
-            $complexApplicableDeviceType = [ordered]@{}
-            $complexApplicableDeviceType.Add('IPad', $getValue.applicableDeviceType.iPad)
-            $complexApplicableDeviceType.Add('IPhoneAndIPod', $getValue.applicableDeviceType.iPhoneAndIPod)
-            if ($complexApplicableDeviceType.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexApplicableDeviceType = $null
-            }
-
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-
-            $complexMinimumSupportedOperatingSystem = [ordered]@{}
-            $complexMinimumSupportedOperatingSystem.Add('V8_0', $getValue.minimumSupportedOperatingSystem.v8_0)
-            $complexMinimumSupportedOperatingSystem.Add('V9_0', $getValue.minimumSupportedOperatingSystem.v9_0)
-            $complexMinimumSupportedOperatingSystem.Add('V10_0', $getValue.minimumSupportedOperatingSystem.v10_0)
-            $complexMinimumSupportedOperatingSystem.Add('V11_0', $getValue.minimumSupportedOperatingSystem.v11_0)
-            $complexMinimumSupportedOperatingSystem.Add('V12_0', $getValue.minimumSupportedOperatingSystem.v12_0)
-            $complexMinimumSupportedOperatingSystem.Add('V13_0', $getValue.minimumSupportedOperatingSystem.v13_0)
-            $complexMinimumSupportedOperatingSystem.Add('V14_0', $getValue.minimumSupportedOperatingSystem.v14_0)
-            $complexMinimumSupportedOperatingSystem.Add('V15_0', $getValue.minimumSupportedOperatingSystem.v15_0)
-            $complexMinimumSupportedOperatingSystem.Add('V16_0', $getValue.minimumSupportedOperatingSystem.v16_0)
-            $complexMinimumSupportedOperatingSystem.Add('V17_0', $getValue.minimumSupportedOperatingSystem.v17_0)
-            $complexMinimumSupportedOperatingSystem.Add('V18_0', $getValue.minimumSupportedOperatingSystem.v18_0)
-            $complexMinimumSupportedOperatingSystem.Add('V26_0', $getValue.minimumSupportedOperatingSystem.v26_0)
-            $complexMinimumSupportedOperatingSystem.Add('V27_0', $getValue.minimumSupportedOperatingSystem.v27_0)
-            if ($complexMinimumSupportedOperatingSystem.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMinimumSupportedOperatingSystem = $null
-            }
-
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
                 AppleDeviceAppDeliveryProtocolType = $getValue.appleDeviceAppDeliveryProtocolType
-                ApplicableDeviceType               = $complexApplicableDeviceType
+                ApplicableDeviceType               = $this.GetComplexValue($getValue, 'ApplicableDeviceType')
                 BuildNumber                        = $getValue.buildNumber
                 BundleId                           = $getValue.bundleId
-                Categories                         = $complexCategories
-                MinimumSupportedOperatingSystem    = $complexMinimumSupportedOperatingSystem
+                Categories                         = $this.GetComplexValue($getValue, 'Categories')
+                MinimumSupportedOperatingSystem    = $this.GetComplexValue($getValue, 'MinimumSupportedOperatingSystem')
                 VersionNumber                      = $getValue.versionNumber
                 FileName                           = $getValue.fileName
                 Description                        = $getValue.Description
@@ -251,7 +205,7 @@ class IntuneMobileAppsLobAppiOS : M365DSCResourceBase
                 DisplayName                        = $getValue.DisplayName
                 InformationUrl                     = $getValue.InformationUrl
                 IsFeatured                         = $getValue.IsFeatured
-                LargeIcon                          = $complexLargeIcon
+                LargeIcon                          = $this.GetComplexValue($getValue, 'LargeIcon')
                 Notes                              = $getValue.Notes
                 Owner                              = $getValue.Owner
                 PrivacyInformationUrl              = $getValue.PrivacyInformationUrl

@@ -192,55 +192,17 @@ class IntuneMobileAppsLobAppWindows10 : M365DSCResourceBase
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Mobile Apps Lob App for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
 
-            #region resource generator code
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-
-            $complexMinimumSupportedOperatingSystem = [ordered]@{}
-            $complexMinimumSupportedOperatingSystem.Add('V8_0', $getValue.minimumSupportedOperatingSystem.v8_0)
-            $complexMinimumSupportedOperatingSystem.Add('V8_1', $getValue.minimumSupportedOperatingSystem.v8_1)
-            $complexMinimumSupportedOperatingSystem.Add('V10_0', $getValue.minimumSupportedOperatingSystem.v10_0)
-            $complexMinimumSupportedOperatingSystem.Add('V10_1607', $getValue.minimumSupportedOperatingSystem.v10_1607)
-            $complexMinimumSupportedOperatingSystem.Add('V10_1703', $getValue.minimumSupportedOperatingSystem.v10_1703)
-            $complexMinimumSupportedOperatingSystem.Add('V10_1709', $getValue.minimumSupportedOperatingSystem.v10_1709)
-            $complexMinimumSupportedOperatingSystem.Add('V10_1803', $getValue.minimumSupportedOperatingSystem.v10_1803)
-            $complexMinimumSupportedOperatingSystem.Add('V10_1809', $getValue.minimumSupportedOperatingSystem.v10_1809)
-            $complexMinimumSupportedOperatingSystem.Add('V10_1903', $getValue.minimumSupportedOperatingSystem.v10_1903)
-            $complexMinimumSupportedOperatingSystem.Add('V10_1909', $getValue.minimumSupportedOperatingSystem.v10_1909)
-            $complexMinimumSupportedOperatingSystem.Add('V10_2004', $getValue.minimumSupportedOperatingSystem.v10_2004)
-            $complexMinimumSupportedOperatingSystem.Add('V10_2H20', $getValue.minimumSupportedOperatingSystem.v10_2H20)
-            $complexMinimumSupportedOperatingSystem.Add('V10_21H1', $getValue.minimumSupportedOperatingSystem.v10_21H1)
-            if ($complexMinimumSupportedOperatingSystem.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMinimumSupportedOperatingSystem = $null
-            }
-
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
-                Categories                      = $complexCategories
-                MinimumSupportedOperatingSystem = $complexMinimumSupportedOperatingSystem
+                Categories                      = $this.GetComplexValue($getValue, 'Categories')
+                MinimumSupportedOperatingSystem = $this.GetComplexValue($getValue, 'MinimumSupportedOperatingSystem')
                 FileName                        = $getValue.fileName
                 Description                     = $getValue.Description
                 Developer                       = $getValue.Developer
                 DisplayName                     = $getValue.DisplayName
                 InformationUrl                  = $getValue.InformationUrl
                 IsFeatured                      = $getValue.IsFeatured
-                LargeIcon                       = $complexLargeIcon
+                LargeIcon                       = $this.GetComplexValue($getValue, 'LargeIcon')
                 Notes                           = $getValue.Notes
                 Owner                           = $getValue.Owner
                 PrivacyInformationUrl           = $getValue.PrivacyInformationUrl

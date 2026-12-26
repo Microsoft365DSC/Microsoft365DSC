@@ -215,21 +215,6 @@ class IntuneDeviceConfigurationSharedMultiDevicePolicyWindows10 : M365DSCResourc
             Write-Verbose -Message "An Intune Device Configuration Shared Multi Device Policy for Windows10 with Id {$policyId} and DisplayName {$($this.DisplayName)} was found."
 
             #region resource generator code
-            $complexAccountManagerPolicy = [ordered]@{}
-            if ($null -ne $getValue.accountManagerPolicy.accountDeletionPolicy)
-            {
-                $complexAccountManagerPolicy.Add('AccountDeletionPolicy', $getValue.accountManagerPolicy.accountDeletionPolicy)
-            }
-            $complexAccountManagerPolicy.Add('CacheAccountsAboveDiskFreePercentage', $getValue.accountManagerPolicy.cacheAccountsAboveDiskFreePercentage)
-            $complexAccountManagerPolicy.Add('InactiveThresholdDays', $getValue.accountManagerPolicy.inactiveThresholdDays)
-            $complexAccountManagerPolicy.Add('RemoveAccountsBelowDiskFreePercentage', $getValue.accountManagerPolicy.removeAccountsBelowDiskFreePercentage)
-            if ($complexAccountManagerPolicy.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexAccountManagerPolicy = $null
-            }
-            #endregion
-
-            #region resource generator code
             $enumAllowedAccounts = @()
             if ($null -ne $getValue.allowedAccounts)
             {
@@ -254,7 +239,7 @@ class IntuneDeviceConfigurationSharedMultiDevicePolicyWindows10 : M365DSCResourc
 
             $results = @{
                 #region resource generator code
-                AccountManagerPolicy                        = $complexAccountManagerPolicy
+                AccountManagerPolicy                        = $this.GetComplexValue($getValue, 'AccountManagerPolicy')
                 AllowedAccounts                             = $enumAllowedAccounts
                 AllowLocalStorage                           = $getValue.allowLocalStorage
                 DisableAccountManager                       = $getValue.disableAccountManager

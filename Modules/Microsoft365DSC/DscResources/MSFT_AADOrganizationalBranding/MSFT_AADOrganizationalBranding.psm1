@@ -171,27 +171,6 @@ class AADOrganizationalBranding : M365DSCResourceBase
 
             Write-Verbose -Message "Found Entra ID Organizational Branding with Id {$($this.Id)}"
 
-            $complexLoginPageLayoutConfiguration = [ordered]@{}
-            $complexLoginPageLayoutConfiguration.Add('IsFooterShown', $getValue.LoginPageLayoutConfiguration.isFooterShown)
-            $complexLoginPageLayoutConfiguration.Add('IsHeaderShown', $getValue.LoginPageLayoutConfiguration.isHeaderShown)
-            $complexLoginPageLayoutConfiguration.Add('LayoutTemplateType', $getValue.LoginPageLayoutConfiguration.layoutTemplateType)
-            if ($complexLoginPageLayoutConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexLoginPageLayoutConfiguration = $null
-            }
-
-            $complexLoginPageTextVisibilitySettings = [ordered]@{}
-            $complexLoginPageTextVisibilitySettings.Add('HideAccountResetCredentials', $getValue.LoginPageTextVisibilitySettings.hideAccountResetCredentials)
-            $complexLoginPageTextVisibilitySettings.Add('HideCannotAccessYourAccount', $getValue.LoginPageTextVisibilitySettings.hideCannotAccessYourAccount)
-            $complexLoginPageTextVisibilitySettings.Add('HideForgotMyPassword', $getValue.LoginPageTextVisibilitySettings.hideForgotMyPassword)
-            $complexLoginPageTextVisibilitySettings.Add('HidePrivacyAndCookies', $getValue.LoginPageTextVisibilitySettings.hidePrivacyAndCookies)
-            $complexLoginPageTextVisibilitySettings.Add('HideResetItNow', $getValue.LoginPageTextVisibilitySettings.hideResetItNow)
-            $complexLoginPageTextVisibilitySettings.Add('HideTermsOfUse', $getValue.LoginPageTextVisibilitySettings.hideTermsOfUse)
-            if ($complexLoginPageTextVisibilitySettings.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexLoginPageTextVisibilitySettings = $null
-            }
-
             $complexLogos = @{}
             foreach ($name in @('bannerLogo', 'favicon', 'headerLogo', 'squareLogo', 'squareLogoDark'))
             {
@@ -228,8 +207,8 @@ class AADOrganizationalBranding : M365DSCResourceBase
                 HeaderBackgroundColor             = $getValue.HeaderBackgroundColor
                 HeaderLogo                        = $complexLogos.headerLogo
                 Id                                = $getValue.Id
-                LoginPageLayoutConfiguration      = $complexLoginPageLayoutConfiguration
-                LoginPageTextVisibilitySettings   = $complexLoginPageTextVisibilitySettings
+                LoginPageLayoutConfiguration      = $this.GetComplexValue($getValue, 'LoginPageLayoutConfiguration')
+                LoginPageTextVisibilitySettings   = $this.GetComplexValue($getValue, 'LoginPageTextVisibilitySettings')
                 SignInPageText                    = $getValue.SignInPageText
                 SquareLogo                        = $complexLogos.squareLogo
                 SquareLogoDark                    = $complexLogos.squareLogoDark

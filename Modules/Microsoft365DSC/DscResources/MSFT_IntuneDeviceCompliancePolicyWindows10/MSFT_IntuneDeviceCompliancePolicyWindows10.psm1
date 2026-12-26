@@ -264,50 +264,6 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
                 $devicePolicy = $this.ExportedInstance
             }
 
-            $complexValidOperatingSystemBuildRanges = @()
-            foreach ($currentValidOperatingSystemBuildRanges in $devicePolicy.validOperatingSystemBuildRanges)
-            {
-                $myValidOperatingSystemBuildRanges = [ordered]@{}
-                if ($null -ne $currentValidOperatingSystemBuildRanges.lowestVersion)
-                {
-                    $myValidOperatingSystemBuildRanges.Add('LowestVersion', $currentValidOperatingSystemBuildRanges.lowestVersion)
-                }
-                if ($null -ne $currentValidOperatingSystemBuildRanges.highestVersion)
-                {
-                    $myValidOperatingSystemBuildRanges.Add('HighestVersion', $currentValidOperatingSystemBuildRanges.highestVersion)
-                }
-                if ($null -ne $currentValidOperatingSystemBuildRanges.description)
-                {
-                    $myValidOperatingSystemBuildRanges.Add('Description', $currentValidOperatingSystemBuildRanges.description)
-                }
-                if ($myValidOperatingSystemBuildRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexValidOperatingSystemBuildRanges += $myValidOperatingSystemBuildRanges
-                }
-            }
-
-            $complexWslDistributions = @()
-            foreach ($currentWslDistribution in $devicePolicy.wslDistributions)
-            {
-                $myWslDistribution = [ordered]@{}
-                if ($null -ne $currentWslDistribution.distribution)
-                {
-                    $myWslDistribution.Add('Distribution', $currentWslDistribution.distribution)
-                }
-                if ($null -ne $currentWslDistribution.minimumOSVersion)
-                {
-                    $myWslDistribution.Add('MinimumOSVersion', $currentWslDistribution.minimumOSVersion)
-                }
-                if ($null -ne $currentWslDistribution.maximumOSVersion)
-                {
-                    $myWslDistribution.Add('MaximumOSVersion', $currentWslDistribution.maximumOSVersion)
-                }
-                if ($myWslDistribution.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexWslDistributions += $myWslDistribution
-                }
-            }
-
             $complexDeviceCompliancePolicyScript = [ordered]@{}
             if ($null -ne $devicePolicy.deviceCompliancePolicyScript)
             {
@@ -394,8 +350,8 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
                 TpmRequired                                 = $devicePolicy.tpmRequired
                 ScheduledActionsForRule                     = $complexScheduledActionsForRule
                 DeviceCompliancePolicyScript                = $complexDeviceCompliancePolicyScript
-                ValidOperatingSystemBuildRanges             = $complexValidOperatingSystemBuildRanges
-                WslDistributions                            = $complexWslDistributions
+                ValidOperatingSystemBuildRanges             = $this.GetComplexValue($devicePolicy, 'ValidOperatingSystemBuildRanges')
+                WslDistributions                            = $this.GetComplexValue($devicePolicy, 'WslDistributions')
                 Ensure                                      = 'Present'
             }
 

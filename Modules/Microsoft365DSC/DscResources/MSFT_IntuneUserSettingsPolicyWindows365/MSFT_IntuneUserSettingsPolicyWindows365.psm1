@@ -183,23 +183,6 @@ class IntuneUserSettingsPolicyWindows365 : M365DSCResourceBase
                 $complexCrossRegionDisasterRecoverySetting = $null
             }
 
-            $complexNotificationSetting = @{}
-            $complexNotificationSetting.Add('RestartPromptsDisabled', $getValue.NotificationSetting.restartPromptsDisabled)
-            if ($complexNotificationSetting.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexNotificationSetting = $null
-            }
-
-            $complexRestorePointSetting = @{}
-            if ($null -ne $getValue.RestorePointSetting.frequencyType)
-            {
-                $complexRestorePointSetting.Add('FrequencyType', $getValue.RestorePointSetting.frequencyType)
-            }
-            $complexRestorePointSetting.Add('UserRestoreEnabled', $getValue.RestorePointSetting.userRestoreEnabled)
-            if ($complexRestorePointSetting.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexRestorePointSetting = $null
-            }
             #endregion
 
             $results = @{
@@ -207,10 +190,10 @@ class IntuneUserSettingsPolicyWindows365 : M365DSCResourceBase
                 CrossRegionDisasterRecoverySetting = $complexCrossRegionDisasterRecoverySetting
                 DisplayName                        = $getValue.DisplayName
                 LocalAdminEnabled                  = $getValue.LocalAdminEnabled
-                NotificationSetting                = $complexNotificationSetting
+                NotificationSetting                = $this.GetComplexValue($getValue, 'NotificationSetting')
                 ProvisioningSourceType             = $getValue.ProvisioningSourceType
                 ResetEnabled                       = $getValue.ResetEnabled
-                RestorePointSetting                = $complexRestorePointSetting
+                RestorePointSetting                = $this.GetComplexValue($getValue, 'RestorePointSetting')
                 Id                                 = $getValue.Id
                 Ensure                             = 'Present'
                 #endregion

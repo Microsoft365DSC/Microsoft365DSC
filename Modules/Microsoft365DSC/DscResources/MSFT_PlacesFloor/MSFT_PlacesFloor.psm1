@@ -143,19 +143,10 @@ class PlacesFloor : M365DSCResourceBase
 
             Write-Verbose -Message "Found Microsoft Places floor with DisplayName {$($this.DisplayName)}"
 
-            $complexGeoCoordinates = [ordered]@{}
-            $complexGeoCoordinates.Add('Altitude', $getValue.GeoCoordinates.altitude)
-            $complexGeoCoordinates.Add('Latitude', $getValue.GeoCoordinates.latitude)
-            $complexGeoCoordinates.Add('Longitude', $getValue.GeoCoordinates.longitude)
-            if ($complexGeoCoordinates.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexGeoCoordinates = $null
-            }
-
             $result = @{
                 Building               = $this.GetBuildingName($getValue.ParentId)
                 DisplayName            = $getValue.DisplayName
-                GeoCoordinates         = $complexGeoCoordinates
+                GeoCoordinates         = $this.GetComplexValue($getValue, 'GeoCoordinates')
                 Id                     = $getValue.Id
                 IsWheelChairAccessible = $getValue.IsWheelChairAccessible
                 Label                  = $getValue.Label

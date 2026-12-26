@@ -206,14 +206,6 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
             Write-Verbose "An Intune Windows Office Suite App with Id {$($instance.Id)} and DisplayName {$($this.DisplayName)} was found."
 
             #region complex types
-            $complexCategories = @()
-            foreach ($category in $instance.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
 
             $complexExcludedApps = [ordered]@{}
             if ($null -ne $instance.excludedApps)
@@ -248,9 +240,8 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
                 TargetVersion                        = $instance.targetVersion
                 UpdateVersion                        = $instance.updateVersion
                 OfficeConfigurationXml               = $instance.officeConfigurationXml
-                # LargeIcon                       = $complexLargeIcon
                 ExcludedApps                         = $complexExcludedApps
-                Categories                           = $complexCategories
+                Categories                           = $this.GetComplexValue($instance, 'Categories')
                 Ensure                               = 'Present'
             }
 

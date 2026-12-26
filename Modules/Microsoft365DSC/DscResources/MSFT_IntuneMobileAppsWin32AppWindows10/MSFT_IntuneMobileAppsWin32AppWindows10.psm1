@@ -173,8 +173,6 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
 
     [IntuneMobileAppsWin32AppWindows10] Get()
     {
-        $complexMsiInformation = $null
-        $complexInstallExperience = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [IntuneMobileAppsWin32AppWindows10]::new()
@@ -235,22 +233,6 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
             Write-Verbose -Message "An Intune Mobile Apps Win32 App for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
 
             #region resource generator code
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-
             $complexRules = @()
             foreach ($rule in $getValue.rules)
             {
@@ -298,34 +280,6 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
                 $complexRules += $baseRule
             }
 
-            if ($null -ne $getValue.installExperience)
-            {
-                $complexInstallExperience = [ordered]@{}
-                $complexInstallExperience.Add('DeviceRestartBehavior', $getValue.installExperience.deviceRestartBehavior)
-                $complexInstallExperience.Add('MaxRunTimeInMinutes', $getValue.installExperience.maxRunTimeInMinutes)
-                $complexInstallExperience.Add('RunAsAccount', $getValue.installExperience.runAsAccount)
-            }
-
-            $complexReturnCodes = @()
-            foreach ($returnCode in $getValue.returnCodes)
-            {
-                $complexReturnCodes += @{
-                    ReturnCode = $returnCode.returnCode
-                    Type       = $returnCode.type
-                }
-            }
-
-            if ($null -ne $getValue.msiInformation)
-            {
-                $complexMsiInformation = [ordered]@{}
-                $complexMsiInformation.Add('ProductCode', $getValue.msiInformation.productCode)
-                $complexMsiInformation.Add('ProductVersion', $getValue.msiInformation.productVersion)
-                $complexMsiInformation.Add('UpgradeCode', $getValue.msiInformation.upgradeCode)
-                $complexMsiInformation.Add('RequiresReboot', $getValue.msiInformation.requiresReboot)
-                $complexMsiInformation.Add('PackageType', $getValue.msiInformation.packageType)
-                $complexMsiInformation.Add('ProductName', $getValue.msiInformation.productName)
-                $complexMsiInformation.Add('Publisher', $getValue.msiInformation.publisher)
-            }
             #endregion
 
             [System.String[]]$allowedArchitecturesValue = @()
@@ -337,7 +291,7 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
             $results = @{
                 #region resource generator code
                 AllowedArchitectures           = $allowedArchitecturesValue
-                Categories                     = $complexCategories
+                Categories                     = $this.GetComplexValue($getValue, 'Categories')
                 Description                    = $getValue.Description
                 Developer                      = $getValue.Developer
                 DisplayName                    = $getValue.DisplayName
@@ -349,16 +303,16 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
                 MinimumMemoryInMB              = $getValue.minimumMemoryInMB
                 MinimumNumberOfProcessors      = $getValue.minimumNumberOfProcessors
                 MinimumCpuSpeedInMHz           = $getValue.minimumCpuSpeedInMHz
-                InstallExperience              = $complexInstallExperience
-                ReturnCodes                    = $complexReturnCodes
+                InstallExperience              = $this.GetComplexValue($getValue, 'InstallExperience')
+                ReturnCodes                    = $this.GetComplexValue($getValue, 'ReturnCodes')
                 Rules                          = $complexRules
-                MsiInformation                 = $complexMsiInformation
+                MsiInformation                 = $this.GetComplexValue($getValue, 'MsiInformation')
                 SetupFilePath                  = $getValue.setupFilePath
                 MinimumSupportedWindowsRelease = $getValue.minimumSupportedWindowsRelease
                 DisplayVersion                 = $getValue.displayVersion
                 AllowAvailableUninstall        = $getValue.allowAvailableUninstall
                 IsFeatured                     = $getValue.IsFeatured
-                LargeIcon                      = $complexLargeIcon
+                LargeIcon                      = $this.GetComplexValue($getValue, 'LargeIcon')
                 Notes                          = $getValue.Notes
                 Owner                          = $getValue.Owner
                 PrivacyInformationUrl          = $getValue.PrivacyInformationUrl

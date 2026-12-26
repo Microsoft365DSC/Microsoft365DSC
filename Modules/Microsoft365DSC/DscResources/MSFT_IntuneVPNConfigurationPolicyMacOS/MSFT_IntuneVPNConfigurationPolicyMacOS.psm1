@@ -267,30 +267,6 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
                 }
             }
 
-            $complexProxyServer = [ordered]@{}
-            $complexProxyServer.Add('Address', $getValue.proxyServer.address)
-            $complexProxyServer.Add('AutomaticallyDetectProxySettings', $getValue.proxyServer.automaticallyDetectProxySettings)
-            $complexProxyServer.Add('AutomaticConfigurationScriptUrl', $getValue.proxyServer.automaticConfigurationScriptUrl)
-            $complexProxyServer.Add('BypassProxyServerForLocalAddress', $getValue.proxyServer.bypassProxyServerForLocalAddress)
-            if ($null -ne $getValue.proxyServer.'@odata.type')
-            {
-                $complexProxyServer.Add('ODataType', $getValue.proxyServer.'@odata.type')
-            }
-            $complexProxyServer.Add('Port', $getValue.proxyServer.port)
-            if ($complexProxyServer.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexProxyServer = $null
-            }
-
-            $complexServer = [ordered]@{}
-            $complexServer.Add('Address', $getValue.server.address)
-            $complexServer.Add('Description', $getValue.server.description)
-            $complexServer.Add('IsDefaultServer', $getValue.server.isDefaultServer)
-            if ($complexServer.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexServer = $null
-            }
-
             $result = @{
                 AssociatedDomains              = $getValue.associatedDomains
                 AuthenticationMethod           = $getValue.authenticationMethod
@@ -315,12 +291,12 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
                 OnDemandRules                  = [Array]$complexOnDemandRules
                 OptInToDeviceIdSharing         = $getValue.optInToDeviceIdSharing
                 ProviderType                   = $getValue.providerType
-                ProxyServer                    = $complexProxyServer
+                ProxyServer                    = $this.GetComplexValue($getValue, 'ProxyServer')
                 Realm                          = $getValue.realm
                 Role                           = $getValue.role
                 RoleScopeTagIds                = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 SafariDomains                  = $getValue.safariDomains
-                Server                         = $complexServer
+                Server                         = $this.GetComplexValue($getValue, 'Server')
                 Ensure                         = 'Present'
             }
 

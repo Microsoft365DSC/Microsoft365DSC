@@ -139,54 +139,11 @@ class IntuneDeviceConfigurationNetworkBoundaryPolicyWindows10 : M365DSCResourceB
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Device Configuration Network Boundary Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
 
-            #region resource generator code
-            $complexWindowsNetworkIsolationPolicy = [ordered]@{}
-            $complexEnterpriseCloudResources = @()
-            foreach ($currentEnterpriseCloudResources in $getValue.windowsNetworkIsolationPolicy.enterpriseCloudResources)
-            {
-                $myEnterpriseCloudResources = [ordered]@{}
-                $myEnterpriseCloudResources.Add('IpAddressOrFQDN', $currentEnterpriseCloudResources.ipAddressOrFQDN)
-                $myEnterpriseCloudResources.Add('Proxy', $currentEnterpriseCloudResources.proxy)
-                if ($myEnterpriseCloudResources.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseCloudResources += $myEnterpriseCloudResources
-                }
-            }
-            $complexWindowsNetworkIsolationPolicy.Add('EnterpriseCloudResources', $complexEnterpriseCloudResources)
-            $complexWindowsNetworkIsolationPolicy.Add('EnterpriseInternalProxyServers', $getValue.windowsNetworkIsolationPolicy.enterpriseInternalProxyServers)
-            $complexEnterpriseIPRanges = @()
-            foreach ($currentEnterpriseIPRanges in $getValue.windowsNetworkIsolationPolicy.enterpriseIPRanges)
-            {
-                $myEnterpriseIPRanges = [ordered]@{}
-                $myEnterpriseIPRanges.Add('CidrAddress', $currentEnterpriseIPRanges.cidrAddress)
-                $myEnterpriseIPRanges.Add('LowerAddress', $currentEnterpriseIPRanges.lowerAddress)
-                $myEnterpriseIPRanges.Add('UpperAddress', $currentEnterpriseIPRanges.upperAddress)
-                if ($null -ne $currentEnterpriseIPRanges.'@odata.type')
-                {
-                    $myEnterpriseIPRanges.Add('odataType', $currentEnterpriseIPRanges.'@odata.type')
-                }
-                if ($myEnterpriseIPRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseIPRanges += $myEnterpriseIPRanges
-                }
-            }
-            $complexWindowsNetworkIsolationPolicy.Add('EnterpriseIPRanges', $complexEnterpriseIPRanges)
-            $complexWindowsNetworkIsolationPolicy.Add('EnterpriseIPRangesAreAuthoritative', $getValue.windowsNetworkIsolationPolicy.enterpriseIPRangesAreAuthoritative)
-            $complexWindowsNetworkIsolationPolicy.Add('EnterpriseNetworkDomainNames', $getValue.windowsNetworkIsolationPolicy.enterpriseNetworkDomainNames)
-            $complexWindowsNetworkIsolationPolicy.Add('EnterpriseProxyServers', $getValue.windowsNetworkIsolationPolicy.enterpriseProxyServers)
-            $complexWindowsNetworkIsolationPolicy.Add('EnterpriseProxyServersAreAuthoritative', $getValue.windowsNetworkIsolationPolicy.enterpriseProxyServersAreAuthoritative)
-            $complexWindowsNetworkIsolationPolicy.Add('NeutralDomainResources', $getValue.windowsNetworkIsolationPolicy.neutralDomainResources)
-            if ($complexWindowsNetworkIsolationPolicy.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexWindowsNetworkIsolationPolicy = $null
-            }
-            #endregion
-
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
             $results = @{
                 #region resource generator code
-                WindowsNetworkIsolationPolicy               = $complexWindowsNetworkIsolationPolicy
+                WindowsNetworkIsolationPolicy               = $this.GetComplexValue($getValue, 'WindowsNetworkIsolationPolicy')
                 DeviceManagementApplicabilityRuleDeviceMode = $applicabilityRules.DeviceMode
                 DeviceManagementApplicabilityRuleOsEdition  = $applicabilityRules.OsEdition
                 DeviceManagementApplicabilityRuleOsVersion  = $applicabilityRules.OsVersion

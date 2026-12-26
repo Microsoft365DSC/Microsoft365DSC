@@ -176,58 +176,18 @@ class IntuneDeviceRemediation : M365DSCResourceBase
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Device Remediation with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
 
-            #region resource generator code
-            $complexDetectionScriptParameters = @()
-            foreach ($currentDetectionScriptParameters in $getValue.detectionScriptParameters)
-            {
-                $myDetectionScriptParameters = [ordered]@{}
-                $myDetectionScriptParameters.Add('ApplyDefaultValueWhenNotAssigned', $currentDetectionScriptParameters.applyDefaultValueWhenNotAssigned)
-                $myDetectionScriptParameters.Add('Description', $currentDetectionScriptParameters.description)
-                $myDetectionScriptParameters.Add('IsRequired', $currentDetectionScriptParameters.isRequired)
-                $myDetectionScriptParameters.Add('Name', $currentDetectionScriptParameters.name)
-                $myDetectionScriptParameters.Add('DefaultValue', $currentDetectionScriptParameters.defaultValue)
-                if ($null -ne $currentDetectionScriptParameters.'@odata.type')
-                {
-                    $myDetectionScriptParameters.Add('odataType', $currentDetectionScriptParameters.'@odata.type')
-                }
-                if ($myDetectionScriptParameters.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexDetectionScriptParameters += $myDetectionScriptParameters
-                }
-            }
-
-            $complexRemediationScriptParameters = @()
-            foreach ($currentRemediationScriptParameters in $getValue.remediationScriptParameters)
-            {
-                $myRemediationScriptParameters = [ordered]@{}
-                $myRemediationScriptParameters.Add('ApplyDefaultValueWhenNotAssigned', $currentRemediationScriptParameters.applyDefaultValueWhenNotAssigned)
-                $myRemediationScriptParameters.Add('Description', $currentRemediationScriptParameters.description)
-                $myRemediationScriptParameters.Add('IsRequired', $currentRemediationScriptParameters.isRequired)
-                $myRemediationScriptParameters.Add('Name', $currentRemediationScriptParameters.name)
-                $myRemediationScriptParameters.Add('DefaultValue', $currentRemediationScriptParameters.defaultValue)
-                if ($null -ne $currentRemediationScriptParameters.'@odata.type')
-                {
-                    $myRemediationScriptParameters.Add('odataType', $currentRemediationScriptParameters.'@odata.type')
-                }
-                if ($myRemediationScriptParameters.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexRemediationScriptParameters += $myRemediationScriptParameters
-                }
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
                 Description                 = $getValue.Description
                 DetectionScriptContent      = $getValue.DetectionScriptContent
-                DetectionScriptParameters   = $complexDetectionScriptParameters
+                DetectionScriptParameters   = $this.GetComplexValue($getValue, 'DetectionScriptParameters')
                 DeviceHealthScriptType      = $getValue.DeviceHealthScriptType
                 DisplayName                 = $getValue.DisplayName
                 EnforceSignatureCheck       = $getValue.EnforceSignatureCheck
                 IsGlobalScript              = $getValue.IsGlobalScript
                 Publisher                   = $getValue.Publisher
                 RemediationScriptContent    = $getValue.RemediationScriptContent
-                RemediationScriptParameters = $complexRemediationScriptParameters
+                RemediationScriptParameters = $this.GetComplexValue($getValue, 'RemediationScriptParameters')
                 RoleScopeTagIds             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 RunAs32Bit                  = $getValue.RunAs32Bit
                 RunAsAccount                = $getValue.RunAsAccount

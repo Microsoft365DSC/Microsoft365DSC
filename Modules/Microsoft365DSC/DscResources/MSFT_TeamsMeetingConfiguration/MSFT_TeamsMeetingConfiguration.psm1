@@ -153,16 +153,6 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsMeetingConfiguration -ErrorAction Stop
 
-            $publishedContexts = @()
-            foreach ($context in $config.PublishedEntraAuthenticationContexts)
-            {
-                $publishedContexts += @{
-                    Id                   = $context.Id
-                    PublishedName        = $context.PublishedName
-                    PublishedDescription = $context.PublishedDescription
-                }
-            }
-
             $result = @{
                 IsSingleInstance                        = 'Yes'
                 LogoURL                                = $config.LogoURL
@@ -184,7 +174,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                 DisableAppInteractionForAnonymousUsers = $config.DisableAppInteractionForAnonymousUsers
                 FeedbackSurveyForAnonymousUsers        = $config.FeedbackSurveyForAnonymousUsers
                 LimitPresenterRolePermissions          = $config.LimitPresenterRolePermissions
-                PublishedEntraAuthenticationContexts   = $publishedContexts
+                PublishedEntraAuthenticationContexts   = $this.GetComplexValue($config, 'PublishedEntraAuthenticationContexts')
                 ReportMeeting                          = $config.ReportMeeting
             }
 

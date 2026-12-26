@@ -122,23 +122,7 @@ class AADTenantDetails : M365DSCResourceBase
 
             Write-Verbose -Message 'Found existing AzureAD Tenant Details'
 
-            $complexPrivacyProfile = [ordered]@{}
-            $complexPrivacyProfile.Add('ContactEmail', $aadTenantDetails.PrivacyProfile.ContactEmail)
-            $complexPrivacyProfile.Add('StatementUrl', $aadTenantDetails.PrivacyProfile.StatementUrl)
-            if ($complexPrivacyProfile.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexPrivacyProfile = $null
-            }
-
             $quotaResponse = Get-MgBetaOrganization -OrganizationId $aadTenantDetails.Id -Property 'resourceQuotas' -ErrorAction Stop
-            $complexResourceQuotas = @()
-            foreach ($quota in $quotaResponse.ResourceQuotas)
-            {
-                $complexResourceQuotas += @{
-                    ResourceType  = $quota.ResourceType
-                    MaxPercentage = $quota.MaxPercentage
-                }
-            }
 
             $result = @{
                 IsSingleInstance                     = 'Yes'
@@ -148,8 +132,8 @@ class AADTenantDetails : M365DSCResourceBase
                 MarketingNotificationEmails          = $aadTenantDetails.MarketingNotificationEmails
                 PostalCode                           = $aadTenantDetails.PostalCode
                 PreferredLanguage                    = $aadTenantDetails.PreferredLanguage
-                PrivacyProfile                       = $complexPrivacyProfile
-                ResourceQuotas                       = $complexResourceQuotas
+                PrivacyProfile                       = $this.GetComplexValue($aadTenantDetails, 'PrivacyProfile')
+                ResourceQuotas                       = $this.GetComplexValue($quotaResponse, 'ResourceQuotas')
                 SecurityComplianceNotificationMails  = $aadTenantDetails.SecurityComplianceNotificationMails
                 SecurityComplianceNotificationPhones = $aadTenantDetails.SecurityComplianceNotificationPhones
                 State                                = $aadTenantDetails.State

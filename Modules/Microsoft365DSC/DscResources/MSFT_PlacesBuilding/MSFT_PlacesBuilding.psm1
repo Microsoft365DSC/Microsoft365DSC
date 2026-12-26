@@ -136,26 +136,6 @@ class PlacesBuilding : M365DSCResourceBase
 
             Write-Verbose -Message "Found Microsoft Places building with DisplayName {$($this.DisplayName)}"
 
-            $complexAddress = [ordered]@{}
-            $complexAddress.Add('City', $getValue.Address.city)
-            $complexAddress.Add('CountryOrRegion', $getValue.Address.countryOrRegion)
-            $complexAddress.Add('PostalCode', $getValue.Address.postalCode)
-            $complexAddress.Add('State', $getValue.Address.state)
-            $complexAddress.Add('Street', $getValue.Address.street)
-            if ($complexAddress.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexAddress = $null
-            }
-
-            $complexGeoCoordinates = [ordered]@{}
-            $complexGeoCoordinates.Add('Altitude', $getValue.GeoCoordinates.altitude)
-            $complexGeoCoordinates.Add('Latitude', $getValue.GeoCoordinates.latitude)
-            $complexGeoCoordinates.Add('Longitude', $getValue.GeoCoordinates.longitude)
-            if ($complexGeoCoordinates.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexGeoCoordinates = $null
-            }
-
             $complexResourceLinks = @()
             foreach ($currentResourceLinks in $getValue.ResourceLinks)
             {
@@ -176,9 +156,9 @@ class PlacesBuilding : M365DSCResourceBase
             }
 
             $result = @{
-                Address                = $complexAddress
+                Address                = $this.GetComplexValue($getValue, 'Address')
                 DisplayName            = $getValue.DisplayName
-                GeoCoordinates         = $complexGeoCoordinates
+                GeoCoordinates         = $this.GetComplexValue($getValue, 'GeoCoordinates')
                 Id                     = $getValue.Id
                 IsWheelChairAccessible = $getValue.IsWheelChairAccessible
                 Label                  = $getValue.Label

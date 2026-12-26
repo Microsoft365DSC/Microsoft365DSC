@@ -170,37 +170,8 @@ class PlacesWorkspace : M365DSCResourceBase
 
             $parent = $this.GetParent($getValue.ParentId)
 
-            $complexAddress = [ordered]@{}
-            $complexAddress.Add('City', $getValue.Address.city)
-            $complexAddress.Add('CountryOrRegion', $getValue.Address.countryOrRegion)
-            $complexAddress.Add('PostalCode', $getValue.Address.postalCode)
-            $complexAddress.Add('State', $getValue.Address.state)
-            $complexAddress.Add('Street', $getValue.Address.street)
-            if ($complexAddress.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexAddress = $null
-            }
-
-            $complexGeoCoordinates = [ordered]@{}
-            $complexGeoCoordinates.Add('Altitude', $getValue.GeoCoordinates.altitude)
-            $complexGeoCoordinates.Add('Latitude', $getValue.GeoCoordinates.latitude)
-            $complexGeoCoordinates.Add('Longitude', $getValue.GeoCoordinates.longitude)
-            if ($complexGeoCoordinates.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexGeoCoordinates = $null
-            }
-
-            $complexMode = [ordered]@{}
-            $complexMode.Add('AssignedUserEmailAddress', $getValue.Mode.assignedUserEmailAddress)
-            $complexMode.Add('odataType', $getValue.Mode.'@odata.type')
-            $complexMode.Add('Reason', $getValue.Mode.reason)
-            if ($complexMode.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMode = $null
-            }
-
             $result = @{
-                Address                = $complexAddress
+                Address                = $this.GetComplexValue($getValue, 'Address')
                 Building               = $getValue.Building
                 Capacity               = $getValue.Capacity
                 DisplayDeviceName      = $getValue.DisplayDeviceName
@@ -208,10 +179,10 @@ class PlacesWorkspace : M365DSCResourceBase
                 EmailAddress           = $getValue.EmailAddress
                 FloorLabel             = $getValue.FloorLabel
                 FloorNumber            = $getValue.FloorNumber
-                GeoCoordinates         = $complexGeoCoordinates
+                GeoCoordinates         = $this.GetComplexValue($getValue, 'GeoCoordinates')
                 IsWheelChairAccessible = $getValue.IsWheelChairAccessible
                 Label                  = $getValue.Label
-                Mode                   = $complexMode
+                Mode                   = $this.GetComplexValue($getValue, 'Mode')
                 Nickname               = $getValue.Nickname
                 ParentBuilding         = $parent.Building
                 ParentFloor            = $parent.Floor

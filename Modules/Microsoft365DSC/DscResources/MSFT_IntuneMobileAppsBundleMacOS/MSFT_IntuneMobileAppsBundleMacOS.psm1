@@ -192,70 +192,19 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
             $resolvedId = $getValue.Id
             Write-Verbose -Message "An Intune Mobile Apps Bundle for macOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
 
-            #region resource generator code
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-
-            $complexIncludedApps = @()
-            foreach ($complexApp in $getValue.includedApps)
-            {
-                $complexIncludedApp = @{
-                    BundleId      = $complexApp.bundleId
-                    BundleVersion = $complexApp.bundleVersion
-                }
-                $complexIncludedApps += $complexIncludedApp
-            }
-
-            $complexMinimumSupportedOperatingSystem = [ordered]@{}
-            $complexMinimumSupportedOperatingSystem.Add('V10_7', $getValue.minimumSupportedOperatingSystem.v10_7)
-            $complexMinimumSupportedOperatingSystem.Add('V10_8', $getValue.minimumSupportedOperatingSystem.v10_8)
-            $complexMinimumSupportedOperatingSystem.Add('V10_9', $getValue.minimumSupportedOperatingSystem.v10_9)
-            $complexMinimumSupportedOperatingSystem.Add('V10_10', $getValue.minimumSupportedOperatingSystem.v10_10)
-            $complexMinimumSupportedOperatingSystem.Add('V10_11', $getValue.minimumSupportedOperatingSystem.v10_11)
-            $complexMinimumSupportedOperatingSystem.Add('V10_12', $getValue.minimumSupportedOperatingSystem.v10_12)
-            $complexMinimumSupportedOperatingSystem.Add('V10_13', $getValue.minimumSupportedOperatingSystem.v10_13)
-            $complexMinimumSupportedOperatingSystem.Add('V10_14', $getValue.minimumSupportedOperatingSystem.v10_14)
-            $complexMinimumSupportedOperatingSystem.Add('V10_15', $getValue.minimumSupportedOperatingSystem.v10_15)
-            $complexMinimumSupportedOperatingSystem.Add('V11_0', $getValue.minimumSupportedOperatingSystem.v11_0)
-            $complexMinimumSupportedOperatingSystem.Add('V12_0', $getValue.minimumSupportedOperatingSystem.v12_0)
-            $complexMinimumSupportedOperatingSystem.Add('V13_0', $getValue.minimumSupportedOperatingSystem.v13_0)
-            $complexMinimumSupportedOperatingSystem.Add('V14_0', $getValue.minimumSupportedOperatingSystem.v14_0)
-            $complexMinimumSupportedOperatingSystem.Add('V15_0', $getValue.minimumSupportedOperatingSystem.v15_0)
-            $complexMinimumSupportedOperatingSystem.Add('V26_0', $getValue.minimumSupportedOperatingSystem.v26_0)
-            $complexMinimumSupportedOperatingSystem.Add('V27_0', $getValue.minimumSupportedOperatingSystem.v27_0)
-            if ($complexMinimumSupportedOperatingSystem.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMinimumSupportedOperatingSystem = $null
-            }
-            #endregion
-
             $results = @{
                 #region resource generator code
-                Categories                      = $complexCategories
+                Categories                      = $this.GetComplexValue($getValue, 'Categories')
                 Description                     = $getValue.Description
                 Developer                       = $getValue.Developer
                 DisplayName                     = $getValue.DisplayName
                 FileName                        = $getValue.fileName
                 IgnoreVersionDetection          = $getValue.ignoreVersionDetection
-                IncludedApps                    = $complexIncludedApps
+                IncludedApps                    = $this.GetComplexValue($getValue, 'IncludedApps')
                 InformationUrl                  = $getValue.InformationUrl
                 IsFeatured                      = $getValue.IsFeatured
-                LargeIcon                       = $complexLargeIcon
-                MinimumSupportedOperatingSystem = $complexMinimumSupportedOperatingSystem
+                LargeIcon                       = $this.GetComplexValue($getValue, 'LargeIcon')
+                MinimumSupportedOperatingSystem = $this.GetComplexValue($getValue, 'MinimumSupportedOperatingSystem')
                 Notes                           = $getValue.Notes
                 Owner                           = $getValue.Owner
                 PackageFileType                 = $getValue.'@odata.type'.Replace('#microsoft.graph.macOS', '').Replace('App', '')
