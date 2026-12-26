@@ -41,7 +41,7 @@
             "name": "DeviceManagementRBAC.ReadWrite.All"
           },
           {
-            "name": "CloudPC.Read.All"
+            "name": "RoleManagement.Read.CloudPC"
           }
         ],
         "read": [
@@ -49,7 +49,7 @@
             "name": "DeviceManagementRBAC.Read.All"
           },
           {
-            "name": "CloudPC.Read.All"
+            "name": "RoleManagement.Read.CloudPC"
           }
         ]
       },
@@ -59,7 +59,7 @@
             "name": "DeviceManagementRBAC.ReadWrite.All"
           },
           {
-            "name": "CloudPC.Read.All"
+            "name": "RoleManagement.Read.CloudPC"
           }
         ],
         "read": [
@@ -67,7 +67,7 @@
             "name": "DeviceManagementRBAC.Read.All"
           },
           {
-            "name": "CloudPC.Read.All"
+            "name": "RoleManagement.Read.CloudPC"
           }
         ]
       }

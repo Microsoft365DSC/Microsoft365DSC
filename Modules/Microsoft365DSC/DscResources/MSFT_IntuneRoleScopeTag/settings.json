@@ -34,7 +34,7 @@
         ],
         "update": [
           {
-            "name": "DeviceManagementConfiguration.ReadWrite.All"
+            "name": "DeviceManagementConfiguration.Read.All"
           },
           {
             "name": "GroupMember.Read.All"
@@ -58,7 +58,7 @@
         ],
         "update": [
           {
-            "name": "DeviceManagementConfiguration.ReadWrite.All"
+            "name": "DeviceManagementConfiguration.Read.All"
           },
           {
             "name": "GroupMember.Read.All"

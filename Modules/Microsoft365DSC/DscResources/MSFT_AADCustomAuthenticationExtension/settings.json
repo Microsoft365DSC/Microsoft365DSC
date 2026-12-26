@@ -62,16 +62,10 @@
       "application": {
         "read": [
           {
-            "name": "CustomSecAttributeDefinition.Read.All"
-          },
-          {
             "name": "CustomAuthenticationExtension.Read.All"
           }
         ],
         "update": [
-          {
-            "name": "CustomSecAttributeDefinition.ReadWrite.All"
-          },
           {
             "name": "CustomAuthenticationExtension.ReadWrite.All"
           }
