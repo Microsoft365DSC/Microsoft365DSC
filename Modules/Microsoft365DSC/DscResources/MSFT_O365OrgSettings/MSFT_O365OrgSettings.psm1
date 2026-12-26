@@ -310,86 +310,25 @@ class O365OrgSettings : M365DSCResourceBase
                 }
             }
 
-            # Forms
-            if ($this.GetBoundParameters().ContainsKey('FormsIsExternalSendFormEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('FormsIsExternalShareCollaborationEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('FormsIsExternalShareResultEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('FormsIsExternalShareTemplateEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('FormsIsRecordIdentityByDefaultEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('FormsIsBingImageSearchEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('FormsIsInOrgFormsPhishingScanEnabled') -or `
-                    $this.ExportedInstance)
+            foreach ($serviceName in @('Forms', 'DynamicsCustomerVoice', 'AppsAndServices'))
             {
-                $FormsSettings = Invoke-M365DSCCommand -ScriptBlock { $this.GetOrgSettingsForms() } -RetryOnNotFoundError
-                if ($null -ne $FormsSettings)
+                if ($this.TestServiceConfigured($serviceName) -or $this.ExportedInstance)
                 {
-                    $results += @{
-                        FormsIsExternalSendFormEnabled           = $FormsSettings.isExternalSendFormEnabled
-                        FormsIsExternalShareCollaborationEnabled = $FormsSettings.isExternalShareCollaborationEnabled
-                        FormsIsExternalShareResultEnabled        = $FormsSettings.isExternalShareResultEnabled
-                        FormsIsExternalShareTemplateEnabled      = $FormsSettings.isExternalShareTemplateEnabled
-                        FormsIsRecordIdentityByDefaultEnabled    = $FormsSettings.isRecordIdentityByDefaultEnabled
-                        FormsIsBingImageSearchEnabled            = $FormsSettings.isBingImageSearchEnabled
-                        FormsIsInOrgFormsPhishingScanEnabled     = $FormsSettings.isInOrgFormsPhishingScanEnabled
-                    }
-                }
-            }
-
-            # DynamicsCustomerVoice
-            if ($this.GetBoundParameters().ContainsKey('DynamicsCustomerVoiceIsRestrictedSurveyAccessEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('DynamicsCustomerVoiceIsRecordIdentityByDefaultEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('DynamicsCustomerVoiceIsInOrgFormsPhishingScanEnabled') -or `
-                    $this.ExportedInstance)
-            {
-                $DynamicCustomerVoiceSettings = Invoke-M365DSCCommand -ScriptBlock { $this.GetOrgSettingsDynamicsCustomerVoice() } -RetryOnNotFoundError
-                if ($null -ne $DynamicCustomerVoiceSettings)
-                {
-                    $results += @{
-                        DynamicsCustomerVoiceIsRestrictedSurveyAccessEnabled  = $DynamicCustomerVoiceSettings.isRestrictedSurveyAccessEnabled
-                        DynamicsCustomerVoiceIsRecordIdentityByDefaultEnabled = $DynamicCustomerVoiceSettings.isRecordIdentityByDefaultEnabled
-                        DynamicsCustomerVoiceIsInOrgFormsPhishingScanEnabled  = $DynamicCustomerVoiceSettings.isInOrgFormsPhishingScanEnabled
-                    }
-                }
-            }
-
-            # Apps and Services
-            if ($this.GetBoundParameters().ContainsKey('AppsAndServicesIsOfficeStoreEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('AppsAndServicesIsAppAndServicesTrialEnabled') -or `
-                    $this.ExportedInstance)
-            {
-                $AppsAndServicesSettings = Invoke-M365DSCCommand -ScriptBlock { $this.GetOrgSettingsAppsAndServices() } -RetryOnNotFoundError
-                if ($null -ne $AppsAndServicesSettings)
-                {
-                    $results += @{
-                        AppsAndServicesIsOfficeStoreEnabled         = $AppsAndServicesSettings.isOfficeStoreEnabled
-                        AppsAndServicesIsAppAndServicesTrialEnabled = $AppsAndServicesSettings.IsAppAndServicesTrialEnabled
-                    }
+                    $results += Invoke-M365DSCCommand -ScriptBlock { $this.GetServiceSettings($serviceName) } -RetryOnNotFoundError
                 }
             }
 
             # To do
-            if ($this.GetBoundParameters().ContainsKey('ToDoIsPushNotificationEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('ToDoIsExternalJoinEnabled') -or `
-                    $this.GetBoundParameters().ContainsKey('ToDoIsExternalShareEnabled') -or `
-                    $this.ExportedInstance)
+            $isToDoConfigured = $this.TestServiceConfigured('ToDo')
+            if ($isToDoConfigured -or $this.ExportedInstance)
             {
                 try
                 {
-                    $ToDoSettings = Invoke-M365DSCCommand -ScriptBlock { $this.GetOrgSettingsToDo() } -RetryOnNotFoundError
-                    if ($null -ne $ToDoSettings)
-                    {
-                        $results += @{
-                            ToDoIsPushNotificationEnabled = $ToDoSettings.IsPushNotificationEnabled
-                            ToDoIsExternalJoinEnabled     = $ToDoSettings.IsExternalJoinEnabled
-                            ToDoIsExternalShareEnabled    = $ToDoSettings.IsExternalShareEnabled
-                        }
-                    }
+                    $results += Invoke-M365DSCCommand -ScriptBlock { $this.GetServiceSettings('ToDo') } -RetryOnNotFoundError
                 }
                 catch
                 {
-                    if ($this.GetBoundParameters().ContainsKey('ToDoIsPushNotificationEnabled') -or `
-                            $this.GetBoundParameters().ContainsKey('ToDoIsExternalJoinEnabled') -or `
-                            $this.GetBoundParameters().ContainsKey('ToDoIsExternalShareEnabled'))
+                    if ($isToDoConfigured)
                     {
                         throw
                     }
@@ -485,41 +424,21 @@ class O365OrgSettings : M365DSCResourceBase
             }
         }
 
-        # Viva Insights
-        if ($this.GetBoundParameters().ContainsKey('VivaInsightsWebExperience') -and `
-            ($currentValues.VivaInsightsWebExperience -ne $this.VivaInsightsWebExperience))
-        {
-            Write-Verbose -Message 'Updating Viva Insights settings for Web Experience'
-            Invoke-M365DSCCommand -ScriptBlock {
-                Set-DefaultTenantMyAnalyticsFeatureConfig -Feature 'Dashboard' -IsEnabled $this.VivaInsightsWebExperience | Out-Null
-            } -RetryOnNotFoundError
+        $vivaInsightsFeatures = [ordered]@{
+            VivaInsightsWebExperience                    = 'Dashboard'
+            VivaInsightsDigestEmail                      = 'Digest-email'
+            VivaInsightsOutlookAddInAndInlineSuggestions = 'Add-In'
+            VivaInsightsScheduleSendSuggestions          = 'Scheduled-send'
         }
-
-        if ($this.GetBoundParameters().ContainsKey('VivaInsightsDigestEmail') -and `
-            ($currentValues.VivaInsightsDigestEmail -ne $this.VivaInsightsDigestEmail))
+        foreach ($feature in $vivaInsightsFeatures.GetEnumerator())
         {
-            Write-Verbose -Message 'Updating Viva Insights settings for Digest Email'
-            Invoke-M365DSCCommand -ScriptBlock {
-                Set-DefaultTenantMyAnalyticsFeatureConfig -Feature 'Digest-email' -IsEnabled $this.VivaInsightsDigestEmail | Out-Null
-            } -RetryOnNotFoundError
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('VivaInsightsOutlookAddInAndInlineSuggestions') -and `
-            ($currentValues.VivaInsightsOutlookAddInAndInlineSuggestions -ne $this.VivaInsightsOutlookAddInAndInlineSuggestions))
-        {
-            Write-Verbose -Message 'Updating Viva Insights settings for Addin and Inline Suggestions'
-            Invoke-M365DSCCommand -ScriptBlock {
-                Set-DefaultTenantMyAnalyticsFeatureConfig -Feature 'Add-In' -IsEnabled $this.VivaInsightsOutlookAddInAndInlineSuggestions | Out-Null
-            } -RetryOnNotFoundError
-        }
-
-        if ($this.GetBoundParameters().ContainsKey('VivaInsightsScheduleSendSuggestions') -and `
-            ($currentValues.VivaInsightsScheduleSendSuggestions -ne $this.VivaInsightsScheduleSendSuggestions))
-        {
-            Write-Verbose -Message 'Updating Viva Insights settings for ScheduleSendSuggestions'
-            Invoke-M365DSCCommand -ScriptBlock {
-                Set-DefaultTenantMyAnalyticsFeatureConfig -Feature 'Scheduled-send' -IsEnabled $this.VivaInsightsScheduleSendSuggestions | Out-Null
-            } -RetryOnNotFoundError
+            if ($this.GetBoundParameters().ContainsKey($feature.Key) -and $currentValues.($feature.Key) -ne $this.($feature.Key))
+            {
+                Write-Verbose -Message "Updating Viva Insights settings for $($feature.Value)"
+                Invoke-M365DSCCommand -ScriptBlock {
+                    Set-DefaultTenantMyAnalyticsFeatureConfig -Feature $feature.Value -IsEnabled $this.($feature.Key) | Out-Null
+                } -RetryOnNotFoundError
+            }
         }
 
         # Reports Display Names
@@ -600,119 +519,34 @@ class O365OrgSettings : M365DSCResourceBase
             }
         }
 
-        # Forms
-        $FormsParametersToUpdate = @{}
-        if ($this.GetBoundParameters().ContainsKey('FormsIsExternalSendFormEnabled') -and `
-            ($this.FormsIsExternalSendFormEnabled -ne $currentValues.FormsIsExternalSendFormEnabled))
+        foreach ($serviceName in @('Forms', 'DynamicsCustomerVoice', 'AppsAndServices', 'ToDo'))
         {
-            $FormsParametersToUpdate.Add('isExternalSendFormEnabled', $this.FormsIsExternalSendFormEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('FormsIsExternalShareCollaborationEnabled') -and `
-            ($this.FormsIsExternalShareCollaborationEnabled -ne $currentValues.FormsIsExternalShareCollaborationEnabled))
-        {
-            $FormsParametersToUpdate.Add('isExternalShareCollaborationEnabled', $this.FormsIsExternalShareCollaborationEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('FormsIsExternalShareResultEnabled') -and `
-            ($this.FormsIsExternalShareResultEnabled -ne $currentValues.FormsIsExternalShareResultEnabled))
-        {
-            $FormsParametersToUpdate.Add('isExternalShareResultEnabled', $this.FormsIsExternalShareResultEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('FormsIsExternalShareTemplateEnabled') -and `
-            ($this.FormsIsExternalShareTemplateEnabled -ne $currentValues.FormsIsExternalShareTemplateEnabled))
-        {
-            $FormsParametersToUpdate.Add('isExternalShareTemplateEnabled', $this.FormsIsExternalShareTemplateEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('FormsIsRecordIdentityByDefaultEnabled') -and `
-            ($this.FormsIsRecordIdentityByDefaultEnabled -ne $currentValues.FormsIsRecordIdentityByDefaultEnabled))
-        {
-            $FormsParametersToUpdate.Add('isRecordIdentityByDefaultEnabled', $this.FormsIsRecordIdentityByDefaultEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('FormsIsBingImageSearchEnabled') -and `
-            ($this.FormsIsBingImageSearchEnabled -ne $currentValues.FormsIsBingImageSearchEnabled))
-        {
-            $FormsParametersToUpdate.Add('isBingImageSearchEnabled', $this.FormsIsBingImageSearchEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('FormsIsInOrgFormsPhishingScanEnabled') -and `
-            ($this.FormsIsInOrgFormsPhishingScanEnabled -ne $currentValues.FormsIsInOrgFormsPhishingScanEnabled))
-        {
-            $FormsParametersToUpdate.Add('isInOrgFormsPhishingScanEnabled', $this.FormsIsInOrgFormsPhishingScanEnabled)
-        }
-        if ($FormsParametersToUpdate.Keys.Count -gt 0)
-        {
-            Write-Verbose -Message "Updating the Microsoft Forms settings with values:$(Convert-M365DscHashtableToString -Hashtable $FormsParametersToUpdate)"
-            Invoke-M365DSCCommand -ScriptBlock {
-                $this.UpdateOrgSettingsForms($FormsParametersToUpdate)
-            } -RetryOnNotFoundError
-        }
+            $service = $this.GetService($serviceName)
+            $parametersToUpdate = @{}
+            foreach ($settingName in $service.Settings)
+            {
+                $propertyName = "$serviceName$settingName"
+                if ($this.GetBoundParameters().ContainsKey($propertyName) -and $this.$propertyName -ne $currentValues.$propertyName)
+                {
+                    $parametersToUpdate.Add($settingName, $this.$propertyName)
+                }
+            }
 
-        # Dynamics Customer Voice Settings
-        $DynamicsCustomerVoiceParametersToUpdate = @{}
-        if ($this.GetBoundParameters().ContainsKey('DynamicsCustomerVoiceIsRestrictedSurveyAccessEnabled') -and `
-            ($this.DynamicsCustomerVoiceIsRestrictedSurveyAccessEnabled -ne $currentValues.DynamicsCustomerVoiceIsRestrictedSurveyAccessEnabled))
-        {
-            $DynamicsCustomerVoiceParametersToUpdate.Add('isRestrictedSurveyAccessEnabled', $this.DynamicsCustomerVoiceIsRestrictedSurveyAccessEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('DynamicsCustomerVoiceIsRecordIdentityByDefaultEnabled') -and `
-            ($this.DynamicsCustomerVoiceIsRecordIdentityByDefaultEnabled -ne $currentValues.DynamicsCustomerVoiceIsRecordIdentityByDefaultEnabled))
-        {
-            $DynamicsCustomerVoiceParametersToUpdate.Add('isRecordIdentityByDefaultEnabled', $this.DynamicsCustomerVoiceIsRecordIdentityByDefaultEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('DynamicsCustomerVoiceIsInOrgFormsPhishingScanEnabled') -and `
-            ($this.DynamicsCustomerVoiceIsInOrgFormsPhishingScanEnabled -ne $currentValues.DynamicsCustomerVoiceIsInOrgFormsPhishingScanEnabled))
-        {
-            $DynamicsCustomerVoiceParametersToUpdate.Add('isInOrgFormsPhishingScanEnabled', $this.DynamicsCustomerVoiceIsInOrgFormsPhishingScanEnabled)
-        }
-        if ($DynamicsCustomerVoiceParametersToUpdate.Keys.Count -gt 0)
-        {
-            Write-Verbose -Message "Updating the Dynamics 365 Customer Voice settings with values:$(Convert-M365DscHashtableToString -Hashtable $DynamicsCustomerVoiceParametersToUpdate)"
-            Invoke-M365DSCCommand -ScriptBlock {
-                $this.UpdateOrgSettingsDynamicsCustomerVoice($DynamicsCustomerVoiceParametersToUpdate)
-            } -RetryOnNotFoundError
-        }
-
-        # Apps And Services
-        $AppsAndServicesParametersToUpdate = @{}
-        if ($this.GetBoundParameters().ContainsKey('AppsAndServicesIsOfficeStoreEnabled') -and `
-            ($this.AppsAndServicesIsOfficeStoreEnabled -ne $currentValues.AppsAndServicesIsOfficeStoreEnabled))
-        {
-            $AppsAndServicesParametersToUpdate.Add('isOfficeStoreEnabled', $this.AppsAndServicesIsOfficeStoreEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('AppsAndServicesIsAppAndServicesTrialEnabled') -and `
-            ($this.AppsAndServicesIsAppAndServicesTrialEnabled -ne $currentValues.AppsAndServicesIsAppAndServicesTrialEnabled))
-        {
-            $AppsAndServicesParametersToUpdate.Add('isAppAndServicesTrialEnabled', $this.AppsAndServicesIsAppAndServicesTrialEnabled)
-        }
-        if ($AppsAndServicesParametersToUpdate.Keys.Count -gt 0)
-        {
-            Write-Verbose -Message "Updating the Apps & Settings settings with values:$(Convert-M365DscHashtableToString -Hashtable $AppsAndServicesParametersToUpdate)"
-            Invoke-M365DSCCommand -ScriptBlock {
-                $this.UpdateOrgSettingsAppsAndServices($AppsAndServicesParametersToUpdate)
-            } -RetryOnNotFoundError
-        }
-
-        # To Do
-        $ToDoParametersToUpdate = @{}
-        if ($this.GetBoundParameters().ContainsKey('ToDoIsPushNotificationEnabled') -and `
-            ($this.ToDoIsPushNotificationEnabled -ne $currentValues.ToDoIsPushNotificationEnabled))
-        {
-            $ToDoParametersToUpdate.Add('isPushNotificationEnabled', $this.ToDoIsPushNotificationEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('ToDoIsExternalJoinEnabled') -and `
-            ($this.ToDoIsExternalJoinEnabled -ne $currentValues.ToDoIsExternalJoinEnabled))
-        {
-            $ToDoParametersToUpdate.Add('isExternalJoinEnabled', $this.ToDoIsExternalJoinEnabled)
-        }
-        if ($this.GetBoundParameters().ContainsKey('ToDoIsExternalShareEnabled') -and `
-            ($this.ToDoIsExternalShareEnabled -ne $currentValues.ToDoIsExternalShareEnabled))
-        {
-            $ToDoParametersToUpdate.Add('isExternalShareEnabled', $this.ToDoIsExternalShareEnabled)
-        }
-        if ($ToDoParametersToUpdate.Keys.Count -gt 0)
-        {
-            Write-Verbose -Message "Updating the To Do settings with values:$(Convert-M365DscHashtableToString -Hashtable $ToDoParametersToUpdate)"
-            Invoke-M365DSCCommand -ScriptBlock {
-                $this.UpdateOrgSettingsToDo($ToDoParametersToUpdate)
-            } -RetryOnNotFoundError
+            if ($parametersToUpdate.Count -gt 0)
+            {
+                Write-Verbose -Message "Updating the $($service.DisplayName) settings with values: $(Convert-M365DscHashtableToString -Hashtable $parametersToUpdate)"
+                try
+                {
+                    Invoke-M365DSCCommand -ScriptBlock { Invoke-M365DSCGraphRequest -Method PATCH -Uri $service.Uri -Body $parametersToUpdate | Out-Null } -RetryOnNotFoundError
+                }
+                catch
+                {
+                    New-M365DSCLogEntry -Message "Error updating O365OrgSettings $($service.DisplayName) Settings" `
+                        -Exception $_ `
+                        -Source 'O365OrgSettings'
+                    throw
+                }
+            }
         }
     }
 
@@ -768,98 +602,6 @@ class O365OrgSettings : M365DSCResourceBase
         catch
         {
             $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetOrgSettingsDynamicsCustomerVoice()
-    {
-        try
-        {
-            $url = '/beta/admin/dynamics/customerVoice'
-            $results = Invoke-M365DSCGraphRequest -Method GET -Uri $url -ErrorAction Stop
-            return $results
-        }
-        catch
-        {
-            Write-Verbose -Message 'Not able to retrieve O365OrgSettings Dynamics Customer Voice Settings. Please ensure correct permissions have been granted.'
-            New-M365DSCLogEntry -Message 'Error retrieving O365OrgSettings Dynamics Customer Voice Settings' `
-                -Exception $_ `
-                -Source 'O365OrgSettings'
-
-            throw
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetOrgSettingsToDo()
-    {
-        try
-        {
-            $url = '/beta/admin/todo/settings'
-            $results = Invoke-M365DSCGraphRequest -Method GET -Uri $url -ErrorAction Stop
-            return $results
-        }
-        catch
-        {
-            Write-Verbose -Message 'Not able to retrieve ToDo settings. Please ensure correct permissions have been granted.'
-            New-M365DSCLogEntry -Message 'Error retrieving O365OrgSettings To Do Settings' `
-                -Exception $_ `
-                -Source 'O365OrgSettings'
-
-            throw
-        }
-    }
-
-    hidden [Void] UpdateOrgSettingsAppsAndServices([System.Collections.Hashtable] $Options)
-    {
-        try
-        {
-            $url = '/beta/admin/appsAndServices/settings'
-            Invoke-M365DSCGraphRequest -Method PATCH -Uri $url -Body $Options | Out-Null
-        }
-        catch
-        {
-            New-M365DSCLogEntry -Message 'Error updating O365OrgSettings Apps and Services Settings' `
-                -Exception $_ `
-                -Source 'O365OrgSettings'
-
-            throw
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetOrgSettingsForms()
-    {
-        try
-        {
-            $url = '/beta/admin/forms/settings'
-            $results = Invoke-M365DSCGraphRequest -Method GET -Uri $url -ErrorAction Stop
-            return $results
-        }
-        catch
-        {
-            Write-Verbose -Message 'Not able to retrieve O365OrgSettings Forms Settings. Please ensure correct permissions have been granted.'
-            New-M365DSCLogEntry -Message 'Error retrieving O365OrgSettings Forms Settings' `
-                -Exception $_ `
-                -Source 'O365OrgSettings'
-
-            throw
-        }
-    }
-
-    hidden [Void] UpdateOrgSettingsForms([System.Collections.Hashtable] $Options)
-    {
-        try
-        {
-            Write-Verbose -Message 'Updating Forms Settings'
-            $url = '/beta/admin/forms/settings'
-            Invoke-M365DSCGraphRequest -Method PATCH -Uri $url -Body $Options | Out-Null
-        }
-        catch
-        {
-            New-M365DSCLogEntry -Message 'Error updating O365OrgSettings Forms Settings' `
-                -Exception $_ `
-                -Source 'O365OrgSettings'
 
             throw
         }
@@ -953,43 +695,6 @@ class O365OrgSettings : M365DSCResourceBase
         }
     }
 
-    hidden [Void] UpdateOrgSettingsToDo([System.Collections.Hashtable] $Options)
-    {
-        try
-        {
-            $url = '/beta/admin/todo/settings'
-            Invoke-M365DSCGraphRequest -Method PATCH -Uri $url -Body $Options | Out-Null
-        }
-        catch
-        {
-            Write-Verbose -Message "Error: $($_.Exception.Message)"
-            New-M365DSCLogEntry -Message 'Error updating O365OrgSettings To Do Settings' `
-                -Exception $_ `
-                -Source 'O365OrgSettings'
-
-            throw
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetOrgSettingsAppsAndServices()
-    {
-        try
-        {
-            $url = '/beta/admin/appsAndServices/settings'
-            $results = Invoke-M365DSCGraphRequest -Method GET -Uri $url -ErrorAction Stop
-            return $results
-        }
-        catch
-        {
-            Write-Verbose -Message 'Not able to retrieve O365OrgSettings Apps and Services Settings. Please ensure correct permissions have been granted.'
-            New-M365DSCLogEntry -Message 'Error retrieving O365OrgSettings Apps and Services Settings' `
-                -Exception $_ `
-                -Source 'O365OrgSettings'
-
-            throw
-        }
-    }
-
     hidden [System.Object] GetPlannerConfig()
     {
         try
@@ -1019,20 +724,92 @@ class O365OrgSettings : M365DSCResourceBase
         }
     }
 
-    hidden [Void] UpdateOrgSettingsDynamicsCustomerVoice([System.Collections.Hashtable] $Options)
+    # Returns the endpoint and the settings of a service. The name of a property is the name of the service and the setting.
+    hidden [System.Collections.Hashtable] GetService([System.String] $ServiceName)
     {
+        $services = @{
+            Forms                 = @{
+                DisplayName = 'Forms'
+                Uri         = '/beta/admin/forms/settings'
+                Settings    = @(
+                    'isExternalSendFormEnabled'
+                    'isExternalShareCollaborationEnabled'
+                    'isExternalShareResultEnabled'
+                    'isExternalShareTemplateEnabled'
+                    'isRecordIdentityByDefaultEnabled'
+                    'isBingImageSearchEnabled'
+                    'isInOrgFormsPhishingScanEnabled'
+                )
+            }
+            DynamicsCustomerVoice = @{
+                DisplayName = 'Dynamics Customer Voice'
+                Uri         = '/beta/admin/dynamics/customerVoice'
+                Settings    = @(
+                    'isRestrictedSurveyAccessEnabled'
+                    'isRecordIdentityByDefaultEnabled'
+                    'isInOrgFormsPhishingScanEnabled'
+                )
+            }
+            AppsAndServices       = @{
+                DisplayName = 'Apps and Services'
+                Uri         = '/beta/admin/appsAndServices/settings'
+                Settings    = @(
+                    'isOfficeStoreEnabled'
+                    'isAppAndServicesTrialEnabled'
+                )
+            }
+            ToDo                  = @{
+                DisplayName = 'To Do'
+                Uri         = '/beta/admin/todo/settings'
+                Settings    = @(
+                    'isPushNotificationEnabled'
+                    'isExternalJoinEnabled'
+                    'isExternalShareEnabled'
+                )
+            }
+        }
+
+        return $services[$ServiceName]
+    }
+
+    hidden [System.Boolean] TestServiceConfigured([System.String] $ServiceName)
+    {
+        $boundParameters = $this.GetBoundParameters()
+        foreach ($settingName in $this.GetService($ServiceName).Settings)
+        {
+            if ($boundParameters.ContainsKey("$ServiceName$settingName"))
+            {
+                return $true
+            }
+        }
+
+        return $false
+    }
+
+    hidden [System.Collections.Hashtable] GetServiceSettings([System.String] $ServiceName)
+    {
+        $service = $this.GetService($ServiceName)
         try
         {
-            $url = '/beta/admin/dynamics/customerVoice'
-            Invoke-M365DSCGraphRequest -Method PATCH -Uri $url -Body $Options | Out-Null
+            $response = Invoke-M365DSCGraphRequest -Method GET -Uri $service.Uri -ErrorAction Stop
         }
         catch
         {
-            New-M365DSCLogEntry -Message 'Error updating O365OrgSettings Dynamics Customer Voice Settings' `
+            New-M365DSCLogEntry -Message "Error retrieving O365OrgSettings $($service.DisplayName) Settings" `
                 -Exception $_ `
                 -Source 'O365OrgSettings'
-
             throw
         }
+
+        $values = @{}
+        if ($null -ne $response)
+        {
+            foreach ($settingName in $service.Settings)
+            {
+                $values.Add("$ServiceName$settingName", $response.$settingName)
+            }
+        }
+
+        return $values
     }
 }

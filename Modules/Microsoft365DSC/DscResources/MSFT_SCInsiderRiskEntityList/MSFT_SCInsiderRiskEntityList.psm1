@@ -151,267 +151,83 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
-            # CustomDomainLists
-            $DmnValues = @()
-            if ($instance.ListType -eq 'CustomDomainLists' -or `
-                    $instance.Name -eq 'IrmWhitelistDomains')
-            {
-                foreach ($entity in $instance.Entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $current = [ordered]@{
-                        Dmn        = $entity.Dmn
-                        isMLSubDmn = $entity.isMLSubDmn
-                    }
-                    $DmnValues += $current
-                }
-            }
-
-            # CustomFilePathRegexLists
-            $FilePathValues = @()
-            if ($instance.ListType -eq 'CustomFilePathRegexLists' -or `
-                    $instance.Name -eq 'IrmCustomExWinFilePaths' -or $instance.Name -eq 'IrmDsbldSysExWinFilePaths')
-            {
-                foreach ($entity in $instance.Entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $FilePathValues += $entity.FlPthRgx
-                }
-            }
-
-            # CustomFileTypeLists
-            $FileTypeValues = @()
-            if ($instance.ListType -eq 'CustomFileTypeLists')
-            {
-                foreach ($entity in $instance.Entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $FileTypeValues += $entity.Ext
-                }
-            }
-
-            # CustomKeywordLists
-            $KeywordValues = @()
-            if ($instance.ListType -eq 'CustomKeywordLists' -or `
-                    $instance.Name -eq 'IrmExcludedKeywords' -or $instance.Name -eq 'IrmNotExcludedKeywords')
-            {
-                foreach ($entity in $instance.Entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $KeywordValues += $entity.Name
-                }
-            }
-
-            # CustomSensitiveInformationTypeLists
-            $SITValues = @()
-            if ($instance.ListType -eq 'CustomSensitiveInformationTypeLists' -or `
-                    $instance.Name -eq 'IrmCustomExSensitiveTypes' -or $instance.Name -eq 'IrmDsbldSysExSensitiveTypes')
-            {
-                foreach ($entity in $instance.Entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $SITObject = Get-DLPSensitiveInformationType -Identity $entity.GUID
-                    $SITValues += $SITObject.Name
-                }
-            }
-
-            # CustomSiteLists
-            $SiteValues = @()
-            if ($instance.ListType -eq 'CustomSiteLists' -or `
-                    $instance.Name -eq 'IrmExcludedSites')
-            {
-                foreach ($entity in $instance.Entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $site = [ordered]@{
-                        Url  = $entity.Url
-                        Name = $entity.Name
-                        Guid = $entity.Guid
-                    }
-                    $SiteValues += $site
-                }
-            }
-
-            # CustomMLClassifierTypeLists
-            $TrainableClassifierValues = @()
-            if ($instance.ListType -eq 'CustomMLClassifierTypeLists' -or `
-                    $instance.Name -eq 'IrmCustomExMLClassifiers' -or $instance.Name -eq 'IrmDsbldSysExMLClassifiers')
-            {
-                foreach ($entity in $instance.Entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $TrainableClassifierValues += $entity.Guid
-                }
-            }
-
-            # Global Exclusions - Excluded Keyword Groups
-            $excludedKeywordGroupValue = @()
-            if ($instance.Name -eq 'IrmXSGExcludedKeywords')
-            {
-                $entities = $instance.Entities
-                foreach ($entity in $entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
-                    if ($null -eq $group)
-                    {
-                        Write-Warning -Message "Could not find group with id $($entity.GroupId) for excluded keyword group in $($this.Name). Skipping group."
-                        continue
-                    }
-                    $excludedKeywordGroupValue += $group.Name
-                }
-            }
-
-            # Global Exclusions - Exception Keyword Groups
-            $exceptionKeywordGroupValue = @()
-            if ($instance.Name -eq 'IrmXSGExceptionKeywords')
-            {
-                $entities = $instance.Entities
-                foreach ($entity in $entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
-                    if ($null -eq $group)
-                    {
-                        Write-Warning -Message "Could not find group with id $($entity.GroupId) for exception keyword group in $($this.Name). Skipping group."
-                        continue
-                    }
-
-                    $exceptionKeywordGroupValue += $group.Name
-                }
-            }
-
-            # Global Exclusions - Excluded Classifier Groups
-            $excludedClassifierGroupValue = @()
-            if ($instance.Name -eq 'IrmXSGMLClassifierTypes')
-            {
-                $entities = $instance.Entities
-                foreach ($entity in $entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
-                    if ($null -eq $group)
-                    {
-                        Write-Warning -Message "Could not find group with id $($entity.GroupId) for excluded classifier group in $($this.Name). Skipping group."
-                        continue
-                    }
-                    $excludedClassifierGroupValue += $group.Name
-                }
-            }
-
-            # Global Exclusions - Excluded Domain Groups
-            $excludedDomainGroupValue = @()
-            if ($instance.Name -eq 'IrmXSGDomains')
-            {
-                $entities = $instance.Entities
-                foreach ($entity in $entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
-                    if ($null -eq $group)
-                    {
-                        Write-Warning -Message "Could not find group with id $($entity.GroupId) for excluded domain group in $($this.Name). Skipping group."
-                        continue
-                    }
-
-                    $excludedDomainGroupValue += $group.Name
-                }
-            }
-
-            # Global Exclusions - Excluded File Path Groups
-            $ExcludedFilePathGroupsValue = @()
-            if ($instance.Name -eq 'IrmXSGFilePaths')
-            {
-                $entities = $instance.Entities
-                foreach ($entity in $entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
-                    if ($null -eq $group)
-                    {
-                        Write-Warning -Message "Could not find group with id $($entity.GroupId) for excluded file path group in $($this.Name). Skipping group."
-                        continue
-                    }
-                    $ExcludedFilePathGroupsValue += $group.Name
-                }
-            }
-
-            # Global Exclusions - Excluded Site Groups
-            $excludedSiteGroupValue = @()
-            if ($instance.Name -eq 'IrmXSGSites')
-            {
-                $entities = $instance.Entities
-                foreach ($entity in $entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
-                    if ($null -eq $group)
-                    {
-                        Write-Warning -Message "Could not find group with id $($entity.GroupId) for excluded site group in $($this.Name). Skipping group."
-                        continue
-                    }
-                    $excludedSiteGroupValue += $group.Name
-                }
-            }
-
-            # Global Exclusions - Excluded Sensitive Info Type Groups
-            $excludedSITGroupValue = @()
-            if ($instance.Name -eq 'IrmXSGSensitiveInfoTypes')
-            {
-                $entities = $instance.Entities
-                foreach ($entity in $entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
-                    if ($null -eq $group)
-                    {
-                        Write-Warning -Message "Could not find group with id $($entity.GroupId) for excluded sensitive info type group in $($this.Name). Skipping group."
-                        continue
-                    }
-                    $excludedSITGroupValue += $group.Name
-                }
-            }
-
-            # Global Exclusions - Excluded File Type Groups
-            $excludedFileTypeGroupValue = @()
-            if ($instance.Name -eq 'IrmXSGFiletypes')
-            {
-                $entities = $instance.Entities
-                foreach ($entity in $entities)
-                {
-                    $entity = ConvertFrom-Json $entity
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
-                    if ($null -eq $group)
-                    {
-                        Write-Warning -Message "Could not find group with id $($entity.GroupId) for excluded file type group in $($this.Name). Skipping group."
-                        continue
-                    }
-
-                    $excludedFileTypeGroupValue += $group.Name
-                }
-            }
-
             $results = @{
-                DisplayName                            = $instance.DisplayName
-                Name                                   = $instance.Name
-                Description                            = $instance.Description
-                ListType                               = $instance.ListType
-                Domains                                = $DmnValues
-                FilePaths                              = $FilePathValues
-                FileTypes                              = $FileTypeValues
-                Keywords                               = $KeywordValues
-                SensitiveInformationTypes              = $SITValues
-                Sites                                  = $SiteValues
-                TrainableClassifiers                   = $TrainableClassifierValues
-                ExcludedKeyworkGroups                  = $excludedKeywordGroupValue
-                ExceptionKeyworkGroups                 = $exceptionKeywordGroupValue
-                ExcludedClassifierGroups               = $excludedClassifierGroupValue
-                ExcludedDomainGroups                   = $excludedDomainGroupValue
-                ExcludedFilePathGroups                 = $ExcludedFilePathGroupsValue
-                ExcludedSiteGroups                     = $excludedSiteGroupValue
-                ExcludedSensitiveInformationTypeGroups = $excludedSITGroupValue
-                ExcludedFileTypeGroups                 = $excludedFileTypeGroupValue
-                Ensure                                 = 'Present'
+                DisplayName               = $instance.DisplayName
+                Name                      = $instance.Name
+                Description               = $instance.Description
+                ListType                  = $instance.ListType
+                Domains                   = @()
+                FilePaths                 = @()
+                FileTypes                 = @()
+                Keywords                  = @()
+                SensitiveInformationTypes = @()
+                Sites                     = @()
+                TrainableClassifiers      = @()
+                Ensure                    = 'Present'
+            }
+
+            $exclusionLists = $this.GetExclusionLists()
+            foreach ($propertyName in $exclusionLists.Keys)
+            {
+                $results.Add($propertyName, @())
+                if ($instance.Name -eq $exclusionLists[$propertyName])
+                {
+                    foreach ($entityJson in $instance.Entities)
+                    {
+                        $entity = ConvertFrom-Json $entityJson
+                        $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
+                        if ($null -eq $group)
+                        {
+                            Write-Warning -Message "Could not find group with id $($entity.GroupId) of the exclusions in $($this.Name). Skipping group."
+                            continue
+                        }
+                        $results.$propertyName += $group.Name
+                    }
+                }
+            }
+
+            $entityType = $this.GetEntityType($instance.ListType, $instance.Name)
+            foreach ($entityJson in $instance.Entities)
+            {
+                $entity = ConvertFrom-Json $entityJson
+                switch ($entityType)
+                {
+                    'Domains'
+                    {
+                        $results.Domains += @{
+                            Dmn        = $entity.Dmn
+                            isMLSubDmn = $entity.isMLSubDmn
+                        }
+                    }
+                    'FilePaths'
+                    {
+                        $results.FilePaths += $entity.FlPthRgx
+                    }
+                    'FileTypes'
+                    {
+                        $results.FileTypes += $entity.Ext
+                    }
+                    'Keywords'
+                    {
+                        $results.Keywords += $entity.Name
+                    }
+                    'SensitiveInformationTypes'
+                    {
+                        $results.SensitiveInformationTypes += (Get-DLPSensitiveInformationType -Identity $entity.GUID).Name
+                    }
+                    'Sites'
+                    {
+                        $results.Sites += @{
+                            Url  = $entity.Url
+                            Name = $entity.Name
+                            Guid = $entity.Guid
+                        }
+                    }
+                    'TrainableClassifiers'
+                    {
+                        $results.TrainableClassifiers += $entity.Guid
+                    }
+                }
             }
             return $this.AsResult($results)
         }
@@ -439,329 +255,115 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
 
         $currentInstance = $this.Get().ToHashtable()
 
+        foreach ($site in $this.Sites)
+        {
+            if ([System.String]::IsNullOrEmpty($site.Guid))
+            {
+                $site.Guid = (New-Guid).ToString()
+            }
+        }
+
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            # Create a new Domain Group
-            if ($this.ListType -eq 'CustomDomainLists')
+            $entityType = $this.GetEntityType($this.ListType, $null)
+            if ([System.String]::IsNullOrEmpty($entityType))
             {
-                $value = @()
-                foreach ($domain in $this.Domains)
-                {
-                    $value += "{`"Dmn`":`"$($domain.Dmn)`",`"isMLSubDmn`":$($domain.isMLSubDmn.ToString().ToLower())}"
-                }
-                Write-Verbose -Message "Creating new Domain Group {$($this.Name)} with values {$($value -join ',')}"
-                New-InsiderRiskEntityList -Type 'CustomDomainLists' `
-                    -Name $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -Entities $value | Out-Null
+                throw "Couldn't identify operation to perform on {$($this.Name)}"
             }
-            elseif ($this.ListType -eq 'CustomFilePathRegexLists')
+
+            $desiredItems = $this.$entityType
+            if ($entityType -eq 'SensitiveInformationTypes')
             {
-                $value = @()
-                foreach ($filePath in $this.FilePaths)
-                {
-                    $value += "{`"FlPthRgx`":`"$($filePath.Replace('\', '\\'))`",`"isSrc`":true,`"isTrgt`":true}"
-                }
-                Write-Verbose -Message "Creating new FilePath Group {$($this.Name)} with values {$($value -join ',')}"
-                New-InsiderRiskEntityList -Type 'CustomFilePathRegexLists' `
-                    -Name $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -Entities $value | Out-Null
+                $desiredItems = $this.GetSensitiveInformationTypeIds()
             }
-            elseif ($this.ListType -eq 'CustomFileTypeLists')
+
+            $entities = @()
+            foreach ($item in $desiredItems)
             {
-                $value = @()
-                foreach ($fileType in $this.FileTypes)
-                {
-                    $value += "{`"Ext`":`"$fileType`"}"
-                }
-                Write-Verbose -Message "Creating new FileType Group {$($this.Name)} with values {$($value -join ',')}"
-                New-InsiderRiskEntityList -Type 'CustomFileTypeLists' `
-                    -Name $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -Entities $value | Out-Null
+                $entities += $this.ConvertToEntity($entityType, $item)
             }
-            elseif ($this.ListType -eq 'CustomKeywordLists')
-            {
-                $value = @()
-                foreach ($keyword in $this.Keywords)
-                {
-                    $value += "{`"Name`":`"$keyword`"}"
-                }
-                Write-Verbose -Message "Creating new Keyword Group {$($this.Name)} with values {$($value -join ',')}"
-                New-InsiderRiskEntityList -Type 'CustomKeywordLists' `
-                    -Name $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -Entities $value | Out-Null
-            }
-            elseif ($this.ListType -eq 'CustomSensitiveInformationTypeLists')
-            {
-                $value = @()
-                foreach ($sensitiveTypeId in $this.GetSensitiveInformationTypeIds())
-                {
-                    $value += "{`"Guid`":`"$sensitiveTypeId`"}"
-                }
-                Write-Verbose -Message "Creating new SIT Group {$($this.Name)} with values {$($value -join ',')}"
-                New-InsiderRiskEntityList -Type 'CustomSensitiveInformationTypeLists' `
-                    -Name $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -Entities $value | Out-Null
-            }
-            elseif ($this.ListType -eq 'CustomSiteLists')
-            {
-                $value = @()
-                foreach ($site in $this.Sites)
-                {
-                    $guid = $site.Guid
-                    if ([System.String]::IsNullOrEmpty($guid))
-                    {
-                        $guid = (New-Guid).ToString()
-                    }
-                    $value += "{`"Url`":`"$($site.Url.ToString())`",`"Name`":`"$($site.Name.ToString())`",`"Guid`":`"$($guid)`"}"
-                }
-                Write-Verbose -Message "Creating new Site Group {$($this.Name)} with values {$($value)}"
-                New-InsiderRiskEntityList -Type 'CustomSiteLists' `
-                    -Name $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -Entities $value | Out-Null
-            }
-            elseif ($this.ListType -eq 'CustomMLClassifierTypeLists')
-            {
-                $value = @()
-                foreach ($classifier in $this.TrainableClassifiers)
-                {
-                    $value += "{`"Guid`":`"$($classifier)`"}"
-                }
-                Write-Verbose -Message "Creating new Trainable classifier Group {$($this.Name)} with values {$($value)}"
-                New-InsiderRiskEntityList -Type 'CustomMLClassifierTypeLists' `
-                    -Name $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -Entities $value | Out-Null
-            }
-            else
-            {
-                throw "Couldn't not identify operation to perform on {$($this.Name)}"
-            }
+
+            Write-Verbose -Message "Creating new entity list {$($this.Name)} of type {$($this.ListType)} with values {$($entities -join ',')}"
+            New-InsiderRiskEntityList -Type $this.ListType `
+                -Name $this.Name `
+                -DisplayName $this.DisplayName `
+                -Description $this.Description `
+                -Entities $entities | Out-Null
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            # Update Domain Group
-            if ($this.ListType -eq 'CustomDomainLists' -or $this.Name -eq 'IrmWhitelistDomains')
+            $entityType = $this.GetEntityType($this.ListType, $this.Name)
+            if (-not [System.String]::IsNullOrEmpty($entityType))
             {
-                $entitiesToAdd = @()
-                $entitiesToRemove = @()
-                $differences = Compare-Object -ReferenceObject $currentInstance.Domains.Dmn -DifferenceObject $this.Domains.Dmn
-                foreach ($diff in $differences)
+                $currentItems = $currentInstance.$entityType
+                $desiredItems = $this.$entityType
+                $keyName = $null
+                switch ($entityType)
                 {
-                    if ($diff.SideIndicator -eq '=>')
+                    'Domains'
                     {
-                        $instance = $this.Domains | Where-Object -FilterScript { $_.Dmn -eq $diff.InputObject }
-                        $entitiesToAdd += "{`"Dmn`":`"$($instance.Dmn)`",`"isMLSubDmn`":$($instance.isMLSubDmn.ToString().ToLower())}"
+                        $keyName = 'Dmn'
                     }
-                    else
+                    'Sites'
                     {
-                        $instance = $currentInstance.Domains | Where-Object -FilterScript { $_.Dmn -eq $diff.InputObject }
-                        $entitiesToRemove += "{`"Dmn`":`"$($instance.Dmn)`",`"isMLSubDmn`":$($instance.isMLSubDmn.ToString().ToLower())}"
+                        $keyName = 'Url'
                     }
-                }
-
-                Write-Verbose -Message "Updating Domain Group {$($this.Name)}"
-                Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
-                Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
-
-                Set-InsiderRiskEntityList -Identity $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -AddEntities $entitiesToAdd `
-                    -RemoveEntities $entitiesToRemove | Out-Null
-            }
-            # Update File Path Group
-            elseif ($this.ListType -eq 'CustomFilePathRegexLists' -or $this.Name -eq 'IrmCustomExWinFilePaths' -or `
-                    $this.Name -eq 'IrmDsbldSysExWinFilePaths')
-            {
-                $entitiesToAdd = @()
-                $entitiesToRemove = @()
-                $differences = Compare-Object -ReferenceObject $currentInstance.FilePaths -DifferenceObject $this.FilePaths
-                foreach ($diff in $differences)
-                {
-                    if ($diff.SideIndicator -eq '=>')
+                    'SensitiveInformationTypes'
                     {
-                        $entitiesToAdd += "{`"FlPthRgx`":`"$($diff.InputObject.Replace('\', '\\'))`",`"isSrc`":true,`"isTrgt`":true}"
-                    }
-                    else
-                    {
-                        $entitiesToRemove += "{`"FlPthRgx`":`"$($diff.InputObject.Replace('\', '\\'))`",`"isSrc`":true,`"isTrgt`":true}"
-                    }
-                }
-
-                Write-Verbose -Message "Updating File Path Group {$($this.Name)}"
-                Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
-                Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
-
-                Set-InsiderRiskEntityList -Identity $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -AddEntities $entitiesToAdd `
-                    -RemoveEntities $entitiesToRemove | Out-Null
-            }
-            # Update File Type Group
-            elseif ($this.ListType -eq 'CustomFileTypeLists')
-            {
-                $entitiesToAdd = @()
-                $entitiesToRemove = @()
-                $differences = Compare-Object -ReferenceObject $currentInstance.FileTypes -DifferenceObject $this.FileTypes
-                foreach ($diff in $differences)
-                {
-                    if ($diff.SideIndicator -eq '=>')
-                    {
-                        $entitiesToAdd += "{`"Ext`":`"$($diff.InputObject)`"}"
-                    }
-                    else
-                    {
-                        $entitiesToRemove += "{`"Ext`":`"$($diff.InputObject)`"}"
-                    }
-                }
-
-                Write-Verbose -Message "Updating File Type Group {$($this.Name)}"
-                Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
-                Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
-
-                Set-InsiderRiskEntityList -Identity $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -AddEntities $entitiesToAdd `
-                    -RemoveEntities $entitiesToRemove | Out-Null
-            }
-            # Update Keywords Group
-            elseif ($this.ListType -eq 'CustomKeywordLists' -or $this.Name -eq 'IrmExcludedKeywords' -or $this.Name -eq 'IrmNotExcludedKeywords')
-            {
-                $entitiesToAdd = @()
-                $entitiesToRemove = @()
-                $differences = Compare-Object -ReferenceObject $currentInstance.Keywords -DifferenceObject $this.Keywords
-                foreach ($diff in $differences)
-                {
-                    if ($diff.SideIndicator -eq '=>')
-                    {
-                        $entitiesToAdd += "{`"Name`":`"$($diff.InputObject)`"}"
-                    }
-                    else
-                    {
-                        $entitiesToRemove += "{`"Name`":`"$($diff.InputObject)`"}"
-                    }
-                }
-
-                Write-Verbose -Message "Updating Keyword Group {$($this.Name)}"
-                Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
-                Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
-
-                Set-InsiderRiskEntityList -Identity $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -AddEntities $entitiesToAdd `
-                    -RemoveEntities $entitiesToRemove | Out-Null
-            }
-            # Update SIT Group
-            elseif ($this.ListType -eq 'CustomSensitiveInformationTypeLists' -or $this.Name -eq 'IrmCustomExSensitiveTypes' -or `
-                    $this.Name -eq 'IrmDsbldSysExSensitiveTypes')
-            {
-                $entitiesToAdd = @()
-                $entitiesToRemove = @()
-                $currentTypeIds = @()
-                foreach ($entity in (Get-InsiderRiskEntityList -Identity $this.Name).Entities)
-                {
-                    $currentTypeIds += (ConvertFrom-Json $entity).Guid
-                }
-                $differences = Compare-Object -ReferenceObject $currentTypeIds -DifferenceObject $this.GetSensitiveInformationTypeIds()
-                foreach ($diff in $differences)
-                {
-                    if ($diff.SideIndicator -eq '=>')
-                    {
-                        $entitiesToAdd += "{`"Guid`":`"$($diff.InputObject)`"}"
-                    }
-                    else
-                    {
-                        $entitiesToRemove += "{`"Guid`":`"$($diff.InputObject)`"}"
-                    }
-                }
-
-                Write-Verbose -Message "Updating SIT Group {$($this.Name)}"
-                Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
-                Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
-
-                Set-InsiderRiskEntityList -Identity $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -AddEntities $entitiesToAdd `
-                    -RemoveEntities $entitiesToRemove | Out-Null
-            }
-            # Update Sites Group
-            elseif ($this.ListType -eq 'CustomSiteLists' -or $this.Name -eq 'IrmExcludedSites')
-            {
-                Write-Verbose -Message 'Calculating the difference in the Site list.'
-                $entitiesToAdd = @()
-                $entitiesToRemove = @()
-                $differences = Compare-Object -ReferenceObject $currentInstance.Sites.Url -DifferenceObject $this.Sites.Url
-                foreach ($diff in $differences)
-                {
-                    if ($diff.SideIndicator -eq '=>')
-                    {
-                        $entry = $this.Sites | Where-Object -FilterScript { $_.Url -eq $diff.InputObject }
-                        $guid = $entry.Guid
-                        if ([System.String]::IsNullOrEmpty($guid))
+                        $currentItems = @()
+                        foreach ($entityJson in (Get-InsiderRiskEntityList -Identity $this.Name).Entities)
                         {
-                            $guid = (New-Guid).ToString()
+                            $currentItems += (ConvertFrom-Json $entityJson).Guid
                         }
-                        $entitiesToAdd += "{`"Url`":`"$($entry.Url)`",`"Name`":`"$($entry.Name)`",`"Guid`":`"$($guid)`"}"
-                    }
-                    else
-                    {
-                        $entry = $currentInstance.Sites | Where-Object -FilterScript { $_.Url -eq $diff.InputObject }
-                        $entitiesToRemove += "{`"Url`":`"$($entry.Url)`",`"Name`":`"$($entry.Name)`",`"Guid`":`"$($entry.Guid)`"}"
+                        $desiredItems = $this.GetSensitiveInformationTypeIds()
                     }
                 }
 
-                Write-Verbose -Message "Updating Sites Group {$($this.Name)}"
-                Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
-                Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
+                $referenceValues = $currentItems
+                $differenceValues = $desiredItems
+                if ($null -ne $keyName)
+                {
+                    if ($currentItems.Count -gt 0)
+                    {
+                        $referenceValues = $currentItems.$keyName
+                    }
+                    if ($desiredItems.Count -gt 0)
+                    {
+                        $differenceValues = $desiredItems.$keyName
+                    }
+                }
 
-                Set-InsiderRiskEntityList -Identity $this.Name `
-                    -DisplayName $this.DisplayName `
-                    -Description $this.Description `
-                    -AddEntities $entitiesToAdd `
-                    -RemoveEntities $entitiesToRemove | Out-Null
-            }
-            # Update Trainable Classifiers Group
-            elseif ($this.ListType -eq 'CustomMLClassifierTypeLists' -or $this.Name -eq 'IrmCustomExMLClassifiers' -or `
-                    $this.Name -eq 'IrmDsbldSysExMLClassifiers')
-            {
                 $entitiesToAdd = @()
                 $entitiesToRemove = @()
-                $differences = Compare-Object -ReferenceObject $currentInstance.TrainableClassifiers -DifferenceObject $this.TrainableClassifiers
-                foreach ($diff in $differences)
+                foreach ($difference in (Compare-Object -ReferenceObject $referenceValues -DifferenceObject $differenceValues))
                 {
-                    if ($diff.SideIndicator -eq '=>')
+                    $isNew = $difference.SideIndicator -eq '=>'
+                    $item = $difference.InputObject
+                    if ($null -ne $keyName)
                     {
-                        $entitiesToAdd += "{`"Guid`":`"$($diff.InputObject)`"}"
+                        $sourceItems = $currentItems
+                        if ($isNew)
+                        {
+                            $sourceItems = $desiredItems
+                        }
+                        $item = $sourceItems | Where-Object -Property $keyName -EQ $difference.InputObject
+                    }
+
+                    if ($isNew)
+                    {
+                        $entitiesToAdd += $this.ConvertToEntity($entityType, $item)
                     }
                     else
                     {
-                        $entitiesToRemove += "{`"Guid`":`"$($diff.InputObject)`"}"
+                        $entitiesToRemove += $this.ConvertToEntity($entityType, $item)
                     }
                 }
 
-                Write-Verbose -Message "Updating Trainable Classifiers Group {$($this.Name)}"
+                Write-Verbose -Message "Updating entity list {$($this.Name)}"
                 Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
                 Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
-
                 Set-InsiderRiskEntityList -Identity $this.Name `
                     -DisplayName $this.DisplayName `
                     -Description $this.Description `
@@ -769,38 +371,14 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
                     -RemoveEntities $entitiesToRemove | Out-Null
             }
 
-            <################## Group Exclusions #############>
-            if ($null -ne $this.ExcludedDomainGroups -and $this.ExcludedDomainGroups.Length -gt 0)
+            foreach ($exclusionList in $this.GetExclusionLists().GetEnumerator())
             {
-                $this.SetInsiderRiskExclusionGroup($currentInstance.ExcludedDomainGroups, $this.ExcludedDomainGroups, 'IrmXSGDomains')
-            }
-            elseif ($null -ne $this.ExcludedFilePathGroups -and $this.ExcludedFilePathGroups.Length -gt 0)
-            {
-                $this.SetInsiderRiskExclusionGroup($currentInstance.ExcludedFilePathGroups, $this.ExcludedFilePathGroups, 'IrmXSGFilePaths')
-            }
-            elseif ($null -ne $this.ExcludedFileTypeGroups -and $this.ExcludedFileTypeGroups.Length -gt 0)
-            {
-                $this.SetInsiderRiskExclusionGroup($currentInstance.ExcludedFileTypeGroups, $this.ExcludedFileTypeGroups, 'IrmXSGFiletypes')
-            }
-            elseif ($null -ne $this.ExceptionKeyworkGroups -and $this.ExceptionKeyworkGroups.Length -gt 0)
-            {
-                $this.SetInsiderRiskExclusionGroup($currentInstance.ExceptionKeyworkGroups, $this.ExceptionKeyworkGroups, 'IrmXSGExceptionKeywords')
-            }
-            elseif ($null -ne $this.ExcludedKeyworkGroups -and $this.ExcludedKeyworkGroups.Length -gt 0)
-            {
-                $this.SetInsiderRiskExclusionGroup($currentInstance.ExcludedKeyworkGroups, $this.ExcludedKeyworkGroups, 'IrmXSGExcludedKeywords')
-            }
-            elseif ($null -ne $this.ExcludedSensitiveInformationTypeGroups -and $this.ExcludedSensitiveInformationTypeGroups.Length -gt 0)
-            {
-                $this.SetInsiderRiskExclusionGroup($currentInstance.ExcludedSensitiveInformationTypeGroups, $this.ExcludedSensitiveInformationTypeGroups, 'IrmXSGSensitiveInfoTypes')
-            }
-            elseif ($null -ne $this.ExcludedSiteGroups -and $this.ExcludedSiteGroups.Length -gt 0)
-            {
-                $this.SetInsiderRiskExclusionGroup($currentInstance.ExcludedSiteGroups, $this.ExcludedSiteGroups, 'IrmXSGSites')
-            }
-            elseif ($null -ne $this.ExcludedClassifierGroups -and $this.ExcludedClassifierGroups.Length -gt 0)
-            {
-                $this.SetInsiderRiskExclusionGroup($currentInstance.ExcludedClassifierGroups, $this.ExcludedClassifierGroups, 'IrmXSGMLClassifierTypes')
+                $propertyName = $exclusionList.Key
+                if ($this.$propertyName.Length -gt 0)
+                {
+                    $this.SetInsiderRiskExclusionGroup($currentInstance.$propertyName, $this.$propertyName, $exclusionList.Value)
+                    break
+                }
             }
         }
         # REMOVE
@@ -933,6 +511,74 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
         Set-InsiderRiskEntityList -Identity $Name `
             -AddEntities $entitiesToAdd `
             -RemoveEntities $entitiesToRemove | Out-Null
+    }
+
+    # Returns the name of the property that contains the entities of a list, or $null for lists without own entities.
+    hidden [System.String] GetEntityType([System.String] $EntityListType, [System.String] $EntityListName)
+    {
+        $entityTypes = [ordered]@{
+            Domains                   = @('CustomDomainLists', 'IrmWhitelistDomains')
+            FilePaths                 = @('CustomFilePathRegexLists', 'IrmCustomExWinFilePaths', 'IrmDsbldSysExWinFilePaths')
+            FileTypes                 = @('CustomFileTypeLists')
+            Keywords                  = @('CustomKeywordLists', 'IrmExcludedKeywords', 'IrmNotExcludedKeywords')
+            SensitiveInformationTypes = @('CustomSensitiveInformationTypeLists', 'IrmCustomExSensitiveTypes', 'IrmDsbldSysExSensitiveTypes')
+            Sites                     = @('CustomSiteLists', 'IrmExcludedSites')
+            TrainableClassifiers      = @('CustomMLClassifierTypeLists', 'IrmCustomExMLClassifiers', 'IrmDsbldSysExMLClassifiers')
+        }
+        foreach ($entityType in $entityTypes.GetEnumerator())
+        {
+            if ($EntityListType -eq $entityType.Value[0] -or $EntityListName -in ($entityType.Value | Select-Object -Skip 1))
+            {
+                return $entityType.Key
+            }
+        }
+
+        return $null
+    }
+
+    # Returns the name of the global exclusion list for each property.
+    hidden [System.Collections.Specialized.OrderedDictionary] GetExclusionLists()
+    {
+        return [ordered]@{
+            ExcludedDomainGroups                   = 'IrmXSGDomains'
+            ExcludedFilePathGroups                 = 'IrmXSGFilePaths'
+            ExcludedFileTypeGroups                 = 'IrmXSGFiletypes'
+            ExceptionKeyworkGroups                 = 'IrmXSGExceptionKeywords'
+            ExcludedKeyworkGroups                  = 'IrmXSGExcludedKeywords'
+            ExcludedSensitiveInformationTypeGroups = 'IrmXSGSensitiveInfoTypes'
+            ExcludedSiteGroups                     = 'IrmXSGSites'
+            ExcludedClassifierGroups               = 'IrmXSGMLClassifierTypes'
+        }
+    }
+
+    # Returns an entity in the JSON format of the entity list cmdlets.
+    hidden [System.String] ConvertToEntity([System.String] $EntityType, [System.Object] $Item)
+    {
+        switch ($EntityType)
+        {
+            'Domains'
+            {
+                return "{`"Dmn`":`"$($Item.Dmn)`",`"isMLSubDmn`":$($Item.isMLSubDmn.ToString().ToLower())}"
+            }
+            'FilePaths'
+            {
+                return "{`"FlPthRgx`":`"$($Item.Replace('\', '\\'))`",`"isSrc`":true,`"isTrgt`":true}"
+            }
+            'FileTypes'
+            {
+                return "{`"Ext`":`"$Item`"}"
+            }
+            'Keywords'
+            {
+                return "{`"Name`":`"$Item`"}"
+            }
+            'Sites'
+            {
+                return "{`"Url`":`"$($Item.Url)`",`"Name`":`"$($Item.Name)`",`"Guid`":`"$($Item.Guid)`"}"
+            }
+        }
+
+        return "{`"Guid`":`"$Item`"}"
     }
 }
 

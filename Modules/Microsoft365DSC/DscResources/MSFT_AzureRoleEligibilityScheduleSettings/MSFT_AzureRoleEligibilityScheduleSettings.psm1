@@ -509,338 +509,143 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             $rules = $policy.properties.rules
             $ruleModified = $false
 
+            $boundParameters = $this.GetBoundParameters()
+            $notificationPrefixes = @{
+                Notification_Admin_Admin_Eligibility      = 'EligibleAlertNotification'
+                Notification_Requestor_Admin_Eligibility  = 'EligibleAssigneeNotification'
+                Notification_Approver_Admin_Eligibility   = 'EligibleApproveNotification'
+                Notification_Admin_Admin_Assignment       = 'ActiveAlertNotification'
+                Notification_Requestor_Admin_Assignment   = 'ActiveAssigneeNotification'
+                Notification_Approver_Admin_Assignment    = 'ActiveApproveNotification'
+                Notification_Admin_EndUser_Assignment     = 'ActivationAlertNotification'
+                Notification_Requestor_EndUser_Assignment = 'ActivationAssigneeNotification'
+                Notification_Approver_EndUser_Assignment  = 'ActivationApproveNotification'
+            }
+            $enablementProperties = @{
+                Enablement_EndUser_Assignment = [ordered]@{
+                    Justification             = 'ActivationReqJustification'
+                    Ticketing                 = 'ActivationReqTicket'
+                    MultiFactorAuthentication = 'ActivationReqMFA'
+                }
+                Enablement_Admin_Assignment   = [ordered]@{
+                    Justification             = 'AssignmentReqJustification'
+                    MultiFactorAuthentication = 'AssignmentReqMFA'
+                }
+                Enablement_Admin_Eligibility  = [ordered]@{
+                    Justification             = 'EligibilityAssignmentReqJustification'
+                    MultiFactorAuthentication = 'EligibilityAssignmentReqMFA'
+                }
+            }
+            $expirationProperties = @{
+                Expiration_EndUser_Assignment = @{
+                    maximumDuration = 'ActivationMaxDuration'
+                }
+                Expiration_Admin_Eligibility  = @{
+                    isExpirationRequired = 'PermanentEligibleAssignmentisExpirationRequired'
+                    maximumDuration      = 'ExpireEligibleAssignment'
+                }
+                Expiration_Admin_Assignment   = @{
+                    isExpirationRequired = 'PermanentActiveAssignmentisExpirationRequired'
+                    maximumDuration      = 'ExpireActiveAssignment'
+                }
+            }
+
             foreach ($currentRule in $rules)
             {
                 $params = @{}
 
-                if ($currentRule.id -eq 'Notification_Admin_Admin_Eligibility')
+                if ($notificationPrefixes.ContainsKey($currentRule.id))
                 {
-                    if ($this.GetBoundParameters().ContainsKey('EligibleAlertNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('EligibleAlertNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('EligibleAlertNotificationAdditionalRecipient'))
+                    $prefix = $notificationPrefixes[$currentRule.id]
+                    if ($boundParameters.ContainsKey("$($prefix)OnlyCritical") -or
+                        $boundParameters.ContainsKey("$($prefix)DefaultRecipient") -or
+                        $boundParameters.ContainsKey("$($prefix)AdditionalRecipient"))
                     {
-                        Write-Verbose -Message 'Handle Send notifications when members are assigned as eligible to this role: Role assignment alert'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('EligibleAlertNotificationOnlyCritical')) { $this.EligibleAlertNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('EligibleAlertNotificationDefaultRecipient')) { $this.EligibleAlertNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('EligibleAlertNotificationAdditionalRecipient')) { @($this.EligibleAlertNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
+                        $onlyCritical = $currentRule.notificationLevel -eq 'Critical'
+                        if ($boundParameters.ContainsKey("$($prefix)OnlyCritical"))
                         {
-                            'Critical'
+                            $onlyCritical = $this."$($prefix)OnlyCritical"
                         }
-                        else
+                        $notificationLevel = 'All'
+                        if ($onlyCritical)
                         {
-                            'All'
+                            $notificationLevel = 'Critical'
                         }
+                        $defaultRecipient = $currentRule.isDefaultRecipientsEnabled
+                        if ($boundParameters.ContainsKey("$($prefix)DefaultRecipient"))
+                        {
+                            $defaultRecipient = $this."$($prefix)DefaultRecipient"
+                        }
+                        $additionalRecipient = $currentRule.notificationRecipients
+                        if ($boundParameters.ContainsKey("$($prefix)AdditionalRecipient"))
+                        {
+                            $additionalRecipient = $this."$($prefix)AdditionalRecipient"
+                        }
+
                         $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Admin'
-                            notificationLevel        = $notificationLevel
+                            notificationType           = 'Email'
+                            recipientType              = $currentRule.id.Split('_')[1]
+                            notificationLevel          = $notificationLevel
                             isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
+                            notificationRecipients     = [System.Collections.ArrayList]@($additionalRecipient)
                         }
                     }
                 }
-                elseif ($currentRule.id -eq 'Notification_Requestor_Admin_Eligibility')
+                elseif ($enablementProperties.ContainsKey($currentRule.id))
                 {
-                    if ($this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationAdditionalRecipient'))
+                    $isConfigured = $false
+                    $enabledRules = @()
+                    foreach ($property in $enablementProperties[$currentRule.id].GetEnumerator())
                     {
-                        Write-Verbose -Message 'Handle Send notifications when members are assigned as eligible to this role: Notification to the assigned user (assignee)'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationOnlyCritical')) { $this.EligibleAssigneeNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationDefaultRecipient')) { $this.EligibleAssigneeNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('EligibleAssigneeNotificationAdditionalRecipient')) { @($this.EligibleAssigneeNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
+                        $isEnabled = $currentRule.enabledRules -contains $property.Key
+                        if ($boundParameters.ContainsKey($property.Value))
                         {
-                            'Critical'
+                            $isConfigured = $true
+                            $isEnabled = $this.($property.Value)
                         }
-                        else
+                        if ($isEnabled)
                         {
-                            'All'
+                            $enabledRules += $property.Key
                         }
+                    }
+                    if ($isConfigured)
+                    {
                         $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Requestor'
-                            notificationLevel        = $notificationLevel
-                            isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
+                            enabledRules = [System.Collections.ArrayList]$enabledRules
                         }
                     }
                 }
-                elseif ($currentRule.id -eq 'Notification_Approver_Admin_Eligibility')
+                elseif ($expirationProperties.ContainsKey($currentRule.id))
                 {
-                    if ($this.GetBoundParameters().ContainsKey('EligibleApproveNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('EligibleApproveNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('EligibleApproveNotificationAdditionalRecipient'))
+                    $isConfigured = $false
+                    $ruleValues = @{}
+                    foreach ($property in $expirationProperties[$currentRule.id].GetEnumerator())
                     {
-                        Write-Verbose -Message 'Handle Send notifications when members are assigned as eligible to this role: Request to approve a role assignment renewal/extension'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('EligibleApproveNotificationOnlyCritical')) { $this.EligibleApproveNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('EligibleApproveNotificationDefaultRecipient')) { $this.EligibleApproveNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('EligibleApproveNotificationAdditionalRecipient')) { @($this.EligibleApproveNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
+                        $ruleValues[$property.Key] = $currentRule.($property.Key)
+                        if ($boundParameters.ContainsKey($property.Value))
                         {
-                            'Critical'
-                        }
-                        else
-                        {
-                            'All'
-                        }
-                        $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Approver'
-                            notificationLevel        = $notificationLevel
-                            isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
+                            $isConfigured = $true
+                            $ruleValues[$property.Key] = $this.($property.Value)
                         }
                     }
-                }
-                elseif ($currentRule.id -eq 'Notification_Admin_Admin_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('ActiveAlertNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('ActiveAlertNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('ActiveAlertNotificationAdditionalRecipient'))
+                    if ($isConfigured)
                     {
-                        Write-Verbose -Message 'Handle Send notifications when members are assigned as active to this role: Role assignment alert'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('ActiveAlertNotificationOnlyCritical')) { $this.ActiveAlertNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('ActiveAlertNotificationDefaultRecipient')) { $this.ActiveAlertNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('ActiveAlertNotificationAdditionalRecipient')) { @($this.ActiveAlertNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
-                        {
-                            'Critical'
-                        }
-                        else
-                        {
-                            'All'
-                        }
-                        $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Admin'
-                            notificationLevel        = $notificationLevel
-                            isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Notification_Requestor_Admin_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationAdditionalRecipient'))
-                    {
-                        Write-Verbose -Message 'Handle Send notifications when members are assigned as active to this role: Notification to the assigned user (assignee)'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationOnlyCritical')) { $this.ActiveAssigneeNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationDefaultRecipient')) { $this.ActiveAssigneeNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('ActiveAssigneeNotificationAdditionalRecipient')) { @($this.ActiveAssigneeNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
-                        {
-                            'Critical'
-                        }
-                        else
-                        {
-                            'All'
-                        }
-                        $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Requestor'
-                            notificationLevel        = $notificationLevel
-                            isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Notification_Approver_Admin_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('ActiveApproveNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('ActiveApproveNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('ActiveApproveNotificationAdditionalRecipient'))
-                    {
-                        Write-Verbose -Message 'Handle Send notifications when members are assigned as active to this role: Request to approve a role assignment renewal/extension'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('ActiveApproveNotificationOnlyCritical')) { $this.ActiveApproveNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('ActiveApproveNotificationDefaultRecipient')) { $this.ActiveApproveNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('ActiveApproveNotificationAdditionalRecipient')) { @($this.ActiveApproveNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
-                        {
-                            'Critical'
-                        }
-                        else
-                        {
-                            'All'
-                        }
-                        $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Approver'
-                            notificationLevel        = $notificationLevel
-                            isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Notification_Admin_EndUser_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('ActivationAlertNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivationAlertNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivationAlertNotificationAdditionalRecipient'))
-                    {
-                        Write-Verbose -Message 'Handle Send notifications when eligible members activate this role: Role activation alert'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('ActivationAlertNotificationOnlyCritical')) { $this.ActivationAlertNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('ActivationAlertNotificationDefaultRecipient')) { $this.ActivationAlertNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('ActivationAlertNotificationAdditionalRecipient')) { @($this.ActivationAlertNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
-                        {
-                            'Critical'
-                        }
-                        else
-                        {
-                            'All'
-                        }
-                        $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Admin'
-                            notificationLevel        = $notificationLevel
-                            isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Notification_Requestor_EndUser_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('ActivationAssigneeNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivationAssigneeNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivationAssigneeNotificationAdditionalRecipient'))
-                    {
-                        Write-Verbose -Message 'Handle Send notifications when eligible members activate this role: Notification to activated user (requestor)'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('ActivationAssigneeNotificationOnlyCritical')) { $this.ActivationAssigneeNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('ActivationAssigneeNotificationDefaultRecipient')) { $this.ActivationAssigneeNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('ActivationAssigneeNotificationAdditionalRecipient')) { @($this.ActivationAssigneeNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
-                        {
-                            'Critical'
-                        }
-                        else
-                        {
-                            'All'
-                        }
-                        $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Requestor'
-                            notificationLevel        = $notificationLevel
-                            isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Notification_Approver_EndUser_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('ActivationApproveNotificationOnlyCritical') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivationApproveNotificationDefaultRecipient') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivationApproveNotificationAdditionalRecipient'))
-                    {
-                        Write-Verbose -Message 'Handle Send notifications when eligible members activate this role: Notification to approvers'
-                        $onlyCritical = if ($this.GetBoundParameters().ContainsKey('ActivationApproveNotificationOnlyCritical')) { $this.ActivationApproveNotificationOnlyCritical } else { $currentRule.notificationLevel -eq 'Critical' }
-                        $defaultRecipient = if ($this.GetBoundParameters().ContainsKey('ActivationApproveNotificationDefaultRecipient')) { $this.ActivationApproveNotificationDefaultRecipient } else { $currentRule.isDefaultRecipientsEnabled }
-                        $additionalRecipient = if ($this.GetBoundParameters().ContainsKey('ActivationApproveNotificationAdditionalRecipient')) { @($this.ActivationApproveNotificationAdditionalRecipient) } else { @($currentRule.notificationRecipients) }
-                        $notificationLevel = if ($onlyCritical)
-                        {
-                            'Critical'
-                        }
-                        else
-                        {
-                            'All'
-                        }
-                        $params = @{
-                            ruleType                 = $currentRule.ruleType
-                            id                       = $currentRule.id
-                            notificationType         = 'Email'
-                            recipientType            = 'Approver'
-                            notificationLevel        = $notificationLevel
-                            isDefaultRecipientsEnabled = $defaultRecipient
-                            notificationRecipients   = [System.Collections.ArrayList]@($additionalRecipient)
-                            target                   = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Expiration_EndUser_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('ActivationMaxDuration'))
-                    {
-                        Write-Verbose -Message 'Handle Activation: Activation maximum duration (hours)'
-                        $params = @{
-                            ruleType        = $currentRule.ruleType
-                            id              = $currentRule.id
-                            maximumDuration = $this.ActivationMaxDuration
-                            target          = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Enablement_EndUser_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('ActivationReqJustification') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivationReqTicket') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivationReqMFA'))
-                    {
-                        Write-Verbose -Message 'Handle Activation: Require justification / ticket / MFA on activation'
-                        $reqJustification = if ($this.GetBoundParameters().ContainsKey('ActivationReqJustification')) { $this.ActivationReqJustification } else { ($currentRule.enabledRules) -contains 'Justification' }
-                        $reqTicket = if ($this.GetBoundParameters().ContainsKey('ActivationReqTicket')) { $this.ActivationReqTicket } else { ($currentRule.enabledRules) -contains 'Ticketing' }
-                        $reqMFA = if ($this.GetBoundParameters().ContainsKey('ActivationReqMFA')) { $this.ActivationReqMFA } else { ($currentRule.enabledRules) -contains 'MultiFactorAuthentication' }
-                        [String[]]$enabledrules = @()
-                        if ($reqJustification)
-                        {
-                            $enabledrules += 'Justification'
-                        }
-                        if ($reqTicket)
-                        {
-                            $enabledrules += 'Ticketing'
-                        }
-                        if ($reqMFA)
-                        {
-                            $enabledrules += 'MultiFactorAuthentication'
-                        }
-                        $params = @{
-                            ruleType     = $currentRule.ruleType
-                            id           = $currentRule.id
-                            enabledRules = [System.Collections.ArrayList]@($enabledrules)
-                            target       = $currentRule.target
-                        }
+                        $params = $ruleValues
                     }
                 }
                 elseif ($currentRule.id -eq 'Approval_EndUser_Assignment')
                 {
-                    if ($this.GetBoundParameters().ContainsKey('ApprovaltoActivate') `
-                            -or $this.GetBoundParameters().ContainsKey('ActivateApprover'))
+                    if ($boundParameters.ContainsKey('ApprovaltoActivate') `
+                            -or $boundParameters.ContainsKey('ActivateApprover'))
                     {
-                        Write-Verbose -Message 'Handle Activation: Require approval to activate / Approvers'
                         $isApprovalRequired = $currentRule.setting.isApprovalRequired
-                        if ($this.GetBoundParameters().ContainsKey('ApprovaltoActivate'))
+                        if ($boundParameters.ContainsKey('ApprovaltoActivate'))
                         {
                             $isApprovalRequired = $this.ApprovaltoActivate
                         }
 
                         $primaryApprovers = @($currentRule.setting.approvalStages.primaryApprovers | Where-Object -FilterScript { $null -ne $_ })
-                        if ($this.GetBoundParameters().ContainsKey('ActivateApprover'))
+                        if ($boundParameters.ContainsKey('ActivateApprover'))
                         {
                             $primaryApprovers = @()
                             foreach ($item in $this.ActivateApprover)
@@ -877,148 +682,50 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                         }
 
                         $approvalStages = @{
-                            approvalStageTimeOutInDays     = 1
+                            approvalStageTimeOutInDays      = 1
                             isApproverJustificationRequired = $true
-                            escalationTimeInMinutes        = 0
-                            isEscalationEnabled            = $false
-                            primaryApprovers               = [System.Collections.ArrayList]@($primaryApprovers)
-                            escalationApprovers            = [System.Collections.ArrayList]@()
+                            escalationTimeInMinutes         = 0
+                            isEscalationEnabled             = $false
+                            primaryApprovers                = [System.Collections.ArrayList]@($primaryApprovers)
+                            escalationApprovers             = [System.Collections.ArrayList]@()
                         }
 
                         $setting = @{
-                            isApprovalRequired              = $isApprovalRequired
-                            isApprovalRequiredForExtension  = $false
+                            isApprovalRequired               = $isApprovalRequired
+                            isApprovalRequiredForExtension   = $false
                             isRequestorJustificationRequired = $true
-                            approvalMode                    = 'SingleStage'
-                            approvalStages                  = [System.Collections.ArrayList]@($approvalStages)
+                            approvalMode                     = 'SingleStage'
+                            approvalStages                   = [System.Collections.ArrayList]@($approvalStages)
                         }
 
                         $params = @{
-                            ruleType = $currentRule.ruleType
-                            id       = $currentRule.id
-                            setting  = $setting
-                            target   = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Expiration_Admin_Eligibility')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('PermanentEligibleAssignmentisExpirationRequired') `
-                            -or $this.GetBoundParameters().ContainsKey('ExpireEligibleAssignment'))
-                    {
-                        Write-Verbose -Message 'Handle Assignment: Allow permanent eligible assignment / Expire eligible assignments after'
-                        $params = @{
-                            ruleType             = $currentRule.ruleType
-                            id                   = $currentRule.id
-                            isExpirationRequired = $currentRule.isExpirationRequired
-                            maximumDuration      = $currentRule.maximumDuration
-                            target               = $currentRule.target
-                        }
-                        if ($this.GetBoundParameters().ContainsKey('PermanentEligibleAssignmentisExpirationRequired'))
-                        {
-                            $params.isExpirationRequired = $this.PermanentEligibleAssignmentisExpirationRequired
-                        }
-                        if ($this.GetBoundParameters().ContainsKey('ExpireEligibleAssignment'))
-                        {
-                            $params.maximumDuration = $this.ExpireEligibleAssignment
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Expiration_Admin_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('PermanentActiveAssignmentisExpirationRequired') `
-                            -or $this.GetBoundParameters().ContainsKey('ExpireActiveAssignment'))
-                    {
-                        Write-Verbose -Message 'Handle Assignment: Allow permanent active assignment / Expire active assignments after'
-                        $params = @{
-                            ruleType             = $currentRule.ruleType
-                            id                   = $currentRule.id
-                            isExpirationRequired = $currentRule.isExpirationRequired
-                            maximumDuration      = $currentRule.maximumDuration
-                            target               = $currentRule.target
-                        }
-                        if ($this.GetBoundParameters().ContainsKey('PermanentActiveAssignmentisExpirationRequired'))
-                        {
-                            $params.isExpirationRequired = $this.PermanentActiveAssignmentisExpirationRequired
-                        }
-                        if ($this.GetBoundParameters().ContainsKey('ExpireActiveAssignment'))
-                        {
-                            $params.maximumDuration = $this.ExpireActiveAssignment
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Enablement_Admin_Assignment')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('AssignmentReqJustification') `
-                            -or $this.GetBoundParameters().ContainsKey('AssignmentReqMFA'))
-                    {
-                        Write-Verbose -Message 'Handle Assignment: Require MFA / justification on active assignment'
-                        $reqJustification = if ($this.GetBoundParameters().ContainsKey('AssignmentReqJustification')) { $this.AssignmentReqJustification } else { ($currentRule.enabledRules) -contains 'Justification' }
-                        $reqMFA = if ($this.GetBoundParameters().ContainsKey('AssignmentReqMFA')) { $this.AssignmentReqMFA } else { ($currentRule.enabledRules) -contains 'MultiFactorAuthentication' }
-                        [String[]]$enabledrules = @()
-                        if ($reqJustification)
-                        {
-                            $enabledrules += 'Justification'
-                        }
-                        if ($reqMFA)
-                        {
-                            $enabledrules += 'MultiFactorAuthentication'
-                        }
-                        $params = @{
-                            ruleType     = $currentRule.ruleType
-                            id           = $currentRule.id
-                            enabledRules = [System.Collections.ArrayList]@($enabledrules)
-                            target       = $currentRule.target
-                        }
-                    }
-                }
-                elseif ($currentRule.id -eq 'Enablement_Admin_Eligibility')
-                {
-                    if ($this.GetBoundParameters().ContainsKey('EligibilityAssignmentReqJustification') `
-                            -or $this.GetBoundParameters().ContainsKey('EligibilityAssignmentReqMFA'))
-                    {
-                        Write-Verbose -Message 'Handle Assignment: Require MFA / justification on eligible assignment'
-                        $reqJustification = if ($this.GetBoundParameters().ContainsKey('EligibilityAssignmentReqJustification')) { $this.EligibilityAssignmentReqJustification } else { ($currentRule.enabledRules) -contains 'Justification' }
-                        $reqMFA = if ($this.GetBoundParameters().ContainsKey('EligibilityAssignmentReqMFA')) { $this.EligibilityAssignmentReqMFA } else { ($currentRule.enabledRules) -contains 'MultiFactorAuthentication' }
-                        [String[]]$enabledrules = @()
-                        if ($reqJustification)
-                        {
-                            $enabledrules += 'Justification'
-                        }
-                        if ($reqMFA)
-                        {
-                            $enabledrules += 'MultiFactorAuthentication'
-                        }
-                        $params = @{
-                            ruleType     = $currentRule.ruleType
-                            id           = $currentRule.id
-                            enabledRules = [System.Collections.ArrayList]@($enabledrules)
-                            target       = $currentRule.target
+                            setting = $setting
                         }
                     }
                 }
                 elseif ($currentRule.id -eq 'AuthenticationContext_EndUser_Assignment')
                 {
-                    if ($this.GetBoundParameters().ContainsKey('ActivationReqAuthContext'))
+                    if ($boundParameters.ContainsKey('ActivationReqAuthContext'))
                     {
-                        Write-Verbose -Message 'Handle Activation: Require authentication context'
                         $claimValue = $currentRule.claimValue
-                        if ($this.GetBoundParameters().ContainsKey('ActivationAuthContextId'))
+                        if ($boundParameters.ContainsKey('ActivationAuthContextId'))
                         {
                             $claimValue = $this.ActivationAuthContextId
                         }
                         $params = @{
-                            ruleType   = $currentRule.ruleType
-                            id         = $currentRule.id
                             isEnabled  = $this.ActivationReqAuthContext
                             claimValue = $claimValue
-                            target     = $currentRule.target
                         }
                     }
                 }
 
                 if ($params.Count -gt 0)
                 {
+                    Write-Verbose -Message "Updating rule {$($currentRule.id)} of role {$($this.RoleDefinitionDisplayName)}"
+                    $params.ruleType = $currentRule.ruleType
+                    $params.id = $currentRule.id
+                    $params.target = $currentRule.target
+
                     # Replace the rule in the array with the updated version
                     for ($i = 0; $i -lt $policy.properties.rules.Count; $i++)
                     {
