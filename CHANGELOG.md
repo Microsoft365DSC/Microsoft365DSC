@@ -497,6 +497,8 @@
   * Fixed an issue where the export of `AADRoleAssignmentScheduleRequest`,
     `AzureRoleAssignmentScheduleRequest` and `AzureRoleEligibilityScheduleRequest` reported
     other errors as a missing license.
+  * Fixed an issue where failed reads from Microsoft Graph, for example because of missing
+    permissions, were treated as missing objects.
 
 # 2.26.1223.1
 

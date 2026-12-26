@@ -218,12 +218,19 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCIntuneResourceBase
             $createParameters.'@odata.type' = '#microsoft.graph.deviceHealthScript'
 
             #region resource generator code
-            $policy = New-MgBetaDeviceManagementDeviceHealthScript -BodyParameter $createParameters `
-                -ErrorAction SilentlyContinue
+            $policy = $null
+            try
+            {
+                $policy = New-MgBetaDeviceManagementDeviceHealthScript -BodyParameter $createParameters `
+                    -ErrorAction Stop
+            }
+            catch
+            {
+                Write-Warning -Message "Received an error while creating Intune Managed Installer Policy for Windows10. $($_.Exception.Message)"
+            }
 
             if ($null -eq $policy)
             {
-                Write-Warning -Message 'Received an error while creating Intune Managed Installer Policy for Windows10.'
                 Write-Verbose -Message 'Check if policy was created despite the error.'
                 $policy = Get-MgBetaDeviceManagementDeviceHealthScript -All -Filter "displayName eq '$($this.DisplayName -replace "'", "''")' and deviceHealthScriptType eq 'managedInstallerScript'" -ErrorAction SilentlyContinue
 

@@ -552,9 +552,19 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
         }
         catch
         {
-            $this.LogError($_, 'Error during Export:')
+            $errorMessage = "$($_.Exception.Message) $($_.ErrorDetails.Message)"
+            if ($errorMessage -like '*The tenant needs an AAD Premium*' -or $errorMessage -like '*AadPremiumLicenseRequired*')
+            {
+                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component."
+                $this.SkipExport($_)
+                return ''
+            }
+            else
+            {
+                $this.LogError($_, 'Error during Export:')
 
-            throw
+                throw
+            }
         }
     }
 
