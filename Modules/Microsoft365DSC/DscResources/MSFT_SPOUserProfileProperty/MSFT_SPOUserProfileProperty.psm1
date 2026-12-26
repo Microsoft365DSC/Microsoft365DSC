@@ -91,7 +91,6 @@ class SPOUserProfileProperty : M365DSCResourceBase
             $currentProperties.Remove('DirectReports') | Out-Null
             $currentProperties.Remove('DisplayName') | Out-Null
             $currentProperties.Remove('Email') | Out-Null
-            $currentProperties.Remove('DirectReports') | Out-Null
             $currentProperties.Remove('ExtendedManagers') | Out-Null
             $currentProperties.Remove('ExtendedReports') | Out-Null
             $currentProperties.Remove('IsFollowed') | Out-Null
@@ -144,10 +143,21 @@ class SPOUserProfileProperty : M365DSCResourceBase
         $this.AddTelemetry('Set')
 
         $currentProperties = $this.Get().ToHashtable()
+        $currentPropertyMap = @{}
+        if ($null -ne $currentProperties.Properties)
+        {
+            foreach ($currentProperty in $currentProperties.Properties)
+            {
+                if (-not [System.String]::IsNullOrEmpty($currentProperty.Key))
+                {
+                    $currentPropertyMap[$currentProperty.Key] = $currentProperty.Value
+                }
+            }
+        }
 
         foreach ($property in $this.Properties)
         {
-            if ($currentProperties.Properties[$property.Key] -ne $property.Value)
+            if (-not $currentPropertyMap.ContainsKey($property.Key) -or $currentPropertyMap[$property.Key] -ne $property.Value)
             {
                 Write-Verbose -Message "Setting Profile Property {$($property.Key)} as {$($property.Value)}"
                 try
