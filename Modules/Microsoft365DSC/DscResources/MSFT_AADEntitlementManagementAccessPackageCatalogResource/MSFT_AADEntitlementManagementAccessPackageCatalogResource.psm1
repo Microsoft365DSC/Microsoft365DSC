@@ -131,9 +131,12 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                     $CatalogIdValue = $catalogInstance.DisplayName
                 }
 
-                $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                    -AccessPackageCatalogId $resolvedCatalogId `
-                    -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                if ([System.Guid]::TryParse($this.Id, [ref][System.Guid]::Empty))
+                {
+                    $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
+                        -AccessPackageCatalogId $resolvedCatalogId `
+                        -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                }
 
                 if ($null -eq $getValue)
                 {

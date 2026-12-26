@@ -3841,6 +3841,25 @@ function Invoke-M365DSCGraphRequest
         $All
     )
 
+    # SilentlyContinue only hides that the object does not exist
+    if ($ErrorActionPreference -eq 'SilentlyContinue' -and -not $SkipHttpErrorCheck)
+    {
+        $ErrorActionPreference = 'Stop'
+        $PSBoundParameters['ErrorAction'] = 'Stop'
+        try
+        {
+            return Invoke-M365DSCGraphRequest @PSBoundParameters
+        }
+        catch
+        {
+            if (Test-M365DSCNotFoundError -ErrorRecord $_)
+            {
+                return $null
+            }
+            throw
+        }
+    }
+
     $relativeUri = ConvertTo-M365DSCGraphRelativeUri -Uri $Uri
     $mgxCommand = Get-M365DSCMgxRequestCommand
     $useMgx = $null -ne $mgxCommand -and
