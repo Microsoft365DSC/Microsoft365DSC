@@ -421,6 +421,10 @@
     the `ConditionalAccessPolicy` of the tenant to `AllowLimitedAccess`.
   * Settings that require a missing license or feature no longer prevent the update of the
     other settings.
+* SPOUserProfileProperty
+  * Fixed an issue where `Set()` compared properties by indexing an array with a string key,
+    causing unchanged properties to always be updated and properties cleared to `$null` to be
+    skipped.
 * TeamsApplicationInstance
   * Fixed an issue where a failed creation or update was reported as success.
 * TeamsComplianceRecordingPolicy
