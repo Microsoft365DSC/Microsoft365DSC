@@ -484,8 +484,8 @@
   * Changed the export to write empty lists such as `AppRoles = @()`. Entries that are
     added later in the tenant are then reported as drift. Credentials and lists that
     cannot be cleared are left out.
-  * Changed the export of 29 Intune settings catalog resources to show a message instead of
-    an error when the tenant is not registered for Intune.
+  * Changed the export of several Intune resources to show a message instead of an error
+    when the tenant is not registered for Intune.
   * Fixed an issue where some Intune resources did not recognize all errors of a tenant that
     is not registered for Intune during the export.
   * Updated all resources to write their verbose messages with the same structure and name
