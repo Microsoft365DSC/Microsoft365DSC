@@ -121,9 +121,7 @@ class IntuneWindowsUpdateForBusinessHotpatchProfileWindows10 : M365DSCResourceBa
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
-                        $getValue = (Invoke-M365DSCGraphRequest -Method GET -Uri $this.ResourceCache['BaseUrl']).value | Where-Object -FilterScript {
-                            $_.displayName -eq $($this.DisplayName -replace "'", "''")
-                        }
+                        $getValue = (Invoke-M365DSCGraphRequest -Method GET -Uri $this.ResourceCache['BaseUrl']).value | Where-Object -Property displayName -EQ $this.DisplayName
                     }
                 }
                 #endregion

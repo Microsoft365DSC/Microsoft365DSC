@@ -573,11 +573,6 @@ class AADUser : M365DSCResourceBase
                     $passwordValue = (Get-Random -Count 30 -InputObject $StringSet) -join ''
                 }
 
-                $PasswordProfile = @{
-                    password = $passwordValue
-                }
-                $creationParams.Add('passwordProfile', $PasswordProfile)
-
                 Write-Verbose -Message "Creating Office 365 User $($this.UserPrincipalName)"
                 if (-not $creationParams.ContainsKey('accountEnabled') -or $null -eq $creationParams.accountEnabled)
                 {
@@ -585,6 +580,7 @@ class AADUser : M365DSCResourceBase
                 }
                 $creationParams.Add('mailNickName', $this.UserPrincipalName.Split('@')[0])
                 Write-Verbose -Message "Creating new user with values: $(Convert-M365DscHashtableToString -Hashtable $creationParams)"
+                $creationParams.Add('passwordProfile', @{ password = $passwordValue })
                 $user = New-MgUser -BodyParameter $creationParams
                 $userId = $user.Id
             }

@@ -125,19 +125,12 @@ class AADAuthenticationFlowPolicy : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        try
-        {
-            $Params = @{
-                selfServiceSignUp = @{
-                    isEnabled = $this.SelfServiceSignUpEnabled
-                }
+        $Params = @{
+            selfServiceSignUp = @{
+                isEnabled = $this.SelfServiceSignUpEnabled
             }
-            Update-MgBetaPolicyAuthenticationFlowPolicy -BodyParameter $Params | Out-Null
         }
-        catch
-        {
-            Write-Verbose -Message 'Cannot update the authentication flow policy.'
-        }
+        Update-MgBetaPolicyAuthenticationFlowPolicy -BodyParameter $Params | Out-Null
     }
 
     [bool] Test()

@@ -179,16 +179,9 @@ class AADTenantDetails : M365DSCResourceBase
             $currentParameters.ResourceQuotas = Rename-M365DSCCimInstanceParameter -Properties $this.ResourceQuotas
         }
 
-        try
-        {
-            Write-Verbose -Message 'Calling Update-MGBetaOrganization with parameters:'
-            Write-Verbose -Message "$(Convert-M365DscHashtableToString -Hashtable $currentParameters)"
-            Update-MgBetaOrganization -OrganizationId (Get-MgBetaOrganization).Id -BodyParameter $currentParameters
-        }
-        catch
-        {
-            Write-Verbose -Message 'Cannot Set AzureAD Tenant Details'
-        }
+        Write-Verbose -Message 'Calling Update-MGBetaOrganization with parameters:'
+        Write-Verbose -Message "$(Convert-M365DscHashtableToString -Hashtable $currentParameters)"
+        Update-MgBetaOrganization -OrganizationId (Get-MgBetaOrganization).Id -BodyParameter $currentParameters
     }
 
     [bool] Test()

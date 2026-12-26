@@ -16,6 +16,8 @@
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
     `AuthenticationBehaviors`.
   * Fixed an issue where `AuthenticationBehaviors` was not applied.
+* AADAuthenticationFlowPolicy
+  * Fixed an issue where a failed update was reported as success.
 * AADAuthenticationMethodPolicy
   * Added property `EnforceRegistrationAfterAllowedSnoozes` to
     `AuthenticationMethodsRegistrationCampaign`.
@@ -52,6 +54,9 @@
     were removed.
   * Fixed an issue where changing the role of a resource referenced by display name
     failed.
+* AADEntitlementManagementAccessPackageAssignmentPolicy
+  * Fixed an issue where a different user with a similar name could be set as reviewer,
+    approver or requestor. The user principal name must match completely.
 * AADEntitlementManagementAccessPackageCatalogResource
   * Fixed an issue where `RegexPattern` was not returned and `IsSingleLine` was neither
     returned nor applied.
@@ -82,6 +87,9 @@
   * Fixed an issue where creation failed when `Owners` contained a service principal.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
+  * Fixed an issue where a failed update was reported as success.
+* AADUser
+  * Fixed an issue where the password of a new user was written to the verbose output.
 * ADOSecurityPolicy
   * Fixed an issue where retrieving the policies failed when `DisallowAadGuestUserAccess`
     was never configured.
@@ -96,6 +104,8 @@
     `ActivationReqAuthContext`.
 * DefenderCustomDetectionRule
   * Initial release.
+* DefenderDeviceAuthenticatedScanDefinition
+  * Fixed an issue where passwords were written to the verbose output.
 * EXOAcceptedDomain
   * Added properties `SendingFromDomainDisabled` and `SendingToDomainDisabled`.
 * EXODistributionGroup
@@ -237,12 +247,16 @@
     only a part of the baseline.
   * Fixed an issue where policies with `MinDevicePasswordComplexCharacters` could not be
     retrieved or updated.
+* IntuneWindowsUpdateForBusinessHotpatchProfileWindows10
+  * Fixed an issue where a profile with an apostrophe in `DisplayName` was not found.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings
   * Initial release.
 * O365ExternalConnection
   * Added property `EnabledContentExperiences`.
+* O365Group
+  * Fixed an issue where only the first 100 members and owners were read.
 * O365OrgSettings
   * Fixed an issue where `InstallationOptionsUpdateChannel` was only applied together with
     the apps for Windows or Mac.
@@ -361,6 +375,9 @@
   * Fixed an issue where `SeveritiesFilter` was not applied.
 * SentinelWatchlist
   * Fixed an issue where a watchlist was not found when `Alias` was different from `Name`.
+* SPOAccessControlSettings
+  * Fixed an issue where the reason of a failed update of
+    `EnableRestrictedAccessControl` was hidden.
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
@@ -387,6 +404,8 @@
     the `ConditionalAccessPolicy` of the tenant to `AllowLimitedAccess`.
   * Settings that require a missing license or feature no longer prevent the update of the
     other settings.
+* TeamsApplicationInstance
+  * Fixed an issue where a failed creation or update was reported as success.
 * TeamsComplianceRecordingPolicy
   * Added property `CustomBanner`.
 * TeamsPhoneNumberTenantConfiguration
