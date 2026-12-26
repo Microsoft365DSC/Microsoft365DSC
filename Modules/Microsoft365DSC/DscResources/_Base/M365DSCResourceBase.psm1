@@ -1326,6 +1326,51 @@ class M365DSCResourceBase
         return $propertyInfo.PropertyType
     }
 
+    # Returns the values of a settings object such as DeviceSettings that the resource knows, or $null if it has none.
+    # The settings object is removed from PolicySettings.
+    hidden [System.Collections.Hashtable] ConvertSettingsCatalogObject([System.Collections.Hashtable] $PolicySettings, [System.String] $PropertyName)
+    {
+        $values = [M365DSCResourceBase]::GetSettingsCatalogValues($PolicySettings.$PropertyName, $this.GetSchemaPropertyType($PropertyName))
+        $PolicySettings.Remove($PropertyName)
+        if ($values.Count -eq 0)
+        {
+            return $null
+        }
+
+        return $values
+    }
+
+    hidden static [System.Collections.Hashtable] GetSettingsCatalogValues([System.Object] $Settings, [System.Type] $Type)
+    {
+        $values = @{}
+        foreach ($entry in [M365DSCResourceBase]::GetComplexPropertyMetadata($Type).GetEnumerator())
+        {
+            $value = $Settings.($entry.Key)
+            if ($null -eq $value)
+            {
+                continue
+            }
+
+            if ($entry.Value.IsComplex -and $entry.Value.Type.IsArray)
+            {
+                $items = @()
+                foreach ($item in $value)
+                {
+                    $itemValues = [M365DSCResourceBase]::GetSettingsCatalogValues($item, $entry.Value.Type.GetElementType())
+                    if ($itemValues.Count -gt 0)
+                    {
+                        $items += $itemValues
+                    }
+                }
+                $value = $items
+            }
+
+            $values.Add($entry.Key, $value)
+        }
+
+        return $values
+    }
+
     [Hashtable] GetSettingsCatalogCompareParameters()
     {
         return $this.GetSettingsCatalogCompareParameters(@())
