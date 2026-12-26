@@ -477,6 +477,9 @@
     set could not be read.
   * Fixed an issue where errors were hidden when the assignments of eight Intune
     resources for macOS, Windows 10 and catalog apps were read.
+  * Changed the export to write empty lists such as `AppRoles = @()`. Entries that are
+    added later in the tenant are then reported as drift. Credentials and lists that
+    cannot be cleared are left out.
   * Updated all resources to write their verbose messages with the same structure and name
      of the resource.
 

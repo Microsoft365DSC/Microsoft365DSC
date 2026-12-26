@@ -374,7 +374,7 @@ class IntuneDeviceConfigurationCustomPolicyWindows10 : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($params)
 
-                $complexProperties = $this.ConvertComplexPropertiesKeepEmpty($Results, @('Assignments'))
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

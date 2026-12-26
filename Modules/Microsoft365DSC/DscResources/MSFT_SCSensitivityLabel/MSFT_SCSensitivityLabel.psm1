@@ -1008,7 +1008,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                 $this.ExportedInstance = $label
                 $Results = $this.GetForExport(@{ Name = $label.Name })
 
-                $complexProperties = $this.ConvertComplexProperties($Results)
+                $complexProperties = $this.ConvertComplexProperties($Results, @('AdvancedSettings', 'LocaleSettings'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

@@ -301,7 +301,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                $complexProperties = $this.ConvertComplexProperties($Results)
+                $complexProperties = $this.ConvertComplexProperties($Results, @('AllowedValues'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

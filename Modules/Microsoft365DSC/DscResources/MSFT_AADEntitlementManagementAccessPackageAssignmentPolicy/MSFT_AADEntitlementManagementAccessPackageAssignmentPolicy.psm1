@@ -605,7 +605,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
 
                 $Results = $this.GetForExport($Params)
 
-                $complexProperties = $this.ConvertComplexProperties($Results)
+                $complexProperties = $this.ConvertComplexProperties($Results, @('CustomExtensionHandlers'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

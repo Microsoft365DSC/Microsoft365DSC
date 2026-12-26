@@ -1006,14 +1006,7 @@ class AADServicePrincipal : M365DSCResourceBase
                 $Results = $this.GetForExport($Params)
                 if ($Results.Ensure -eq 'Present')
                 {
-                    foreach ($propertyName in @('KeyCredentials', 'PasswordCredentials'))
-                    {
-                        if ($Results.$propertyName.Count -eq 0)
-                        {
-                            $Results.Remove($propertyName) | Out-Null
-                        }
-                    }
-                    $complexProperties = $this.ConvertComplexProperties($Results, $true)
+                    $complexProperties = $this.ConvertComplexProperties($Results, @('KeyCredentials', 'PasswordCredentials'))
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
