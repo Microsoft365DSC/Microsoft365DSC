@@ -296,23 +296,20 @@ class AADPIMGroupSetting : M365DSCResourceBase
         [string[]]$activateApproverValue = @()
         foreach ($Item in $ActivateApproversValue.id)
         {
-            try
+            $user = Get-MgUser -UserId $Item -ErrorAction SilentlyContinue
+            if ($null -ne $user)
             {
-                $user = Get-MgUser -UserId $Item -ErrorAction Stop
                 $activateApproverValue += $user.UserPrincipalName
+                continue
             }
-            catch
+
+            $group = Get-MgGroup -GroupId $Item -ErrorAction SilentlyContinue
+            if ($null -ne $group)
             {
-                try
-                {
-                    $group = Get-MgGroup -GroupId $Item -ErrorAction stop
-                    $activateApproverValue += $group.DisplayName
-                }
-                catch
-                {
-                    Write-Verbose -Message "Error: $($Error[0])"
-                }
+                $activateApproverValue += $group.DisplayName
+                continue
             }
+            Write-Verbose -Message "Could not find an approver with id {$Item}"
         }
 
         if ($this.ResourceCache['ExportMode'])

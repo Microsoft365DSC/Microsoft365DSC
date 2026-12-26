@@ -104,7 +104,7 @@ class IntuneWindowsUpdateForBusinessDriverUpdateProfileWindows10 : M365DSCIntune
                 if (-not [string]::IsNullOrEmpty($this.Id))
                 {
                     $uri = "/beta/deviceManagement/windowsDriverUpdateProfiles/$($this.Id)"
-                    $response = Invoke-M365DSCGraphRequest -Method GET -Uri $uri -SkipHttpErrorCheck
+                    $response = Invoke-M365DSCGraphRequest -Method GET -Uri $uri -SingleItem -ErrorAction SilentlyContinue
                     if (-not [System.String]::IsNullOrEmpty($response.id))
                     {
                         $getValue = $response

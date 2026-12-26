@@ -165,8 +165,8 @@ class IntuneEpmElevationRulesPolicyWindows10 : M365DSCIntuneResourceBase
                 if (-not [System.String]::IsNullOrEmpty($rule.certificatePayloadWithReusableSetting))
                 {
                     $certificatePolicyId = $rule.certificatePayloadWithReusableSetting
-                    $certificatePolicy = Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/reusablePolicySettings/$certificatePolicyId" -Method GET -SkipHttpErrorCheck -ErrorAction SilentlyContinue
-                    if ($certificatePolicy -is [hashtable] -and $certificatePolicy.ContainsKey('error'))
+                    $certificatePolicy = Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/reusablePolicySettings/$certificatePolicyId" -Method GET -ErrorAction SilentlyContinue
+                    if ($null -eq $certificatePolicy)
                     {
                         throw "Could not retrieve the certificate policy with id '$certificatePolicyId' as a reusable Setting for the Elevation Rule with DisplayName '$($rule.name)' in policy '$($getValue.Name)'."
                     }

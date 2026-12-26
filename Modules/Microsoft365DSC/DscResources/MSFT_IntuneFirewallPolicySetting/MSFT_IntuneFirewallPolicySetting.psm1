@@ -98,13 +98,8 @@ class IntuneFirewallPolicySetting : M365DSCIntuneResourceBase
                     $getValue = Invoke-M365DSCGraphRequest `
                         -Uri "/beta/deviceManagement/reusablePolicySettings/$($this.Id)?`$select=$($this.ResourceCache['PropertiesToRetrieve'] -join ',')" `
                         -Method GET `
-                        -SkipHttpErrorCheck `
+                        -SingleItem `
                         -ErrorAction SilentlyContinue
-                    if ($getValue -is [hashtable] -and $getValue.ContainsKey('error'))
-                    {
-                        # Policy does not exist, set it to $null
-                        $getValue = $null
-                    }
                 }
 
                 if ($null -eq $getValue)
@@ -115,7 +110,6 @@ class IntuneFirewallPolicySetting : M365DSCIntuneResourceBase
                     {
                         $getValue = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/reusablePolicySettings?`$filter=DisplayName eq '$($this.DisplayName -replace "'", "''")' and settingDefinitionId eq 'vendor_msft_firewall_mdmstore_dynamickeywords_addresses_{id}'&select=$($this.ResourceCache['PropertiesToRetrieve'] -join ',')" `
                             -Method GET `
-                            -SkipHttpErrorCheck `
                             -ErrorAction SilentlyContinue).value
                         if ($getValue -is [array] -and $getValue.Count -eq 0)
                         {

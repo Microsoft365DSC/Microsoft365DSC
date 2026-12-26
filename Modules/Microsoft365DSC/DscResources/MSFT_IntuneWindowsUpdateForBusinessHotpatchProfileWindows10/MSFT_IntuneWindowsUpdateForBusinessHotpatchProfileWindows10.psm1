@@ -108,11 +108,7 @@ class IntuneWindowsUpdateForBusinessHotpatchProfileWindows10 : M365DSCIntuneReso
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Invoke-M365DSCGraphRequest -Method GET -Uri "$($this.ResourceCache['BaseUrl'])/$($this.Id)" -SkipHttpErrorCheck -ErrorAction SilentlyContinue
-                    if ($getValue -is [hashtable] -and $getValue.ContainsKey('error'))
-                    {
-                        $getValue = $null
-                    }
+                    $getValue = Invoke-M365DSCGraphRequest -Method GET -Uri "$($this.ResourceCache['BaseUrl'])/$($this.Id)" -SingleItem -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)

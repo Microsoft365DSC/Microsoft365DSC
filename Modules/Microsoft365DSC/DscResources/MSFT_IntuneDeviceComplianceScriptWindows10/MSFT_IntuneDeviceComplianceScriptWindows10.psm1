@@ -112,11 +112,7 @@ class IntuneDeviceComplianceScriptWindows10 : M365DSCIntuneResourceBase
             #region resource generator code
             if (-not [string]::IsNullOrEmpty($this.Id))
             {
-                $getValue = Invoke-M365DSCGraphRequest -Method GET -Uri "/beta/deviceManagement/deviceComplianceScripts/$($this.Id)" -SkipHttpErrorCheck
-                if ($null -ne $getValue.error)
-                {
-                    $getValue = $null
-                }
+                $getValue = Invoke-M365DSCGraphRequest -Method GET -Uri "/beta/deviceManagement/deviceComplianceScripts/$($this.Id)" -SingleItem -ErrorAction SilentlyContinue
             }
 
             if ($null -eq $getValue)

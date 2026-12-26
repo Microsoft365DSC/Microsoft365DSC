@@ -116,19 +116,10 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
                 if ($null -eq $NamedLocation)
                 {
-                    try
+                    $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -ErrorAction Stop | Where-Object -Property DisplayName -EQ $this.DisplayName
+                    if ($NamedLocation.Length -gt 1)
                     {
-                        $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -ErrorAction Stop | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
-                        if ($NamedLocation.Length -gt 1)
-                        {
-                            throw "More than one instance of a Named Location Policy with name {$($this.DisplayName)} was found. Please provide the ID parameter."
-                        }
-                    }
-                    catch
-                    {
-                        $this.LogError($_, 'Error retrieving data:')
-
-                        return $this.AsResult($nullReturn)
+                        throw "More than one instance of a Named Location Policy with name {$($this.DisplayName)} was found. Please provide the ID parameter."
                     }
                 }
                 if ($null -eq $NamedLocation)
@@ -180,16 +171,9 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        try
+        if ($this.Id)
         {
-            if ($this.Id)
-            {
-                $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -NamedLocationId $this.Id -ErrorAction Stop
-            }
-        }
-        catch
-        {
-            Write-Verbose -Message "Could not retrieve AAD Named Location by ID {$($this.Id)}"
+            $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -NamedLocationId $this.Id -ErrorAction SilentlyContinue
         }
         if ($null -eq $NamedLocation)
         {

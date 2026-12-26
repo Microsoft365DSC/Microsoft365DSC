@@ -6,6 +6,7 @@
     }
     AADFeatureRolloutPolicy = @{ Skip = 'AppliesTo' }
     AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
+    AADRoleSetting = @{ Service = @{ RoleDefinitionId = 'ContractRoleDefinitionId' } }
     AADUser = @{ Value = @{ EmployeeHireDate = '2030-07-07T07:07:07.0000000Z'; EmployeeLeaveDateTime = '2030-07-07T07:07:07.0000000Z' } }
     DefenderSubscriptionPlan = @{ Map = @{ SubPlanName = 'SubPlan'; SubscriptionId = 'Subscription.Id'; SubscriptionName = 'Subscription.Name' } }
     EXOAntiPhishPolicy = @{ Map = @{ MakeDefault = 'IsDefault' }; Skip = 'MakeDefault' }
