@@ -1,0 +1,25 @@
+@{
+    AADAuthenticationMethodPolicyExternal = @{
+        Service = @{ '@odata.type' = '#microsoft.graph.externalAuthenticationMethodConfiguration' }
+        Wrap    = 'AuthenticationMethodConfigurations'
+    }
+    AADFeatureRolloutPolicy = @{ Skip = 'AppliesTo' }
+    AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
+    AADUser = @{ Value = @{ EmployeeHireDate = '2030-07-07T07:07:07.0000000Z'; EmployeeLeaveDateTime = '2030-07-07T07:07:07.0000000Z' } }
+    EXOAntiPhishPolicy = @{ Map = @{ MakeDefault = 'IsDefault' }; Skip = 'MakeDefault' }
+    EXOAntiPhishRule = @{ Always = 'Get-AntiPhishPolicy'; Service = @{ State = 'Enabled'; Name = 'ContractAntiPhishPolicy'; Identity = 'ContractAntiPhishPolicy' }; Value = @{ Identity = 'ContractAntiPhishPolicy' } }
+    EXOAtpProtectionPolicyRule = @{ Service = @{ State = 'Enabled' } }
+    EXOHostedConnectionFilterPolicy = @{ Skip = 'MakeDefault' }
+    EXOHostedContentFilterRule = @{ Service = @{ State = 'Enabled' } }
+    IntuneDeviceConfigurationPkcsCertificatePolicyWindows10 = @{ Service = @{ '@odata.type' = '#microsoft.graph.windows10PkcsCertificateProfile' } }
+    IntuneMobileAppsSystemAppAndroid = @{ Service = @{ '@odata.type' = '#microsoft.graph.androidManagedStoreApp'; isSystemApp = $true } }
+    IntuneRoleDefinition = @{ Skip = 'AllowedResourceActions', 'NotAllowedResourceActions' }
+    IntuneWifiConfigurationPolicyAndroidForWork = @{ Service = @{ '@odata.type' = '#microsoft.graph.androidForWorkWifiConfiguration' } }
+    IntuneWifiConfigurationPolicyMacOS = @{ Skip = 'ForcePreSharedKeyUpdate', 'PreSharedKey'; Value = @{ ProxySettings = 'automatic'; ProxyManualAddress = ''; ProxyManualPort = 0 }; Service = @{ '@odata.type' = '#microsoft.graph.macOSWiFiConfiguration' } }
+    O365ExternalConnection = @{ Skip = 'AuthorizedAppIds' }
+    SCComplianceSearch = @{ Value = @{ Language = 'de-DE' }; Map = @{ Language = 'Language.Name' }; Skip = 'Case' }
+    SCComplianceTag = @{ Skip = 'EventType' }
+    TeamsOnlineVoicemailPolicy = @{ Skip = 'MaximumRecordingLength' }
+    TeamsVoiceRoute = @{ Service = @{ Usage = 'ContractOnlinePstnUsages'; Identity = 'ContractOnlinePstnGatewayList' }; Value = @{ Identity = 'ContractOnlinePstnGatewayList' }; Always = 'Get-CsOnlinePstnUsage', 'Get-CsOnlinePSTNGateway' }
+    TeamsVoiceRoutingPolicy = @{ Service = @{ Usage = 'ContractOnlinePstnUsages' }; Always = 'Get-CsOnlinePstnUsage' }
+}
