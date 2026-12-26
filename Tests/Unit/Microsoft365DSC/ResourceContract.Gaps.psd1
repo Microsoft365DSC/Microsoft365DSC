@@ -375,38 +375,30 @@
         Export = @('AllowAnonymousAccess', 'DisallowAadGuestUserAccess', 'DisallowOAuthAuthentication', 'DisallowSecureShell', 'EnforceAADConditionalAccess', 'LogAuditEvents', 'OrganizationName')
     }
     AzureBillingAccountPolicy = @{
-        Get         = @('MarketplacePurchases', 'ReservationPurchases', 'SavingsPlanPurchases')
-        Absent      = '*'
-        Create      = @('Name', 'SubscriptionId')
-        Update      = @('Name', 'SubscriptionId')
-        Export      = @('BillingAccount', 'MarketplacePurchases', 'Name', 'ReservationPurchases', 'SavingsPlanPurchases', 'SubscriptionId')
-        ExportError = '*'
+        Create = @('Name', 'SubscriptionId')
+        Update = @('Name', 'SubscriptionId')
+        Export = @('BillingAccount', 'MarketplacePurchases', 'Name', 'ReservationPurchases', 'SavingsPlanPurchases', 'SubscriptionId')
     }
     AzureBillingAccountsAssociatedTenant = @{
-        Present     = '*'
-        GetError    = '*'
-        Create      = '*'
-        Update      = '*'
-        Remove      = '*'
-        Export      = @('AssociatedTenantId', 'BillingAccount', 'BillingManagementState', 'DisplayName', 'ProvisioningManagementState', 'SubscriptionId')
-        ExportError = '*'
+        Present = '*'
+        Create  = '*'
+        Update  = '*'
+        Remove  = '*'
+        Export  = @('AssociatedTenantId', 'BillingAccount', 'BillingManagementState', 'DisplayName', 'ProvisioningManagementState', 'SubscriptionId')
     }
     AzureBillingAccountScheduledAction = @{
-        Present     = '*'
-        Create      = 'SubscriptionId'
-        Update      = 'SubscriptionId'
-        Remove      = '*'
-        Export      = @('BillingAccount', 'DisplayName', 'NotificationEmail', 'Status', 'SubscriptionId', 'View')
-        ExportError = '*'
+        Present = '*'
+        Create  = 'SubscriptionId'
+        Update  = 'SubscriptionId'
+        Remove  = '*'
+        Export  = @('BillingAccount', 'DisplayName', 'NotificationEmail', 'Status', 'SubscriptionId', 'View')
     }
     AzureBillingAccountsRoleAssignment = @{
-        Present     = '*'
-        GetError    = '*'
-        Create      = '*'
-        Update      = '*'
-        Remove      = '*'
-        Export      = @('BillingAccount', 'PrincipalName', 'PrincipalTenantId', 'PrincipalType', 'RoleDefinition', 'SubscriptionId')
-        ExportError = '*'
+        Present = '*'
+        Create  = '*'
+        Update  = '*'
+        Remove  = '*'
+        Export  = @('BillingAccount', 'PrincipalName', 'PrincipalTenantId', 'PrincipalType', 'RoleDefinition', 'SubscriptionId')
     }
     AzureDiagnosticSettings = @{
         Get    = @('EventHubAuthorizationRuleId', 'EventHubName', 'ServiceBusRuleId', 'StorageAccountId', 'WorkspaceId')
@@ -449,10 +441,8 @@
         Export   = '*'
     }
     AzureSubscription = @{
-        Get    = @('DisplayName', 'Id', 'InvoiceSectionId', 'Status')
-        Absent = '*'
-        Create = @('DisplayName', 'InvoiceSectionId', 'Status')
-        Update = @('DisplayName', 'Id', 'InvoiceSectionId', 'Status')
+        Create = 'Status'
+        Update = @('DisplayName', 'InvoiceSectionId', 'Status')
         Export = @('DisplayName', 'Id', 'InvoiceSectionId', 'Status')
     }
     AzureVerifiedIdFaceCheck = @{

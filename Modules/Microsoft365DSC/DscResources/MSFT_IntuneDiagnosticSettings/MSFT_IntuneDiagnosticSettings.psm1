@@ -98,6 +98,7 @@ class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
                 $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings?api-version=2017-04-01-preview" `
                     -Method Get `
                     -ErrorAction Stop
+                Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the Intune diagnostic settings'
                 $instances = (ConvertFrom-Json $response.Content).value
                 $instance = $instances | Where-Object -FilterScript { $_.name -eq $this.Name }
             }
@@ -183,11 +184,11 @@ class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
         }
         if (-not [System.String]::IsNullOrEmpty($this.ServiceBusRuleId))
         {
-            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
+            $instanceParams.properties.Add('serviceBusRuleId', $this.ServiceBusRuleId)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubName))
         {
-            $instanceParams.properties.Add('workspaceId', $this.WorkspaceId)
+            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubAuthorizationRuleId))
         {
@@ -206,16 +207,18 @@ class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
             {
                 Write-Verbose -Message "Updating diagnostic setting {$($this.Name)}"
             }
-            $null = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
+            $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method PUT `
                 -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the diagnostic setting {$($this.Name)}"
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Intune Diagnostic Settings with Name {$($this.Name)}"
-            $null = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
+            $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the diagnostic setting {$($this.Name)}"
         }
     }
 
@@ -234,6 +237,7 @@ class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
         $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings?api-version=2017-04-01-preview" `
             -Method Get `
             -ErrorAction Stop
+        Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the Intune diagnostic settings'
         return (ConvertFrom-Json $response.Content).value
     }
 

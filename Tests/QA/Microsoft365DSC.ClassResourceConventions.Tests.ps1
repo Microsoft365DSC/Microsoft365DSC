@@ -159,6 +159,14 @@ BeforeDiscovery {
     $reportDeclarations    = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $exportMissingPlumbing = [System.Collections.Generic.List[string]]::new()
     $dscTypeNameConflicts  = [System.Collections.Generic.List[string]]::new()
+    $unmaskedSecrets       = [System.Collections.Generic.List[string]]::new()
+
+    $utilitiesSource = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath '../../src/Microsoft365DSC.Utilities/Utilities.cs') -Raw
+    $secretList = [regex]::Match($utilitiesSource, '(?s)SecretPropertyNames \{ get; \} =\s*\[(.*?)\]').Groups[1].Value
+    $secretNames = [regex]::Matches($secretList, '"(\w+)"').ForEach({ $_.Groups[1].Value })
+
+    # The security namespace token of Azure DevOps, not a secret.
+    $publicProperties = @('ADOPermission.Token')
 
     foreach ($file in (Get-ChildItem -Path $resourcesPath -Filter 'MSFT_*.psm1' -File -Recurse))
     {
@@ -173,6 +181,23 @@ BeforeDiscovery {
                 param($a) $a -is [System.Management.Automation.Language.TypeDefinitionAst] -and $a.IsClass }, $true)
         $mainClass = $classes | Where-Object { $_.Name -eq ($resourceName -replace '^MSFT_', '') } | Select-Object -First 1
         if ($null -eq $mainClass) { continue }
+
+        #region text properties with the name of a secret
+        foreach ($class in $classes)
+        {
+            foreach ($property in ($class.Members | Where-Object {
+                        $_ -is [System.Management.Automation.Language.PropertyMemberAst] }))
+            {
+                $propertyPath = '{0}.{1}' -f ($class.Name -replace '^MSFT_', ''), $property.Name
+                if ($property.PropertyType.TypeName.Name -in @('System.String', 'String') -and
+                    $property.Name -match '(password|passphrase|secret|sharedkey|workspacekey|communitystring|token)$' -and
+                    $property.Name -notin $secretNames -and $propertyPath -notin $publicProperties)
+                {
+                    $unmaskedSecrets.Add($propertyPath)
+                }
+            }
+        }
+        #endregion
 
         #region nested class names the DSC v1.1 compiler mistakes for a CIM type
         foreach ($class in $classes)
@@ -634,6 +659,12 @@ BeforeDiscovery {
             Because   = 'Windows PowerShell compiles a configuration with PSDesiredStateConfiguration v1.1, which ' +
                         'converts a property whose type name contains "datetime" to [datetime] and one containing ' +
                         '"Array" to an array, so the embedded instance fails to compile'
+        }
+        @{
+            Name      = 'masks its text properties with the name of a secret'
+            Offenders = @($unmaskedSecrets)
+            Because   = 'events, notifications and verbose output show the value otherwise. Add the name to ' +
+                        'SecretPropertyNames in src/Microsoft365DSC.Utilities/Utilities.cs'
         }
     )
 }

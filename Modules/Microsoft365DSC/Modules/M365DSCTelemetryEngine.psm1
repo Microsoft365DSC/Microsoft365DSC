@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Returns the path of the per-user telemetry settings file used outside Windows.
+    Returns the path of the per-user telemetry settings file.
 
 .FUNCTIONALITY
     Internal, Hidden
@@ -24,8 +24,8 @@ function Get-M365DSCTelemetrySettingsFilePath
 
 .DESCRIPTION
     On Windows, reads the machine environment variable. On other platforms, where machine
-    environment variables cannot be stored, reads the process environment variable and falls back
-    to the per-user telemetry settings file.
+    environment variables cannot be stored, reads the process environment variable. When the
+    variable is not set, reads the per-user telemetry settings file.
 
 .PARAMETER Name
     Specifies the name of the setting, such as M365DSCTelemetryEnabled.
@@ -47,12 +47,13 @@ function Get-M365DSCTelemetrySetting
         $Name
     )
 
-    if ($IsWindows)
+    $target = [System.EnvironmentVariableTarget]::Process
+    if ($PSEdition -eq 'Desktop' -or $IsWindows)
     {
-        return [System.Environment]::GetEnvironmentVariable($Name, [System.EnvironmentVariableTarget]::Machine)
+        $target = [System.EnvironmentVariableTarget]::Machine
     }
 
-    $value = [System.Environment]::GetEnvironmentVariable($Name, [System.EnvironmentVariableTarget]::Process)
+    $value = [System.Environment]::GetEnvironmentVariable($Name, $target)
     if (-not [System.String]::IsNullOrEmpty($value))
     {
         return $value
@@ -66,11 +67,7 @@ function Get-M365DSCTelemetrySetting
 
     try
     {
-        $settings = [System.IO.File]::ReadAllText($settingsFilePath) | ConvertFrom-Json -AsHashtable
-        if ($null -ne $settings -and $settings.ContainsKey($Name))
-        {
-            return [System.String]$settings[$Name]
-        }
+        return ([System.IO.File]::ReadAllText($settingsFilePath) | ConvertFrom-Json).$Name
     }
     catch
     {
@@ -114,7 +111,7 @@ function Set-M365DSCTelemetrySetting
         $Value
     )
 
-    if ($IsWindows)
+    if ($PSEdition -eq 'Desktop' -or $IsWindows)
     {
         try
         {

@@ -397,6 +397,8 @@ function Start-M365DSCConfigurationExtract
 
         Write-M365DSCHost -Message ' '
 
+        $notExportedResources = @()
+
         # If some resources are not supported based on the Authentication parameters
         # received, write a warning.
         $Components = $Components | Select-Object -Unique
@@ -420,6 +422,7 @@ function Start-M365DSCConfigurationExtract
                 {
                     Write-Warning -Message "The component '$component' is not a valid Microsoft365DSC resource and will be ignored."
                     $ComponentsToSkip += $component
+                    $notExportedResources += $component
                 }
                 else
                 {
@@ -538,6 +541,7 @@ function Start-M365DSCConfigurationExtract
 
             $warningMessage = 'Based on the provided Authentication parameters, the following resources cannot be extracted: '
             $warningMessage += $resourcesNotSupported -join ','
+            $notExportedResources += $resourcesNotSupported
             Write-Warning -Message $warningMessage
 
             # If no selected resource is left to export (excluded, invalid or unsupported), simply return.
@@ -770,6 +774,7 @@ function Start-M365DSCConfigurationExtract
                     else
                     {
                         Write-Warning -Message "Resource {$resourceModule} was not found in the resource dictionary and will be skipped."
+                        $notExportedResources += $resourceModule
                     }
 
                     if ($intuneTemplateRegistry.ContainsKey($resourceModule))
@@ -945,9 +950,9 @@ function Start-M365DSCConfigurationExtract
                         {
                             $resourceStatus = 'PartiallySucceeded'
                         }
-                        [void]$sharedState.ResourceStatus.TryAdd($resourceName, $resourceStatus)
                         if ($null -ne $Global:M365DSCExportResourceSkipMessage)
                         {
+                            $resourceStatus = 'Skipped'
                             [void]$sharedState.ResourceSkips.TryAdd($resourceName, $Global:M365DSCExportResourceSkipMessage)
                             $skipReason = $Global:M365DSCExportResourceSkipReason
                             if ([System.String]::IsNullOrEmpty($skipReason))
@@ -956,6 +961,7 @@ function Start-M365DSCConfigurationExtract
                             }
                             [void]$sharedState.ResourceSkipReasons.TryAdd($resourceName, $skipReason)
                         }
+                        [void]$sharedState.ResourceStatus.TryAdd($resourceName, $resourceStatus)
                     }
                     catch
                     {
@@ -1102,6 +1108,7 @@ function Start-M365DSCConfigurationExtract
         $synchronizedHashtable['SuccessfulResources'] = @($synchronizedHashtable.ResourceStatus.Values | Where-Object -FilterScript { $_ -eq 'Succeeded' }).Count
         $synchronizedHashtable['PartiallySucceededResources'] = @($synchronizedHashtable.ResourceStatus.Values | Where-Object -FilterScript { $_ -eq 'PartiallySucceeded' }).Count
         $synchronizedHashtable['FailedResources'] = @($synchronizedHashtable.ResourceStatus.Values | Where-Object -FilterScript { $_ -eq 'Failed' }).Count
+        $notExportedResources += $synchronizedHashtable.ResourceSkips.Keys
 
         foreach ($resource in $($synchronizedHashtable.ResourcesResult.Keys | Sort-Object))
         {
@@ -1174,15 +1181,21 @@ function Start-M365DSCConfigurationExtract
         Write-M365DSCHost -Message "Successful exports: {$($synchronizedHashtable.SuccessfulResources)}"
         Write-M365DSCHost -Message "Partially successful exports: {$($synchronizedHashtable.PartiallySucceededResources)}"
         Write-M365DSCHost -Message "Failed exports: {$($synchronizedHashtable.FailedResources)}"
-        if ($synchronizedHashtable.FailedResources -eq 0 -and $synchronizedHashtable.PartiallySucceededResources -eq 0)
-        {
-            $Message = "$($Global:M365DSCEmojiGreenCheckmark) Export completed successfully."
-            Write-M365DSCHost -Message $Message -ForegroundColor Green
-        }
-        else
+        Write-M365DSCHost -Message "Resources not exported: {$($notExportedResources.Count)}"
+        if ($synchronizedHashtable.FailedResources -gt 0 -or $synchronizedHashtable.InstanceErrors.Count -gt 0)
         {
             $Message = "$($Global:M365DSCEmojiRedX) Export completed with errors."
             Write-M365DSCHost -Message $Message -ForegroundColor Red
+        }
+        elseif ($notExportedResources.Count -gt 0)
+        {
+            $Message = "$($Global:M365DSCEmojiWarningSign) Export completed, some resources were not exported."
+            Write-M365DSCHost -Message $Message -ForegroundColor Yellow
+        }
+        else
+        {
+            $Message = "$($Global:M365DSCEmojiGreenCheckmark) Export completed successfully."
+            Write-M365DSCHost -Message $Message -ForegroundColor Green
         }
         Send-M365DSCPushNotification -Body $Message
         #endregion
@@ -1361,8 +1374,6 @@ function Start-M365DSCConfigurationExtract
             }
 
             $skippedResources = @()
-            $skippedSucceededResourceCount = 0
-            $skippedPartiallySucceededResourceCount = 0
             foreach ($resourceSkip in $synchronizedHashtable.ResourceSkips.GetEnumerator())
             {
                 $skippedResources += @{
@@ -1370,26 +1381,15 @@ function Start-M365DSCConfigurationExtract
                     Message      = $resourceSkip.Value
                     Reason       = $synchronizedHashtable.ResourceSkipReasons[$resourceSkip.Key]
                 }
-                switch ($synchronizedHashtable.ResourceStatus[$resourceSkip.Key])
-                {
-                    'Succeeded'
-                    {
-                        $skippedSucceededResourceCount++
-                    }
-                    'PartiallySucceeded'
-                    {
-                        $skippedPartiallySucceededResourceCount++
-                    }
-                }
             }
 
             @{
                 ExportDurationInSeconds        = $timeTaken.TotalSeconds
-                ExportedResourceCount          = $synchronizedHashtable.SuccessfulResources - $skippedSucceededResourceCount
-                PartiallyExportedResourceCount = $synchronizedHashtable.PartiallySucceededResources - $skippedPartiallySucceededResourceCount
+                ExportedResourceCount          = $synchronizedHashtable.SuccessfulResources
+                PartiallyExportedResourceCount = $synchronizedHashtable.PartiallySucceededResources
                 FailedResourceCount            = $synchronizedHashtable.FailedResources
                 SkippedResourceCount           = $skippedResources.Count
-                TotalResourceCount             = $synchronizedHashtable.SuccessfulResources + $synchronizedHashtable.PartiallySucceededResources + $synchronizedHashtable.FailedResources
+                TotalResourceCount             = $synchronizedHashtable.ResourceStatus.Count
                 FailedResources                = @($failedResources | Sort-Object -Property { $_.ResourceName }, { $_.InstanceName })
                 SkippedResources               = @($skippedResources | Sort-Object -Property { $_.ResourceName })
             }

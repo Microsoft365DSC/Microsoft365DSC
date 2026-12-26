@@ -276,6 +276,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
                 }
                 { (New-M365DSCResourceInstance -ResourceName 'SentinelThreatIntelligenceIndicator' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelThreatIntelligenceIndicator' -Property $testParams).Get() } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
             }
         }
 

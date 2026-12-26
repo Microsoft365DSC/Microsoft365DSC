@@ -61,7 +61,6 @@ class AzureSubscription : M365DSCResourceBase
     [AzureSubscription] Get()
     {
         $instance = $null
-        $Name = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [AzureSubscription]::new()
@@ -84,18 +83,20 @@ class AzureSubscription : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
+                $subscriptions = (Get-M365DSCAzureBillingSubscription -ScopeId $this.InvoiceSectionId).value
+
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.InvoiceSectionId.Trim('/'))/billingSubscriptions/$($this.Id)?api-version=2024-04-01"
-                    $response = Invoke-AzRestMethod -Uri $uri -Method Get
-                    $instance = (ConvertFrom-Json $response.Content).value
+                    $instance = $subscriptions | Where-Object -Property name -EQ $this.Id
                 }
-                elseif ($null -eq $instance -and -not [System.String]::IsNullOrEmpty($this.DisplayName))
+
+                if ($null -eq $instance)
                 {
-                    $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.InvoiceSectionId.Trim('/'))/billingSubscriptions?api-version=2024-04-01"
-                    $response = Invoke-AzRestMethod -Uri $uri -Method Get
-                    $instances = (ConvertFrom-Json $response.Content).value
-                    $instance = $instances | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
+                    $instance = $subscriptions | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
+                    if ($instance.Count -gt 1)
+                    {
+                        throw "Multiple subscriptions with display name {$($this.DisplayName)} were found. Specify the Id of the subscription."
+                    }
                 }
 
                 if ($null -eq $instance)
@@ -106,15 +107,7 @@ class AzureSubscription : M365DSCResourceBase
             }
             else
             {
-                if (-not [System.String]::IsNullOrEmpty($this.Id))
-                {
-                    $instance = $this.ResourceCache['exportedInstances'] | Where-Object -FilterScript { $_.Name -eq $this.Id }
-                }
-                elseif ($null -eq $instance -and -not [System.String]::IsNullOrEmpty($Name))
-                {
-                    $instance = $this.ResourceCache['exportedInstances'] | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName -and `
-                            $_.properties.invoiceSectionId -eq $this.InvoiceSectionId }
-                }
+                $instance = $this.ResourceCache['exportedInstances'] | Where-Object -Property name -EQ $this.Id
             }
 
             Write-Verbose -Message "Found the Azure Subscription with DisplayName {$($this.DisplayName)}"
@@ -137,8 +130,6 @@ class AzureSubscription : M365DSCResourceBase
 
     [void] Set()
     {
-        $Enabled = $null
-        $Name = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -177,12 +168,12 @@ class AzureSubscription : M365DSCResourceBase
             Write-Verbose -Message "Updating the Azure Subscription with DisplayName {$($this.DisplayName)}"
             if ($this.Status -eq 'Active')
             {
-                Write-Verbose -Message "Enabling subscription {$Name}"
+                Write-Verbose -Message "Enabling subscription {$($this.DisplayName)}"
                 Enable-AzSubscription -Id $currentInstance.Id | Out-Null
             }
-            elseif (-not $Enabled)
+            elseif (-not [System.String]::IsNullOrEmpty($this.Status))
             {
-                Write-Verbose -Message "Disabling subscription {$Name}"
+                Write-Verbose -Message "Disabling subscription {$($this.DisplayName)}"
                 Disable-AzSubscription -Id $currentInstance.Id | Out-Null
             }
         }
@@ -204,7 +195,6 @@ class AzureSubscription : M365DSCResourceBase
 
     [string] Export()
     {
-        $dscContent = $null
         if ($this.RequiresPowerShellCore())
         {
             return [string] $this.InvokeInPowerShellCore('Export')
@@ -220,66 +210,55 @@ class AzureSubscription : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
 
-            $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingaccounts/?api-version=2020-05-01"
-            $response = Invoke-AzRestMethod -Uri $uri -Method Get
-            $billingAccounts = (ConvertFrom-Json $response.Content).value
-
-            if ($billingAccounts.Count -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                return ''
-            }
-
+            $subscriptions = @()
+            # Only billing accounts with a Microsoft Customer Agreement have invoice sections
+            $billingAccounts = (Get-M365DSCAzureBillingAccount).value |
+                Where-Object -FilterScript { $_.properties.agreementType -eq 'MicrosoftCustomerAgreement' }
             foreach ($billingAccount in $billingAccounts)
             {
-                $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingaccounts/$($billingAccount.Name)/billingprofiles/?api-version=2020-05-01"
-                $response = Invoke-AzRestMethod -Uri $uri -Method Get
-                $billingProfiles = (ConvertFrom-Json $response.Content).value
-
+                $billingProfiles = (Get-M365DSCAzureBillingProfile -BillingAccountId $billingAccount.name).value
                 foreach ($billingProfile in $billingProfiles)
                 {
-                    $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($billingAccount.name)/billingProfiles/$($billingProfile.name)/billingSubscriptions?api-version=2024-04-01"
-                    $response = Invoke-AzRestMethod -Uri $uri -Method Get
-                    $subscriptions = (ConvertFrom-Json $response.Content).value
-                    [array] $this.ResourceCache['exportedInstances'] += $subscriptions
-
-                    $i = 1
-                    $dscContent = [System.Text.StringBuilder]::new()
-                    if ($this.ResourceCache['exportedInstances'].Length -eq 0)
-                    {
-                        Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                    }
-                    else
-                    {
-                        Write-M365DSCHost -Message "`r`n" -DeferWrite
-                    }
-                    foreach ($config in $subscriptions)
-                    {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-                        Write-M365DSCHost -Message "    |---[$i/$($subscriptions.Count)] $($config.properties.displayName)" -DeferWrite
-                        $params = @{
-                            DisplayName      = $config.properties.displayName
-                            Id               = $config.Name
-                            InvoiceSectionId = $config.properties.invoiceSectionId
-                        }
-
-                        $Results = $this.GetForExport($Params)
-
-                        $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                            -ConnectionMode $ConnectionMode `
-                            -ModulePath $this.GetModulePath() `
-                            -Results $Results `
-                            -Credential $this.Credential
-                        [void]$dscContent.Append($currentDSCBlock)
-                        Save-M365DSCPartialExport -Content $currentDSCBlock `
-                            -FileName $Global:PartialExportFileName
-                        $i++
-                        Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                    }
+                    $subscriptions += (Get-M365DSCAzureBillingSubscription -ScopeId $billingProfile.id).value
                 }
+            }
+            $this.ResourceCache['exportedInstances'] = $subscriptions
+
+            $i = 1
+            $dscContent = [System.Text.StringBuilder]::new()
+            if ($subscriptions.Count -eq 0)
+            {
+                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+            }
+            else
+            {
+                Write-M365DSCHost -Message "`r`n" -DeferWrite
+            }
+            foreach ($config in $subscriptions)
+            {
+                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
+                {
+                    $Global:M365DSCExportResourceInstancesCount++
+                }
+                Write-M365DSCHost -Message "    |---[$i/$($subscriptions.Count)] $($config.properties.displayName)" -DeferWrite
+                $params = @{
+                    DisplayName      = $config.properties.displayName
+                    Id               = $config.name
+                    InvoiceSectionId = $config.properties.invoiceSectionId
+                }
+
+                $Results = $this.GetForExport($params)
+
+                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
+                    -ConnectionMode $ConnectionMode `
+                    -ModulePath $this.GetModulePath() `
+                    -Results $Results `
+                    -Credential $this.Credential
+                [void]$dscContent.Append($currentDSCBlock)
+                Save-M365DSCPartialExport -Content $currentDSCBlock `
+                    -FileName $Global:PartialExportFileName
+                $i++
+                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
             }
             return $dscContent.ToString()
         }

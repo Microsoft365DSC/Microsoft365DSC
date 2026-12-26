@@ -101,6 +101,7 @@ class AzureDiagnosticSettings : M365DSCResourceBase
 
                 $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.aadiam/diagnosticsettings?api-version=2017-04-01-preview" `
                     -Method Get
+                Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the diagnostic settings' -AllowNotFound
                 $instances = (ConvertFrom-Json $response.Content).value
                 $instance = $instances | Where-Object -FilterScript { $_.name -eq $this.Name }
             }
@@ -187,11 +188,11 @@ class AzureDiagnosticSettings : M365DSCResourceBase
         }
         if (-not [System.String]::IsNullOrEmpty($this.ServiceBusRuleId))
         {
-            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
+            $instanceParams.properties.Add('serviceBusRuleId', $this.ServiceBusRuleId)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubName))
         {
-            $instanceParams.properties.Add('workspaceId', $this.WorkspaceId)
+            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubAuthorizationRuleId))
         {
@@ -247,6 +248,7 @@ class AzureDiagnosticSettings : M365DSCResourceBase
         {
             $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.aadiam/diagnosticsettings?api-version=2017-04-01-preview" `
                 -Method Get
+            Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the diagnostic settings'
             [array] $exportedInstances = (ConvertFrom-Json $response.Content).value
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()

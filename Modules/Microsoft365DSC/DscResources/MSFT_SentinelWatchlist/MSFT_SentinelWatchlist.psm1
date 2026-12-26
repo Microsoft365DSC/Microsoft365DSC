@@ -369,6 +369,7 @@ class SentinelWatchlist : M365DSCResourceBase
             $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
             $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/watchlists?api-version=2022-06-01-preview"
             $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
+            Assert-M365DSCAzureResponse -Response $response -Operation "Reading the watchlists of {$WorkspaceName}" -AllowNotFound
             $result = ConvertFrom-Json $response.Content
             return $result.value
         }

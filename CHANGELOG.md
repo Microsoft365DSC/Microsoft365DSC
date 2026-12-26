@@ -103,13 +103,25 @@
     was never configured.
   * Fixed an issue where `DisallowOAuthAuthentication` was returned as enabled when it was
     never configured.
+* AzureBillingAccountPolicy
+  * Fixed an issue where the policy was always returned as missing.
+* AzureDiagnosticSettings
+  * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
+* AzureDiagnosticSettingsCustomSecurityAttribute
+  * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
 * AzureRoleEligibilityScheduleSettings
+  * Added a warning to the export when the management groups cannot be read.
   * Fixed an issue where the approval and expiration rules were skipped unless all their
     properties were specified.
   * Fixed an issue where `ActivationAuthContextId` was ignored without
     `ActivationReqAuthContext`.
+* AzureSubscription
+  * Added an error when several subscriptions have the same `DisplayName`.
+  * Fixed an issue where a subscription was not found by `Id`.
+  * Fixed an issue where a subscription was disabled when `Status` was not specified.
+  * Fixed an issue where only the subscriptions of the last billing profile were exported.
 * DefenderCustomDetectionRule
   * Initial release.
 * DefenderDeviceAuthenticatedScanDefinition
@@ -229,6 +241,9 @@
     `SingleSignOnExtension` were exported incorrectly.
 * IntuneDeviceRemediation
   * Fixed an issue where the names in `RoleScopeTagIds` were not resolved to ids.
+* IntuneDiagnosticSettings
+  * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
+  * Fixed an issue where a rejected change was reported as success.
 * IntuneExploitProtectionPolicyWindows10SettingCatalog
   * Fixed an issue where a changed `DisplayName` was not applied.
 * IntuneSecurityBaselineDefenderForEndpoint
@@ -448,6 +463,9 @@
   * Added `-AllSettingDefinitions` to settings catalog resources that require it.
   * Changed generated settings catalog resources to inherit `Export()` from
     `M365DSCIntuneResourceBase`.
+* M365DSCTelemetryEngine
+  * Fixed an issue where `Set-M365DSCTelemetryOption` only applied to the current session in
+    Windows PowerShell 5.1.
 * M365DSCUtil
   * Fixed an issue where the Local Configuration Manager failed with an error about the missing
     assembly `System.IO.Pipelines` on PowerShell 7.6.7 and later.
@@ -466,6 +484,10 @@
     and `RoleScopeTagIds` when they were not specified.
   * Fixed an issue where an update of an Intune settings catalog policy cleared its
     description when `Description` was not specified.
+  * Fixed an issue where role scope tags and assignment filters of the first tenant were used
+    after a connection to another tenant in the same session.
+  * Fixed an issue where secrets, for example the pre-shared key of Wi-Fi policies, were
+    written to the event log, the notifications and the verbose output.
   * Fixed an issue where filters with an apostrophe, `&` or `#` were not escaped.
   * Fixed an issue where changes that Exchange Online or Security and Compliance rejected
     were not reported by `Set()`.
@@ -484,10 +506,15 @@
   * Changed the export to write empty lists such as `AppRoles = @()`. Entries that are
     added later in the tenant are then reported as drift. Credentials and lists that
     cannot be cleared are left out.
+  * Changed the message at the end of the export when resources were not exported. It no
+    longer reports a successful export.
+  * Fixed an issue where numbers and dates in complex properties were exported in the
+    regional format of the computer.
+  * Fixed an issue where curly quotes in complex properties were exported incorrectly.
   * Changed the export of several Intune resources to show a message instead of an error
     when the tenant is not registered for Intune.
   * Fixed an issue where some Intune resources did not recognize all errors of a tenant that
-    is not registered for Intune during the export.
+    is not registered for Intune during the export, or reported other errors as such.
   * Updated all resources to write their verbose messages with the same structure and name
      of the resource.
   * Added missing Microsoft Graph permissions to the `settings.json` of several Entra ID,
@@ -499,8 +526,9 @@
   * Fixed an issue where the export of `AADRoleAssignmentScheduleRequest`,
     `AzureRoleAssignmentScheduleRequest` and `AzureRoleEligibilityScheduleRequest` reported
     other errors as a missing license.
-  * Fixed an issue where failed reads and batch requests to Microsoft Graph, for example
-    because of missing permissions, were treated as missing objects.
+  * Fixed an issue where failed reads and batch requests to Microsoft Graph and failed reads
+    of Azure and Microsoft Sentinel, for example because of missing permissions, were treated
+    as missing objects.
 
 # 2.26.1223.1
 

@@ -1748,14 +1748,15 @@ class M365DSCIntuneResourceBase : M365DSCResourceBase
     hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
     {
         $errorPatterns = @(
-            '*401*',
             '* Unauthorized*',
             '*Request not applicable to target tenant*',
             '*Unable to perform redirect as Location Header is not set in response*',
             '*Message: Location header not present in redirection response.*'
         )
         $matchingPatterns = @($errorPatterns | Where-Object -FilterScript { $ErrorRecord.Exception -like $_ })
-        if ($matchingPatterns.Count -eq 0 -and $ErrorRecord.ErrorDetails.Message -notlike '*"ErrorCode":"Forbidden"*')
+        if ($matchingPatterns.Count -eq 0 -and
+            (Get-M365DSCErrorStatusCode -ErrorRecord $ErrorRecord) -ne 401 -and
+            $ErrorRecord.ErrorDetails.Message -notlike '*"ErrorCode":"Forbidden"*')
         {
             return ([M365DSCResourceBase] $this).SkipFailedExport($ErrorRecord)
         }

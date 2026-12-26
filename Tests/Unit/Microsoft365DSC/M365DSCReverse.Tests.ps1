@@ -148,6 +148,9 @@ Describe 'Start-M365DSCConfigurationExtract' {
                 -Path $Script:OutputPath -WithStatistics -WarningAction SilentlyContinue |
                 Where-Object -FilterScript { $_ -is [System.Collections.Hashtable] -and $_.ContainsKey('SkippedResources') }
 
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Send-M365DSCPushNotification -Times 1 -Exactly -ParameterFilter {
+                $Body -like '*Export completed, some resources were not exported.'
+            }
             $statistics.SkippedResourceCount | Should -Be 1
             $statistics.SkippedResources.Count | Should -Be 1
             $statistics.SkippedResources[0].ResourceName | Should -Be 'AADGroup'
@@ -165,6 +168,9 @@ Describe 'Start-M365DSCConfigurationExtract' {
                 -Path $Script:OutputPath -WithStatistics -WarningAction SilentlyContinue |
                 Where-Object -FilterScript { $_ -is [System.Collections.Hashtable] -and $_.ContainsKey('SkippedResources') }
 
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Send-M365DSCPushNotification -Times 1 -Exactly -ParameterFilter {
+                $Body -like '*Export completed successfully.'
+            }
             $statistics.SkippedResourceCount | Should -Be 0
             $statistics.SkippedResources.Count | Should -Be 0
             $statistics.ExportedResourceCount | Should -Be 1
