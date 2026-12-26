@@ -294,6 +294,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Reverse Engineer resource from the Export method when single' {
                 $exported = Invoke-M365DSCResourceMethod -ResourceName 'EXOTransportRule' -MethodName 'Export' -Parameters $testParams
+                $exported | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-TransportRule -Exactly 1 -ParameterFilter { $ResultSize -eq 'Unlimited' }
             }
         }
     }

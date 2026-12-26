@@ -1132,7 +1132,7 @@ class EXOTransportRule : M365DSCResourceBase
 
         try
         {
-            [array]$AllTransportRules = Get-TransportRule
+            [array]$AllTransportRules = Get-TransportRule -ResultSize 'Unlimited'
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
             if ($AllTransportRules.Length -eq 0)

@@ -273,7 +273,7 @@ class EXORoleGroup : M365DSCResourceBase
 
         try
         {
-            $roleGroups = Get-RoleGroup
+            $roleGroups = Get-RoleGroup -ResultSize 'Unlimited'
 
             if (-not [System.String]::IsNullOrEmpty($this.Filter))
             {
