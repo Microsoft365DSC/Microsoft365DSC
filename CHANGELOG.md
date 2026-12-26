@@ -96,6 +96,8 @@
   * Fixed an issue where a failed update was reported as success.
 * AADUser
   * Fixed an issue where the password of a new user was written to the verbose output.
+  * Fixed an issue where guest users were missing in the export and were returned without
+    licenses, groups, manager and sponsors.
 * ADOSecurityPolicy
   * Fixed an issue where retrieving the policies failed when `DisallowAadGuestUserAccess`
     was never configured.
@@ -464,11 +466,11 @@
     and `RoleScopeTagIds` when they were not specified.
   * Fixed an issue where an update of an Intune settings catalog policy cleared its
     description when `Description` was not specified.
-  * Fixed an issue where filters with an apostrophe were not escaped.
+  * Fixed an issue where filters with an apostrophe, `&` or `#` were not escaped.
   * Fixed an issue where changes that Exchange Online or Security and Compliance rejected
     were not reported by `Set()`.
-  * Fixed an issue where changes that Azure or Microsoft Sentinel rejected were not
-    reported by `Set()`.
+  * Fixed an issue where changes that Azure, Microsoft Graph or Microsoft Sentinel rejected
+    were not reported by `Set()`.
   * Fixed an issue where the removal or deactivation of Exchange Online and Security and
     Compliance objects failed in a non-interactive session.
   * Changed the minimum version of `DscResource.Authoring` for the adapted resource
@@ -488,7 +490,7 @@
     is not registered for Intune during the export.
   * Updated all resources to write their verbose messages with the same structure and name
      of the resource.
-  * Added missing Microsoft Graph permissions to the `settings.json` of 48 Entra ID,
+  * Added missing Microsoft Graph permissions to the `settings.json` of several Entra ID,
     Exchange Online, Intune and Security and Compliance resources.
   * Fixed an issue where the status code of failed Microsoft Graph requests was not
     recognized in PowerShell 7.6.
@@ -497,13 +499,8 @@
   * Fixed an issue where the export of `AADRoleAssignmentScheduleRequest`,
     `AzureRoleAssignmentScheduleRequest` and `AzureRoleEligibilityScheduleRequest` reported
     other errors as a missing license.
-  * Fixed an issue where failed reads from Microsoft Graph, for example because of missing
-    permissions, were treated as missing objects.
-  * Fixed an issue where users and groups were left out of `AADConditionalAccessPolicy`,
-    `AADDeviceRegistrationPolicy`, `AADPIMGroupSetting` and `AADRoleSetting` when they
-    could not be read.
-  * Fixed an issue where changes that Microsoft Graph rejected were not reported by `Set()`
-    in several Defender, Entra ID, Intune and Viva Engagement resources in PowerShell 7.6.
+  * Fixed an issue where failed reads and batch requests to Microsoft Graph, for example
+    because of missing permissions, were treated as missing objects.
 
 # 2.26.1223.1
 

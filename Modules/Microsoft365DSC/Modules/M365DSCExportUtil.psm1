@@ -2204,7 +2204,7 @@ function Get-M365DSCPIMEnabledGroup
     }
 
     $groups = @()
-    foreach ($response in (Invoke-M365DSCGraphBatchRequest -Requests $requests -AsList))
+    foreach ($response in (Invoke-M365DSCGraphBatchRequest -Requests $requests -AsList -SkipErrorCheck))
     {
         if ($response.status -eq 200)
         {

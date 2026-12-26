@@ -201,7 +201,7 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
                 $batchRequestsToRemove += @{
                     id     = $groupDisplayName
                     method = 'GET'
-                    url    = "/groups?`$filter=displayName eq '$($groupDisplayName -replace "'", "''")'&`$select=id"
+                    url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($groupDisplayName.Replace("'", "''")))'&`$select=id"
                 }
             }
             $batchResponsesToRemove = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsToRemove
@@ -220,7 +220,7 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
                 $batchRequestsToAdd += @{
                     id     = $groupDisplayName
                     method = 'GET'
-                    url    = "/groups?`$filter=displayName eq '$($groupDisplayName -replace "'", "''")'&`$select=id"
+                    url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($groupDisplayName.Replace("'", "''")))'&`$select=id"
                 }
             }
             $batchResponsesToAdd = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsToAdd

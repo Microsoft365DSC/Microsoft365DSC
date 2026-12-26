@@ -284,7 +284,7 @@ class AADServicePrincipal : M365DSCResourceBase
             $batchResponse = @()
             if ($batchRequests.Count -gt 0)
             {
-                $batchResponse = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -ErrorAction SilentlyContinue
+                $batchResponse = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheckForUrl '*/claimsPolicy'
             }
 
             $AppRoleAssignedToValues = @()
@@ -948,7 +948,7 @@ class AADServicePrincipal : M365DSCResourceBase
             }
             if ($navigationRequests.Count -gt 0)
             {
-                $navigationResponses = Invoke-M365DSCGraphBatchRequest -Requests $navigationRequests -ErrorAction SilentlyContinue
+                $navigationResponses = Invoke-M365DSCGraphBatchRequest -Requests $navigationRequests -SkipErrorCheckForUrl '*/claimsPolicy'
                 foreach ($navigationResponse in $navigationResponses)
                 {
                     if ($navigationResponse.status -ne 200 -or $null -eq $navigationResponse.body)

@@ -460,6 +460,26 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
             Mock -ModuleName $helperModule -CommandName Invoke-MgGraphRequest -MockWith $mockScript
         }
 
+        if ($commandNames -contains 'Invoke-M365DSCGraphBatchRequest')
+        {
+            Mock -ModuleName $moduleName -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                if ($Global:Contract.Mode -eq 'ReadError')
+                {
+                    throw 'ContractReadError'
+                }
+
+                $responses = @()
+                foreach ($request in $Requests)
+                {
+                    $responses += @{
+                        id     = $request.id
+                        status = 200
+                    }
+                }
+                return $responses
+            }
+        }
+
         Mock -ModuleName _Shared -CommandName New-M365DSCConnection -MockWith { return 'ServicePrincipalWithThumbprint' }
         Mock -ModuleName $moduleName -CommandName Write-M365DSCHost -MockWith { }
         Mock -ModuleName $moduleName -CommandName Save-M365DSCPartialExport -MockWith { }

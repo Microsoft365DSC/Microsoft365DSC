@@ -50,6 +50,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
             }
 
+            Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+            }
+
             Mock -CommandName Get-MgBetaPolicyTokenLifetimePolicy -MockWith {
             }
 

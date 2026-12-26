@@ -260,12 +260,12 @@ class AADUser : M365DSCResourceBase
                 @{
                     id     = 'License'
                     method = 'GET'
-                    url    = "/users/$($this.UserPrincipalName)/licenseDetails"
+                    url    = "/users/$($user.Id)/licenseDetails"
                 }
                 @{
                     id      = 'MemberOf'
                     method  = 'GET'
-                    url     = "/users/$($this.UserPrincipalName)/memberOf/microsoft.graph.group?`$select=displayName&`$filter=not(groupTypes/any(c:c eq 'DynamicMembership'))"
+                    url     = "/users/$($user.Id)/memberOf/microsoft.graph.group?`$select=displayName&`$filter=not(groupTypes/any(c:c eq 'DynamicMembership'))"
                     headers = @{
                         'ConsistencyLevel' = 'eventual'
                     }
@@ -273,12 +273,12 @@ class AADUser : M365DSCResourceBase
                 @{
                     id     = 'Manager'
                     method = 'GET'
-                    url    = "/users/$($this.UserPrincipalName)/manager?`$select=userPrincipalName"
+                    url    = "/users/$($user.Id)/manager?`$select=userPrincipalName"
                 }
                 @{
                     id     = 'Sponsors'
                     method = 'GET'
-                    url    = "/users/$($this.UserPrincipalName)/sponsors?`$select=userPrincipalName,displayName"
+                    url    = "/users/$($user.Id)/sponsors?`$select=userPrincipalName,displayName"
                 }
             )
             $batchResponse = $null
@@ -953,12 +953,12 @@ class AADUser : M365DSCResourceBase
                 $navigationRequests.Add(@{
                         id     = "$($exportedUser.UserPrincipalName)|License"
                         method = 'GET'
-                        url    = "/users/$($exportedUser.UserPrincipalName)/licenseDetails?`$select=skuPartNumber"
+                        url    = "/users/$($exportedUser.Id)/licenseDetails?`$select=skuPartNumber"
                     })
                 $navigationRequests.Add(@{
                         id      = "$($exportedUser.UserPrincipalName)|MemberOf"
                         method  = 'GET'
-                        url     = "/users/$($exportedUser.UserPrincipalName)/memberOf/microsoft.graph.group?`$select=displayName&`$filter=not(groupTypes/any(c:c eq 'DynamicMembership'))"
+                        url     = "/users/$($exportedUser.Id)/memberOf/microsoft.graph.group?`$select=displayName&`$filter=not(groupTypes/any(c:c eq 'DynamicMembership'))"
                         headers = @{
                             'ConsistencyLevel' = 'eventual'
                         }
@@ -966,12 +966,12 @@ class AADUser : M365DSCResourceBase
                 $navigationRequests.Add(@{
                         id     = "$($exportedUser.UserPrincipalName)|Manager"
                         method = 'GET'
-                        url    = "/users/$($exportedUser.UserPrincipalName)/manager?`$select=userPrincipalName"
+                        url    = "/users/$($exportedUser.Id)/manager?`$select=userPrincipalName"
                     })
                 $navigationRequests.Add(@{
                         id     = "$($exportedUser.UserPrincipalName)|Sponsors"
                         method = 'GET'
-                        url    = "/users/$($exportedUser.UserPrincipalName)/sponsors?`$select=userPrincipalName,displayName"
+                        url    = "/users/$($exportedUser.Id)/sponsors?`$select=userPrincipalName,displayName"
                     })
             }
 

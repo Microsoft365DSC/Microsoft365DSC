@@ -61,7 +61,7 @@ AfterAll {
     {
         Remove-Item -Path "Function:\global:$stubName" -ErrorAction SilentlyContinue
     }
-    Remove-Variable -Name 'M365DSCTestBatchState', 'M365DSCTestMgxErrorIds', 'M365DSCTestMgxDroppedId' -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable -Name 'M365DSCTestBatchState', 'M365DSCTestBatchResponses', 'M365DSCTestMgxErrorIds', 'M365DSCTestMgxDroppedId' -Scope Global -ErrorAction SilentlyContinue
 }
 
 Describe 'Resolve-M365DSCBatchResponsePaging' {
@@ -309,5 +309,47 @@ Describe 'Invoke-M365DSCMgxBatchRequest' {
         Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Verbose -Times 1 -Exactly -ParameterFilter {
             $Message -eq 'Batch sub-requests without a response: 2'
         }
+    }
+}
+
+Describe 'Invoke-M365DSCGraphBatchRequest' {
+    BeforeEach {
+        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCMgxBatchCommand
+        Mock -ModuleName M365DSCUtil -CommandName Invoke-M365DSCLegacyBatchRequest -MockWith {
+            return , $global:M365DSCTestBatchResponses
+        }
+        $global:M365DSCTestBatchResponses = [System.Collections.Generic.List[System.Collections.Hashtable]]::new()
+        $global:M365DSCTestBatchResponses.Add(@{ id = '1'; status = 200; body = @{ id = 'item1' } })
+    }
+
+    It 'returns a missing object with status 404' {
+        $global:M365DSCTestBatchResponses.Add(@{ id = '2'; status = 404; body = @{ error = @{ message = 'Not found.' } } })
+
+        $result = Invoke-M365DSCGraphBatchRequest -Requests (New-M365DSCTestBatchRequests -Count 2)
+
+        $result.status | Should -Be @(200, 404)
+    }
+
+    It 'throws for a failed request unless the check is skipped' {
+        $global:M365DSCTestBatchResponses.Add(@{ id = '2'; status = 403; body = @{ error = @{ message = 'Insufficient privileges.' } } })
+        $requests = New-M365DSCTestBatchRequests -Count 2
+
+        (Invoke-M365DSCGraphBatchRequest -Requests $requests -SkipErrorCheckForUrl '*/2' -WarningVariable warnings -WarningAction SilentlyContinue).status |
+            Should -Be @(200, 403)
+        $warnings | Should -Be "Could not read '*/2' for 1 object(s). The first request failed with status '403'. Insufficient privileges."
+        (Invoke-M365DSCGraphBatchRequest -Requests $requests -SkipErrorCheck).status | Should -Be @(200, 403)
+        { Invoke-M365DSCGraphBatchRequest -Requests $requests } |
+            Should -Throw -ExpectedMessage "The batch request '/users/2' failed with status '403'. Insufficient privileges."
+    }
+
+    It 'throws for a request without a response' {
+        { Invoke-M365DSCGraphBatchRequest -Requests (New-M365DSCTestBatchRequests -Count 2) } |
+            Should -Throw -ExpectedMessage "The batch request '/users/2' didn't return any response."
+    }
+
+    It 'accepts an empty request list' {
+        $global:M365DSCTestBatchResponses.Clear()
+
+        { Invoke-M365DSCGraphBatchRequest -Requests @() } | Should -Not -Throw
     }
 }

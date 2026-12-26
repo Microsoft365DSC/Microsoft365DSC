@@ -825,7 +825,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-MgUser -MockWith {
                     return @{
-                        UserPrincipalName = 'JohnSmith@contoso.onmicrosoft.com'
+                        Id                = '23456789-1234-1234-1234-123456789012'
+                        UserPrincipalName = 'john.smith_fabrikam.com#EXT#@contoso.onmicrosoft.com'
                         DisplayName       = 'John Smith'
                         GivenName         = 'John'
                         Surname           = 'Smith'
@@ -860,7 +861,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             {
                                 @{
                                     id     = $_.id
-                                    status = 200
+                                    status = if ($_.url -like '*#*') { 404 } else { 200 }
                                     body   = @{
                                         value = @{
                                             SkuPartNumber = 'ENTERPRISE_PREMIUM'
