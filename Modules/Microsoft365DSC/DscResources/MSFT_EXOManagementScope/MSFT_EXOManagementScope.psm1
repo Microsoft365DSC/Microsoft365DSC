@@ -198,8 +198,7 @@ class EXOManagementScope : M365DSCResourceBase
             }
             foreach ($config in $managementScopes)
             {
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($managementScopes.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($managementScopes.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                 }

@@ -351,14 +351,8 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
                 Ensure                         = 'Present'
             }
 
-            $assignmentsValues = Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $getValue.Id -ErrorAction SilentlyContinue
-            $assignmentResult = @()
-            if ($null -ne $assignmentsValues -and $assignmentsValues.Count -gt 0)
-            {
-                [array] $assignmentsValues = $assignmentsValues | Where-Object -Property source -EQ 'direct'
-                $assignmentResult += ConvertFrom-IntuneMobileAppAssignment `
-                    -IncludeDeviceFilter $true `
-                    -Assignments $assignmentsValues
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $getValue.Id -ErrorAction SilentlyContinue
             }
             $result.Add('Assignments', $assignmentResult)
 

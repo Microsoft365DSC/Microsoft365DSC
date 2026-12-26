@@ -364,8 +364,7 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
             }
             foreach ($config in $mailboxes)
             {
-                $displayedKey = $config.UserPrincipalName
-                Write-M365DSCHost -Message "    |---[$i/$($mailboxes.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($mailboxes.Count)] $($config.UserPrincipalName)" -DeferWrite
                 $params = @{
                     Identity = $config.UserPrincipalName
                 }

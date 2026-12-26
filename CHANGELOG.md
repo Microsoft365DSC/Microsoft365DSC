@@ -408,6 +408,8 @@
     manifests to 0.2.0.
   * Fixed an issue where an error during retrieval was reported as a missing instance in
     Exchange Online and Intune resources.
+  * Fixed an issue where Intune apps and policies that are only assigned through a policy
+    set could not be read.
 
 # 2.26.1223.1
 

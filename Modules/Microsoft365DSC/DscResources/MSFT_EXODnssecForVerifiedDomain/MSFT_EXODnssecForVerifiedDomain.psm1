@@ -154,8 +154,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.DomainName)" -DeferWrite
                 $params = @{
                     DomainName = $config.DomainName
                 }

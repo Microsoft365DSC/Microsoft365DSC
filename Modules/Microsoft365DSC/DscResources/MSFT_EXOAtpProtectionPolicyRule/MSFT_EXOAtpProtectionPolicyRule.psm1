@@ -255,8 +255,7 @@ class EXOAtpProtectionPolicyRule : M365DSCResourceBase
             }
             foreach ($config in $rules)
             {
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($rules.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($rules.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                 }

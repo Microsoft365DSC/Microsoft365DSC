@@ -261,8 +261,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                $displayedKey = $config.alertRuleTemplate
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.alertRuleTemplate)" -DeferWrite
                 $params = @{
                     AlertRuleTemplate = $config.alertRuleTemplate
                     Ensure            = 'Present'

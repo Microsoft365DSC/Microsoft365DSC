@@ -326,8 +326,7 @@ class SentinelWatchlist : M365DSCResourceBase
                         $Global:M365DSCExportResourceInstancesCount++
                     }
 
-                    $displayedKey = $watchList.Name
-                    Write-M365DSCHost -Message "        |---[$j/$($currentWatchLists.Length)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($currentWatchLists.Length)] $($watchList.Name)" -DeferWrite
                     $params = @{
                         SubscriptionId    = $subscriptionIdValue
                         ResourceGroupName = $resourceGroupNameValue

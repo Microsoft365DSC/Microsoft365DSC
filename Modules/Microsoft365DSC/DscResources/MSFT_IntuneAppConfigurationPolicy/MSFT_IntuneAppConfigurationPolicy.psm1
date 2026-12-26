@@ -197,14 +197,8 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
                 Apps                        = $complexAppsArray
             }
 
-            $returnAssignments = @()
-            $graphAssignments = Get-MgBetaDeviceAppManagementTargetedManagedAppConfigurationAssignment -TargetedManagedAppConfigurationId $configPolicy.Id
-            if ($graphAssignments.Count -gt 0)
-            {
-                [array]$graphAssignments = $graphAssignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceAppManagementTargetedManagedAppConfigurationAssignment -TargetedManagedAppConfigurationId $configPolicy.Id
             }
             $returnHashtable.Add('Assignments', $returnAssignments)
 

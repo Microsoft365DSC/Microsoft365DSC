@@ -211,8 +211,7 @@ class EXOServicePrincipal : M365DSCResourceBase
                     $appDisplayName = $graphServicePrincipal.DisplayName
                 }
 
-                $displayedKey = $appDisplayName
-                Write-M365DSCHost -Message "    |---[$i/$($servicePrincipals.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($servicePrincipals.Count)] $appDisplayName" -DeferWrite
                 $params = @{
                     AppName = $appDisplayName
                 }

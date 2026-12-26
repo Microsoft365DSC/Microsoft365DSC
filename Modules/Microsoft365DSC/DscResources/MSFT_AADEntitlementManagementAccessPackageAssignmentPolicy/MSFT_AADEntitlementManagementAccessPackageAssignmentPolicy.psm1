@@ -596,12 +596,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.id
-                if (-not [System.String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
                 $params = @{
                     id          = $config.id
                     DisplayName = $config.displayName

@@ -144,17 +144,8 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCResourceBase
                 Ensure          = 'Present'
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $config
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceEnrollmentConfigurationAssignment -DeviceEnrollmentConfigurationId $config.Id
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $config -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceEnrollmentConfigurationAssignment -DeviceEnrollmentConfigurationId $config.Id
             }
             $results.Add('Assignments', $assignmentResult)
 

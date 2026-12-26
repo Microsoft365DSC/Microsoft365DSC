@@ -275,8 +275,7 @@ class AADFederationConfiguration : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.displayName
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.displayName)" -DeferWrite
                 $params = @{
                     DisplayName = $config.displayName
                     Id          = $config.Id

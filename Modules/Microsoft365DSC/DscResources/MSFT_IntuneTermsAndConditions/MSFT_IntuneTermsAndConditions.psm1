@@ -147,11 +147,8 @@ class IntuneTermsAndConditions : M365DSCResourceBase
                 Ensure              = 'Present'
                 #endregion
             }
-            $assignmentsValues = Get-MgBetaDeviceManagementTermAndConditionAssignment -TermsAndConditionsId $resolvedId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementTermAndConditionAssignment -TermsAndConditionsId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -287,16 +284,7 @@ class IntuneTermsAndConditions : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                $displayedKey = $config.Id
-                if (-not [System.String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [System.String]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     Id          = $config.Id
                     DisplayName = $config.DisplayName

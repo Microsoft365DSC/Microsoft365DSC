@@ -262,8 +262,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
             }
             foreach ($policy in $policies)
             {
-                $displayedKey = $policy.Name
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
                 [array]$rules = $this.ResolveExpandedNavigation($policy, 'PolicyRules')
                 if ($null -eq $rules)
                 {
@@ -286,8 +285,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
                         $Global:M365DSCExportResourceInstancesCount++
                     }
 
-                    $displayedKey = $rule.Name
-                    Write-M365DSCHost -Message "        |---[$j/$($rules.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($rules.Count)] $($rule.Name)" -DeferWrite
                     $params = @{
                         Name   = $rule.Name
                         Policy = $policy.Name

@@ -278,8 +278,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             }
             foreach ($account in $accounts.value)
             {
-                $displayedKey = $account.properties.displayName
-                Write-M365DSCHost -Message "    |---[$i/$($accounts.value.Length)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($accounts.value.Length)] $($account.properties.displayName)" -DeferWrite
 
                 $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($account.name)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
                 $response = Invoke-AzRestMethod -Uri $uri -Method GET
@@ -300,8 +299,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
                         $Global:M365DSCExportResourceInstancesCount++
                     }
 
-                    $displayedKey = $config.properties.displayName
-                    Write-M365DSCHost -Message "        |---[$j/$($actions.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($actions.Count)] $($config.properties.displayName)" -DeferWrite
                     $params = @{
                         DisplayName    = $config.properties.displayName
                         BillingAccount = $account.name

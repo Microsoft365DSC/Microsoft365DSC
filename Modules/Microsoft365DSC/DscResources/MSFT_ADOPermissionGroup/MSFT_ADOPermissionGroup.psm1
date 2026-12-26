@@ -299,12 +299,11 @@ class ADOPermissionGroup : M365DSCResourceBase
                 $dscContent = [System.Text.StringBuilder]::new()
                 foreach ($config in $this.ResourceCache['exportedInstances'])
                 {
-                    $displayedKey = $config.principalName
                     if ($null -ne $Global:M365DSCExportResourceInstancesCount)
                     {
                         $Global:M365DSCExportResourceInstancesCount++
                     }
-                    Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.principalName)" -DeferWrite
                     $params = @{
                         OrganizationName = $Organization
                         PrincipalName    = $config.principalName

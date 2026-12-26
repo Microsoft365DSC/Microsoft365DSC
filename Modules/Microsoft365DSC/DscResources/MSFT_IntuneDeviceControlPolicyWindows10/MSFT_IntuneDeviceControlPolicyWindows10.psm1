@@ -368,19 +368,9 @@ class IntuneDeviceControlPolicyWindows10 : M365DSCResourceBase
             $results += $policySettings
 
             Write-Verbose -Message 'Getting Assignments'
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
-            $assignmentResult = @()
-
-            Write-Verbose -Message 'Converting Asignments'
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
-            }
-            Write-Verbose -Message 'Assignments converted'
             $results.Add('Assignments', $assignmentResult)
 
             return $this.AsResult($results)
@@ -534,16 +524,7 @@ class IntuneDeviceControlPolicyWindows10 : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Id          = $config.Id
                     DisplayName = $config.Name

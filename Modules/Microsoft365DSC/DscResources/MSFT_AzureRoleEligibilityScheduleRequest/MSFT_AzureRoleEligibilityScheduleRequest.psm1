@@ -573,8 +573,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $request.Name
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($request.Name)" -DeferWrite
 
                 # Find the Principal Type
                 $requestPrincipalType = $request.PrincipalType

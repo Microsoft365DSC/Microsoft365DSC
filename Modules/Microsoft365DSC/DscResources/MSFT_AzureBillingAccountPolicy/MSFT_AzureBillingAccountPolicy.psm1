@@ -205,8 +205,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             }
             foreach ($account in $accounts.value)
             {
-                $displayedKey = $account.properties.displayName
-                Write-M365DSCHost -Message "    |---[$i/$($accounts.value.Length)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($accounts.value.Length)] $($account.properties.displayName)" -DeferWrite
 
                 if ($null -ne $Global:M365DSCExportResourceInstancesCount)
                 {

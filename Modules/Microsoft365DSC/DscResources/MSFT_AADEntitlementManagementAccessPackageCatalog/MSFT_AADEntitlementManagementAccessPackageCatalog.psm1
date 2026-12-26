@@ -262,13 +262,8 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
                 }
 
                 $config = Get-MgBetaEntitlementManagementAccessPackageCatalog -AccessPackageCatalogId $catalogId
-                $displayedKey = $config.id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
 
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
                 $params = @{
                     Id          = $config.id
                     DisplayName = $config.displayName

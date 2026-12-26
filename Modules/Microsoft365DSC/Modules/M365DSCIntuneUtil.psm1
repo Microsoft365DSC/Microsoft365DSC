@@ -1080,6 +1080,75 @@ function Get-M365DSCIntuneApplicabilityRules
 
 <#
 .SYNOPSIS
+    Returns the assignments of an Intune policy or app as DSC-friendly hashtables.
+
+.DESCRIPTION
+    Uses the assignments expanded on the instance when there are any. Otherwise, the assignments are requested with the
+    script block. Only direct assignments are returned.
+
+.PARAMETER ScriptBlock
+    Specifies the command that requests the assignments from Microsoft Graph.
+
+.PARAMETER Instance
+    Specifies the policy that can contain expanded assignments.
+
+.PARAMETER MobileApp
+    Indicates that the assignments belong to a mobile app.
+
+.OUTPUTS
+    System.Collections.Hashtable[]
+
+.EXAMPLE
+    PS> Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock { Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $policy.Id }
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCIntuneAssignments
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.ScriptBlock]
+        $ScriptBlock,
+
+        [Parameter()]
+        [System.Object]
+        $Instance,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $MobileApp
+    )
+
+    $assignments = Get-M365DSCIntuneExpandedAssignments -Instance $Instance
+    if ($null -eq $assignments)
+    {
+        $assignments = & $ScriptBlock
+    }
+
+    if ($MobileApp)
+    {
+        $assignments = @($assignments | Where-Object -Property source -EQ 'direct')
+    }
+
+    if ($assignments.Count -eq 0)
+    {
+        return , @()
+    }
+
+    if ($MobileApp)
+    {
+        return , (ConvertFrom-IntuneMobileAppAssignment -Assignments $assignments)
+    }
+
+    return , (ConvertFrom-IntunePolicyAssignment -Assignments $assignments)
+}
+
+<#
+.SYNOPSIS
     Resolves an Entra group by identifier or display name.
 
 .DESCRIPTION
@@ -2631,6 +2700,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCExportCachedConfigurationPolicies',
     'Get-M365DSCSettingCatalogTemplate',
     'Get-M365DSCIntuneApplicabilityRules',
+    'Get-M365DSCIntuneAssignments',
     'Get-M365DSCIntuneBaselineTemplateId',
     'Get-M365DSCIntuneDeviceConfigurationSettings',
     'Get-M365DSCIntuneExpandedAssignments',

@@ -1280,8 +1280,7 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
                 {
                     $Global:M365DSCExportResourceInstancesCount++
                 }
-                $displayedKey = $config.Name
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Name                = $config.Name
                     InsiderRiskScenario = $config.InsiderRiskScenario

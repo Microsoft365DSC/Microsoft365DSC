@@ -243,12 +243,7 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
                 {
                     $Global:M365DSCExportResourceInstancesCount++
                 }
-                $displayedKey = $config.Id
-                if (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Id   = $config.Id
                     Name = $config.Name

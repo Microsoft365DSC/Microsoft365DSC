@@ -1699,16 +1699,8 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 #endregion
             }
 
-            $rawAssignments = @()
-            $rawAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $rawAssignments)
-            {
-                $rawAssignments = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId -All
-            }
-            $assignmentResult = @()
-            if ($null -ne $rawAssignments -and $rawAssignments.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $rawAssignments
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId -All
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -1872,12 +1864,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     Id          = $config.Id
                     DisplayName = $config.DisplayName

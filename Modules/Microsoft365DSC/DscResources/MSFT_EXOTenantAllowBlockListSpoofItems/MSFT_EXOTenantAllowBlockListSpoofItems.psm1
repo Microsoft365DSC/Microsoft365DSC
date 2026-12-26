@@ -213,8 +213,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.SpoofedUser
-                Write-M365DSCHost -Message "    |---[$i/$($spoofItems.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($spoofItems.Count)] $($config.SpoofedUser)" -DeferWrite
                 $params = @{
                     SpoofedUser = $config.SpoofedUser
                     Identity    = $config.Identity

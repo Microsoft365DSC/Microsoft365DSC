@@ -200,8 +200,7 @@ class DefenderSubscriptionPlan : M365DSCResourceBase
             }
             foreach ($config in $this.ResourceCache['exportedInstances'])
             {
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     SubscriptionName = $config.SubscriptionName
                     SubscriptionId   = $config.SubscriptionId

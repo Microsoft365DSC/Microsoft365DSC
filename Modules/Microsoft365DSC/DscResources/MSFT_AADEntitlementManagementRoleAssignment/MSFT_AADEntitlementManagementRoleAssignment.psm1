@@ -316,12 +316,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                     }
                 }
 
-                $displayedKey = $config.id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.id)" -DeferWrite
                 $roleInfo = $this.ResourceCache['AllRoleDefinitions'] | Where-Object { $_.Id -eq $config.RoleDefinitionId }
                 switch ($config.Principal.'@odata.type')
                 {

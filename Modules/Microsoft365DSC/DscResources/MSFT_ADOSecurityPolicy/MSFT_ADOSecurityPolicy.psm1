@@ -323,8 +323,7 @@ class ADOSecurityPolicy : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $organization
-                Write-M365DSCHost -Message "    |---[$i/$($accounts.Value.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($accounts.Value.Count)] $organization" -DeferWrite
                 $params = @{
                     OrganizationName = $organization
                 }
