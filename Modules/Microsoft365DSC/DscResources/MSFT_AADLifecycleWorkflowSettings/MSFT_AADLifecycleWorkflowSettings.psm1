@@ -270,7 +270,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like 'Insufficient license *')
+            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
             {
                 Write-M365DSCHost -Message "`r`n    " -DeferWrite
                 Write-M365DSCHost -Message $Global:M365DSCEmojiYellowCircle -DeferWrite

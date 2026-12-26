@@ -219,7 +219,7 @@ class AADAttributeSet : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like '*Insufficient privileges*')
+            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient privileges*')
             {
                 Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Insufficient permissions or license to export Attribute Sets." -CommitWrite
                 $this.SkipExport($_)

@@ -60,6 +60,9 @@
           },
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
           }
         ],
         "read": [
@@ -71,6 +74,9 @@
           },
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
           }
         ]
       },
@@ -84,6 +90,9 @@
           },
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
           }
         ],
         "read": [
@@ -95,6 +104,9 @@
           },
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
           }
         ]
       }

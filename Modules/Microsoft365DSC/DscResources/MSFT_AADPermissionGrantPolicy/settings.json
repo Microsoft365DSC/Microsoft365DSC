@@ -26,11 +26,17 @@
         "read": [
           {
             "name": "Policy.Read.PermissionGrant"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.PermissionGrant"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ]
       },
@@ -38,11 +44,17 @@
         "read": [
           {
             "name": "Policy.Read.PermissionGrant"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.PermissionGrant"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ]
       }

@@ -42,11 +42,23 @@
         "read": [
           {
             "name": "EntitlementManagement.Read.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "EntitlementManagement.ReadWrite.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       },
@@ -54,11 +66,23 @@
         "read": [
           {
             "name": "EntitlementManagement.Read.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "EntitlementManagement.ReadWrite.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }
