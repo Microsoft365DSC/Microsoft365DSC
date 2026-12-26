@@ -153,106 +153,46 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
 
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-        $AzurePortalTimeOutexist = $false
-        $DefaultTimeOutexistst = $false
-        if ($boundParameters.ContainsKey('AzurePortalTimeOut') `
-                -and $null -ne $boundParameters.AzurePortalTimeOut `
-                -and -not [System.String]::IsNullOrEmpty($boundParameters.AzurePortalTimeOut))
+        $applicationPolicies = @()
+        if (-not [System.String]::IsNullOrEmpty($boundParameters.AzurePortalTimeOut))
         {
-            $AzurePortalTimeOutexist = $true
+            $applicationPolicies += @{
+                ApplicationId         = 'c44b4083-3bb0-49c1-b47d-974e53cbdf3c'
+                WebSessionIdleTimeout = "$($this.AzurePortalTimeOut)"
+            }
         }
-        if ($boundParameters.ContainsKey('DefaultTimeOut') `
-                -and $null -ne $boundParameters.DefaultTimeOut `
-                -and -not [System.String]::IsNullOrEmpty($boundParameters.DefaultTimeOut))
+        if (-not [System.String]::IsNullOrEmpty($boundParameters.DefaultTimeOut))
         {
-            $DefaultTimeOutexistst = $true
+            $applicationPolicies += @{
+                ApplicationId         = 'default'
+                WebSessionIdleTimeout = "$($this.DefaultTimeOut)"
+            }
         }
-        $ApplicationPolicies = @()
+        $policy = @{
+            ActivityBasedTimeoutPolicy = @{
+                Version             = 1
+                ApplicationPolicies = $applicationPolicies
+            }
+        }
+        $params = @{
+            definition            = @(ConvertTo-Json $policy -Depth 10 -Compress)
+            displayName           = $this.DisplayName
+            isOrganizationDefault = $true
+        }
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating an Azure AD Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
-            if ($AzurePortalTimeOutexist)
+            if ($applicationPolicies.Count -gt 0)
             {
-                $ApplicationPolicies += @{
-                    ApplicationId         = 'c44b4083-3bb0-49c1-b47d-974e53cbdf3c'
-                    WebSessionIdleTimeout = "$($this.AzurePortalTimeOut)"
-                }
-            }
-            if ($DefaultTimeOutexistst)
-            {
-                $ApplicationPolicies += @{
-                    ApplicationId         = 'default'
-                    WebSessionIdleTimeout = "$($this.DefaultTimeOut)"
-                }
-            }
-            if ($null -eq $ApplicationPolicies)
-            {
-                throw 'At least one of the parameters AzurePortalTimeOut or DefaultTimeOut must be specified'
-            }
-            elseif ($AzurePortalTimeOutexist -or $DefaultTimeOutexistst)
-            {
-                $policy = @{
-                    ActivityBasedTimeoutPolicy = @{
-                        Version             = 1
-                        ApplicationPolicies = @(
-                            $ApplicationPolicies
-                        )
-                    }
-                }
-
-                $json = $policy | ConvertTo-Json -Depth 10 -Compress
-                $params = @{
-                    definition            = @(
-                        "$json"
-                    )
-                    displayName           = $this.DisplayName
-                    isOrganizationDefault = $true
-                }
-
                 New-MgBetaPolicyActivityBasedTimeoutPolicy -BodyParameter $params
             }
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating an Azure AD Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
-            if ($AzurePortalTimeOutexist)
+            if ($applicationPolicies.Count -gt 0)
             {
-                $ApplicationPolicies += @{
-                    ApplicationId         = 'c44b4083-3bb0-49c1-b47d-974e53cbdf3c'
-                    WebSessionIdleTimeout = "$($this.AzurePortalTimeOut)"
-                }
-            }
-            if ($DefaultTimeOutexistst)
-            {
-                $ApplicationPolicies += @{
-                    ApplicationId         = 'default'
-                    WebSessionIdleTimeout = "$($this.DefaultTimeOut)"
-                }
-            }
-            if ($null -eq $ApplicationPolicies)
-            {
-                throw 'At least one of the parameters AzurePortalTimeOut or DefaultTimeOut must be specified'
-            }
-            elseif ($AzurePortalTimeOutexist -or $DefaultTimeOutexistst)
-            {
-                $policy = @{
-                    ActivityBasedTimeoutPolicy = @{
-                        Version             = 1
-                        ApplicationPolicies = @(
-                            $ApplicationPolicies
-                        )
-                    }
-                }
-
-                $json = $policy | ConvertTo-Json -Depth 10 -Compress
-                $params = @{
-                    definition            = @(
-                        "$json"
-                    )
-                    displayName           = $this.DisplayName
-                    isOrganizationDefault = $true
-                }
-
                 Update-MgBetaPolicyActivityBasedTimeoutPolicy -ActivityBasedTimeoutPolicyId $currentInstance.Id -BodyParameter $params
             }
         }

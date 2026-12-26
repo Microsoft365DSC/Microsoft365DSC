@@ -285,45 +285,40 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
         $platforms = 'windows10'
         $technologies = 'configManager'
 
-        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
+        [System.Array] $settings = @()
+        if ($this.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Creating an Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Name {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
-
-            [array]$settings = Get-IntuneSettingCatalogPolicySetting `
+            $settings = Get-IntuneSettingCatalogPolicySetting `
                 -DSCParams ([System.Collections.Hashtable]$boundParameters) `
                 -TemplateId $templateReferenceId
 
-            if ($this.GetBoundParameters().ContainsKey('DisableNotifications'))
+            $settingDefinitionIds = [ordered]@{
+                DisableNotifications = 'device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications'
+                TamperProtection     = 'vendor_msft_defender_configuration_tamperprotection'
+            }
+            foreach ($definition in $settingDefinitionIds.GetEnumerator())
             {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications_$($this.DisableNotifications)"
+                if ($this.GetBoundParameters().ContainsKey($definition.Key))
+                {
+                    $settings += @{
+                        '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
+                        settingInstance = @{
+                            '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+                            choiceSettingValue  = @{
+                                children = @()
+                                value    = "$($definition.Value)_$($this.($definition.Key))"
+                            }
+                            settingDefinitionId = $definition.Value
                         }
-                        settingDefinitionId = 'device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications'
                     }
                 }
             }
+        }
 
-            if ($this.GetBoundParameters().ContainsKey('TamperProtection'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "vendor_msft_defender_configuration_tamperprotection_$($this.TamperProtection)"
-                        }
-                        settingDefinitionId = 'vendor_msft_defender_configuration_tamperprotection'
-                    }
-                }
-            }
-
+        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
+        {
+            Write-Verbose -Message "Creating an Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Name {$($this.DisplayName)}"
             $createParameters = @{
                 name           = $this.DisplayName
                 description    = $this.Description
@@ -350,42 +345,6 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Id {$($currentInstance.Id)}"
-            $boundParameters.Remove('Assignments') | Out-Null
-
-            [array]$settings = Get-IntuneSettingCatalogPolicySetting `
-                -DSCParams ([System.Collections.Hashtable]$boundParameters) `
-                -TemplateId $templateReferenceId
-
-            if ($this.GetBoundParameters().ContainsKey('DisableNotifications'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications_$($this.DisableNotifications)"
-                        }
-                        settingDefinitionId = 'device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications'
-                    }
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('TamperProtection'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "vendor_msft_defender_configuration_tamperprotection_$($this.TamperProtection)"
-                        }
-                        settingDefinitionId = 'vendor_msft_defender_configuration_tamperprotection'
-                    }
-                }
-            }
-
             Update-IntuneDeviceConfigurationPolicy `
                 -DeviceConfigurationPolicyId $currentInstance.Id `
                 -Name $this.DisplayName `
