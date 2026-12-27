@@ -142,6 +142,10 @@ class EXOServicePrincipal : M365DSCResourceBase
         $setParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         $servicePrincipal = Get-MgServicePrincipal -Filter "DisplayName eq '$($this.AppName -replace "'", "''")'"
+        if ($null -eq $servicePrincipal -and $this.Ensure -eq 'Present')
+        {
+            throw "Could not find a service principal with display name {$($this.AppName)}."
+        }
 
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')

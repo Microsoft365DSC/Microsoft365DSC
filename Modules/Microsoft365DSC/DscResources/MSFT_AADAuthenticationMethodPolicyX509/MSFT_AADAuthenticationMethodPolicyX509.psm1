@@ -263,11 +263,10 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
             $updateParameters.Remove('Id') | Out-Null
 
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
             foreach ($certificateAuthorityScope in $updateParameters.CertificateAuthorityScopes)
             {
-                Update-M365DSCAuthenticationTargets -Targets $certificateAuthorityScope.IncludeTargets
+                Update-M365DSCAuthenticationTargets -Settings $certificateAuthorityScope
             }
 
             #region resource generator code

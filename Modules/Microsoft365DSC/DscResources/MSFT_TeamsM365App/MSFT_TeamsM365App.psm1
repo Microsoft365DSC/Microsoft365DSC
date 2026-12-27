@@ -164,13 +164,19 @@ class TeamsM365App : M365DSCResourceBase
             {
                 if ($delta.SideIndicator -eq '<=')
                 {
-                    $userInfo = Get-MgUser -UserId $delta.InputObject -ErrorAction Stop
-                    $usersToRemove += $userInfo.Id
+                    $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $delta.InputObject
+                    if ($null -ne $userId)
+                    {
+                        $usersToRemove += $userId
+                    }
                 }
                 elseif ($delta.SideIndicator -eq '=>')
                 {
-                    $userInfo = Get-MgUser -UserId $delta.InputObject -ErrorAction Stop
-                    $usersToAdd += $userInfo.Id
+                    $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $delta.InputObject
+                    if ($null -ne $userId)
+                    {
+                        $usersToAdd += $userId
+                    }
                 }
             }
 
@@ -203,13 +209,19 @@ class TeamsM365App : M365DSCResourceBase
             {
                 if ($delta.SideIndicator -eq '<=')
                 {
-                    $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($delta.InputObject -replace "'", "''")'" -ErrorAction Stop
-                    $groupsToRemove += $groupInfo.Id
+                    $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $delta.InputObject
+                    if ($null -ne $groupId)
+                    {
+                        $groupsToRemove += $groupId
+                    }
                 }
                 elseif ($delta.SideIndicator -eq '=>')
                 {
-                    $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($delta.InputObject -replace "'", "''")'" -ErrorAction Stop
-                    $groupsToAdd += $groupInfo.Id
+                    $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $delta.InputObject
+                    if ($null -ne $groupId)
+                    {
+                        $groupsToAdd += $groupId
+                    }
                 }
             }
 

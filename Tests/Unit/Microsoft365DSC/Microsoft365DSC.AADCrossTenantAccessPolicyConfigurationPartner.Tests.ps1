@@ -164,6 +164,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
+            Mock -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
+                return '12345-12345-12345-12345-12345'
+            }
+            Mock -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
+                return '67890-67890-67890-67890-67890'
+            }
             Mock -CommandName Get-MgUser -MockWith {
                 return @{
                     UserPrincipalName = 'John.Smith@contoso.com'
@@ -338,7 +344,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADCrossTenantAccessPolicyConfigurationPartner' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaPolicyCrossTenantAccessPolicyPartner -Exactly 1
-                Should -Invoke -CommandName Get-MgGroup -Exactly 1 -ParameterFilter { $Filter -eq "DisplayName eq 'My Test Group'" }
+                Should -Invoke -CommandName Get-M365DSCGroupIdByDisplayName -Exactly 1 -ParameterFilter { $GroupDisplayName -eq 'My Test Group' }
                 Should -Invoke -CommandName Set-MgBetaPolicyCrossTenantAccessPolicyPartnerIdentitySynchronization -Exactly 2
                 Should -Invoke -CommandName Invoke-M365DSCGraphRequest -ParameterFilter { $Method -eq 'PATCH' -and $Uri -like '*/identitySynchronization' } -Exactly 2
             }

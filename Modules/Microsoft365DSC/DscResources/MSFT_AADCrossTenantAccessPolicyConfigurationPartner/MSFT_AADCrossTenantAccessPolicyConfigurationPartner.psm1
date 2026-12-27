@@ -225,7 +225,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             }
             if ($null -ne $getValue.B2BCollaborationOutbound -and $this.TestB2BIsDefault($getValue.B2BCollaborationOutbound) -eq $false)
             {
-                $B2BCollaborationOutboundValue = $this.GetB2BSetting($getValue.B2BCollaborationOutbound)
+                $B2BCollaborationOutboundValue = $this.ReplaceTargetIdsWithNames($this.GetB2BSetting($getValue.B2BCollaborationOutbound))
             }
             if ($null -ne $getValue.B2BDirectConnectInbound -and $this.TestB2BIsDefault($getValue.B2BDirectConnectInbound) -eq $false)
             {
@@ -233,7 +233,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             }
             if ($null -ne $getValue.B2BDirectConnectOutbound -and $this.TestB2BIsDefault($getValue.B2BDirectConnectOutbound) -eq $false)
             {
-                $B2BDirectConnectOutboundValue = $this.GetB2BSetting($getValue.B2BDirectConnectOutbound)
+                $B2BDirectConnectOutboundValue = $this.ReplaceTargetIdsWithNames($this.GetB2BSetting($getValue.B2BDirectConnectOutbound))
             }
             if ($null -ne $getValue.AutomaticUserConsentSettings)
             {
@@ -561,28 +561,8 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             $targets = @()
             foreach ($currentTarget in $Setting.usersAndGroups.targets)
             {
-                $user = $null
-                $group = $null
-                if ($currentTarget.targetType -eq 'User')
-                {
-                    $user = Get-MgUser -UserId $currentTarget.target -ErrorAction SilentlyContinue
-                }
-                elseif ($currentTarget.targetType -eq 'Group')
-                {
-                    $group = Get-MgGroup -GroupId $currentTarget.target -ErrorAction SilentlyContinue
-                }
-
-                $targetValue = $currentTarget.target
-                if ($null -ne $user)
-                {
-                    $targetValue = $user.UserPrincipalName
-                }
-                elseif ($null -ne $group)
-                {
-                    $targetValue = $group.DisplayName
-                }
                 $targets += @{
-                    Target     = $targetValue
+                    Target     = $currentTarget.target
                     TargetType = $currentTarget.targetType
                 }
             }
@@ -595,6 +575,31 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
 
         return $results
+    }
+
+    hidden [System.Collections.Hashtable] ReplaceTargetIdsWithNames([System.Collections.Hashtable] $Setting)
+    {
+        foreach ($currentTarget in $Setting.UsersAndGroups.Targets)
+        {
+            if ($currentTarget.TargetType -eq 'User')
+            {
+                $user = Get-MgUser -UserId $currentTarget.Target -ErrorAction SilentlyContinue
+                if ($null -ne $user)
+                {
+                    $currentTarget.Target = $user.UserPrincipalName
+                }
+            }
+            elseif ($currentTarget.TargetType -eq 'Group')
+            {
+                $group = Get-MgGroup -GroupId $currentTarget.Target -ErrorAction SilentlyContinue
+                if ($null -ne $group)
+                {
+                    $currentTarget.Target = $group.DisplayName
+                }
+            }
+        }
+
+        return $Setting
     }
 
     hidden [System.Collections.Hashtable] GetAppServiceConnectSetting([System.Object] $Setting)
@@ -721,44 +726,43 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         return $result
     }
 
+    # A missing name in a list that blocks access throws, because the user or group would keep the access.
     hidden [System.Collections.Hashtable] UpdateSettingUserIdFromUPN([System.Collections.Hashtable] $Setting)
     {
-        if ($null -ne $Setting.UsersAndGroups -and $null -ne $Setting.UsersAndGroups.Targets)
+        if ($null -ne $Setting.UsersAndGroups.Targets)
         {
-            for ($i = 0; $i -lt $Setting.UsersAndGroups.Targets.Length; $i++)
+            $resolvedTargets = @()
+            foreach ($currentTarget in $Setting.UsersAndGroups.Targets)
             {
-                $user = $Setting.UsersAndGroups.Targets[$i]
-                $userValue = $user.Target
-                if ($null -ne $userValue)
+                if ($currentTarget.TargetType -in @('user', 'group') -and -not [System.String]::IsNullOrEmpty($currentTarget.Target) -and `
+                        $currentTarget.Target -ne 'AllUsers' -and -not [System.Guid]::TryParse($currentTarget.Target, [ref][System.Guid]::Empty))
                 {
-                    if ($user.TargetType -eq 'User')
+                    if ($currentTarget.TargetType -eq 'user')
                     {
-                        Write-Verbose -Message "Detected User type with UPN {$($user.Target)}"
-                        $user = Get-MgUser -UserId $user.Target -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
-                        {
-                            $userValue = $user.Id
-                        }
+                        $targetId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $currentTarget.Target
                     }
-                    elseif ($user.TargetType -eq 'Group')
+                    else
                     {
-                        Write-Verbose -Message "Detected Group type with Name {$($user.Target)}"
-                        $group = Get-MgGroup -Filter "DisplayName eq '$($user.Target -replace "'", "''")'" -ErrorAction SilentlyContinue
-                        if ($null -ne $group)
-                        {
-                            $userValue = $group.Id
-                        }
+                        $targetId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $currentTarget.Target
                     }
+
+                    if ($null -eq $targetId)
+                    {
+                        if ($Setting.UsersAndGroups.AccessType -eq 'blocked' -and $this.Ensure -eq 'Present')
+                        {
+                            throw "Could not resolve the blocked $($currentTarget.TargetType) {$($currentTarget.Target)}."
+                        }
+                        continue
+                    }
+                    $currentTarget.Target = $targetId
                 }
-                if ($null -ne $userValue)
-                {
-                    Write-Verbose -Message "Updating principal to Id {$userValue}"
-                }
-                if ($null -ne $Setting.UsersAndGroups.Targets[$i].Target)
-                {
-                    $Setting.UsersAndGroups.Targets[$i].Target = $userValue
-                }
+                $resolvedTargets += $currentTarget
             }
+            if ($resolvedTargets.Count -eq 0 -and $Setting.UsersAndGroups.Targets.Count -gt 0 -and $this.Ensure -eq 'Present')
+            {
+                throw 'None of the users and groups in the targets exist.'
+            }
+            $Setting.UsersAndGroups.Targets = $resolvedTargets
         }
         return $Setting
     }

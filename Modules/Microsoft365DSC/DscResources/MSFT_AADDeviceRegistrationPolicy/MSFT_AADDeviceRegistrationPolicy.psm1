@@ -422,12 +422,20 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             $membership.users = @()
             foreach ($user in $Users)
             {
-                $membership.users += (Get-MgUser -UserId $user).Id
+                $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $user
+                if ($null -ne $userId)
+                {
+                    $membership.users += $userId
+                }
             }
             $membership.groups = @()
             foreach ($group in $Groups)
             {
-                $membership.groups += (Get-MgGroup -Filter "DisplayName eq '$($group -replace "'", "''")'").Id
+                $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $group
+                if ($null -ne $groupId)
+                {
+                    $membership.groups += $groupId
+                }
             }
         }
 

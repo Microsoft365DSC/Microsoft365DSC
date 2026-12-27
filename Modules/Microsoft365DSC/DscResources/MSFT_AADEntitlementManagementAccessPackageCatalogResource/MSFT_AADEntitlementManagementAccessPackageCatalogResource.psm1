@@ -266,6 +266,10 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             {
                 $resource.OriginId = $groupInfo.Id
             }
+            elseif ($this.Ensure -eq 'Present')
+            {
+                throw "Could not find a group with display name {$($this.OriginId)}."
+            }
         }
         if ($this.OriginSystem -eq 'AadApplication' -and `
                 -not [System.Guid]::TryParse($this.OriginId, [ref][System.Guid]::Empty))
@@ -275,6 +279,10 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             if ($null -ne $appInfo)
             {
                 $resource.OriginId = $appInfo.Id
+            }
+            elseif ($this.Ensure -eq 'Present')
+            {
+                throw "Could not find an application with display name {$($this.OriginId)}."
             }
         }
 

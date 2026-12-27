@@ -343,11 +343,9 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
         Write-Verbose -Message "Updating the Azure AD Authentication Method Policy"
 
         $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.RegistrationEnforcement.AuthenticationMethodsRegistrationCampaign.ExcludeTargets
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.RegistrationEnforcement.AuthenticationMethodsRegistrationCampaign.IncludeTargets
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.ReportSuspiciousActivitySettings.IncludeTarget
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.SystemCredentialPreferences.ExcludeTargets
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.SystemCredentialPreferences.IncludeTargets
+        Update-M365DSCAuthenticationTargets -Settings $updateParameters.RegistrationEnforcement.AuthenticationMethodsRegistrationCampaign
+        Update-M365DSCAuthenticationTargets -Settings $updateParameters.ReportSuspiciousActivitySettings
+        Update-M365DSCAuthenticationTargets -Settings $updateParameters.SystemCredentialPreferences
 
         #region resource generator code
         $updateParameters.Remove('IsSingleInstance') | Out-Null
