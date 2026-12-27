@@ -275,14 +275,14 @@
         Export = 'ForwardingProfiles'
     }
     AADRoleAssignmentScheduleRequest = @{
-        Present = '*'
-        Create  = '*'
-        Update  = @('Principal', 'PrincipalType', 'RoleDefinition')
-        Remove  = '*'
-        Export  = '*'
+        Get    = 'Justification'
+        Create = '*'
+        Update = @('Principal', 'PrincipalType', 'RoleDefinition')
+        Remove = '*'
+        Export = '*'
     }
     AADRoleEligibilityScheduleRequest = @{
-        Get    = @('Justification', 'Principal')
+        Get    = 'Justification'
         Absent = '*'
         Create = '*'
         Update = @('Justification', 'Principal', 'PrincipalType', 'RoleDefinition')

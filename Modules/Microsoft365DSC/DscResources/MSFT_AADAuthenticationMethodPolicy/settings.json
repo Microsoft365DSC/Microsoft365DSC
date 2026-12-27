@@ -57,11 +57,23 @@
         "read": [
           {
             "name": "Policy.Read.AuthenticationMethod"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.AuthenticationMethod"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       },
@@ -69,11 +81,23 @@
         "read": [
           {
             "name": "Policy.Read.AuthenticationMethod"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.AuthenticationMethod"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }
@@ -81,7 +105,8 @@
   },
   "requiredModules": [
     "Microsoft.Graph.Beta.Identity.SignIns",
-    "Microsoft.Graph.Groups"
+    "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Users"
   ],
   "supportedEnvironments": [
     "Global",
@@ -100,6 +125,12 @@
       "module": "Microsoft.Graph.Groups",
       "cmdlets": [
         "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Users",
+      "cmdlets": [
+        "Get-MgUser"
       ]
     }
   ]

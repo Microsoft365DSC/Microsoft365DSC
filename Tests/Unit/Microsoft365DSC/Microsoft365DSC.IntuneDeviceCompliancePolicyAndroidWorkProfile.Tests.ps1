@@ -128,7 +128,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 )
             }
 
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
                 return @(
                     @{
                         Id = '00000000-0000-0000-0000-000000000001'

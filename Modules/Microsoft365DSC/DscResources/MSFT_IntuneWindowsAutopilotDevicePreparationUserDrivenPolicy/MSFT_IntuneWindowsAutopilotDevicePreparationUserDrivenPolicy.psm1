@@ -437,8 +437,8 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
 
     hidden static [void] SetAssignmentTarget([System.String] $PolicyId, [System.String] $GroupDisplayName)
     {
-        $group = Get-MgGroup -All -Filter "displayName eq '$($GroupDisplayName -replace "'", "''")'" -Property 'id' -ErrorAction Stop
-        if ($null -eq $group)
+        $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $GroupDisplayName
+        if ($null -eq $groupId)
         {
             throw "Could not find the device group {$GroupDisplayName}."
         }
@@ -448,7 +448,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
             -BodyParameter @{
                 enrollmentTimeDeviceMembershipTargets = @(
                     @{
-                        targetId   = $group.Id
+                        targetId   = $groupId
                         targetType = 'staticSecurityGroup'
                     }
                 )

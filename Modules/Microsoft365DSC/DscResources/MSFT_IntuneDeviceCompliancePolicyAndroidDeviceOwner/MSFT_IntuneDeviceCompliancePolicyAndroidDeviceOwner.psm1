@@ -344,12 +344,11 @@ class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
             {
                 foreach ($group in $scheduledAction.NotificationMessageCCList)
                 {
-                    $groupObject = Get-MgGroup -All -Filter "displayName eq '$($group -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    if ($null -eq $groupObject)
+                    $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $group
+                    if ($null -ne $groupId)
                     {
-                        throw "The referenced Intune Group with DisplayName {$group} was not found for NotificationMessageCCList"
+                        $ccList += $groupId
                     }
-                    $ccList += $groupObject.Id
                 }
             }
             $actionConfiguration.notificationMessageCCList = $ccList

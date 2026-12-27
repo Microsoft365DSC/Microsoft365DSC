@@ -206,6 +206,7 @@
       "module": "Microsoft.Graph.Applications",
       "cmdlets": [
         "Get-MgApplication",
+        "Get-MgServicePrincipal",
         "Update-MgApplication"
       ]
     },

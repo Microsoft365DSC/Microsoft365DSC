@@ -62,6 +62,9 @@
         "read": [
           {
             "name": "EntitlementManagement.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
@@ -70,6 +73,9 @@
           },
           {
             "name": "EntitlementManagement.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       },
@@ -77,6 +83,9 @@
         "read": [
           {
             "name": "EntitlementManagement.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
@@ -88,6 +97,9 @@
           },
           {
             "name": "RoleManagement.ReadWrite.Directory"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }

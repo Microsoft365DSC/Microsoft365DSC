@@ -153,7 +153,11 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 }
                 $null
                 {
-                    $principalName = (Get-MgGroup -GroupId $getValue.PrincipalId).displayName
+                    $principalName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.PrincipalId
+                    if ($null -eq $principalName)
+                    {
+                        $principalName = $getValue.PrincipalId
+                    }
                 }
             }
 
@@ -332,7 +336,11 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                     }
                     $null
                     {
-                        $principalName = (Get-MgGroup -GroupId $config.PrincipalId).displayName
+                        $principalName = Get-M365DSCGroupDisplayNameById -GroupId $config.PrincipalId
+                        if ($null -eq $principalName)
+                        {
+                            $principalName = $config.PrincipalId
+                        }
                     }
                 }
                 $params = @{

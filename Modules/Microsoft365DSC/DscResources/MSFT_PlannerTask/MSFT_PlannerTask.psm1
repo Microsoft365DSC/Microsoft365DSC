@@ -159,17 +159,11 @@ class PlannerTask : M365DSCResourceBase
             {
                 foreach ($assignmentKey in $taskResponse.Assignments.Keys)
                 {
-                    if (-not $this.ResourceCache.ContainsKey("User_$assignmentKey"))
+                    $assignedUserName = Get-M365DSCUserPrincipalNameById -UserId $assignmentKey
+                    if ($null -ne $assignedUserName)
                     {
-                        $this.ResourceCache["User_$assignmentKey"] = Get-MgUser -UserId $assignmentKey -ErrorAction SilentlyContinue
+                        $assignmentsValue += $assignedUserName
                     }
-                    $assignedUser = $this.ResourceCache["User_$assignmentKey"]
-                    if ($null -eq $assignedUser)
-                    {
-                        Write-Warning -Message "Skipping user with Id [$assignmentKey] because it could not be found."
-                        continue
-                    }
-                    $assignmentsValue += $assignedUser.UserPrincipalName
                 }
             }
             #endregion

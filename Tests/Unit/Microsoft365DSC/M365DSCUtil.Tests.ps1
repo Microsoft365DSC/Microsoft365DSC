@@ -193,6 +193,68 @@ Describe 'Get-M365DSCGroupIdByDisplayName' {
     }
 }
 
+Describe 'Get-M365DSCPrincipalNameById' {
+    AfterEach {
+        $Global:M365DSCExportInProgress = $false
+        Clear-M365DSCDirectoryNameCache
+    }
+
+    It 'returns the name, warns once for a missing principal and throws when the read fails' {
+        Mock -ModuleName M365DSCUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+            if ($UserId -eq 'user-id') { return @{ UserPrincipalName = 'john@contoso.com' } }
+            throw 'Request_ResourceNotFound'
+        }
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+            if ($GroupId -eq 'group-id') { return @{ DisplayName = 'Finance' } }
+            throw 'Request_ResourceNotFound'
+        }
+        $Global:M365DSCExportInProgress = $true
+
+        Get-M365DSCPrincipalNameById -PrincipalId 'user-id' | Should -Be 'john@contoso.com'
+        Get-M365DSCPrincipalNameById -PrincipalId 'group-id' | Should -Be 'Finance'
+        Get-M365DSCUserPrincipalNameById -UserId 'user-id' | Should -Be 'john@contoso.com'
+        Get-M365DSCGroupDisplayNameById -GroupId 'group-id' | Should -Be 'Finance'
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgServicePrincipal -MockWith { return @{ DisplayName = 'App' } }
+        Get-M365DSCPrincipalNameById -PrincipalId 'sp-id' -Type 'ServicePrincipal' | Should -Be 'App'
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 0
+
+        Get-M365DSCPrincipalNameById -PrincipalId 'missing' | Should -BeNullOrEmpty
+        Get-M365DSCPrincipalNameById -PrincipalId 'missing' | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 1
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith { throw 'Forbidden' }
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith { throw 'Forbidden' }
+        { Get-M365DSCUserPrincipalNameById -UserId 'other' } | Should -Throw -ExpectedMessage 'Forbidden'
+        { Get-M365DSCGroupDisplayNameById -GroupId 'other' } | Should -Throw -ExpectedMessage 'Forbidden'
+    }
+}
+
+Describe 'Get-M365DSCPrincipalByName' {
+    It 'finds the first type with a match and warns for missing and ambiguous names' {
+        Mock -ModuleName M365DSCUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgServicePrincipal
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+            if ($Filter -eq "displayName eq 'O''Brien Team'") { return @{ Id = 'group-id'; DisplayName = "O'Brien Team" } }
+            if ($Filter -eq "displayName eq 'Duplicate'") { return @(@{ Id = 'id-1' }, @{ Id = 'id-2' }) }
+        }
+
+        $principal = Get-M365DSCPrincipalByName -Name "O'Brien Team"
+        $principal.Id | Should -Be 'group-id'
+        $principal.Type | Should -Be 'Group'
+        $principal.Name | Should -Be "O'Brien Team"
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 0
+
+        Get-M365DSCPrincipalByName -Name 'Duplicate' | Should -BeNullOrEmpty
+        Get-M365DSCPrincipalByName -Name 'Missing' -Type @('User', 'Group', 'ServicePrincipal') | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 2
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith { throw 'Forbidden' }
+        { Get-M365DSCPrincipalByName -Name 'john@contoso.com' } | Should -Throw -ExpectedMessage 'Forbidden'
+    }
+}
+
 Describe 'Update-M365DSCAuthenticationTargets' {
     It 'passes the user principal name and group display name unescaped to the lookups' {
         Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCUserIdByPrincipalName -MockWith { 'user-id' }

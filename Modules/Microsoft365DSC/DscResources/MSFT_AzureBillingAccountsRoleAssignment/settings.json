@@ -17,6 +17,56 @@
     "update": []
   },
   "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
+          }
+        ]
+      }
+    },
     "Azure Service Management": {
       "delegated": {
         "read": [

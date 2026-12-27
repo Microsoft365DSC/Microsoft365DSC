@@ -99,29 +99,17 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
                 if ($reviewer.Query.Contains('/users/'))
                 {
                     $userId = $reviewer.Query.Split('/')[3]
-                    $userInfo = Get-MgUser -UserId $userId
-
                     $entry = @{
                         ReviewerType = 'User'
-                        ReviewerId   = $userInfo.UserPrincipalName
+                        ReviewerId   = Get-M365DSCUserPrincipalNameById -UserId $userId
                     }
                 }
                 elseif ($reviewer.Query.Contains('/groups/'))
                 {
                     $groupId = $reviewer.Query.Split('/')[3]
-                    try
-                    {
-                        $groupInfo = Get-MgGroup -GroupId $groupId -ErrorAction SilentlyContinue
-                        $entry = @{
-                            ReviewerType = 'Group'
-                            ReviewerId   = $groupInfo.DisplayName
-                        }
-                    }
-                    catch
-                    {
-                        $message = "Group with ID $groupId specified in Reviewers not found"
-                        $this.LogError($_, $message)
-                        continue
+                    $entry = @{
+                        ReviewerType = 'Group'
+                        ReviewerId   = Get-M365DSCGroupDisplayNameById -GroupId $groupId
                     }
                 }
                 elseif ($reviewer.Query.Contains('directory/roleAssignments?$'))
@@ -133,7 +121,10 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
                         ReviewerId   = $roleInfo.DisplayName
                     }
                 }
-                $reviewersValue += $entry
+                if ($null -ne $entry.ReviewerId)
+                {
+                    $reviewersValue += $entry
+                }
             }
 
             Write-Verbose -Message 'Found the Entra ID Admin Consent Request Policy'

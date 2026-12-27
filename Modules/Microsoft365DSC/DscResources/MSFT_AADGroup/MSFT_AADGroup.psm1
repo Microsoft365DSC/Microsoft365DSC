@@ -1135,7 +1135,11 @@ class AADGroup : M365DSCResourceBase
 
     hidden static [System.Object] GetDirectoryObject([System.String] $Identity, [System.Boolean] $IncludeDevices)
     {
-        $directoryObject = Get-MgUser -UserId $Identity -ErrorAction SilentlyContinue
+        $directoryObject = $null
+        if ($Identity.Contains('@'))
+        {
+            $directoryObject = Invoke-M365DSCCommand -ScriptBlock { Get-MgUser -UserId $Identity -ErrorAction Stop } -SuppressNotFoundError
+        }
         if ($null -eq $directoryObject)
         {
             Write-Verbose -Message "Trying to retrieve Service Principal {$Identity}"

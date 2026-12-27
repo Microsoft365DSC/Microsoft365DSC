@@ -548,7 +548,7 @@ class AADUser : M365DSCResourceBase
                 }
 
                 Update-MgUser -UserId $this.UserPrincipalName -BodyParameter $creationParams
-                $userId = (Get-MgUser -UserId $this.UserPrincipalName).Id
+                $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $this.UserPrincipalName
             }
             else
             {
@@ -688,7 +688,11 @@ class AADUser : M365DSCResourceBase
                 else
                 {
                     Write-Verbose -Message "Setting the manager of user {$($this.UserPrincipalName)} to {$($this.Manager)}"
-                    $managerId = (Get-MgUser -UserId $this.Manager -Property Id -ErrorAction Stop).Id
+                    $managerId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $this.Manager
+                    if ($null -eq $managerId)
+                    {
+                        throw "Manager {$($this.Manager)} of user {$($this.UserPrincipalName)} does not exist in the tenant."
+                    }
                     Invoke-M365DSCCommand -ScriptBlock {
                         Invoke-M365DSCGraphRequest -Method PUT -Uri $managerRefUri -Body @{
                             '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/users/$managerId"
@@ -710,15 +714,8 @@ class AADUser : M365DSCResourceBase
                 foreach ($sponsorDifference in (Compare-Object -ReferenceObject $currentSponsors -DifferenceObject $this.Sponsors))
                 {
                     $sponsorName = $sponsorDifference.InputObject
-                    if ($sponsorName.Contains('@'))
-                    {
-                        $sponsorId = (Get-MgUser -UserId $sponsorName -Property Id -ErrorAction Stop).Id
-                    }
-                    else
-                    {
-                        $sponsorId = (Get-MgGroup -Filter "DisplayName eq '$($sponsorName -replace "'", "''")'" -Property Id).Id
-                    }
-                    if ([System.String]::IsNullOrEmpty($sponsorId))
+                    $sponsorId = (Get-M365DSCPrincipalByName -Name $sponsorName).Id
+                    if ($null -eq $sponsorId)
                     {
                         throw "Sponsor {$sponsorName} of user {$($this.UserPrincipalName)} does not exist in the tenant."
                     }

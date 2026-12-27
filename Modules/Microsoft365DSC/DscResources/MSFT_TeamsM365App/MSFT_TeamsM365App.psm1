@@ -103,8 +103,11 @@ class TeamsM365App : M365DSCResourceBase
             {
                 foreach ($userEntry in $instance.AvailableTo.Users)
                 {
-                    $userInfo = Get-MgUser -UserId $userEntry.Id
-                    $usersValue += $userInfo.UserPrincipalName
+                    $userName = Get-M365DSCUserPrincipalNameById -UserId $userEntry.Id
+                    if ($null -ne $userName)
+                    {
+                        $usersValue += $userName
+                    }
                 }
             }
 
@@ -113,8 +116,11 @@ class TeamsM365App : M365DSCResourceBase
             {
                 foreach ($groupEntry in $instance.AvailableTo.Groups)
                 {
-                    $groupInfo = Get-MgGroup -GroupId $groupEntry.Id
-                    $groupsValue += $groupInfo.DisplayName
+                    $groupName = Get-M365DSCGroupDisplayNameById -GroupId $groupEntry.Id
+                    if ($null -ne $groupName)
+                    {
+                        $groupsValue += $groupName
+                    }
                 }
             }
 

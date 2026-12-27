@@ -225,8 +225,8 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         $InternalSponsorsValues = @()
         if ($this.Ensure -eq 'Present')
         {
-            $ExternalSponsorsValues = $this.ResolveSponsorIds($this.ExternalSponsors, 'External')
-            $InternalSponsorsValues = $this.ResolveSponsorIds($this.InternalSponsors, 'Internal')
+            $ExternalSponsorsValues = $this.ResolveSponsorIds($this.ExternalSponsors)
+            $InternalSponsorsValues = $this.ResolveSponsorIds($this.InternalSponsors)
         }
 
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
@@ -377,23 +377,6 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         }
     }
 
-    hidden [System.String] ResolveSponsorId([System.String] $Sponsor)
-    {
-        $user = Get-MgUser -UserId $Sponsor -ErrorAction SilentlyContinue
-        if ($null -ne $user)
-        {
-            return $user.Id
-        }
-
-        $group = Get-MgGroup -Filter "displayName eq '$($Sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($null -ne $group)
-        {
-            return $group.Id
-        }
-
-        return $null
-    }
-
     hidden [System.String[]] GetSponsorNames([System.Object[]] $Sponsors)
     {
         $names = @()
@@ -412,7 +395,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         return $names
     }
 
-    hidden [System.String[]] ResolveSponsorIds([System.String[]] $Sponsors, [System.String] $Description)
+    hidden [System.String[]] ResolveSponsorIds([System.String[]] $Sponsors)
     {
         $sponsorIds = @()
         foreach ($sponsor in $Sponsors)
@@ -423,18 +406,11 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
                 continue
             }
 
-            $directoryObject = Invoke-M365DSCCommand -ScriptBlock { Get-MgUser -UserId $sponsor -ErrorAction Stop } -SuppressNotFoundError
-            if ($null -eq $directoryObject)
+            $principal = Get-M365DSCPrincipalByName -Name $sponsor
+            if ($null -ne $principal)
             {
-                $directoryObject = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction Stop
+                $sponsorIds += $principal.Id
             }
-
-            if ($null -eq $directoryObject)
-            {
-                Write-Warning -Message "Could not find $Description Sponsor {$sponsor}."
-                continue
-            }
-            $sponsorIds += $directoryObject.Id
         }
 
         return $sponsorIds
@@ -457,7 +433,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         $currentIds = @()
         foreach ($sponsor in $CurrentSponsors)
         {
-            $sponsorId = $this.ResolveSponsorId($sponsor)
+            $sponsorId = (Get-M365DSCPrincipalByName -Name $sponsor).Id
             if ($sponsorId)
             {
                 $currentIds += $sponsorId

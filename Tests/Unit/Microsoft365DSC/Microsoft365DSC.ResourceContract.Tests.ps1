@@ -404,6 +404,12 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
             }
         }
 
+        foreach ($commandName in @('Get-MgUser', 'Get-MgGroup', 'Get-MgServicePrincipal'))
+        {
+            $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = '$commandName'`n$readMock")
+            Mock -ModuleName M365DSCUtil -CommandName $commandName -MockWith $mockScript
+        }
+
         $writeMock = {
             if ($Global:Contract.Mode -eq 'WriteError')
             {
