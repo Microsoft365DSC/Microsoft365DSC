@@ -4,7 +4,7 @@ date: 2026-04-11
 
 # Intune Settings Catalog in Microsoft365DSC
 
-<img src="../../../images/FabienTschanz.jpg" style="width:75px;border-radius:50%;border:3px solid black;float:left;" />
+![](../../images/FabienTschanz.jpg){ style="width:75px;border-radius:50%;border:3px solid black;float:left;" }
 <div style="position:inherit;padding-top:15px;"><span style="float:left;padding-left:15px;"><b>by <a href="https://www.linkedin.com/in/fabien-tschanz">Fabien Tschanz</a><br />
 April 12th, 2026</b></span></div>
 

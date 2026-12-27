@@ -74,10 +74,8 @@ jobs:
         with:
           python-version: '3.x'
 
-      - run: |
-          pip install mkdocs-material
-          pip install mkdocs-include-dir-to-nav
-          pip install mkdocs-rss-plugin
+      - name: Install Zensical
+        run: pip install zensical==0.1.8
 
       - name: Download generated docs
         uses: actions/download-artifact@v8
@@ -87,12 +85,12 @@ jobs:
 
       - name: Build site
         working-directory: ./docs
-        run: mkdocs build --site-dir ../site
+        run: zensical build
 
       - name: Upload built site
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./site
+          path: ./docs/site
 
       - name: Deploy to GitHub Pages
         id: deployment
