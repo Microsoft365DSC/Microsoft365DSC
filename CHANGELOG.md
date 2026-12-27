@@ -473,8 +473,7 @@
   * Fixed an issue where settings with several parent settings were generated twice.
   * Changed the descriptions of settings catalog properties to the display name of the setting.
   * Added `-AllSettingDefinitions` to settings catalog resources that require it.
-  * Changed generated settings catalog resources to inherit `Export()` from
-    `M365DSCIntuneResourceBase`.
+  * Changed generated resources to inherit `Export()` from the base class.
 * M365DSCRuleEvaluation
   * Fixed an issue where the instance names in the event log had a number at the end from the
     second evaluation in a session on.
