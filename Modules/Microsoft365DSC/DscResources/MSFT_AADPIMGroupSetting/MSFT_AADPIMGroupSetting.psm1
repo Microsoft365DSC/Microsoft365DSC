@@ -237,6 +237,10 @@ class AADPIMGroupSetting : M365DSCResourceBase
 
         Write-Verbose -Message "Getting configuration of the Entra ID PIM Group Setting with Id {$($this.Id)}, DisplayName {$($this.DisplayName)} and RoleDefinitionId {$($this.RoleDefinitionId)}"
 
+        $nullReturn = @{
+            DisplayName      = $this.DisplayName
+            RoleDefinitionId = $this.RoleDefinitionId
+        }
         if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
         {
             $null = $this.Connect('MicrosoftGraph')
@@ -259,7 +263,7 @@ class AADPIMGroupSetting : M365DSCResourceBase
             if ([System.String]::IsNullOrEmpty($GroupId))
             {
                 Write-Verbose -Message "Could not find the group {$($this.DisplayName)}"
-                return $this.AsResult($this.GetBoundParameters())
+                return $this.AsResult($nullReturn)
             }
 
             $policyFilter = "scopeId eq '$groupId' and scopeType eq 'Group' and roleDefinitionId eq '$($this.RoleDefinitionId)'"
@@ -274,7 +278,6 @@ class AADPIMGroupSetting : M365DSCResourceBase
         {
             $Policy = $this.ExportedInstance
         }
-        $nullReturn = $this.GetBoundParameters()
 
         if ($null -eq $Policy.policy.rules)
         {

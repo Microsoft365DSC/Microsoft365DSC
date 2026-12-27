@@ -82,7 +82,9 @@ class TeamsM365App : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    Id = $this.Id
+                }
                 $instance = Get-M365TeamsApp -Id $this.Id -ErrorAction SilentlyContinue
             }
             else

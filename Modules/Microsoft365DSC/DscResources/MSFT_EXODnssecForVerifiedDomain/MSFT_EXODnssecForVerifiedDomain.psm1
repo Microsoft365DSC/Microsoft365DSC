@@ -68,8 +68,10 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.DnssecFeatureStatus = 'Unknown'
+            $nullResult = @{
+                DomainName          = $this.DomainName
+                DnssecFeatureStatus = 'Unknown'
+            }
 
             $instance = Invoke-M365DSCCommand -ScriptBlock { Get-DnssecStatusForVerifiedDomain -DomainName $this.DomainName } -SuppressNotFoundError
             if ('Unknown' -eq $instance.DnssecFeatureStatus.ToString())

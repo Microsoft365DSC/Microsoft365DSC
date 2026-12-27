@@ -265,6 +265,10 @@ Describe 'Get-TeamByName' {
         $result | Should -BeNullOrEmpty
         Should -Invoke -ModuleName M365DSCUtil -CommandName Get-Team -Exactly -Times 1
         Should -Invoke -ModuleName M365DSCUtil -CommandName Start-Sleep -Exactly -Times 0
+
+        Mock -ModuleName M365DSCUtil -CommandName New-M365DSCLogEntry
+        Mock -ModuleName M365DSCUtil -CommandName Get-Team -MockWith { throw 'Forbidden' }
+        { & $Script:UtilModule { Get-TeamByName -TeamName 'Missing%20Team' } } | Should -Throw -ExpectedMessage 'Forbidden'
     }
 
     It 'Retries the requested number of times without sleeping after the last attempt' {
