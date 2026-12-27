@@ -174,7 +174,8 @@ foreach ($file in $resourceFiles)
     {
         $resourceCmdlets += 'Get-MgUser'
     }
-    if ($content -match 'Get-M365DSCPrincipalByName' -and $content -match "'ServicePrincipal'")
+    if ($content -match 'Get-M365DSCPrincipalByName' -and $content -match "'ServicePrincipal'" -and
+        $content -notmatch 'Get-MgBetaServicePrincipal\b')
     {
         $resourceCmdlets += 'Get-MgServicePrincipal'
     }
