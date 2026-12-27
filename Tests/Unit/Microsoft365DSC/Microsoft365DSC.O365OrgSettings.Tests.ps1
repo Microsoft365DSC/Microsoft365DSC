@@ -258,9 +258,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     throw 'Response status code does not indicate success: InternalServerError (Internal Server Error).'
                 }
 
-                Mock -CommandName Start-Sleep -ModuleName M365DSCErrorHandler -MockWith {
-                }
-
                 Mock -CommandName Get-DefaultTenantMyAnalyticsFeatureConfig -MockWith {
                 }
 

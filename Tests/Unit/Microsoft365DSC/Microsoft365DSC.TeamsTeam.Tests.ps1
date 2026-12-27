@@ -33,9 +33,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -Command Get-TeamUser -MockWith {
                 return @(
                     @{
@@ -72,9 +69,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                 return 'Credentials'
-            }
-
-            Mock -CommandName Start-Sleep -MockWith {
             }
 
             # Mock Write-M365DSCHost to hide output during the tests

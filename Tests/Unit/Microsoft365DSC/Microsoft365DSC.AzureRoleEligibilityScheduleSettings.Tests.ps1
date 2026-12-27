@@ -902,9 +902,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
                     return "AzureRoleEligibilityScheduleSettings 'Owner' {}`r`n"
                 }
-
-                Mock -CommandName Save-M365DSCPartialExport -MockWith {
-                }
             }
 
             It 'Should Reverse Engineer resource from the Export method' {
@@ -1078,9 +1075,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
                     return "AzureRoleEligibilityScheduleSettings 'Owner' {}`r`n"
                 }
-
-                Mock -CommandName Save-M365DSCPartialExport -MockWith {
-                }
             }
 
             It 'Should export unmodified policies when no filter is specified' {
@@ -1224,9 +1218,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
                     return "AzureRoleEligibilityScheduleSettings 'Role' {}`r`n"
-                }
-
-                Mock -CommandName Save-M365DSCPartialExport -MockWith {
                 }
             }
 

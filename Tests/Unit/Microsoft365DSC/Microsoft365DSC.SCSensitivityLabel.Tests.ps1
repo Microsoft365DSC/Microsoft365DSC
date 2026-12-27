@@ -52,9 +52,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
-            }
-
             Mock -CommandName Get-DlpSensitiveInformationType -MockWith {
                 return @(
                     [PSCustomObject]@{Name = 'ABA Routing Number'; Id = 'cb353f78-2b72-4c3c-8827-92ebe4f69fdf'; RulePackId = '00000000-0000-0000-0000-000000000000' },

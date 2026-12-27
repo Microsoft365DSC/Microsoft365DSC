@@ -131,9 +131,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName New-MgBetaServicePrincipalOwnerByRef -MockWith {
                 }
-
-                Mock -CommandName Start-Sleep -MockWith {
-                }
             }
 
             It 'Should return values from the get method' {

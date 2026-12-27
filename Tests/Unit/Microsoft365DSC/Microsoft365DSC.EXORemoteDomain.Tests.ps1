@@ -46,9 +46,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Set-RemoteDomain -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
-            }
-
             Mock -CommandName Get-RemoteDomain -MockWith {
                 return @{
                     Identity       = 'Contoso'
