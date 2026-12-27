@@ -61,7 +61,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 <AdditionalMockBlock>
 
-            Mock -CommandName Write-M365DSCHost<ExportMockModule> -MockWith {
+            Mock -CommandName Write-M365DSCHost -MockWith {
             }
 
             Mock -CommandName Save-M365DSCPartialExport<ExportMockModule> -MockWith {

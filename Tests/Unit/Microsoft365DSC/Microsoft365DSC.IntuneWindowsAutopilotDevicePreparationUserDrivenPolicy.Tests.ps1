@@ -376,7 +376,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Invoke-Command -ScriptBlock $Global:DscHelper.InitializeRoleScopeTagCache
 
             # Mock Write-M365DSCHost to hide output during the tests
-            Mock -CommandName Write-M365DSCHost -ModuleName '_Shared' -MockWith {
+            Mock -CommandName Write-M365DSCHost -MockWith {
             }
             $Script:exportedInstance = $null
             $Script:ExportMode = $false

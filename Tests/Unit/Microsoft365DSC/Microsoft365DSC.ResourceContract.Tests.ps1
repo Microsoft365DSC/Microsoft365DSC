@@ -484,6 +484,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
 
         Mock -ModuleName _Shared -CommandName New-M365DSCConnection -MockWith { return 'ServicePrincipalWithThumbprint' }
         Mock -ModuleName $moduleName -CommandName Write-M365DSCHost -MockWith { }
+        Mock -ModuleName '_Shared' -CommandName Write-M365DSCHost -MockWith { }
         Mock -ModuleName $moduleName -CommandName Save-M365DSCPartialExport -MockWith { }
         foreach ($waitingModule in @($moduleName, 'M365DSCUtil', 'M365DSCIntuneUtil', 'M365DSCErrorHandler'))
         {
