@@ -113,6 +113,7 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
                         $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalog `
+                            -All `
                             -ErrorAction Stop | Where-Object `
                             -FilterScript {
                                 $_.DisplayName -eq $this.DisplayName

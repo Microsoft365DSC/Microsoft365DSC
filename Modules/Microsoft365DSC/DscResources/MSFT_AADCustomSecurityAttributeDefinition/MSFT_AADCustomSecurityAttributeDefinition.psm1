@@ -273,6 +273,7 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
         {
             [array] $exportedInstances = Get-MgBetaDirectoryCustomSecurityAttributeDefinition `
                 -ExpandProperty 'allowedValues' `
+                -All `
                 -ErrorAction Stop
 
             $i = 1

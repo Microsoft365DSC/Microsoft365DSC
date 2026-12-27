@@ -835,9 +835,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     displayName = "TestSubscription"
                                 }
                             )
+                            nextLink = "https://management.azure.com/nextpage"
                         }) -Depth 10
                     }
                 } -ParameterFilter { $Uri -like "*subscriptions?*" }
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    subscriptionId = "00000000-0000-0000-0000-000000000002"
+                                    displayName = "SubscriptionOnSecondPage"
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -eq "https://management.azure.com/nextpage" }
 
                 Mock -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
@@ -851,9 +865,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         Content = ConvertTo-Json (@{
                             value = @()
+                            "@nextLink" = "https://management.azure.com/nextgroups"
                         }) -Depth 10
                     }
-                } -ParameterFilter { $Uri -like "*managementGroups*" }
+                } -ParameterFilter { $Uri -like "*managementGroups?*" }
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    name = "GroupOnSecondPage"
+                                    properties = @{
+                                        displayName = "GroupOnSecondPage"
+                                    }
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -eq "https://management.azure.com/nextgroups" }
 
                 Mock -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
@@ -907,6 +937,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleSettings' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-M365DSCExportContentForResource -Exactly 3
             }
         }
 

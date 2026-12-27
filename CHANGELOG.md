@@ -69,6 +69,9 @@
     administrator` were not found without `Id`.
   * Fixed an issue where the name of the role `Connected organization administrator` was
     exported twice.
+* AADFeatureRolloutPolicy
+  * Fixed an issue where the groups in `AppliesTo` were not added to a new policy.
+  * Fixed an issue where an enabled policy could not be removed.
 * AADGroupsSettings
   * Fixed an issue where the setting was created without the specified values.
   * Fixed an issue where properties that were not specified were reset or caused an error.
@@ -529,8 +532,9 @@
     `PlannerPlan`, `PlannerTask` and the Intune mobile apps.
   * Reduced the number of requests of `AADGroup` and `AADUser`.
   * Fixed an issue where long drift events contained incomplete XML.
-  * Fixed an issue where `Export-M365DSCDiagnosticData` did not check for administrator rights in
-    Windows PowerShell.
+  * Fixed an issue where `Export-M365DSCDiagnosticData`, `Update-M365DSCDependencies` and the removal
+    of modules did not check for administrator rights in Windows PowerShell.
+  * Fixed an issue in several resources where only the first page of a list was read.
   * Fixed an issue where several resources ignored users, groups and applications that do not
     exist without a warning. An excluded or required one that does not exist is an error.
   * Fixed an issue where several resources ignored a failed read of a user or group.

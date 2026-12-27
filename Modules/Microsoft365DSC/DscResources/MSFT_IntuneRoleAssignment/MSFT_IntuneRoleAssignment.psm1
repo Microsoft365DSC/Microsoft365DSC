@@ -146,7 +146,7 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
             # Get Roledefinition first, loop through all roledefinitions and find the assignment that matches the Id
             $currentRoleDefinitionId = $null
             $currentRoleDefinitionDisplayName = $null
-            $tempRoleDefinitions = Get-MgDeviceManagementRoleDefinition
+            $tempRoleDefinitions = Get-MgDeviceManagementRoleDefinition -All
             foreach ($tempRoleDefinition in $tempRoleDefinitions)
             {
                 $item = Get-MgDeviceManagementRoleDefinitionRoleAssignment -RoleDefinitionId $tempRoleDefinition.Id | Where-Object { $_.Id -eq $getValue.Id }

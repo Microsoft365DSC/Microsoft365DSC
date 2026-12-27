@@ -188,10 +188,56 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-        if ($this.GetBoundParameters().ContainsKey('AppliesTo'))
+        $boundParameters.Remove('AppliesTo') | Out-Null
+        $policyId = $currentInstance.Id
+        $currentGroups = $currentInstance.AppliesTo
+
+        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            $boundParameters.Remove('AppliesTo') | Out-Null
-            $delta = Compare-Object -ReferenceObject $this.AppliesTo -DifferenceObject $currentInstance.AppliesTo
+            Write-Verbose -Message "Creating the Entra ID Feature Rollout Policy with DisplayName {$($this.DisplayName)}"
+
+            $createParameters = ([Hashtable]$boundParameters).Clone()
+            $createParameters.Remove('Id') | Out-Null
+
+            #region resource generator code
+            $policy = New-MgBetaPolicyFeatureRolloutPolicy -BodyParameter $createParameters
+            #endregion
+            $policyId = $policy.Id
+            $currentGroups = @()
+        }
+        elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
+        {
+            Write-Verbose -Message "Updating the Entra ID Feature Rollout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
+
+            $updateParameters = ([Hashtable]$boundParameters).Clone()
+            $updateParameters.Remove('Id') | Out-Null
+            $updateParameters.Remove('Feature') | Out-Null
+            $updateParameters.Remove('IsAppliedToOrganization') | Out-Null
+
+            #region resource generator code
+            Update-MgBetaPolicyFeatureRolloutPolicy `
+                -FeatureRolloutPolicyId $currentInstance.Id `
+                -BodyParameter $updateParameters
+            #endregion
+        }
+        elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
+        {
+            Write-Verbose -Message "Removing the Entra ID Feature Rollout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
+            #region resource generator code
+            if ($currentInstance.IsEnabled)
+            {
+                # An enabled policy cannot be deleted
+                Update-MgBetaPolicyFeatureRolloutPolicy `
+                    -FeatureRolloutPolicyId $currentInstance.Id `
+                    -BodyParameter @{ IsEnabled = $false }
+            }
+            Remove-MgBetaPolicyFeatureRolloutPolicy -FeatureRolloutPolicyId $currentInstance.Id
+            #endregion
+        }
+
+        if ($this.Ensure -eq 'Present' -and $this.GetBoundParameters().ContainsKey('AppliesTo'))
+        {
+            $delta = Compare-Object -ReferenceObject $this.AppliesTo -DifferenceObject $currentGroups
             $groupsToRemove = $delta | Where-Object { $_.SideIndicator -eq '=>' }
             $groupsToAdd = $delta | Where-Object { $_.SideIndicator -eq '<=' }
 
@@ -210,7 +256,7 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
             {
                 Write-Verbose -Message "Removing Group with Id [$groupToRemove] from AAD Feature Rollout Policy [$($this.DisplayName)]"
                 Remove-MgBetaPolicyFeatureRolloutPolicyApplyToDirectoryObjectByRef `
-                    -FeatureRolloutPolicyId $currentInstance.Id `
+                    -FeatureRolloutPolicyId $policyId `
                     -DirectoryObjectId $groupToRemove
             }
 
@@ -236,45 +282,11 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
             {
                 Write-Verbose -Message "Adding Group with Id [$groupToAdd] to AAD Feature Rollout Policy [$($this.DisplayName)]"
                 New-MgBetaPolicyFeatureRolloutPolicyApplyToByRef `
-                    -FeatureRolloutPolicyId $currentInstance.Id `
+                    -FeatureRolloutPolicyId $policyId `
                     -BodyParameter @{
                         '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$groupToAdd"
                     }
             }
-        }
-
-        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
-        {
-            Write-Verbose -Message "Creating the Entra ID Feature Rollout Policy with DisplayName {$($this.DisplayName)}"
-
-            $createParameters = ([Hashtable]$boundParameters).Clone()
-            $createParameters.Remove('Id') | Out-Null
-
-            #region resource generator code
-            $policy = New-MgBetaPolicyFeatureRolloutPolicy -BodyParameter $createParameters
-            #endregion
-        }
-        elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
-        {
-            Write-Verbose -Message "Updating the Entra ID Feature Rollout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
-
-            $updateParameters = ([Hashtable]$boundParameters).Clone()
-            $updateParameters.Remove('Id') | Out-Null
-            $updateParameters.Remove('Feature') | Out-Null
-            $updateParameters.Remove('IsAppliedToOrganization') | Out-Null
-
-            #region resource generator code
-            Update-MgBetaPolicyFeatureRolloutPolicy `
-                -FeatureRolloutPolicyId $currentInstance.Id `
-                -BodyParameter $updateParameters
-            #endregion
-        }
-        elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
-        {
-            Write-Verbose -Message "Removing the Entra ID Feature Rollout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
-            #region resource generator code
-            Remove-MgBetaPolicyFeatureRolloutPolicy -FeatureRolloutPolicyId $currentInstance.Id
-            #endregion
         }
     }
 

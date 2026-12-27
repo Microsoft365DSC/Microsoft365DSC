@@ -522,15 +522,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             Content    = (ConvertTo-Json $rule -Depth 10)
                         }
                     }
+                    $page = @{
+                        value = @($rule)
+                    }
+                    if ($Uri -ne "https://management.azure.com/nextpage")
+                    {
+                        $page.nextLink = "https://management.azure.com/nextpage"
+                    }
                     return @{
                         StatusCode = 200
-                        Content    = (ConvertTo-Json @{ value = @($rule) } -Depth 10)
+                        Content    = (ConvertTo-Json $page -Depth 10)
                     }
                 }
             }
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SentinelAlertRule' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                [regex]::Matches($result, 'SentinelAlertRule "').Count | Should -Be 2
             }
         }
     }

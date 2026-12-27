@@ -231,6 +231,7 @@ class IntuneDeviceComplianceScriptWindows10 : M365DSCIntuneResourceBase
         return (Invoke-M365DSCGraphRequest `
                 -Method GET `
                 -Uri $uri `
+                -All `
                 -ErrorAction Stop).value
     }
 }
