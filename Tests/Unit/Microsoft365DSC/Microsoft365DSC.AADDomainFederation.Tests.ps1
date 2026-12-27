@@ -487,6 +487,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result | Should -Not -BeNullOrEmpty
             }
 
+            It 'Should leave out a domain without a configuration and report every other error' {
+                Mock -CommandName Get-MgBetaDomainFederationConfiguration -MockWith { throw 'Request_ResourceNotFound: Resource does not exist.' }
+                Invoke-M365DSCResourceMethod -ResourceName 'AADDomainFederation' -MethodName 'Export' -Parameters $testParams | Should -BeNullOrEmpty
+
+                Mock -CommandName Get-MgBetaDomainFederationConfiguration -MockWith { throw 'Authorization_RequestDenied: Insufficient privileges.' }
+                { Invoke-M365DSCResourceMethod -ResourceName 'AADDomainFederation' -MethodName 'Export' -Parameters $testParams } | Should -Throw '*Insufficient privileges*'
+            }
+
             It 'Should export correct domain IDs and configuration details' {
                 $exportedContent = Invoke-M365DSCResourceMethod -ResourceName 'AADDomainFederation' -MethodName 'Export' -Parameters $testParams
 

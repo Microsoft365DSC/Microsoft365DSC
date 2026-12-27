@@ -252,7 +252,7 @@ class SPOStorageEntity : M365DSCResourceBase
             $this.AddTelemetry('Export')
             #endregion
 
-            $storageEntities = Get-PnPStorageEntity -ErrorAction SilentlyContinue
+            $storageEntities = Get-PnPStorageEntity -ErrorAction Stop
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()

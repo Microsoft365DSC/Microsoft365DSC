@@ -340,30 +340,23 @@ class AADDomainFederation : M365DSCResourceBase
             # Get federation configurations for federated domains only
             foreach ($domain in $domains)
             {
-                try
+                $federationConfigs = Invoke-M365DSCCommand -ScriptBlock { Get-MgBetaDomainFederationConfiguration -DomainId $domain.Id -ErrorAction Stop } -SuppressNotFoundError
+                if ($null -ne $federationConfigs)
                 {
-                    $federationConfigs = Get-MgBetaDomainFederationConfiguration -DomainId $domain.Id -ErrorAction SilentlyContinue
-                    if ($null -ne $federationConfigs)
+                    if ($federationConfigs -is [System.Array])
                     {
-                        if ($federationConfigs -is [System.Array])
-                        {
-                            $configsToExport = $federationConfigs
-                        }
-                        else
-                        {
-                            $configsToExport = @([PSCustomObject]$federationConfigs)
-                        }
-
-                        foreach ($config in $configsToExport)
-                        {
-                            $config | Add-Member -MemberType NoteProperty -Name 'DomainId' -Value $domain.Id -Force
-                            $exportedInstances += $config
-                        }
+                        $configsToExport = $federationConfigs
                     }
-                }
-                catch
-                {
-                    Write-Verbose -Message "No federation configuration found for domain $($domain.Id)"
+                    else
+                    {
+                        $configsToExport = @([PSCustomObject]$federationConfigs)
+                    }
+
+                    foreach ($config in $configsToExport)
+                    {
+                        $config | Add-Member -MemberType NoteProperty -Name 'DomainId' -Value $domain.Id -Force
+                        $exportedInstances += $config
+                    }
                 }
             }
 

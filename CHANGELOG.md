@@ -550,7 +550,8 @@
     cannot be cleared are left out.
   * Changed the message at the end of the export when resources were not exported. It no
     longer reports a successful export.
-  * Changed the export to report a resource as failed when one of its commands fails.
+  * Changed the export to report a resource as failed when one of its commands fails. The
+    Azure role schedules leave out scopes without access and write a warning.
   * Changed the errors for properties that only fit another type or platform to the same
     message in all resources.
   * Changed the default value of `ThrottleLimit` for parallel exports from 5 to 3.

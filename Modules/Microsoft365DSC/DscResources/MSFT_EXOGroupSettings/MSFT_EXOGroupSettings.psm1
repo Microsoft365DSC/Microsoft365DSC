@@ -521,7 +521,7 @@ class EXOGroupSettings : M365DSCResourceBase
             {
                 $filterSplat.Add('Filter', $this.Filter)
             }
-            [array] $exportedInstances = Get-UnifiedGroup -ResultSize Unlimited @displayNameProperties @filterSplat -ErrorAction SilentlyContinue
+            [array] $exportedInstances = Get-UnifiedGroup -ResultSize Unlimited @displayNameProperties @filterSplat -ErrorAction Stop
 
             $i = 1
             if ($exportedInstances.Length -eq 0)

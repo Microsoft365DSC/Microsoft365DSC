@@ -622,7 +622,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{ StatusCode = 200; Content = '{"value":[{"name":"rg-001"}],"nextLink":"https://management.azure.com/next"}' }
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Uri -eq 'https://management.azure.com/next' } -MockWith {
+                Mock -CommandName Invoke-AzRestMethod -ModuleName M365DSCAzureHelper -ParameterFilter { $Uri -eq 'https://management.azure.com/next' } -MockWith {
                     return @{ StatusCode = 200; Content = '{"value":[{"name":"rg-002"}]}' }
                 }
             }
@@ -637,10 +637,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 } -Exactly 1
                 Should -Invoke -CommandName Set-AzContext -Exactly 0
 
-                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Uri -eq 'https://management.azure.com/next' } -MockWith {
+                Mock -CommandName Invoke-AzRestMethod -ModuleName M365DSCAzureHelper -ParameterFilter { $Uri -eq 'https://management.azure.com/next' } -MockWith {
+                    return @{ StatusCode = 500; Content = '{"error":{"code":"InternalServerError","message":"Refused"}}' }
+                }
+                { Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleRequest' -MethodName 'Export' -Parameters $testParams } | Should -Throw -ExpectedMessage '*InternalServerError Refused*'
+            }
+
+            It 'Should warn about a scope without access and report every other error' {
+                $Script:ScopeError = '[InsufficientPermissions] : The requestor does not have permissions for this request.'
+                Mock -CommandName Get-AzRoleEligibilitySchedule -MockWith { throw $Script:ScopeError }
+                $output = Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleRequest' -MethodName 'Export' -Parameters $testParams 3>&1
+                ($output -join ' ') | Should -BeLike '*no access to the Azure scope {/subscriptions/sub-001}*'
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Path -eq '/subscriptions/sub-001/resourcegroups?api-version=2021-04-01' } -MockWith {
                     return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
                 }
-                { Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleRequest' -MethodName 'Export' -Parameters $testParams } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
+                $output = Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleRequest' -MethodName 'Export' -Parameters $testParams 3>&1
+                ($output -join ' ') | Should -BeLike '*no access to the Azure scope {/subscriptions/sub-001/resourceGroups}*'
+
+                $Script:ScopeError = 'Service unavailable.'
+                { Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleRequest' -MethodName 'Export' -Parameters $testParams } | Should -Throw '*Service unavailable*'
             }
         }
 
