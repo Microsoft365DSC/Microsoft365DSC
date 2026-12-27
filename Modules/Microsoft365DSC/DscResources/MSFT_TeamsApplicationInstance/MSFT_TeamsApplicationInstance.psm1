@@ -198,66 +198,13 @@ class TeamsApplicationInstance : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftTeams'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftTeams')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$exportedInstances = Get-CsOnlineApplicationInstance -ErrorAction Stop
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    DisplayName       = $config.DisplayName
-                    UserPrincipalName = $config.UserPrincipalName
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-CsOnlineApplicationInstance -ErrorAction Stop
     }
 }

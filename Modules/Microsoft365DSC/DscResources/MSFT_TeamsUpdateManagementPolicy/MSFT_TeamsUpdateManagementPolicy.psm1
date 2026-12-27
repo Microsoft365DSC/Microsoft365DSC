@@ -210,57 +210,20 @@ class TeamsUpdateManagementPolicy : M365DSCResourceBase
         }
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftTeams'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftTeams')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-CsTeamsUpdateManagementPolicy -Filter $this.Filter -ErrorAction Stop
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$policies = Get-CsTeamsUpdateManagementPolicy -Filter $this.Filter -ErrorAction Stop
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            Write-M365DSCHost -Message "`r`n" -DeferWrite
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Identity.Replace('Tag:', ''))" -DeferWrite
-                $params = @{
-                    Identity = $policy.Identity.Replace('Tag:', '')
-                }
-
-                $this.ExportedInstance = $policy
-                $result = $this.GetForExport($params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $result `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Identity = $Instance.Identity.Replace('Tag:', '')
         }
     }
 }
