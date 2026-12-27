@@ -643,6 +643,54 @@ function Invoke-M365DSCSentinelRequest
     }
 }
 
+<#
+.SYNOPSIS
+    Reads an Azure scope and leaves it out with a warning when the account has no access to it.
+
+.DESCRIPTION
+    Runs the scriptblock and returns its output. An error about missing permissions becomes a warning
+    that names the scope, because an account often has access to some scopes only.
+    Every other error is thrown.
+
+.PARAMETER Scope
+    Specifies the scope that the warning names.
+
+.PARAMETER ScriptBlock
+    Specifies the command that reads the scope.
+
+.EXAMPLE
+    Invoke-M365DSCAzureScopeRead -Scope $scope -ScriptBlock { Get-AzRoleAssignmentSchedule -Scope $scope -ErrorAction Stop }
+
+.FUNCTIONALITY
+    Internal
+#>
+function Invoke-M365DSCAzureScopeRead
+{
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Scope,
+
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.ScriptBlock]
+        $ScriptBlock
+    )
+
+    try
+    {
+        return & $ScriptBlock
+    }
+    catch
+    {
+        if ($_.Exception.Message -notmatch 'InsufficientPermissions|AuthorizationFailed|does not have authorization')
+        {
+            throw
+        }
+
+        Write-Warning -Message "The account has no access to the Azure scope {$Scope}. The result does not contain this scope."
+    }
+}
 Export-ModuleMember -Function @(
     'Assert-M365DSCAzureResponse',
     'Get-M365DSCAzureBillingAccount',
@@ -652,6 +700,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCAzureBillingProfile',
     'Get-M365DSCAzureBillingSubscription',
     'Get-M365DSCAzureResponseItem',
+    'Invoke-M365DSCAzureScopeRead',
     'Invoke-M365DSCSentinelRequest',
     'New-M365DSCAzureBillingAccountsAssociatedTenant',
     'New-M365DSCAzureBillingAccountsRoleAssignment',

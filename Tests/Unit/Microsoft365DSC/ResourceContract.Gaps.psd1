@@ -569,7 +569,6 @@
         Create      = '*'
         Update      = '*'
         Export      = @('AcceptMessagesOnlyFrom', 'AcceptMessagesOnlyFromDLMembers', 'BypassModerationFromSendersOrMembers', 'GrantSendOnBehalfTo', 'ManagedBy', 'ModeratedBy', 'RejectMessagesFrom', 'RejectMessagesFromDLMembers', 'RejectMessagesFromSendersOrMembers')
-        ExportError = '*'
     }
     EXOEmailAddressPolicy = @{
         Create = 'EnabledPrimarySMTPAddressTemplate'

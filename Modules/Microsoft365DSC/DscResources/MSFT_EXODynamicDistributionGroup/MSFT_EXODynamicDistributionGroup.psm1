@@ -695,14 +695,6 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         return Get-DynamicDistributionGroup @splat
     }
 
-    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
-    {
-        Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-        $this.LogError($ErrorRecord, 'Error during Export:')
-        $this.SkipExport($ErrorRecord)
-        return $true
-    }
-
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{

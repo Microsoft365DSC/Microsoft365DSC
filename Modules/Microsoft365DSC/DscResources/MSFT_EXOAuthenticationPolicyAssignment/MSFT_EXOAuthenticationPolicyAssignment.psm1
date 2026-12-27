@@ -162,7 +162,7 @@ class EXOAuthenticationPolicyAssignment : M365DSCResourceBase
         {
             try
             {
-                [array]$AllAuthenticationPolicies = Get-AuthenticationPolicy -ErrorAction SilentlyContinue
+                [array]$AllAuthenticationPolicies = Get-AuthenticationPolicy -ErrorAction Stop
             }
             catch
             {

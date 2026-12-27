@@ -447,7 +447,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             $SeenScheduleNames = [System.Collections.Generic.HashSet[System.String]]::new()
 
             # Root scope
-            $ScopeSchedules = Get-AzRoleAssignmentSchedule -Scope '/' -Filter $this.Filter -ErrorAction SilentlyContinue
+            $ScopeSchedules = Invoke-M365DSCAzureScopeRead -Scope '/' -ScriptBlock { Get-AzRoleAssignmentSchedule -Scope '/' -Filter $this.Filter -ErrorAction Stop }
             foreach ($Schedule in $ScopeSchedules)
             {
                 if ($SeenScheduleNames.Add($Schedule.Name))
@@ -457,11 +457,11 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             }
 
             # Management Groups
-            $ManagementGroups = Get-AzManagementGroup -ErrorAction SilentlyContinue
+            $ManagementGroups = Invoke-M365DSCAzureScopeRead -Scope '/providers/Microsoft.Management/managementGroups' -ScriptBlock { Get-AzManagementGroup -ErrorAction Stop }
             foreach ($ManagementGroup in $ManagementGroups)
             {
                 $MgScope = "/providers/Microsoft.Management/managementGroups/$($ManagementGroup.Name)"
-                $ScopeSchedules = Get-AzRoleAssignmentSchedule -Scope $MgScope -Filter $this.Filter -ErrorAction SilentlyContinue
+                $ScopeSchedules = Invoke-M365DSCAzureScopeRead -Scope $MgScope -ScriptBlock { Get-AzRoleAssignmentSchedule -Scope $MgScope -Filter $this.Filter -ErrorAction Stop }
                 foreach ($Schedule in $ScopeSchedules)
                 {
                     if ($SeenScheduleNames.Add($Schedule.Name))
@@ -472,11 +472,11 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             }
 
             # Subscriptions and their Resource Groups
-            $Subscriptions = Get-AzSubscription -ErrorAction SilentlyContinue
+            $Subscriptions = Get-AzSubscription -ErrorAction Stop
             foreach ($Subscription in $Subscriptions)
             {
                 $SubScope = "/subscriptions/$($Subscription.Id)"
-                $ScopeSchedules = Get-AzRoleAssignmentSchedule -Scope $SubScope -Filter $this.Filter -ErrorAction SilentlyContinue
+                $ScopeSchedules = Invoke-M365DSCAzureScopeRead -Scope $SubScope -ScriptBlock { Get-AzRoleAssignmentSchedule -Scope $SubScope -Filter $this.Filter -ErrorAction Stop }
                 foreach ($Schedule in $ScopeSchedules)
                 {
                     if ($SeenScheduleNames.Add($Schedule.Name))
@@ -485,27 +485,20 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                     }
                 }
 
-                $response = Invoke-AzRestMethod -Path "$SubScope/resourcegroups?api-version=2021-04-01" -Method GET
-                while ($null -ne $response)
+                $ResourceGroups = Invoke-M365DSCAzureScopeRead -Scope "$SubScope/resourceGroups" -ScriptBlock {
+                    $response = Invoke-AzRestMethod -Path "$SubScope/resourcegroups?api-version=2021-04-01" -Method GET
+                    Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the resource groups of subscription {$($Subscription.Id)}"
+                }
+                foreach ($ResourceGroup in $ResourceGroups)
                 {
-                    Assert-M365DSCAzureResponse -Response $response -Operation "Reading the resource groups of subscription {$($Subscription.Id)}"
-                    $page = ConvertFrom-Json -InputObject $response.Content
-                    foreach ($ResourceGroup in $page.value)
+                    $RgScope = "$SubScope/resourceGroups/$($ResourceGroup.name)"
+                    $ScopeSchedules = Invoke-M365DSCAzureScopeRead -Scope $RgScope -ScriptBlock { Get-AzRoleAssignmentSchedule -Scope $RgScope -Filter $this.Filter -ErrorAction Stop }
+                    foreach ($Schedule in $ScopeSchedules)
                     {
-                        $RgScope = "$SubScope/resourceGroups/$($ResourceGroup.name)"
-                        $ScopeSchedules = Get-AzRoleAssignmentSchedule -Scope $RgScope -Filter $this.Filter -ErrorAction SilentlyContinue
-                        foreach ($Schedule in $ScopeSchedules)
+                        if ($SeenScheduleNames.Add($Schedule.Name))
                         {
-                            if ($SeenScheduleNames.Add($Schedule.Name))
-                            {
-                                $AllSchedules.Add($Schedule)
-                            }
+                            $AllSchedules.Add($Schedule)
                         }
-                    }
-                    $response = $null
-                    if (-not [System.String]::IsNullOrEmpty($page.nextLink))
-                    {
-                        $response = Invoke-AzRestMethod -Uri $page.nextLink -Method GET
                     }
                 }
             }
