@@ -178,11 +178,6 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
             }
             foreach ($config in $this.ResourceCache['exportedInstances'].items)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].items.Count)] $($config.ProductName)" -DeferWrite
                 $params = @{
                     ProductId   = $config.productId

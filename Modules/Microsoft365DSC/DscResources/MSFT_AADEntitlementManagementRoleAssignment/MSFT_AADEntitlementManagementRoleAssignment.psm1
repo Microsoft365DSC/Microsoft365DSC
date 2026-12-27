@@ -312,11 +312,6 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 if ($null -eq $this.ResourceCache['AllRoleDefinitions'])
                 {
                     [array]$this.ResourceCache['AllRoleDefinitions'] = Get-MgBetaRoleManagementEntitlementManagementRoleDefinition -All -Top 50

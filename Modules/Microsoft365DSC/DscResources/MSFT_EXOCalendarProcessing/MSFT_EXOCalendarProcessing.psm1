@@ -425,11 +425,6 @@ class EXOCalendarProcessing : M365DSCResourceBase
             $i = 1
             foreach ($mailbox in $mailboxes)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($mailboxes.Count)] $($mailbox.UserPrincipalName)" -DeferWrite
                 $Params = @{
                     Identity = $mailbox.UserPrincipalName

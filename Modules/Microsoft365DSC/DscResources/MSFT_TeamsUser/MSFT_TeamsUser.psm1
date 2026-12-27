@@ -214,11 +214,6 @@ class TeamsUser : M365DSCResourceBase
                         Write-M365DSCHost -Message "    > [$j/$totalCount] Team {$($team.DisplayName)}"
                         foreach ($user in $users)
                         {
-                            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                            {
-                                $Global:M365DSCExportResourceInstancesCount++
-                            }
-
                             Write-M365DSCHost -Message "        - [$k/$($users.Length)] $($user.User)" -DeferWrite
 
                             $getParams = @{

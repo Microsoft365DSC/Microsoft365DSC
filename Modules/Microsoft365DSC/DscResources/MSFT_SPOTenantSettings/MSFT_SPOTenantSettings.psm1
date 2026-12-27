@@ -1010,11 +1010,6 @@ class SPOTenantSettings : M365DSCResourceBase
             $this.AddTelemetry('Export')
             #endregion
 
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
             $this.ResourceCache['ExportMode'] = $true
             $dscContent = [System.Text.StringBuilder]::new()
 

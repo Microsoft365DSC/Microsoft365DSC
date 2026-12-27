@@ -262,11 +262,6 @@ class AzureDiagnosticSettings : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Name           = $config.Name

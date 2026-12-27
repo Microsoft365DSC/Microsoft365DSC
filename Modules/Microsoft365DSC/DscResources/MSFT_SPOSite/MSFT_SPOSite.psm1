@@ -865,11 +865,6 @@ class SPOSite : M365DSCResourceBase
             Write-M365DSCHost -Message "`r`n" -DeferWrite
             foreach ($site in $sites)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    [$i/$($sites.Length)] $($site.Url)" -DeferWrite
                 try
                 {

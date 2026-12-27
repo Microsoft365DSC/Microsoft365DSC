@@ -347,10 +347,6 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
                     $i = 1
                     foreach ($rule in $rules)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
                         Write-M365DSCHost -Message "        |---[$i/$($rules.Count)] $($group.DisplayName)_$($rule.Id)" -DeferWrite
                         $Params = @{
                             GroupDisplayName = $group.DisplayName

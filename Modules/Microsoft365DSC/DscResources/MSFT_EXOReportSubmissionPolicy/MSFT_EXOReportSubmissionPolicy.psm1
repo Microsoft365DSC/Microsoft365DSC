@@ -291,10 +291,6 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
             $ReportSubmissionPolicy = Get-ReportSubmissionPolicy -ErrorAction Stop
 
             $dscContent = [System.Text.StringBuilder]::new()
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
 
             $Params = @{
                 IsSingleInstance = 'Yes'

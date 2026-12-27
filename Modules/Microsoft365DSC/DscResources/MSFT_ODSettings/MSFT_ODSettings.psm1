@@ -388,11 +388,6 @@ class ODSettings : M365DSCResourceBase
             $this.AddTelemetry('Export')
             #endregion
 
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
             $Params = @{
                 IsSingleInstance = 'Yes'
             }

@@ -206,11 +206,6 @@ class EXOServicePrincipal : M365DSCResourceBase
             }
             foreach ($config in $servicePrincipals)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $graphServicePrincipal = Get-MgServicePrincipal -ServicePrincipalId $config.Identity
                 $appDisplayName = $graphServicePrincipal.AppDisplayName
                 if ([System.String]::IsNullOrEmpty($appDisplayName))

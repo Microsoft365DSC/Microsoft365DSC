@@ -371,11 +371,6 @@ class AADIdentityAPIConnector : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     Id          = $config.Id

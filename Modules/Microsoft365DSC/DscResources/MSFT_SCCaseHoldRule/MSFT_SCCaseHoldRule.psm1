@@ -216,11 +216,6 @@ class SCCaseHoldRule : M365DSCResourceBase
             }
             foreach ($Rule in $Rules)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($Rules.Count)] $($Rule.Name)" -DeferWrite
                 try
                 {

@@ -187,11 +187,6 @@ class EXOMailboxIRMAccess : M365DSCResourceBase
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
                 foreach ($irmAccess in $irmAccesses)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$j/$($irmAccesses.Count)] $($irmAccess.User)" -DeferWrite
                     Write-M365DSCHost -Message "`r`n" -DeferWrite
                     $Params = @{

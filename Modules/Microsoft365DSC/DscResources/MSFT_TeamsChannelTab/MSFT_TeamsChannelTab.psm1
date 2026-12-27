@@ -339,11 +339,6 @@ class TeamsChannelTab : M365DSCResourceBase
                     $k = 1
                     foreach ($tab in $tabs)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         Write-M365DSCHost -Message "            |---[$k/$($tabs.Length)] $($tab.DisplayName)" -DeferWrite
                         $params = @{
                             TeamName    = $team.DisplayName

@@ -192,7 +192,6 @@ Describe 'Start-M365DSCConfigurationExtract' {
                     throw 'The request failed.'
                 }
                 $Global:M365DSCExportInstanceTally = 3
-                $Global:M365DSCExportResourceInstancesCount++
                 $Global:M365DSCExportInstanceErrors.Add(@{
                         ResourceName = 'AADUser'
                         InstanceName = 'jane@contoso.com'

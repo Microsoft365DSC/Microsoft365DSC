@@ -373,11 +373,6 @@ class AADDomainFederation : M365DSCResourceBase
 
             foreach ($config in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $displayedKey = "$($config.DomainId) - $($config.DisplayName)"
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
                 $params = @{

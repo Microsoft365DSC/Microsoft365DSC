@@ -1008,11 +1008,6 @@ class AADUser : M365DSCResourceBase
             Write-M365DSCHost -Message "`r`n" -DeferWrite
             foreach ($user in $this.ResourceCache['M365DSCExportInstances'])
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['M365DSCExportInstances'].Length)] $($user.UserPrincipalName)" -DeferWrite
                 $userUPN = $user.UserPrincipalName
                 if (-not [System.String]::IsNullOrEmpty($userUPN))

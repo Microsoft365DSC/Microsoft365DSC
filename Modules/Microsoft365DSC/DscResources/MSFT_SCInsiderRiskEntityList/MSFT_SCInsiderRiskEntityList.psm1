@@ -456,10 +456,6 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 $displayedKey = $config.ListType + ' - ' + $config.Name
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
                 $params = @{

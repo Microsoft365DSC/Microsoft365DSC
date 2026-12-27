@@ -308,11 +308,6 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 $i = 1
                 foreach ($federatedIdentityCredential in $federatedIdentityCredentials)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    |---[$i/$($federatedIdentityCredentials.Count)] $($application.DisplayName) - $($federatedIdentityCredential.Name)" -DeferWrite
                     $params = @{
                         ApplicationDisplayName = $application.DisplayName

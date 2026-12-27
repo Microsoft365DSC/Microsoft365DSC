@@ -449,11 +449,6 @@ class SPOSearchManagedProperty : M365DSCResourceBase
             }
             foreach ($property in $properties)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($properties.Length)] $($property.Value.Name)" -DeferWrite
                 $Params = @{
                     Name = $property.Value.Name

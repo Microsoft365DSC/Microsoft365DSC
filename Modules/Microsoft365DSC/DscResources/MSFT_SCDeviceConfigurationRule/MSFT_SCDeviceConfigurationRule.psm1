@@ -464,11 +464,6 @@ class SCDeviceConfigurationRule : M365DSCResourceBase
             }
             foreach ($config in $this.ResourceCache['exportedInstances'])
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Name         = $config.Name

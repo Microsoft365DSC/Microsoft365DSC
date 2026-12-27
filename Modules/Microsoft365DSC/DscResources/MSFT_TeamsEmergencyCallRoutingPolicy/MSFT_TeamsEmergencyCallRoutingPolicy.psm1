@@ -231,11 +231,6 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
             Write-M365DSCHost -Message "`r`n" -DeferWrite
             foreach ($policy in $policies)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Identity)" -DeferWrite
                 $params = @{
                     Identity = $policy.Identity

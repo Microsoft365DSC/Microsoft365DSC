@@ -337,11 +337,6 @@ class IntuneCorporateDeviceIdentifier : M365DSCIntuneResourceBase
 
         try
         {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
             $params = @{
                 IsSingleInstance = 'Yes'
             }

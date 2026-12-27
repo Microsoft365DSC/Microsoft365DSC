@@ -209,11 +209,6 @@ class SPOApp : M365DSCResourceBase
                     }
                     if ($null -ne $app)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         $Params = @{
                             Identity = $identityValue
                             Path     = ("`$PSScriptRoot\" + $file.Name)

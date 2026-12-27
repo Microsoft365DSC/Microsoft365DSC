@@ -285,11 +285,6 @@ class SPOStorageEntity : M365DSCResourceBase
 
             foreach ($storageEntity in $storageEntities)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $Params = @{
                     Key     = $storageEntity.Key
                     SiteUrl = $centralAdminUrl

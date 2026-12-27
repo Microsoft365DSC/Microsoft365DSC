@@ -1014,11 +1014,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 $i = 1
                 foreach ($instance in $scopeInstances)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$i/$($scopeInstances.Count)] $($instance.RoleDisplayName)" -DeferWrite
 
                     $Params = @{

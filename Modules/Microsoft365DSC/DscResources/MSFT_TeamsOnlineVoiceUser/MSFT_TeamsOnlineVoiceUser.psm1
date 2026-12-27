@@ -202,11 +202,6 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
             Write-M365DSCHost -Message "`r`n" -DeferWrite
             foreach ($user in $users)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($users.Count)] $($user.UserPrincipalName)" -DeferWrite
                 $params = @{
                     Identity = $user.UserPrincipalName

@@ -539,11 +539,6 @@ class EXOGroupSettings : M365DSCResourceBase
                 $groupName = $group.DisplayName
                 if (-not [System.String]::IsNullOrEmpty($groupName))
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     $Params = @{
                         DisplayName = $groupName
                         Id          = $group.Id

@@ -998,11 +998,6 @@ class SCSensitivityLabel : M365DSCResourceBase
             }
             foreach ($label in $this.ResourceCache['AllLabels'])
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['AllLabels'].Count)] $($label.Name)" -DeferWrite
 
                 $this.ExportedInstance = $label

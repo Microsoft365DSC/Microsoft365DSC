@@ -288,11 +288,6 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
 
                 if ($null -ne $results -and -not [System.String]::IsNullOrEmpty($results.User))
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `

@@ -165,10 +165,6 @@ class ADOOrganizationOwner : M365DSCResourceBase
             foreach ($account in $accounts)
             {
                 $organization = $account.Value.accountName
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
 
                 Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $organization" -DeferWrite
                 $params = @{

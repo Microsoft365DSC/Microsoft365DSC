@@ -210,11 +210,6 @@ class EXOMailboxPermission : M365DSCResourceBase
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
                 foreach ($permission in $permissions)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$j/$($permissions.Count)] $($permission.Identity)" -DeferWrite
                     $Params = @{
                         Identity        = $mailbox.UserPrincipalName

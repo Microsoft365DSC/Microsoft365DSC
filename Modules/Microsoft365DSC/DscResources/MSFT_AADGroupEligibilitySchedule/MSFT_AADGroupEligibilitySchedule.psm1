@@ -430,10 +430,6 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             $j = 1
             if ($this.ResourceCache['exportedGroups'].Length -eq 0)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 Write-M365DSCHost -Message "    |---[$j/$($this.ResourceCache['exportedGroups'].Count)] $($group.DisplayName)" -DeferWrite
             }
             else
@@ -481,10 +477,6 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                 {
                     Write-Verbose -Message "AccessId = $($config.accessId)"
                     Write-Verbose -Message "Id = $($config.Id)"
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
                     Write-M365DSCHost -Message "        |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
 
                     # Find the Principal Type

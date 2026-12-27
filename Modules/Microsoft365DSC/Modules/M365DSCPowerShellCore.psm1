@@ -60,13 +60,11 @@ function Invoke-M365DSCClassResourceInPowerShellCore
     }
 
     $partialExportFileName = $Global:PartialExportFileName
-    $exportResourceInstancesCount = $Global:M365DSCExportResourceInstancesCount
 
     $verbosePreferenceValue = $VerbosePreference
     $output = Invoke-Command -Session $Script:PSCoreSession -ErrorVariable sessionErrors -ScriptBlock {
         $Global:VerbosePreference = $using:verbosePreferenceValue
         $Global:PartialExportFileName = $using:partialExportFileName
-        $Global:M365DSCExportResourceInstancesCount = $using:exportResourceInstancesCount
 
         # Invoke-Command turns a terminating error of the method into a non-terminating one in the caller.
         try
@@ -93,13 +91,6 @@ function Invoke-M365DSCClassResourceInPowerShellCore
         throw "The PowerShell 7 session ended before {$MethodName} of {$ClassName} was completed. $($sessionErrors -join ' ')"
     }
     $output = $output | Where-Object -FilterScript { $null -eq $_ -or $null -eq $_.PSObject.Properties['M365DSCRelayCompleted'] }
-
-    if ($null -ne $exportResourceInstancesCount)
-    {
-        $Global:M365DSCExportResourceInstancesCount = Invoke-Command -Session $Script:PSCoreSession -ScriptBlock {
-            $Global:M365DSCExportResourceInstancesCount
-        }
-    }
 
     $relayError = @($output | Where-Object -FilterScript {
         $null -ne $_ -and $null -ne $_.PSObject.Properties['M365DSCRelayError']

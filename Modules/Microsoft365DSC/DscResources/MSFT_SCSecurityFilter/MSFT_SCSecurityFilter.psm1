@@ -207,11 +207,6 @@ class SCSecurityFilter : M365DSCResourceBase
             }
             foreach ($filter in $securityFilters)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($securityFilters.Count)] $($filter.FilterName)" -DeferWrite
 
                 $Params = @{

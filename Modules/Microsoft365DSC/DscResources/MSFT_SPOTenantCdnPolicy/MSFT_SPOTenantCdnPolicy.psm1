@@ -168,10 +168,6 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
             $this.AddTelemetry('Export')
             #endregion
 
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
             $this.ResourceCache['ExportMode'] = $true
 
             $Params = @{
@@ -197,11 +193,6 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
             else
             {
                 Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-            }
-
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
             }
 
             $Params = @{

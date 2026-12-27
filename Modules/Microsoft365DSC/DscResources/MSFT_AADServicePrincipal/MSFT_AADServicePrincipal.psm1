@@ -981,11 +981,6 @@ class AADServicePrincipal : M365DSCResourceBase
 
             foreach ($AADServicePrincipal in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $appIdValue = $AADServicePrincipal.DisplayName
                 if ($duplicateDisplayNames -contains $AADServicePrincipal.DisplayName)
                 {

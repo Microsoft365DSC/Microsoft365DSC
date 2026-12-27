@@ -227,11 +227,6 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Name              = $config.Name

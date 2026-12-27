@@ -261,11 +261,6 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
                     continue
                 }
 
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$j/$($instances.Length)] GroupPolicyAssignment {$($Group.DisplayName)-$($item.PolicyType)}" -DeferWrite
                 $Params = @{
                     GroupDisplayName = $Group.DisplayName

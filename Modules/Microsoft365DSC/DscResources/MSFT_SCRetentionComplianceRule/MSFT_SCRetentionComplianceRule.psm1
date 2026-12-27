@@ -340,11 +340,6 @@ class SCRetentionComplianceRule : M365DSCResourceBase
 
                 foreach ($rule in $rules)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$i/$($rules.Length)] $($rule.Name)" -DeferWrite
 
                     $this.ExportedInstance = $rule

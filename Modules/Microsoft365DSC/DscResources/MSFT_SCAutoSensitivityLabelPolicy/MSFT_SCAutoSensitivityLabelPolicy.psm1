@@ -353,11 +353,6 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             }
             foreach ($policy in $policies)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
 
                 $this.ExportedInstance = $policy

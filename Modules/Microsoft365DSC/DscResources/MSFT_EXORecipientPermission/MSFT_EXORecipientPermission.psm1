@@ -198,11 +198,6 @@ class EXORecipientPermission : M365DSCResourceBase
             }
             foreach ($recipientPermission in $recipientPermissions)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $IdentityValue = $recipientPermission.Identity
                 if ([System.Guid]::TryParse($IdentityValue, [ref][System.Guid]::Empty))
                 {

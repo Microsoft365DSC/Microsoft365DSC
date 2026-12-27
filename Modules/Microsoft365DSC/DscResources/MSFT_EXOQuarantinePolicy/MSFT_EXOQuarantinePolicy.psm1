@@ -366,11 +366,6 @@ class EXOQuarantinePolicy : M365DSCResourceBase
             $i = 1
             foreach ($QuarantinePolicy in $QuarantinePolicies)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($QuarantinePolicies.Length)] $($QuarantinePolicy.Name)" -DeferWrite
 
                 $Params = @{

@@ -632,11 +632,6 @@ class EXODistributionGroup : M365DSCResourceBase
             $dscContent = [System.Text.StringBuilder]::new()
             foreach ($distributionGroup in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($distributionGroup.Identity)" -DeferWrite
                 $params = @{
                     Identity           = $distributionGroup.Identity

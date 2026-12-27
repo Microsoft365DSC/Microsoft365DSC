@@ -241,10 +241,6 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
             $i = 1
             foreach ($policy in $policies)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.properties.DisplayName)" -DeferWrite
                 $params = @{
                     PPTenantId = $tenantInfo.TenantId

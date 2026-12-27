@@ -18,7 +18,7 @@ BeforeDiscovery {
 
     # $Global: names the export/report framework legitimately shares with resources.
     $sanctionedGlobals = @(
-        'M365DSCExportResourceInstancesCount', 'PartialExportFileName', 'CurrentModeIsExport',
+        'PartialExportFileName', 'CurrentModeIsExport',
         'AllDrifts', 'PotentialDrifts', 'MaximumFunctionCount', 'ConfigurationData',
         'M365DSCEmojiGreenCheckMark', 'M365DSCEmojiRedX', 'M365DSCEmojiYellowCircle',
         'M365DSCEmojiHourglass', 'M365DSCEmojiInformation',

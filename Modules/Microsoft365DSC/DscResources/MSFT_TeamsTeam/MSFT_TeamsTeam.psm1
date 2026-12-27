@@ -455,11 +455,6 @@ class TeamsTeam : M365DSCResourceBase
                 # Skip Teams without DisplayName (orphaned/deleted Teams) because the Get method cannot be called without a display name
                 if ($null -ne $team.DisplayName -and $team.DisplayName -ne '')
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    |---[$i/$($teams.Length)] $($team.DisplayName)" -DeferWrite
                     $params = @{
                         DisplayName = $team.DisplayName

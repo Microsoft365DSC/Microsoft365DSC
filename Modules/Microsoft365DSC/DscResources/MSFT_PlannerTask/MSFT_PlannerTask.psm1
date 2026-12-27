@@ -514,11 +514,6 @@ class PlannerTask : M365DSCResourceBase
                         $k = 1
                         foreach ($task in $tasks)
                         {
-                            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                            {
-                                $Global:M365DSCExportResourceInstancesCount++
-                            }
-
                             Write-M365DSCHost -Message "            |---[$k/$($tasks.Length)] $($task.Title)" -DeferWrite
                             $currentDSCBlock = ''
 

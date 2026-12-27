@@ -255,11 +255,6 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
                 {
                     $this.ResourceCache['exportedInstances'] += $contract
 
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($contract.name)" -DeferWrite
                     $Params = @{
                         linkedDomainUrl = $authority.didModel.linkedDomainUrls[0]

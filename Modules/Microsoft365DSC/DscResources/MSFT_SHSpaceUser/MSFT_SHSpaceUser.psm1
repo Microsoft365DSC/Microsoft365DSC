@@ -247,11 +247,6 @@ class SHSpaceUser : M365DSCResourceBase
                 $i = 1
                 foreach ($user in $users)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$i/$($users.Count)] $($user.email)" -DeferWrite
                     $params = @{
                         SpaceName = $space.name

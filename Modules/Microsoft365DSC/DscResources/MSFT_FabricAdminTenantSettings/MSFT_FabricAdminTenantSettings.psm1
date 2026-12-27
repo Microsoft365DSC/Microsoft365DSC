@@ -1021,10 +1021,6 @@ class FabricAdminTenantSettings : M365DSCResourceBase
             $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Fabric').HostUrl + '/v1/admin/tenantsettings'
             [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCFabricWebRequest -Uri $uri -Method 'GET'
 
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
             $dscContent = [System.Text.StringBuilder]::new()
             $params = @{
                 IsSingleInstance = 'Yes'

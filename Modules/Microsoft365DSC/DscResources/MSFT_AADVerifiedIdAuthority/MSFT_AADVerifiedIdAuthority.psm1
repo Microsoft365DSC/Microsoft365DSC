@@ -219,11 +219,6 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
 
             foreach ($authority in $this.ResourceCache['exportedInstances'])
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($authority.didModel.linkedDomainUrls[0])" -DeferWrite
                 $Params = @{
                     LinkedDomainUrl = $authority.didModel.linkedDomainUrls[0]

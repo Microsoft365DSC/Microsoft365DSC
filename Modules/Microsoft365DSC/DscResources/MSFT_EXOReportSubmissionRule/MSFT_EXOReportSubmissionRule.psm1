@@ -190,11 +190,6 @@ class EXOReportSubmissionRule : M365DSCResourceBase
 
             Write-M365DSCHost -Message '    |---Export ReportSubmissionRule' -DeferWrite
 
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
             $Params = @{
                 Identity         = $ReportSubmissionRule.Identity
                 IsSingleInstance = 'Yes'
