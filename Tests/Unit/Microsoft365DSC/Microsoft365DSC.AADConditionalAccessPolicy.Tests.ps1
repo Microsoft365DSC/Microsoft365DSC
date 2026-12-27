@@ -931,6 +931,141 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Policy targets service principals by display name, GUID, and ServicePrincipalsInMyTenant' -Fixture {
+            BeforeAll {
+                $includedSpId = '11111111-1111-1111-1111-111111111111'
+                $excludedSpId = '22222222-2222-2222-2222-222222222222'
+                $directGuidSpId = '33333333-3333-3333-3333-333333333333'
+
+                $testParams = @{
+                    DisplayName              = 'WorkloadIdentityPolicy'
+                    Ensure                   = 'Present'
+                    Credential               = $Credscredential
+                    State                    = 'enabled'
+                    IncludeApplications      = @('All')
+                    IncludeServicePrincipals = @('Example Automation App', 'ServicePrincipalsInMyTenant', $directGuidSpId)
+                    ExcludeServicePrincipals = @('Excluded Automation App')
+                    GrantControlOperator     = 'OR'
+                    BuiltInControls          = @('block')
+                }
+
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessPolicy -MockWith {
+                    return @{
+                        Id              = 'bcc0cf19-ee89-46f0-8e12-4b89123ee6f9'
+                        DisplayName     = 'WorkloadIdentityPolicy'
+                        State           = 'enabled'
+                        Conditions      = @{
+                            Applications       = @{
+                                IncludeApplications = @('All')
+                            }
+                            ClientApplications = @{
+                                IncludeServicePrincipals = @($includedSpId, 'ServicePrincipalsInMyTenant', $directGuidSpId)
+                                ExcludeServicePrincipals = @($excludedSpId)
+                            }
+                        }
+                        GrantControls   = @{
+                            Operator        = 'OR'
+                            BuiltInControls = @('block')
+                        }
+                        SessionControls = $null
+                    }
+                }
+
+                Mock -CommandName Get-MgServicePrincipal -ParameterFilter { $ServicePrincipalId -eq $includedSpId } -MockWith {
+                    return @{
+                        Id          = $includedSpId
+                        DisplayName = 'Example Automation App'
+                    }
+                }
+
+                Mock -CommandName Get-MgServicePrincipal -ParameterFilter { $ServicePrincipalId -eq $excludedSpId } -MockWith {
+                    return @{
+                        Id          = $excludedSpId
+                        DisplayName = 'Excluded Automation App'
+                    }
+                }
+
+                Mock -CommandName Get-MgServicePrincipal -ParameterFilter { $Filter -eq "DisplayName eq 'Example Automation App'" } -MockWith {
+                    return @{
+                        Id          = $includedSpId
+                        DisplayName = 'Example Automation App'
+                    }
+                }
+
+                Mock -CommandName Get-MgServicePrincipal -ParameterFilter { $Filter -eq "DisplayName eq 'Excluded Automation App'" } -MockWith {
+                    return @{
+                        Id          = $excludedSpId
+                        DisplayName = 'Excluded Automation App'
+                    }
+                }
+            }
+
+            It 'Should resolve service principal IDs to display names while preserving declared GUIDs and ServicePrincipalsInMyTenant in Get()' {
+                $result = (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Get().ToHashtable()
+                $result.IncludeServicePrincipals | Should -Be @('Example Automation App', 'ServicePrincipalsInMyTenant', $directGuidSpId)
+                $result.ExcludeServicePrincipals | Should -Be @('Excluded Automation App')
+            }
+
+            It 'Should return true from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should resolve display names to object IDs and keep GUIDs and ServicePrincipalsInMyTenant in Set()' {
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -ParameterFilter {
+                    $BodyParameter.conditions.clientApplications.includeServicePrincipals.Count -eq 3 -and
+                    $BodyParameter.conditions.clientApplications.includeServicePrincipals[0] -eq $includedSpId -and
+                    $BodyParameter.conditions.clientApplications.includeServicePrincipals[1] -eq 'ServicePrincipalsInMyTenant' -and
+                    $BodyParameter.conditions.clientApplications.includeServicePrincipals[2] -eq $directGuidSpId -and
+                    $BodyParameter.conditions.clientApplications.excludeServicePrincipals.Count -eq 1 -and
+                    $BodyParameter.conditions.clientApplications.excludeServicePrincipals[0] -eq $excludedSpId
+                }
+            }
+        }
+
+        Context -Name 'Policy references missing or ambiguous service principal display names' -Fixture {
+            BeforeAll {
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessPolicy -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName Get-MgServicePrincipal -ParameterFilter { $Filter -eq "DisplayName eq 'Missing App'" } -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName Get-MgServicePrincipal -ParameterFilter { $Filter -eq "DisplayName eq 'Duplicate App'" } -MockWith {
+                    return @(
+                        @{ Id = '44444444-4444-4444-4444-444444444444'; DisplayName = 'Duplicate App' }
+                        @{ Id = '55555555-5555-5555-5555-555555555555'; DisplayName = 'Duplicate App' }
+                    )
+                }
+            }
+
+            It 'Should throw when an included service principal display name is not found' {
+                $params = @{
+                    DisplayName              = 'MissingSpPolicy'
+                    Ensure                   = 'Present'
+                    Credential               = $Credscredential
+                    State                    = 'enabled'
+                    IncludeApplications      = @('All')
+                    IncludeServicePrincipals = @('Missing App')
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $params).Set() } | Should -Throw "*Couldn't find service principal 'Missing App'*"
+            }
+
+            It 'Should throw when an excluded service principal display name matches more than one service principal' {
+                $params = @{
+                    DisplayName              = 'DuplicateSpPolicy'
+                    Ensure                   = 'Present'
+                    Credential               = $Credscredential
+                    State                    = 'enabled'
+                    IncludeApplications      = @('All')
+                    ExcludeServicePrincipals = @('Duplicate App')
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $params).Set() } | Should -Throw "*More than one service principal found with displayname 'Duplicate App'*"
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true

@@ -90,11 +90,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
     [System.String[]] $ExcludeExternalTenantsMembers
 
     [DscProperty()]
-    [System.ComponentModel.Description('Service Principals in scope of the Policy. ''Attribute Definition Reader'' role is needed.')]
+    [System.ComponentModel.Description('Service Principals in scope of the Policy. Accepts object IDs, display names, or ''ServicePrincipalsInMyTenant''. ''Attribute Definition Reader'' role is needed.')]
     [System.String[]] $IncludeServicePrincipals
 
     [DscProperty()]
-    [System.ComponentModel.Description('Service Principals out of scope of the Policy. ''Attribute Definition Reader'' role is needed.')]
+    [System.ComponentModel.Description('Service Principals out of scope of the Policy. Accepts object IDs, display names, or ''ServicePrincipalsInMyTenant''. ''Attribute Definition Reader'' role is needed.')]
     [System.String[]] $ExcludeServicePrincipals
 
     [DscProperty()]
@@ -706,6 +706,58 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 }
             }
 
+            $includeServicePrincipalsValue = @()
+            if ($Policy.Conditions.ClientApplications.IncludeServicePrincipals)
+            {
+                foreach ($sp in $Policy.Conditions.ClientApplications.IncludeServicePrincipals)
+                {
+                    # Only resolve to display name if the service principal is a GUID and not already in the list
+                    # of included service principals to prevent drifts during Test()
+                    if ([System.Guid]::TryParse($sp, [ref][System.Guid]::Empty) -and $this.IncludeServicePrincipals -notcontains $sp)
+                    {
+                        $spInfo = $this.ReadOnce("servicePrincipal:$sp", { Get-MgServicePrincipal -ServicePrincipalId $sp -ErrorAction SilentlyContinue })
+                        if ($null -ne $spInfo)
+                        {
+                            $includeServicePrincipalsValue += $spInfo.DisplayName
+                        }
+                        else
+                        {
+                            Write-Warning -Message "Couldn't find IncludedServicePrincipal '$sp', that is defined in policy '$PolicyDisplayName'. Skipping service principal."
+                        }
+                    }
+                    else
+                    {
+                        $includeServicePrincipalsValue += $sp
+                    }
+                }
+            }
+
+            $excludeServicePrincipalsValue = @()
+            if ($Policy.Conditions.ClientApplications.ExcludeServicePrincipals)
+            {
+                foreach ($sp in $Policy.Conditions.ClientApplications.ExcludeServicePrincipals)
+                {
+                    # Only resolve to display name if the service principal is a GUID and not already in the list
+                    # of excluded service principals to prevent drifts during Test()
+                    if ([System.Guid]::TryParse($sp, [ref][System.Guid]::Empty) -and $this.ExcludeServicePrincipals -notcontains $sp)
+                    {
+                        $spInfo = $this.ReadOnce("servicePrincipal:$sp", { Get-MgServicePrincipal -ServicePrincipalId $sp -ErrorAction SilentlyContinue })
+                        if ($null -ne $spInfo)
+                        {
+                            $excludeServicePrincipalsValue += $spInfo.DisplayName
+                        }
+                        else
+                        {
+                            Write-Warning -Message "Couldn't find ExcludedServicePrincipal '$sp', that is defined in policy '$PolicyDisplayName'. Skipping service principal."
+                        }
+                    }
+                    else
+                    {
+                        $excludeServicePrincipalsValue += $sp
+                    }
+                }
+            }
+
             $result = @{
                 DisplayName                              = $Policy.DisplayName
                 Id                                       = $Policy.Id
@@ -732,8 +784,8 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 ExcludeExternalTenantsMembershipKind     = [System.String]$Policy.Conditions.Users.ExcludeGuestsOrExternalUsers.ExternalTenants.MembershipKind
                 ExcludeExternalTenantsMembers            = Get-M365DSCArrayFromProperty -PropertyValue $Policy.Conditions.Users.ExcludeGuestsOrExternalUsers.ExternalTenants.members -ElementType ([System.String])
 
-                IncludeServicePrincipals                 = $Policy.Conditions.ClientApplications.IncludeServicePrincipals
-                ExcludeServicePrincipals                 = $Policy.Conditions.ClientApplications.ExcludeServicePrincipals
+                IncludeServicePrincipals                 = [System.String[]]$includeServicePrincipalsValue
+                ExcludeServicePrincipals                 = [System.String[]]$excludeServicePrincipalsValue
                 ServicePrincipalFilterMode               = $Policy.Conditions.ClientApplications.ServicePrincipalFilter.Mode
                 ServicePrincipalFilterRule               = $Policy.Conditions.ClientApplications.ServicePrincipalFilter.Rule
 
@@ -1234,7 +1286,33 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     $conditions.Add('clientApplications', @{})
                 }
-                $conditions.clientApplications.Add('includeServicePrincipals', $this.IncludeServicePrincipals)
+                $includeServicePrincipalsValue = @()
+                foreach ($sp in $this.IncludeServicePrincipals)
+                {
+                    if ([System.String]::IsNullOrEmpty($sp))
+                    {
+                        continue
+                    }
+
+                    if ($sp -eq 'ServicePrincipalsInMyTenant' -or [System.Guid]::TryParse($sp, [ref][System.Guid]::Empty))
+                    {
+                        $includeServicePrincipalsValue += $sp
+                        continue
+                    }
+
+                    [array]$spLookup = Get-MgServicePrincipal -Filter "DisplayName eq '$($sp -replace "'", "''")'" -ErrorAction Stop
+                    if ($spLookup.Count -gt 1)
+                    {
+                        throw "More than one service principal found with displayname '$sp', couldn't add to policy '$($this.DisplayName)'"
+                    }
+                    elseif ($spLookup.Count -eq 0)
+                    {
+                        throw "Couldn't find service principal '$sp', couldn't add to policy '$($this.DisplayName)'"
+                    }
+
+                    $includeServicePrincipalsValue += $spLookup[0].Id
+                }
+                $conditions.clientApplications.Add('includeServicePrincipals', $includeServicePrincipalsValue)
             }
 
             Write-Verbose -Message 'Set(): process excludeServicePrincipals'
@@ -1244,7 +1322,33 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     $conditions.Add('clientApplications', @{})
                 }
-                $conditions.clientApplications.Add('excludeServicePrincipals', $this.ExcludeServicePrincipals)
+                $excludeServicePrincipalsValue = @()
+                foreach ($sp in $this.ExcludeServicePrincipals)
+                {
+                    if ([System.String]::IsNullOrEmpty($sp))
+                    {
+                        continue
+                    }
+
+                    if ($sp -eq 'ServicePrincipalsInMyTenant' -or [System.Guid]::TryParse($sp, [ref][System.Guid]::Empty))
+                    {
+                        $excludeServicePrincipalsValue += $sp
+                        continue
+                    }
+
+                    [array]$spLookup = Get-MgServicePrincipal -Filter "DisplayName eq '$($sp -replace "'", "''")'" -ErrorAction Stop
+                    if ($spLookup.Count -gt 1)
+                    {
+                        throw "More than one service principal found with displayname '$sp', couldn't add to policy '$($this.DisplayName)'"
+                    }
+                    elseif ($spLookup.Count -eq 0)
+                    {
+                        throw "Couldn't find service principal '$sp', couldn't add to policy '$($this.DisplayName)'"
+                    }
+
+                    $excludeServicePrincipalsValue += $spLookup[0].Id
+                }
+                $conditions.clientApplications.Add('excludeServicePrincipals', $excludeServicePrincipalsValue)
             }
 
             Write-Verbose -Message 'Set(): process servicePrincipalFilter'

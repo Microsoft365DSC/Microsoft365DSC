@@ -47,6 +47,8 @@
     success.
 * AADConditionalAccessPolicy
   * Fixed an issue where unknown entries in `AuthenticationContexts` were skipped.
+  * Updated `IncludeServicePrincipals` and `ExcludeServicePrincipals` to resolve service
+    principal display names in addition to object IDs.
 * AADCrossTenantAccessPolicyConfigurationPartner
   * Fixed an issue where a group target listed after a user target was sent as that user.
   * Fixed an issue where outbound targets were returned as ids.
