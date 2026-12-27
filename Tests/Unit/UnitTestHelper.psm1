@@ -76,6 +76,8 @@ function New-M365DscUnitTestHelper
             Remove-Module -Name "AzureAD" -Force -ErrorAction SilentlyContinue
             Import-Module -Name "$StubModule" -WarningAction SilentlyContinue -Global
             Import-Module -Name "$GenericStubModule" -WarningAction SilentlyContinue
+            # The shared modules only see global stubs
+            Import-Module -Name "$GenericStubModule" -Function 'Get-MSCloudLoginConnectionProfile' -WarningAction SilentlyContinue -Global
             $resourceImport
             BeforeAll {
                 # The Export() method of the base class writes the progress from this module
