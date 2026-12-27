@@ -377,6 +377,11 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             {
                 $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/indicators/$($Id)?api-version=2024-03-01"
                 $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
+                Assert-M365DSCAzureResponse -Response $response -Operation "Reading the indicator {$Id}" -AllowNotFound
+                if ($response.StatusCode -eq 404)
+                {
+                    return $null
+                }
                 $result = ConvertFrom-Json $response.Content
                 return $result
             }
@@ -384,6 +389,7 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             {
                 $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/indicators?api-version=2024-03-01"
                 $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
+                Assert-M365DSCAzureResponse -Response $response -Operation "Reading the indicators of {$WorkspaceName}" -AllowNotFound
                 $result = ConvertFrom-Json $response.Content
                 return $result.value
             }

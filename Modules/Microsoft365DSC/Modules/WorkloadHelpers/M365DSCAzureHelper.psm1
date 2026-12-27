@@ -5,12 +5,16 @@
 .DESCRIPTION
     Invoke-AzRestMethod returns a rejected request like a successful one.
     This function throws for each response with a status code of 400 or higher.
+    With AllowNotFound, it does not throw when the object does not exist.
 
 .PARAMETER Response
     Specifies the response of Invoke-AzRestMethod.
 
 .PARAMETER Operation
     Specifies the text that describes the request in the error message.
+
+.PARAMETER AllowNotFound
+    Accepts a response with the status code 404.
 
 .EXAMPLE
     Assert-M365DSCAzureResponse -Response $response -Operation "Removing the watchlist {$alias}"
@@ -28,10 +32,19 @@ function Assert-M365DSCAzureResponse
 
         [Parameter(Mandatory = $true)]
         [System.String]
-        $Operation
+        $Operation,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AllowNotFound
     )
 
     $statusCode = [System.Int32]$Response.StatusCode
+    if ($AllowNotFound -and $statusCode -eq 404)
+    {
+        return
+    }
+
     if ($statusCode -ge 400)
     {
         $errorDetails = $Response.Content
@@ -157,6 +170,64 @@ function Get-M365DSCAzureBillingAccount
 
     return Invoke-M365DSCAzureBillingRequest -Method GET `
         -Path 'providers/Microsoft.Billing/billingAccounts?api-version=2024-04-01&includeAll=true'
+}
+
+<#
+.SYNOPSIS
+    Gets the billing profiles of a billing account.
+
+.DESCRIPTION
+    Retrieves the billing profiles of a specific Azure billing account.
+    Only billing accounts with a Microsoft Customer Agreement or a Microsoft Partner Agreement have billing profiles.
+
+.PARAMETER BillingAccountId
+    Specifies the billing account identifier.
+
+.OUTPUTS
+    System.Management.Automation.PSCustomObject
+#>
+function Get-M365DSCAzureBillingProfile
+{
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.PSCustomObject])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $BillingAccountId
+    )
+
+    return Invoke-M365DSCAzureBillingRequest -Method GET `
+        -Path "providers/Microsoft.Billing/billingAccounts/$($BillingAccountId)/billingProfiles?api-version=2024-04-01"
+}
+
+<#
+.SYNOPSIS
+    Gets the subscriptions of a billing profile or an invoice section.
+
+.DESCRIPTION
+    Retrieves the subscriptions that are billed to a specific billing profile or invoice section.
+
+.PARAMETER ScopeId
+    Specifies the full identifier of the billing profile or the invoice section.
+
+.OUTPUTS
+    System.Management.Automation.PSCustomObject
+
+.EXAMPLE
+    Get-M365DSCAzureBillingSubscription -ScopeId $billingProfile.id
+#>
+function Get-M365DSCAzureBillingSubscription
+{
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.PSCustomObject])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ScopeId
+    )
+
+    return Invoke-M365DSCAzureBillingRequest -Method GET `
+        -Path "$($ScopeId.Trim('/'))/billingSubscriptions?api-version=2024-04-01"
 }
 
 <#
@@ -405,6 +476,8 @@ Export-ModuleMember -Function @(
     'Get-M365DSCAzureBillingAccountsAssociatedTenant',
     'Get-M365DSCAzureBillingAccountsRoleAssignment',
     'Get-M365DSCAzureBillingAccountsRoleDefinition',
+    'Get-M365DSCAzureBillingProfile',
+    'Get-M365DSCAzureBillingSubscription',
     'New-M365DSCAzureBillingAccountsAssociatedTenant',
     'New-M365DSCAzureBillingAccountsRoleAssignment',
     'Remove-M365DSCAzureBillingAccountsAssociatedTenant',

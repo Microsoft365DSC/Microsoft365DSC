@@ -22,7 +22,6 @@ namespace Microsoft365DSC.Converter
         private const string GraphModelNamespacePrefix = "Microsoft.Graph.PowerShell.Models.";
         private const string GraphAdditionalPropertiesName = "Microsoft.Graph.Beta.PowerShell.Runtime.IAssociativeArray<System.Object>.AdditionalProperties";
         private const string AdditionalPropertiesKey = "AdditionalProperties";
-        private const char RightSingleQuotationMark = (char)0x2019;
 
         private static readonly ConcurrentDictionary<Type, PropertyInfo[]> ClrProperties = new();
         private static readonly ConcurrentDictionary<Type, PropertyInfo[]> GraphProperties = new();
@@ -517,17 +516,9 @@ namespace Microsoft365DSC.Converter
                     }
                     else
                     {
-                        var currentValue = value;
-
-                        if (currentValue is not null && !currentValue.GetType().Name.Contains("Dictionary"))
+                        if (!valueType.Name.Contains("Dictionary"))
                         {
-                            if (currentValue is string stringValue)
-                            {
-                                currentValue = stringValue.IndexOf(RightSingleQuotationMark) < 0
-                                    ? stringValue
-                                    : stringValue.Replace(RightSingleQuotationMark.ToString(), "''");
-                            }
-                            _ = currentPropertyBuilder.Append(SimpleObjectConverter.ToDscString(key, currentValue, indent));
+                            _ = currentPropertyBuilder.Append(SimpleObjectConverter.ToDscString(key, value, indent));
                         }
                     }
                 }

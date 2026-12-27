@@ -638,7 +638,12 @@ function Test-M365DSCParameterState
         {
             Write-Verbose -Message "Detected Drifted Parameter [$Source]$key"
             $telemetryDriftedParameters += $key + "`r`n"
-            $EventMessage.Append("            <Param Name=`"$(ConvertTo-M365DSCXmlEscapedString -Value $key)`">" + (ConvertTo-M365DSCXmlEscapedString -Value $DriftedParameters.$key) + "</Param>`r`n") | Out-Null
+            $driftText = $DriftedParameters.$key
+            if ([Microsoft365DSC.Utilities.Utilities]::IsSecretProperty($key))
+            {
+                $driftText = '<CurrentValue>***</CurrentValue><DesiredValue>***</DesiredValue>'
+            }
+            $EventMessage.Append("            <Param Name=`"$(ConvertTo-M365DSCXmlEscapedString -Value $key)`">" + (ConvertTo-M365DSCXmlEscapedString -Value $driftText) + "</Param>`r`n") | Out-Null
         }
 
         if (Test-IsM365DSCTelemetryEnabled)

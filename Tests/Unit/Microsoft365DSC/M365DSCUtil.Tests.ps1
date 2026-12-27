@@ -117,10 +117,12 @@ Describe 'Write-M365DSCDriftsToEventLog' {
         $credential = [System.Management.Automation.PSCredential]::new('user', (ConvertTo-SecureString -String 'pwd' -AsPlainText -Force))
         $assignment = New-CimInstance -ClassName 'MSFT_DeviceManagementConfigurationPolicyAssignments' -Property @{ dataType = 'allDevices' } -ClientOnly
         $current = @{ Description = 'x & y'; Credential = $credential; Settings = @{ Name = 'a<b' }; Assignments = @($assignment); Owner = [PSCustomObject]@{ Id = 'o1' } }
-        $desired = @{ Description = '<z>'; Credential = $credential; Settings = @{ Name = 'c' } }
+        $desired = @{ Description = '<z>'; Credential = $credential; Settings = @{ Name = 'c'; PreSharedKey = 'nestedSecret' }; ClientSecret = 'newSecret' }
         $drifts = @{
             DriftInfo = @(
                 @{ PropertyName = 'Description'; CurrentValue = 'x & y'; DesiredValue = '<z>' }
+                @{ PropertyName = 'ClientSecret'; CurrentValue = 'oldSecret'; DesiredValue = 'newSecret' }
+                @{ PropertyName = 'Settings.PreSharedKey'; CurrentValue = $null; DesiredValue = 'nestedSecret' }
             )
         }
 
@@ -131,7 +133,9 @@ Describe 'Write-M365DSCDriftsToEventLog' {
         $xml = [System.Xml.XmlDocument] $Script:EventMessages[0]
         $xml.M365DSCEvent.ConfigurationDrift.Source | Should -Be 'MSFT_IntuneFoo'
         $xml.M365DSCEvent.ConfigurationDrift.LCMState | Should -Be 'Initial'
-        $xml.M365DSCEvent.ConfigurationDrift.ParametersNotInDesiredState.Param.CurrentValue | Should -Be 'x & y'
+        $xml.M365DSCEvent.ConfigurationDrift.ParametersNotInDesiredState.Param[0].CurrentValue | Should -Be 'x & y'
+        $xml.M365DSCEvent.ConfigurationDrift.ParametersNotInDesiredState.Param[1].DesiredValue | Should -Be '***'
+        $Script:EventMessages[0] | Should -Not -Match 'oldSecret|newSecret|nestedSecret'
         ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Settings').'#text' | Should -Be '{Name=a<b}'
         ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Credential').'#text' | Should -Be '***'
         ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Assignments').'#text' | Should -Be '{dataType=allDevices}'

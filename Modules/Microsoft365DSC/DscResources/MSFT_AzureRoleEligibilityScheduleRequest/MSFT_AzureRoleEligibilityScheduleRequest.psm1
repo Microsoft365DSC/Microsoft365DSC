@@ -530,9 +530,10 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 $SubScope = "/subscriptions/$($Subscription.Id)"
                 & $CollectSchedules -Scope $SubScope
 
-                $response = Invoke-AzRestMethod -Path "$SubScope/resourcegroups?api-version=2021-04-01" -Method GET -ErrorAction SilentlyContinue
-                while ($null -ne $response -and $response.StatusCode -eq 200)
+                $response = Invoke-AzRestMethod -Path "$SubScope/resourcegroups?api-version=2021-04-01" -Method GET
+                while ($null -ne $response)
                 {
+                    Assert-M365DSCAzureResponse -Response $response -Operation "Reading the resource groups of subscription {$($Subscription.Id)}"
                     $page = ConvertFrom-Json -InputObject $response.Content
                     foreach ($ResourceGroup in $page.value)
                     {
@@ -542,7 +543,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                     $response = $null
                     if (-not [System.String]::IsNullOrEmpty($page.nextLink))
                     {
-                        $response = Invoke-AzRestMethod -Uri $page.nextLink -Method GET -ErrorAction SilentlyContinue
+                        $response = Invoke-AzRestMethod -Uri $page.nextLink -Method GET
                     }
                 }
             }

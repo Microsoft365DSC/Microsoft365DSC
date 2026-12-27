@@ -957,12 +957,21 @@ Describe 'M365DSCIntuneResourceBase Export' {
 
         $instance.Export() | Should -BeNullOrEmpty
         $Global:M365DSCExportResourceSkipMessage | Should -Be 'Request not applicable to target tenant.'
+
+        Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {
+            $exception = [System.Exception]::new('Permission denied.')
+            $exception | Add-Member -NotePropertyName StatusCode -NotePropertyValue 401
+            throw $exception
+        }
+
+        $instance.Export() | Should -BeNullOrEmpty
+        $Global:M365DSCExportResourceSkipMessage | Should -Be 'Permission denied.'
     }
 
     It 'Throws every other error' {
-        Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith { throw 'Service unavailable.' }
+        Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith { throw 'Service unavailable. Request id 84013.' }
 
-        { $instance.Export() } | Should -Throw -ExpectedMessage 'Service unavailable.'
+        { $instance.Export() } | Should -Throw -ExpectedMessage 'Service unavailable. Request id 84013.'
         $Global:M365DSCExportResourceSkipMessage | Should -BeNullOrEmpty
         Should -Invoke -CommandName New-M365DSCLogEntry -ModuleName '_Shared' -Exactly 1
     }

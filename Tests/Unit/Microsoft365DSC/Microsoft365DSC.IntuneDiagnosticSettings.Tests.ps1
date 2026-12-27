@@ -88,6 +88,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     );
                     Ensure                      = "Present";
                     EventHubAuthorizationRuleId = "/subscriptions/f854132c-570e-4c98-a4c9-3cd902de77dd/resourceGroups/TBD/providers/Microsoft.EventHub/namespaces/myhub/authorizationrules/RootManageSharedAccessKey";
+                    EventHubName                = "myhub";
                     Name                        = "TestDiag";
                     StorageAccountId            = "/subscriptions/f854132c-570e-4c98-a4c9-3cd902de77dd/resourceGroups/TBD/providers/Microsoft.Storage/storageAccounts/demostore";
                     WorkspaceId                 = "/subscriptions/f854132c-570e-4c98-a4c9-3cd902de77dd/resourceGroups/TBD/providers/Microsoft.OperationalInsights/workspaces/MySentinelWorkspace";
@@ -112,6 +113,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDiagnosticSettings' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 2
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'IntuneDiagnosticSettings' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -146,6 +152,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDiagnosticSettings' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 2
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'IntuneDiagnosticSettings' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -223,6 +234,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneDiagnosticSettings' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
+                }
+                { Invoke-M365DSCResourceMethod -ResourceName 'IntuneDiagnosticSettings' -MethodName 'Export' -Parameters $testParams } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
+                { (New-M365DSCResourceInstance -ResourceName 'IntuneDiagnosticSettings' -Property @{ Name = 'TestDiag'; Credential = $Credential }).Get() } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
             }
         }
     }

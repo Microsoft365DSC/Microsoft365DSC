@@ -7,9 +7,6 @@ namespace Microsoft365DSC.Converter
 {
     public class HashtableConverter
     {
-        private static readonly HashSet<string> ParametersToObfuscate =
-            new(Utilities.Utilities.SecretPropertyNames, StringComparer.Ordinal);
-
         /// <summary>
         /// Converts the specified hashtable to its string representation.
         /// </summary>
@@ -21,7 +18,7 @@ namespace Microsoft365DSC.Converter
             foreach (DictionaryEntry entry in hashtable)
             {
                 string propertyString;
-                if (entry.Value is not null && ParametersToObfuscate.Contains(entry.Key.ToString()))
+                if (entry.Value is not null && Utilities.Utilities.IsSecretProperty(entry.Key.ToString()))
                 {
                     propertyString = $"{entry.Key}=***";
                 }

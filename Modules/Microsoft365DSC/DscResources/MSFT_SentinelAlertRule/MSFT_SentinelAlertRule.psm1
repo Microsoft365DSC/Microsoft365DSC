@@ -661,6 +661,11 @@ class SentinelAlertRule : M365DSCResourceBase
             {
                 $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules/$($Id)?api-version=2023-12-01-preview"
                 $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
+                Assert-M365DSCAzureResponse -Response $response -Operation "Reading the alert rule {$Id}" -AllowNotFound
+                if ($response.StatusCode -eq 404)
+                {
+                    return $null
+                }
                 $result = ConvertFrom-Json $response.Content
                 return $result
             }
@@ -668,6 +673,7 @@ class SentinelAlertRule : M365DSCResourceBase
             {
                 $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules?api-version=2023-12-01-preview"
                 $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
+                Assert-M365DSCAzureResponse -Response $response -Operation "Reading the alert rules of {$WorkspaceName}" -AllowNotFound
                 $result = ConvertFrom-Json $response.Content
                 return $result.value
             }

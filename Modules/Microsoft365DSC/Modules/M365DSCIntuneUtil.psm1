@@ -3,11 +3,12 @@
     Loads the Intune RoleScopeTag cache from Graph.
 
 .DESCRIPTION
-    Reads every role scope tag of the tenant once and hands them to the cache the resolve functions
-    read from. A tenant that does not grant the permission to read them is recorded as such, so the
-    rest of the run passes role scope tags through untouched instead of repeating a call that has
-    already failed. A transient error, such as throttling or a server error, leaves the cache unread
-    and the next call reads the tags again.
+    Reads every role scope tag of the connected tenant once and hands them to the cache the resolve
+    functions read from. The tags are read again when the connection changes to another tenant.
+    A tenant that does not grant the permission to read them is recorded as such, so the rest of the
+    run passes role scope tags through untouched instead of repeating a call that has already failed.
+    A transient error, such as throttling or a server error, leaves the cache unread and the next
+    call reads the tags again.
 
 .PARAMETER Force
     Reloads the tags even when they have already been read.
@@ -26,13 +27,15 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
 
     Initialize-M365DSCDllLoader -ErrorAction Stop
 
-    if ($Force)
+    $tenantId = [System.String](Get-M365DSCIntuneConnectedTenantId)
+    if ([Microsoft365DSC.Intune.RoleScopeTagCache]::IsPopulated)
     {
+        if (-not $Force -and [Microsoft365DSC.Intune.RoleScopeTagCache]::TenantId -eq $tenantId)
+        {
+            return
+        }
+
         [Microsoft365DSC.Intune.RoleScopeTagCache]::Reset()
-    }
-    elseif ([Microsoft365DSC.Intune.RoleScopeTagCache]::IsPopulated)
-    {
-        return
     }
 
     Write-Verbose -Message 'Refreshing Intune RoleScopeTag cache from Graph'
@@ -49,7 +52,7 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
             return
         }
 
-        [Microsoft365DSC.Intune.RoleScopeTagCache]::MarkUnavailable()
+        [Microsoft365DSC.Intune.RoleScopeTagCache]::MarkUnavailable($tenantId)
         Write-Warning -Message "Unable to read the Intune role scope tags. $($_.Exception.Message) They are reported and written as their raw ids for the rest of this run."
         return
     }
@@ -57,7 +60,8 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
     [Microsoft365DSC.Intune.RoleScopeTagCache]::Populate(
         [System.Object[]]@($tags),
         [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.Id },
-        [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.DisplayName })
+        [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.DisplayName },
+        $tenantId)
 }
 
 <#
@@ -242,8 +246,9 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
     Loads the Intune assignment filters into the module cache.
 
 .DESCRIPTION
-    Reads the assignment filters once and caches their id and display name. A tenant without filters is
-    cached as an empty list. A failed read leaves the cache unset and the next call reads again.
+    Reads the assignment filters of the connected tenant once and caches their id and display name.
+    A tenant without filters is cached as an empty list. A failed read leaves the cache unset and the
+    next call reads again.
 
 .PARAMETER Reload
     Reads the filters again even when they are cached. Read errors then propagate.
@@ -258,11 +263,13 @@ function Initialize-M365DSCIntuneAssignmentFilterCache
         $Reload
     )
 
-    if (-not $Reload -and $null -ne $Script:IntuneAssignmentFilters)
+    $tenantId = [System.String](Get-M365DSCIntuneConnectedTenantId)
+    if (-not $Reload -and $null -ne $Script:IntuneAssignmentFilters -and $Script:IntuneAssignmentFiltersTenantId -eq $tenantId)
     {
         return
     }
 
+    $Script:IntuneAssignmentFilters = $null
     try
     {
         $filters = @()
@@ -274,6 +281,7 @@ function Initialize-M365DSCIntuneAssignmentFilterCache
             }
         }
         $Script:IntuneAssignmentFilters = $filters
+        $Script:IntuneAssignmentFiltersTenantId = $tenantId
     }
     catch
     {
@@ -465,7 +473,7 @@ function Assert-M365DSCIntuneExclusionGroupResolved
 
 <#
 .SYNOPSIS
-    Returns the tenant id of the Microsoft Graph connection for log entries.
+    Returns the tenant id of the Microsoft Graph connection.
 
 .OUTPUTS
     System.String. $null when there is no connection profile.

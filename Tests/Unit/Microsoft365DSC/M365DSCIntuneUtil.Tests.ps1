@@ -331,6 +331,23 @@ Describe 'Intune assignment filter cache' {
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementAssignmentFilter -Exactly -Times 1
     }
 
+    It 'Should read the filters and role scope tags again for another tenant' {
+        $Script:Tenant = 'a'
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MSCloudLoginConnectionProfile -MockWith { return @{ TenantId = $Script:Tenant } }
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementAssignmentFilter -MockWith { return @(@{ Id = "filter-$($Script:Tenant)"; DisplayName = 'Filter 1' }) }
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementRoleScopeTag -MockWith { return @(@{ Id = "tag-$($Script:Tenant)"; DisplayName = 'Helpdesk' }) }
+
+        foreach ($tenant in @('a', 'a', 'b'))
+        {
+            $Script:Tenant = $tenant
+            (ConvertTo-IntunePolicyAssignment -Assignments $Script:FilteredAssignments)[0].target.deviceAndAppManagementAssignmentFilterId | Should -Be "filter-$tenant"
+            Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds @('Helpdesk') | Should -Be "tag-$tenant"
+        }
+
+        Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementRoleScopeTag -Exactly -Times 2
+        [Microsoft365DSC.Intune.RoleScopeTagCache]::Reset()
+    }
+
     It 'Should read the filters again after a failed read' {
         Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementAssignmentFilter -MockWith { throw 'Forbidden' }
         $assignments = @(@{ Target = @{ '@odata.type' = '#microsoft.graph.allDevicesAssignmentTarget' } })

@@ -454,6 +454,8 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
             $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = '$commandName'`n$restMock")
             Mock -ModuleName $moduleName -CommandName $commandName -MockWith $mockScript
         }
+        $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = 'Invoke-AzRestMethod'`n$restMock")
+        Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith $mockScript
         $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = 'Invoke-MgGraphRequest'`n$restMock")
         foreach ($helperModule in @('M365DSCIntuneUtil', 'M365DSCUtil', 'M365DSCExportUtil'))
         {
