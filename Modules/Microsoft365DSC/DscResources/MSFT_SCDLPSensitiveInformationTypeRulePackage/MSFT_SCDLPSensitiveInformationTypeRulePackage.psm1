@@ -146,70 +146,22 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $rules = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
+        return 'SecurityComplianceCenter'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-DLPSensitiveInformationTypeRulePackage -ErrorAction Stop | Where-Object {
+            $null -ne $_.Identity
         }
+    }
 
-        $ConnectionMode = $this.Connect('SecurityComplianceCenter')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$SITs = Get-DLPSensitiveInformationTypeRulePackage -ErrorAction Stop | Where-Object {
-                $null -ne $_.Identity
-            }
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($rules.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($SIT in $SITs)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($SITs.Length)] $($SIT.RuleCollectionName)" -DeferWrite
-
-                $this.ExportedInstance = $SIT
-                $Results = $this.GetForExport(@{ Name = $SIT.RuleCollectionName; XmlFileData = 'temp' })
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @()
-
-                [void]$dscContent.Append($currentDSCBlock)
-
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Name = $Instance.RuleCollectionName
         }
     }
 
