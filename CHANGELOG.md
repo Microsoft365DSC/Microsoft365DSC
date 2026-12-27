@@ -16,6 +16,8 @@
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
     `AuthenticationBehaviors`.
   * Fixed an issue where `AuthenticationBehaviors` was not applied.
+  * Changed the export to write one warning instead of one per application when the
+    `OnPremisesPublishing` settings cannot be read.
 * AADAuthenticationFlowPolicy
   * Fixed an issue where a failed update was reported as success.
 * AADAuthenticationMethodPolicy
@@ -62,6 +64,11 @@
 * AADEntitlementManagementAccessPackageCatalogResource
   * Fixed an issue where `RegexPattern` was not returned and `IsSingleLine` was neither
     returned nor applied.
+* AADEntitlementManagementRoleAssignment
+  * Fixed an issue where assignments of groups and of the role `Connected organization
+    administrator` were not found without `Id`.
+  * Fixed an issue where the name of the role `Connected organization administrator` was
+    exported twice.
 * AADGroupsSettings
   * Fixed an issue where the setting was created without the specified values.
   * Fixed an issue where properties that were not specified were reset or caused an error.

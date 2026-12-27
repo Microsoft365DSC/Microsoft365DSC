@@ -879,7 +879,37 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADApplication' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
             }
-        }
+
+            It 'Should write one warning and only read the failed application again when the policies are refused' {
+                Mock -CommandName Write-Warning -MockWith {
+                }
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    $responses = foreach ($request in $Requests)
+                    {
+                        $responseStatus = 200
+                        if ($request.url -like '*/onPremisesPublishing' -or $request.url -like '*22222222*/tokenLifetimePolicies')
+                        {
+                            $responseStatus = 403
+                        }
+                        @{ id = $request.id; status = $responseStatus; body = @{ value = @() } }
+                    }
+                    if (-not $SkipErrorCheck)
+                    {
+                        throw 'Insufficient privileges to complete the operation.'
+                    }
+                    return $responses
+                }
+                $applications = @(
+                    @{ Id = '11111111-1111-1111-1111-111111111111' }
+                    @{ Id = '22222222-2222-2222-2222-222222222222' }
+                )
+
+                $instance = New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $testParams
+                $instance.PrefetchNavigationWindow($applications, 0, 250)
+
+                Should -Invoke -CommandName Write-Warning -Exactly 1
+                $instance.ResourceCache['NavigationCache'].Keys | Should -Be '11111111-1111-1111-1111-111111111111'
+            }        }
     }
 }
 
