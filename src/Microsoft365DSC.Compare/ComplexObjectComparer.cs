@@ -56,6 +56,18 @@ namespace Microsoft365DSC.Compare
             return traversal.Run(source, target, propertyName, drifts, 0, className, rootSkippedKeys);
         }
 
+        internal static bool AreEqual(
+            object source,
+            object target,
+            string propertyName,
+            HashSet<string>? excludedSet,
+            SchemaIndex? schema,
+            string? className)
+        {
+            Traversal traversal = new(excludedSet ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase), schema);
+            return traversal.Run(source, target, propertyName, null, 0, className);
+        }
+
         private readonly struct Frame
         {
             public Frame(object? left, object? right, string? propName, string? className, HashSet<string>? skippedKeys)
@@ -300,7 +312,11 @@ namespace Microsoft365DSC.Compare
                 List<string> primaryKeyNames)
             {
                 bool collecting = drifts is not null;
-                var (pairs, extras) = PrimaryKeyPairing.Pair(AsObjectArray(leftArray), AsObjectArray(rightArray), primaryKeyNames);
+                var (pairs, extras) = PrimaryKeyPairing.Pair(
+                    AsObjectArray(leftArray),
+                    AsObjectArray(rightArray),
+                    primaryKeyNames,
+                    (desiredItem, currentItem, idx) => Run(desiredItem, currentItem, $"{propName}[{idx}]", null, depth + 1, elementClassName));
                 HashSet<string> skippedKeys = PrimaryKeyPairing.SkippedKeys(primaryKeyNames, null, false);
                 bool result = true;
 
