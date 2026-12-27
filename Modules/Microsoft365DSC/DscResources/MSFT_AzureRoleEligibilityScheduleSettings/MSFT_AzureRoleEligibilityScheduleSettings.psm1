@@ -884,7 +884,20 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 $roleDefinitionGuids = $null
                 if ($null -ne $roleDefinitionFilter)
                 {
-                    $roleDefinitionIds = $this.GetRoleDefinitionIds($managementUrl, $scopeInfo.RoleDefinitionScope, $roleDefinitionFilter, $roleDefinitionIdsByScope)
+                    $roleDefinitionScope = $scopeInfo.RoleDefinitionScope
+                    if (-not $roleDefinitionIdsByScope.ContainsKey($roleDefinitionScope))
+                    {
+                        $roleDefinitionUri = "$managementUrl$roleDefinitionScope/providers/Microsoft.Authorization/roleDefinitions?api-version=2022-04-01&`$filter=$([System.Uri]::EscapeDataString($roleDefinitionFilter))"
+                        $roleDefinitionResponse = Invoke-AzRestMethod -Uri $roleDefinitionUri -Method GET
+                        $roleDefinitionContent = ConvertFrom-Json $roleDefinitionResponse.Content
+                        if ($null -ne $roleDefinitionContent.error)
+                        {
+                            throw $roleDefinitionContent.error.message
+                        }
+
+                        $roleDefinitionIdsByScope[$roleDefinitionScope] = [System.String[]] @($roleDefinitionContent.value | ForEach-Object -Process { $_.id })
+                    }
+                    $roleDefinitionIds = $roleDefinitionIdsByScope[$roleDefinitionScope]
                     if ($roleDefinitionIds.Count -eq 0)
                     {
                         Write-Verbose -Message "No role definition matches the filter at scope {$currentScope}. Skipping."
@@ -1073,24 +1086,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.String[]] GetRoleDefinitionIds([System.String] $ManagementUrl, [System.String] $RoleDefinitionScope, [System.String] $RoleDefinitionFilter, [System.Collections.Hashtable] $RoleDefinitionIdsByScope)
-    {
-        if (-not $RoleDefinitionIdsByScope.ContainsKey($RoleDefinitionScope))
-        {
-            $roleDefinitionUri = "$ManagementUrl$RoleDefinitionScope/providers/Microsoft.Authorization/roleDefinitions?api-version=2022-04-01&`$filter=$([System.Uri]::EscapeDataString($RoleDefinitionFilter))"
-            $roleDefinitionResponse = Invoke-AzRestMethod -Uri $roleDefinitionUri -Method GET
-            $roleDefinitionContent = ConvertFrom-Json $roleDefinitionResponse.Content
-            if ($null -ne $roleDefinitionContent.error)
-            {
-                throw $roleDefinitionContent.error.message
-            }
-
-            $RoleDefinitionIdsByScope[$RoleDefinitionScope] = [System.String[]] @($roleDefinitionContent.value | ForEach-Object -Process { $_.id })
-        }
-
-        return $RoleDefinitionIdsByScope[$RoleDefinitionScope]
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

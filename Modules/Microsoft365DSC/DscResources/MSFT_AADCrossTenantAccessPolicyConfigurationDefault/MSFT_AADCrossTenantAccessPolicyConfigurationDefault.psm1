@@ -231,15 +231,25 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                     }
                     'automaticUserConsentSettings'
                     {
-                        $settingValue = $this.GetAutomaticUserConsentSettings($OperationParams.$settingName)
+                        $settingValue = @{
+                            inboundAllowed  = $OperationParams.$settingName.InboundAllowed
+                            outboundAllowed = $OperationParams.$settingName.OutboundAllowed
+                        }
                     }
                     'inboundTrust'
                     {
-                        $settingValue = $this.GetInboundTrust($OperationParams.$settingName)
+                        $settingValue = @{
+                            isCompliantDeviceAccepted           = $OperationParams.$settingName.isCompliantDeviceAccepted
+                            isHybridAzureADJoinedDeviceAccepted = $OperationParams.$settingName.isHybridAzureADJoinedDeviceAccepted
+                            isMfaAccepted                       = $OperationParams.$settingName.isMfaAccepted
+                        }
                     }
                     'invitationRedemptionIdentityProviderConfiguration'
                     {
-                        $settingValue = $this.GetDefaultInvitationRedemptionIdentityProviderConfiguration($OperationParams.$settingName)
+                        $settingValue = @{
+                            fallbackIdentityProvider               = $OperationParams.$settingName.FallbackIdentityProvider
+                            primaryIdentityProviderPrecedenceOrder = $OperationParams.$settingName.PrimaryIdentityProviderPrecedenceOrder
+                        }
                     }
                     'm365CollaborationInbound'
                     {
@@ -331,35 +341,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetAutomaticUserConsentSettings([System.Object] $Setting)
-    {
-        $result = @{
-            inboundAllowed  = $Setting.InboundAllowed
-            outboundAllowed = $Setting.OutboundAllowed
-        }
-
-        return $result
-    }
-
-    hidden [System.Collections.Hashtable] GetDefaultInvitationRedemptionIdentityProviderConfiguration([System.Object] $Setting)
-    {
-        return @{
-            fallbackIdentityProvider               = $Setting.FallbackIdentityProvider
-            primaryIdentityProviderPrecedenceOrder = $Setting.PrimaryIdentityProviderPrecedenceOrder
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetInboundTrust([System.Object] $Setting)
-    {
-        $result = @{
-            isCompliantDeviceAccepted           = $Setting.isCompliantDeviceAccepted
-            isHybridAzureADJoinedDeviceAccepted = $Setting.isHybridAzureADJoinedDeviceAccepted
-            isMfaAccepted                       = $Setting.isMfaAccepted
-        }
-
-        return $result
     }
 }
 

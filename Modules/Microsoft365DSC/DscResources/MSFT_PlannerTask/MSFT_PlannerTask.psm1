@@ -206,7 +206,7 @@ class PlannerTask : M365DSCResourceBase
                     $categoryValue = $this.ResourceCache[$categoryLabelsKey].$category
                     if ([String]::IsNullOrEmpty($categoryValue))
                     {
-                        $categoryValue = $this.GetTaskColorNameByCategory($category)
+                        $categoryValue = ($this.GetTaskCategories().GetEnumerator() | Where-Object -Property Value -EQ $category).Key
                     }
                     $categoriesValue += $categoryValue
                 }
@@ -389,7 +389,7 @@ class PlannerTask : M365DSCResourceBase
             $categoryName = $appliedCategoriesInverse.PSObject.Properties | Where-Object { $_.Value -eq $category } | Select-Object -ExpandProperty Name
             if ([String]::IsNullOrEmpty($categoryName))
             {
-                $categoryName = $this.GetTaskCategoryNameByColor($category)
+                $categoryName = $this.GetTaskCategories()[$category]
             }
             $categoriesValue.$categoryName = $true
         }
@@ -651,16 +651,6 @@ class PlannerTask : M365DSCResourceBase
             'Light gray'  = 'category24'
             'Dark gray'   = 'category25'
         }
-    }
-
-    hidden [System.String] GetTaskCategoryNameByColor([System.String] $ColorName)
-    {
-        return $this.GetTaskCategories()[$ColorName]
-    }
-
-    hidden [System.String] GetTaskColorNameByCategory([System.String] $CategoryName)
-    {
-        return ($this.GetTaskCategories().GetEnumerator() | Where-Object -Property Value -EQ $CategoryName).Key
     }
 }
 

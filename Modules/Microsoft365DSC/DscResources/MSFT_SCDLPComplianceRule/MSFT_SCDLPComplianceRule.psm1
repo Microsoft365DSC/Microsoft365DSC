@@ -639,7 +639,9 @@ class SCDLPComplianceRule : M365DSCResourceBase
 
             if ($null -ne $PolicyRule.AdvancedRule -and $PolicyRule.AdvancedRule.Count -gt 0)
             {
-                $newAdvancedRule = $this.FormatAdvancedRuleWithoutConditionId($PolicyRule.AdvancedRule)
+                $ruleObject = $PolicyRule.AdvancedRule | ConvertFrom-Json
+                $ruleObject.Condition = $this.RemoveAdvancedRuleConditionId($ruleObject.Condition)
+                $newAdvancedRule = [SCDLPComplianceRule]::FormatJson(($ruleObject | ConvertTo-Json -Depth 32)) | ConvertTo-Json -Compress
             }
             else
             {
@@ -857,7 +859,13 @@ class SCDLPComplianceRule : M365DSCResourceBase
         {
             if ($null -ne $boundParameters[$propertyName])
             {
-                $boundParameters[$propertyName] = [SCDLPComplianceRule]::ConvertToKeyValueTable($boundParameters[$propertyName])
+                $table = @{}
+                foreach ($entry in $boundParameters[$propertyName])
+                {
+                    $key, $value = $entry -split ':', 2
+                    $table[$key] = $value
+                }
+                $boundParameters[$propertyName] = $table
             }
         }
 
@@ -865,7 +873,21 @@ class SCDLPComplianceRule : M365DSCResourceBase
         {
             if ($null -ne $boundParameters[$propertyName])
             {
-                $boundParameters[$propertyName] = [SCDLPComplianceRule]::ConvertToActionTable($this.$propertyName)
+                $table = @{}
+                foreach ($property in $this.$propertyName.PSObject.Properties)
+                {
+                    if ([System.String]::IsNullOrEmpty($property.Value))
+                    {
+                        continue
+                    }
+
+                    $table[$property.Name] = $property.Value
+                    if ($property.Name -in @('AddToRecipients', 'BlindCopyTo', 'CopyTo', 'ModerateMessageByUser'))
+                    {
+                        $table[$property.Name] = $property.Value -join ','
+                    }
+                }
+                $boundParameters[$propertyName] = $table
             }
         }
 
@@ -1057,15 +1079,6 @@ class SCDLPComplianceRule : M365DSCResourceBase
         return $Condition
     }
 
-    hidden [System.String] FormatAdvancedRuleWithoutConditionId([System.String] $AdvancedRule)
-    {
-        $ruleObject = $AdvancedRule | ConvertFrom-Json
-
-        $ruleObject.Condition = $this.RemoveAdvancedRuleConditionId($ruleObject.Condition)
-        $newAdvancedRule = [SCDLPComplianceRule]::FormatJson(($ruleObject | ConvertTo-Json -Depth 32))
-        return $newAdvancedRule | ConvertTo-Json -Compress
-    }
-
     hidden [System.Object] RemoveAdvancedRuleConditionId([System.Object] $Condition)
     {
         for ($i = 0; $i -lt $Condition.SubConditions.Count; $i++)
@@ -1178,18 +1191,6 @@ class SCDLPComplianceRule : M365DSCResourceBase
         return $entries
     }
 
-    hidden static [System.Collections.Hashtable] ConvertToKeyValueTable([System.String[]] $Entries)
-    {
-        $table = @{}
-        foreach ($entry in $Entries)
-        {
-            $key, $value = $entry -split ':', 2
-            $table[$key] = $value
-        }
-
-        return $table
-    }
-
     hidden static [System.Collections.Hashtable] ConvertFromActionTable([System.Object] $Action, [System.String[]] $PropertyNames)
     {
         if ($null -eq $Action)
@@ -1204,26 +1205,6 @@ class SCDLPComplianceRule : M365DSCResourceBase
             if ($propertyName -in @('AddToRecipients', 'BlindCopyTo', 'CopyTo', 'ModerateMessageByUser'))
             {
                 $values[$propertyName] = @($Action[$propertyName] -split ',' -ne '')
-            }
-        }
-
-        return $values
-    }
-
-    hidden static [System.Collections.Hashtable] ConvertToActionTable([System.Object] $Action)
-    {
-        $values = @{}
-        foreach ($property in $Action.PSObject.Properties)
-        {
-            if ([System.String]::IsNullOrEmpty($property.Value))
-            {
-                continue
-            }
-
-            $values[$property.Name] = $property.Value
-            if ($property.Name -in @('AddToRecipients', 'BlindCopyTo', 'CopyTo', 'ModerateMessageByUser'))
-            {
-                $values[$property.Name] = $property.Value -join ','
             }
         }
 
@@ -1280,17 +1261,6 @@ class SCDLPComplianceRule : M365DSCResourceBase
         return $returnValue
     }
 
-    hidden static [System.Object[]] GetSCDLPSensitiveInformation([System.Object[]] $SensitiveInformationItems)
-    {
-        $returnValue = @()
-
-        foreach ($item in $SensitiveInformationItems.SensitiveInformation)
-        {
-            $returnValue += [SCDLPComplianceRule]::GetSensitiveInformationType($item)
-        }
-        return $returnValue
-    }
-
     hidden static [System.Collections.Hashtable] GetSensitiveInformationType([System.Object] $Item)
     {
         $sensitiveInformationType = @{
@@ -1319,7 +1289,10 @@ class SCDLPComplianceRule : M365DSCResourceBase
             }
             else
             {
-                $values += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
+                foreach ($sensitiveType in $item.SensitiveInformation)
+                {
+                    $values += [SCDLPComplianceRule]::GetSensitiveInformationType($sensitiveType)
+                }
             }
         }
 

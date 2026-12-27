@@ -214,7 +214,8 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
 
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
-            $RootCertificate = $this.GetDeviceConfigurationPolicyRootCertificate($getValue.Id)
+            $uri = "/beta/deviceManagement/deviceConfigurations('$($getValue.Id)')/microsoft.graph.windows81SCEPCertificateProfile/rootCertificate"
+            $RootCertificate = Invoke-M365DSCGraphRequest -Method GET -Uri $uri -ErrorAction Stop
             $rootCertificateIdValue = $RootCertificate.Id
             $rootCertificateDisplayNameValue = $RootCertificate.DisplayName
 
@@ -417,7 +418,11 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
                 Write-Verbose -Message "Found trusted root certificate with Id {$rootCertificateIdValue}"
             }
 
-            $this.UpdateDeviceConfigurationPolicyRootCertificateId($currentInstance.id, $rootCertificateIdValue)
+            $uri = "/beta/deviceManagement/deviceConfigurations('$($currentInstance.Id)')/microsoft.graph.windows81SCEPCertificateProfile/rootCertificate/`$ref"
+            $reference = @{
+                '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/deviceConfigurations('$rootCertificateIdValue')"
+            }
+            $null = Invoke-M365DSCGraphRequest -Method PUT -Uri $uri -Body ($reference | ConvertTo-Json) -ErrorAction Stop
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
@@ -462,24 +467,6 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
                 return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
             }
         }
-    }
-
-    hidden [void] UpdateDeviceConfigurationPolicyRootCertificateId([System.String] $DeviceConfigurationPolicyId, [System.String] $RootCertificateId)
-    {
-        $Uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windows81SCEPCertificateProfile/rootCertificate/`$ref"
-        $ref = @{
-            '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/deviceConfigurations('$RootCertificateId')"
-        }
-
-        $null = Invoke-M365DSCGraphRequest -Method PUT -Uri $Uri -Body ($ref | ConvertTo-Json) -ErrorAction Stop
-    }
-
-    hidden [System.Object] GetDeviceConfigurationPolicyRootCertificate([System.String] $DeviceConfigurationPolicyId)
-    {
-        $Uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windows81SCEPCertificateProfile/rootCertificate"
-        $result = Invoke-M365DSCGraphRequest -Method Get -Uri $Uri -ErrorAction Stop
-
-        return $result
     }
 }
 
