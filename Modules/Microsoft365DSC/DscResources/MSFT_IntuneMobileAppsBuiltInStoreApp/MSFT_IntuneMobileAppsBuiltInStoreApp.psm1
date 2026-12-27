@@ -254,9 +254,7 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCIntuneResourceBase
 
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Built In Store App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-        Assert-M365DSCIntuneStoreAppParameter -Parameters $this.GetBoundParameters() `
-            -AndroidProperties $this.ResourceCache['androidExclusive'] `
-            -IosProperties $this.ResourceCache['iOSExclusive']
+        $this.ValidateBoundParameters()
 
         Confirm-M365DSCDependencies
 
@@ -359,11 +357,22 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCIntuneResourceBase
 
     [bool] Test()
     {
-        Assert-M365DSCIntuneStoreAppParameter -Parameters $this.GetBoundParameters() `
-            -AndroidProperties $this.ResourceCache['androidExclusive'] `
-            -IosProperties $this.ResourceCache['iOSExclusive']
+        $this.ValidateBoundParameters()
 
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    hidden [void] ValidateBoundParameters()
+    {
+        $this.AssertPropertyAllowed(@('ApplicableDeviceType', 'BundleId'), 'TargetPlatform', @('iOS'))
+        foreach ($version in $this.ResourceCache['iOSExclusive'])
+        {
+            $this.AssertPropertyAllowed("MinimumSupportedOperatingSystem.$version", 'TargetPlatform', @('iOS'))
+        }
+        foreach ($version in $this.ResourceCache['androidExclusive'])
+        {
+            $this.AssertPropertyAllowed("MinimumSupportedOperatingSystem.$version", 'TargetPlatform', @('Android'))
+        }
     }
 
     hidden [System.Object[]] GetExportInstances()

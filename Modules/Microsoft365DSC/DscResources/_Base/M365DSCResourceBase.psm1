@@ -1025,6 +1025,35 @@ class M365DSCResourceBase
         }
     }
 
+    # A dot separates the names of nested properties. Nothing is checked while $DependsOn has no value.
+    hidden [void] AssertPropertyAllowed([System.String[]] $Names, [System.String] $DependsOn, [System.String[]] $AllowedValues)
+    {
+        $currentValue = $this.GetValueByPath($DependsOn)
+        if ($this.Ensure -eq 'Absent' -or [System.String]::IsNullOrEmpty($currentValue) -or $currentValue -in $AllowedValues)
+        {
+            return
+        }
+
+        foreach ($name in $Names)
+        {
+            if (-not [System.String]::IsNullOrEmpty($this.GetValueByPath($name)))
+            {
+                throw "The property '$name' is only supported when '$DependsOn' is '$($AllowedValues -join "' or '")', but it is '$currentValue'."
+            }
+        }
+    }
+
+    hidden [System.Object] GetValueByPath([System.String] $Path)
+    {
+        $value = $this
+        foreach ($name in $Path.Split('.'))
+        {
+            $value = $value.$name
+        }
+
+        return $value
+    }
+
     [System.String] DecodeTextPayload([System.Object] $Value)
     {
         if ($null -eq $Value -or $Value -isnot [System.String] -or [System.String]::IsNullOrEmpty($Value))

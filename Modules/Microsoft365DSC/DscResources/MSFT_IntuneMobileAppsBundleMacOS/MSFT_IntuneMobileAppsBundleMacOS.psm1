@@ -392,11 +392,7 @@ class IntuneMobileAppsBundleMacOS : M365DSCIntuneResourceBase
 
     hidden [void] ValidateBoundParameters()
     {
-        $boundParameters = $this.GetBoundParameters()
-        if ($boundParameters.PackageFileType -eq 'Dmg' -and ($boundParameters.ContainsKey('PreInstallScript') -or $boundParameters.ContainsKey('PostInstallScript')))
-        {
-            throw 'PreInstallScript and PostInstallScript are not supported for Dmg package type.'
-        }
+        $this.AssertPropertyAllowed(@('PreInstallScript', 'PostInstallScript'), 'PackageFileType', @('Pkg'))
     }
 }
 

@@ -140,15 +140,7 @@ class EXOAcceptedDomain : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        if ($this.MatchSubDomains -eq $true -and $this.DomainType -ne 'InternalRelay')
-        {
-            throw 'MatchSubDomains can only be enabled on an InternalRelay domain.'
-        }
-
-        if ($this.OutboundOnly -eq $true -and $this.DomainType -eq 'ExternalRelay')
-        {
-            throw 'OutboundOnly can only be enabled if the DomainType parameter is set to Authoritative or InternalRelay.'
-        }
+        $this.ValidateBoundParameters()
 
         $null = $this.Connect('ExchangeOnline')
 
@@ -168,7 +160,17 @@ class EXOAcceptedDomain : M365DSCResourceBase
 
     [bool] Test()
     {
+        $this.ValidateBoundParameters()
+
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    hidden [void] ValidateBoundParameters()
+    {
+        if ($this.MatchSubDomains)
+        {
+            $this.AssertPropertyAllowed('MatchSubDomains', 'DomainType', @('InternalRelay'))
+        }
     }
 
     [string] Export()

@@ -309,10 +309,7 @@ class IntuneWifiConfigurationPolicyMacOS : M365DSCIntuneResourceBase
 
     hidden [void] ValidateBoundParameters()
     {
-        if ($this.ProxySettings -ne 'automatic' -and -not [System.String]::IsNullOrEmpty($this.ProxyAutomaticConfigurationUrl))
-        {
-            throw 'ProxyAutomaticConfigurationUrl must be empty if ProxySettings is not "automatic".'
-        }
+        $this.AssertPropertyAllowed('ProxyAutomaticConfigurationUrl', 'ProxySettings', @('automatic'))
     }
 
     hidden [System.Object[]] GetExportInstances()
