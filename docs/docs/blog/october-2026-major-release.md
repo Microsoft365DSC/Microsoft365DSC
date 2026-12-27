@@ -4,7 +4,7 @@ date: 2026-10-04
 
 # Microsoft365DSC – October 2026 Major Release (version 2.26.1007.1)
 
-<img src="../images/FabienTschanz.jpg" style="width:75px;border-radius:50%;border:3px solid black;float:left;" />
+![](images/FabienTschanz.jpg){ style="width:75px;border-radius:50%;border:3px solid black;float:left;" }
 <div style="position:inherit;padding-top:15px;"><span style="float:left;padding-left:15px;"><b>by <a href="https://www.linkedin.com/in/fabien-tschanz">Fabien Tschanz</a><br />
 October 4th, 2026</b></span></div>
 

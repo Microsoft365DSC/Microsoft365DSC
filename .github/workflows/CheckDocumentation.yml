@@ -59,8 +59,8 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Install MkDocs
-        run: pip install mkdocs-material mkdocs-include-dir-to-nav mkdocs-rss-plugin
+      - name: Install Zensical
+        run: pip install zensical==0.1.8
 
       - name: Download generated docs
         uses: actions/download-artifact@v8
@@ -68,7 +68,20 @@ jobs:
           name: generated-docs
           path: ./docs
 
-      # Fails on broken links and on menu entries without a page
+      # Zensical does not report menu entries without a page
+      - name: Check menu entries
+        shell: pwsh
+        working-directory: ./docs/docs
+        run: |
+          $navigation = Get-Content -Path ../mkdocs.yml -Raw
+          $menuEntries = [regex]::Matches($navigation, "'([\w/-]+(?:\.md|/))'").ForEach({ $_.Groups[1].Value })
+          $missingPages = $menuEntries | Where-Object -FilterScript { -not (Test-Path -Path $_) }
+          if ($missingPages)
+          {
+              throw "Menu entries without a page: $($missingPages -join ', ')"
+          }
+
+      # Fails on broken links
       - name: Build website
         working-directory: ./docs
-        run: mkdocs build --strict --site-dir ../site
+        run: zensical build --strict
