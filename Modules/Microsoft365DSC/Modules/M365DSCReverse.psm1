@@ -757,7 +757,7 @@ function Start-M365DSCConfigurationExtract
             -Value '0' `
             -Description 'Default Value Used to Ensure a Configuration Data File is Generated'
 
-        $resourcesToProcess = @()
+        $resourceNames = @()
         Initialize-M365DSCResourcesDictionary
 
         $containsConfigurationPolicies = $false
@@ -778,7 +778,7 @@ function Start-M365DSCConfigurationExtract
                     $resourceDefinition = Get-M365DSCResourceDefinition -ResourceName $resourceModule
                     if ($null -ne $resourceDefinition)
                     {
-                        $resourcesToProcess += $resourceDefinition
+                        $resourceNames += $resourceDefinition.Name
                     }
                     else
                     {
@@ -804,8 +804,8 @@ function Start-M365DSCConfigurationExtract
                     -Source "[M365DSCReverse]$resourceModule"
             }
         }
-        $resourcesToProcess = @($resourcesToProcess | Sort-Object -Property Name)
-        Register-M365DSCExportCollectionConsumers -ResourceNames @($resourcesToProcess | ForEach-Object -Process { $_.Name })
+        $resourceNames = @($resourceNames | Sort-Object)
+        Register-M365DSCExportCollectionConsumers -ResourceNames $resourceNames
 
         # If the tenant id is not a GUID, retrieve it based on the organization name
         # Only implemented for public cloud tenants
@@ -830,208 +830,6 @@ function Start-M365DSCConfigurationExtract
         }
 
         Confirm-M365DSCDependencies
-        $partialExportName = $Global:PartialExportFileName
-        $synchronizedHashtable = [System.Collections.Concurrent.ConcurrentDictionary[System.String, System.Object]]::new()
-        [void]$synchronizedHashtable.TryAdd('ResourceCounter', 1)
-        [void]$synchronizedHashtable.TryAdd('ResourcesResult', [System.Collections.Concurrent.ConcurrentDictionary[System.String, System.String]]::new())
-        [void]$synchronizedHashtable.TryAdd('ResourceStatus', [System.Collections.Concurrent.ConcurrentDictionary[System.String, System.String]]::new())
-        [void]$synchronizedHashtable.TryAdd('ResourceErrors', [System.Collections.Concurrent.ConcurrentDictionary[System.String, System.String]]::new())
-        [void]$synchronizedHashtable.TryAdd('ResourceSkips', [System.Collections.Concurrent.ConcurrentDictionary[System.String, System.String]]::new())
-        [void]$synchronizedHashtable.TryAdd('ResourceSkipReasons', [System.Collections.Concurrent.ConcurrentDictionary[System.String, System.String]]::new())
-        [void]$synchronizedHashtable.TryAdd('InstanceCounts', [System.Collections.Concurrent.ConcurrentDictionary[System.String, System.Int32]]::new())
-        [void]$synchronizedHashtable.TryAdd('InstanceErrors', [System.Collections.Concurrent.ConcurrentQueue[System.Collections.Hashtable]]::new())
-        [void]$synchronizedHashtable.TryAdd('BusyWorkers', 0)
-        $resourceDictionary = Get-M365DSCResourcesDictionary
-        $M365DSCStringReplacementMap = Get-M365DSCStringReplacementMap
-        $m365dscModulePath = (Get-Module -Name 'Microsoft365DSC').Path
-        $workQueue = [System.Collections.Concurrent.ConcurrentQueue[System.Object]]::new()
-        $telemetryContext = Get-M365DSCTelemetryContext
-        $exportScriptBlock = {
-            if ($null -eq (Get-Module -Name 'Microsoft365DSC'))
-            {
-                Import-Module -Name $using:m365dscModulePath -DisableNameChecking -ErrorAction Stop
-            }
-            $Global:PartialExportFileName = $using:partialExportName
-            if ($using:Parallel)
-            {
-                $Global:M365DSCSkipDependenciesValidation = $true
-                $Global:M365DSCHostBufferOutput = $true
-                Set-M365DSCStringReplacementMap -Map $using:M365DSCStringReplacementMap
-            }
-            $Global:M365DSCExportInProgress = $true
-            Set-M365DSCResourcesDictionary -DscResourceDictionary $using:resourceDictionary
-            Set-M365DSCTelemetryContext -Context $using:telemetryContext
-            $sharedState = $using:synchronizedHashtable
-            $workQueue = $using:workQueue
-            $exportErrorAction = $using:ErrorActionPreference
-            $VerbosePreference = $using:VerbosePreference
-            [System.Threading.Monitor]::Enter($sharedState)
-            try
-            {
-                $sharedState.BusyWorkers++
-            }
-            finally
-            {
-                [System.Threading.Monitor]::Exit($sharedState)
-            }
-            try
-            {
-                $resource = $null
-                while ($workQueue.TryDequeue([ref] $resource))
-                {
-                    $resourceName = $resource.Name
-                    $mostSecureAuthMethod = ($using:authMethodByResource)[$resourceName]
-
-                    $parameters = @{}
-                    if (-not [System.String]::IsNullOrEmpty($mostSecureAuthMethod))
-                    {
-                        $parameters = ([System.Collections.Hashtable]($using:authParametersByMethod)[$mostSecureAuthMethod]).Clone()
-                    }
-
-                    [System.Threading.Monitor]::Enter($sharedState)
-                    try
-                    {
-                        $counter = $sharedState.ResourceCounter++
-                    }
-                    finally
-                    {
-                        [System.Threading.Monitor]::Exit($sharedState)
-                    }
-                    Write-M365DSCHost -Message "[$counter/$($using:resourcesToProcess.Count)] Extracting [" -DeferWrite
-                    Write-M365DSCHost -Message $resourceName -ForegroundColor Green -DeferWrite
-                    Write-M365DSCHost -Message '] using {' -DeferWrite
-                    Write-M365DSCHost -Message $mostSecureAuthMethod -ForegroundColor Cyan -DeferWrite
-                    Write-M365DSCHost -Message '}...' -DeferWrite
-                    $exportString = [System.Text.StringBuilder]::new()
-                    if ($using:GenerateInfo)
-                    {
-                        $exportString.Append("`r`n        # For information on how to use this resource, please refer to:`r`n") | Out-Null
-                        $exportString.Append("        # https://github.com/microsoft/Microsoft365DSC/wiki/$($resource.Name)`r`n") | Out-Null
-                    }
-
-                    # Check if filters for the current resource were specified.
-                    $resourceFilter = $null
-                    $resourceFilters = @($null)
-                    if ($null -ne $using:Filters -and ($using:Filters).Keys.Where({ $_ -eq $resourceName }))
-                    {
-                        $filterExists = Test-M365DSCResourceProperty -ResourceName $resourceName -PropertyName 'Filter'
-                        $resourceFilter = ($using:Filters).$resourceName
-                        if ($filterExists)
-                        {
-                            if (@($resourceFilter).Count -gt 0)
-                            {
-                                $resourceFilters = @($resourceFilter)
-                            }
-                        }
-                        elseif ($null -ne $resourceFilter)
-                        {
-                            Write-M365DSCHost -Message "    `r`n$($Global:M365DSCEmojiYellowCircle) You specified a filter for resource {$resourceName} but it doesn't support filters. Filter will be ignored and all instances of the resource will be captured." -ForegroundColor DarkYellow -CommitWrite
-                        }
-                    }
-
-                    # Check whether the resource's export supports -SubscriptionId.
-                    $supportsSubscriptionId = Test-M365DSCResourceProperty -ResourceName $resourceName -PropertyName 'SubscriptionId'
-
-                    if ($supportsSubscriptionId -and -not [System.String]::IsNullOrEmpty($using:SubscriptionId))
-                    {
-                        $parameters.Add('SubscriptionId', $using:SubscriptionId)
-                    }
-
-                    $Global:M365DSCExportInstanceTally = 0
-                    $Global:M365DSCExportInstanceErrors = [System.Collections.Generic.List[System.Collections.Hashtable]]::new()
-                    $Global:M365DSCExportResourceSkipMessage = $null
-                    $Global:M365DSCExportResourceSkipReason = $null
-                    $previousErrorActionPreference = $Global:ErrorActionPreference
-                    try
-                    {
-                        # The resource classes only see the global preference
-                        $Global:ErrorActionPreference = 'Stop'
-                        foreach ($filterEntry in $resourceFilters)
-                        {
-                            $exportParameters = $parameters.Clone()
-                            if ($null -ne $filterEntry)
-                            {
-                                $exportParameters['Filter'] = [System.String] $filterEntry
-                            }
-                            $exportOutput = Invoke-M365DSCResourceMethod -ResourceName $resourceName -MethodName 'Export' -Parameters $exportParameters
-                            $exportString.Append($exportOutput) | Out-Null
-                        }
-                        [void]$sharedState.ResourcesResult.TryAdd($resourceName, $exportString.ToString())
-                        $resourceStatus = 'Succeeded'
-                        if ($Global:M365DSCExportInstanceErrors.Count -gt 0)
-                        {
-                            $resourceStatus = 'PartiallySucceeded'
-                        }
-                        if ($null -ne $Global:M365DSCExportResourceSkipMessage)
-                        {
-                            $resourceStatus = 'Skipped'
-                            [void]$sharedState.ResourceSkips.TryAdd($resourceName, $Global:M365DSCExportResourceSkipMessage)
-                            $skipReason = $Global:M365DSCExportResourceSkipReason
-                            if ([System.String]::IsNullOrEmpty($skipReason))
-                            {
-                                $skipReason = Get-M365DSCExportSkipReason -Message $Global:M365DSCExportResourceSkipMessage
-                            }
-                            [void]$sharedState.ResourceSkipReasons.TryAdd($resourceName, $skipReason)
-                        }
-                        [void]$sharedState.ResourceStatus.TryAdd($resourceName, $resourceStatus)
-                    }
-                    catch
-                    {
-                        Write-M365DSCHost -Message "$($Global:M365DSCEmojiRedX)`r`n    An error occurred while exporting resource {$resourceName}: $($_.Exception.Message)" -ForegroundColor Red -CommitWrite
-                        [void]$sharedState.ResourceStatus.TryAdd($resourceName, 'Failed')
-                        [void]$sharedState.ResourceErrors.TryAdd($resourceName, $_.Exception.Message)
-                        if ($exportErrorAction -eq 'Stop')
-                        {
-                            throw $_
-                        }
-                    }
-                    finally
-                    {
-                        $Global:ErrorActionPreference = $previousErrorActionPreference
-                        [void]$sharedState.InstanceCounts.TryAdd($resourceName, $Global:M365DSCExportInstanceTally)
-                        $Global:M365DSCExportInstanceTally = $null
-                        foreach ($instanceError in $Global:M365DSCExportInstanceErrors)
-                        {
-                            $sharedState.InstanceErrors.Enqueue($instanceError)
-                        }
-                        $Global:M365DSCExportInstanceErrors = $null
-                        $Global:M365DSCExportInstanceFailureMessage = $null
-                        $Global:M365DSCExportResourceSkipMessage = $null
-                        $Global:M365DSCExportResourceSkipReason = $null
-                        Complete-M365DSCHostLine
-                        Complete-M365DSCExportCollectionConsumer -ResourceName $resourceName
-                    }
-                }
-            }
-            finally
-            {
-                [System.Threading.Monitor]::Enter($sharedState)
-                try
-                {
-                    $sharedState.BusyWorkers--
-                }
-                finally
-                {
-                    [System.Threading.Monitor]::Exit($sharedState)
-                }
-            }
-
-            # ExchangeOnlineManagement references each connection's runspace until it is disconnected.
-            # Disconnecting while another worker runs Exchange cmdlets breaks that worker.
-            if ($using:Parallel -and $null -ne (Get-Module -Name 'ExchangeOnlineManagement'))
-            {
-                while ($sharedState.BusyWorkers -gt 0)
-                {
-                    Start-Sleep -Milliseconds 250
-                }
-                $loadedModuleFolders = @(Get-Module).ModuleBase
-                $ownConnections = @(Get-ConnectionInformation -ErrorAction SilentlyContinue | Where-Object -FilterScript { $loadedModuleFolders -contains $_.ModuleName })
-                foreach ($connection in $ownConnections)
-                {
-                    Disconnect-ExchangeOnline -ConnectionId $connection.ConnectionId -Confirm:$false -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
-                }
-            }
-        }
 
         if ($containsConfigurationPolicies -and -not [System.String]::IsNullOrEmpty($configurationPolicyAuthMethod))
         {
@@ -1073,61 +871,38 @@ function Start-M365DSCConfigurationExtract
             }
         }
 
-        if ($Parallel)
-        {
-            if ($Workloads.Count -eq 0 -and $resourcesToProcess.Count -gt 0)
-            {
-                $Workloads = Get-M365DSCWorkloadForResource -ResourceName $resourcesToProcess.Name
-            }
-
-            $queuedResources = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
-            foreach ($workload in $Workloads)
-            {
-                foreach ($resource in ($resourcesToProcess | Where-Object -Property Name -Like "$workload*"))
-                {
-                    if ($queuedResources.Add($resource.Name))
-                    {
-                        $workQueue.Enqueue($resource)
-                    }
-                }
-            }
-
-            foreach ($resource in $resourcesToProcess)
-            {
-                if ($queuedResources.Add($resource.Name))
-                {
-                    $workQueue.Enqueue($resource)
-                }
-            }
-
-            # Each worker imports the module once and processes resources of all workloads.
-            $workerCount = [System.Math]::Max(1, [System.Math]::Min($ThrottleLimit, $workQueue.Count))
-            Write-M365DSCHost -Message "Starting export in parallel mode for workloads {$($Workloads -join ', ')} with $workerCount workers. Initialization may take a while..."
-            1..$workerCount | Invoke-Parallel -ScriptBlock $exportScriptBlock -ThrottleLimit $workerCount
+        $queueParameters = @{
+            ResourceNames                  = $resourceNames
+            AuthenticationMethodByResource = $authMethodByResource
+            AuthenticationParameters       = $authParametersByMethod
+            Filters                        = $Filters
+            SubscriptionId                 = $SubscriptionId
+            GenerateInfo                   = $GenerateInfo
+            Workloads                      = $Workloads
+            Parallel                       = $Parallel
+            ThrottleLimit                  = $ThrottleLimit
+            StopOnError                    = $ErrorActionPreference -eq 'Stop'
         }
-        else
-        {
-            Write-M365DSCHost -Message 'Starting export in sequential mode...'
-            foreach ($resource in $resourcesToProcess)
-            {
-                $workQueue.Enqueue($resource)
-            }
-            $exportScriptBlock = [ScriptBlock]::Create($exportScriptBlock.ToString().Replace('$using:', '$'))
-            . $exportScriptBlock
-        }
+        $exportResults = @(Invoke-M365DSCExportQueue @queueParameters | Sort-Object -Property Name)
 
-        $Global:M365DSCExportResourceInstancesCount = [System.Int32]($synchronizedHashtable.InstanceCounts.Values | Measure-Object -Sum).Sum
-        $Global:M365DSCExportResourceTypes = @($synchronizedHashtable.ResourceStatus.Keys | Sort-Object)
-        $synchronizedHashtable['SuccessfulResources'] = @($synchronizedHashtable.ResourceStatus.Values | Where-Object -FilterScript { $_ -eq 'Succeeded' }).Count
-        $synchronizedHashtable['PartiallySucceededResources'] = @($synchronizedHashtable.ResourceStatus.Values | Where-Object -FilterScript { $_ -eq 'PartiallySucceeded' }).Count
-        $synchronizedHashtable['FailedResources'] = @($synchronizedHashtable.ResourceStatus.Values | Where-Object -FilterScript { $_ -eq 'Failed' }).Count
-        $notExportedResources += $synchronizedHashtable.ResourceSkips.Keys
+        $successfulResults = @($exportResults | Where-Object -Property Status -EQ 'Succeeded')
+        $partialResults = @($exportResults | Where-Object -Property Status -EQ 'PartiallySucceeded')
+        $failedResults = @($exportResults | Where-Object -Property Status -EQ 'Failed')
+        $skippedResults = @($exportResults | Where-Object -Property Status -EQ 'Skipped')
 
-        foreach ($resource in $($synchronizedHashtable.ResourcesResult.Keys | Sort-Object))
+        $Global:M365DSCExportResourceInstancesCount = [System.Int32]($exportResults | Measure-Object -Property InstanceCount -Sum).Sum
+        $instanceErrors = @()
+        foreach ($exportResult in $exportResults)
         {
-            [void]$DSCContent.Append($synchronizedHashtable.ResourcesResult[$resource])
+            $Global:M365DSCExportResourceTypes += $exportResult.Name
+            $instanceErrors += $exportResult.InstanceErrors
+            [void]$DSCContent.Append($exportResult.Content)
+            $exportResult.Content = $null
         }
-        $synchronizedHashtable.ResourcesResult.Clear()
+        foreach ($skippedResult in $skippedResults)
+        {
+            $notExportedResources += $skippedResult.Name
+        }
 
         # Post-process: inject DependsOn declarations and generate stub blocks
         if ($IncludeDependencies.IsPresent)
@@ -1191,11 +966,11 @@ function Start-M365DSCConfigurationExtract
         Write-M365DSCHost -Message '} for {' -DeferWrite
         Write-M365DSCHost -Message "$($Global:M365DSCExportResourceInstancesCount) instances" -DeferWrite -ForegroundColor Magenta
         Write-M365DSCHost -Message '}' -CommitWrite
-        Write-M365DSCHost -Message "Successful exports: {$($synchronizedHashtable.SuccessfulResources)}"
-        Write-M365DSCHost -Message "Partially successful exports: {$($synchronizedHashtable.PartiallySucceededResources)}"
-        Write-M365DSCHost -Message "Failed exports: {$($synchronizedHashtable.FailedResources)}"
+        Write-M365DSCHost -Message "Successful exports: {$($successfulResults.Count)}"
+        Write-M365DSCHost -Message "Partially successful exports: {$($partialResults.Count)}"
+        Write-M365DSCHost -Message "Failed exports: {$($failedResults.Count)}"
         Write-M365DSCHost -Message "Resources not exported: {$($notExportedResources.Count)}"
-        if ($synchronizedHashtable.FailedResources -gt 0 -or $synchronizedHashtable.InstanceErrors.Count -gt 0)
+        if ($failedResults.Count -gt 0 -or $instanceErrors.Count -gt 0)
         {
             $Message = "$($Global:M365DSCEmojiRedX) Export completed with errors."
             Write-M365DSCHost -Message $Message -ForegroundColor Red
@@ -1257,9 +1032,8 @@ function Start-M365DSCConfigurationExtract
         }
 
         #region Copy Downloaded files back into output folder
-        $spoAppStatus = $null
-        if ($synchronizedHashtable.ResourceStatus.TryGetValue('SPOApp', [ref] $spoAppStatus) -and `
-                $spoAppStatus -in @('Succeeded', 'PartiallySucceeded'))
+        $spoAppResult = $exportResults | Where-Object -Property Name -EQ 'SPOApp'
+        if ($spoAppResult.Status -in @('Succeeded', 'PartiallySucceeded'))
         {
             try
             {
@@ -1352,41 +1126,38 @@ function Start-M365DSCConfigurationExtract
         }
 
         # Only remove the partial export file if no resources failed
-        $removePartialFile = $synchronizedHashtable.FailedResources -eq 0
+        $removePartialFile = $failedResults.Count -eq 0
         Close-M365DSCPartialExport -FileName $Global:PartialExportFileName -RemoveFile:$removePartialFile
 
         if ($WithStatistics)
         {
             $failedResources = @()
-            foreach ($resourceError in $synchronizedHashtable.ResourceErrors.GetEnumerator())
+            foreach ($failedResult in $failedResults)
             {
                 $failedResources += @{
-                    ResourceName = $resourceError.Key
-                    Message      = $resourceError.Value
+                    ResourceName = $failedResult.Name
+                    Message      = $failedResult.ErrorRecord.Exception.Message
                 }
             }
-            foreach ($instanceError in $synchronizedHashtable.InstanceErrors)
-            {
-                $failedResources += $instanceError
-            }
+            $failedResources += $instanceErrors
 
             $skippedResources = @()
-            foreach ($resourceSkip in $synchronizedHashtable.ResourceSkips.GetEnumerator())
+            foreach ($skippedResult in $skippedResults)
             {
                 $skippedResources += @{
-                    ResourceName = $resourceSkip.Key
-                    Message      = $resourceSkip.Value
-                    Reason       = $synchronizedHashtable.ResourceSkipReasons[$resourceSkip.Key]
+                    ResourceName = $skippedResult.Name
+                    Message      = $skippedResult.SkipMessage
+                    Reason       = $skippedResult.SkipReason
                 }
             }
 
             @{
                 ExportDurationInSeconds        = $timeTaken.TotalSeconds
-                ExportedResourceCount          = $synchronizedHashtable.SuccessfulResources
-                PartiallyExportedResourceCount = $synchronizedHashtable.PartiallySucceededResources
-                FailedResourceCount            = $synchronizedHashtable.FailedResources
+                ExportedResourceCount          = $successfulResults.Count
+                PartiallyExportedResourceCount = $partialResults.Count
+                FailedResourceCount            = $failedResults.Count
                 SkippedResourceCount           = $skippedResources.Count
-                TotalResourceCount             = $synchronizedHashtable.ResourceStatus.Count
+                TotalResourceCount             = $exportResults.Count
                 FailedResources                = @($failedResources | Sort-Object -Property { $_.ResourceName }, { $_.InstanceName })
                 SkippedResources               = @($skippedResources | Sort-Object -Property { $_.ResourceName })
             }
@@ -1410,6 +1181,445 @@ function Start-M365DSCConfigurationExtract
     }
 }
 
+<#
+.SYNOPSIS
+    Exports one resource and returns the result.
+
+.DESCRIPTION
+    Runs the export of a resource once per filter and returns an object with the status, the content and the errors.
+    The status is Succeeded, PartiallySucceeded, Skipped or Failed. An error of the resource is part of the result and is not thrown.
+
+.PARAMETER ResourceName
+    Specifies the name of the resource.
+
+.PARAMETER AuthenticationMethod
+    Specifies the name of the authentication method that is shown in the progress line.
+
+.PARAMETER AuthenticationParameters
+    Specifies the authentication parameters of the resource.
+
+.PARAMETER Filters
+    Specifies the filters of the export by resource name.
+
+.PARAMETER SubscriptionId
+    Specifies the Azure subscription for resources that support it.
+
+.PARAMETER GenerateInfo
+    Specifies whether a link to the documentation is written above the resource.
+
+.PARAMETER Position
+    Specifies the position of the resource in the export.
+
+.PARAMETER Total
+    Specifies the number of resources in the export.
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.Management.Automation.PSCustomObject
+#>
+function Export-M365DSCResource
+{
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.PSCustomObject])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ResourceName,
+
+        [Parameter()]
+        [System.String]
+        $AuthenticationMethod,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $AuthenticationParameters,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $Filters,
+
+        [Parameter()]
+        [System.String]
+        $SubscriptionId,
+
+        [Parameter()]
+        [System.Boolean]
+        $GenerateInfo,
+
+        [Parameter(Mandatory = $true)]
+        [System.Int32]
+        $Position,
+
+        [Parameter(Mandatory = $true)]
+        [System.Int32]
+        $Total
+    )
+
+    Write-M365DSCHost -Message "[$Position/$Total] Extracting [" -DeferWrite
+    Write-M365DSCHost -Message $ResourceName -ForegroundColor Green -DeferWrite
+    Write-M365DSCHost -Message '] using {' -DeferWrite
+    Write-M365DSCHost -Message $AuthenticationMethod -ForegroundColor Cyan -DeferWrite
+    Write-M365DSCHost -Message '}...' -DeferWrite
+
+    $content = [System.Text.StringBuilder]::new()
+    if ($GenerateInfo)
+    {
+        [void]$content.Append("`r`n        # For information on how to use this resource, please refer to:`r`n")
+        [void]$content.Append("        # https://github.com/microsoft/Microsoft365DSC/wiki/$ResourceName`r`n")
+    }
+
+    $resourceFilters = @($null)
+    if ($null -ne $Filters -and $null -ne $Filters[$ResourceName])
+    {
+        if (-not (Test-M365DSCResourceProperty -ResourceName $ResourceName -PropertyName 'Filter'))
+        {
+            Write-M365DSCHost -Message "    `r`n$($Global:M365DSCEmojiYellowCircle) You specified a filter for resource {$ResourceName} but it doesn't support filters. Filter will be ignored and all instances of the resource will be captured." -ForegroundColor DarkYellow -CommitWrite
+        }
+        elseif (@($Filters[$ResourceName]).Count -gt 0)
+        {
+            $resourceFilters = @($Filters[$ResourceName])
+        }
+    }
+
+    $parameters = $AuthenticationParameters.Clone()
+    if (-not [System.String]::IsNullOrEmpty($SubscriptionId) -and
+        (Test-M365DSCResourceProperty -ResourceName $ResourceName -PropertyName 'SubscriptionId'))
+    {
+        $parameters.Add('SubscriptionId', $SubscriptionId)
+    }
+
+    $result = [PSCustomObject]@{
+        Name           = $ResourceName
+        Status         = 'Succeeded'
+        Content        = $null
+        ErrorRecord    = $null
+        SkipMessage    = $null
+        SkipReason     = $null
+        InstanceCount  = 0
+        InstanceErrors = @()
+    }
+
+    # The resource classes report their instances, errors and skips in these global variables
+    $Global:M365DSCExportInstanceTally = 0
+    $Global:M365DSCExportInstanceErrors = [System.Collections.Generic.List[System.Collections.Hashtable]]::new()
+    $Global:M365DSCExportResourceSkipMessage = $null
+    $Global:M365DSCExportResourceSkipReason = $null
+    $previousErrorActionPreference = $Global:ErrorActionPreference
+    try
+    {
+        # The resource classes only see the global preference
+        $Global:ErrorActionPreference = 'Stop'
+        foreach ($resourceFilter in $resourceFilters)
+        {
+            $exportParameters = $parameters.Clone()
+            if ($null -ne $resourceFilter)
+            {
+                $exportParameters['Filter'] = [System.String] $resourceFilter
+            }
+            $exportOutput = Invoke-M365DSCResourceMethod -ResourceName $ResourceName -MethodName 'Export' -Parameters $exportParameters
+            [void]$content.Append($exportOutput)
+        }
+        $result.Content = $content.ToString()
+
+        if ($null -ne $Global:M365DSCExportResourceSkipMessage)
+        {
+            $result.Status = 'Skipped'
+            $result.SkipMessage = $Global:M365DSCExportResourceSkipMessage
+            $result.SkipReason = $Global:M365DSCExportResourceSkipReason
+            if ([System.String]::IsNullOrEmpty($result.SkipReason))
+            {
+                $result.SkipReason = Get-M365DSCExportSkipReason -Message $result.SkipMessage
+            }
+        }
+        elseif ($Global:M365DSCExportInstanceErrors.Count -gt 0)
+        {
+            $result.Status = 'PartiallySucceeded'
+        }
+    }
+    catch
+    {
+        Write-M365DSCHost -Message "$($Global:M365DSCEmojiRedX)`r`n    An error occurred while exporting resource {$ResourceName}: $($_.Exception.Message)" -ForegroundColor Red -CommitWrite
+        $result.Status = 'Failed'
+        $result.ErrorRecord = $_
+    }
+    finally
+    {
+        $Global:ErrorActionPreference = $previousErrorActionPreference
+        $result.InstanceCount = $Global:M365DSCExportInstanceTally
+        $result.InstanceErrors = $Global:M365DSCExportInstanceErrors.ToArray()
+        $Global:M365DSCExportInstanceTally = $null
+        $Global:M365DSCExportInstanceErrors = $null
+        $Global:M365DSCExportInstanceFailureMessage = $null
+        $Global:M365DSCExportResourceSkipMessage = $null
+        $Global:M365DSCExportResourceSkipReason = $null
+        $null = Complete-M365DSCHostLine
+        $null = Complete-M365DSCExportCollectionConsumer -ResourceName $ResourceName
+    }
+
+    return $result
+}
+
+<#
+.SYNOPSIS
+    Exports a list of resources one after the other or in parallel.
+
+.DESCRIPTION
+    Returns one result of Export-M365DSCResource per resource. In parallel mode, every worker imports the
+    module once and processes resources of all workloads.
+
+.PARAMETER ResourceNames
+    Specifies the names of the resources to export.
+
+.PARAMETER AuthenticationMethodByResource
+    Specifies the authentication method of every resource.
+
+.PARAMETER AuthenticationParameters
+    Specifies the authentication parameters of every authentication method.
+
+.PARAMETER Filters
+    Specifies the filters of the export by resource name.
+
+.PARAMETER SubscriptionId
+    Specifies the Azure subscription for resources that support it.
+
+.PARAMETER GenerateInfo
+    Specifies whether a link to the documentation is written above every resource.
+
+.PARAMETER Workloads
+    Specifies the workloads in the order in which they are exported in parallel mode.
+
+.PARAMETER Parallel
+    Specifies whether the resources are exported in parallel.
+
+.PARAMETER ThrottleLimit
+    Specifies the maximum number of workers in parallel mode.
+
+.PARAMETER StopOnError
+    Specifies whether the error of the first failed resource is thrown.
+
+.FUNCTIONALITY
+    Private
+
+.OUTPUTS
+    System.Management.Automation.PSCustomObject[]
+#>
+function Invoke-M365DSCExportQueue
+{
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.PSCustomObject[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [System.String[]]
+        $ResourceNames,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $AuthenticationMethodByResource,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $AuthenticationParameters,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $Filters,
+
+        [Parameter()]
+        [System.String]
+        $SubscriptionId,
+
+        [Parameter()]
+        [System.Boolean]
+        $GenerateInfo,
+
+        [Parameter()]
+        [System.String[]]
+        $Workloads,
+
+        [Parameter()]
+        [System.Boolean]
+        $Parallel,
+
+        [Parameter()]
+        [System.Int32]
+        $ThrottleLimit,
+
+        [Parameter()]
+        [System.Boolean]
+        $StopOnError
+    )
+
+    $orderedNames = [System.Collections.Generic.List[System.String]]::new()
+    if ($Parallel)
+    {
+        if ($Workloads.Count -eq 0 -and $ResourceNames.Count -gt 0)
+        {
+            $Workloads = Get-M365DSCWorkloadForResource -ResourceName $ResourceNames
+        }
+        foreach ($workload in $Workloads)
+        {
+            foreach ($resourceName in $ResourceNames)
+            {
+                if ($resourceName -like "$workload*" -and -not $orderedNames.Contains($resourceName))
+                {
+                    $orderedNames.Add($resourceName)
+                }
+            }
+        }
+    }
+    foreach ($resourceName in $ResourceNames)
+    {
+        if (-not $orderedNames.Contains($resourceName))
+        {
+            $orderedNames.Add($resourceName)
+        }
+    }
+
+    $workQueue = [System.Collections.Concurrent.ConcurrentQueue[System.Collections.Hashtable]]::new()
+    foreach ($resourceName in $orderedNames)
+    {
+        $workItem = @{
+            ResourceName             = $resourceName
+            AuthenticationMethod     = $AuthenticationMethodByResource[$resourceName]
+            AuthenticationParameters = @{}
+            Filters                  = $Filters
+            SubscriptionId           = $SubscriptionId
+            GenerateInfo             = $GenerateInfo
+            Position                 = $workQueue.Count + 1
+            Total                    = $orderedNames.Count
+        }
+        if (-not [System.String]::IsNullOrEmpty($workItem.AuthenticationMethod))
+        {
+            $workItem.AuthenticationParameters = $AuthenticationParameters[$workItem.AuthenticationMethod]
+        }
+        $workQueue.Enqueue($workItem)
+    }
+
+    $results = [System.Collections.Concurrent.ConcurrentQueue[System.Object]]::new()
+    if (-not $Parallel)
+    {
+        Write-M365DSCHost -Message 'Starting export in sequential mode...'
+        $workItem = $null
+        while ($workQueue.TryDequeue([ref] $workItem))
+        {
+            $result = Export-M365DSCResource @workItem
+            $results.Enqueue($result)
+            if ($StopOnError -and $result.Status -eq 'Failed')
+            {
+                throw $result.ErrorRecord
+            }
+        }
+        return $results.ToArray()
+    }
+
+    $modulePath = (Get-Module -Name 'Microsoft365DSC').Path
+    $partialExportFileName = $Global:PartialExportFileName
+    $resourceDictionary = Get-M365DSCResourcesDictionary
+    $stringReplacementMap = Get-M365DSCStringReplacementMap
+    $telemetryContext = Get-M365DSCTelemetryContext
+    $sharedState = [System.Collections.Hashtable]::Synchronized(@{ BusyWorkers = 0 })
+    $workerScriptBlock = {
+        if ($null -eq (Get-Module -Name 'Microsoft365DSC'))
+        {
+            Import-Module -Name $using:modulePath -DisableNameChecking -ErrorAction Stop
+        }
+        $Global:PartialExportFileName = $using:partialExportFileName
+        $Global:M365DSCSkipDependenciesValidation = $true
+        $Global:M365DSCHostBufferOutput = $true
+        $Global:M365DSCExportInProgress = $true
+        Set-M365DSCStringReplacementMap -Map $using:stringReplacementMap
+        Set-M365DSCResourcesDictionary -DscResourceDictionary $using:resourceDictionary
+        Set-M365DSCTelemetryContext -Context $using:telemetryContext
+        $VerbosePreference = $using:VerbosePreference
+        $workQueue = $using:workQueue
+        $results = $using:results
+        $sharedState = $using:sharedState
+
+        [System.Threading.Monitor]::Enter($sharedState.SyncRoot)
+        try
+        {
+            $sharedState.BusyWorkers++
+        }
+        finally
+        {
+            [System.Threading.Monitor]::Exit($sharedState.SyncRoot)
+        }
+        try
+        {
+            $workItem = $null
+            while ($workQueue.TryDequeue([ref] $workItem))
+            {
+                $result = Export-M365DSCResource @workItem
+                $results.Enqueue($result)
+                if ($using:StopOnError -and $result.Status -eq 'Failed')
+                {
+                    throw $result.ErrorRecord
+                }
+            }
+        }
+        finally
+        {
+            [System.Threading.Monitor]::Enter($sharedState.SyncRoot)
+            try
+            {
+                $sharedState.BusyWorkers--
+            }
+            finally
+            {
+                [System.Threading.Monitor]::Exit($sharedState.SyncRoot)
+            }
+        }
+
+        # ExchangeOnlineManagement references each connection's runspace until it is disconnected.
+        # Disconnecting while another worker runs Exchange cmdlets breaks that worker.
+        if ($null -ne (Get-Module -Name 'ExchangeOnlineManagement'))
+        {
+            while ($sharedState.BusyWorkers -gt 0)
+            {
+                Start-Sleep -Milliseconds 250
+            }
+            $loadedModuleFolders = @(Get-Module).ModuleBase
+            $ownConnections = @(Get-ConnectionInformation -ErrorAction SilentlyContinue | Where-Object -FilterScript { $loadedModuleFolders -contains $_.ModuleName })
+            foreach ($connection in $ownConnections)
+            {
+                Disconnect-ExchangeOnline -ConnectionId $connection.ConnectionId -Confirm:$false -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            }
+        }
+    }
+
+    $workerCount = [System.Math]::Max(1, [System.Math]::Min($ThrottleLimit, $workQueue.Count))
+    Write-M365DSCHost -Message "Starting export in parallel mode for workloads {$($Workloads -join ', ')} with $workerCount workers. Initialization may take a while..."
+    $null = 1..$workerCount | Invoke-Parallel -ScriptBlock $workerScriptBlock -ThrottleLimit $workerCount
+
+    return $results.ToArray()
+}
+
+<#
+.SYNOPSIS
+    Resets everything that is kept for the duration of an export.
+
+.DESCRIPTION
+    Runs before and after an export so that no data of one tenant is used in the export of another one.
+
+.FUNCTIONALITY
+    Private
+#>
+function Reset-M365DSCExportState
+{
+    [CmdletBinding()]
+    param()
+
+    [Microsoft365DSC.Relations.ExportInstanceNames]::Reset()
+    [Microsoft365DSC.Relations.ExportRelationSession]::Reset()
+    Reset-M365DSCExportCollectionCache
+    Reset-M365DSCConnectionFailureCache
+    Set-M365DSCStringReplacementMap -Clear
+}
 <#
 .SYNOPSIS
     Adds a PSCredential parameter to the generated configuration.
@@ -1931,15 +2141,11 @@ function Export-M365DSCConfiguration
 
     # Initialize the relation assembly and reset its state for this export session
     Initialize-M365DSCDllLoader -ErrorAction Stop
-    [Microsoft365DSC.Relations.ExportInstanceNames]::Reset()
+    Reset-M365DSCExportState
     Initialize-M365DSCExportCollectionCache
-    Reset-M365DSCConnectionFailureCache
-
-    Set-M365DSCStringReplacementMap -Clear
     Clear-ConfigurationDataContent
 
     # Track cross-resource relations only when the caller asked for DependsOn output.
-    [Microsoft365DSC.Relations.ExportRelationSession]::Reset()
     if ($IncludeDependencies.IsPresent)
     {
         $null = New-M365DSCExportRelationSession
@@ -2068,12 +2274,7 @@ function Export-M365DSCConfiguration
     }
     finally
     {
-        # Release the export-scoped state
-        [Microsoft365DSC.Relations.ExportInstanceNames]::Reset()
-        [Microsoft365DSC.Relations.ExportRelationSession]::Reset()
-        Reset-M365DSCExportCollectionCache
-        Reset-M365DSCConnectionFailureCache
-        Set-M365DSCStringReplacementMap -Clear
+        Reset-M365DSCExportState
         $Global:M365DSCExportInProgress = $false
         $Global:ProgressPreference = $previousProgressPreference
     }
@@ -2348,6 +2549,7 @@ function Send-M365DSCPushNotification
 Export-ModuleMember -Function @(
     'Start-M365DSCConfigurationExtract',
     'Export-M365DSCConfiguration',
+    'Export-M365DSCResource',
     'Get-AllSPOPackages',
     'Get-M365DSCConfigurationConflict',
     'Send-M365DSCPushNotification'
