@@ -189,7 +189,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Remove the Policy in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOQuarantinePolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Remove-QuarantinePolicy -Exactly 1
+                Should -Invoke -CommandName Remove-QuarantinePolicy -Exactly 1 -ParameterFilter { $Confirm -eq $false }
             }
         }
 

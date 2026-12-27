@@ -3182,6 +3182,10 @@ function Remove-MailboxIRMAccess
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm,
+
+        [Parameter()]
         [System.Object]
         $User,
 
@@ -12756,6 +12760,10 @@ function Remove-QuarantinePolicy
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm,
+
+        [Parameter()]
         [System.Object]
         $Identity,
 
@@ -12818,6 +12826,10 @@ function Remove-ReportSubmissionPolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm,
+
         [Parameter()]
         [System.Object]
         $Identity

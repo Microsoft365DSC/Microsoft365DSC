@@ -121,7 +121,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOMailboxIRMAccess' -Property $testParams).Set()
-                Should -Invoke -CommandName Remove-MailboxIRMAccess -Exactly 1
+                Should -Invoke -CommandName Remove-MailboxIRMAccess -Exactly 1 -ParameterFilter { $Confirm -eq $false }
             }
         }
 

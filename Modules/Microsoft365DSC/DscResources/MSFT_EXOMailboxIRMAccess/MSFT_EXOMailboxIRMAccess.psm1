@@ -140,7 +140,7 @@ class EXOMailboxIRMAccess : M365DSCResourceBase
         {
             Write-Verbose -Message "Removing the Exchange Online Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"
             $setParameters.Remove('AccessLevel') | Out-Null
-            Remove-MailboxIRMAccess @SetParameters
+            Remove-MailboxIRMAccess @SetParameters -Confirm:$false
         }
     }
 

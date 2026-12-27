@@ -264,7 +264,7 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentReportSubmissionPolicy.Ensure -eq 'Present')
         {
             Write-Verbose -Message 'Removing the Exchange Online Report Submission Policy'
-            Remove-ReportSubmissionPolicy -Identity 'DefaultReportSubmissionPolicy'
+            Remove-ReportSubmissionPolicy -Identity 'DefaultReportSubmissionPolicy' -Confirm:$false
         }
     }
 

@@ -328,7 +328,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $null -ne $QuarantinePolicy)
         {
             Write-Verbose -Message "Removing QuarantinePolicy $($this.Identity)"
-            Remove-QuarantinePolicy -Identity $this.Identity
+            Remove-QuarantinePolicy -Identity $this.Identity -Confirm:$false
         }
     }
 
