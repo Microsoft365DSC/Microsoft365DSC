@@ -155,52 +155,8 @@ class AADCrossTenantAccessPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $i = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $params = @{
-                IsSingleInstance = 'Yes'
-                Ensure           = 'Present'
-            }
-
-            $Results = $this.GetForExport($Params)
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential
-
-            [void]$dscContent.Append($currentDSCBlock)
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            $i++
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'MicrosoftGraph'
     }
 }

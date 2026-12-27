@@ -209,6 +209,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'PlacesTenantSettings' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName 'Get-PlacesSettings' -Exactly 2
+                Should -Invoke -ModuleName '_Shared' -CommandName 'Save-M365DSCPartialExport' -Exactly 1
             }
         }
     }

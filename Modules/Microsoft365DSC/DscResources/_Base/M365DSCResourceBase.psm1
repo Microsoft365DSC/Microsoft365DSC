@@ -1602,9 +1602,14 @@ class M365DSCResourceBase
         throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetWorkload() or Export().")
     }
 
-    # Returns the objects to export.
+    # Returns the objects to export. Get() reads a single instance resource that does not override this method.
     hidden [System.Object[]] GetExportInstances()
     {
+        if ($this._info.Meta.ContainsKey('IsSingleInstance'))
+        {
+            return @($null)
+        }
+
         throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetExportInstances() or Export().")
     }
 
@@ -1641,22 +1646,31 @@ class M365DSCResourceBase
             return ''
         }
 
-        Write-M365DSCHost -Message "`r`n" -DeferWrite
+        $isSingleInstance = $this._info.Meta.ContainsKey('IsSingleInstance')
+        if (-not $isSingleInstance)
+        {
+            Write-M365DSCHost -Message "`r`n" -DeferWrite
+        }
+
         $dscContent = [System.Text.StringBuilder]::new()
         $position = 1
         foreach ($instance in $Instances)
         {
-            $exportKey = $this.GetExportKey($instance)
-            $instanceName = $exportKey.DisplayName
-            if ([System.String]::IsNullOrEmpty($instanceName))
+            $exportKey = @{ IsSingleInstance = 'Yes' }
+            if (-not $isSingleInstance)
             {
-                $instanceName = $instance.displayName
+                $exportKey = $this.GetExportKey($instance)
+                $instanceName = $exportKey.DisplayName
+                if ([System.String]::IsNullOrEmpty($instanceName))
+                {
+                    $instanceName = $instance.displayName
+                }
+                if ([System.String]::IsNullOrEmpty($instanceName))
+                {
+                    $instanceName = $exportKey.($this._info.RequiredProperties[0])
+                }
+                Write-M365DSCHost -Message "    |---[$position/$($Instances.Count)] $instanceName" -DeferWrite
             }
-            if ([System.String]::IsNullOrEmpty($instanceName))
-            {
-                $instanceName = $exportKey.($this._info.RequiredProperties[0])
-            }
-            Write-M365DSCHost -Message "    |---[$position/$($Instances.Count)] $instanceName" -DeferWrite
 
             $this.ExportedInstance = $instance
             $results = $this.GetForExport($exportKey)

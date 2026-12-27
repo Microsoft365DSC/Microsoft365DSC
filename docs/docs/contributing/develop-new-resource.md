@@ -202,7 +202,7 @@ Separate the names of nested properties with a dot, for example `MinimumSupporte
 Microsoft365DSC also supports [ReverseDSC](https://github.com/Microsoft/ReverseDSC) natively, which is what `Export()` provides. The base class implements it. `Export()` loops through each instance of your resource in the tenant, stores it in `$this.ExportedInstance`, runs `Get()` without a second round trip to the service and converts the result into DSC strings. A resource only tells the base class what to export:
 
 * `GetWorkload()` returns the name of the connection.
-* `GetExportInstances()` returns the objects to export. It must honour the `$Filter` property and read all pages of a list.
+* `GetExportInstances()` returns the objects to export. It must honour the `$Filter` property and read all pages of a list. A resource with `IsSingleInstance` does not need it.
 * `GetExportKey()` returns the values that `Get()` needs to read one object. Override it only when they are not the mandatory properties of the resource.
 
 ```powershell

@@ -535,9 +535,9 @@ BeforeDiscovery {
         #endregion
 
         #region Export() plumbing
-        # Single-instance resources may legitimately call $this.Get() directly, or splat parameters
-        # and use $this.ExportedInstance. Either shape is fine for a resource with one instance.
-        if (-not $isMeta -and -not $methods.ContainsKey('Export') -and -not $methods.ContainsKey('GetExportInstances'))
+        # The base class exports a single-instance resource that has neither method. A single-instance
+        # resource with its own Export() may call $this.Get() directly.
+        if (-not $isMeta -and -not $isSingleInstance -and -not $methods.ContainsKey('Export') -and -not $methods.ContainsKey('GetExportInstances'))
         {
             $exportMissingPlumbing.Add(('{0}: missing Export() or GetExportInstances()' -f $resourceName))
         }
