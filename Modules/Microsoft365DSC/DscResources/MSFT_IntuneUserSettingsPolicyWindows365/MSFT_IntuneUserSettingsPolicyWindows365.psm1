@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneUserSettingsPolicyWindows365 : M365DSCResourceBase
+class IntuneUserSettingsPolicyWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Defines whether the user''s Cloud PC enables cross-region disaster recovery and specifies the network for the disaster recovery.')]
@@ -325,76 +325,14 @@ class IntuneUserSettingsPolicyWindows365 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementVirtualEndpointUserSetting `
-                -Filter $this.Filter `
-                -ExpandProperty 'assignments' `
-                -All `
-                -NoPageSize `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-MgBetaDeviceManagementVirtualEndpointUserSetting `
+            -Filter $this.Filter `
+            -ExpandProperty 'assignments' `
+            -All `
+            -NoPageSize `
+            -ErrorAction Stop
     }
 
     hidden [void] ValidateBoundParameters()

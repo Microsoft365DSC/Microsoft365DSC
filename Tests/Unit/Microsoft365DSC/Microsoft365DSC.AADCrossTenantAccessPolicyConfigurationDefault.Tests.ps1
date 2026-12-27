@@ -133,13 +133,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
+                return '12345-12345-12345-12345-12345'
+            }
+            Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
+                return '12345-12345-12345-12345-12345'
+            }
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                 return @{
                     UserPrincipalName = 'John.Smith@contoso.com'
                     Id                = "12345-12345-12345-12345-12345"
                 }
             }
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
                 return @{
                     DisplayName = 'My Test Group'
                     Id          = "12345-12345-12345-12345-12345"

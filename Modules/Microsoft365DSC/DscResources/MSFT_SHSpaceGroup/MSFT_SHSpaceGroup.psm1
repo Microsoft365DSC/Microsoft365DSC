@@ -157,15 +157,8 @@ class SHSpaceGroup : M365DSCResourceBase
         $null = $this.Connect('MicrosoftGraph')
 
         Write-Verbose -Message "Retrieving group id for {$($this.GroupName)}"
-        $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($this.GroupName -replace "'", "''")'"
-        Write-Verbose -Message "Found group info:`r`n$($groupInfo | Out-String)"
-        $groupId = $null
-        if ($null -ne $groupInfo)
-        {
-            $groupId = $groupInfo.Id
-            Write-Verbose -Message "Retrieved GroupId {$groupId}"
-        }
-        else
+        $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.GroupName
+        if ($null -eq $groupId)
         {
             throw "Could not retrieve group {$($this.GroupName)} from Entra Id."
         }

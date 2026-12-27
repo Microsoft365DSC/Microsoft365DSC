@@ -527,6 +527,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $Scope -eq '/subscriptions/sub-001/resourceGroups/rg-002'
                 } -Exactly 1
                 Should -Invoke -CommandName Set-AzContext -Exactly 0
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Uri -eq 'https://management.azure.com/next' } -MockWith {
+                    return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
+                }
+                { Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleAssignmentScheduleRequest' -MethodName 'Export' -Parameters $testParams } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
             }
         }
 

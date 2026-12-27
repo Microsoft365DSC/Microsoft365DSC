@@ -88,14 +88,7 @@ class AADGroupLifecyclePolicy : M365DSCResourceBase
             $nullReturn = $this.GetBoundParameters()
             $nullReturn.Ensure = 'Absent'
 
-            try
-            {
-                $Policy = Get-MgGroupLifecyclePolicy -ErrorAction SilentlyContinue
-            }
-            catch
-            {
-                $this.LogError($_, 'Error retrieving data:')
-            }
+            $Policy = Get-MgGroupLifecyclePolicy -ErrorAction SilentlyContinue
 
             if ($null -eq $Policy)
             {

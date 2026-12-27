@@ -138,7 +138,7 @@ Register-ArgumentCompleter -CommandName Export-M365DSCConfiguration -ParameterNa
     Indicates whether export should execute in parallel.
 
 .PARAMETER ThrottleLimit
-    Specifies the number of parallel workers. Requires Parallel. Default: 5.
+    Specifies the number of parallel workers. Requires Parallel. Default: 3.
 
 .PARAMETER TokenReplacement
     Specifies token replacement mappings applied to exported content.
@@ -306,7 +306,7 @@ function Export-M365DSCConfiguration
         [Parameter(ParameterSetName = 'ExportParallel')]
         [ValidateRange(1, [System.Int32]::MaxValue)]
         [System.Int32]
-        $ThrottleLimit = 5,
+        $ThrottleLimit = 3,
 
         [Parameter(ParameterSetName = 'Export')]
         [Parameter(ParameterSetName = 'ExportParallel')]
@@ -466,30 +466,24 @@ function Export-M365DSCConfiguration
         $data.Add('M365DSCExportId', $currentExportID)
         $data.Add('ConnectionMode', $Script:ConnectionMode)
 
-        $telemetryParams = Get-M365DSCTelemetryConnectionParameter
         # Define connection to Graph parameters because it is required by the telemetry.
-        if ($null -eq $telemetryParams -or `
-            ($null -ne $telemetryParams -and `
-                    $telemetryParams.Keys.Count -eq 0))
+        $telemetryParams = @{}
+        foreach ($parameterName in @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePath', 'AccessTokens'))
         {
-            $telemetryParams = @{}
-            foreach ($parameterName in @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePath', 'AccessTokens'))
+            if ($PSBoundParameters.ContainsKey($parameterName) -and -not [System.String]::IsNullOrEmpty($PSBoundParameters[$parameterName]))
             {
-                if ($PSBoundParameters.ContainsKey($parameterName) -and -not [System.String]::IsNullOrEmpty($PSBoundParameters[$parameterName]))
-                {
-                    $telemetryParams[$parameterName] = $PSBoundParameters[$parameterName]
-                }
+                $telemetryParams[$parameterName] = $PSBoundParameters[$parameterName]
             }
-            if ($null -ne $CertificatePassword)
-            {
-                $telemetryParams['CertificatePassword'] = $CertificatePassword.Password
-            }
-            if ($ManagedIdentity.IsPresent)
-            {
-                $telemetryParams['Identity'] = $true
-            }
-            Set-M365DSCTelemetryConnectionParameter -Parameters $telemetryParams
         }
+        if ($null -ne $CertificatePassword)
+        {
+            $telemetryParams['CertificatePassword'] = $CertificatePassword.Password
+        }
+        if ($ManagedIdentity.IsPresent)
+        {
+            $telemetryParams['Identity'] = $true
+        }
+        Set-M365DSCTelemetryConnectionParameter -Parameters $telemetryParams
 
         Add-M365DSCTelemetryEvent -Type 'ExportInitiated' -Data $data
         Initialize-M365DSCResourcesDictionary
@@ -558,6 +552,7 @@ function Export-M365DSCConfiguration
         [Microsoft365DSC.Relations.ExportRelationSession]::Reset()
         Reset-M365DSCExportCollectionCache
         Reset-M365DSCConnectionFailureCache
+        Set-M365DSCStringReplacementMap -Clear
         $Global:M365DSCExportInProgress = $false
         $Global:ProgressPreference = $previousProgressPreference
     }
@@ -603,6 +598,9 @@ function Export-M365DSCConfiguration
 
 .OUTPUTS
     System.String[]
+
+.FUNCTIONALITY
+    Public
 #>
 function Get-M365DSCResourcesByExportMode
 {
@@ -2204,7 +2202,7 @@ function Get-M365DSCPIMEnabledGroup
     }
 
     $groups = @()
-    foreach ($response in (Invoke-M365DSCGraphBatchRequest -Requests $requests -AsList))
+    foreach ($response in (Invoke-M365DSCGraphBatchRequest -Requests $requests -AsList -SkipErrorCheck))
     {
         if ($response.status -eq 200)
         {

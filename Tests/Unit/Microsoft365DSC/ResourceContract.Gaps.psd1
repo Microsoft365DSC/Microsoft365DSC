@@ -28,7 +28,6 @@
     }
     AADApplicationFederatedIdentityCredential = @{
         Get      = 'ApplicationDisplayName'
-        GetError = '*'
         Create   = 'ApplicationDisplayName'
         Update   = @('ApplicationDisplayName', 'Name')
         Export   = '*'
@@ -184,7 +183,6 @@
         Export = @('GroupDisplayName', 'Id', 'PIMGroupRole', 'RuleType')
     }
     AADGroupLifecyclePolicy = @{
-        GetError    = '*'
         ExportError = '*'
     }
     AADGroupsNamingPolicy = @{
@@ -256,6 +254,8 @@
         SetError = '*'
     }
     AADPIMGroupSetting = @{
+        Get      = '*'
+        Present  = '*'
         Absent   = '*'
         Create   = '*'
         Update   = '*'
@@ -275,14 +275,14 @@
         Export = 'ForwardingProfiles'
     }
     AADRoleAssignmentScheduleRequest = @{
-        Present = '*'
-        Create  = '*'
-        Update  = @('Principal', 'PrincipalType', 'RoleDefinition')
-        Remove  = '*'
-        Export  = '*'
+        Get    = 'Justification'
+        Create = '*'
+        Update = @('Principal', 'PrincipalType', 'RoleDefinition')
+        Remove = '*'
+        Export = '*'
     }
     AADRoleEligibilityScheduleRequest = @{
-        Get    = @('Justification', 'Principal')
+        Get    = 'Justification'
         Absent = '*'
         Create = '*'
         Update = @('Justification', 'Principal', 'PrincipalType', 'RoleDefinition')
@@ -294,10 +294,13 @@
         Export = '*'
     }
     AADRoleManagementPolicyRule = @{
-        Update = 'RoleDisplayName'
+        Get    = @('PolicyId', 'RuleType')
+        Update = @('PolicyId', 'RoleDisplayName')
         Export = '*'
     }
     AADRoleSetting = @{
+        Get      = '*'
+        Present  = '*'
         Absent   = '*'
         Create   = '*'
         Update   = '*'
@@ -328,7 +331,6 @@
         Export  = '*'
     }
     AADTokenLifetimePolicy = @{
-        GetError = '*'
     }
     AADUser = @{
         Get    = @('LicenseAssignment', 'Manager', 'MemberOf', 'PhoneNumber', 'Roles', 'Sponsors')
@@ -378,38 +380,30 @@
         Export = @('AllowAnonymousAccess', 'DisallowAadGuestUserAccess', 'DisallowOAuthAuthentication', 'DisallowSecureShell', 'EnforceAADConditionalAccess', 'LogAuditEvents', 'OrganizationName')
     }
     AzureBillingAccountPolicy = @{
-        Get         = @('MarketplacePurchases', 'ReservationPurchases', 'SavingsPlanPurchases')
-        Absent      = '*'
-        Create      = @('Name', 'SubscriptionId')
-        Update      = @('Name', 'SubscriptionId')
-        Export      = @('BillingAccount', 'MarketplacePurchases', 'Name', 'ReservationPurchases', 'SavingsPlanPurchases', 'SubscriptionId')
-        ExportError = '*'
+        Create = @('Name', 'SubscriptionId')
+        Update = @('Name', 'SubscriptionId')
+        Export = @('BillingAccount', 'MarketplacePurchases', 'Name', 'ReservationPurchases', 'SavingsPlanPurchases', 'SubscriptionId')
     }
     AzureBillingAccountsAssociatedTenant = @{
-        Present     = '*'
-        GetError    = '*'
-        Create      = '*'
-        Update      = '*'
-        Remove      = '*'
-        Export      = @('AssociatedTenantId', 'BillingAccount', 'BillingManagementState', 'DisplayName', 'ProvisioningManagementState', 'SubscriptionId')
-        ExportError = '*'
+        Present = '*'
+        Create  = '*'
+        Update  = '*'
+        Remove  = '*'
+        Export  = @('AssociatedTenantId', 'BillingAccount', 'BillingManagementState', 'DisplayName', 'ProvisioningManagementState', 'SubscriptionId')
     }
     AzureBillingAccountScheduledAction = @{
-        Present     = '*'
-        Create      = 'SubscriptionId'
-        Update      = 'SubscriptionId'
-        Remove      = '*'
-        Export      = @('BillingAccount', 'DisplayName', 'NotificationEmail', 'Status', 'SubscriptionId', 'View')
-        ExportError = '*'
+        Present = '*'
+        Create  = 'SubscriptionId'
+        Update  = 'SubscriptionId'
+        Remove  = '*'
+        Export  = @('BillingAccount', 'DisplayName', 'NotificationEmail', 'Status', 'SubscriptionId', 'View')
     }
     AzureBillingAccountsRoleAssignment = @{
-        Present     = '*'
-        GetError    = '*'
-        Create      = '*'
-        Update      = '*'
-        Remove      = '*'
-        Export      = @('BillingAccount', 'PrincipalName', 'PrincipalTenantId', 'PrincipalType', 'RoleDefinition', 'SubscriptionId')
-        ExportError = '*'
+        Present = '*'
+        Create  = '*'
+        Update  = '*'
+        Remove  = '*'
+        Export  = @('BillingAccount', 'PrincipalName', 'PrincipalTenantId', 'PrincipalType', 'RoleDefinition', 'SubscriptionId')
     }
     AzureDiagnosticSettings = @{
         Get    = @('EventHubAuthorizationRuleId', 'EventHubName', 'ServiceBusRuleId', 'StorageAccountId', 'WorkspaceId')
@@ -447,15 +441,14 @@
         Export  = '*'
     }
     AzureRoleEligibilityScheduleSettings = @{
+        Get      = '*'
         Update   = '*'
         SetError = '*'
         Export   = '*'
     }
     AzureSubscription = @{
-        Get    = @('DisplayName', 'Id', 'InvoiceSectionId', 'Status')
-        Absent = '*'
-        Create = @('DisplayName', 'InvoiceSectionId', 'Status')
-        Update = @('DisplayName', 'Id', 'InvoiceSectionId', 'Status')
+        Create = 'Status'
+        Update = @('DisplayName', 'InvoiceSectionId', 'Status')
         Export = @('DisplayName', 'Id', 'InvoiceSectionId', 'Status')
     }
     AzureVerifiedIdFaceCheck = @{
@@ -848,10 +841,9 @@
         Export = @('AppName', 'Identity')
     }
     EXOSharedMailbox = @{
-        GetError = '*'
-        Create   = 'Identity'
-        Update   = @('Alias', 'AuditEnabled', 'EmailAddresses', 'Identity', 'MessageCopyForSendOnBehalfEnabled', 'MessageCopyForSentAsEnabled', 'PrimarySMTPAddress')
-        Export   = @('Alias', 'AuditEnabled', 'DisplayName', 'EmailAddresses', 'Identity', 'MessageCopyForSendOnBehalfEnabled', 'MessageCopyForSentAsEnabled', 'PrimarySMTPAddress')
+        Create = 'Identity'
+        Update = @('Alias', 'AuditEnabled', 'EmailAddresses', 'Identity', 'MessageCopyForSendOnBehalfEnabled', 'MessageCopyForSentAsEnabled', 'PrimarySMTPAddress')
+        Export = @('Alias', 'AuditEnabled', 'DisplayName', 'EmailAddresses', 'Identity', 'MessageCopyForSendOnBehalfEnabled', 'MessageCopyForSentAsEnabled', 'PrimarySMTPAddress')
     }
     EXOSmtpDaneInbound = @{
         Present  = '*'
@@ -1703,9 +1695,8 @@
         Export  = @('CdnType', 'LibraryUrl', 'ThumbnailUrl')
     }
     SPOPropertyBag = @{
-        GetError = '*'
-        Create   = 'Url'
-        Update   = 'Url'
+        Create = 'Url'
+        Update = 'Url'
     }
     SPORetentionLabelsSettings = @{
         Update   = @('AdvancedRecordVersioningDisabled', 'AllowFilesWithKeepLabelToBeDeletedODB', 'AllowFilesWithKeepLabelToBeDeletedSPO', 'MetadataEditBlockingEnabled')

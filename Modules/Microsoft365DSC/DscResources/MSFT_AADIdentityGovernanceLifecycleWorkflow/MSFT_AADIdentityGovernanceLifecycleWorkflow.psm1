@@ -124,7 +124,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
             if ($null -ne $instance)
             {
                 $executionConditionsResults = $this.GetWorkflowExecutionConditions($instance.Id)
-                $taskResults = $this.GetTasks($instance.Id)
+                $taskResults = $this.ConvertTasks((Get-MgBetaIdentityGovernanceLifecycleWorkflowTask -WorkflowId $instance.Id))
 
                 if ($null -ne $instance.AdministrationScopeTargets)
                 {
@@ -372,13 +372,6 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
         return $executionConditionsResult
     }
 
-    hidden [System.Object[]] GetTasks([System.String] $WorkflowId)
-    {
-        $workflowTasks = Get-MgBetaIdentityGovernanceLifecycleWorkflowTask -WorkflowId $WorkflowId
-
-        return $this.ConvertTasks($workflowTasks)
-    }
-
     hidden [System.Object[]] ConvertTasks([System.Object[]] $Tasks)
     {
         $taskList = @()
@@ -411,7 +404,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
     # Writes a warning when the license is missing. Every other error is logged and thrown.
     hidden [void] HandleWorkflowError([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $Message)
     {
-        if ($ErrorRecord.ErrorDetails.Message -like '*Insufficient license *')
+        if ("$($ErrorRecord.Exception.Message) $($ErrorRecord.ErrorDetails.Message)" -like '*Insufficient license *')
         {
             Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
             return

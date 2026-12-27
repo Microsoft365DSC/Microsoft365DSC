@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
+class IntuneAppProtectionPolicyiOS : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the iOS App Protection Policy.')]
@@ -726,89 +726,17 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.Filter
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        #Ensure the proper dependencies are installed in the current environment
-        Confirm-M365DSCDependencies
-
-        #region Telemetry
-        $this.AddTelemetry('Export')
-        #endregion
-
-        try
-        {
-            $mergedFilter = $this.Filter
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$policies = Get-MgBetaDeviceAppManagementiOSManagedAppProtection -All -Filter $mergedFilter -ErrorAction Stop
-            $policies = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $policies
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.displayName)" -DeferWrite
-                $params = @{
-                    Id          = $policy.id
-                    DisplayName = $policy.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if (-not $this.SkipIntuneExport($_))
-            {
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$policies = Get-MgBetaDeviceAppManagementiOSManagedAppProtection -All -Filter $mergedFilter -ErrorAction Stop
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $policies
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

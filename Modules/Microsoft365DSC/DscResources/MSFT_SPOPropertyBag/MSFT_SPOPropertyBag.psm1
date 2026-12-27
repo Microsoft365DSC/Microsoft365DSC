@@ -90,7 +90,6 @@ class SPOPropertyBag : M365DSCResourceBase
                 }
                 catch
                 {
-                    Write-Verbose -Message "Credential or service principal specified does not have admin access to site {$($this.Url)}"
                     if ($_.Exception -like '*Unable to cast object of type*')
                     {
                         [array]$property = (Get-PnPPropertyBag | Where-Object -Property Key -CEQ $this.Key).Value
@@ -100,12 +99,11 @@ class SPOPropertyBag : M365DSCResourceBase
                         $null = $this.Connect('PnP', $this.Url)
 
                         Write-Verbose -Message "Obtaining all properties from the Get method for url {$($this.Url)}"
-                        [array]$property = (Get-PnPPropertyBag -ErrorAction 'SilentlyContinue' | Where-Object -Property Key -CEQ $this.Key).Value
+                        [array]$property = (Get-PnPPropertyBag -ErrorAction 'Stop' | Where-Object -Property Key -CEQ $this.Key).Value
                     }
                     else
                     {
-                        $this.LogError($_, "Couldn't get Property Bag for {$($this.Url)}")
-                        Write-Verbose -Message "Credential specified does not have admin access to site {$($this.Url)}"
+                        throw
                     }
                 }
             }

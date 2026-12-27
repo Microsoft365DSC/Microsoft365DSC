@@ -122,12 +122,7 @@ class AADGroupsSettings : M365DSCResourceBase
                 $GroupCreationValue = $Policy.Values | Where-Object -FilterScript { $_.Name -eq 'GroupCreationAllowedGroupId' }
                 if (-not [System.String]::IsNullOrEmpty($GroupCreationValue.Value))
                 {
-                    $groupObject = Get-MgGroup -GroupId $GroupCreationValue.Value -ErrorAction SilentlyContinue
-                    $AllowedGroupName = $null
-                    if ($groupObject)
-                    {
-                        $AllowedGroupName = $groupObject.DisplayName
-                    }
+                    $AllowedGroupName = Get-M365DSCGroupDisplayNameById -GroupId $GroupCreationValue.Value
                 }
 
                 $valueEnableGroupCreation = $Policy.Values | Where-Object -FilterScript { $_.Name -eq 'EnableGroupCreation' }
@@ -206,12 +201,11 @@ class AADGroupsSettings : M365DSCResourceBase
             $groupId = ''
             if (-not [System.String]::IsNullOrEmpty($this.GroupCreationAllowedGroupName))
             {
-                $groupObject = Get-MgGroup -Filter "DisplayName eq '$($this.GroupCreationAllowedGroupName -replace "'", "''")'"
-                if ($null -eq $groupObject)
+                $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.GroupCreationAllowedGroupName
+                if ($null -eq $groupId)
                 {
                     throw "Group {$($this.GroupCreationAllowedGroupName)} was not found. Cannot update the groups settings."
                 }
-                $groupId = $groupObject.Id
             }
 
             $boundParameters = $this.GetBoundParameters()

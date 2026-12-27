@@ -188,14 +188,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             $updateParameters.Remove('Id') | Out-Null
 
             # replace group Displayname with group id
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.companionAppAllowedState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.companionAppAllowedState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayAppInformationRequiredState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayAppInformationRequiredState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayLocationInformationRequiredState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayLocationInformationRequiredState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.companionAppAllowedState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.displayAppInformationRequiredState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.displayLocationInformationRequiredState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
 
             #region resource generator code
             Write-Verbose -Message "Parameters:`r`n$(ConvertTo-Json $updateParameters -Depth 10)"

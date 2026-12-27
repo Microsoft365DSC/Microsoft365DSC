@@ -100,7 +100,10 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    Id              = $this.Id
+                    RoleDisplayName = $this.RoleDisplayName
+                }
 
                 if ($null -eq $this.ResourceCache['allDirectoryRoles'])
                 {

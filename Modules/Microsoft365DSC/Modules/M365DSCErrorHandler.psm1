@@ -39,7 +39,19 @@ function Save-M365DSCPartialExport
     if (-not [System.String]::IsNullOrEmpty($env:TEMP))
     {
         $tempPath = Join-Path -Path $env:TEMP -ChildPath $FileName
-        [Microsoft365DSC.Cache.PartialExportWriter]::Append($tempPath, $Content)
+        try
+        {
+            [Microsoft365DSC.Cache.PartialExportWriter]::Append($tempPath, $Content)
+        }
+        catch
+        {
+            # Only show the warning once per failed partial export file
+            if ($Script:FailedPartialExportFileName -ne $FileName)
+            {
+                $Script:FailedPartialExportFileName = $FileName
+                Write-Warning -Message "Could not write to the partial export file {$tempPath}. The file is incomplete. $($_.Exception.Message)"
+            }
+        }
     }
 }
 
@@ -49,6 +61,9 @@ function Save-M365DSCPartialExport
 
 .PARAMETER FileName
     Specifies the name of the partial export file in the temp folder.
+
+.PARAMETER RemoveFile
+    Indicates that the partial export file is deleted.
 
 .FUNCTIONALITY
     Internal
@@ -60,12 +75,32 @@ function Close-M365DSCPartialExport
     (
         [Parameter(Mandatory = $true)]
         [System.String]
-        $FileName
+        $FileName,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveFile
     )
 
-    if (-not [System.String]::IsNullOrEmpty($env:TEMP))
+    if ([System.String]::IsNullOrEmpty($env:TEMP))
     {
-        [Microsoft365DSC.Cache.PartialExportWriter]::Release((Join-Path -Path $env:TEMP -ChildPath $FileName))
+        return
+    }
+
+    $partialPath = Join-Path -Path $env:TEMP -ChildPath $FileName
+    [Microsoft365DSC.Cache.PartialExportWriter]::Release($partialPath)
+    if (-not (Test-Path -LiteralPath $partialPath))
+    {
+        return
+    }
+
+    if ($RemoveFile)
+    {
+        Remove-Item -LiteralPath $partialPath -Force
+    }
+    else
+    {
+        Write-M365DSCHost -Message "Partial Export file was saved at: $partialPath"
     }
 }
 
@@ -699,6 +734,7 @@ function Wait-M365DSCCondition
 
 Export-ModuleMember -Function @(
     'Close-M365DSCPartialExport',
+    'Get-M365DSCErrorStatusCode',
     'Get-M365DSCExportSkipReason',
     'Invoke-M365DSCCommand',
     'Save-M365DSCPartialExport',

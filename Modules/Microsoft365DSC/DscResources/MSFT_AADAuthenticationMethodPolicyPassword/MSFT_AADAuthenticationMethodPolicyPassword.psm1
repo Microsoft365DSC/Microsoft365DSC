@@ -69,7 +69,9 @@ class AADAuthenticationMethodPolicyPassword : M365DSCResourceBase
 
             $this.AddTelemetry('Get')
 
-            $nullResult = $this.GetBoundParameters()
+            $nullResult = @{
+                IsSingleInstance = 'Yes'
+            }
 
             if (-not $this.ExportedInstance)
             {

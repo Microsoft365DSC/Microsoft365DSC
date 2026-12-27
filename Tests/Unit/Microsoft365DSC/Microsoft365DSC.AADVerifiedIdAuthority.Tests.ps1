@@ -27,7 +27,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
-            Mock -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
             }
 
             Mock -CommandName Get-PSSession -MockWith {
@@ -40,7 +40,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return "Credentials"
             }
 
-            Mock -CommandName Invoke-WebRequest -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Invoke-WebRequest -MockWith {
                 return @{
                     Content = (ConvertTo-Json @{
                         value = @(
@@ -88,7 +88,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Ensure = 'Present'
                 }
 
-                Mock -CommandName Invoke-WebRequest -MockWith {
+                Mock -ModuleName M365DSCUtil -CommandName Invoke-WebRequest -MockWith {
                     return @{
                         Content = (ConvertTo-Json @())
                     }
@@ -103,7 +103,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Create the id from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADVerifiedIdAuthority' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-WebRequest -Exactly 2
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Invoke-WebRequest -Exactly 2
             }
         }
 
@@ -134,7 +134,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Remove the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADVerifiedIdAuthority' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-WebRequest -Exactly 2
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Invoke-WebRequest -Exactly 2
             }
         }
         Context -Name "The AADVerifiedIdAuthority Exists and Values are already in the desired state" -Fixture {
@@ -186,7 +186,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADVerifiedIdAuthority' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-WebRequest -Exactly 2
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Invoke-WebRequest -Exactly 2
             }
         }
 

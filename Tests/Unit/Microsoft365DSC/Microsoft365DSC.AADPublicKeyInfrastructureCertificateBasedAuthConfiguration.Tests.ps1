@@ -52,9 +52,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PSSession -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -ModuleName M365DSCErrorHandler -MockWith {
-            }
-
             Mock -CommandName New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration -MockWith {
                 return @{
                     id = '4b2d1c6e-8f3a-4e7b-9c5d-2a1f0e9d8c7b'
@@ -100,9 +97,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Write-M365DSCHost -MockWith {
-            }
-
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
             }
 
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {

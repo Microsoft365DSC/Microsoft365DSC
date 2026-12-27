@@ -300,25 +300,10 @@ class SCDeviceConfigurationRule : M365DSCResourceBase
             $groupNames = @()
             foreach ($group in $instance.TargetGroups)
             {
-                $groupValue = ''
-                $entry = Get-MgGroup -GroupId $group.Guid -ErrorAction SilentlyContinue
-                if ($null -eq $entry)
+                $groupName = Get-M365DSCPrincipalNameById -PrincipalId $group
+                if ($null -ne $groupName)
                 {
-                    $entry = Get-MgUser -UserId $group.Guid -ErrorAction SilentlyContinue
-                    $groupValue = $entry.UserPrincipalName
-                }
-                else
-                {
-                    $groupValue = $entry.DisplayName
-                }
-
-                if ($null -eq $entry)
-                {
-                    Write-Warning -Message "Could not find group or user identified with id {$group}. Skipping it."
-                }
-                else
-                {
-                    $groupNames += $groupValue
+                    $groupNames += $groupName
                 }
             }
 
@@ -409,26 +394,15 @@ class SCDeviceConfigurationRule : M365DSCResourceBase
             $targetGroupsValue = @()
             foreach ($group in $this.TargetGroups)
             {
-                $groupValue = ''
-                $entry = Get-MgGroup -Filter "DisplayName eq '$($group -replace "'", "''")'" -ErrorAction SilentlyContinue
-                if ($null -eq $entry)
+                $principal = Get-M365DSCPrincipalByName -Name $group -Type @('Group', 'User')
+                if ($null -ne $principal)
                 {
-                    $entry = Get-MgUser -UserId $group -ErrorAction SilentlyContinue
-                    $groupValue = $entry.Id
+                    $targetGroupsValue += $principal.Id
                 }
-                else
-                {
-                    $groupValue = $entry.Id
-                }
-
-                if ($null -eq $entry)
-                {
-                    throw "Could not find group or user identified with id {$group}"
-                }
-                else
-                {
-                    $targetGroupsValue += $groupValue
-                }
+            }
+            if ($this.TargetGroups.Count -gt 0 -and $targetGroupsValue.Count -eq 0)
+            {
+                throw "None of the target groups of the rule {$($this.Name)} exist."
             }
             $setParameters.TargetGroups = $targetGroupsValue
         }

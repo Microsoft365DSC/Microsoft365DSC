@@ -97,24 +97,13 @@ class SPOSiteGroup : M365DSCResourceBase
                     $Message = "The specified site collection doesn't exist."
                     $this.LogError($_, $Message)
                     throw $Message
-                    return $this.AsResult($nullReturn)
                 }
-                try
-                {
-                    $null = $this.Connect('PNP', $this.Url)
-                    $siteGroup = Get-PnPGroup -Identity $this.Identity `
-                        -ErrorAction Stop
-                }
-                catch
-                {
-                    if ($Error[0].Exception.Message -eq 'Group cannot be found.')
-                    {
-                        Write-Verbose -Message "Could not find the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
 
-                    }
-                }
+                $null = $this.Connect('PNP', $this.Url)
+                $siteGroup = Invoke-M365DSCCommand -ScriptBlock { Get-PnPGroup -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $siteGroup)
                 {
+                    Write-Verbose -Message "Could not find the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -134,9 +123,9 @@ class SPOSiteGroup : M365DSCResourceBase
             {
                 if ($_.Exception -like '*Access denied*')
                 {
-                    Write-Warning -Message 'The specified account does not have access to the permissions list'
-                    return $this.AsResult($nullReturn)
+                    throw
                 }
+                Write-Verbose -Message "Could not read the permissions of the SharePoint Online Site Group with Identity {$($this.Identity)}: $($_.Exception.Message)"
             }
             $permissions = @()
             foreach ($entry in $sitePermissions.Name)

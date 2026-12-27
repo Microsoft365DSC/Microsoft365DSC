@@ -83,15 +83,25 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:classContent | Should -Match 'class AADTestPolicy : M365DSCResourceBase'
         }
 
+        It 'derives an Intune resource from the Intune base class' {
+            $intuneModel = New-M365DSCResourceModel -ResourceName 'IntuneTestPolicy' -Workload 'Intune' `
+                -CmdletInfo $cmdletInfo -Properties $properties
+
+            $intuneContent = New-M365DSCClassModuleFile -ResourceModel $intuneModel
+            $intuneContent | Should -Match 'class IntuneTestPolicy : M365DSCIntuneResourceBase'
+            $intuneContent | Should -Not -Match 'GetWorkload|GetExportKey'
+        }
+
         It 'declares the embedded CIM class without a DscResource attribute' {
             $script:classContent | Should -Match '(?m)^class MSFT_MicrosoftGraphTestRule'
         }
 
-        It 'declares the four DSC methods' {
+        It 'declares the DSC methods and leaves the export to the base class' {
             $script:classContent | Should -Match '\[AADTestPolicy\] Get\(\)'
             $script:classContent | Should -Match '\[void\] Set\(\)'
             $script:classContent | Should -Match '\[bool\] Test\(\)'
-            $script:classContent | Should -Match '\[string\] Export\(\)'
+            $script:classContent | Should -Match 'hidden \[System\.Object\[\]\] GetExportInstances\(\)'
+            $script:classContent | Should -Not -Match ' Export\(\)'
             $script:classContent | Should -Not -Match 'AsResult\(\[System\.Object\]'
         }
 
@@ -113,7 +123,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         }
 
         It 'declares no conversion helper method' {
-            $script:classContent | Should -Not -Match 'hidden \[System\.Collections\.Hashtable\]'
+            $script:classContent | Should -Not -Match 'hidden \[System\.Collections\.Hashtable\] (?!GetExportKey\()'
             $script:classContent | Should -Not -Match '(?m)^function '
         }
 
@@ -121,10 +131,10 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:classContent | Should -Match '\$dateStartDate = \$getValue\.StartDate\.ToUniversalTime\(\)\.ToString\(''o''\)'
         }
 
-        It 'exports with -All and converts the complex property' {
-            $script:classContent | Should -Match 'Get-MgBetaTestPolicy -All'
-            $script:classContent | Should -Match '\$complexProperties = \$this\.ConvertComplexProperties\(\$Results\)'
-            $script:classContent | Should -Match '-NoEscape \$complexProperties'
+        It 'exports with -All and passes the keys that Get() reads' {
+            $script:classContent | Should -Match 'return Get-MgBetaTestPolicy -All -Filter \$this\.Filter -ErrorAction Stop'
+            $script:classContent | Should -Match "return 'MicrosoftGraph'"
+            $script:classContent | Should -Match 'Id          = \$Instance\.Id\r?\n +DisplayName = \$Instance\.DisplayName'
         }
     }
     Describe 'New-M365DSCComplexConversionBlock' {
@@ -436,7 +446,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         It 'passes the fixed id to Get, Update and Export' {
             $script:singletonContent | Should -Match "\`$getValue = Get-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch' -ErrorAction Stop"
             $script:singletonContent | Should -Match "Update-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch' -BodyParameter"
-            $script:singletonContent | Should -Match "\`$exportedInstances = Get-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch'"
+            $script:singletonContent | Should -Match "return Get-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch'"
         }
 
         It 'records the custom module, the declared permissions and the origin in settings.json' {

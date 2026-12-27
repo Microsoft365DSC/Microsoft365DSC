@@ -3,11 +3,12 @@
     Loads the Intune RoleScopeTag cache from Graph.
 
 .DESCRIPTION
-    Reads every role scope tag of the tenant once and hands them to the cache the resolve functions
-    read from. A tenant that does not grant the permission to read them is recorded as such, so the
-    rest of the run passes role scope tags through untouched instead of repeating a call that has
-    already failed. A transient error, such as throttling or a server error, leaves the cache unread
-    and the next call reads the tags again.
+    Reads every role scope tag of the connected tenant once and hands them to the cache the resolve
+    functions read from. The tags are read again when the connection changes to another tenant.
+    A tenant that does not grant the permission to read them is recorded as such, so the rest of the
+    run passes role scope tags through untouched instead of repeating a call that has already failed.
+    A transient error, such as throttling or a server error, leaves the cache unread and the next
+    call reads the tags again.
 
 .PARAMETER Force
     Reloads the tags even when they have already been read.
@@ -26,13 +27,15 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
 
     Initialize-M365DSCDllLoader -ErrorAction Stop
 
-    if ($Force)
+    $tenantId = [System.String](Get-M365DSCIntuneConnectedTenantId)
+    if ([Microsoft365DSC.Intune.RoleScopeTagCache]::IsPopulated)
     {
+        if (-not $Force -and [Microsoft365DSC.Intune.RoleScopeTagCache]::TenantId -eq $tenantId)
+        {
+            return
+        }
+
         [Microsoft365DSC.Intune.RoleScopeTagCache]::Reset()
-    }
-    elseif ([Microsoft365DSC.Intune.RoleScopeTagCache]::IsPopulated)
-    {
-        return
     }
 
     Write-Verbose -Message 'Refreshing Intune RoleScopeTag cache from Graph'
@@ -49,7 +52,7 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
             return
         }
 
-        [Microsoft365DSC.Intune.RoleScopeTagCache]::MarkUnavailable()
+        [Microsoft365DSC.Intune.RoleScopeTagCache]::MarkUnavailable($tenantId)
         Write-Warning -Message "Unable to read the Intune role scope tags. $($_.Exception.Message) They are reported and written as their raw ids for the rest of this run."
         return
     }
@@ -57,7 +60,8 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
     [Microsoft365DSC.Intune.RoleScopeTagCache]::Populate(
         [System.Object[]]@($tags),
         [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.Id },
-        [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.DisplayName })
+        [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.DisplayName },
+        $tenantId)
 }
 
 <#
@@ -213,7 +217,13 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
 
         $resolvedName = $null
         $found = [Microsoft365DSC.Intune.RoleScopeTagCache]::TryGetName($id, [ref]$resolvedName)
-        if (-not $found -and -not $reloaded)
+        $isKnownAsMissing = $false
+        if (-not $found -and $Global:M365DSCExportInProgress)
+        {
+            $unknownTagKey = "$(Get-M365DSCIntuneConnectedTenantId)|$id"
+            $isKnownAsMissing = $Script:UnknownRoleScopeTags.ContainsKey($unknownTagKey)
+        }
+        if (-not $found -and -not $reloaded -and -not $isKnownAsMissing)
         {
             Initialize-M365DSCIntuneRoleScopeTagCache -Force
             $reloaded = $true
@@ -227,6 +237,10 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
 
         if (-not $found)
         {
+            if ($Global:M365DSCExportInProgress)
+            {
+                $Script:UnknownRoleScopeTags[$unknownTagKey] = $true
+            }
             Write-Warning -Message "RoleScopeTag with Id {$id} not found in the directory. It may have been deleted or renamed."
             $resolvedName = $id
         }
@@ -242,8 +256,9 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
     Loads the Intune assignment filters into the module cache.
 
 .DESCRIPTION
-    Reads the assignment filters once and caches their id and display name. A tenant without filters is
-    cached as an empty list. A failed read leaves the cache unset and the next call reads again.
+    Reads the assignment filters of the connected tenant once and caches their id and display name.
+    A tenant without filters is cached as an empty list. A failed read leaves the cache unset and the
+    next call reads again.
 
 .PARAMETER Reload
     Reads the filters again even when they are cached. Read errors then propagate.
@@ -258,11 +273,13 @@ function Initialize-M365DSCIntuneAssignmentFilterCache
         $Reload
     )
 
-    if (-not $Reload -and $null -ne $Script:IntuneAssignmentFilters)
+    $tenantId = [System.String](Get-M365DSCIntuneConnectedTenantId)
+    if (-not $Reload -and $null -ne $Script:IntuneAssignmentFilters -and $Script:IntuneAssignmentFiltersTenantId -eq $tenantId)
     {
         return
     }
 
+    $Script:IntuneAssignmentFilters = $null
     try
     {
         $filters = @()
@@ -274,6 +291,7 @@ function Initialize-M365DSCIntuneAssignmentFilterCache
             }
         }
         $Script:IntuneAssignmentFilters = $filters
+        $Script:IntuneAssignmentFiltersTenantId = $tenantId
     }
     catch
     {
@@ -465,7 +483,7 @@ function Assert-M365DSCIntuneExclusionGroupResolved
 
 <#
 .SYNOPSIS
-    Returns the tenant id of the Microsoft Graph connection for log entries.
+    Returns the tenant id of the Microsoft Graph connection.
 
 .OUTPUTS
     System.String. $null when there is no connection profile.
@@ -2269,6 +2287,8 @@ function Update-IntuneDeviceConfigurationPolicy
     }
 }
 
+$Script:UnknownRoleScopeTags = @{}
+
 # Matches the startswith/endswith/contains filter functions that Graph does not support server-side
 $Script:M365DSCComplexFilterFunctionsRegex = "(?i)(?:startswith|endswith|contains)\(([^,]*?),\s*'((?:[^']|'')*)'\)"
 
@@ -2686,7 +2706,69 @@ function Clear-M365DSCIntuneAssignmentFilterCache
     $Script:IntuneAssignmentFilters = $null
 }
 
+<#
+.SYNOPSIS
+    Throws when a store app uses a property that its platform does not support.
+
+.PARAMETER Parameters
+    Specifies the bound parameters of the resource.
+
+.PARAMETER AndroidProperties
+    Specifies the operating system properties that only exist for Android.
+
+.PARAMETER IosProperties
+    Specifies the operating system properties that only exist for iOS.
+
+.EXAMPLE
+    PS> Assert-M365DSCIntuneStoreAppParameter -Parameters $boundParameters -AndroidProperties @('V4_0') -IosProperties @('V8_0')
+
+.FUNCTIONALITY
+    Internal
+#>
+function Assert-M365DSCIntuneStoreAppParameter
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Parameters,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $AndroidProperties,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $IosProperties
+    )
+
+    foreach ($propertyName in @('ApplicableDeviceType', 'BundleId'))
+    {
+        if ($Parameters.ContainsKey($propertyName) -and $Parameters.TargetPlatform -ne 'iOS')
+        {
+            throw "$propertyName is only applicable for iOS Store Apps."
+        }
+    }
+
+    if ($Parameters.ContainsKey('MinimumSupportedOperatingSystem'))
+    {
+        foreach ($property in $Parameters.MinimumSupportedOperatingSystem.PSObject.Properties | Where-Object -Property Value -NE $null)
+        {
+            if ($property.Name -in $AndroidProperties -and $Parameters.TargetPlatform -ne 'Android')
+            {
+                throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for Android Store Apps."
+            }
+            if ($property.Name -in $IosProperties -and $Parameters.TargetPlatform -ne 'iOS')
+            {
+                throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for iOS Store Apps."
+            }
+        }
+    }
+}
+
 Export-ModuleMember -Function @(
+    'Assert-M365DSCIntuneStoreAppParameter',
     'Clear-M365DSCIntuneAssignmentFilterCache',
     'Confirm-M365DSCIntuneBaselineSetting',
     'ConvertFrom-IntuneMobileAppAssignment',

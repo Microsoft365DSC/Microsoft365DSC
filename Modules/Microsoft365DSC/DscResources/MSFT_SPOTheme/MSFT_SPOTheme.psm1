@@ -94,7 +94,14 @@ class SPOTheme : M365DSCResourceBase
                 Write-Verbose -Message "Could not find the SharePoint Online Theme with Name {$($this.Name)}"
                 return $this.AsResult($nullReturn)
             }
-            $convertedPalette = $this.ConvertExistingThemePaletteToArray([System.Collections.Hashtable]$theme.Palette)
+            $convertedPalette = @()
+            foreach ($entry in ([System.Collections.Hashtable]$theme.Palette).GetEnumerator())
+            {
+                $convertedPalette += [ordered]@{
+                    Property = $entry.Key
+                    Value    = $entry.Value
+                }
+            }
 
             Write-Verbose -Message "Found the SharePoint Online Theme with Name {$($this.Name)}"
             $result = @{
@@ -251,19 +258,6 @@ class SPOTheme : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.Object[]] ConvertExistingThemePaletteToArray([System.Collections.Hashtable] $Palette)
-    {
-        $themes = @()
-        foreach ($entry in $Palette.GetEnumerator())
-        {
-            $themes += [ordered]@{
-                Property = $entry.Key
-                Value    = $entry.Value
-            }
-        }
-        return $themes
     }
 }
 

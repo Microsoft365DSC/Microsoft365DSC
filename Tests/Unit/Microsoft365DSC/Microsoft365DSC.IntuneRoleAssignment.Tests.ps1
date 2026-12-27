@@ -73,7 +73,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Id = 'FakeStringValue'
                 }
             }
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
                 return @{
                     Displayname = 'FakeStringValue'
                     Id          = 'FakeStringValue'
@@ -87,7 +87,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgGroup -ParameterFilter { $Filter -like '*OtherMember*' } -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -ParameterFilter { $Filter -like '*OtherMember*' } -MockWith {
                 return @{
                     Displayname = 'OtherMember'
                     Id          = 'OtherMember'

@@ -25,9 +25,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             $Global:PartialExportFileName = 'c:\TestPath'
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
@@ -44,10 +41,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgGroup -MockWith {
-                return @{
-                    Id = '81c3d8db-c61c-4dd7-bf63-a9a184f04e50'
-                    DisplayName = 'FakeGroup'
+            foreach ($mockModule in @((Get-M365DSCResourceModuleName -ResourceName 'AADPIMGroupSetting'), 'M365DSCUtil'))
+            {
+                Mock -ModuleName $mockModule -CommandName Get-MgGroup -MockWith {
+                    return @{
+                        Id = '81c3d8db-c61c-4dd7-bf63-a9a184f04e50'
+                        DisplayName = 'FakeGroup'
+                    }
                 }
             }
 
@@ -565,13 +565,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Values from the get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'AADPIMGroupSetting' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be "Present"
-                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Invoke-M365DSCGraphBatchRequest -Exactly 1
             }
 
             It 'Should return true from the test method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADPIMGroupSetting' -Property $testParams).Test() | Should -Be $true
-                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Invoke-M365DSCGraphBatchRequest -Exactly 1
             }
         }
@@ -623,7 +623,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return values from the get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'AADPIMGroupSetting' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be "Present"
-                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Invoke-M365DSCGraphBatchRequest -Exactly 1
             }
 
@@ -634,7 +634,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $UnifiedRoleManagementPolicyRuleId -eq 'Enablement_EndUser_Assignment' -and
                     ($BodyParameter.enabledRules -join ',') -eq 'MultiFactorAuthentication'
                 }
-                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Invoke-M365DSCGraphBatchRequest -Exactly 1
             }
         }

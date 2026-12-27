@@ -16,7 +16,8 @@ namespace Microsoft365DSC.Converter
                 {
                     _ = sb.Append(", ");
                 }
-                _ = sb.Append($"{property.Name}={property.Value}");
+                bool isMasked = property.Value is not null && Utilities.Utilities.IsSecretProperty(property.Name);
+                _ = sb.Append($"{property.Name}={(isMasked ? "***" : property.Value)}");
                 isFirst = false;
             }
             _ = sb.Append("}");

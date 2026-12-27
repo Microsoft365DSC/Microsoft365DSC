@@ -33,9 +33,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -Command Get-TeamUser -MockWith {
                 return @(
                     @{
@@ -72,9 +69,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                 return 'Credentials'
-            }
-
-            Mock -CommandName Start-Sleep -MockWith {
             }
 
             # Mock Write-M365DSCHost to hide output during the tests
@@ -125,7 +119,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = '5678-5678-5678-5678'
                     }
@@ -148,7 +142,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Updates the Team fun settings in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'TeamsTeam' -Property $testParams).Set()
-                Should -Invoke -CommandName Get-MgUser -Exactly 1 -ParameterFilter { $UserId -eq 'JohnDoe@contoso.com' }
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 1 -ParameterFilter { $UserId -eq 'JohnDoe@contoso.com' }
                 Should -Invoke -CommandName New-MgGroup -Exactly 1 -ParameterFilter {
                     $BodyParameter.description -eq 'Test Team' -and $BodyParameter.visibility -eq 'Private' -and
                     $BodyParameter.'owners@odata.bind' -like '*/directoryObjects/5678-5678-5678-5678'

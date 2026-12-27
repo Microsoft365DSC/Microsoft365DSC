@@ -124,6 +124,13 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             $Policy = Get-MgBetaPolicyAuthorizationPolicy -ErrorAction Stop
 
             Write-Verbose -Message 'Found the Entra ID Authorization Policy'
+            $roleIds = $this.GetGuestUserRoleIdTable()
+            $roleName = $roleIds.Keys | Where-Object -FilterScript { $roleIds[$_] -eq $Policy.GuestUserRoleId }
+            if ($null -eq $roleName)
+            {
+                throw "Unexpected value of GuestuserRoleId '$($Policy.GuestUserRoleId)', should be one of $($roleIds.Values -join ',')"
+            }
+
             $result = @{
                 IsSingleInstance                                  = 'Yes'
                 DisplayName                                       = $Policy.DisplayName
@@ -137,7 +144,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
                 DefaultUserRolePermissions                        = $this.GetComplexValue($Policy, 'DefaultUserRolePermissions')
                 EnabledPreviewFeatures                            = $Policy.EnabledPreviewFeatures
                 PermissionGrantPolicyIdsAssignedToDefaultUserRole = $Policy.PermissionGrantPolicyIdsAssignedToDefaultUserRole
-                GuestUserRole                                     = $this.GetGuestUserRoleNameFromId($Policy.GuestUserRoleId)
+                GuestUserRole                                     = $roleName
                 Ensure                                            = 'Present'
             }
 
@@ -184,7 +191,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             {
                 if ($param -eq 'GuestUserRole')
                 {
-                    $updateParameters.Add('GuestUserRoleId', $this.GetGuestUserRoleIdFromName($desiredParam))
+                    $updateParameters.Add('GuestUserRoleId', $this.GetGuestUserRoleIdTable()[$desiredParam])
                 }
                 else
                 {
@@ -277,34 +284,6 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             'Guest'           = '10dae51f-b6af-4016-8d66-8c2a99b929b3'
             'RestrictedGuest' = '2af84b1e-32c8-42b7-82bc-daa82404023b'
         }
-    }
-
-    hidden [System.String] GetGuestUserRoleIdFromName([System.String] $GuestUserRole)
-    {
-        $guestUserRoleIdTable = $this.GetGuestUserRoleIdTable()
-        return $guestUserRoleIdTable.$GuestUserRole
-    }
-
-    hidden [System.String] GetGuestUserRoleNameFromId([System.String] $GuestUserRoleId)
-    {
-        $guestUserRoleIdTable = $this.GetGuestUserRoleIdTable()
-        if (-not $guestUserRoleIdTable.ContainsValue($GuestUserRoleId))
-        {
-            throw "Unexpected value of GuestuserRoleId '$GuestUserRoleId', should be one of $($guestUserRoleIdTable.Values -join ',')"
-        }
-
-        $roleName = $null
-        foreach ($key in $guestUserRoleIdTable.Keys)
-        {
-            if ($guestUserRoleIdTable.$key -eq $GuestUserRoleId)
-            {
-                $roleName = $key
-                Write-Verbose -Message "`tRoleName matching GuestUserRoleId is $roleName"
-                break
-            }
-        }
-        Write-Verbose -Message "return $roleName"
-        return $roleName
     }
 }
 

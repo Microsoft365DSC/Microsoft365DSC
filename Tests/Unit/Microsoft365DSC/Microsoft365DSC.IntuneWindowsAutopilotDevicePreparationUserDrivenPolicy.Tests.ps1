@@ -63,7 +63,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -MockWith {
+            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {
                 return Get-MgBetaDeviceManagementConfigurationPolicy
             }
 
@@ -95,14 +95,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgGroup -ParameterFilter { $GroupId -eq '12345-12345-12345-12345-12345' } -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -ParameterFilter { $GroupId -eq '12345-12345-12345-12345-12345' } -MockWith {
                 return @{
                     id = '12345-12345-12345-12345-12345'
                     displayName = 'FakeStringValue'
                 }
             }
 
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
                 return @(
                     @{
                         id = '12345-12345-12345-12345-12345'

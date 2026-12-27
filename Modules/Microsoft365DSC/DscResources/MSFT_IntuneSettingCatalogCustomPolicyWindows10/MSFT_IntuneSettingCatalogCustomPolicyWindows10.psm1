@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
+class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]
@@ -307,88 +307,22 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
         }
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
+        $mergedFilter = $this.GetMergedFilter("platforms eq 'windows10' and technologies eq 'mdm' and templateReference/templateFamily eq 'none'")
+        return Get-MgBetaDeviceManagementConfigurationPolicy `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop
+    }
+
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id     = $Instance.Id
+            Name   = $Instance.Name
+            Ensure = 'Present'
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "platforms eq 'windows10' and technologies eq 'mdm' and templateReference/templateFamily eq 'none'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceManagementConfigurationPolicy `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Name)" -DeferWrite
-                $params = @{
-                    Id     = $config.Id
-                    Name   = $config.Name
-                    Ensure = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if (-not $this.SkipIntuneExport($_))
-            {
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
     }
 
     hidden [System.Object] GetSettingValue([System.Object] $SettingValue, [System.String] $SettingValueType)

@@ -184,7 +184,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
             }
             if ($requirementRequests.Count -gt 0)
             {
-                $requirementResponses = Invoke-M365DSCGraphBatchRequest -Requests $requirementRequests -ErrorAction SilentlyContinue
+                $requirementResponses = Invoke-M365DSCGraphBatchRequest -Requests $requirementRequests -SkipErrorCheck
                 foreach ($requirementResponse in $requirementResponses)
                 {
                     if ($requirementResponse.status -eq 200 -and $null -ne $requirementResponse.body)

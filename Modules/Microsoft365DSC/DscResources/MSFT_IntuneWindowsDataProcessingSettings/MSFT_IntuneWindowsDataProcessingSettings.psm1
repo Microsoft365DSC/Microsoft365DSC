@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsDataProcessingSettings : M365DSCResourceBase
+class IntuneWindowsDataProcessingSettings : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]
@@ -160,7 +160,7 @@ class IntuneWindowsDataProcessingSettings : M365DSCResourceBase
         }
         catch
         {
-            if (-not $this.SkipIntuneExport($_))
+            if (-not $this.SkipFailedExport($_))
             {
                 throw
             }

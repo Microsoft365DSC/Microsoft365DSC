@@ -80,7 +80,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @()
             }
 
-            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -MockWith {
+            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {
                 return Get-MgBetaDeviceManagementConfigurationPolicy
             }
 
@@ -91,9 +91,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Write-M365DSCHost -MockWith {
-            }
-
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
             }
 
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {

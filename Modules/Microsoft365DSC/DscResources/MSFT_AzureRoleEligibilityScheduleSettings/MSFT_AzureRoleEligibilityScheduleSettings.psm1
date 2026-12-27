@@ -240,6 +240,10 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
         Write-Verbose -Message "Getting configuration of the Azure Role Eligibility Schedule Settings with RoleDefinitionDisplayName {$($this.RoleDefinitionDisplayName)} and ScopeId {$($this.ScopeId)}"
 
+        $nullReturn = @{
+            RoleDefinitionDisplayName = $this.RoleDefinitionDisplayName
+            ScopeId                   = $this.ScopeId
+        }
         if ($null -eq $this.ExportedInstance)
         {
             $null = $this.Connect('Azure')
@@ -252,12 +256,10 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullReturn = $this.GetBoundParameters()
-
             $apiVersion = '2020-10-01'
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.ScopeId)/providers/Microsoft.Authorization/roleManagementPolicyAssignments?api-version=$apiVersion"
             $response = Invoke-AzRestMethod -Uri $uri -Method GET
-            $assignments = (ConvertFrom-Json $response.Content).value
+            [array]$assignments = Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the policy assignments at scope {$($this.ScopeId)}" -AllowNotFound
 
             if ($null -eq $assignments -or $assignments.Count -eq 0)
             {
@@ -274,6 +276,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             {
                 $roleDefUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.ScopeId)/providers/Microsoft.Authorization/roleDefinitions?api-version=$apiVersion&`$filter=roleName eq '$($this.RoleDefinitionDisplayName)'"
                 $roleDefResponse = Invoke-AzRestMethod -Uri $roleDefUri -Method GET
+                Assert-M365DSCAzureResponse -Response $roleDefResponse -Operation "Reading the role definitions at scope {$($this.ScopeId)}" -AllowNotFound
                 $roleDefinitions = (ConvertFrom-Json $roleDefResponse.Content).value
 
                 if ($null -ne $roleDefinitions -and $roleDefinitions.Count -gt 0)
@@ -295,6 +298,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
             $policyUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.ScopeId)/providers/Microsoft.Authorization/roleManagementPolicies/$($policyIdValue)?api-version=$apiVersion"
             $policyResponse = Invoke-AzRestMethod -Uri $policyUri -Method GET
+            Assert-M365DSCAzureResponse -Response $policyResponse -Operation "Reading policy {$policyIdValue} at scope {$($this.ScopeId)}" -AllowNotFound
             $policy = ConvertFrom-Json $policyResponse.Content
 
             if ($null -eq $policy -or $null -eq $policy.properties -or $null -eq $policy.properties.rules)
@@ -310,8 +314,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             $rules = $this.ExportedInstance.rules
             $policyIdValue = $this.ExportedInstance.policyId
         }
-
-        $nullReturn = $this.GetBoundParameters()
 
         if ($null -eq $rules -or $rules.Count -eq 0)
         {
@@ -505,6 +507,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             $apiVersion = '2020-10-01'
             $policyUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.ScopeId)/providers/Microsoft.Authorization/roleManagementPolicies/$($policyIdValue)?api-version=$apiVersion"
             $policyResponse = Invoke-AzRestMethod -Uri $policyUri -Method GET
+            Assert-M365DSCAzureResponse -Response $policyResponse -Operation "Reading policy {$policyIdValue} at scope {$($this.ScopeId)}"
             $policy = ConvertFrom-Json $policyResponse.Content
             $rules = $policy.properties.rules
             $ruleModified = $false
@@ -650,33 +653,15 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                             $primaryApprovers = @()
                             foreach ($item in $this.ActivateApprover)
                             {
-                                $userFilter = "UserPrincipalName eq '$($item -replace "'", "''")'"
-                                $user = Get-MgUser -Filter $userFilter -ErrorAction SilentlyContinue
-                                if ($null -ne $user)
+                                $approver = Get-M365DSCPrincipalByName -Name $item
+                                if ($null -eq $approver)
                                 {
-                                    $primaryApprovers += @{
-                                        id       = $user.Id
-                                        userType = 'User'
-                                        isBackup = $false
-                                    }
+                                    throw "Could not resolve the approver {$item}."
                                 }
-                                else
-                                {
-                                    Write-Verbose -Message "User '$item' not found, trying with group"
-                                    $groupFilter = "displayName eq '$($item -replace "'", "''")'"
-                                    $group = Get-MgGroup -Filter $groupFilter -ErrorAction SilentlyContinue
-                                    if ($null -ne $group)
-                                    {
-                                        $primaryApprovers += @{
-                                            id       = $group.Id
-                                            userType = 'Group'
-                                            isBackup = $false
-                                        }
-                                    }
-                                    else
-                                    {
-                                        throw "Approver '$item' not found as user or group. Cannot add as approver."
-                                    }
+                                $primaryApprovers += @{
+                                    id       = $approver.Id
+                                    userType = $approver.Type
+                                    isBackup = $false
                                 }
                             }
                         }
@@ -814,7 +799,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             # Add subscriptions
             $subUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)subscriptions?api-version=2022-12-01"
             $subResponse = Invoke-AzRestMethod -Uri $subUri -Method GET
-            $subscriptions = (ConvertFrom-Json $subResponse.Content).value
+            $subscriptions = Get-M365DSCAzureResponseItem -Response $subResponse -Operation 'Reading the subscriptions'
 
             foreach ($sub in $subscriptions)
             {
@@ -828,7 +813,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 # Add resource groups under each subscription
                 $rgUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)subscriptions/$($sub.subscriptionId)/resourcegroups?api-version=2021-04-01"
                 $rgResponse = Invoke-AzRestMethod -Uri $rgUri -Method GET
-                $resourceGroups = (ConvertFrom-Json $rgResponse.Content).value
+                $resourceGroups = Get-M365DSCAzureResponseItem -Response $rgResponse -Operation "Reading the resource groups of subscription {$($sub.subscriptionId)}"
 
                 foreach ($rg in $resourceGroups)
                 {
@@ -844,7 +829,15 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             # Add management groups
             $mgUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Management/managementGroups?api-version=2021-04-01"
             $mgResponse = Invoke-AzRestMethod -Uri $mgUri -Method GET
-            $managementGroups = (ConvertFrom-Json $mgResponse.Content).value
+            $managementGroups = @()
+            if ($mgResponse.StatusCode -eq 403)
+            {
+                Write-Warning -Message 'The role settings of the management groups are not exported. The account is not allowed to read the management groups.'
+            }
+            else
+            {
+                $managementGroups = Get-M365DSCAzureResponseItem -Response $mgResponse -Operation 'Reading the management groups'
+            }
 
             foreach ($mg in $managementGroups)
             {
@@ -870,7 +863,15 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 $roleDefinitionGuids = $null
                 if ($null -ne $roleDefinitionFilter)
                 {
-                    $roleDefinitionIds = $this.GetRoleDefinitionIds($managementUrl, $scopeInfo.RoleDefinitionScope, $roleDefinitionFilter, $roleDefinitionIdsByScope)
+                    $roleDefinitionScope = $scopeInfo.RoleDefinitionScope
+                    if (-not $roleDefinitionIdsByScope.ContainsKey($roleDefinitionScope))
+                    {
+                        $roleDefinitionUri = "$managementUrl$roleDefinitionScope/providers/Microsoft.Authorization/roleDefinitions?api-version=2022-04-01&`$filter=$([System.Uri]::EscapeDataString($roleDefinitionFilter))"
+                        $roleDefinitionResponse = Invoke-AzRestMethod -Uri $roleDefinitionUri -Method GET
+                        $roleDefinitions = Get-M365DSCAzureResponseItem -Response $roleDefinitionResponse -Operation "Reading the role definitions at scope {$roleDefinitionScope}"
+                        $roleDefinitionIdsByScope[$roleDefinitionScope] = [System.String[]] @($roleDefinitions | ForEach-Object -Process { $_.id })
+                    }
+                    $roleDefinitionIds = $roleDefinitionIdsByScope[$roleDefinitionScope]
                     if ($roleDefinitionIds.Count -eq 0)
                     {
                         Write-Verbose -Message "No role definition matches the filter at scope {$currentScope}. Skipping."
@@ -902,7 +903,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 foreach ($policyQuery in $policyQueries)
                 {
                     $assignResponse = Invoke-AzRestMethod -Uri "$managementUrl$currentScope/providers/Microsoft.Authorization/roleManagementPolicyAssignments?$policyQuery" -Method GET
-                    $assignments += @((ConvertFrom-Json $assignResponse.Content).value | Where-Object -FilterScript { $null -ne $_ })
+                    $assignments += Get-M365DSCAzureResponseItem -Response $assignResponse -Operation "Reading the policy assignments at scope {$currentScope}"
                 }
 
                 if ($null -ne $roleDefinitionGuids)
@@ -928,10 +929,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                 foreach ($policyQuery in $policyQueries)
                 {
                     $policyResponse = Invoke-AzRestMethod -Uri "$managementUrl$currentScope/providers/Microsoft.Authorization/roleManagementPolicies?$policyQuery" -Method GET
-                    if ($null -ne $policyResponse -and -not [System.String]::IsNullOrEmpty($policyResponse.Content))
-                    {
-                        $allPolicies += @((ConvertFrom-Json $policyResponse.Content).value | Where-Object -FilterScript { $null -ne $_ })
-                    }
+                    $allPolicies += Get-M365DSCAzureResponseItem -Response $policyResponse -Operation "Reading the policies at scope {$currentScope}"
                 }
 
                 if ($allPolicies.Count -eq 0)
@@ -967,6 +965,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                         {
                             $roleDefUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$roleDefId`?api-version=$apiVersion"
                             $roleDefResponse = Invoke-AzRestMethod -Uri $roleDefUri -Method GET
+                            Assert-M365DSCAzureResponse -Response $roleDefResponse -Operation "Reading the role definition {$roleDefId}" -AllowNotFound
                             $roleDef = ConvertFrom-Json $roleDefResponse.Content
                             $roleDisplayName = $roleDef.properties.roleName
                         }
@@ -1056,24 +1055,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.String[]] GetRoleDefinitionIds([System.String] $ManagementUrl, [System.String] $RoleDefinitionScope, [System.String] $RoleDefinitionFilter, [System.Collections.Hashtable] $RoleDefinitionIdsByScope)
-    {
-        if (-not $RoleDefinitionIdsByScope.ContainsKey($RoleDefinitionScope))
-        {
-            $roleDefinitionUri = "$ManagementUrl$RoleDefinitionScope/providers/Microsoft.Authorization/roleDefinitions?api-version=2022-04-01&`$filter=$([System.Uri]::EscapeDataString($RoleDefinitionFilter))"
-            $roleDefinitionResponse = Invoke-AzRestMethod -Uri $roleDefinitionUri -Method GET
-            $roleDefinitionContent = ConvertFrom-Json $roleDefinitionResponse.Content
-            if ($null -ne $roleDefinitionContent.error)
-            {
-                throw $roleDefinitionContent.error.message
-            }
-
-            $RoleDefinitionIdsByScope[$RoleDefinitionScope] = [System.String[]] @($roleDefinitionContent.value | ForEach-Object -Process { $_.id })
-        }
-
-        return $RoleDefinitionIdsByScope[$RoleDefinitionScope]
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

@@ -30,11 +30,23 @@
         "read": [
           {
             "name": "Organization.Read.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "Organization.Read.All"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }

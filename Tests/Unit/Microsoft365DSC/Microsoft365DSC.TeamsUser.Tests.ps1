@@ -29,9 +29,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                 return 'Credentials'
             }
@@ -151,6 +148,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'TeamsUser' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+
+                Mock -CommandName Get-TeamUser -MockWith {
+                    throw 'Forbidden'
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'TeamsUser' -Property $testParams).Get() } | Should -Throw -ExpectedMessage 'Forbidden'
             }
 
             It 'Should return false from the Test method' {

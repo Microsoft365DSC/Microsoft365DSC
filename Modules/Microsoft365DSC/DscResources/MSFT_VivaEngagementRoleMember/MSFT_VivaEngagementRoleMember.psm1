@@ -86,8 +86,11 @@ class VivaEngagementRoleMember : M365DSCResourceBase
             $membersValue = @()
             foreach ($memberId in $idsOfMembers.value)
             {
-                $userInfo = Get-MgUser -UserId $memberId.id
-                $membersValue += $userInfo.UserPrincipalName
+                $memberName = Get-M365DSCUserPrincipalNameById -UserId $memberId.id
+                if ($null -ne $memberName)
+                {
+                    $membersValue += $memberName
+                }
             }
 
             Write-Verbose -Message "Found the Viva Engagement Role Member with Role {$($this.Role)}"
@@ -129,15 +132,15 @@ class VivaEngagementRoleMember : M365DSCResourceBase
 
         foreach ($member in $membersDiff)
         {
-            $userInfo = Get-MgUser -Filter "UserPrincipalName eq '$($member.InputObject -replace "'", "''")'"
-            if (-not [System.String]::IsNullOrEmpty($userInfo))
+            $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $member.InputObject
+            if ($null -ne $userId)
             {
                 if ($member.SideIndicator -eq '=>')
                 {
                     Write-Verbose -Message "Adding user {$($member.InputObject)} to role {$($this.Role)}"
                     $uri = "/beta/employeeExperience/roles/$($roleInstance.id)/members"
                     $body = @{
-                        'user@odata.bind' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/users('" + $userInfo.Id + "')"
+                        'user@odata.bind' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/users('" + $userId + "')"
                     }
                     Write-Verbose -Message "POST request to $uri with:`r`n$(ConvertTo-Json $body -Depth 10)"
                     Invoke-M365DSCGraphRequest -Uri $uri -Method POST -Body $body
@@ -145,13 +148,9 @@ class VivaEngagementRoleMember : M365DSCResourceBase
                 else
                 {
                     Write-Verbose -Message "Removing user {$($member.InputObject)} from role {$($this.Role)}"
-                    $uri = "/beta/employeeExperience/roles/$($roleInstance.id)/members/$($userInfo.Id)"
+                    $uri = "/beta/employeeExperience/roles/$($roleInstance.id)/members/$($userId)"
                     Invoke-M365DSCGraphRequest -Uri $uri -Method DELETE
                 }
-            }
-            else
-            {
-                throw "Could not find user {$($member.InputObject)}"
             }
         }
     }

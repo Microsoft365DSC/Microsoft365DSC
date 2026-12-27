@@ -25,9 +25,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $secpasswd = ConvertTo-SecureString ((New-Guid).ToString()) -AsPlainText -Force
             $Credential = New-Object System.Management.Automation.PSCredential ('tenantadmin@onmicrosoft.com', $secpasswd)
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
@@ -47,11 +44,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $Script:exportedInstances =$null
             $Script:ExportMode = $false
 
-            Mock -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                 return @{
                     UserPrincipalName = 'john.smith@contoso.com'
                     Id                = '12345-12345-12345-12345-12345'
                 }
+            }
+
+            Mock -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
+                return '12345-12345-12345-12345-12345'
             }
 
             Mock -CommandName Get-MgPlannerTask -MockWith {
@@ -466,9 +467,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-MgGroupPlannerPlanTask -MockWith {
                     return @(
                         @{
-                            Id     = "Task$PlannerPlanId"
-                            PlanId = $PlannerPlanId
-                            Title  = "Contoso Task on $PlannerPlanId"
+                            Id                = "Task$PlannerPlanId"
+                            PlanId            = $PlannerPlanId
+                            Title             = "Contoso Task on $PlannerPlanId"
+                            AppliedCategories = @{
+                                Category1 = $true
+                            }
                         }
                     )
                 }
@@ -501,6 +505,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'PlannerTask' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Match 'Urgent'
                 $result | Should -Match 'Blocked'
+                Should -Invoke -CommandName Get-MgPlannerTask -Exactly 0
             }
         }
     }

@@ -188,53 +188,9 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-        if ($this.GetBoundParameters().ContainsKey('AppliesTo'))
-        {
-            $boundParameters.Remove('AppliesTo') | Out-Null
-            $delta = Compare-Object -ReferenceObject $this.AppliesTo -DifferenceObject $currentInstance.AppliesTo
-            $groupsToRemove = $delta | Where-Object { $_.SideIndicator -eq '=>' }
-            $groupsToAdd = $delta | Where-Object { $_.SideIndicator -eq '<=' }
-
-            $batchRequestsToRemove = @()
-            foreach ($groupDisplayName in $groupsToRemove.InputObject)
-            {
-                $batchRequestsToRemove += @{
-                    id     = $groupDisplayName
-                    method = 'GET'
-                    url    = "/groups?`$filter=displayName eq '$($groupDisplayName -replace "'", "''")'&`$select=id"
-                }
-            }
-            $batchResponsesToRemove = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsToRemove
-            $groupIdsToRemove = $batchResponsesToRemove.body.value.id
-            foreach ($groupToRemove in $groupIdsToRemove)
-            {
-                Write-Verbose -Message "Removing Group with Id [$groupToRemove] from AAD Feature Rollout Policy [$($this.DisplayName)]"
-                Remove-MgBetaPolicyFeatureRolloutPolicyApplyToDirectoryObjectByRef `
-                    -FeatureRolloutPolicyId $currentInstance.Id `
-                    -DirectoryObjectId $groupToRemove
-            }
-
-            $batchRequestsToAdd = @()
-            foreach ($groupDisplayName in $groupsToAdd.InputObject)
-            {
-                $batchRequestsToAdd += @{
-                    id     = $groupDisplayName
-                    method = 'GET'
-                    url    = "/groups?`$filter=displayName eq '$($groupDisplayName -replace "'", "''")'&`$select=id"
-                }
-            }
-            $batchResponsesToAdd = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsToAdd
-            $groupIdsToAdd = $batchResponsesToAdd.body.value.id
-            foreach ($groupToAdd in $groupIdsToAdd)
-            {
-                Write-Verbose -Message "Adding Group with Id [$groupToAdd] to AAD Feature Rollout Policy [$($this.DisplayName)]"
-                New-MgBetaPolicyFeatureRolloutPolicyApplyToByRef `
-                    -FeatureRolloutPolicyId $currentInstance.Id `
-                    -BodyParameter @{
-                        '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$groupToAdd"
-                    }
-            }
-        }
+        $boundParameters.Remove('AppliesTo') | Out-Null
+        $policyId = $currentInstance.Id
+        $currentGroups = $currentInstance.AppliesTo
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
@@ -246,6 +202,8 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
             #region resource generator code
             $policy = New-MgBetaPolicyFeatureRolloutPolicy -BodyParameter $createParameters
             #endregion
+            $policyId = $policy.Id
+            $currentGroups = @()
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
@@ -266,8 +224,69 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
         {
             Write-Verbose -Message "Removing the Entra ID Feature Rollout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
+            if ($currentInstance.IsEnabled)
+            {
+                # An enabled policy cannot be deleted
+                Update-MgBetaPolicyFeatureRolloutPolicy `
+                    -FeatureRolloutPolicyId $currentInstance.Id `
+                    -BodyParameter @{ IsEnabled = $false }
+            }
             Remove-MgBetaPolicyFeatureRolloutPolicy -FeatureRolloutPolicyId $currentInstance.Id
             #endregion
+        }
+
+        if ($this.Ensure -eq 'Present' -and $this.GetBoundParameters().ContainsKey('AppliesTo'))
+        {
+            $delta = Compare-Object -ReferenceObject $this.AppliesTo -DifferenceObject $currentGroups
+            $groupsToRemove = $delta | Where-Object { $_.SideIndicator -eq '=>' }
+            $groupsToAdd = $delta | Where-Object { $_.SideIndicator -eq '<=' }
+
+            $batchRequestsToRemove = @()
+            foreach ($groupDisplayName in $groupsToRemove.InputObject)
+            {
+                $batchRequestsToRemove += @{
+                    id     = $groupDisplayName
+                    method = 'GET'
+                    url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($groupDisplayName.Replace("'", "''")))'&`$select=id"
+                }
+            }
+            $batchResponsesToRemove = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsToRemove
+            $groupIdsToRemove = $batchResponsesToRemove.body.value.id
+            foreach ($groupToRemove in $groupIdsToRemove)
+            {
+                Write-Verbose -Message "Removing Group with Id [$groupToRemove] from AAD Feature Rollout Policy [$($this.DisplayName)]"
+                Remove-MgBetaPolicyFeatureRolloutPolicyApplyToDirectoryObjectByRef `
+                    -FeatureRolloutPolicyId $policyId `
+                    -DirectoryObjectId $groupToRemove
+            }
+
+            $batchRequestsToAdd = @()
+            foreach ($groupDisplayName in $groupsToAdd.InputObject)
+            {
+                $batchRequestsToAdd += @{
+                    id     = $groupDisplayName
+                    method = 'GET'
+                    url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($groupDisplayName.Replace("'", "''")))'&`$select=id"
+                }
+            }
+            $batchResponsesToAdd = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsToAdd
+            foreach ($response in $batchResponsesToAdd)
+            {
+                if ($response.body.value.Count -eq 0)
+                {
+                    Write-Warning -Message "Could not find a group with display name {$($response.id)}."
+                }
+            }
+            $groupIdsToAdd = $batchResponsesToAdd.body.value.id
+            foreach ($groupToAdd in $groupIdsToAdd)
+            {
+                Write-Verbose -Message "Adding Group with Id [$groupToAdd] to AAD Feature Rollout Policy [$($this.DisplayName)]"
+                New-MgBetaPolicyFeatureRolloutPolicyApplyToByRef `
+                    -FeatureRolloutPolicyId $policyId `
+                    -BodyParameter @{
+                        '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$groupToAdd"
+                    }
+            }
         }
     }
 

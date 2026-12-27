@@ -104,7 +104,23 @@ class SCSecurityFilter : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found the Purview Security Filter with FilterName {$($this.FilterName)}"
-            $result = $this.MapSecurityFilter($secFilter)
+            $result = @{
+                FilterName            = $secFilter.FilterName
+                Action                = $secFilter.Action
+                Users                 = $secFilter.Users
+                Description           = $secFilter.Description
+                Filters               = $secFilter.Filters
+                Region                = $secFilter.Region
+                Ensure                = 'Present'
+                Credential            = $this.Credential
+                ApplicationId         = $this.ApplicationId
+                TenantId              = $this.TenantId
+                CertificateThumbprint = $this.CertificateThumbprint
+                CertificatePath       = $this.CertificatePath
+                CertificatePassword   = $this.CertificatePassword
+                ManagedIdentity       = $false
+                AccessTokens          = $null
+            }
 
             return $this.AsResult($result)
         }
@@ -225,27 +241,5 @@ class SCSecurityFilter : M365DSCResourceBase
             throw
         }
         return $dscContent.ToString()
-    }
-
-    hidden [System.Collections.Hashtable] MapSecurityFilter([System.Object] $Filter)
-    {
-        $result = @{
-            FilterName            = $Filter.FilterName
-            Action                = $Filter.Action
-            Users                 = $Filter.Users
-            Description           = $Filter.Description
-            Filters               = $Filter.Filters
-            Region                = $Filter.Region
-            Ensure                = 'Present'
-            Credential            = $this.Credential
-            ApplicationId         = $this.ApplicationId
-            TenantId              = $this.TenantId
-            CertificateThumbprint = $this.CertificateThumbprint
-            CertificatePath       = $this.CertificatePath
-            CertificatePassword   = $this.CertificatePassword
-            ManagedIdentity       = $false
-            AccessTokens          = $null
-        }
-        return $result
     }
 }

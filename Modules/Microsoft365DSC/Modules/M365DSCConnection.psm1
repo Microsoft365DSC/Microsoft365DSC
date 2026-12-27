@@ -399,14 +399,27 @@ function New-M365DSCConnection
     }
     Confirm-M365DSCWorkloadModule -Workload $Workload
 
-    try
+    $maxAttempts = 2
+    $longWaitPattern = 'Login timed out|connection lock'
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++)
     {
-        Connect-M365Tenant @connectParams
-    }
-    catch
-    {
-        Register-M365DSCConnectionFailure -FailureKey $failureKey -Message $_.Exception.Message
-        throw
+        try
+        {
+            Connect-M365Tenant @connectParams
+            break
+        }
+        catch
+        {
+            if ($attempt -lt $maxAttempts -and $_.Exception.Message -notmatch $longWaitPattern -and (Test-M365DSCTransientError -ErrorRecord $_))
+            {
+                Write-Verbose -Message "Could not connect to $Workload. Trying again: $($_.Exception.Message)"
+                Start-Sleep -Seconds 5
+                continue
+            }
+
+            Register-M365DSCConnectionFailure -FailureKey $failureKey -Message $_.Exception.Message
+            throw
+        }
     }
 
     #region Update telemetry cache
@@ -451,7 +464,7 @@ function New-M365DSCConnection
     #region Emit connection telemetry
     # The Credentials mode uses 'Credential' (no trailing 's') as tracking key for backward compatibility.
     $trackingKey = if ($connectionMode -eq 'Credentials') { 'Credential' } else { $connectionMode }
-    $workloadTrackingKey = "$Workload-$trackingKey"
+    $workloadTrackingKey = "$Workload-$trackingKey-$($InboundParameters.TenantId)-$($InboundParameters.Credential.UserName)"
 
     if (-not ($Script:M365ConnectedToWorkloads -contains $workloadTrackingKey))
     {

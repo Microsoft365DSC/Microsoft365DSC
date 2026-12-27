@@ -187,7 +187,18 @@ When generating exported configuration:
 - Avoid emitting default values
 - **Always honour `$Filter`** for client-side filtering
 
-The shape is the same for every resource: fetch the instances, set `$this.ExportedInstance` for each, call `$this.GetForExport($Params)`, pass the result to `Get-M365DSCExportContentForResource`, and append to a `[System.Text.StringBuilder]`:
+The base class implements `Export()`. A resource that derives from `M365DSCIntuneResourceBase` only returns its instances:
+
+```powershell
+hidden [System.Object[]] GetExportInstances()
+{
+    return $this.GetSettingsCatalogPolicies('4cfd164c-5e8a-4ea9-b15d-9aa71e4ffff4_1')
+}
+```
+
+Override `GetExportKey()` when `Get()` needs other values than `Id` and `DisplayName`. Resources of other workloads also override `GetWorkload()`.
+
+Many resources still have their own `Export()`. The shape is the same for all of them: fetch the instances, set `$this.ExportedInstance` for each, call `$this.GetForExport($Params)`, pass the result to `Get-M365DSCExportContentForResource`, and append to a `[System.Text.StringBuilder]`:
 
 ```powershell
 foreach ($config in $exportedInstances)

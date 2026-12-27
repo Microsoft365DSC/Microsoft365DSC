@@ -374,7 +374,7 @@ function Export-M365DSCDiagnosticData
     )
     Write-Host 'Exporting logging information' -ForegroundColor Yellow
 
-    if ($IsWindows -and -not (Test-M365DSCCurrentUserIsAdministrator))
+    if (($PSVersionTable.PSEdition -ne 'Core' -or $IsWindows) -and -not (Test-M365DSCCurrentUserIsAdministrator))
     {
         throw 'You need to run this cmdlet with Administrator privileges!'
     }
@@ -978,7 +978,7 @@ function Get-M365DSCSourceLocation
     Text, such as a stack trace, or an ErrorRecord.
 
 .FUNCTIONALITY
-    Public
+    Internal
 
 .OUTPUTS
     System.String
@@ -1041,7 +1041,7 @@ function Resolve-M365DSCSourceLocation
     Line numbers in the source file.
 
 .FUNCTIONALITY
-    Public
+    Internal
 
 .OUTPUTS
     System.Management.Automation.LineBreakpoint

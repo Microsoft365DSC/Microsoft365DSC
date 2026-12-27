@@ -14,7 +14,7 @@ Generated files (do not edit):
 
 Resource definitions (manually authored):
 
-- Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods.
+- Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods. Intune resources derive from `M365DSCIntuneResourceBase`. A resource that overrides `GetExportInstances()` inherits `Export()`.
 - A resource's parameter set is the list of `[DscProperty()]` declarations on that class. Add, remove or change a parameter by editing those declarations directly.
 - Complex types are plain `class MSFT_*` declarations further down the same file. They carry no version attribute.
 - The repository ships no MOF schema. `.github/workflows/Validation Checks.yml` fails the build when any `.schema.mof` file is present, when a resource does not declare `[DscResource()]`, or when a resource still declares a `Get-`, `Set-`, `Test-` or `Export-TargetResource` function.
@@ -38,7 +38,7 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
 1. **No helper/debug methods.** Do not add helper functions for debugging. Use existing utilities (`Write-Verbose`, `New-M365DSCLogEntry`, etc.).
 2. **No status output from `Test()`.** `Test()` must return only `$true` or `$false`. Do not output status messages or results from it.
 3. **No logging `Get()` results.** Do not write the result of `Get()` to the log or console. The caller handles result inspection.
-4. **`Export()` must honour `$Filter`.** Every resource declares `[DscProperty()] [System.String] $Filter`, and `Export()` passes `$this.Filter` through to the underlying list call so filtering happens client-side. See `Modules/Microsoft365DSC/DscResources/MSFT_AADGroup/MSFT_AADGroup.psm1` for the pattern.
+4. **`Export()` must honour `$Filter`.** Every resource declares `[DscProperty()] [System.String] $Filter`, and `Export()` or `GetExportInstances()` passes `$this.Filter` through to the underlying list call so filtering happens client-side. See `Modules/Microsoft365DSC/DscResources/MSFT_AADGroup/MSFT_AADGroup.psm1` for the pattern.
 5. **When creating a new hashtable, create it fresh rather than clearing an existing one.** Do not reuse a hashtable by removing all items. Just instantiate a new `@{}`.
 6. **Standard error handling in catch blocks.** Do not add extra `Write-Verbose` in catch blocks. Use the standard `New-M365DSCLogEntry` + `throw` pattern aligned with other resources.
 

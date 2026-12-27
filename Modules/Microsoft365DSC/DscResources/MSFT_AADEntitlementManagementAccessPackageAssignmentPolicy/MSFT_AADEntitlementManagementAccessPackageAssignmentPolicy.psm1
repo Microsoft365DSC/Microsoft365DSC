@@ -174,12 +174,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                     $setting.Add('odataType', $setting.'@odata.type')
                     $setting.Remove('@odata.type') | Out-Null
                     $setting.Remove('description') | Out-Null
-                    if (-not [System.String]::IsNullOrEmpty($setting.id))
+                    if ($setting.odataType -eq '#microsoft.graph.singleUser')
                     {
-                        $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
+                        $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                        if ($null -ne $userName)
                         {
-                            $setting.Id = $user.UserPrincipalName
+                            $setting.Id = $userName
                         }
                     }
                 }
@@ -199,12 +199,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                             $setting.Add('odataType', $setting.'@odata.type')
                             $setting.Remove('@odata.type') | Out-Null
                             $setting.Remove('description') | Out-Null
-                            if (-not [System.String]::IsNullOrEmpty($setting.id))
+                            if ($setting.odataType -eq '#microsoft.graph.singleUser')
                             {
-                                $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                                if ($null -ne $user)
+                                $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                                if ($null -ne $userName)
                                 {
-                                    $setting.Id = $user.UserPrincipalName
+                                    $setting.Id = $userName
                                 }
                             }
                         }
@@ -217,12 +217,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                             $setting.Add('odataType', $setting.'@odata.type')
                             $setting.Remove('@odata.type') | Out-Null
                             $setting.Remove('description') | Out-Null
-                            if (-not [System.String]::IsNullOrEmpty($setting.id))
+                            if ($setting.odataType -eq '#microsoft.graph.singleUser')
                             {
-                                $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                                if ($null -ne $user)
+                                $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                                if ($null -ne $userName)
                                 {
-                                    $setting.Id = $user.UserPrincipalName
+                                    $setting.Id = $userName
                                 }
                             }
                         }
@@ -250,19 +250,19 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                         if ($odataType -eq '#microsoft.graph.singleUser')
                         {
                             # Handle single user - try to resolve to UserPrincipalName
-                            $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                            if ($null -ne $user)
+                            $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                            if ($null -ne $userName)
                             {
-                                $setting.Id = $user.UserPrincipalName
+                                $setting.Id = $userName
                             }
                         }
                         elseif ($odataType -eq '#microsoft.graph.groupMembers')
                         {
                             # Handle group members - try to resolve group to DisplayName, fallback to GUID
-                            $group = Get-MgGroup -GroupId $setting.id -ErrorAction SilentlyContinue
-                            if ($null -ne $group)
+                            $groupName = Get-M365DSCGroupDisplayNameById -GroupId $setting.id
+                            if ($null -ne $groupName)
                             {
-                                $setting.Id = $group.DisplayName
+                                $setting.Id = $groupName
                             }
                         }
                     }
@@ -390,89 +390,26 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         $commonParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $commonParameters = Rename-M365DSCCimInstanceParameter -Properties $commonParameters -KeyMapping $keyToRename
 
-        if ($null -ne $commonParameters.AccessReviewSettings -and $null -ne $commonParameters.AccessReviewSettings.Reviewers)
+        if ($null -ne $commonParameters.AccessReviewSettings.Reviewers)
         {
-            for ($i = 0; $i -lt $commonParameters.AccessReviewSettings.Reviewers.Length; $i++)
+            $commonParameters.AccessReviewSettings.Reviewers = $this.ResolveUserSets($commonParameters.AccessReviewSettings.Reviewers)
+        }
+
+        foreach ($approvalStage in $commonParameters.RequestApprovalSettings.ApprovalStages)
+        {
+            if ($null -ne $approvalStage.PrimaryApprovers)
             {
-                $reviewer = $commonParameters.AccessReviewSettings.Reviewers[$i]
-                $user = Get-MgUser -Filter "UserPrincipalName eq '$($reviewer.Id -replace "'", "''")'" -ErrorAction SilentlyContinue
-                if ($null -ne $user)
-                {
-                    $commonParameters.AccessReviewSettings.Reviewers[$i].Id = $user.Id
-                }
+                $approvalStage.PrimaryApprovers = $this.ResolveUserSets($approvalStage.PrimaryApprovers)
+            }
+            if ($null -ne $approvalStage.EscalationApprovers)
+            {
+                $approvalStage.EscalationApprovers = $this.ResolveUserSets($approvalStage.EscalationApprovers)
             }
         }
 
-        if ($null -ne $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers)
+        if ($null -ne $commonParameters.RequestorSettings.AllowedRequestors)
         {
-            for ($i = 0; $i -lt $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers.Length; $i++)
-            {
-                $primaryApprover = $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers[$i]
-                if ($null -ne $primaryApprover.id)
-                {
-                    $user = Get-MgUser -Filter "UserPrincipalName eq '$($primaryApprover.Id -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    if ($null -ne $user)
-                    {
-                        $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers[$i].Id = $user.Id
-                    }
-                }
-            }
-        }
-
-        if ($null -ne $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers)
-        {
-            for ($i = 0; $i -lt $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers.Length; $i++)
-            {
-                $escalationApprover = $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers[$i]
-                if ($null -ne $escalationApprover.id)
-                {
-                    $user = Get-MgUser -Filter "UserPrincipalName eq '$($escalationApprover.Id -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    if ($null -ne $user)
-                    {
-                        $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers[$i].Id = $user.Id
-                    }
-                }
-            }
-        }
-
-        if ($null -ne $commonParameters.RequestorSettings -and $null -ne $commonParameters.RequestorSettings.AllowedRequestors)
-        {
-            for ($i = 0; $i -lt $commonParameters.RequestorSettings.AllowedRequestors.Length; $i++)
-            {
-                $requestor = $commonParameters.RequestorSettings.AllowedRequestors[$i]
-                $odataType = $requestor.'@odata.type'
-
-                if ($odataType -eq '#microsoft.graph.singleUser')
-                {
-                    # Handle single user - convert UPN to GUID
-                    if ($requestor.Id -like '*@*')
-                    {
-                        $user = Get-MgUser -Filter "UserPrincipalName eq '$($requestor.Id -replace "'", "''")'" -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
-                        {
-                            $commonParameters.RequestorSettings.AllowedRequestors[$i].Id = $user.Id
-                        }
-                    }
-                    # If already a GUID, leave as-is
-                }
-                elseif ($odataType -eq '#microsoft.graph.groupMembers')
-                {
-                    # Handle group members - convert DisplayName to GUID if needed
-                    $isGUID = [System.Guid]::TryParse($requestor.Id, [ref][System.Guid]::Empty)
-
-                    if (-not $isGUID)
-                    {
-                        # Try to resolve by DisplayName
-                        $group = Get-MgGroup -Filter "displayName eq '$($requestor.Id.Replace("'", "''"))'" -ErrorAction SilentlyContinue
-                        if ($null -ne $group)
-                        {
-                            $commonParameters.RequestorSettings.AllowedRequestors[$i].Id = $group.Id
-                        }
-                    }
-                    # If already a GUID, leave as-is
-                }
-                # For other types (requestorManager, etc.), leave ID as-is
-            }
+            $commonParameters.RequestorSettings.AllowedRequestors = $this.ResolveUserSets($commonParameters.RequestorSettings.AllowedRequestors)
         }
 
         if ($null -ne $commonParameters.CustomExtensionHandlers -and $commonParameters.CustomExtensionHandlers.Count -gt 0 )
@@ -551,6 +488,40 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
             Write-Verbose -Message "Removing the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaEntitlementManagementAccessPackageAssignmentPolicy -AccessPackageAssignmentPolicyId $currentInstance.Id
         }
+    }
+
+    hidden [System.Object[]] ResolveUserSets([System.Object[]] $UserSets)
+    {
+        $resolvedUserSets = @()
+        foreach ($userSet in $UserSets)
+        {
+            $isName = -not [System.String]::IsNullOrEmpty($userSet.Id) -and -not [System.Guid]::TryParse($userSet.Id, [ref][System.Guid]::Empty)
+            if ($isName -and $userSet.'@odata.type' -in @('#microsoft.graph.singleUser', '#microsoft.graph.groupMembers'))
+            {
+                if ($userSet.'@odata.type' -eq '#microsoft.graph.singleUser')
+                {
+                    $userSetId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $userSet.Id
+                }
+                else
+                {
+                    $userSetId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $userSet.Id
+                }
+
+                if ($null -eq $userSetId)
+                {
+                    continue
+                }
+                $userSet.Id = $userSetId
+            }
+            $resolvedUserSets += $userSet
+        }
+
+        if ($resolvedUserSets.Count -eq 0 -and $UserSets.Count -gt 0 -and $this.Ensure -eq 'Present')
+        {
+            throw "None of the users and groups {$($UserSets.Id -join ', ')} exist."
+        }
+
+        return $resolvedUserSets
     }
 
     [bool] Test()

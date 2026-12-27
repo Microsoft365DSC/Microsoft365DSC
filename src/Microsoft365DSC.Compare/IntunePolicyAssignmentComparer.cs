@@ -70,19 +70,19 @@ namespace Microsoft365DSC.Compare
                     if (dataType.Equals("#microsoft.graph.allDevicesAssignmentTarget", StringComparison.OrdinalIgnoreCase)
                         || dataType.Equals("#microsoft.graph.allLicensedUsersAssignmentTarget", StringComparison.OrdinalIgnoreCase))
                     {
-                        assignmentTarget = FindAssignmentTarget(targetHashtables, "dataType", dataType);
+                        assignmentTarget = FindAssignmentTarget(targetHashtables, "dataType", dataType, assignmentIntent);
                     }
 
                     // Find matching assignment target by dataType and groupId
                     if (assignmentTarget is null && assignmentGroupId is not null)
                     {
-                        assignmentTarget = FindAssignmentTarget(targetHashtables, "groupId", assignmentGroupId);
+                        assignmentTarget = FindAssignmentTarget(targetHashtables, "groupId", assignmentGroupId, assignmentIntent);
                         testResult = assignmentTarget is not null;
                     }
 
                     if (assignmentTarget is null && assignmentCollectionId is not null)
                     {
-                        assignmentTarget = FindAssignmentTarget(targetHashtables, "collectionId", assignmentCollectionId);
+                        assignmentTarget = FindAssignmentTarget(targetHashtables, "collectionId", assignmentCollectionId, assignmentIntent);
                         testResult = assignmentTarget is not null;
                     }
 
@@ -90,12 +90,23 @@ namespace Microsoft365DSC.Compare
                     if (!testResult || (testResult && assignmentTarget is null))
                     {
                         var assignmentGroupDisplayName = GetPropertyValue<string>(assignment, "groupDisplayName");
-                        assignmentTarget = FindAssignmentTarget(targetHashtables, "groupDisplayName", assignmentGroupDisplayName);
+                        assignmentTarget = FindAssignmentTarget(targetHashtables, "groupDisplayName", assignmentGroupDisplayName, assignmentIntent);
                         testResult = assignmentTarget is not null;
 
                         if (!testResult)
                         {
-                            drifts.Add(DriftRecord.Create($"Assignments[{i}].groupDisplayName", GetPropertyValue<string>(targetHashtables[i], "groupDisplayName") ?? string.Empty, assignmentGroupDisplayName));
+                            if (!string.IsNullOrEmpty(assignmentGroupDisplayName))
+                            {
+                                drifts.Add(DriftRecord.Create($"Assignments[{i}].groupDisplayName", GetPropertyValue<string>(targetHashtables[i], "groupDisplayName") ?? string.Empty, assignmentGroupDisplayName));
+                            }
+                            else if (!string.IsNullOrEmpty(assignmentGroupId))
+                            {
+                                drifts.Add(DriftRecord.Create($"Assignments[{i}].groupId", GetPropertyValue<string>(targetHashtables[i], "groupId"), assignmentGroupId));
+                            }
+                            else
+                            {
+                                drifts.Add(DriftRecord.Create($"Assignments[{i}].dataType", GetPropertyValue<string>(targetHashtables[i], "dataType"), dataType));
+                            }
                         }
                     }
 
@@ -104,6 +115,10 @@ namespace Microsoft365DSC.Compare
                     {
                         var targetIntent = GetPropertyValue<string>(assignmentTarget, "intent");
                         testResult = string.Equals(assignmentIntent, targetIntent, StringComparison.OrdinalIgnoreCase);
+                        if (!testResult)
+                        {
+                            drifts.Add(DriftRecord.Create($"Assignments[{i}].intent", targetIntent, assignmentIntent));
+                        }
                     }
 
                     if (testResult)
@@ -112,7 +127,7 @@ namespace Microsoft365DSC.Compare
                         testResult = dataType.Equals(assignmentTargetDataType, StringComparison.OrdinalIgnoreCase);
                         if (!testResult)
                         {
-                            drifts.Add(DriftRecord.Create($"Assignments[{i}].dataType", dataType, assignmentTargetDataType));
+                            drifts.Add(DriftRecord.Create($"Assignments[{i}].dataType", assignmentTargetDataType, dataType));
                         }
                     }
 
@@ -145,7 +160,7 @@ namespace Microsoft365DSC.Compare
 
                     if (!testResult)
                     {
-                        drifts.Add(DriftRecord.Create($"Assignments[{i}].dataType", dataType, null));
+                        drifts.Add(DriftRecord.Create($"Assignments[{i}].dataType", null, dataType));
                     }
                 }
 
@@ -211,19 +226,29 @@ namespace Microsoft365DSC.Compare
                 }
             }
 
-            if (!testResult)
+            if (!testResult && string.Equals(assignmentFilterType, targetFilterType, StringComparison.OrdinalIgnoreCase))
             {
-                drifts.Add(DriftRecord.Create($"Assignments[{index}].Filters", assignmentFilterType, targetFilterType));
+                drifts.Add(DriftRecord.Create($"Assignments[{index}].deviceAndAppManagementAssignmentFilterId", targetFilterId, assignmentFilterId));
+            }
+            else if (!testResult)
+            {
+                drifts.Add(DriftRecord.Create($"Assignments[{index}].Filters", targetFilterType, assignmentFilterType));
             }
 
             return testResult;
         }
 
         /// <summary>
-        /// Finds an assignment target in the array by property value
+        /// Finds an assignment target in the array by property value. A target with the same intent is preferred.
         /// </summary>
-        private static Hashtable? FindAssignmentTarget(Hashtable?[] targetHashtables, string key, string value)
+        private static Hashtable? FindAssignmentTarget(Hashtable?[] targetHashtables, string key, string value, string? intent)
         {
+            if (string.IsNullOrEmpty(value))
+            {
+                return null;
+            }
+
+            Hashtable? firstMatch = null;
             foreach (var hashtable in targetHashtables)
             {
                 if (hashtable is null) continue;
@@ -232,11 +257,17 @@ namespace Microsoft365DSC.Compare
 
                 if (string.Equals(value, itemValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    return hashtable;
+                    if (string.IsNullOrEmpty(intent) ||
+                        string.Equals(intent, GetPropertyValue<string>(hashtable, "intent"), StringComparison.OrdinalIgnoreCase))
+                    {
+                        return hashtable;
+                    }
+
+                    firstMatch ??= hashtable;
                 }
             }
 
-            return null;
+            return firstMatch;
         }
 
         /// <summary>

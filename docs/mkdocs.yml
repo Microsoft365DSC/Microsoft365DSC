@@ -55,6 +55,7 @@ nav:
           - 'Get-M365DSCAllResources': 'user-guide/cmdlets/Get-M365DSCAllResources.md'
           - 'Get-M365DSCCompiledPermissionList': 'user-guide/cmdlets/Get-M365DSCCompiledPermissionList.md'
           - 'Get-M365DSCConfigurationConflict': 'user-guide/cmdlets/Get-M365DSCConfigurationConflict.md'
+          - 'Get-M365DSCEvaluationRulesForConfiguration': 'user-guide/cmdlets/Get-M365DSCEvaluationRulesForConfiguration.md'
           - 'Get-M365DSCLoggingOption': 'user-guide/cmdlets/Get-M365DSCLoggingOption.md'
           - 'Get-M365DSCNotificationEndpointRegistration': 'user-guide/cmdlets/Get-M365DSCNotificationEndpointRegistration.md'
           - 'Get-M365DSCResourceDifferences': 'user-guide/cmdlets/Get-M365DSCResourceDifferences.md'
@@ -117,6 +118,9 @@ nav:
       - 'Changelog': https://github.com/microsoft/Microsoft365DSC/blob/Master/CHANGELOG.md" target="_blank
       - 'License': 'about/license.md'
       - 'Community Resources': 'about/community-resources.md'
+validation:
+  links:
+    anchors: warn
 plugins:
   - search
   - include_dir_to_nav

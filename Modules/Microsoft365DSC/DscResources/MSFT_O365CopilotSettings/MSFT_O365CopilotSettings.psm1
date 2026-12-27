@@ -189,7 +189,7 @@ class O365CopilotSettings : M365DSCResourceBase
                     url    = "/copilot/admin/policySettings/microsoft.copilot.$($settingName.ToLowerInvariant())"
                 }
             }
-            $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
+            $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheck
 
             Write-Verbose -Message 'Found the Microsoft 365 Copilot Settings'
             $results = @{

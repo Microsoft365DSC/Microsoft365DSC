@@ -7,7 +7,8 @@ jobs:
     # The type of runner that the job will run on
     runs-on: windows-latest
 
-    permissions: write-all
+    permissions:
+      contents: read
 
     # Only when run from the main repo
     if: github.repository == 'Microsoft365DSC/Microsoft365DSC'

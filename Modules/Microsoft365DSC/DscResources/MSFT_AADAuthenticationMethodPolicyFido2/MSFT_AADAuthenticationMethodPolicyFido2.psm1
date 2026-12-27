@@ -214,8 +214,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
 
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
 
             if ($updateParameters.ContainsKey('PasskeyProfiles'))
             {

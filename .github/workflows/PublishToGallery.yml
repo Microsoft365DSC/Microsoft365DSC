@@ -64,6 +64,12 @@ jobs:
           Install-PSResource -Name $engine.ModuleName -Version $engine.RequiredVersion -Scope AllUsers -Reinstall -TrustRepository
           & ./Utilities/New-M365DSCDscSchemaCache.ps1
 
+      - name: Validate Module Manifest
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $null = Test-ModuleManifest -Path './Modules/Microsoft365DSC/Microsoft365DSC.psd1'
+
       - name: Publish
         shell: powershell
         env:

@@ -460,7 +460,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
             {
                 if ($mailTipTranslation -notlike 'default:*')
                 {
-                    $mailTipTranslationsValue += [EXODynamicDistributionGroup]::RemoveMailTipHtml($mailTipTranslation)
+                    $mailTipTranslationsValue += Remove-M365DSCMailTipHtml -Value $mailTipTranslation
                 }
             }
 
@@ -514,7 +514,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
                 HiddenFromAddressListsEnabled        = $instance.HiddenFromAddressListsEnabled
                 Identity                             = $instance.Identity
                 IncludedRecipients                   = [System.String[]]$includedRecipientsValue
-                MailTip                              = [EXODynamicDistributionGroup]::RemoveMailTipHtml($instance.MailTip)
+                MailTip                              = Remove-M365DSCMailTipHtml -Value $instance.MailTip
                 MailTipTranslations                  = [System.String[]]$mailTipTranslationsValue
                 ManagedBy                            = $managedByValue
                 ModeratedBy                          = $moderatedByValue
@@ -848,15 +848,5 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         }
 
         return $trimmed
-    }
-
-    hidden static [System.String] RemoveMailTipHtml([System.String] $Value)
-    {
-        if ([System.String]::IsNullOrEmpty($Value))
-        {
-            return $Value
-        }
-
-        return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
     }
 }

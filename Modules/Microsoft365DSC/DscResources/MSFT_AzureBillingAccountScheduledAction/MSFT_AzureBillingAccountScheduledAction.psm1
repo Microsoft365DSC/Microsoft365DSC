@@ -101,7 +101,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
             $response = Invoke-AzRestMethod -Uri $uri -Method GET
-            $actions = (ConvertFrom-Json ($response.Content)).value
+            $actions = Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the scheduled actions of {$($this.BillingAccount)}" -AllowNotFound
 
             $instance = $actions | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
 
@@ -285,7 +285,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
                 $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($account.name)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
                 $response = Invoke-AzRestMethod -Uri $uri -Method GET
-                $actions = (ConvertFrom-Json ($response.Content)).value
+                [array]$actions = Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the scheduled actions of {$($account.name)}"
                 $j = 1
                 if ($actions.Length -eq 0)
                 {

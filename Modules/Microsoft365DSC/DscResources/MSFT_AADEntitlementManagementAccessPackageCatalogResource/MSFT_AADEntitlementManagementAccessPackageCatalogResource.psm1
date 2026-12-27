@@ -131,9 +131,12 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                     $CatalogIdValue = $catalogInstance.DisplayName
                 }
 
-                $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                    -AccessPackageCatalogId $resolvedCatalogId `
-                    -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                if ([System.Guid]::TryParse($this.Id, [ref][System.Guid]::Empty))
+                {
+                    $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
+                        -AccessPackageCatalogId $resolvedCatalogId `
+                        -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                }
 
                 if ($null -eq $getValue)
                 {
@@ -258,10 +261,14 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                 -not [System.Guid]::TryParse($this.OriginId, [ref][System.Guid]::Empty))
         {
             Write-Verbose -Message "The Group reference was provided by name {$($this.OriginId)}. Retrieving associated id."
-            $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($this.OriginId -replace "'", "''")'" -All
-            if ($null -ne $groupInfo)
+            $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.OriginId
+            if ($null -ne $groupId)
             {
-                $resource.OriginId = $groupInfo.Id
+                $resource.OriginId = $groupId
+            }
+            elseif ($this.Ensure -eq 'Present')
+            {
+                throw "Could not find a group with display name {$($this.OriginId)}."
             }
         }
         if ($this.OriginSystem -eq 'AadApplication' -and `
@@ -272,6 +279,10 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             if ($null -ne $appInfo)
             {
                 $resource.OriginId = $appInfo.Id
+            }
+            elseif ($this.Ensure -eq 'Present')
+            {
+                throw "Could not find an application with display name {$($this.OriginId)}."
             }
         }
 
@@ -402,7 +413,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             {
                 Write-M365DSCHost -Message "    |---[$i/$($catalogs.Count)] $($catalog.displayName)" -DeferWrite
 
-                [array]$resources = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -AccessPackageCatalogId $catalog.Id -ErrorAction Stop
+                [array]$resources = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -AccessPackageCatalogId $catalog.Id -All -ErrorAction Stop
 
                 $j = 1
 

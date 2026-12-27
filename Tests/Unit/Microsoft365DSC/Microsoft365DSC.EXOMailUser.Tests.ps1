@@ -49,7 +49,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Wait-M365DSCCondition -MockWith {
             }
 
-            Mock -CommandName Get-Recipient -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-Recipient -MockWith {
                 return @{
                     PrimarySmtpAddress = 'john.smith@contoso.com'
                 }

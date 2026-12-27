@@ -86,27 +86,14 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
 
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
-                try
+                $Policy = $null
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    if (-not [System.String]::IsNullOrEMpty($this.Id))
-                    {
-                        $Policy = Get-MgBetaPolicyTokenLifetimePolicy -TokenLifetimePolicyId $this.Id -ErrorAction SilentlyContinue
-                    }
-                }
-                catch
-                {
-                    Write-Verbose -Message "Could not retrieve AzureAD Token Lifetime Policy by ID {$($this.Id)}"
+                    $Policy = Get-MgBetaPolicyTokenLifetimePolicy -TokenLifetimePolicyId $this.Id -ErrorAction SilentlyContinue
                 }
                 if ($null -eq $Policy)
                 {
-                    try
-                    {
-                        $Policy = Get-MgBetaPolicyTokenLifetimePolicy -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    }
-                    catch
-                    {
-                        $this.LogError($_, 'Error retrieving data:')
-                    }
+                    $Policy = Get-MgBetaPolicyTokenLifetimePolicy -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
                 }
                 if ($null -eq $Policy)
                 {

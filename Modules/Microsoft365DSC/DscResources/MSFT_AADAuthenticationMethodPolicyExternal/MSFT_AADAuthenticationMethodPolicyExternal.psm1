@@ -160,8 +160,10 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
 
         $params = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
-        Update-M365DSCAuthenticationTargets -Targets $params.ExcludeTargets
-        Update-M365DSCAuthenticationTargets -Targets $params.IncludeTargets
+        if ($this.Ensure -eq 'Present')
+        {
+            Update-M365DSCAuthenticationTargets -Settings $params
+        }
 
         $params.Add('@odata.type', '#microsoft.graph.externalAuthenticationMethodConfiguration')
 

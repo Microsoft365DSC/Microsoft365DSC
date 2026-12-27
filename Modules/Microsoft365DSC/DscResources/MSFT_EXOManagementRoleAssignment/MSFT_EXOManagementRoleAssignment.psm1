@@ -206,8 +206,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
             elseif ($roleAssignment.RoleAssigneeType -eq 'User')
             {
                 $null = $this.Connect('MicrosoftGraph')
-                $userInfo = Get-MgUser -UserId ($roleAssignment.RoleAssignee)
-                $result.Add('User', $userInfo.UserPrincipalName)
+                $result.Add('User', (Get-M365DSCUserPrincipalNameById -UserId $roleAssignment.RoleAssignee))
             }
 
             Write-Verbose -Message "Found the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"
@@ -248,6 +247,10 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
             if ($null -eq $adminUnit)
             {
                 $adminUnit = Get-MgDirectoryAdministrativeUnit -Filter "DisplayName eq '$($this.RecipientAdministrativeUnitScope -replace "'", "''")'"
+            }
+            if ($null -eq $adminUnit -and $this.Ensure -eq 'Present')
+            {
+                throw "Could not find an administrative unit with id or display name {$($this.RecipientAdministrativeUnitScope)}."
             }
             $newManagementRoleParams.RecipientAdministrativeUnitScope = $adminUnit.Id
         }

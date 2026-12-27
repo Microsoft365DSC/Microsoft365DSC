@@ -167,7 +167,7 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
                 $policyParameters = @{
                     Identity = $policy.Identity
                 }
-                [EXOSecOpsOverrideRule]::AddDeltaParameters($policyParameters, 'SentTo', $this.SentTo, [System.String[]] $policy.SentTo)
+                Add-M365DSCDeltaParameter -Parameters $policyParameters -Name 'SentTo' -Desired $this.SentTo -Current $policy.SentTo
                 if ($policyParameters.Count -gt 1)
                 {
                     Write-Verbose -Message 'Updating the SecOps mailboxes of the SecOps Override Policy'
@@ -289,19 +289,5 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
     {
         $instances = [EXOSecOpsOverrideRule]::InvokeExchangeCommand($CommandName, @{})
         return $instances | Where-Object -Property Mode -NE 'PendingDeletion' | Select-Object -First 1
-    }
-
-    hidden static [void] AddDeltaParameters([System.Collections.Hashtable] $Parameters, [System.String] $Name, [System.String[]] $Desired, [System.String[]] $Current)
-    {
-        $toAdd = @($Desired | Where-Object -FilterScript { $_ -notin $Current })
-        $toRemove = @($Current | Where-Object -FilterScript { $_ -notin $Desired })
-        if ($toAdd.Count -gt 0)
-        {
-            $Parameters["Add$Name"] = $toAdd
-        }
-        if ($toRemove.Count -gt 0)
-        {
-            $Parameters["Remove$Name"] = $toRemove
-        }
     }
 }

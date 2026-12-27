@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCResourceBase
+class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the Android Device Owner device compliance policy.')]
@@ -344,12 +344,11 @@ class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCResourceBase
             {
                 foreach ($group in $scheduledAction.NotificationMessageCCList)
                 {
-                    $groupObject = Get-MgGroup -All -Filter "displayName eq '$($group -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    if ($null -eq $groupObject)
+                    $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $group
+                    if ($null -ne $groupId)
                     {
-                        throw "The referenced Intune Group with DisplayName {$group} was not found for NotificationMessageCCList"
+                        $ccList += $groupId
                     }
-                    $ccList += $groupObject.Id
                 }
             }
             $actionConfiguration.notificationMessageCCList = $ccList
@@ -426,87 +425,19 @@ class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $strippedFilter = $null
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $strippedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $strippedFilter = $null
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $strippedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$configDeviceAndroidPolicies = Get-M365DSCExportCachedCollection -Collection 'deviceCompliancePolicies' `
-                -ODataType 'microsoft.graph.androidDeviceOwnerCompliancePolicy' `
-                -Filter $strippedFilter
-            $configDeviceAndroidPolicies = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $configDeviceAndroidPolicies
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($configDeviceAndroidPolicies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($configDeviceAndroidPolicy in $configDeviceAndroidPolicies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($configDeviceAndroidPolicies.Count)] $($configDeviceAndroidPolicy.displayName)" -DeferWrite
-                $params = @{
-                    DisplayName = $configDeviceAndroidPolicy.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $configDeviceAndroidPolicy
-                $Results = $this.GetForExport($params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if (-not $this.SkipIntuneExport($_))
-            {
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$configDeviceAndroidPolicies = Get-M365DSCExportCachedCollection -Collection 'deviceCompliancePolicies' `
+            -ODataType 'microsoft.graph.androidDeviceOwnerCompliancePolicy' `
+            -Filter $strippedFilter
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $configDeviceAndroidPolicies
     }
 }
 

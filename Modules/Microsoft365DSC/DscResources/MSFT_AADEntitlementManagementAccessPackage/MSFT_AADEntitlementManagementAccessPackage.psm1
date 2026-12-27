@@ -598,18 +598,17 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
             return $originId
         }
 
-        $nameFilter = "DisplayName eq '$($originId -replace "'", "''")'"
         if ($originSystem -eq 'AadApplication')
         {
-            $directoryObject = Get-MgServicePrincipal -Filter $nameFilter -All
+            $objectId = (Get-M365DSCPrincipalByName -Name $originId -Type 'ServicePrincipal').Id
         }
         else
         {
-            $directoryObject = Get-MgGroup -Filter $nameFilter -All
+            $objectId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $originId
         }
-        if ($null -ne $directoryObject)
+        if ($null -ne $objectId)
         {
-            return $directoryObject.Id
+            return $objectId
         }
 
         return $originId
@@ -630,11 +629,11 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
 
         if ($null -eq $resourceScope)
         {
-            Write-Verbose -Message "The AccessPackageResourceOriginId {$OriginId} could not be found in catalog with id {$CatalogId}"
+            Write-Warning -Message "The AccessPackageResourceOriginId {$OriginId} could not be found in catalog with id {$CatalogId}"
         }
         if ($null -eq $resourceRole)
         {
-            Write-Verbose -Message "The AccessPackageResourceRoleDisplayName {$RoleName} could not be found for resource with originID {$OriginId}"
+            Write-Warning -Message "The AccessPackageResourceRoleDisplayName {$RoleName} could not be found for resource with originID {$OriginId}"
         }
         if ($null -eq $resourceScope -or $null -eq $resourceRole)
         {

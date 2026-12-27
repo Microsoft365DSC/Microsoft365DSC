@@ -44,7 +44,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Update-MgBetaOrganizationSettingPersonInsight -MockWith {
             }
 
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
+                return '12345-12345-12345-12345-12345'
+            }
+
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
                 return @{
                     Id          = "12345-12345-12345-12345-12345"
                     DisplayName = "TestGroup"

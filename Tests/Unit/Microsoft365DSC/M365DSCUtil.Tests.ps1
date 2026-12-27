@@ -117,10 +117,12 @@ Describe 'Write-M365DSCDriftsToEventLog' {
         $credential = [System.Management.Automation.PSCredential]::new('user', (ConvertTo-SecureString -String 'pwd' -AsPlainText -Force))
         $assignment = New-CimInstance -ClassName 'MSFT_DeviceManagementConfigurationPolicyAssignments' -Property @{ dataType = 'allDevices' } -ClientOnly
         $current = @{ Description = 'x & y'; Credential = $credential; Settings = @{ Name = 'a<b' }; Assignments = @($assignment); Owner = [PSCustomObject]@{ Id = 'o1' } }
-        $desired = @{ Description = '<z>'; Credential = $credential; Settings = @{ Name = 'c' } }
+        $desired = @{ Description = '<z>'; Credential = $credential; Settings = @{ Name = 'c'; PreSharedKey = 'nestedSecret' }; ClientSecret = 'newSecret' }
         $drifts = @{
             DriftInfo = @(
                 @{ PropertyName = 'Description'; CurrentValue = 'x & y'; DesiredValue = '<z>' }
+                @{ PropertyName = 'ClientSecret'; CurrentValue = 'oldSecret'; DesiredValue = 'newSecret' }
+                @{ PropertyName = 'Settings.PreSharedKey'; CurrentValue = $null; DesiredValue = 'nestedSecret' }
             )
         }
 
@@ -131,7 +133,9 @@ Describe 'Write-M365DSCDriftsToEventLog' {
         $xml = [System.Xml.XmlDocument] $Script:EventMessages[0]
         $xml.M365DSCEvent.ConfigurationDrift.Source | Should -Be 'MSFT_IntuneFoo'
         $xml.M365DSCEvent.ConfigurationDrift.LCMState | Should -Be 'Initial'
-        $xml.M365DSCEvent.ConfigurationDrift.ParametersNotInDesiredState.Param.CurrentValue | Should -Be 'x & y'
+        $xml.M365DSCEvent.ConfigurationDrift.ParametersNotInDesiredState.Param[0].CurrentValue | Should -Be 'x & y'
+        $xml.M365DSCEvent.ConfigurationDrift.ParametersNotInDesiredState.Param[1].DesiredValue | Should -Be '***'
+        $Script:EventMessages[0] | Should -Not -Match 'oldSecret|newSecret|nestedSecret'
         ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Settings').'#text' | Should -Be '{Name=a<b}'
         ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Credential').'#text' | Should -Be '***'
         ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Assignments').'#text' | Should -Be '{dataType=allDevices}'
@@ -139,6 +143,24 @@ Describe 'Write-M365DSCDriftsToEventLog' {
 
         $current.Credential | Should -Be $credential
         $desired.Credential | Should -Be $credential
+
+        $current.Description = '<' * 20000
+        Write-M365DSCDriftsToEventLog -Drifts $drifts -ResourceName 'IntuneFoo' -TenantName 'contoso.onmicrosoft.com' `
+            -CurrentValues $current -DesiredValues $desired
+        $Script:EventMessages[1].Length | Should -BeLessOrEqual 31839
+        $xml = [System.Xml.XmlDocument] $Script:EventMessages[1]
+        ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Description').'#text' | Should -Be (('<' * 1000) + '...')
+
+        $current.Description = "a$([System.Char]0x0B)b$([System.Char]0xD800)c"
+        foreach ($number in 1..600)
+        {
+            $current["LongPropertyNameWithoutDrift$number"] = 1
+        }
+        Write-M365DSCDriftsToEventLog -Drifts $drifts -ResourceName 'IntuneFoo' -TenantName 'contoso.onmicrosoft.com' `
+            -CurrentValues $current -DesiredValues $desired
+        $Script:EventMessages[2].Length | Should -BeLessOrEqual 31839
+        $xml = [System.Xml.XmlDocument] $Script:EventMessages[2]
+        ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Description').'#text' | Should -Be 'abc'
     }
 }
 
@@ -161,6 +183,75 @@ Describe 'Get-M365DSCGroupIdByDisplayName' {
 
         Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Duplicate' | Should -BeNullOrEmpty
         Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 1
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup
+        Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Missing' | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 2
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith { throw 'Forbidden' }
+        { Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Group' } | Should -Throw -ExpectedMessage 'Forbidden'
+    }
+}
+
+Describe 'Get-M365DSCPrincipalNameById' {
+    AfterEach {
+        $Global:M365DSCExportInProgress = $false
+        Clear-M365DSCDirectoryNameCache
+    }
+
+    It 'returns the name, warns once for a missing principal and throws when the read fails' {
+        Mock -ModuleName M365DSCUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+            if ($UserId -eq 'user-id') { return @{ UserPrincipalName = 'john@contoso.com' } }
+            throw 'Request_ResourceNotFound'
+        }
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+            if ($GroupId -eq 'group-id') { return @{ DisplayName = 'Finance' } }
+            throw 'Request_ResourceNotFound'
+        }
+        $Global:M365DSCExportInProgress = $true
+
+        Get-M365DSCPrincipalNameById -PrincipalId 'user-id' | Should -Be 'john@contoso.com'
+        Get-M365DSCPrincipalNameById -PrincipalId 'group-id' | Should -Be 'Finance'
+        Get-M365DSCUserPrincipalNameById -UserId 'user-id' | Should -Be 'john@contoso.com'
+        Get-M365DSCGroupDisplayNameById -GroupId 'group-id' | Should -Be 'Finance'
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgServicePrincipal -MockWith { return @{ DisplayName = 'App' } }
+        Get-M365DSCPrincipalNameById -PrincipalId 'sp-id' -Type 'ServicePrincipal' | Should -Be 'App'
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 0
+
+        Get-M365DSCPrincipalNameById -PrincipalId 'missing' | Should -BeNullOrEmpty
+        Get-M365DSCPrincipalNameById -PrincipalId 'missing' | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 1
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith { throw 'Forbidden' }
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith { throw 'Forbidden' }
+        { Get-M365DSCUserPrincipalNameById -UserId 'other' } | Should -Throw -ExpectedMessage 'Forbidden'
+        { Get-M365DSCGroupDisplayNameById -GroupId 'other' } | Should -Throw -ExpectedMessage 'Forbidden'
+    }
+}
+
+Describe 'Get-M365DSCPrincipalByName' {
+    It 'finds the first type with a match and warns for missing and ambiguous names' {
+        Mock -ModuleName M365DSCUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgServicePrincipal
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+            if ($Filter -eq "displayName eq 'O''Brien Team'") { return @{ Id = 'group-id'; DisplayName = "O'Brien Team" } }
+            if ($Filter -eq "displayName eq 'Duplicate'") { return @(@{ Id = 'id-1' }, @{ Id = 'id-2' }) }
+        }
+
+        $principal = Get-M365DSCPrincipalByName -Name "O'Brien Team"
+        $principal.Id | Should -Be 'group-id'
+        $principal.Type | Should -Be 'Group'
+        $principal.Name | Should -Be "O'Brien Team"
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 0
+
+        Get-M365DSCPrincipalByName -Name 'Duplicate' | Should -BeNullOrEmpty
+        Get-M365DSCPrincipalByName -Name 'Missing' -Type @('User', 'Group', 'ServicePrincipal') | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 2
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith { throw 'Forbidden' }
+        { Get-M365DSCPrincipalByName -Name 'john@contoso.com' } | Should -Throw -ExpectedMessage 'Forbidden'
     }
 }
 
@@ -171,7 +262,7 @@ Describe 'Update-M365DSCAuthenticationTargets' {
         $userTarget = [PSCustomObject]@{ Id = "o'brien@contoso.com"; TargetType = 'User' }
         $groupTarget = [PSCustomObject]@{ Id = "O'Brien Team"; TargetType = 'Group' }
 
-        Update-M365DSCAuthenticationTargets -Targets @($userTarget, $groupTarget)
+        Update-M365DSCAuthenticationTargets -Settings @{ IncludeTargets = @($userTarget, $groupTarget) }
 
         $userTarget.Id | Should -Be 'user-id'
         $groupTarget.Id | Should -Be 'group-id'
@@ -181,6 +272,16 @@ Describe 'Update-M365DSCAuthenticationTargets' {
         Should -Invoke -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -Exactly -Times 1 -ParameterFilter {
             $GroupDisplayName -eq "O'Brien Team"
         }
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
+            if ($GroupDisplayName -eq 'Existing') { 'group-id' }
+        }
+        $settings = @{ IncludeTargets = @(@{ Id = 'Missing'; TargetType = 'group' }, @{ Id = 'Existing'; TargetType = 'group' }) }
+        Update-M365DSCAuthenticationTargets -Settings $settings
+        $settings.IncludeTargets.Id | Should -Be @('group-id')
+        { Update-M365DSCAuthenticationTargets -Settings @{ IncludeTargets = @(@{ Id = 'Missing'; TargetType = 'group' }) } } | Should -Throw '*IncludeTargets*'
+        { Update-M365DSCAuthenticationTargets -Settings @{ ExcludeTargets = @(@{ Id = 'Missing'; TargetType = 'group' }) } } | Should -Throw '*Missing*ExcludeTargets*'
+        { Update-M365DSCAuthenticationTargets -Settings @{ IncludeTarget = @{ Id = 'Missing'; TargetType = 'group' } } } | Should -Throw '*Missing*IncludeTarget*'
     }
 }
 
@@ -261,6 +362,10 @@ Describe 'Get-TeamByName' {
         $result | Should -BeNullOrEmpty
         Should -Invoke -ModuleName M365DSCUtil -CommandName Get-Team -Exactly -Times 1
         Should -Invoke -ModuleName M365DSCUtil -CommandName Start-Sleep -Exactly -Times 0
+
+        Mock -ModuleName M365DSCUtil -CommandName New-M365DSCLogEntry
+        Mock -ModuleName M365DSCUtil -CommandName Get-Team -MockWith { throw 'Forbidden' }
+        { & $Script:UtilModule { Get-TeamByName -TeamName 'Missing%20Team' } } | Should -Throw -ExpectedMessage 'Forbidden'
     }
 
     It 'Retries the requested number of times without sleeping after the last attempt' {

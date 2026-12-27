@@ -43,7 +43,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PSSession -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Start-Sleep -MockWith {
             }
 
             Mock -CommandName New-AppRetentionComplianceRule -MockWith {
@@ -80,9 +80,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Write-M365DSCHost -MockWith {
-            }
-
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
             }
 
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {

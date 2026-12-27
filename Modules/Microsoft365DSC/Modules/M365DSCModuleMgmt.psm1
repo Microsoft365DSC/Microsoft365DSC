@@ -1183,7 +1183,7 @@ function Remove-M365DSCInstalledModuleVersion
     {
         $message = "Could not uninstall $($Module.Name) Version $($Module.Version)"
         $isAccessDenied = $_.Exception -is [System.UnauthorizedAccessException] -or $_.Exception.Message -like '*Access to the path*denied*'
-        if ($isAccessDenied -and $IsWindows -and
+        if ($isAccessDenied -and ($PSEdition -eq 'Desktop' -or $IsWindows) -and
             -not [System.String]::IsNullOrEmpty($env:ProgramFiles) -and $Module.ModuleBase -like "$($env:ProgramFiles)*" -and
             -not (Test-M365DSCCurrentUserIsAdministrator))
         {
@@ -1459,7 +1459,7 @@ function Update-M365DSCDependencies
             $dependencies += @($Script:M365DSCDevDependencies.Values)
         }
 
-        $isAdministratorRequired = -not $ValidateOnly -and $IsWindows -and $Scope -eq 'AllUsers' -and -not (Test-M365DSCCurrentUserIsAdministrator)
+        $isAdministratorRequired = -not $ValidateOnly -and ($PSEdition -eq 'Desktop' -or $IsWindows) -and $Scope -eq 'AllUsers' -and -not (Test-M365DSCCurrentUserIsAdministrator)
         $isAdministratorMissing = $false
         foreach ($dependency in $dependencies)
         {

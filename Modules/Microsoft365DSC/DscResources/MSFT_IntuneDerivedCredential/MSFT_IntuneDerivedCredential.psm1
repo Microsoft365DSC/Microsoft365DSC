@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDerivedCredential : M365DSCResourceBase
+class IntuneDerivedCredential : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The name of the app category.')]
@@ -186,69 +186,21 @@ class IntuneDerivedCredential : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-MgBetaDeviceManagementDerivedCredential -All -Filter $this.Filter -ErrorAction Stop
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $getValue = Get-MgBetaDeviceManagementDerivedCredential -All -Filter $this.Filter -ErrorAction Stop
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-
-                $params = @{
-                    Ensure                     = 'Present'
-                    Id                         = $config.Id
-                    DisplayName                = $config.DisplayName
-                    HelpUrl                    = $config.HelpUrl
-                    Issuer                     = $config.Issuer.ToString()
-                    NotificationType           = $config.NotificationType.ToString()
-                    RenewalThresholdPercentage = $config.RenewalThresholdPercentage
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Ensure                     = 'Present'
+            Id                         = $Instance.Id
+            DisplayName                = $Instance.DisplayName
+            HelpUrl                    = $Instance.HelpUrl
+            Issuer                     = $Instance.Issuer.ToString()
+            NotificationType           = $Instance.NotificationType.ToString()
+            RenewalThresholdPercentage = $Instance.RenewalThresholdPercentage
         }
     }
 }

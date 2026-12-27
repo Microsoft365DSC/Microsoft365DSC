@@ -138,16 +138,17 @@ A property that the export needs but that is not part of the schema - most commo
 
 ## Write the Methods
 
-Every resource implements four methods:
+Every resource implements these methods:
 
 ```powershell
 [SCComplianceCase] Get() { }
 [void] Set() { }
 [bool] Test() { }
-[string] Export() { }
+hidden [System.String] GetWorkload() { }
+hidden [System.Object[]] GetExportInstances() { }
 ```
 
-Each starts by handing off to PowerShell Core when required, then connects and records telemetry:
+`Get()` and `Set()` start by handing off to PowerShell Core when required. `Get()` then connects and records telemetry, unless the export already read the object:
 
 ```powershell
 [SCComplianceCase] Get()
@@ -159,14 +160,20 @@ Each starts by handing off to PowerShell Core when required, then connects and r
         return $remote
     }
 
-    $null = $this.Connect('SecurityComplianceCenter')
+    if (-not $this.ExportedInstance -or $this.ExportedInstance.Name -ne $this.Name)
+    {
+        $null = $this.Connect('SecurityComplianceCenter')
 
-    #Ensure the proper dependencies are installed in the current environment.
-    Confirm-M365DSCDependencies
+        Confirm-M365DSCDependencies
 
-    #region Telemetry
-    $this.AddTelemetry('Get')
-    #endregion
+        $this.AddTelemetry('Get')
+
+        $instance = Get-ComplianceCase -Identity $this.Name -ErrorAction SilentlyContinue
+    }
+    else
+    {
+        $instance = $this.ExportedInstance
+    }
     ...
 }
 ```
@@ -184,7 +191,43 @@ Read the configured values off `$this` (`$this.Name`, `$this.Ensure`), and use `
 
 Write a real body only when the comparison itself is non-standard. If all you need is to exclude a property or post-process values before comparing, keep the delegation and override `GetCompareParameters()` instead.
 
-Microsoft365DSC also supports [ReverseDSC](https://github.com/Microsoft/ReverseDSC) natively, which is what `Export()` provides. It loops through each instance of your resource in the tenant and converts them into DSC strings. For each instance, assign it to `$this.ExportedInstance` and call `$this.GetForExport($Params)` - that populates the instance and runs `Get()` without a second round trip to the service. `Export()` must honour the `$Filter` property. Please refer to existing resources to better understand the logic of this method.
+Microsoft365DSC also supports [ReverseDSC](https://github.com/Microsoft/ReverseDSC) natively, which is what `Export()` provides. The base class implements it. `Export()` loops through each instance of your resource in the tenant, stores it in `$this.ExportedInstance`, runs `Get()` without a second round trip to the service and converts the result into DSC strings. A resource only tells the base class what to export:
+
+* `GetWorkload()` returns the name of the connection.
+* `GetExportInstances()` returns the objects to export. It must honour the `$Filter` property and read all pages of a list.
+* `GetExportKey()` returns the values that `Get()` needs to read one object. Override it only when they are not the mandatory properties of the resource.
+
+```powershell
+hidden [System.String] GetWorkload()
+{
+    return 'MicrosoftTeams'
+}
+
+hidden [System.Object[]] GetExportInstances()
+{
+    return Get-CsTeamsMediaConnectivityPolicy -Filter $this.Filter -ErrorAction Stop
+}
+
+hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+{
+    return @{
+        Identity = $Instance.Identity.Replace('Tag:', '')
+    }
+}
+```
+
+Intune resources derive from **M365DSCIntuneResourceBase**, which already implements `GetWorkload()` and `GetExportKey()`. `GetSettingsCatalogPolicies()` returns the policies of a settings catalog template:
+
+```powershell
+hidden [System.Object[]] GetExportInstances()
+{
+    return $this.GetSettingsCatalogPolicies('4cfd164c-5e8a-4ea9-b15d-9aa71e4ffff4_1')
+}
+```
+
+Write your own `Export()` only when the objects cannot be read as one list.
+
+Please refer to existing resources to better understand the logic of this method.
 
 Do not add module scope functions to a resource file. The build merges many resources into one module, so a function there is visible to all of them. Inline code that `Get()` or `Set()` uses once. Code used in several places becomes a `hidden static` method on the class, called as e.g. `[SCComplianceCase]::ConvertSomething(...)`. Note that a static method has no `$this` variable available. If the static method needs to cache information, give it a `[System.Collections.Hashtable] $Cache` parameter and pass `$this.ResourceCache`.
 

@@ -27,8 +27,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
             Mock -CommandName Connect-Graph -MockWith {
             }
 
@@ -189,6 +187,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'PlannerBucket' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-MgPlannerPlanBucket -Exactly 1
             }
         }
     }

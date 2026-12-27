@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
+class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The admin provided or imported title of the app. Inherited from mobileApp.')]
@@ -166,7 +166,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
                     $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id `
-                        -ExpandProperty 'categories' `
+                        -ExpandProperty 'categories', 'assignments' `
                         -ErrorAction SilentlyContinue
                 }
 
@@ -185,7 +185,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
                     if ($null -ne $instance)
                     {
                         $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $instance.Id `
-                            -ExpandProperty 'categories' `
+                            -ExpandProperty 'categories', 'assignments' `
                             -ErrorAction SilentlyContinue
                     }
                 }
@@ -199,7 +199,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
             else
             {
                 $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories' `
+                    -ExpandProperty 'categories', 'assignments' `
                     -ErrorAction SilentlyContinue
             }
 
@@ -245,7 +245,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
                 Ensure                               = 'Present'
             }
 
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $instance -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $instance.Id
             }
             $results.Add('Assignments', $assignmentResult)
@@ -419,86 +419,13 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $baseFilter = "isof('microsoft.graph.officeSuiteApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array] $getValue = Get-MgBetaDeviceAppManagementMobileApp `
-                -All `
-                -Filter $mergedFilter `
-                -ErrorAction Stop
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.officeSuiteApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -All `
+            -Filter $mergedFilter `
+            -ErrorAction Stop
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
