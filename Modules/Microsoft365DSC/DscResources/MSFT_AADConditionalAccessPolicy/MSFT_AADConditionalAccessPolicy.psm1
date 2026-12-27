@@ -363,7 +363,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     if ($IncludeUserGUID -notin 'GuestsOrExternalUsers', 'All', 'None')
                     {
-                        $IncludeUser = (Get-MgUser -UserId $IncludeUserGUID -ErrorAction SilentlyContinue).UserPrincipalName
+                        $IncludeUser = $this.ReadOnce("user:$IncludeUserGUID", { (Get-MgUser -UserId $IncludeUserGUID -ErrorAction SilentlyContinue).UserPrincipalName })
                         if ($IncludeUser)
                         {
                             $includeUsersValue += $IncludeUser
@@ -389,7 +389,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     if ($ExcludedUser -notin 'GuestsOrExternalUsers', 'All', 'None')
                     {
-                        $ExcludeUser = (Get-MgUser -UserId $ExcludedUser -ErrorAction SilentlyContinue).UserPrincipalName
+                        $ExcludeUser = $this.ReadOnce("user:$ExcludedUser", { (Get-MgUser -UserId $ExcludedUser -ErrorAction SilentlyContinue).UserPrincipalName })
                         if ($ExcludeUser)
                         {
                             $excludeUsersValue += $ExcludeUser
@@ -413,7 +413,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($IncludeGroupGUID in $Policy.Conditions.Users.IncludeGroups)
                 {
-                    $IncludeGroup = (Get-MgGroup -GroupId $IncludeGroupGUID -ErrorAction SilentlyContinue).DisplayName
+                    $IncludeGroup = $this.ReadOnce("group:$IncludeGroupGUID", { (Get-MgGroup -GroupId $IncludeGroupGUID -ErrorAction SilentlyContinue).DisplayName })
                     if ($IncludeGroup)
                     {
                         $includeGroupsValue += $IncludeGroup
@@ -432,7 +432,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($ExcludeGroupGUID in $Policy.Conditions.Users.ExcludeGroups)
                 {
-                    $ExcludeGroup = (Get-MgGroup -GroupId $ExcludeGroupGUID -ErrorAction SilentlyContinue).DisplayName
+                    $ExcludeGroup = $this.ReadOnce("group:$ExcludeGroupGUID", { (Get-MgGroup -GroupId $ExcludeGroupGUID -ErrorAction SilentlyContinue).DisplayName })
                     if ($ExcludeGroup)
                     {
                         $excludeGroupsValue += $ExcludeGroup
@@ -452,7 +452,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 Write-Verbose -Message 'Get(): Role condition defined, processing'
                 #build role translation table
                 $rolelookup = @{}
-                foreach ($role in Get-MgDirectoryRoleTemplate -All)
+                foreach ($role in $this.ReadOnce('roleTemplates', { Get-MgDirectoryRoleTemplate -All }))
                 {
                     $rolelookup[$role.Id] = $role.DisplayName
                 }
@@ -498,7 +498,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 Write-Verbose -Message 'Get(): Location condition defined, processing'
                 #build Location translation table
                 $Locationlookup = @{}
-                foreach ($Location in Get-MgBetaIdentityConditionalAccessNamedLocation)
+                foreach ($Location in $this.ReadOnce('namedLocations', { Get-MgBetaIdentityConditionalAccessNamedLocation }))
                 {
                     $Locationlookup[$Location.Id] = $Location.DisplayName
                 }
@@ -592,7 +592,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             $termsOfUseNames = @()
             if ($Policy.GrantControls.TermsOfUse)
             {
-                $agreements = Get-MgBetaAgreement
+                $agreements = $this.ReadOnce('agreements', { Get-MgBetaAgreement })
                 foreach ($termsOfUseId in $Policy.GrantControls.TermsOfUse)
                 {
                     $agreement = $agreements | Where-Object -FilterScript { $_.Id -eq $termsOfUseId }
@@ -611,7 +611,8 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             if ($null -ne $Policy.GrantControls -and $null -ne $Policy.GrantControls.AuthenticationStrength -and `
                     $null -ne $Policy.GrantControls.AuthenticationStrength.Id)
             {
-                $strengthPolicy = Get-MgBetaPolicyAuthenticationStrengthPolicy -AuthenticationStrengthPolicyId $Policy.GrantControls.AuthenticationStrength.Id
+                $strengthId = $Policy.GrantControls.AuthenticationStrength.Id
+                $strengthPolicy = $this.ReadOnce("strength:$strengthId", { Get-MgBetaPolicyAuthenticationStrengthPolicy -AuthenticationStrengthPolicyId $strengthId })
                 if ($null -ne $strengthPolicy)
                 {
                     $AuthenticationStrengthValue = $strengthPolicy.DisplayName
@@ -623,9 +624,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($class in $Policy.Conditions.Applications.IncludeAuthenticationContextClassReferences)
                 {
-                    $classReference = Get-MgBetaIdentityConditionalAccessAuthenticationContextClassReference `
-                        -AuthenticationContextClassReferenceId $class `
-                        -ErrorAction SilentlyContinue
+                    $classReference = $this.ReadOnce("class:$class", {
+                            Get-MgBetaIdentityConditionalAccessAuthenticationContextClassReference `
+                                -AuthenticationContextClassReferenceId $class `
+                                -ErrorAction SilentlyContinue
+                        })
                     if ($null -ne $classReference)
                     {
                         $AuthenticationContextsValues += $classReference.DisplayName
@@ -660,7 +663,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     # to prevent drifts during Test()
                     if ([System.Guid]::TryParse($app, [ref][System.Guid]::Empty) -and $this.IncludeApplications -notcontains $app)
                     {
-                        $appInfo = Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue
+                        $appInfo = $this.ReadOnce("app:$app", { Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue })
                         if ($null -ne $appInfo)
                         {
                             $includeApplicationsValue += $appInfo.DisplayName
@@ -686,7 +689,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     # to prevent drifts during Test()
                     if ([System.Guid]::TryParse($app, [ref][System.Guid]::Empty) -and $this.ExcludeApplications -notcontains $app)
                     {
-                        $appInfo = Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue
+                        $appInfo = $this.ReadOnce("app:$app", { Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue })
                         if ($null -ne $appInfo)
                         {
                             $excludeApplicationsValue += $appInfo.DisplayName
@@ -799,6 +802,17 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
 
             throw
         }
+    }
+
+    # The policies of an export refer to the same users, groups and applications.
+    hidden [System.Object] ReadOnce([System.String] $Key, [System.Management.Automation.ScriptBlock] $Read)
+    {
+        if (-not $this.ResourceCache.ContainsKey($Key))
+        {
+            $this.ResourceCache[$Key] = & $Read
+        }
+
+        return $this.ResourceCache[$Key]
     }
 
     [void] Set()

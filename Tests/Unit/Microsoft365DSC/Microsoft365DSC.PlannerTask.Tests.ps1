@@ -470,9 +470,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-MgGroupPlannerPlanTask -MockWith {
                     return @(
                         @{
-                            Id     = "Task$PlannerPlanId"
-                            PlanId = $PlannerPlanId
-                            Title  = "Contoso Task on $PlannerPlanId"
+                            Id                = "Task$PlannerPlanId"
+                            PlanId            = $PlannerPlanId
+                            Title             = "Contoso Task on $PlannerPlanId"
+                            AppliedCategories = @{
+                                Category1 = $true
+                            }
                         }
                     )
                 }
@@ -505,6 +508,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'PlannerTask' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Match 'Urgent'
                 $result | Should -Match 'Blocked'
+                Should -Invoke -CommandName Get-MgPlannerTask -Exactly 0
             }
         }
     }

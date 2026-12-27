@@ -157,7 +157,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCIntuneResourceBase
 
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories' -ErrorAction SilentlyContinue
+                    $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $instance)
@@ -175,7 +175,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCIntuneResourceBase
                     if ($null -ne $instance)
                     {
                         $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $instance.Id `
-                            -ExpandProperty 'categories' `
+                            -ExpandProperty 'categories', 'assignments' `
                             -ErrorAction SilentlyContinue
                     }
                 }
@@ -189,7 +189,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCIntuneResourceBase
             else
             {
                 $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories' `
+                    -ExpandProperty 'categories', 'assignments' `
                     -ErrorAction SilentlyContinue
             }
             $resolvedId = $instance.Id
@@ -234,7 +234,7 @@ class IntuneMobileAppsMacOSLobApp : M365DSCIntuneResourceBase
             }
 
             #Assignments
-            $resultAssignments = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $resultAssignments = Get-M365DSCIntuneAssignments -MobileApp -Instance $instance -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $instance.Id
             }
             $results.Add('Assignments', $resultAssignments)

@@ -299,20 +299,19 @@ class AADGroup : M365DSCResourceBase
                 }
             }
 
-            if ($null -eq $this.ResourceCache['DirectoryRoleDefinitions'])
-            {
-                $this.ResourceCache['DirectoryRoleDefinitions'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
-                $allRoleDefinitions = Get-MgBetaRoleManagementDirectoryRoleDefinition -All
-                foreach ($roleDefinition in $allRoleDefinitions)
-                {
-                    $this.ResourceCache['DirectoryRoleDefinitions'].Add($roleDefinition.Id, $roleDefinition.DisplayName)
-                }
-            }
-
             # AssignedToRole
             $AssignedToRoleValues = @()
             if ($Group.IsAssignableToRole -eq $true)
             {
+                if ($null -eq $this.ResourceCache['DirectoryRoleDefinitions'])
+                {
+                    $this.ResourceCache['DirectoryRoleDefinitions'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
+                    $allRoleDefinitions = Get-MgBetaRoleManagementDirectoryRoleDefinition -All
+                    foreach ($roleDefinition in $allRoleDefinitions)
+                    {
+                        $this.ResourceCache['DirectoryRoleDefinitions'].Add($roleDefinition.Id, $roleDefinition.DisplayName)
+                    }
+                }
                 $roleAssignments = Get-MgBetaRoleManagementDirectoryRoleAssignment -Filter "PrincipalId eq '$($Group.Id)'"
                 foreach ($assignment in $roleAssignments)
                 {

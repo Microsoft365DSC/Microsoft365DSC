@@ -166,7 +166,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCIntuneResourceBase
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
                     $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id `
-                        -ExpandProperty 'categories' `
+                        -ExpandProperty 'categories', 'assignments' `
                         -ErrorAction SilentlyContinue
                 }
 
@@ -185,7 +185,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCIntuneResourceBase
                     if ($null -ne $instance)
                     {
                         $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $instance.Id `
-                            -ExpandProperty 'categories' `
+                            -ExpandProperty 'categories', 'assignments' `
                             -ErrorAction SilentlyContinue
                     }
                 }
@@ -199,7 +199,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCIntuneResourceBase
             else
             {
                 $instance = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories' `
+                    -ExpandProperty 'categories', 'assignments' `
                     -ErrorAction SilentlyContinue
             }
 
@@ -245,7 +245,7 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCIntuneResourceBase
                 Ensure                               = 'Present'
             }
 
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $instance -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $instance.Id
             }
             $results.Add('Assignments', $assignmentResult)

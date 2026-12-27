@@ -217,7 +217,13 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
 
         $resolvedName = $null
         $found = [Microsoft365DSC.Intune.RoleScopeTagCache]::TryGetName($id, [ref]$resolvedName)
-        if (-not $found -and -not $reloaded)
+        $isKnownAsMissing = $false
+        if (-not $found -and $Global:M365DSCExportInProgress)
+        {
+            $unknownTagKey = "$(Get-M365DSCIntuneConnectedTenantId)|$id"
+            $isKnownAsMissing = $Script:UnknownRoleScopeTags.ContainsKey($unknownTagKey)
+        }
+        if (-not $found -and -not $reloaded -and -not $isKnownAsMissing)
         {
             Initialize-M365DSCIntuneRoleScopeTagCache -Force
             $reloaded = $true
@@ -231,6 +237,10 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
 
         if (-not $found)
         {
+            if ($Global:M365DSCExportInProgress)
+            {
+                $Script:UnknownRoleScopeTags[$unknownTagKey] = $true
+            }
             Write-Warning -Message "RoleScopeTag with Id {$id} not found in the directory. It may have been deleted or renamed."
             $resolvedName = $id
         }
@@ -2276,6 +2286,8 @@ function Update-IntuneDeviceConfigurationPolicy
         throw
     }
 }
+
+$Script:UnknownRoleScopeTags = @{}
 
 # Matches the startswith/endswith/contains filter functions that Graph does not support server-side
 $Script:M365DSCComplexFilterFunctionsRegex = "(?i)(?:startswith|endswith|contains)\(([^,]*?),\s*'((?:[^']|'')*)'\)"
