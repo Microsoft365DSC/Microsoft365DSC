@@ -4967,18 +4967,791 @@ function Update-M365DSCAuthenticationConfiguration
     }
 }
 
+<#
+.SYNOPSIS
+    Removes the HTML frame that Exchange Online adds to a mail tip.
+
+.PARAMETER Value
+    Specifies the mail tip.
+
+.OUTPUTS
+    System.String
+
+.EXAMPLE
+    PS> Remove-M365DSCMailTipHtml -Value $distributionGroup.MailTip
+
+.FUNCTIONALITY
+    Internal
+#>
+function Remove-M365DSCMailTipHtml
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter()]
+        [AllowNull()]
+        [AllowEmptyString()]
+        [System.String]
+        $Value
+    )
+
+    return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
+}
+
+<#
+.SYNOPSIS
+    Returns the primary SMTP addresses of Exchange Online recipients.
+
+.PARAMETER Identity
+    Specifies the identities of the recipients.
+
+.PARAMETER Cache
+    Specifies the hashtable that stores the addresses that were already read.
+
+.OUTPUTS
+    System.String[]
+
+.EXAMPLE
+    PS> Get-M365DSCRecipientAddress -Identity $mailbox.ModeratedBy -Cache $this.ResourceCache['RecipientAddresses']
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCRecipientAddress
+{
+    [CmdletBinding()]
+    [OutputType([System.String[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [AllowEmptyCollection()]
+        [AllowEmptyString()]
+        [System.String[]]
+        $Identity,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Cache
+    )
+
+    $addresses = @()
+    foreach ($recipient in $Identity)
+    {
+        if (-not $Cache.ContainsKey($recipient))
+        {
+            $Cache[$recipient] = (Get-Recipient -Identity $recipient).PrimarySmtpAddress
+        }
+        $addresses += $Cache[$recipient]
+    }
+
+    return , [System.String[]]$addresses
+}
+
+<#
+.SYNOPSIS
+    Returns whether the recurrence of a role schedule contains any value.
+
+.PARAMETER Recurrence
+    Specifies the recurrence with its pattern and range.
+
+.OUTPUTS
+    System.Boolean
+
+.EXAMPLE
+    PS> Test-M365DSCRecurrenceIsConfigured -Recurrence $schedule.ScheduleInfo.Recurrence
+
+.FUNCTIONALITY
+    Internal
+#>
+function Test-M365DSCRecurrenceIsConfigured
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Object]
+        $Recurrence
+    )
+
+    foreach ($propertyName in @('DayOfMonth', 'DayOfWeek', 'FirstDayOfWeek', 'Index', 'Interval', 'Month', 'Type'))
+    {
+        if ($null -ne $Recurrence.Pattern.$propertyName)
+        {
+            return $true
+        }
+    }
+
+    foreach ($propertyName in @('EndDate', 'NumberOfOccurrences', 'RecurrenceTimeZone', 'StartDate', 'Type'))
+    {
+        if ($null -ne $Recurrence.Range.$propertyName)
+        {
+            return $true
+        }
+    }
+
+    return $false
+}
+
+<#
+.SYNOPSIS
+    Adds the parameters Add<Name> and Remove<Name> for the difference of two lists.
+
+.PARAMETER Parameters
+    Specifies the hashtable that receives the parameters.
+
+.PARAMETER Name
+    Specifies the name of the list, for example Domains.
+
+.PARAMETER Desired
+    Specifies the desired values.
+
+.PARAMETER Current
+    Specifies the current values.
+
+.EXAMPLE
+    PS> Add-M365DSCDeltaParameter -Parameters $setParameters -Name 'Domains' -Desired $this.Domains -Current $rule.Domains
+
+.FUNCTIONALITY
+    Internal
+#>
+function Add-M365DSCDeltaParameter
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Parameters,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.String[]]
+        $Desired,
+
+        [Parameter()]
+        [System.String[]]
+        $Current
+    )
+
+    $toAdd = @($Desired | Where-Object -FilterScript { $_ -notin $Current })
+    $toRemove = @($Current | Where-Object -FilterScript { $_ -notin $Desired })
+    if ($toAdd.Count -gt 0)
+    {
+        $Parameters["Add$Name"] = $toAdd
+    }
+    if ($toRemove.Count -gt 0)
+    {
+        $Parameters["Remove$Name"] = $toRemove
+    }
+}
+
+<#
+.SYNOPSIS
+    Runs a command that changes a compliance policy and waits while the policy is being deployed.
+
+.DESCRIPTION
+    Repeats the command up to 10 times, every 30 seconds, while earlier changes are still being deployed.
+    Writes a warning when the change was saved but the deployment failed. Other errors are thrown.
+
+.PARAMETER ScriptBlock
+    Specifies the command. It has to use -ErrorAction Stop.
+
+.EXAMPLE
+    PS> Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionComplianceRule -Identity $name -Confirm:$false -ErrorAction Stop }
+
+.FUNCTIONALITY
+    Internal
+#>
+function Invoke-M365DSCDeploymentCommand
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.ScriptBlock]
+        $ScriptBlock
+    )
+
+    for ($attempt = 1; $attempt -le 10; $attempt++)
+    {
+        try
+        {
+            $null = & $ScriptBlock
+            return
+        }
+        catch
+        {
+            if ($_.Exception.Message -like '*failed to be deployed*')
+            {
+                Write-Warning -Message "The change was saved, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
+                return
+            }
+
+            if ($attempt -eq 10 -or $_.Exception.Message -notlike '*are being deployed. Once deployed, additional actions can be performed*')
+            {
+                throw
+            }
+
+            Write-Verbose -Message "Changes to the policy are still being deployed. Retrying in 30 seconds (attempt $attempt of 10)."
+            Start-Sleep -Seconds 30
+        }
+    }
+}
+
+<#
+.SYNOPSIS
+    Converts a setting of a cross-tenant access policy to the format of Microsoft Graph.
+
+.DESCRIPTION
+    The users of M365CollaborationInbound belong to the other tenant. Their ids cannot be resolved in this tenant.
+
+.PARAMETER Setting
+    Specifies the setting.
+
+.PARAMETER Property
+    Specifies the parts of the setting to return. The default is applications and usersAndGroups.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> Get-M365DSCCrossTenantSetting -Setting $this.B2BCollaborationInbound
+
+.EXAMPLE
+    PS> Get-M365DSCCrossTenantSetting -Setting $this.M365CollaborationInbound -Property 'users'
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCCrossTenantSetting
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Object]
+        $Setting,
+
+        [Parameter()]
+        [ValidateSet('applications', 'usersAndGroups', 'users')]
+        [System.String[]]
+        $Property = @('applications', 'usersAndGroups')
+    )
+
+    $result = @{}
+    foreach ($propertyName in $Property)
+    {
+        $value = @{
+            accessType = $Setting.$propertyName.accessType
+        }
+
+        if ($null -ne $Setting.$propertyName.targets)
+        {
+            $targets = @()
+            foreach ($target in $Setting.$propertyName.targets)
+            {
+                $targets += @{
+                    target     = $target.target
+                    targetType = $target.targetType
+                }
+            }
+            $value.Add('targets', $targets)
+        }
+        $result.Add($propertyName, $value)
+    }
+
+    return $result
+}
+
+<#
+.SYNOPSIS
+    Replaces the names of the users and groups in a cross-tenant access setting with their ids.
+
+.DESCRIPTION
+    Users and groups that do not exist are skipped. Throws when a blocked user or group does not exist, because
+    it would keep its access, and when none of the targets exist, unless -AllowMissing is used.
+
+.PARAMETER Setting
+    Specifies the setting returned by Get-M365DSCCrossTenantSetting.
+
+.PARAMETER AllowMissing
+    Indicates that missing targets never throw, for example when the policy is removed.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> Resolve-M365DSCCrossTenantTarget -Setting $setting
+
+.FUNCTIONALITY
+    Internal
+#>
+function Resolve-M365DSCCrossTenantTarget
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Setting,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AllowMissing
+    )
+
+    if ($null -eq $Setting.UsersAndGroups.Targets)
+    {
+        return $Setting
+    }
+
+    $resolvedTargets = @()
+    foreach ($currentTarget in $Setting.UsersAndGroups.Targets)
+    {
+        if ($currentTarget.TargetType -in @('user', 'group') -and -not [System.String]::IsNullOrEmpty($currentTarget.Target) -and `
+                $currentTarget.Target -ne 'AllUsers' -and -not [System.Guid]::TryParse($currentTarget.Target, [ref][System.Guid]::Empty))
+        {
+            if ($currentTarget.TargetType -eq 'user')
+            {
+                $targetId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $currentTarget.Target
+            }
+            else
+            {
+                $targetId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $currentTarget.Target
+            }
+
+            if ($null -eq $targetId)
+            {
+                if ($Setting.UsersAndGroups.AccessType -eq 'blocked' -and -not $AllowMissing)
+                {
+                    throw "Could not resolve the blocked $($currentTarget.TargetType) {$($currentTarget.Target)}."
+                }
+                continue
+            }
+            $currentTarget.Target = $targetId
+        }
+        $resolvedTargets += $currentTarget
+    }
+
+    if ($resolvedTargets.Count -eq 0 -and $Setting.UsersAndGroups.Targets.Count -gt 0 -and -not $AllowMissing)
+    {
+        throw 'None of the users and groups in the targets exist.'
+    }
+    $Setting.UsersAndGroups.Targets = $resolvedTargets
+
+    return $Setting
+}
+
+<#
+.SYNOPSIS
+    Converts custom security attributes to the format that Microsoft Graph expects in an update.
+
+.PARAMETER CustomSecurityAttributes
+    Specifies the attribute sets with their attribute values.
+
+.PARAMETER ForDelete
+    Indicates that every attribute is returned with the value $null, which removes it.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $this.CustomSecurityAttributes
+
+.FUNCTIONALITY
+    Internal
+#>
+function ConvertTo-M365DSCCustomSecurityAttributeBody
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Object]
+        $CustomSecurityAttributes,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ForDelete
+    )
+
+    $body = @{}
+    foreach ($attributeSet in $CustomSecurityAttributes)
+    {
+        $values = @{
+            '@odata.type' = '#Microsoft.DirectoryServices.CustomSecurityAttributeValue'
+        }
+        foreach ($attribute in $attributeSet.AttributeValues)
+        {
+            $attributeName = $attribute.AttributeName
+            if ($ForDelete)
+            {
+                $values.Add($attributeName, $null)
+                continue
+            }
+
+            $typeName = "$attributeName@odata.type"
+            $attributeValue = $null
+            if ($null -ne $attribute.StringArrayValue)
+            {
+                $values.Add($typeName, '#Collection(String)')
+                $attributeValue = $attribute.StringArrayValue
+            }
+            elseif ($null -ne $attribute.IntArrayValue)
+            {
+                $values.Add($typeName, '#Collection(Int32)')
+                $attributeValue = $attribute.IntArrayValue
+            }
+            elseif ($null -ne $attribute.StringValue)
+            {
+                $values.Add($typeName, '#String')
+                $attributeValue = $attribute.StringValue
+            }
+            elseif ($null -ne $attribute.IntValue)
+            {
+                $values.Add($typeName, '#Int32')
+                $attributeValue = $attribute.IntValue
+            }
+            elseif ($null -ne $attribute.BoolValue)
+            {
+                $attributeValue = $attribute.BoolValue
+            }
+
+            $values.Add($attributeName, $attributeValue)
+        }
+        $body.Add($attributeSet.AttributeSetName, $values)
+    }
+
+    return $body
+}
+
+<#
+.SYNOPSIS
+    Returns the values of a Microsoft Entra Verified ID authority that the resources use.
+
+.PARAMETER Authority
+    Specifies the authority returned by the service.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> Get-M365DSCVerifiedIdAuthorityValue -Authority $authority
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCVerifiedIdAuthorityValue
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Object]
+        $Authority
+    )
+
+    if ($null -eq $Authority)
+    {
+        return $null
+    }
+
+    Write-Verbose -Message "Retrieving values for authority {$($Authority.didModel.linkedDomainUrls[0])}"
+    $values = @{
+        Id              = $Authority.Id
+        Name            = $Authority.Name
+        LinkedDomainUrl = $Authority.didModel.linkedDomainUrls[0]
+        DidMethod       = ($Authority.didModel.did -split ':')[1]
+    }
+    if ($null -ne $Authority.KeyVaultMetadata)
+    {
+        $values.Add('KeyVaultMetadata', @{
+                SubscriptionId = $Authority.KeyVaultMetadata.SubscriptionId
+                ResourceGroup  = $Authority.KeyVaultMetadata.ResourceGroup
+                ResourceName   = $Authority.KeyVaultMetadata.ResourceName
+                ResourceUrl    = $Authority.KeyVaultMetadata.ResourceUrl
+            })
+    }
+
+    return $values
+}
+
+<#
+.SYNOPSIS
+    Sends a request to the admin API of Microsoft Entra Verified ID.
+
+.PARAMETER Uri
+    Specifies the address of the request.
+
+.PARAMETER Method
+    Specifies the HTTP method.
+
+.PARAMETER Body
+    Specifies the body of a POST or PATCH request.
+
+.OUTPUTS
+    System.Object
+
+.EXAMPLE
+    PS> Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
+
+.FUNCTIONALITY
+    Internal
+#>
+function Invoke-M365DSCVerifiedIdRequest
+{
+    [CmdletBinding()]
+    [OutputType([System.Object])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Uri,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('GET', 'POST', 'PATCH', 'DELETE')]
+        [System.String]
+        $Method,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $Body
+    )
+
+    $requestParameters = @{
+        Uri             = $Uri
+        Method          = $Method
+        Headers         = @{
+            Authorization  = (Get-MSCloudLoginConnectionProfile -Workload AdminAPI).AccessToken
+            'Content-Type' = 'application/json'
+        }
+        UseBasicParsing = $true
+    }
+    if ($Method -in @('POST', 'PATCH'))
+    {
+        $requestParameters.Body = $Body | ConvertTo-Json -Depth 10
+    }
+
+    $response = Invoke-WebRequest @requestParameters
+    if ($Method -eq 'DELETE')
+    {
+        return $null
+    }
+
+    return ConvertFrom-Json $response.Content
+}
+
+<#
+.SYNOPSIS
+    Converts the sensitive information of a compliance rule to the format of the resource.
+
+.PARAMETER SensitiveInformation
+    Specifies the sensitive information returned by the service.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $rule.ContentContainsSensitiveInformation
+
+.FUNCTIONALITY
+    Internal
+#>
+function ConvertTo-M365DSCContainsSensitiveInformation
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Object]
+        $SensitiveInformation
+    )
+
+    if ($null -eq $SensitiveInformation)
+    {
+        return $null
+    }
+
+    if ($null -ne $SensitiveInformation.groups)
+    {
+        $shapedGroups = @()
+        foreach ($group in $SensitiveInformation.groups)
+        {
+            $shapedGroup = @{}
+            foreach ($key in $group.Keys)
+            {
+                $shapedGroup[$key] = $group[$key]
+            }
+
+            $shapedTypes = @()
+            foreach ($sensitiveType in $group.sensitivetypes)
+            {
+                $shapedType = @{}
+                foreach ($key in $sensitiveType.Keys)
+                {
+                    if ($key -in @('confidencelevel', 'rulePackId'))
+                    {
+                        continue
+                    }
+                    $shapedType[$key] = $sensitiveType[$key]
+                }
+                $shapedTypes += $shapedType
+            }
+
+            $null = $shapedGroup.Remove('sensitivetypes')
+            if ($shapedTypes.Count -gt 0)
+            {
+                $shapedGroup.SensitiveInformation = [array]$shapedTypes
+            }
+            $shapedGroups += $shapedGroup
+        }
+
+        return @{
+            Groups   = [array]$shapedGroups
+            Operator = $SensitiveInformation.operator
+        }
+    }
+
+    $shapedInformation = @()
+    foreach ($item in $SensitiveInformation)
+    {
+        $shapedItem = @{}
+        foreach ($key in $item.Keys)
+        {
+            if ($key -in @('confidencelevel', 'rulePackId'))
+            {
+                continue
+            }
+            $shapedItem[$key] = $item[$key]
+        }
+        $shapedInformation += $shapedItem
+    }
+
+    if ($shapedInformation.Count -eq 0)
+    {
+        return $null
+    }
+
+    return @{
+        SensitiveInformation = [array]$shapedInformation
+    }
+}
+
+<#
+.SYNOPSIS
+    Converts the custom security attributes returned by Microsoft Graph to the format of the resource.
+
+.PARAMETER CustomSecurityAttributes
+    Specifies the attribute sets returned by Microsoft Graph.
+
+.OUTPUTS
+    System.Object[]
+
+.EXAMPLE
+    PS> ConvertFrom-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $user.customSecurityAttributes
+
+.FUNCTIONALITY
+    Internal
+#>
+function ConvertFrom-M365DSCCustomSecurityAttributeBody
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Object]
+        $CustomSecurityAttributes
+    )
+
+    $attributeSets = @()
+    foreach ($attributeSetName in $CustomSecurityAttributes.Keys)
+    {
+        $attributeValues = @()
+        foreach ($attributeName in $CustomSecurityAttributes[$attributeSetName].Keys)
+        {
+            if ($attributeName -like '*@odata.type')
+            {
+                continue
+            }
+
+            $value = $CustomSecurityAttributes[$attributeSetName][$attributeName]
+            $attributeValue = @{
+                AttributeName    = $attributeName
+                StringArrayValue = $null
+                IntArrayValue    = $null
+                StringValue      = $null
+                IntValue         = $null
+                BoolValue        = $null
+            }
+
+            if ($value -is [System.String])
+            {
+                $attributeValue.StringValue = $value
+            }
+            elseif ($value -is [System.Int32] -or $value -is [System.Int64])
+            {
+                $attributeValue.IntValue = $value
+            }
+            elseif ($value -is [System.Boolean])
+            {
+                $attributeValue.BoolValue = $value
+            }
+            elseif ($value -is [System.Array] -and $value[0] -is [System.String])
+            {
+                $attributeValue.StringArrayValue = $value
+            }
+            elseif ($value -is [System.Array] -and ($value[0] -is [System.Int32] -or $value[0] -is [System.Int64]))
+            {
+                $attributeValue.IntArrayValue = $value
+            }
+            $attributeValues += $attributeValue
+        }
+
+        $attributeSets += @{
+            AttributeSetName = $attributeSetName
+            AttributeValues  = $attributeValues
+        }
+    }
+
+    return , $attributeSets
+}
+
 Export-ModuleMember -Function @(
+    'Add-M365DSCDeltaParameter',
     'Assert-M365DSCBlueprint',
     'Clear-M365DSCDirectoryNameCache',
     'Clear-M365DSCHostMessageCache',
     'Complete-M365DSCHostLine',
     'Confirm-ImportedCmdletIsAvailable',
     'Convert-M365DscHashtableToString',
+    'ConvertFrom-M365DSCCustomSecurityAttributeBody',
+    'ConvertTo-M365DSCContainsSensitiveInformation',
+    'ConvertTo-M365DSCCustomSecurityAttributeBody',
     'ConvertTo-M365DSCLCMStateName',
     'ConvertTo-M365DSCXmlEscapedString',
     'Get-AllSPOPackages',
     'Get-M365DSCAccessPackageResourceOriginDisplayName',
     'Get-M365DSCAllResources',
+    'Get-M365DSCCrossTenantSetting',
+    'Get-M365DSCRecipientAddress',
     'Get-M365DSCResourcesDictionary',
     'Get-M365DSCArrayFromProperty',
     'Get-M365DSCAuthenticationParameter',
@@ -4993,6 +5766,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCResourceComparisonParameters',
     'Get-M365DSCUserIdByPrincipalName',
     'Get-M365DSCUserPrincipalNameById',
+    'Get-M365DSCVerifiedIdAuthorityValue',
     'Get-M365DSCWorkloadForResource',
     'Get-TeamByName',
     'Initialize-M365DSCResourcesDictionary',
@@ -5001,18 +5775,23 @@ Export-ModuleMember -Function @(
     'Initialize-PowerShellCoreSession',
     'Install-M365DSCDevBranch',
     'Invoke-M365DSCClassResourceInPowerShellCore',
+    'Invoke-M365DSCDeploymentCommand',
     'Invoke-M365DSCGraphBatchRequest',
     'Invoke-M365DSCGraphRequest',
+    'Invoke-M365DSCVerifiedIdRequest',
     'New-M365DSCCmdletDocumentation',
     'New-M365DSCMissingResourcesExample',
     'Remove-M365DSCAuthenticationParameter',
+    'Remove-M365DSCMailTipHtml',
     'Remove-NullEntriesFromHashtable',
+    'Resolve-M365DSCCrossTenantTarget',
     'Set-M365DSCAuthenticationParameterMask',
     'Send-M365DSCPushNotification',
     'Set-M365DSCResourcesDictionary',
     'Test-CodePage',
     'Test-M365DSCCurrentUserIsAdministrator',
     'Test-M365DSCParameterState',
+    'Test-M365DSCRecurrenceIsConfigured',
     'Test-M365DSCTargetResource',
     'Update-M365DSCAuthenticationConfiguration',
     'Update-M365DSCAuthenticationTargets',

@@ -69,7 +69,7 @@ BeforeAll {
         'Invoke-M365DSCGraphRequest', 'Invoke-MgGraphRequest', 'Invoke-AzRestMethod', 'Invoke-WebRequest', 'Invoke-RestMethod',
         'Invoke-PnPSPRestMethod', 'Invoke-M365DSCAzureDevOPSWebRequest', 'Invoke-M365DSCPowerPlatformRESTWebRequest',
         'Invoke-M365DSCServicesHubWebRequest', 'Invoke-M365DSCDefenderREST', 'Invoke-M365DSCLicensingWebRequest',
-        'Invoke-M365DSCFabricWebRequest'
+        'Invoke-M365DSCFabricWebRequest', 'Invoke-M365DSCVerifiedIdRequest'
     )
 
     # The resources and the base class use these commands of the module to read from the service
@@ -508,9 +508,9 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
                 }
             }
         }
-        if ($commandNames -contains 'Get-M365DSCAPIEndpoint')
+        foreach ($endpointModule in @($moduleName, 'M365DSCAzureHelper'))
         {
-            Mock -ModuleName $moduleName -CommandName Get-M365DSCAPIEndpoint -MockWith {
+            Mock -ModuleName $endpointModule -CommandName Get-M365DSCAPIEndpoint -MockWith {
                 return @{ AzureManagement = 'https://management.azure.com' }
             }
         }

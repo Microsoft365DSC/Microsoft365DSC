@@ -425,11 +425,7 @@ class AADServicePrincipal : M365DSCResourceBase
                 }
             }
 
-            $complexCustomSecurityAttributes = [Array]($this.GetCustomSecurityAttributes($AADServicePrincipal))
-            if ($null -eq $complexCustomSecurityAttributes)
-            {
-                $complexCustomSecurityAttributes = @()
-            }
+            $complexCustomSecurityAttributes = ConvertFrom-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $AADServicePrincipal.customSecurityAttributes
 
             # If the App Id was passed in as a Guid, return it as a GUID. Otherwise return it as text.
             if (-not [System.String]::IsNullOrEmpty($this.AppId) -and [System.Guid]::TryParse($this.AppId, [ref][System.Guid]::Empty))
@@ -556,7 +552,7 @@ class AADServicePrincipal : M365DSCResourceBase
         # update the custom security attributes to be cmdlet comsumable
         if ($null -ne $currentParameters.CustomSecurityAttributes -and $currentParameters.CustomSecurityAttributes.Count -gt 0)
         {
-            $currentSCAValue = $this.GetCustomSecurityAttributesAsCmdletHashtable($currentParameters.CustomSecurityAttributes)
+            $currentSCAValue = ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $currentParameters.CustomSecurityAttributes
             $currentParameters.Remove('CustomSecurityAttributes') | Out-Null
             $currentParameters.Add('customSecurityAttributes', $currentSCAValue)
         }
@@ -691,7 +687,7 @@ class AADServicePrincipal : M365DSCResourceBase
             #removing the current custom security attributes
             if ($currentAADServicePrincipal.CustomSecurityAttributes.Count -gt 0)
             {
-                $currentAADServicePrincipal.CustomSecurityAttributes = $this.GetCustomSecurityAttributesAsCmdletHashtable($currentAADServicePrincipal.CustomSecurityAttributes, $true)
+                $currentAADServicePrincipal.CustomSecurityAttributes = ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $currentAADServicePrincipal.CustomSecurityAttributes -ForDelete
                 $CSAParams = @{
                     customSecurityAttributes = $currentAADServicePrincipal.CustomSecurityAttributes
                 }
@@ -1055,140 +1051,6 @@ class AADServicePrincipal : M365DSCResourceBase
         }
 
         return $appRoleId
-    }
-
-    hidden [System.Collections.Hashtable] NewAttributeValue([System.String] $AttributeName, [System.Object] $Value)
-    {
-        $attributeValue = @{
-            AttributeName    = $AttributeName
-            StringArrayValue = $null
-            IntArrayValue    = $null
-            StringValue      = $null
-            IntValue         = $null
-            BoolValue        = $null
-        }
-
-        # Handle different types of values
-        if ($Value -is [string])
-        {
-            $attributeValue.StringValue = $Value
-        }
-        elseif ($Value -is [System.Int32] -or $Value -is [System.Int64])
-        {
-            $attributeValue.IntValue = $Value
-        }
-        elseif ($Value -is [bool])
-        {
-            $attributeValue.BoolValue = $Value
-        }
-        elseif ($Value -is [array])
-        {
-            if ($Value[0] -is [string])
-            {
-                $attributeValue.StringArrayValue = $Value
-            }
-            elseif ($Value[0] -is [System.Int32] -or $Value[0] -is [System.Int64])
-            {
-                $attributeValue.IntArrayValue = $Value
-            }
-        }
-
-        return $attributeValue
-    }
-
-    hidden [System.Collections.Hashtable] GetCustomSecurityAttributesAsCmdletHashtable([System.Object] $CustomSecurityAttributes)
-    {
-        return $this.GetCustomSecurityAttributesAsCmdletHashtable($CustomSecurityAttributes, $false)
-    }
-
-    hidden [System.Collections.Hashtable] GetCustomSecurityAttributesAsCmdletHashtable([System.Object] $CustomSecurityAttributes, [System.Boolean] $GetForDelete)
-    {
-        $attributeValue = $null
-
-        # logic to update the custom security attributes to be cmdlet comsumable
-        $updatedCustomSecurityAttributes = @{}
-        foreach ($attributeSet in $CustomSecurityAttributes)
-        {
-            $attributeSetKey = $attributeSet.AttributeSetName
-
-            $valuesHashtable = @{}
-            $valuesHashtable.Add('@odata.type', '#Microsoft.DirectoryServices.CustomSecurityAttributeValue')
-            foreach ($attribute in $attributeSet.AttributeValues)
-            {
-                $attributeKey = $attribute.AttributeName
-                # supply attributeName = $null in the body, if you want to delete this attribute
-                if ($GetForDelete -eq $true)
-                {
-                    $valuesHashtable.Add($attributeKey, $null)
-                    continue
-                }
-
-                $odataKey = $attributeKey + '@odata.type'
-
-                if ($null -ne $attribute.StringArrayValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Collection(String)')
-                    $attributeValue = $attribute.StringArrayValue
-                }
-                elseif ($null -ne $attribute.IntArrayValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Collection(Int32)')
-                    $attributeValue = $attribute.IntArrayValue
-                }
-                elseif ($null -ne $attribute.StringValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#String')
-                    $attributeValue = $attribute.StringValue
-                }
-                elseif ($null -ne $attribute.IntValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Int32')
-                    $attributeValue = $attribute.IntValue
-                }
-                elseif ($null -ne $attribute.BoolValue)
-                {
-                    $attributeValue = $attribute.BoolValue
-                }
-
-                $valuesHashtable.Add($attributeKey, $attributeValue)
-            }
-            $updatedCustomSecurityAttributes.Add($attributeSetKey, $valuesHashtable)
-        }
-        return $updatedCustomSecurityAttributes
-    }
-
-    hidden [System.Object[]] GetCustomSecurityAttributes([System.Object] $ServicePrincipal)
-    {
-        $existingAttributes = $ServicePrincipal.customSecurityAttributes
-        $newCustomSecurityAttributes = @()
-
-        foreach ($key in $existingAttributes.Keys)
-        {
-            $attributeSet = @{
-                AttributeSetName = $key
-                AttributeValues  = @()
-            }
-
-            foreach ($attribute in $existingAttributes[$key].Keys)
-            {
-                # Skip properties that end with '@odata.type'
-                if ($attribute -like '*@odata.type')
-                {
-                    continue
-                }
-
-                $value = $existingAttributes[$key][$attribute]
-                $attributeName = $attribute # Keep the attribute name as it is
-
-                # Create the attribute value and add it to the set
-                $attributeSet.AttributeValues += $this.NewAttributeValue($attributeName, $value)
-            }
-
-            #Add the attribute set to the final structure
-            $newCustomSecurityAttributes += $attributeSet
-        }
-
-        return $newCustomSecurityAttributes
     }
 }
 

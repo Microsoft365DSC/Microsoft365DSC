@@ -181,7 +181,7 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
             {
                 Write-Verbose -Message "Creating the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
-                [SCAppRetentionCompliancePolicy]::InvokeWithDeploymentRetry('New-AppRetentionCompliancePolicy', $boundParameters)
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { New-AppRetentionCompliancePolicy @boundParameters -ErrorAction Stop }
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
@@ -218,13 +218,14 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
                     $updateParameters.Remove($locationName) | Out-Null
                 }
 
-                [SCAppRetentionCompliancePolicy]::InvokeWithDeploymentRetry('Set-AppRetentionCompliancePolicy', $updateParameters)
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { Set-AppRetentionCompliancePolicy @updateParameters -ErrorAction Stop }
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
                 Write-Verbose -Message "Removing the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
-                [SCAppRetentionCompliancePolicy]::InvokeWithDeploymentRetry('Remove-AppRetentionCompliancePolicy', @{ Identity = $this.Name; Confirm = $false })
+                $identity = $this.Name
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-AppRetentionCompliancePolicy -Identity $identity -Confirm:$false -ErrorAction Stop }
             }
         }
         catch
@@ -307,35 +308,6 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    # Runs a policy cmdlet, waiting while changes to the policy are still being deployed.
-    hidden static [void] InvokeWithDeploymentRetry([System.String] $CommandName, [System.Collections.Hashtable] $Parameters)
-    {
-        for ($attempt = 1; $attempt -le 10; $attempt++)
-        {
-            try
-            {
-                & $CommandName @Parameters -ErrorAction Stop | Out-Null
-                return
-            }
-            catch
-            {
-                if ($_.Exception.Message -like '*failed to be deployed*')
-                {
-                    Write-Warning -Message "{$CommandName} succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                    return
-                }
-
-                if ($attempt -eq 10 -or $_.Exception.Message -notlike '*are being deployed. Once deployed, additional actions can be performed*')
-                {
-                    throw
-                }
-
-                Write-Verbose -Message "Changes to the policy are still being deployed. Retrying {$CommandName} in 30 seconds (attempt $attempt of 10)."
-                Start-Sleep -Seconds 30
-            }
         }
     }
 }

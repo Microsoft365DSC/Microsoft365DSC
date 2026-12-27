@@ -288,7 +288,7 @@ class EXOMailUser : M365DSCResourceBase
             {
                 if (-not $mailTipTranslation.StartsWith('default:'))
                 {
-                    $mailTipTranslationsValue += [EXOMailUser]::RemoveMailTipHtml($mailTipTranslation)
+                    $mailTipTranslationsValue += Remove-M365DSCMailTipHtml -Value $mailTipTranslation
                 }
             }
 
@@ -306,13 +306,13 @@ class EXOMailUser : M365DSCResourceBase
                 MessageFormat                          = $mailUser.MessageFormat
                 UsePreferMessageFormat                 = $mailUser.UsePreferMessageFormat
                 UseMapiRichTextFormat                  = $mailUser.UseMapiRichTextFormat
-                ModeratedBy                            = $this.GetRecipientAddresses($mailUser.ModeratedBy)
+                ModeratedBy                            = Get-M365DSCRecipientAddress -Identity $mailUser.ModeratedBy -Cache $this.ResourceCache['RecipientAddresses']
                 ModerationEnabled                      = $mailUser.ModerationEnabled
                 SendModerationNotifications            = $mailUser.SendModerationNotifications
-                AcceptMessagesOnlyFromSendersOrMembers = $this.GetRecipientAddresses($mailUser.AcceptMessagesOnlyFromSendersOrMembers)
-                GrantSendOnBehalfTo                    = $this.GetRecipientAddresses($mailUser.GrantSendOnBehalfTo)
+                AcceptMessagesOnlyFromSendersOrMembers = Get-M365DSCRecipientAddress -Identity $mailUser.AcceptMessagesOnlyFromSendersOrMembers -Cache $this.ResourceCache['RecipientAddresses']
+                GrantSendOnBehalfTo                    = Get-M365DSCRecipientAddress -Identity $mailUser.GrantSendOnBehalfTo -Cache $this.ResourceCache['RecipientAddresses']
                 HiddenFromAddressListsEnabled          = $mailUser.HiddenFromAddressListsEnabled
-                MailTip                                = [EXOMailUser]::RemoveMailTipHtml($mailUser.MailTip)
+                MailTip                                = Remove-M365DSCMailTipHtml -Value $mailUser.MailTip
                 MailTipTranslations                    = $mailTipTranslationsValue
                 MaxReceiveSize                         = $mailUser.MaxReceiveSize
                 MaxSendSize                            = $mailUser.MaxSendSize
@@ -517,30 +517,5 @@ class EXOMailUser : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.String[]] GetRecipientAddresses([System.String[]] $Identities)
-    {
-        $addresses = @()
-        foreach ($identity in $Identities)
-        {
-            if (-not $this.ResourceCache['RecipientAddresses'].ContainsKey($identity))
-            {
-                $this.ResourceCache['RecipientAddresses'][$identity] = (Get-Recipient -Identity $identity).PrimarySmtpAddress
-            }
-            $addresses += $this.ResourceCache['RecipientAddresses'][$identity]
-        }
-
-        return $addresses
-    }
-
-    hidden static [System.String] RemoveMailTipHtml([System.String] $Value)
-    {
-        if ([System.String]::IsNullOrEmpty($Value))
-        {
-            return $Value
-        }
-
-        return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
     }
 }

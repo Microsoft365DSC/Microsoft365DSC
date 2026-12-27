@@ -338,11 +338,7 @@ class AADUser : M365DSCResourceBase
                 $rolesValue += $currentRoleInfo.DisplayName
             }
 
-            $complexCustomSecurityAttributes = [Array]$this.GetCustomSecurityAttributes($user)
-            if ($null -eq $complexCustomSecurityAttributes)
-            {
-                $complexCustomSecurityAttributes = @()
-            }
+            $complexCustomSecurityAttributes = ConvertFrom-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $user.customSecurityAttributes
 
             $complexOnPremisesExtensionAttributes = $this.GetOnPremisesExtensionAttributes($user)
 
@@ -474,7 +470,7 @@ class AADUser : M365DSCResourceBase
 
             if ($null -ne $this.CustomSecurityAttributes -and $this.CustomSecurityAttributes.Count -gt 0)
             {
-                $customSecurityAttributesValue = $this.GetCustomSecurityAttributesAsCmdletHashtable($this.CustomSecurityAttributes)
+                $customSecurityAttributesValue = ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $this.CustomSecurityAttributes
                 $creationParams.Add('customSecurityAttributes', $customSecurityAttributesValue)
             }
 
@@ -526,7 +522,7 @@ class AADUser : M365DSCResourceBase
 
                 if ($null -ne $this.CustomSecurityAttributes -and $user.CustomSecurityAttributes.Count -gt 0)
                 {
-                    $currentSCAForDelete = $this.GetCustomSecurityAttributesAsCmdletHashtable($user.CustomSecurityAttributes, $true)
+                    $currentSCAForDelete = ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $user.CustomSecurityAttributes -ForDelete
                     if (-not $creationParams.ContainsKey('customSecurityAttributes'))
                     {
                         $creationParams.Add('customSecurityAttributes', @{})
@@ -1063,133 +1059,6 @@ class AADUser : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetCustomSecurityAttributesAsCmdletHashtable([System.Object] $CustomSecurityAttributes)
-    {
-        return $this.GetCustomSecurityAttributesAsCmdletHashtable($CustomSecurityAttributes, $false)
-    }
-
-    hidden [System.Collections.Hashtable] GetCustomSecurityAttributesAsCmdletHashtable([System.Object] $CustomSecurityAttributes, [System.Boolean] $GetForDelete)
-    {
-        $updatedCustomSecurityAttributes = @{}
-        foreach ($attributeSet in $CustomSecurityAttributes)
-        {
-            $attributeSetKey = $attributeSet.AttributeSetName
-
-            $valuesHashtable = @{}
-            $valuesHashtable.Add('@odata.type', '#Microsoft.DirectoryServices.CustomSecurityAttributeValue')
-            foreach ($attribute in $attributeSet.AttributeValues)
-            {
-                $attributeKey = $attribute.AttributeName
-                if ($GetForDelete)
-                {
-                    $valuesHashtable.Add($attributeKey, $null)
-                    continue
-                }
-
-                $odataKey = $attributeKey + '@odata.type'
-                        $attributeValue = $null
-
-                if ($null -ne $attribute.StringArrayValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Collection(String)')
-                    $attributeValue = $attribute.StringArrayValue
-                }
-                elseif ($null -ne $attribute.IntArrayValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Collection(Int32)')
-                    $attributeValue = $attribute.IntArrayValue
-                }
-                elseif ($null -ne $attribute.StringValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#String')
-                    $attributeValue = $attribute.StringValue
-                }
-                elseif ($null -ne $attribute.IntValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Int32')
-                    $attributeValue = $attribute.IntValue
-                }
-                elseif ($null -ne $attribute.BoolValue)
-                {
-                    $attributeValue = $attribute.BoolValue
-                }
-
-                $valuesHashtable.Add($attributeKey, $attributeValue)
-            }
-            $updatedCustomSecurityAttributes.Add($attributeSetKey, $valuesHashtable)
-        }
-        return $updatedCustomSecurityAttributes
-    }
-
-    hidden [System.Collections.Hashtable] NewAttributeValue([System.String] $AttributeName, [System.Object] $Value)
-    {
-        $attributeValue = @{
-            AttributeName    = $AttributeName
-            StringArrayValue = $null
-            IntArrayValue    = $null
-            StringValue      = $null
-            IntValue         = $null
-            BoolValue        = $null
-        }
-
-        if ($Value -is [System.String])
-        {
-            $attributeValue.StringValue = $Value
-        }
-        elseif ($Value -is [System.Int32] -or $Value -is [System.Int64])
-        {
-            $attributeValue.IntValue = $Value
-        }
-        elseif ($Value -is [System.Boolean])
-        {
-            $attributeValue.BoolValue = $Value
-        }
-        elseif ($Value -is [System.Array])
-        {
-            if ($Value[0] -is [System.String])
-            {
-                $attributeValue.StringArrayValue = $Value
-            }
-            elseif ($Value[0] -is [System.Int32] -or $Value[0] -is [System.Int64])
-            {
-                $attributeValue.IntArrayValue = $Value
-            }
-        }
-
-        return $attributeValue
-    }
-
-    hidden [System.Array] GetCustomSecurityAttributes([System.Object] $User)
-    {
-        # Not named $customSecurityAttributes: a class method cannot assign to a local whose name
-        # matches one of the class properties.
-        $currentAttributes = $User.customSecurityAttributes
-        $newCustomSecurityAttributes = @()
-
-        foreach ($key in $currentAttributes.Keys)
-        {
-            $attributeSet = @{
-                AttributeSetName = $key
-                AttributeValues  = @()
-            }
-
-            foreach ($attribute in $currentAttributes[$key].Keys)
-            {
-                if ($attribute -like '*@odata.type')
-                {
-                    continue
-                }
-
-                $value = $currentAttributes[$key][$attribute]
-                $attributeSet.AttributeValues += $this.NewAttributeValue($attribute, $value)
-            }
-
-            $newCustomSecurityAttributes += $attributeSet
-        }
-
-        return [Array]$newCustomSecurityAttributes
     }
 
     hidden [System.Collections.Hashtable] GetOnPremisesExtensionAttributes([System.Object] $User)

@@ -2706,7 +2706,69 @@ function Clear-M365DSCIntuneAssignmentFilterCache
     $Script:IntuneAssignmentFilters = $null
 }
 
+<#
+.SYNOPSIS
+    Throws when a store app uses a property that its platform does not support.
+
+.PARAMETER Parameters
+    Specifies the bound parameters of the resource.
+
+.PARAMETER AndroidProperties
+    Specifies the operating system properties that only exist for Android.
+
+.PARAMETER IosProperties
+    Specifies the operating system properties that only exist for iOS.
+
+.EXAMPLE
+    PS> Assert-M365DSCIntuneStoreAppParameter -Parameters $boundParameters -AndroidProperties @('V4_0') -IosProperties @('V8_0')
+
+.FUNCTIONALITY
+    Internal
+#>
+function Assert-M365DSCIntuneStoreAppParameter
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Parameters,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $AndroidProperties,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $IosProperties
+    )
+
+    foreach ($propertyName in @('ApplicableDeviceType', 'BundleId'))
+    {
+        if ($Parameters.ContainsKey($propertyName) -and $Parameters.TargetPlatform -ne 'iOS')
+        {
+            throw "$propertyName is only applicable for iOS Store Apps."
+        }
+    }
+
+    if ($Parameters.ContainsKey('MinimumSupportedOperatingSystem'))
+    {
+        foreach ($property in $Parameters.MinimumSupportedOperatingSystem.PSObject.Properties | Where-Object -Property Value -NE $null)
+        {
+            if ($property.Name -in $AndroidProperties -and $Parameters.TargetPlatform -ne 'Android')
+            {
+                throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for Android Store Apps."
+            }
+            if ($property.Name -in $IosProperties -and $Parameters.TargetPlatform -ne 'iOS')
+            {
+                throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for iOS Store Apps."
+            }
+        }
+    }
+}
+
 Export-ModuleMember -Function @(
+    'Assert-M365DSCIntuneStoreAppParameter',
     'Clear-M365DSCIntuneAssignmentFilterCache',
     'Confirm-M365DSCIntuneBaselineSetting',
     'ConvertFrom-IntuneMobileAppAssignment',

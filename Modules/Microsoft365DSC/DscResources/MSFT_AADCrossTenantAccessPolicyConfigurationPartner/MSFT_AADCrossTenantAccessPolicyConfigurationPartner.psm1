@@ -225,7 +225,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             }
             if ($null -ne $getValue.B2BCollaborationOutbound -and $this.TestB2BIsDefault($getValue.B2BCollaborationOutbound) -eq $false)
             {
-                $B2BCollaborationOutboundValue = $this.ReplaceTargetIdsWithNames($this.GetB2BSetting($getValue.B2BCollaborationOutbound))
+                $B2BCollaborationOutboundValue = $this.ReplaceTargetIdsWithNames((Get-M365DSCCrossTenantSetting -Setting $getValue.B2BCollaborationOutbound))
             }
             if ($null -ne $getValue.B2BDirectConnectInbound -and $this.TestB2BIsDefault($getValue.B2BDirectConnectInbound) -eq $false)
             {
@@ -233,7 +233,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
             }
             if ($null -ne $getValue.B2BDirectConnectOutbound -and $this.TestB2BIsDefault($getValue.B2BDirectConnectOutbound) -eq $false)
             {
-                $B2BDirectConnectOutboundValue = $this.ReplaceTargetIdsWithNames($this.GetB2BSetting($getValue.B2BDirectConnectOutbound))
+                $B2BDirectConnectOutboundValue = $this.ReplaceTargetIdsWithNames((Get-M365DSCCrossTenantSetting -Setting $getValue.B2BDirectConnectOutbound))
             }
             if ($null -ne $getValue.AutomaticUserConsentSettings)
             {
@@ -345,30 +345,31 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
 
         $currentInstance = $this.Get().ToHashtable()
         $OperationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+        $allowMissingTargets = $this.Ensure -ne 'Present'
 
         if ($null -ne $OperationParams.AppServiceConnectInbound)
         {
-            $OperationParams.AppServiceConnectInbound = $this.GetAppServiceConnectSetting($OperationParams.AppServiceConnectInbound)
+            $OperationParams.AppServiceConnectInbound = Get-M365DSCCrossTenantSetting -Setting $OperationParams.AppServiceConnectInbound -Property 'applications'
         }
         if ($null -ne $OperationParams.B2BCollaborationInbound)
         {
-            $OperationParams.B2BCollaborationInbound = $this.GetB2BSetting($OperationParams.B2BCollaborationInbound)
-            $OperationParams.B2BCollaborationInbound = $this.UpdateSettingUserIdFromUPN($OperationParams.B2BCollaborationInbound)
+            $OperationParams.B2BCollaborationInbound = Get-M365DSCCrossTenantSetting -Setting $OperationParams.B2BCollaborationInbound
+            $OperationParams.B2BCollaborationInbound = Resolve-M365DSCCrossTenantTarget -Setting $OperationParams.B2BCollaborationInbound -AllowMissing:$allowMissingTargets
         }
         if ($null -ne $OperationParams.B2BCollaborationOutbound)
         {
-            $OperationParams.B2BCollaborationOutbound = $this.GetB2BSetting($OperationParams.B2BCollaborationOutbound)
-            $OperationParams.B2BCollaborationOutbound = $this.UpdateSettingUserIdFromUPN($OperationParams.B2BCollaborationOutbound)
+            $OperationParams.B2BCollaborationOutbound = Get-M365DSCCrossTenantSetting -Setting $OperationParams.B2BCollaborationOutbound
+            $OperationParams.B2BCollaborationOutbound = Resolve-M365DSCCrossTenantTarget -Setting $OperationParams.B2BCollaborationOutbound -AllowMissing:$allowMissingTargets
         }
         if ($null -ne $OperationParams.B2BDirectConnectInbound)
         {
-            $OperationParams.B2BDirectConnectInbound = $this.GetB2BSetting($OperationParams.B2BDirectConnectInbound)
-            $OperationParams.B2BDirectConnectInbound = $this.UpdateSettingUserIdFromUPN($OperationParams.B2BDirectConnectInbound)
+            $OperationParams.B2BDirectConnectInbound = Get-M365DSCCrossTenantSetting -Setting $OperationParams.B2BDirectConnectInbound
+            $OperationParams.B2BDirectConnectInbound = Resolve-M365DSCCrossTenantTarget -Setting $OperationParams.B2BDirectConnectInbound -AllowMissing:$allowMissingTargets
         }
         if ($null -ne $OperationParams.B2BDirectConnectOutbound)
         {
-            $OperationParams.B2BDirectConnectOutbound = $this.GetB2BSetting($OperationParams.B2BDirectConnectOutbound)
-            $OperationParams.B2BDirectConnectOutbound = $this.UpdateSettingUserIdFromUPN($OperationParams.B2BDirectConnectOutbound)
+            $OperationParams.B2BDirectConnectOutbound = Get-M365DSCCrossTenantSetting -Setting $OperationParams.B2BDirectConnectOutbound
+            $OperationParams.B2BDirectConnectOutbound = Resolve-M365DSCCrossTenantTarget -Setting $OperationParams.B2BDirectConnectOutbound -AllowMissing:$allowMissingTargets
         }
         if ($null -ne $OperationParams.AutomaticUserConsentSettings)
         {
@@ -380,17 +381,17 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
         if ($null -ne $OperationParams.M365CollaborationInbound)
         {
-            $OperationParams.M365CollaborationInbound = $this.GetM365CollaborationInboundSetting($OperationParams.M365CollaborationInbound)
+            $OperationParams.M365CollaborationInbound = Get-M365DSCCrossTenantSetting -Setting $OperationParams.M365CollaborationInbound -Property 'users'
         }
         if ($null -ne $OperationParams.M365CollaborationOutbound)
         {
-            $OperationParams.M365CollaborationOutbound = $this.GetM365CollaborationOutboundSetting($OperationParams.M365CollaborationOutbound)
-            $OperationParams.M365CollaborationOutbound = $this.UpdateSettingUserIdFromUPN($OperationParams.M365CollaborationOutbound)
+            $OperationParams.M365CollaborationOutbound = Get-M365DSCCrossTenantSetting -Setting $OperationParams.M365CollaborationOutbound -Property 'usersAndGroups'
+            $OperationParams.M365CollaborationOutbound = Resolve-M365DSCCrossTenantTarget -Setting $OperationParams.M365CollaborationOutbound -AllowMissing:$allowMissingTargets
         }
         if ($null -ne $OperationParams.TenantRestrictions)
         {
             $OperationParams.TenantRestrictions = $this.GetTenantRestrictions($OperationParams.TenantRestrictions)
-            $OperationParams.TenantRestrictions = $this.UpdateSettingUserIdFromUPN($OperationParams.TenantRestrictions)
+            $OperationParams.TenantRestrictions = Resolve-M365DSCCrossTenantTarget -Setting $OperationParams.TenantRestrictions -AllowMissing:$allowMissingTargets
         }
         if ($null -ne $OperationParams.IdentitySynchronization)
         {
@@ -530,53 +531,6 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         return $false
     }
 
-    hidden [System.Collections.Hashtable] GetB2BSetting([System.Object] $Setting)
-    {
-        #region Applications
-        $applications = @{
-            AccessType = $Setting.applications.accessType
-        }
-
-        if ($null -ne $Setting.applications.targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.applications.targets)
-            {
-                $targets += @{
-                    Target     = $currentTarget.target
-                    TargetType = $currentTarget.targetType
-                }
-            }
-            $applications.Add('Targets', $targets)
-        }
-        #endregion
-
-        #region UsersAndGroups
-        $usersAndGroups = @{
-            AccessType = $Setting.usersAndGroups.accessType
-        }
-
-        if ($null -ne $Setting.usersAndGroups.targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.usersAndGroups.targets)
-            {
-                $targets += @{
-                    Target     = $currentTarget.target
-                    TargetType = $currentTarget.targetType
-                }
-            }
-            $usersAndGroups.Add('Targets', $targets)
-        }
-        #endregion
-        $results = @{
-            Applications   = $applications
-            UsersAndGroups = $usersAndGroups
-        }
-
-        return $results
-    }
-
     hidden [System.Collections.Hashtable] ReplaceTargetIdsWithNames([System.Collections.Hashtable] $Setting)
     {
         foreach ($currentTarget in $Setting.UsersAndGroups.Targets)
@@ -600,47 +554,6 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
 
         return $Setting
-    }
-
-    hidden [System.Collections.Hashtable] GetAppServiceConnectSetting([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        $body.Remove('usersAndGroups')
-
-        return $body
-    }
-
-    hidden [System.Collections.Hashtable] GetM365CollaborationInboundSetting([System.Object] $Setting)
-    {
-        # Targets are external principals that do not exist in the local tenant.
-        $users = @{
-            accessType = $Setting.Users.AccessType
-        }
-
-        if ($null -ne $Setting.Users.Targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.Users.Targets)
-            {
-                $targets += @{
-                    target     = $currentTarget.Target
-                    targetType = $currentTarget.TargetType
-                }
-            }
-            $users.Add('targets', $targets)
-        }
-
-        return @{
-            users = $users
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetM365CollaborationOutboundSetting([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        $body.Remove('applications')
-
-        return $body
     }
 
     hidden [System.Collections.Hashtable] GetIdentitySynchronization([System.Object] $Setting)
@@ -713,7 +626,7 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
 
     hidden [System.Collections.Hashtable] GetTenantRestrictions([System.Object] $Setting)
     {
-        $result = $this.GetB2BSetting($Setting)
+        $result = Get-M365DSCCrossTenantSetting -Setting $Setting
 
         if ($null -ne $Setting.Devices.Mode -or $null -ne $Setting.Devices.Rule)
         {
@@ -724,47 +637,6 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
 
         return $result
-    }
-
-    # A missing name in a list that blocks access throws, because the user or group would keep the access.
-    hidden [System.Collections.Hashtable] UpdateSettingUserIdFromUPN([System.Collections.Hashtable] $Setting)
-    {
-        if ($null -ne $Setting.UsersAndGroups.Targets)
-        {
-            $resolvedTargets = @()
-            foreach ($currentTarget in $Setting.UsersAndGroups.Targets)
-            {
-                if ($currentTarget.TargetType -in @('user', 'group') -and -not [System.String]::IsNullOrEmpty($currentTarget.Target) -and `
-                        $currentTarget.Target -ne 'AllUsers' -and -not [System.Guid]::TryParse($currentTarget.Target, [ref][System.Guid]::Empty))
-                {
-                    if ($currentTarget.TargetType -eq 'user')
-                    {
-                        $targetId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $currentTarget.Target
-                    }
-                    else
-                    {
-                        $targetId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $currentTarget.Target
-                    }
-
-                    if ($null -eq $targetId)
-                    {
-                        if ($Setting.UsersAndGroups.AccessType -eq 'blocked' -and $this.Ensure -eq 'Present')
-                        {
-                            throw "Could not resolve the blocked $($currentTarget.TargetType) {$($currentTarget.Target)}."
-                        }
-                        continue
-                    }
-                    $currentTarget.Target = $targetId
-                }
-                $resolvedTargets += $currentTarget
-            }
-            if ($resolvedTargets.Count -eq 0 -and $Setting.UsersAndGroups.Targets.Count -gt 0 -and $this.Ensure -eq 'Present')
-            {
-                throw 'None of the users and groups in the targets exist.'
-            }
-            $Setting.UsersAndGroups.Targets = $resolvedTargets
-        }
-        return $Setting
     }
 
     hidden [System.Collections.Hashtable] GetInboundTrust([System.Object] $Setting)

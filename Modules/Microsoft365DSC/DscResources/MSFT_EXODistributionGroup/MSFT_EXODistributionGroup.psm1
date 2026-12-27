@@ -372,7 +372,7 @@ class EXODistributionGroup : M365DSCResourceBase
             {
                 if ($mailTipTranslation -notlike 'default:*')
                 {
-                    $mailTipTranslationsValue += [EXODistributionGroup]::RemoveMailTipHtml($mailTipTranslation)
+                    $mailTipTranslationsValue += Remove-M365DSCMailTipHtml -Value $mailTipTranslation
                 }
             }
 
@@ -423,7 +423,7 @@ class EXODistributionGroup : M365DSCResourceBase
                 ExtensionCustomAttribute5              = $distributionGroup.ExtensionCustomAttribute5
                 GrantSendOnBehalfTo                    = $grantSendOnBehalfToValue
                 HiddenFromAddressListsEnabled          = [Boolean]$distributionGroup.HiddenFromAddressListsEnabled
-                MailTip                                = [EXODistributionGroup]::RemoveMailTipHtml($distributionGroup.MailTip)
+                MailTip                                = Remove-M365DSCMailTipHtml -Value $distributionGroup.MailTip
                 MailTipTranslations                    = $mailTipTranslationsValue
                 ReportToManagerEnabled                 = $distributionGroup.ReportToManagerEnabled
                 ReportToOriginatorEnabled              = $distributionGroup.ReportToOriginatorEnabled
@@ -724,16 +724,6 @@ class EXODistributionGroup : M365DSCResourceBase
             # Prevent array unrolling
             PostProcessingArgs = @(, [System.String[]] $this.ResourceCache['displayNameProperties'].Keys)
         }
-    }
-
-    hidden static [System.String] RemoveMailTipHtml([System.String] $Value)
-    {
-        if ([System.String]::IsNullOrEmpty($Value))
-        {
-            return $Value
-        }
-
-        return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
     }
 
     hidden [System.String[]] GetDisplayNameSimplified([System.String[]] $DisplayNames)

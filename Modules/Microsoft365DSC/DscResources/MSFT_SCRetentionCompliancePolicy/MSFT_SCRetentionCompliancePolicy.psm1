@@ -300,7 +300,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             if ($null -ne $pendingPolicy -and "$($pendingPolicy.Mode)" -eq 'PendingDeletion')
             {
                 Write-Verbose -Message "Completing the pending deletion of the Retention Compliance Policy {$($this.Name)}"
-                $this.CompleteDeletion($pendingPolicy.Guid)
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionCompliancePolicy -Identity "$($pendingPolicy.Guid)" -ForceDeletion -Confirm:$false -ErrorAction Stop }
             }
 
             $CreationParams.Add('Name', $this.Name)
@@ -340,68 +340,14 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
-            $success = $false
-            $retries = 1
-            while (!$success -and $retries -le 10)
-            {
-                try
-                {
-                    Set-RetentionCompliancePolicy @CreationParams -Force -ErrorAction Stop
-                    $success = $true
-                }
-                catch
-                {
-                    if ($_.Exception.Message -like '*failed to be deployed*')
-                    {
-                        Write-Warning -Message "The update succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                        $success = $true
-                    }
-                    elseif ($_.Exception.Message -like '*are being deployed. Once deployed, additional actions can be performed*' -and $retries -lt 10)
-                    {
-                        Write-Verbose -Message "The policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($retries * 30) seconds}"
-                        Start-Sleep -Seconds 30
-                    }
-                    else
-                    {
-                        throw
-                    }
-                }
-                $retries++
-            }
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Set-RetentionCompliancePolicy @CreationParams -Force -ErrorAction Stop }
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Purview Retention Compliance Policy with Name {$($this.Name)}"
-            $success = $false
-            $retries = 1
-            while (!$success -and $retries -le 10)
-            {
-                try
-                {
-                    Remove-RetentionCompliancePolicy -Identity $this.Name -Confirm:$false -ErrorAction Stop
-                    $success = $true
-                }
-                catch
-                {
-                    if ($_.Exception.Message -like '*failed to be deployed*')
-                    {
-                        Write-Warning -Message "The removal succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                        $success = $true
-                    }
-                    elseif ($_.Exception.Message -like '*are being deployed. Once deployed, additional actions can be performed*' -and $retries -lt 10)
-                    {
-                        Write-Verbose -Message "The policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($retries * 30) seconds}"
-                        Start-Sleep -Seconds 30
-                    }
-                    else
-                    {
-                        throw
-                    }
-                }
-                $retries++
-            }
-
-            $this.CompleteDeletion($this.Name)
+            $identity = $this.Name
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionCompliancePolicy -Identity $identity -Confirm:$false -ErrorAction Stop }
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionCompliancePolicy -Identity $identity -ForceDeletion -Confirm:$false -ErrorAction Stop }
         }
     }
 
@@ -466,34 +412,6 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    hidden [void] CompleteDeletion([System.String] $Identity)
-    {
-        for ($attempt = 1; $attempt -le 10; $attempt++)
-        {
-            try
-            {
-                Remove-RetentionCompliancePolicy -Identity $Identity -ForceDeletion -Confirm:$false -ErrorAction Stop
-                return
-            }
-            catch
-            {
-                if ($_.Exception.Message -like '*failed to be deployed*')
-                {
-                    Write-Warning -Message "The deletion succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                    return
-                }
-
-                if ($_.Exception.Message -notlike '*are being deployed. Once deployed, additional actions can be performed*' -or $attempt -eq 10)
-                {
-                    throw
-                }
-
-                Write-Verbose -Message "The policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($attempt * 30) seconds}"
-                Start-Sleep -Seconds 30
-            }
         }
     }
 

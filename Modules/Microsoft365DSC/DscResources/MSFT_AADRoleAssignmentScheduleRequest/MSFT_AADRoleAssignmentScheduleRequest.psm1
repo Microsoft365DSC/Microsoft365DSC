@@ -224,7 +224,7 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
             }
             if ($null -ne $schedule.ScheduleInfo.Recurrence)
             {
-                if ($this.TestRecurrenceIsConfigured($schedule.ScheduleInfo.Recurrence))
+                if (Test-M365DSCRecurrenceIsConfigured -Recurrence $schedule.ScheduleInfo.Recurrence)
                 {
                     $recurrenceValue = [ordered]@{
                         pattern = [ordered]@{
@@ -625,27 +625,6 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
         }
 
         return $null
-    }
-
-    hidden [System.Boolean] TestRecurrenceIsConfigured([System.Object] $RecurrenceSettings)
-    {
-        if ($null -eq $RecurrenceSettings.Pattern.DayOfMonth -and `
-            $null -eq $RecurrenceSettings.Pattern.DayOfWeek -and `
-            $null -eq $RecurrenceSettings.Pattern.FirstDayOfWeek -and `
-            $null -eq $RecurrenceSettings.Pattern.Index -and `
-            $null -eq $RecurrenceSettings.Pattern.Interval -and `
-            $null -eq $RecurrenceSettings.Pattern.Month -and `
-            $null -eq $RecurrenceSettings.Pattern.Type -and `
-            $null -eq $RecurrenceSettings.Range.EndDate -and `
-            $null -eq $RecurrenceSettings.Range.NumberOfOccurrences -and `
-            $null -eq $RecurrenceSettings.Range.RecurrenceTimeZone -and `
-            $null -eq $RecurrenceSettings.Range.StartDate -and `
-            $null -eq $RecurrenceSettings.Range.Type)
-        {
-            return $false
-        }
-
-        return $true
     }
 }
 
