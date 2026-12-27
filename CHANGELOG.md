@@ -562,6 +562,8 @@
     cannot be cleared are left out.
   * Changed the message at the end of the export when resources were not exported. It no
     longer reports a successful export.
+  * Changed the export of a workload without resources in the selected mode to write a warning
+    and no configuration file.
   * Fixed an issue where the export of a resource failed when it was relayed from Windows
     PowerShell to PowerShell 7.
   * Changed the export to report a resource as failed when one of its commands fails. The
