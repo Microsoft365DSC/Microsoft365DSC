@@ -252,66 +252,13 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        try
-        {
-            [array] $HostedContentFilterRules = Get-HostedContentFilterRule -ErrorAction Stop
-            $dscContent = [System.Text.StringBuilder]::new()
-
-            $i = 1
-            if ($HostedContentFilterRules.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($HostedContentFilterRule in $HostedContentFilterRules)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($HostedContentFilterRules.Count)] $($HostedContentFilterRule.Identity)" -DeferWrite
-                $Params = @{
-                    Identity                  = $HostedContentFilterRule.Identity
-                    HostedContentFilterPolicy = $HostedContentFilterRule.HostedContentFilterPolicy
-                }
-                $this.ExportedInstance = $HostedContentFilterRule
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-HostedContentFilterRule -ErrorAction Stop
     }
 }

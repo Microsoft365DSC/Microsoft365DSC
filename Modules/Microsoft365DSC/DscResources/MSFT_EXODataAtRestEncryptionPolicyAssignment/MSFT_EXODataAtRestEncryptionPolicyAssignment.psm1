@@ -118,65 +118,14 @@ class EXODataAtRestEncryptionPolicyAssignment : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        #region Telemetry
-        $this.AddTelemetry('Export')
-        #endregion
-
-        try
-        {
-            [array]$assignments = $this.GetAssignment()
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($assignments.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $assignments)
-            {
-                $displayedKey = 'Data Encryption Policy Assignment'
-                Write-M365DSCHost -Message "    |---[$i/$($assignments.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    IsSingleInstance = 'Yes'
-                }
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return $this.GetAssignment()
     }
 
     hidden [System.Object] GetAssignment()

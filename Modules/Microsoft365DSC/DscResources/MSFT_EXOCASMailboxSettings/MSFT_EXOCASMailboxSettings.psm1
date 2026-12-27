@@ -298,84 +298,19 @@ class EXOCASMailboxSettings : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        $filterSplat = @{}
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $filterSplat.Add('Filter', $this.Filter)
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $filterSplat = @{}
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $filterSplat.Add('Filter', $this.Filter)
-            }
-            [array]$mailboxes = Get-CASMailbox -ResultSize 'Unlimited' @filterSplat
-
-            $i = 1
-            if ($mailboxes.Count -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n"-DeferWrite
-            }
-            $dscContent = [System.Text.StringBuilder]::new()
-            foreach ($mailbox in $mailboxes)
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($mailboxes.Count)] $($mailbox.Name)" -DeferWrite
-                $mailboxName = $mailbox.Identity
-                if (![System.String]::IsNullOrEmpty($mailboxName))
-                {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
-                    $Params = @{
-                        Identity = $mailboxName
-                    }
-                    $this.ExportedInstance = $mailbox
-                    $Results = $this.GetForExport($Params)
-                    if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
-                    {
-                        $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                            -ConnectionMode $ConnectionMode `
-                            -ModulePath $this.GetModulePath() `
-                            -Results $Results `
-                            -Credential $this.Credential `
-                            -RawResults $this.RawExportResults
-                        [void]$dscContent.Append($currentDSCBlock)
-                        Save-M365DSCPartialExport -Content $currentDSCBlock `
-                            -FileName $Global:PartialExportFileName
-
-                        Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                    }
-                    else
-                    {
-                        Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-                    }
-                }
-
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-CASMailbox -ResultSize 'Unlimited' @filterSplat
     }
 }

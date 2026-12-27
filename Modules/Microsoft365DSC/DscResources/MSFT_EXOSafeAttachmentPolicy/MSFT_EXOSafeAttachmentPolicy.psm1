@@ -221,72 +221,18 @@ class EXOSafeAttachmentPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        if ($this.SkipMissingCommand('Get-SafeAttachmentPolicy', 'The current tenant doesn''t have access to Safe Attachment Policy APIs.'))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            return @()
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        try
-        {
-            if (Confirm-ImportedCmdletIsAvailable -CmdletName 'Get-SafeAttachmentPolicy')
-            {
-                [array]$SafeAttachmentPolicies = Get-SafeAttachmentPolicy -ErrorAction Stop
-                if ($SafeAttachmentPolicies.Length -eq 0)
-                {
-                    Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                }
-                else
-                {
-                    Write-M365DSCHost -Message "`r`n" -DeferWrite
-                }
-                $i = 1
-                foreach ($SafeAttachmentPolicy in $SafeAttachmentPolicies)
-                {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
-                    Write-M365DSCHost -Message "    |---[$i/$($SafeAttachmentPolicies.Length)] $($SafeAttachmentPolicy.Identity)" -DeferWrite
-                    $Params = @{
-                        Identity = $SafeAttachmentPolicy.Identity
-                    }
-                    $this.ExportedInstance = $SafeAttachmentPolicy
-                    $Results = $this.GetForExport($Params)
-                    $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                        -ConnectionMode $ConnectionMode `
-                        -ModulePath $this.GetModulePath() `
-                        -Results $Results `
-                        -Credential $this.Credential `
-                        -RawResults $this.RawExportResults
-                    [void]$dscContent.Append($currentDSCBlock)
-                    Save-M365DSCPartialExport -Content $currentDSCBlock `
-                        -FileName $Global:PartialExportFileName
-                    Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                    $i++
-                }
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant doesn't have access to Safe Attachment Policy APIs."
-                $this.SkipExport('The current tenant doesn''t have access to Safe Attachment Policy APIs.')
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-SafeAttachmentPolicy -ErrorAction Stop
     }
 }

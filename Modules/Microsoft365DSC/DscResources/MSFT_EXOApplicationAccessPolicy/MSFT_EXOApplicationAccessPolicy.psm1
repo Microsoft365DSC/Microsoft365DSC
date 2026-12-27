@@ -222,81 +222,27 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
+    hidden [System.Object[]] GetExportInstances()
+    {
         $this.WarnResourceDeprecated("RBAC for Applications with 'EXOServicePrincipal', 'EXOManagementScope' and 'EXOManagementRoleAssignment'", 'https://learn.microsoft.com/exchange/permissions-exo/application-rbac')
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
+        return Get-ApplicationAccessPolicy -ErrorAction Stop
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        if ($ErrorRecord.Exception -like "*The operation couldn't be performed because object*")
         {
-            try
-            {
-                [array]$AllApplicationAccessPolicies = Get-ApplicationAccessPolicy -ErrorAction Stop
-            }
-            catch
-            {
-                if ($_.Exception -like "*The operation couldn't be performed because object*")
-                {
-                    Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered to allow for Application Access Policies" -CommitWrite
-                    $this.SkipExport($_)
-                    return ''
-                }
-                throw $_
-            }
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($AllApplicationAccessPolicies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($ApplicationAccessPolicy in $AllApplicationAccessPolicies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($AllApplicationAccessPolicies.Count)] $($ApplicationAccessPolicy.Identity)" -DeferWrite
-
-                $Params = @{
-                    Identity = $ApplicationAccessPolicy.Identity
-                }
-                $this.ExportedInstance = $ApplicationAccessPolicy
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
+            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered to allow for Application Access Policies" -CommitWrite
+            $this.SkipExport($ErrorRecord)
+            return $true
         }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
 
-            throw
-        }
+        return ([M365DSCResourceBase] $this).SkipFailedExport($ErrorRecord)
     }
 }

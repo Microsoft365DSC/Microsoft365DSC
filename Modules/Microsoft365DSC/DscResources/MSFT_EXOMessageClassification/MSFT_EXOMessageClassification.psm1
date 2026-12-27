@@ -188,70 +188,21 @@ class EXOMessageClassification : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MessageClassification -ErrorAction Stop
+    }
 
-        #Ensure the proper dependencies are installed in the current environment.
-        Confirm-M365DSCDependencies
-
-        #region Telemetry
-        $this.AddTelemetry('Export')
-
-        #endregion
-        try
-        {
-
-            [Array]$MessageClassifications = Get-MessageClassification -ErrorAction Stop
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($MessageClassifications.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($MessageClassification in $MessageClassifications)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($MessageClassifications.Length)] $($MessageClassification.Identity)" -DeferWrite
-
-                $Params = @{
-                    Identity    = $MessageClassification.Identity
-                    DisplayName = $MessageClassification.Name
-                }
-
-                $this.ExportedInstance = $MessageClassification
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Identity    = $Instance.Identity
+            DisplayName = $Instance.Name
         }
     }
 }

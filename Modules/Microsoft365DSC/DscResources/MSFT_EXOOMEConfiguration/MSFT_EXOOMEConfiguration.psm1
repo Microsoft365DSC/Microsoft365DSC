@@ -208,75 +208,20 @@ class EXOOMEConfiguration : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        # Get-OMEConfiguration does not accept the ErrorAction parameter
+        $configurations = Get-OMEConfiguration 2>&1
+        if ($null -ne ($configurations | Where-Object -FilterScript { $_ -is [System.Management.Automation.ErrorRecord] }))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            throw $configurations
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        #Ensure the proper dependencies are installed in the current environment.
-        Confirm-M365DSCDependencies
-
-        #region Telemetry
-        $this.AddTelemetry('Export')
-
-        #endregion
-        try
-        {
-            #Using 2>&1 to redirect Error stream to variable because Set-Perimeter do not inlude ErrorAction
-            $OMEConfigurations = Get-OMEConfiguration 2>&1
-            if ($null -ne ($OMEConfigurations | Where-Object { $_.GetType().Name -like '*ErrorRecord*' }))
-            {
-                throw $OMEConfigurations
-            }
-
-            [Array]$OMEConfigurations = $OMEConfigurations
-            $dscContent = [System.Text.StringBuilder]::new()
-
-            if ($OMEConfigurations.Count -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($OMEConfiguration in $OMEConfigurations)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($OMEConfigurations.Length)] $($OMEConfiguration.Identity)" -DeferWrite
-
-                $Params = @{
-                    Identity = $OMEConfiguration.Identity
-                }
-                $this.ExportedInstance = $OMEConfiguration
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return $configurations
     }
 }

@@ -504,9 +504,6 @@
         Get    = 'Comments'
         Export = 'Comments'
     }
-    EXOAtpPolicyForO365 = @{
-        Export = '*'
-    }
     EXOAtpProtectionPolicyRule = @{
         Create = 'Identity'
         Update = '*'
@@ -517,9 +514,8 @@
         Export  = @('AuthenticationPolicyName', 'UserName')
     }
     EXOAvailabilityAddressSpace = @{
-        Create      = 'Identity'
-        Update      = 'Identity'
-        ExportError = '*'
+        Create = 'Identity'
+        Update = 'Identity'
     }
     EXOCalendarProcessing = @{
         Get    = @('BookInPolicy', 'RequestInPolicy', 'RequestOutOfPolicy', 'ResourceDelegates')
@@ -560,10 +556,9 @@
         Export  = '*'
     }
     EXODkimSigningConfig = @{
-        Get         = 'KeySize'
-        Update      = 'KeySize'
-        Export      = @('AdminDisplayName', 'BodyCanonicalization', 'Enabled', 'HeaderCanonicalization', 'Identity', 'KeySize')
-        ExportError = '*'
+        Get    = 'KeySize'
+        Update = 'KeySize'
+        Export = 'KeySize'
     }
     EXODnssecForVerifiedDomain = @{
         Update   = @('DnssecFeatureStatus', 'DomainName')
@@ -803,26 +798,19 @@
         Update = @('Description', 'ManagedBy', 'Roles')
         Export = 'Members'
     }
-    EXOSafeAttachmentPolicy = @{
-        Export      = @('Action', 'AdminDisplayName', 'Enable', 'Identity', 'QuarantineTag', 'Redirect', 'RedirectAddress')
-        ExportError = '*'
-    }
     EXOSafeAttachmentRule = @{
-        Get         = 'Enabled'
-        Update      = @('Enabled', 'SafeAttachmentPolicy')
-        Export      = @('Comments', 'Enabled', 'ExceptIfRecipientDomainIs', 'ExceptIfSentTo', 'ExceptIfSentToMemberOf', 'Identity', 'Priority', 'RecipientDomainIs', 'SafeAttachmentPolicy', 'SentTo', 'SentToMemberOf')
-        ExportError = '*'
+        Get    = 'Enabled'
+        Update = @('Enabled', 'SafeAttachmentPolicy')
+        Export = 'Enabled'
     }
     EXOSafeLinksPolicy = @{
-        Get         = 'UseTranslatedNotificationText'
-        Export      = '*'
-        ExportError = '*'
+        Get    = 'UseTranslatedNotificationText'
+        Export = 'UseTranslatedNotificationText'
     }
     EXOSafeLinksRule = @{
-        Get         = 'Enabled'
-        Update      = @('Enabled', 'SafeLinksPolicy')
-        Export      = @('Comments', 'Enabled', 'ExceptIfRecipientDomainIs', 'ExceptIfSentTo', 'ExceptIfSentToMemberOf', 'Identity', 'Priority', 'RecipientDomainIs', 'SafeLinksPolicy', 'SentTo', 'SentToMemberOf')
-        ExportError = '*'
+        Get    = 'Enabled'
+        Update = @('Enabled', 'SafeLinksPolicy')
+        Export = 'Enabled'
     }
     EXOSecOpsOverrideRule = @{
         Present     = '*'

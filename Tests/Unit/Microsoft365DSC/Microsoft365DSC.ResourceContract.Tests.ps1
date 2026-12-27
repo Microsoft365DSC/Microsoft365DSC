@@ -504,6 +504,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
             Mock -ModuleName $telemetryModule -CommandName Add-M365DSCTelemetryEvent -MockWith { }
         }
         Mock -ModuleName _Shared -CommandName New-M365DSCLogEntry -MockWith { }
+        Mock -ModuleName _Shared -CommandName Confirm-ImportedCmdletIsAvailable -MockWith { return $true }
         if ($commandNames -contains 'Get-MSCloudLoginConnectionProfile')
         {
             Mock -ModuleName $moduleName -CommandName Get-MSCloudLoginConnectionProfile -MockWith {

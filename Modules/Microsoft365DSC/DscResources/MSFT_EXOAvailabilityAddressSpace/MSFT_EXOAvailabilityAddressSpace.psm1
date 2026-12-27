@@ -224,82 +224,19 @@ class EXOAvailabilityAddressSpace : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $AvailabilityAddressSpaces = $null
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        if ($this.SkipMissingCommand('Get-AvailabilityAddressSpace', 'The specified account doesn''t have permissions to access Availability Address Space'))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            return @()
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            if ($null -eq (Get-Command Get-AvailabilityAddressSpace -ErrorAction SilentlyContinue))
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiRedX) The specified account doesn't have permissions to access Availibility Address Space"
-                $this.SkipExport('The specified account doesn''t have permissions to access Availability Address Space')
-                return ''
-            }
-            try
-            {
-                [array]$AvailabilityAddressSpaces = Get-AvailabilityAddressSpace -ErrorAction stop
-            }
-            catch
-            {
-                $this.LogError($_, "Couldn't get AvailabilityAddressSpaces")
-                $this.SkipExport($_)
-            }
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($AvailabilityAddressSpaces.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($AvailabilityAddressSpace in $AvailabilityAddressSpaces)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($AvailabilityAddressSpaces.Length)] $($AvailabilityAddressSpace.Identity)" -DeferWrite
-
-                $Params = @{
-                    Identity = $AvailabilityAddressSpace.Identity
-                }
-                $this.ExportedInstance = $AvailabilityAddressSpace
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-AvailabilityAddressSpace -ErrorAction Stop
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

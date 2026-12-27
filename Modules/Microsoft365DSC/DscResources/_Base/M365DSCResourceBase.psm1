@@ -1568,6 +1568,18 @@ class M365DSCResourceBase
         $Global:M365DSCExportResourceSkipReason = Get-M365DSCExportSkipReason -Message $Message
     }
 
+    hidden [System.Boolean] SkipMissingCommand([System.String] $CommandName, [System.String] $Message)
+    {
+        if (Confirm-ImportedCmdletIsAvailable -CmdletName $CommandName)
+        {
+            return $false
+        }
+
+        Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) $Message" -CommitWrite
+        $this.SkipExport($Message)
+        return $true
+    }
+
     [System.String] Export()
     {
         if ($this.RequiresPowerShellCore())
@@ -1642,7 +1654,11 @@ class M365DSCResourceBase
     {
         if ($Instances.Count -eq 0)
         {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+            if ([System.String]::IsNullOrEmpty($Global:M365DSCExportResourceSkipMessage))
+            {
+                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+            }
+
             return ''
         }
 

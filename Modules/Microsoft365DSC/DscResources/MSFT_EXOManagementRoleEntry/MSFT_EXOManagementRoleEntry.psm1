@@ -187,72 +187,26 @@ class EXOManagementRoleEntry : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        $roleEntries = Get-ManagementRoleEntry -Identity '*\*' -ResultSize 'Unlimited'
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $roleEntries = $roleEntries | Where-Object -FilterScript ([System.Management.Automation.ScriptBlock]::Create($this.Filter))
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
+        return $roleEntries
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $roleEntries = Get-ManagementRoleEntry -Identity '*\*' -ResultSize 'Unlimited'
-
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $filterScriptBlock = [ScriptBlock]::Create($this.Filter)
-                $roleEntries = $roleEntries | Where-Object -FilterScript $filterScriptBlock
-            }
-
-            [array] $exportedInstances = $roleEntries
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($roleEntry in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($roleEntry.Identity + '\' + $roleEntry.Name)" -DeferWrite
-
-                $Params = @{
-                    Identity = $roleEntry.Identity + '\' + $roleEntry.Name
-                }
-                $this.ExportedInstance = $roleEntry
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Identity = $Instance.Identity + '\' + $Instance.Name
         }
     }
 }
