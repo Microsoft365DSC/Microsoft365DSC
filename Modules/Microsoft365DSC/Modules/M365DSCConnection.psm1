@@ -451,7 +451,7 @@ function New-M365DSCConnection
     #region Emit connection telemetry
     # The Credentials mode uses 'Credential' (no trailing 's') as tracking key for backward compatibility.
     $trackingKey = if ($connectionMode -eq 'Credentials') { 'Credential' } else { $connectionMode }
-    $workloadTrackingKey = "$Workload-$trackingKey"
+    $workloadTrackingKey = "$Workload-$trackingKey-$($InboundParameters.TenantId)-$($InboundParameters.Credential.UserName)"
 
     if (-not ($Script:M365ConnectedToWorkloads -contains $workloadTrackingKey))
     {

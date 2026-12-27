@@ -474,6 +474,10 @@
   * Added `-AllSettingDefinitions` to settings catalog resources that require it.
   * Changed generated settings catalog resources to inherit `Export()` from
     `M365DSCIntuneResourceBase`.
+* M365DSCRuleEvaluation
+  * Fixed an issue where the instance names in the event log had a number at the end from the
+    second evaluation in a session on.
+  * Fixed an issue where the exported instances remained in the temporary folder.
 * M365DSCTelemetryEngine
   * Fixed an issue where `Set-M365DSCTelemetryOption` only applied to the current session in
     Windows PowerShell 5.1.
@@ -495,8 +499,8 @@
     and `RoleScopeTagIds` when they were not specified.
   * Fixed an issue where an update of an Intune settings catalog policy cleared its
     description when `Description` was not specified.
-  * Fixed an issue where role scope tags and assignment filters of the first tenant were used
-    after a connection to another tenant in the same session.
+  * Fixed an issue where role scope tags, assignment filters and telemetry data of the first
+    tenant were used after a connection to another tenant in the same session.
   * Fixed an issue where secrets, for example the pre-shared key of Wi-Fi policies, were
     written to the event log, the notifications and the verbose output.
   * Fixed an issue where filters with an apostrophe, `&` or `#` were not escaped.
@@ -519,6 +523,15 @@
     cannot be cleared are left out.
   * Changed the message at the end of the export when resources were not exported. It no
     longer reports a successful export.
+  * Changed the export to report a resource as failed when one of its commands fails.
+  * Changed the default value of `ThrottleLimit` for parallel exports from 5 to 3.
+  * Changed the blueprint report to list resources of the blueprint that are missing in the
+    tenant, also with `DriftOnly`.
+  * Added a warning to `Assert-M365DSCBlueprint` when resources could not be exported.
+  * Changed the warning about an older loaded version of the `Microsoft365DSC.*.dll` files to an
+    error.
+  * Added the documented commands that were missing to `CmdletsToExport` in the module
+    manifest.
   * Fixed an issue where numbers and dates in complex properties were exported in the
     regional format of the computer.
   * Fixed an issue where curly quotes in complex properties were exported incorrectly.

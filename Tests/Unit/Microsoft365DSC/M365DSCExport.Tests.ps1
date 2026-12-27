@@ -11,10 +11,10 @@ Describe 'Export-M365DSCConfiguration' {
         $parameters['Parallel'].ParameterSets['ExportParallel'].IsMandatory | Should -BeTrue
     }
 
-    It 'defaults ThrottleLimit to 5' {
+    It 'defaults ThrottleLimit to 3' {
         $parameter = (Get-Command -Name Export-M365DSCConfiguration).ScriptBlock.Ast.Body.ParamBlock.Parameters |
             Where-Object -FilterScript { $_.Name.VariablePath.UserPath -eq 'ThrottleLimit' }
-        $parameter.DefaultValue.Value | Should -Be 5
+        $parameter.DefaultValue.Value | Should -Be 3
     }
 
     It 'rejects a ThrottleLimit below 1' {
@@ -53,7 +53,7 @@ Describe 'Export-M365DSCConfiguration' {
             Mock -ModuleName M365DSCExportUtil -CommandName Confirm-M365DSCDependencies
             Mock -ModuleName M365DSCExportUtil -CommandName Confirm-M365DSCLoadedModule -MockWith { throw 'not loaded' }
             Mock -ModuleName M365DSCExportUtil -CommandName Get-M365DSCTenantNameFromParameterSet -MockWith { 'contoso.onmicrosoft.com' }
-            Mock -ModuleName M365DSCExportUtil -CommandName Get-M365DSCTelemetryConnectionParameter -MockWith { @{ TenantId = 'contoso' } }
+            Mock -ModuleName M365DSCExportUtil -CommandName Set-M365DSCTelemetryConnectionParameter
             Mock -ModuleName M365DSCExportUtil -CommandName Add-M365DSCTelemetryEvent
             Mock -ModuleName M365DSCExportUtil -CommandName Initialize-M365DSCResourcesDictionary
             Mock -ModuleName M365DSCExportUtil -CommandName Get-M365DSCResourceSettings
@@ -282,7 +282,7 @@ Describe 'Export-M365DSCConfiguration dispatch' {
         Mock -ModuleName 'M365DSCExportUtil' -CommandName Confirm-M365DSCDependencies -MockWith {}
         Mock -ModuleName 'M365DSCExportUtil' -CommandName Confirm-M365DSCLoadedModule -MockWith { throw 'not loaded' }
         Mock -ModuleName 'M365DSCExportUtil' -CommandName Get-M365DSCTenantNameFromParameterSet -MockWith { 'contoso.onmicrosoft.com' }
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Get-M365DSCTelemetryConnectionParameter -MockWith { @{ Credential = $null } }
+        Mock -ModuleName 'M365DSCExportUtil' -CommandName Set-M365DSCTelemetryConnectionParameter
         Mock -ModuleName 'M365DSCExportUtil' -CommandName Add-M365DSCTelemetryEvent -MockWith {
             $script:telemetryEvents += @{ Type = $Type; Data = $Data }
         }

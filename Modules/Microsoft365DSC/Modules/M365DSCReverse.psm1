@@ -74,7 +74,7 @@
     Indicates whether resource extraction should run in parallel.
 
 .PARAMETER ThrottleLimit
-    Specifies the number of parallel workers. Default: 5.
+    Specifies the number of parallel workers. Default: 3.
 
 .PARAMETER ResourceSettings
     Specifies resource settings metadata used during extraction.
@@ -193,7 +193,7 @@ function Start-M365DSCConfigurationExtract
         [Parameter()]
         [ValidateRange(1, [System.Int32]::MaxValue)]
         [System.Int32]
-        $ThrottleLimit = 5,
+        $ThrottleLimit = 3,
 
         [Parameter()]
         [System.Collections.Generic.Dictionary[System.String, System.Object]]
@@ -932,8 +932,11 @@ function Start-M365DSCConfigurationExtract
                     $Global:M365DSCExportInstanceErrors = [System.Collections.Generic.List[System.Collections.Hashtable]]::new()
                     $Global:M365DSCExportResourceSkipMessage = $null
                     $Global:M365DSCExportResourceSkipReason = $null
+                    $previousErrorActionPreference = $Global:ErrorActionPreference
                     try
                     {
+                        # The resource classes only see the global preference
+                        $Global:ErrorActionPreference = 'Stop'
                         foreach ($filterEntry in $resourceFilters)
                         {
                             $exportParameters = $parameters.Clone()
@@ -975,6 +978,7 @@ function Start-M365DSCConfigurationExtract
                     }
                     finally
                     {
+                        $Global:ErrorActionPreference = $previousErrorActionPreference
                         [void]$sharedState.InstanceCounts.TryAdd($resourceName, $Global:M365DSCExportInstanceTally)
                         $Global:M365DSCExportInstanceTally = $null
                         foreach ($instanceError in $Global:M365DSCExportInstanceErrors)
@@ -1345,18 +1349,7 @@ function Start-M365DSCConfigurationExtract
             }
         }
 
-        # Close the partial export StreamWriter
-        Close-M365DSCPartialExport -FileName $Global:PartialExportFileName
-
-        # Remove Temp Partial Export File
-        if (-not [System.String]::IsNullOrEmpty($env:TEMP))
-        {
-            $partialPath = Join-Path $env:TEMP -ChildPath "$($Global:PartialExportFileName)"
-            if (Test-Path -LiteralPath $partialPath)
-            {
-                Remove-Item -LiteralPath $partialPath -Force
-            }
-        }
+        Close-M365DSCPartialExport -FileName $Global:PartialExportFileName -RemoveFile
 
         if ($WithStatistics)
         {

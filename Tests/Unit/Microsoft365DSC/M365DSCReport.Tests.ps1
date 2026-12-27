@@ -87,6 +87,24 @@ Describe 'New-M365DSCDeltaReport' {
 
             $report | Should -Match '<p class="no-discrepancies">'
 
+            $delta += @{
+                ResourceName         = 'AADGroup'
+                ResourceInstanceName = 'Group2'
+                Key                  = 'DisplayName'
+                KeyValue             = 'Group2'
+                Properties           = @(@{ ParameterName = '_IsInConfiguration_'; ValueInSource = 'Present'; ValueInDestination = 'Absent' })
+            }
+            $report = New-M365DSCDeltaReport -Source $Script:SourcePath -Destination $Script:DestinationPath `
+                -Delta $delta -DriftOnly $true -IsBlueprintAssessment $true
+            $report | Should -Match 'Resources missing in the tenant'
+            $report | Should -Match 'Group1'
+            $report | Should -Not -Match 'Group2'
+            $report | Should -Not -Match '<p class="no-discrepancies">'
+
+            $report = New-M365DSCDeltaReport -Source $Script:SourcePath -Destination $Script:DestinationPath `
+                -Delta $delta -IsBlueprintAssessment $true
+            $report | Should -Match 'Group2'
+
             Mock -ModuleName M365DSCReport -CommandName Initialize-M365DSCReporting
             $report = New-M365DSCDeltaReport -Source $Script:SourcePath -Destination $Script:DestinationPath -Delta @()
             $report | Should -Match '<p class="no-discrepancies">'

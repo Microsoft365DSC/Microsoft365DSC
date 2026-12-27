@@ -225,7 +225,7 @@ Parallel execution is more memory and compute intensive than sequential executio
 
 ### ThrottleLimit
 
-This parameter sets the number of parallel workers and can only be used together with **-Parallel**. Each worker imports the module once. The default is 5. A lower value reduces memory usage but increases the export duration.
+This parameter sets the number of parallel workers and can only be used together with **-Parallel**. Each worker imports the module once. The default is 3. A lower value reduces memory usage but increases the export duration.
 
 ### TokenReplacement
 

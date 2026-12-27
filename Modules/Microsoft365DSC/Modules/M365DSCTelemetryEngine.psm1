@@ -154,6 +154,7 @@ function Set-M365DSCTelemetrySetting
 $Script:TelemetryEnabled = Get-M365DSCTelemetrySetting -Name 'M365DSCTelemetryEnabled'
 
 $Script:M365DSCCurrentRolesResolved = $false
+$Script:M365DSCCurrentRolesTenant = ''
 $Script:M365DSCCurrentRoles = @()
 
 # Telemetry workload names, keyed by resource name prefix.
@@ -375,19 +376,26 @@ function Add-M365DSCTelemetryEvent
                 if ($null -eq $telemetryParameters -or $telemetryParameters.Count -eq 0)
                 {
                     $null = New-M365DSCConnection -Workload 'MicrosoftGraph' -InboundParameters $Data.PSBoundParameters
+                    $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
                 }
 
                 if ($null -ne $dataNew.ConnectionMode -and `
                     ($dataNew.ConnectionMode.StartsWith('Credential') -or $dataNew.ConnectionMode.StartsWith('ServicePrincipal')))
                 {
-                    if (-not $Script:M365DSCCurrentRolesResolved)
+                    $currentTenant = $telemetryParameters.TenantId
+                    if ([System.String]::IsNullOrEmpty($currentTenant) -and $null -ne $telemetryParameters.Credential)
+                    {
+                        $currentTenant = $telemetryParameters.Credential.UserName.Split('@')[1]
+                    }
+
+                    if (-not $Script:M365DSCCurrentRolesResolved -or $Script:M365DSCCurrentRolesTenant -ne $currentTenant)
                     {
                         $Script:M365DSCCurrentRoles = @()
                         $Script:M365DSCCurrentRolesResolved = $true
+                        $Script:M365DSCCurrentRolesTenant = $currentTenant
 
                         try
                         {
-                            $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
                             Connect-M365Tenant -Workload 'MicrosoftGraph' @telemetryParameters -ErrorAction Stop
 
                             if ($dataNew.ConnectionMode.StartsWith('Credential'))
@@ -690,6 +698,7 @@ function Get-M365DSCTelemetryContext
 
     return @{
         CurrentRolesResolved    = $Script:M365DSCCurrentRolesResolved
+        CurrentRolesTenant      = $Script:M365DSCCurrentRolesTenant
         CurrentRoles            = $Script:M365DSCCurrentRoles
         OSInfo                  = $Script:M365DSCOSInfo
         CurrentPrincipalIsAdmin = $Script:M365DSCCurrentPrincipalIsAdmin
@@ -714,6 +723,7 @@ function Set-M365DSCTelemetryContext
     )
 
     $Script:M365DSCCurrentRolesResolved = [System.Boolean]$Context.CurrentRolesResolved
+    $Script:M365DSCCurrentRolesTenant = $Context.CurrentRolesTenant
     $Script:M365DSCCurrentRoles = @($Context.CurrentRoles)
     $Script:M365DSCOSInfo = $Context.OSInfo
     $Script:M365DSCCurrentPrincipalIsAdmin = $Context.CurrentPrincipalIsAdmin

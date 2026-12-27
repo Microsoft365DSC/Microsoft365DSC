@@ -50,6 +50,9 @@ function Save-M365DSCPartialExport
 .PARAMETER FileName
     Specifies the name of the partial export file in the temp folder.
 
+.PARAMETER RemoveFile
+    Indicates that the partial export file is deleted.
+
 .FUNCTIONALITY
     Internal
 #>
@@ -60,12 +63,23 @@ function Close-M365DSCPartialExport
     (
         [Parameter(Mandatory = $true)]
         [System.String]
-        $FileName
+        $FileName,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveFile
     )
 
-    if (-not [System.String]::IsNullOrEmpty($env:TEMP))
+    if ([System.String]::IsNullOrEmpty($env:TEMP))
     {
-        [Microsoft365DSC.Cache.PartialExportWriter]::Release((Join-Path -Path $env:TEMP -ChildPath $FileName))
+        return
+    }
+
+    $partialPath = Join-Path -Path $env:TEMP -ChildPath $FileName
+    [Microsoft365DSC.Cache.PartialExportWriter]::Release($partialPath)
+    if ($RemoveFile -and (Test-Path -LiteralPath $partialPath))
+    {
+        Remove-Item -LiteralPath $partialPath -Force
     }
 }
 
