@@ -173,7 +173,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential = $Credential
                 }
 
-                Mock -CommandName Confirm-ImportedCmdletIsAvailable -MockWith {
+                Mock -ModuleName '_Shared' -CommandName Confirm-ImportedCmdletIsAvailable -MockWith {
                     return $true
                 }
             }

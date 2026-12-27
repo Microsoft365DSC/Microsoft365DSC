@@ -294,72 +294,18 @@ class EXOGlobalAddressList : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        if ($this.SkipMissingCommand('Get-GlobalAddressList', 'The current tenant is not registered to allow for Global Address List'))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            return @()
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        if ($null -eq (Get-Command 'Get-GlobalAddressList' -ErrorAction SilentlyContinue))
-        {
-            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered to allow for Global Address List" -CommitWrite
-            $this.SkipExport('The current tenant is not registered to allow for Global Address List')
-            return ''
-        }
-
-        try
-        {
-            [array]$AllGlobalAddressLists = Get-GlobalAddressList -ErrorAction Stop
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($AllGlobalAddressLists.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($GlobalAddressList in $AllGlobalAddressLists)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($AllGlobalAddressLists.Count)] $($GlobalAddressList.Name)" -DeferWrite
-
-                $Params = @{
-                    Name = $GlobalAddressList.Name
-                }
-                $this.ExportedInstance = $GlobalAddressList
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-GlobalAddressList -ErrorAction Stop
     }
 }

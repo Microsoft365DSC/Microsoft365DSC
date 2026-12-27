@@ -160,73 +160,18 @@ class EXOPolicyTipConfig : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        if ($this.SkipMissingCommand('Get-PolicyTipConfig', 'The current tenant is not registered for Policy Tip Configurations.'))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            return @()
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-        try
-        {
-            $dscContent = [System.Text.StringBuilder]::new()
-            $command = Get-Command Get-PolicyTipConfig -ErrorAction SilentlyContinue
-            if ($null -ne $command)
-            {
-                [array]$AllPolicyTips = Get-PolicyTipConfig
-
-                $i = 1
-                if ($AllPolicyTips.Length -eq 0)
-                {
-                    Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                }
-                else
-                {
-                    Write-M365DSCHost -Message "`r`n" -DeferWrite
-                }
-                foreach ($PolicyTipConfig in $AllPolicyTips)
-                {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
-                    Write-M365DSCHost -Message "    |---[$i/$($AllPolicyTips.Length)] $($PolicyTipConfig.Name)" -DeferWrite
-
-                    $Params = @{
-                        Name = $PolicyTipConfig.Name
-                    }
-                    $this.ExportedInstance = $PolicyTipConfig
-                    $Results = $this.GetForExport($Params)
-                    $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                        -ConnectionMode $ConnectionMode `
-                        -ModulePath $this.GetModulePath() `
-                        -Results $Results `
-                        -Credential $this.Credential
-                    [void]$dscContent.Append($currentDSCBlock)
-                    Save-M365DSCPartialExport -Content $currentDSCBlock `
-                        -FileName $Global:PartialExportFileName
-                    Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                    $i++
-                }
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Policy Tip Configurations." -CommitWrite
-                $this.SkipExport('The current tenant is not registered for Policy Tip Configurations.')
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-PolicyTipConfig
     }
 }

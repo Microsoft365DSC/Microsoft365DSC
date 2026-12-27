@@ -204,72 +204,18 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        if ($this.SkipMissingCommand('Get-EmailAddressPolicy', 'The specified account doesn''t have permissions to access Email Address Policy'))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            return @()
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        if ($null -eq (Get-Command Get-EmailAddressPolicy -ErrorAction SilentlyContinue))
-        {
-            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiRedX) The specified account doesn't have permissions to access Email Address Policy"
-            $this.SkipExport('The specified account doesn''t have permissions to access Email Address Policy')
-            return ''
-        }
-
-        try
-        {
-            [array]$AllEmailAddressPolicies = Get-EmailAddressPolicy -ErrorAction Stop
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($AllEmailAddressPolicies.Count -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($EmailAddressPolicy in $AllEmailAddressPolicies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($AllEmailAddressPolicies.Count)] $($EmailAddressPolicy.Name)" -DeferWrite
-
-                $Params = @{
-                    Name = $EmailAddressPolicy.Name
-                }
-                $this.ExportedInstance = $EmailAddressPolicy
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-EmailAddressPolicy -ErrorAction Stop
     }
 }

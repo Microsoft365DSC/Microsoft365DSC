@@ -676,78 +676,31 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        $splat = @{
+            ResultSize  = 'Unlimited'
+            ErrorAction = 'Stop'
+        }
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $splat.Add('Filter', $this.Filter)
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
+        return Get-DynamicDistributionGroup @splat
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $splat = @{
-                ResultSize  = 'Unlimited'
-                ErrorAction = 'Stop'
-            }
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $splat.Add('Filter', $this.Filter)
-            }
-            [array]$getValue = Get-DynamicDistributionGroup @splat
-
-            $i = 1
-            $dscContent = ''
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Identity)" -DeferWrite
-                $params = @{
-                    Identity = $config.Identity
-                    Ensure   = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                $dscContent += $currentDSCBlock
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent
-        }
-        catch
-        {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-
-            $this.LogError($_, 'Error during Export:')
-
-            $this.SkipExport($_)
-            return ''
-        }
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
+        $this.LogError($ErrorRecord, 'Error during Export:')
+        $this.SkipExport($ErrorRecord)
+        return $true
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
