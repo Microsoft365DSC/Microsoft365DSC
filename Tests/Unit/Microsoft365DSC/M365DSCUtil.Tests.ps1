@@ -143,6 +143,24 @@ Describe 'Write-M365DSCDriftsToEventLog' {
 
         $current.Credential | Should -Be $credential
         $desired.Credential | Should -Be $credential
+
+        $current.Description = '<' * 20000
+        Write-M365DSCDriftsToEventLog -Drifts $drifts -ResourceName 'IntuneFoo' -TenantName 'contoso.onmicrosoft.com' `
+            -CurrentValues $current -DesiredValues $desired
+        $Script:EventMessages[1].Length | Should -BeLessOrEqual 31839
+        $xml = [System.Xml.XmlDocument] $Script:EventMessages[1]
+        ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Description').'#text' | Should -Be (('<' * 1000) + '...')
+
+        $current.Description = "a$([System.Char]0x0B)b$([System.Char]0xD800)c"
+        foreach ($number in 1..600)
+        {
+            $current["LongPropertyNameWithoutDrift$number"] = 1
+        }
+        Write-M365DSCDriftsToEventLog -Drifts $drifts -ResourceName 'IntuneFoo' -TenantName 'contoso.onmicrosoft.com' `
+            -CurrentValues $current -DesiredValues $desired
+        $Script:EventMessages[2].Length | Should -BeLessOrEqual 31839
+        $xml = [System.Xml.XmlDocument] $Script:EventMessages[2]
+        ($xml.M365DSCEvent.CurrentValues.Param | Where-Object -Property Name -EQ 'Description').'#text' | Should -Be 'abc'
     }
 }
 

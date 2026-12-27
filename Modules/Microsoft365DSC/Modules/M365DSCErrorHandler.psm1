@@ -39,7 +39,19 @@ function Save-M365DSCPartialExport
     if (-not [System.String]::IsNullOrEmpty($env:TEMP))
     {
         $tempPath = Join-Path -Path $env:TEMP -ChildPath $FileName
-        [Microsoft365DSC.Cache.PartialExportWriter]::Append($tempPath, $Content)
+        try
+        {
+            [Microsoft365DSC.Cache.PartialExportWriter]::Append($tempPath, $Content)
+        }
+        catch
+        {
+            # Only show the warning once per failed partial export file
+            if ($Script:FailedPartialExportFileName -ne $FileName)
+            {
+                $Script:FailedPartialExportFileName = $FileName
+                Write-Warning -Message "Could not write to the partial export file {$tempPath}. The file is incomplete. $($_.Exception.Message)"
+            }
+        }
     }
 }
 
@@ -77,9 +89,18 @@ function Close-M365DSCPartialExport
 
     $partialPath = Join-Path -Path $env:TEMP -ChildPath $FileName
     [Microsoft365DSC.Cache.PartialExportWriter]::Release($partialPath)
-    if ($RemoveFile -and (Test-Path -LiteralPath $partialPath))
+    if (-not (Test-Path -LiteralPath $partialPath))
+    {
+        return
+    }
+
+    if ($RemoveFile)
     {
         Remove-Item -LiteralPath $partialPath -Force
+    }
+    else
+    {
+        Write-M365DSCHost -Message "Partial Export file was saved at: $partialPath"
     }
 }
 

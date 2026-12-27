@@ -1349,7 +1349,9 @@ function Start-M365DSCConfigurationExtract
             }
         }
 
-        Close-M365DSCPartialExport -FileName $Global:PartialExportFileName -RemoveFile
+        # Only remove the partial export file if no resources failed
+        $removePartialFile = $synchronizedHashtable.FailedResources -eq 0
+        Close-M365DSCPartialExport -FileName $Global:PartialExportFileName -RemoveFile:$removePartialFile
 
         if ($WithStatistics)
         {
@@ -1392,17 +1394,7 @@ function Start-M365DSCConfigurationExtract
     {
         if (-not [System.String]::IsNullOrEmpty($Global:PartialExportFileName))
         {
-            # Close the partial export StreamWriter
             Close-M365DSCPartialExport -FileName $Global:PartialExportFileName
-
-            if (-not [System.String]::IsNullOrEmpty($env:TEMP))
-            {
-                $partialPath = Join-Path $env:TEMP -ChildPath "$($Global:PartialExportFileName)"
-                if (Test-Path -LiteralPath $partialPath)
-                {
-                    Write-M365DSCHost -Message "Partial Export file was saved at: $partialPath"
-                }
-            }
         }
 
         throw
