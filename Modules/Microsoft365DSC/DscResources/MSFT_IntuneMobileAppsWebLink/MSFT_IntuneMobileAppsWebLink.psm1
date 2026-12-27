@@ -197,7 +197,7 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories' -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
@@ -227,7 +227,7 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
             }
 
             $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $resolvedId `
-                -ExpandProperty 'categories'
+                -ExpandProperty 'categories', 'assignments'
 
             Write-Verbose -Message "Found the Intune Mobile Apps Web Link with Id {$resolvedId} and DisplayName {$($this.DisplayName)}"
 
@@ -256,7 +256,7 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
                 Ensure                            = 'Present'
                 #endregion
             }
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)

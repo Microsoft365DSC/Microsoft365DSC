@@ -159,12 +159,12 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCIntuneResourceBase
                 }
 
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id `
-                    -ExpandProperty 'categories'
+                    -ExpandProperty 'categories', 'assignments'
             }
             else
             {
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories'
+                    -ExpandProperty 'categories', 'assignments'
             }
 
             Write-Verbose -Message "Found the Intune Mobile Apps Auto Update Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
@@ -188,7 +188,7 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCIntuneResourceBase
                 Ensure                          = 'Present'
             }
 
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $getValue.Id
             }
             $result.Add('Assignments', $assignmentResult)

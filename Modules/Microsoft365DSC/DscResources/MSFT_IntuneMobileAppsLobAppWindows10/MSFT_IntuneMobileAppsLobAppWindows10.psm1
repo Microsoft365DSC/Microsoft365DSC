@@ -161,7 +161,7 @@ class IntuneMobileAppsLobAppWindows10 : M365DSCIntuneResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'Categories' -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'Categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
@@ -183,11 +183,11 @@ class IntuneMobileAppsLobAppWindows10 : M365DSCIntuneResourceBase
                     return $this.AsResult($nullResult)
                 }
 
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'Categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'Categories', 'assignments'
             }
             else
             {
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'Categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'Categories', 'assignments'
             }
             $resolvedId = $getValue.Id
             Write-Verbose -Message "Found the Intune Mobile Apps LOB App for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
@@ -213,7 +213,7 @@ class IntuneMobileAppsLobAppWindows10 : M365DSCIntuneResourceBase
                 #endregion
             }
 
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)

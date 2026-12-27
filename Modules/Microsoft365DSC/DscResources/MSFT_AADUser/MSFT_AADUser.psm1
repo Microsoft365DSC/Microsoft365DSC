@@ -314,11 +314,18 @@ class AADUser : M365DSCResourceBase
             # return membership of static groups only
             [array]$currentMemberOf = ($batchResponse | Where-Object -FilterScript { $_.id -eq 'MemberOf' }).body.value.DisplayName
 
-            if ($null -eq $this.ResourceCache['allDirectoryRoleAssignment'])
+            if ($null -ne $this.ExportedInstance)
             {
-                $this.ResourceCache['allDirectoryRoleAssignment'] = Get-MgBetaRoleManagementDirectoryRoleAssignment -All
+                if ($null -eq $this.ResourceCache['allDirectoryRoleAssignment'])
+                {
+                    $this.ResourceCache['allDirectoryRoleAssignment'] = Get-MgBetaRoleManagementDirectoryRoleAssignment -All
+                }
+                $assignedRoles = $this.ResourceCache['allDirectoryRoleAssignment'] | Where-Object -FilterScript { $_.PrincipalId -eq $user.Id }
             }
-            $assignedRoles = $this.ResourceCache['allDirectoryRoleAssignment'] | Where-Object -FilterScript { $_.PrincipalId -eq $user.Id }
+            else
+            {
+                $assignedRoles = Get-MgBetaRoleManagementDirectoryRoleAssignment -All -Filter "principalId eq '$($user.Id)'"
+            }
 
             $rolesValue = @()
             if ($null -eq $this.ResourceCache['allAssignedRoles'] -and $assignedRoles.Length -gt 0)

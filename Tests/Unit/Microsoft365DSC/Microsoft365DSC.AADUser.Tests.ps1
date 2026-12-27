@@ -249,6 +249,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result.Sponsors | Should -Be @('Sponsor@contoso.onmicrosoft.com', 'Finance Team')
                 $result.EmployeeOrgData.CostCenter | Should -Be 'CC-4100'
                 $result.AuthorizationInfo.CertificateUserIds | Should -Be @('X509:<PN>JohnSmith@contoso.onmicrosoft.com')
+                Should -Invoke -CommandName Get-MgBetaRoleManagementDirectoryRoleAssignment -Exactly 1 -ParameterFilter { $Filter -like 'principalId eq *' }
             }
 
             It 'Should return true from the Test method' {

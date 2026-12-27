@@ -526,6 +526,9 @@
     export.
   * Fixed an issue where a resource failed when the partial export file could not be written.
   * Changed the export to keep the partial export file when a resource failed.
+  * Reduced the number of requests in the export of `AADConditionalAccessPolicy`, `PlannerBucket`,
+    `PlannerPlan`, `PlannerTask` and the Intune mobile apps.
+  * Reduced the number of requests of `AADGroup` and `AADUser`.
   * Fixed an issue where long drift events contained incomplete XML.
   * Fixed an issue where `Export-M365DSCDiagnosticData` did not check for administrator rights in
     Windows PowerShell.

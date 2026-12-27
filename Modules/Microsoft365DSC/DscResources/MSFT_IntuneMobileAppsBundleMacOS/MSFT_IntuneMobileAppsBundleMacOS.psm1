@@ -161,7 +161,7 @@ class IntuneMobileAppsBundleMacOS : M365DSCIntuneResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories' -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
@@ -183,11 +183,11 @@ class IntuneMobileAppsBundleMacOS : M365DSCIntuneResourceBase
                     return $this.AsResult($nullResult)
                 }
 
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'categories', 'assignments'
             }
             else
             {
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'categories', 'assignments'
             }
             $resolvedId = $getValue.Id
             Write-Verbose -Message "Found the Intune Mobile Apps Bundle for macOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
@@ -220,7 +220,7 @@ class IntuneMobileAppsBundleMacOS : M365DSCIntuneResourceBase
                 $results.PreInstallScript = $this.DecodeTextPayload($getValue.preInstallScript.scriptContent)
                 $results.PostInstallScript = $this.DecodeTextPayload($getValue.postInstallScript.scriptContent)
             }
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
