@@ -107,7 +107,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{}
             }
 
-            Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+            Mock -ModuleName '_Shared' -CommandName Get-M365DSCExportContentForResource -MockWith {
                 return "PlacesDesk 'TestInstance' {}`r`n"
             }
 
@@ -446,7 +446,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'PlacesDesk' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName 'Get-MgBetaPlaceAsDesk'
-                Should -Invoke -CommandName 'Get-M365DSCExportContentForResource' -Exactly 1 -ParameterFilter {
+                Should -Invoke -ModuleName '_Shared' -CommandName 'Get-M365DSCExportContentForResource' -Exactly 1 -ParameterFilter {
                     $Results.Section -eq 'FakeSection' -and $Results.GeoCoordinates -like '*MSFT_MicrosoftGraphOutlookGeoCoordinates*'
                 }
             }

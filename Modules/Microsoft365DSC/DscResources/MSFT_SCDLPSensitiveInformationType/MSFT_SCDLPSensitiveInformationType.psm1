@@ -190,71 +190,17 @@ class SCDLPSensitiveInformationType : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'SecurityComplianceCenter'
+    }
 
-        $ConnectionMode = $this.Connect('SecurityComplianceCenter')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$SITs = Get-DLPSensitiveInformationType -ErrorAction Stop | Where-Object {
-                # Only use information types that are not part of a rule package
-                # as those are handled in the SCDLPSensitiveInformationTypeRulePackage resource.
-                $_.RulePackId -like "0000*"
-            }
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($SITs.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($SIT in $SITs)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($SITS.Length)] $($SIT.Name)" -DeferWrite
-
-                $this.ExportedInstance = $SIT
-                $Results = $this.GetForExport(@{ Name = $SIT.name; FileData = 'temp' })
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @()
-
-                [void]$dscContent.Append($currentDSCBlock)
-
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-DLPSensitiveInformationType -ErrorAction Stop | Where-Object {
+            # Only use information types that are not part of a rule package
+            # as those are handled in the SCDLPSensitiveInformationTypeRulePackage resource.
+            $_.RulePackId -like "0000*"
         }
     }
 

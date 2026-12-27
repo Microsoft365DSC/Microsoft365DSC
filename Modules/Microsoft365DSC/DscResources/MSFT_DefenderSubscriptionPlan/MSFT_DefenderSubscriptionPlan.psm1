@@ -172,63 +172,22 @@ class DefenderSubscriptionPlan : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'Azure'
+    }
 
-        $ConnectionMode = $this.Connect('Azure')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return $this.GetSubscriptionsDefenderPlansFromArg()
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $this.ResourceCache['exportedInstances'] = $this.GetSubscriptionsDefenderPlansFromArg()
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($this.ResourceCache['exportedInstances'].Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $this.ResourceCache['exportedInstances'])
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.Id)" -DeferWrite
-                $params = @{
-                    SubscriptionName = $config.SubscriptionName
-                    SubscriptionId   = $config.SubscriptionId
-                    PlanName         = $config.PlanName
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            SubscriptionName = $Instance.SubscriptionName
+            SubscriptionId   = $Instance.SubscriptionId
+            PlanName         = $Instance.PlanName
         }
     }
 
