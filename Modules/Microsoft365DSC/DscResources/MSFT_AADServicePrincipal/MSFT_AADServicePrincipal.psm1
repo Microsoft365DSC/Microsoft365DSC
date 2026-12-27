@@ -638,14 +638,16 @@ class AADServicePrincipal : M365DSCResourceBase
                     if ($assignment.PrincipalType -eq 'User')
                     {
                         Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                        $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
-                        $PrincipalIdValue = $user.Id
+                        $PrincipalIdValue = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment.Identity
                     }
                     else
                     {
                         Write-Verbose -Message "Retrieving group {$($assignment.Identity)}"
-                        $group = Get-MgGroup -Filter "DisplayName eq '$($assignment.Identity -replace "'", "''")'"
-                        $PrincipalIdValue = $group.Id
+                        $PrincipalIdValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $assignment.Identity
+                    }
+                    if ($null -eq $PrincipalIdValue)
+                    {
+                        continue
                     }
 
                     $appRoleId = $this.GetAppRoleId($newSP.AppRoles, $assignment.PrincipalType)
@@ -760,14 +762,16 @@ class AADServicePrincipal : M365DSCResourceBase
                             if ($assignment.PrincipalType -eq 'User')
                             {
                                 Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                                $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
-                                $PrincipalIdValue = $user.Id
+                                $PrincipalIdValue = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment.Identity
                             }
                             else
                             {
                                 Write-Verbose -Message "Retrieving group {$($assignment.Identity)}"
-                                $group = Get-MgGroup -Filter "DisplayName eq '$($assignment.Identity -replace "'", "''")'"
-                                $PrincipalIdValue = $group.Id
+                                $PrincipalIdValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $assignment.Identity
+                            }
+                            if ($null -eq $PrincipalIdValue)
+                            {
+                                continue
                             }
 
                             if ($null -eq $servicePrincipalDetails)
@@ -803,14 +807,16 @@ class AADServicePrincipal : M365DSCResourceBase
                             if ($assignment.PrincipalType -eq 'User')
                             {
                                 Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                                $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
-                                $PrincipalIdValue = $user.Id
+                                $PrincipalIdValue = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment.Identity
                             }
                             else
                             {
                                 Write-Verbose -Message "Retrieving group {$($assignment.Identity)}"
-                                $group = Get-MgGroup -Filter "DisplayName eq '$($assignment.Identity -replace "'", "''")'"
-                                $PrincipalIdValue = $group.Id
+                                $PrincipalIdValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $assignment.Identity
+                            }
+                            if ($null -eq $PrincipalIdValue)
+                            {
+                                continue
                             }
                             Write-Verbose -Message "PrincipalID Value = '$PrincipalIdValue'"
                             Write-Verbose -Message "ServicePrincipalId = '$($currentAADServicePrincipal.ObjectID)'"

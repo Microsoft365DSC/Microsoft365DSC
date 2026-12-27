@@ -95,11 +95,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential           = $Credential
                 }
 
-                Mock -CommandName Get-MgUser -MockWith {
-                    return @{
-                        UserPrincipalName = "john.smith@contoso.com"
-                        Id = "12345-12345-12345-12345-12345"
-                    }
+                Mock -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
+                    return '12345-12345-12345-12345-12345'
+                }
+
+                Mock -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
+                    return '12345-12345-12345-12345-12345'
                 }
             }
 

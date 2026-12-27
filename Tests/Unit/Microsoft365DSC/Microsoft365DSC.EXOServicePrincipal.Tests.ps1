@@ -86,10 +86,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-ServicePrincipal -MockWith {
                     return $null
                 }
-
-                Mock -CommandName Get-MgServicePrincipal -MockWith {
-                    return $null
-                }
             }
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'EXOServicePrincipal' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'

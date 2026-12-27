@@ -4374,7 +4374,7 @@ function Get-M365DSCGroupDisplayNameById
 
 .DESCRIPTION
     Queries Microsoft Graph for a group by display name and returns its id.
-    Returns $null when no group matches. Writes a warning and returns $null when several groups share the display name.
+    Writes a warning and returns $null when no group or several groups have the display name.
 
 .PARAMETER GroupDisplayName
     Specifies the group display name to resolve.
@@ -4393,28 +4393,19 @@ function Get-M365DSCGroupIdByDisplayName
         $GroupDisplayName
     )
 
-    try
+    $escapedName = $GroupDisplayName -replace "'", "''"
+    $group = @(Get-MgGroup -Filter "displayName eq '$escapedName'" -Property Id -ErrorAction Stop)
+    if ($group.Count -eq 0)
     {
-        $escapedName = $GroupDisplayName -replace "'", "''"
-        $group = @(Get-MgGroup -Filter "displayName eq '$escapedName'" -Property Id -ErrorAction Stop)
-        if ($group.Count -eq 0)
-        {
-            return $null
-        }
-        if ($group.Count -gt 1)
-        {
-            Write-Warning -Message "Found $($group.Count) groups with display name {$GroupDisplayName}. Skipping group ID resolution for this ambiguous display name."
-            return $null
-        }
-        return $group[0].Id
+        Write-Warning -Message "Could not find a group with display name {$GroupDisplayName}."
+        return $null
     }
-    catch
+    if ($group.Count -gt 1)
     {
-        $message = "Could not find a group with display name $($GroupDisplayName). Skipping group ID resolution for this display name."
-        New-M365DSCLogEntry -Message $message `
-            -Exception $_ `
-            -Source $($MyInvocation.MyCommand.Source)
+        Write-Warning -Message "Found $($group.Count) groups with display name {$GroupDisplayName}. Skipping group ID resolution for this ambiguous display name."
+        return $null
     }
+    return $group[0].Id
 }
 
 <#
@@ -4473,6 +4464,7 @@ function Get-M365DSCUserPrincipalNameById
 
 .DESCRIPTION
     Queries Microsoft Graph for a user by principal name and returns the user id.
+    Writes a warning and returns $null when the user does not exist.
 
 .PARAMETER UserPrincipalName
     Specifies the user principal name to resolve.
@@ -4491,18 +4483,13 @@ function Get-M365DSCUserIdByPrincipalName
         $UserPrincipalName
     )
 
-    try
+    $user = Invoke-M365DSCCommand -ScriptBlock { Get-MgUser -UserId $UserPrincipalName -Property Id -ErrorAction Stop } -SuppressNotFoundError
+    if ($null -eq $user)
     {
-        $user = Get-MgUser -UserId $UserPrincipalName -Property Id -ErrorAction Stop
-        return $user.Id
+        Write-Warning -Message "Could not find a user with principal name {$UserPrincipalName}."
+        return $null
     }
-    catch
-    {
-        $message = "Could not find a user with principal name $($UserPrincipalName). Skipping user ID resolution for this principal name."
-        New-M365DSCLogEntry -Message $message `
-            -Exception $_ `
-            -Source $($MyInvocation.MyCommand.Source)
-    }
+    return $user.Id
 }
 
 <#
@@ -4575,13 +4562,21 @@ function Get-M365DSCAuthenticationTargets
 
 <#
 .SYNOPSIS
-    Rewrites authentication target identities to directory object ids.
+    Replaces the names in the include and exclude targets of an authentication method with ids.
 
 .DESCRIPTION
-    Updates target entries by resolving group display names and user principal names to their corresponding directory object ids.
+    A user or group that does not exist is left out of a list of include targets with a warning. The
+    function throws when an excluded target, the only target or all include targets do not exist,
+    because the setting would apply to other users than configured.
 
-.PARAMETER Targets
-    Specifies authentication target objects to normalize.
+.PARAMETER Settings
+    Specifies the settings that contain the targets. The targets are updated in place.
+
+.EXAMPLE
+    PS> Update-M365DSCAuthenticationTargets -Settings $updateParameters
+
+.FUNCTIONALITY
+    Internal
 #>
 function Update-M365DSCAuthenticationTargets
 {
@@ -4589,43 +4584,53 @@ function Update-M365DSCAuthenticationTargets
     param
     (
         [Parameter(Mandatory = $true)]
-        [AllowEmptyCollection()]
         [AllowNull()]
-        [System.Object[]]
-        $Targets
+        [System.Collections.Hashtable]
+        $Settings
     )
 
-    if ($null -eq $targets)
+    foreach ($propertyName in @('IncludeTargets', 'ExcludeTargets', 'IncludeTarget', 'ExcludeTarget'))
     {
-        return
-    }
-
-    foreach ($target in $targets)
-    {
-        if ($null -ne $target.Id -and $null -ne $target.TargetType)
+        if ($null -eq $Settings.$propertyName)
         {
-            if ($target.Id -eq 'all_users' `
-                -or $target.Id -match '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
-            {
-                continue
-            }
+            continue
+        }
 
-            if ($target.TargetType -eq 'Group')
+        $resolvedTargets = @()
+        foreach ($target in $Settings.$propertyName)
+        {
+            if ($target.TargetType -in @('Group', 'User') -and -not [System.String]::IsNullOrEmpty($target.Id) -and `
+                    $target.Id -ne 'all_users' -and -not [System.Guid]::TryParse($target.Id, [ref][System.Guid]::Empty))
             {
-                $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $target.Id
-                if ($null -ne $groupId)
+                if ($target.TargetType -eq 'Group')
                 {
-                    $target.Id = $groupId
+                    $targetId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $target.Id
                 }
+                else
+                {
+                    $targetId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $target.Id
+                }
+
+                if ($null -eq $targetId)
+                {
+                    if ($propertyName -ne 'IncludeTargets')
+                    {
+                        throw "Could not resolve the $($target.TargetType) {$($target.Id)} in $propertyName."
+                    }
+                    continue
+                }
+                $target.Id = $targetId
             }
-            elseif ($target.TargetType -eq 'User')
+            $resolvedTargets += $target
+        }
+
+        if ($propertyName -eq 'IncludeTargets')
+        {
+            if ($resolvedTargets.Count -eq 0 -and $Settings.$propertyName.Count -gt 0)
             {
-                $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $target.Id
-                if ($null -ne $userId)
-                {
-                    $target.Id = $userId
-                }
+                throw 'None of the users and groups in IncludeTargets exist.'
             }
+            $Settings.$propertyName = $resolvedTargets
         }
     }
 }

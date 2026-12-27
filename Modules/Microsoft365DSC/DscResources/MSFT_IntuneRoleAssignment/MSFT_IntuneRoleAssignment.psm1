@@ -346,7 +346,7 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
         $groupIds = @()
         foreach ($displayName in $DisplayNames)
         {
-            $group = Get-MgGroup -All -Filter "DisplayName eq '$($displayName -replace "'", "''")'" -ErrorAction SilentlyContinue
+            $group = Get-MgGroup -All -Filter "DisplayName eq '$($displayName -replace "'", "''")'" -ErrorAction Stop
             if ($null -eq $group)
             {
                 Write-Warning -Message "No $Description of type group with DisplayName {$displayName} was found"

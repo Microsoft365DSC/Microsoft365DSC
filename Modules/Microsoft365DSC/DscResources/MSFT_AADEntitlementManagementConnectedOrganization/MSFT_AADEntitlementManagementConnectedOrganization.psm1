@@ -423,15 +423,15 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
                 continue
             }
 
-            $directoryObject = Get-MgUser -UserId $sponsor -ErrorAction SilentlyContinue
+            $directoryObject = Invoke-M365DSCCommand -ScriptBlock { Get-MgUser -UserId $sponsor -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $directoryObject)
             {
-                $directoryObject = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue
+                $directoryObject = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction Stop
             }
 
             if ($null -eq $directoryObject)
             {
-                Write-Verbose -Message "Could not find $Description Sponsor {$sponsor}"
+                Write-Warning -Message "Could not find $Description Sponsor {$sponsor}."
                 continue
             }
             $sponsorIds += $directoryObject.Id

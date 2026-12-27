@@ -176,41 +176,36 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
         {
             if ($reviewer.ReviewerType -eq 'User')
             {
-                $userInfo = Get-MgUser -Filter "UserPrincipalName eq '$($reviewer.ReviewerId)'"
-                if ($null -eq $userInfo)
+                $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $reviewer.ReviewerId
+                if ($null -eq $userId)
                 {
-                    $message = "User with UPN $($reviewer.ReviewerId) specified in Reviewers not found"
-                    $this.LogError($_, $message)
                     continue
                 }
                 $entry = @{
-                    query     = "/users/$($userInfo.Id)"
+                    query     = "/users/$userId"
                     queryType = 'MicrosoftGraph'
                 }
                 $reviewerValues += $entry
             }
             elseif ($reviewer.ReviewerType -eq 'Group')
             {
-                $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($reviewer.ReviewerId -replace "'", "''")'"
-                if ($null -eq $groupInfo)
+                $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $reviewer.ReviewerId
+                if ($null -eq $groupId)
                 {
-                    $message = "Group with DisplayName $($reviewer.ReviewerId) specified in Reviewers not found"
-                    $this.LogError($_, $message)
                     continue
                 }
                 $entry = @{
-                    query     = "/groups/$($groupInfo.Id)/transitiveMembers/microsoft.graph.user"
+                    query     = "/groups/$groupId/transitiveMembers/microsoft.graph.user"
                     queryType = 'MicrosoftGraph'
                 }
                 $reviewerValues += $entry
             }
             elseif ($reviewer.ReviewerType -eq 'Role')
             {
-                $roleInfo = Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter "DisplayName eq '$($reviewer.ReviewerId -replace "'", "''")'"
+                $roleInfo = Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter "DisplayName eq '$($reviewer.ReviewerId -replace "'", "''")'" -ErrorAction Stop
                 if ($null -eq $roleInfo)
                 {
-                    $message = "Role with DisplayName $($reviewer.ReviewerId) specified in Reviewers not found"
-                    $this.LogError($_, $message)
+                    Write-Warning -Message "Could not find a role with display name {$($reviewer.ReviewerId)}."
                     continue
                 }
                 $entry = @{

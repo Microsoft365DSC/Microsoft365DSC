@@ -54,6 +54,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
+            Mock -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
+                return '12345-12345-12345-12345-12345'
+            }
+
             Mock -CommandName Get-MgPlannerTask -MockWith {
                 return @{
                     PlanId          = '1234567890'

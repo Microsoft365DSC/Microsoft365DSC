@@ -224,6 +224,13 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
                 }
             }
             $batchResponsesToAdd = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsToAdd
+            foreach ($response in $batchResponsesToAdd)
+            {
+                if ($response.body.value.Count -eq 0)
+                {
+                    Write-Warning -Message "Could not find a group with display name {$($response.id)}."
+                }
+            }
             $groupIdsToAdd = $batchResponsesToAdd.body.value.id
             foreach ($groupToAdd in $groupIdsToAdd)
             {

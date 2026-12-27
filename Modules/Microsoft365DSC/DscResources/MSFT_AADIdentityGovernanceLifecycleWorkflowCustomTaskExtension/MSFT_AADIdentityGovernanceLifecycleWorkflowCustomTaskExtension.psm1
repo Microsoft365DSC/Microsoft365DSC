@@ -220,14 +220,15 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                 $appsValue = @()
                 foreach ($app in $this.CallbackConfiguration.AuthorizedApps)
                 {
-                    $appInfo = Get-MgApplication -Filter "DisplayName eq '$($app -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    $currentApp = @{
-                        '@odata.type' = 'microsoft.graph.application'
-                    }
-                    if ($null -ne $appInfo)
+                    $appInfo = Get-MgApplication -Filter "DisplayName eq '$($app -replace "'", "''")'" -ErrorAction Stop
+                    if ($null -eq $appInfo)
                     {
-                        $currentApp.Add('id', $appInfo.Id)
-                        $appsValue += $currentApp
+                        Write-Warning -Message "Could not find an application with display name {$app}."
+                        continue
+                    }
+                    $appsValue += @{
+                        '@odata.type' = 'microsoft.graph.application'
+                        id            = $appInfo.Id
                     }
                 }
                 $instanceParams.callbackConfiguration.Add('authorizedApps', $appsValue)

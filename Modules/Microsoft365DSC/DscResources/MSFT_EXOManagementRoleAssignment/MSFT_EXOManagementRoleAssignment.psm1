@@ -249,6 +249,10 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
             {
                 $adminUnit = Get-MgDirectoryAdministrativeUnit -Filter "DisplayName eq '$($this.RecipientAdministrativeUnitScope -replace "'", "''")'"
             }
+            if ($null -eq $adminUnit -and $this.Ensure -eq 'Present')
+            {
+                throw "Could not find an administrative unit with id or display name {$($this.RecipientAdministrativeUnitScope)}."
+            }
             $newManagementRoleParams.RecipientAdministrativeUnitScope = $adminUnit.Id
         }
 

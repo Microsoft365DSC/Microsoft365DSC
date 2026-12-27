@@ -630,11 +630,11 @@ class AADEntitlementManagementAccessPackage : M365DSCResourceBase
 
         if ($null -eq $resourceScope)
         {
-            Write-Verbose -Message "The AccessPackageResourceOriginId {$OriginId} could not be found in catalog with id {$CatalogId}"
+            Write-Warning -Message "The AccessPackageResourceOriginId {$OriginId} could not be found in catalog with id {$CatalogId}"
         }
         if ($null -eq $resourceRole)
         {
-            Write-Verbose -Message "The AccessPackageResourceRoleDisplayName {$RoleName} could not be found for resource with originID {$OriginId}"
+            Write-Warning -Message "The AccessPackageResourceRoleDisplayName {$RoleName} could not be found for resource with originID {$OriginId}"
         }
         if ($null -eq $resourceScope -or $null -eq $resourceRole)
         {

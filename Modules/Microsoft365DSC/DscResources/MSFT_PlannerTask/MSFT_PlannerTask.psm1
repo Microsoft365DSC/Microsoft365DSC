@@ -290,11 +290,11 @@ class PlannerTask : M365DSCResourceBase
         $assignmentsValue = @{}
         foreach ($assignment in $setParams.Assignments)
         {
-            $user = Get-MgUser -UserId $assignment -ErrorAction SilentlyContinue
+            $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment
 
-            if ($null -ne $user)
+            if ($null -ne $userId)
             {
-                $assignmentsValue.Add($user.Id, @{
+                $assignmentsValue.Add($userId, @{
                         '@odata.type' = '#microsoft.graph.plannerAssignment'
                         orderHint     = ' !'
                     })

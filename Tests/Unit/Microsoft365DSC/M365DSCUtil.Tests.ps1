@@ -165,6 +165,13 @@ Describe 'Get-M365DSCGroupIdByDisplayName' {
 
         Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Duplicate' | Should -BeNullOrEmpty
         Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 1
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup
+        Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Missing' | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 2
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith { throw 'Forbidden' }
+        { Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Group' } | Should -Throw -ExpectedMessage 'Forbidden'
     }
 }
 
@@ -175,7 +182,7 @@ Describe 'Update-M365DSCAuthenticationTargets' {
         $userTarget = [PSCustomObject]@{ Id = "o'brien@contoso.com"; TargetType = 'User' }
         $groupTarget = [PSCustomObject]@{ Id = "O'Brien Team"; TargetType = 'Group' }
 
-        Update-M365DSCAuthenticationTargets -Targets @($userTarget, $groupTarget)
+        Update-M365DSCAuthenticationTargets -Settings @{ IncludeTargets = @($userTarget, $groupTarget) }
 
         $userTarget.Id | Should -Be 'user-id'
         $groupTarget.Id | Should -Be 'group-id'
@@ -185,6 +192,16 @@ Describe 'Update-M365DSCAuthenticationTargets' {
         Should -Invoke -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -Exactly -Times 1 -ParameterFilter {
             $GroupDisplayName -eq "O'Brien Team"
         }
+
+        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
+            if ($GroupDisplayName -eq 'Existing') { 'group-id' }
+        }
+        $settings = @{ IncludeTargets = @(@{ Id = 'Missing'; TargetType = 'group' }, @{ Id = 'Existing'; TargetType = 'group' }) }
+        Update-M365DSCAuthenticationTargets -Settings $settings
+        $settings.IncludeTargets.Id | Should -Be @('group-id')
+        { Update-M365DSCAuthenticationTargets -Settings @{ IncludeTargets = @(@{ Id = 'Missing'; TargetType = 'group' }) } } | Should -Throw '*IncludeTargets*'
+        { Update-M365DSCAuthenticationTargets -Settings @{ ExcludeTargets = @(@{ Id = 'Missing'; TargetType = 'group' }) } } | Should -Throw '*Missing*ExcludeTargets*'
+        { Update-M365DSCAuthenticationTargets -Settings @{ IncludeTarget = @{ Id = 'Missing'; TargetType = 'group' } } } | Should -Throw '*Missing*IncludeTarget*'
     }
 }
 

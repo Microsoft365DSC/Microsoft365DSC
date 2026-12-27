@@ -15,6 +15,8 @@
     EXOAtpProtectionPolicyRule = @{ Service = @{ State = 'Enabled' } }
     EXOHostedConnectionFilterPolicy = @{ Skip = 'MakeDefault' }
     EXOHostedContentFilterRule = @{ Service = @{ State = 'Enabled' } }
+    EXOManagementRoleAssignment = @{ Always = 'Get-MgDirectoryAdministrativeUnit' }
+    EXOServicePrincipal = @{ Always = 'Get-MgServicePrincipal' }
     IntuneDeviceConfigurationPkcsCertificatePolicyWindows10 = @{ Service = @{ '@odata.type' = '#microsoft.graph.windows10PkcsCertificateProfile' } }
     IntuneMobileAppsSystemAppAndroid = @{ Service = @{ '@odata.type' = '#microsoft.graph.androidManagedStoreApp'; isSystemApp = $true } }
     IntuneRoleDefinition = @{ Skip = 'AllowedResourceActions', 'NotAllowedResourceActions' }

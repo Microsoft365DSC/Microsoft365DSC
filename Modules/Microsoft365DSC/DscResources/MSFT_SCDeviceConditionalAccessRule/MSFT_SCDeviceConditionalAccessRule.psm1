@@ -401,11 +401,13 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
             $targetGroupsValue = @()
             foreach ($group in $this.TargetGroups)
             {
-                $entry = Get-Group $group -ErrorAction SilentlyContinue
-                if ($null -ne $entry)
+                $entry = Invoke-M365DSCCommand -ScriptBlock { Get-Group $group -ErrorAction Stop } -SuppressNotFoundError
+                if ($null -eq $entry)
                 {
-                    $targetGroupsValue += $entry.Id
+                    Write-Warning -Message "Could not find the target group {$group}."
+                    continue
                 }
+                $targetGroupsValue += $entry.Id
             }
             $setParameters.TargetGroups = $targetGroupsValue
         }
