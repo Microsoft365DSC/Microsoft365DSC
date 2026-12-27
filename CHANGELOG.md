@@ -325,6 +325,9 @@
   * Initial release.
 * PlacesWorkspace
   * Initial release.
+* PlannerTask
+  * Fixed an issue where assignments, attachments, categories and the checklist were exported
+    in a different order on each run.
 * SCAuditConfigurationPolicy
   * Fixed an issue where the removal failed in a non-interactive session.
   * Fixed an issue where a policy that is pending deletion was returned as present.
