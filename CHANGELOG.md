@@ -325,6 +325,9 @@
   * Initial release.
 * PlacesWorkspace
   * Initial release.
+* PlannerTask
+  * Fixed an issue where assignments, attachments, categories and the checklist were exported
+    in a different order on each run.
 * SCAuditConfigurationPolicy
   * Fixed an issue where the removal failed in a non-interactive session.
   * Fixed an issue where a policy that is pending deletion was returned as present.
@@ -424,6 +427,11 @@
 * SPOAccessControlSettings
   * Fixed an issue where the reason of a failed update of
     `EnableRestrictedAccessControl` was hidden.
+* SPOApp
+  * Fixed an issue where no app was exported with an application secret, access tokens or
+    credentials together with an application or tenant id.
+  * Fixed an issue where the export reported success when the app catalog could not be read.
+  * Fixed an issue where the export failed in a tenant without an app catalog.
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
@@ -554,6 +562,8 @@
     cannot be cleared are left out.
   * Changed the message at the end of the export when resources were not exported. It no
     longer reports a successful export.
+  * Fixed an issue where the export of a resource failed when it was relayed from Windows
+    PowerShell to PowerShell 7.
   * Changed the export to report a resource as failed when one of its commands fails. The
     Azure role schedules leave out scopes without access and write a warning.
   * Changed the errors for properties that only fit another type or platform to the same

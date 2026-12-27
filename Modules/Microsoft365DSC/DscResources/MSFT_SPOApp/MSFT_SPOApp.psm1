@@ -173,26 +173,18 @@ class SPOApp : M365DSCResourceBase
             $this.AddTelemetry('Export')
             #endregion
 
+            $dscContent = [System.Text.StringBuilder]::new()
             $tenantAppCatalogUrl = Get-PnPTenantAppCatalogUrl -ErrorAction Stop
 
             if (-not [string]::IsNullOrEmpty($tenantAppCatalogUrl))
             {
                 $ConnectionMode = $this.Connect('PnP', $tenantAppCatalogUrl)
 
-                if ($ConnectionMode -eq 'Credentials')
-                {
-                    [array]$filesToDownload = Get-AllSPOPackages -Credential $this.Credential
-                }
-                else
-                {
-                    # mlh
-                    [array]$filesToDownload = Get-AllSPOPackages -ApplicationId $this.ApplicationId -CertificateThumbprint $this.CertificateThumbprint `
-                        -CertificatePassword $this.CertificatePassword -TenantId $this.TenantId -CertificatePath $this.CertificatePath -ManagedIdentity:$this.ManagedIdentity
-                }
+                $authenticationParameters = Get-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+                [array]$filesToDownload = Get-AllSPOPackages @authenticationParameters
                 $tenantAppCatalogPath = $tenantAppCatalogUrl.Replace('https://', '')
                 $tenantAppCatalogPath = $tenantAppCatalogPath.Replace($tenantAppCatalogPath.Split('/')[0], '')
 
-                $dscContent = [System.Text.StringBuilder]::new()
                 $i = 1
 
                 if ($filesToDownload.Count -eq 0)

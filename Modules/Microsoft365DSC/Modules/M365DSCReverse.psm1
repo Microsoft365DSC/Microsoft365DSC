@@ -1263,15 +1263,8 @@ function Start-M365DSCConfigurationExtract
         {
             try
             {
-                if ($AuthMethods -contains 'Credentials')
-                {
-                    $filesToDownload = Get-AllSPOPackages -Credential $Credential
-                }
-                else
-                {
-                    $filesToDownload = Get-AllSPOPackages -ApplicationId $ApplicationId -CertificateThumbprint $CertificateThumbprint `
-                        -CertificatePassword $CertificatePassword -TenantId $TenantId -CertificatePath $CertificatePath -ManagedIdentity:$ManagedIdentity.IsPresent
-                }
+                $packageAuthenticationParameters = $authParametersByMethod[$authMethodByResource['SPOApp']]
+                $filesToDownload = Get-AllSPOPackages @packageAuthenticationParameters
                 if ($filesToDownload.Count -gt 0 -and -not [System.String]::IsNullOrEmpty($env:TEMP))
                 {
                     foreach ($fileToCopy in $filesToDownload)
@@ -2107,6 +2100,7 @@ function Export-M365DSCConfiguration
 
 .DESCRIPTION
     Connects to SharePoint Online, enumerates app catalog package files, and returns package metadata used by export and validation routines.
+    Doesn't return anything when the tenant has no app catalog.
 
 .PARAMETER Credential
     Specifies delegated credentials used for SharePoint connection.
@@ -2116,6 +2110,9 @@ function Export-M365DSCConfiguration
 
 .PARAMETER TenantId
     Specifies the tenant id or tenant domain used for authentication.
+
+.PARAMETER ApplicationSecret
+    Specifies the application secret used for app-based authentication.
 
 .PARAMETER CertificatePath
     Specifies the certificate path used for app-based authentication.
@@ -2128,6 +2125,9 @@ function Export-M365DSCConfiguration
 
 .PARAMETER ManagedIdentity
     Indicates that managed identity authentication should be used.
+
+.PARAMETER AccessTokens
+    Specifies the access tokens used for authentication.
 
 .FUNCTIONALITY
     Internal
@@ -2154,6 +2154,10 @@ function Get-AllSPOPackages
         $TenantId,
 
         [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ApplicationSecret,
+
+        [Parameter()]
         [System.String]
         $CertificatePath,
 
@@ -2167,58 +2171,40 @@ function Get-AllSPOPackages
 
         [Parameter()]
         [Switch]
-        $ManagedIdentity
+        $ManagedIdentity,
+
+        [Parameter()]
+        [System.String[]]
+        $AccessTokens
     )
 
-    try
+    $null = New-M365DSCConnection -Workload 'PnP' `
+        -InboundParameters $PSBoundParameters
+
+    $tenantAppCatalogUrl = Get-PnPTenantAppCatalogUrl -ErrorAction Stop
+    if ([System.String]::IsNullOrEmpty($tenantAppCatalogUrl))
     {
-        $null = New-M365DSCConnection -Workload 'PnP' `
-            -InboundParameters $PSBoundParameters
+        return
+    }
 
-        $tenantAppCatalogUrl = Get-PnPTenantAppCatalogUrl -ErrorAction Stop
+    $null = New-M365DSCConnection -Workload 'PnP' `
+        -InboundParameters $PSBoundParameters `
+        -Url $tenantAppCatalogUrl
 
-        $null = New-M365DSCConnection -Workload 'PnP' `
-            -InboundParameters $PSBoundParameters `
-            -Url $tenantAppCatalogUrl
+    [System.Array]$spfxFiles = @(Find-PnPFile -List 'AppCatalog' -Match '*.sppkg' -ErrorAction Stop)
+    [System.Array]$appFiles = @(Find-PnPFile -List 'AppCatalog' -Match '*.app' -ErrorAction Stop)
 
-        $filesToDownload = @()
-        $allFiles = @()
-        if ($null -ne $tenantAppCatalogUrl)
-        {
-            try
-            {
-                [System.Array]$spfxFiles = @(Find-PnPFile -List 'AppCatalog' -Match '*.sppkg' -ErrorAction Stop)
-                [System.Array]$appFiles = @(Find-PnPFile -List 'AppCatalog' -Match '*.app' -ErrorAction Stop)
-
-                $allFiles = $spfxFiles + $appFiles
-
-                foreach ($file in $allFiles)
-                {
-                    $filesToDownload += @{
-                        Name  = $file.Name
-                        Site  = $tenantAppCatalogUrl
-                        Title = $file.Title
-                    }
-                }
-            }
-            catch
-            {
-                New-M365DSCLogEntry -Message $_.Exception.Message `
-                    -Exception $_ `
-                    -Source $($MyInvocation.MyCommand.Source) `
-                    -TenantId $TenantId `
-                    -Credential $Credential
-            }
+    $filesToDownload = @()
+    foreach ($file in ($spfxFiles + $appFiles))
+    {
+        $filesToDownload += @{
+            Name  = $file.Name
+            Site  = $tenantAppCatalogUrl
+            Title = $file.Title
         }
-
-        return $filesToDownload
-    }
-    catch
-    {
-        Write-Verbose -Message $_
     }
 
-    return $null
+    return $filesToDownload
 }
 
 <#

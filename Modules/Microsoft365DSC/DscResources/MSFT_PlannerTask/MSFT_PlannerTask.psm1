@@ -165,6 +165,7 @@ class PlannerTask : M365DSCResourceBase
                         $assignmentsValue += $assignedUserName
                     }
                 }
+                $assignmentsValue = @($assignmentsValue | Sort-Object)
             }
             #endregion
 
@@ -182,6 +183,7 @@ class PlannerTask : M365DSCResourceBase
                     }
                     $attachmentsValue += $hashEntry
                 }
+                $attachmentsValue = @($attachmentsValue | Sort-Object -Property { $_.Uri })
             }
             #endregion
 
@@ -204,6 +206,7 @@ class PlannerTask : M365DSCResourceBase
                     }
                     $categoriesValue += $categoryValue
                 }
+                $categoriesValue = @($categoriesValue | Sort-Object)
             }
             #endregion
 
@@ -219,6 +222,7 @@ class PlannerTask : M365DSCResourceBase
                     }
                     $checklistValue += $hashEntry
                 }
+                $checklistValue = @($checklistValue | Sort-Object -Property { $_.Title }, { $_.Completed })
             }
             #endregion
 

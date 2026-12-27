@@ -122,7 +122,8 @@ function Clear-M365DSCHostMessageCache
 .DESCRIPTION
     True in an interactive console whose output is not redirected and whose cursor position can
     be read. False in parallel export workers, whose host output is marshalled to the parent and
-    would interleave with the output of other workers.
+    would interleave with the output of other workers. False in a remote session, whose output
+    does not move the cursor of its own console.
 
 .FUNCTIONALITY
     Internal
@@ -144,7 +145,7 @@ function Test-M365DSCHostLiveOutput
     if ($null -eq $Script:M365DSCHostLiveOutput)
     {
         $live = $false
-        if ([System.Environment]::UserInteractive -and -not [System.Console]::IsOutputRedirected)
+        if ([System.Environment]::UserInteractive -and -not [System.Console]::IsOutputRedirected -and (Get-Host).Name -ne 'ServerRemoteHost')
         {
             try
             {
