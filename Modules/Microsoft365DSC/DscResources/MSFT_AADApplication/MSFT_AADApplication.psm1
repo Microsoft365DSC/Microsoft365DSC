@@ -1263,6 +1263,22 @@ class AADApplication : M365DSCResourceBase
             # Even if the property is named ApplicationId, we need to pass in the ObjectId
             Update-MgBetaApplication -ApplicationId ($currentAADApp.ObjectId) `
                 -RequiredResourceAccess $allRequiredAccess | Out-Null
+
+            $permissionsWithOtherConsent = @()
+            foreach ($permission in $this.RequiredResourceAccess)
+            {
+                $currentPermission = $currentAADApp.RequiredResourceAccess | Where-Object -FilterScript {
+                    $_.SourceAPI -eq $permission.SourceAPI -and $_.Type -eq $permission.Type -and $_.Name -eq $permission.Name
+                }
+                if ($null -ne $permission.AdminConsentGranted -and $permission.AdminConsentGranted -ne [System.Boolean]$currentPermission.AdminConsentGranted)
+                {
+                    $permissionsWithOtherConsent += "$($permission.SourceAPI)/$($permission.Name)"
+                }
+            }
+            if ($permissionsWithOtherConsent.Count -gt 0)
+            {
+                Write-Warning -Message "The admin consent of the application {$($this.DisplayName)} differs for the permissions {$($permissionsWithOtherConsent -join ', ')}. This resource cannot change it, an administrator must grant or revoke the consent."
+            }
         }
 
         if ($this.GetBoundParameters().ContainsKey('AuthenticationBehaviors'))
@@ -1528,7 +1544,7 @@ class AADApplication : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('AppId', 'ObjectId', 'ApplicationTemplateId', 'AdminConsentGranted', 'PasswordCredentials')
+            ExcludedProperties = @('AppId', 'ObjectId', 'ApplicationTemplateId', 'PasswordCredentials')
             CompareRules       = @(
                 @{ Type = 'IgnoreNested'; Paths = @('KeyCredentials[].StartDateTime', 'KeyCredentials[].EndDateTime', 'KeyCredentials[].KeyId', 'KeyCredentials[].Key') }
             )
@@ -1722,10 +1738,12 @@ class AADApplication : M365DSCResourceBase
 
         if ($null -eq $this.ResourceCache['SourceApiNames'])
         {
+            $this.ResourceCache['SourceApiIds'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
             $this.ResourceCache['SourceApiNames'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
             $this.ResourceCache['SourceApiScopes'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
             $this.ResourceCache['SourceApiRoles'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
         }
+        $apiIds = $this.ResourceCache['SourceApiIds']
         $apiNames = $this.ResourceCache['SourceApiNames']
         $apiScopes = $this.ResourceCache['SourceApiScopes']
         $apiRoles = $this.ResourceCache['SourceApiRoles']
@@ -1761,7 +1779,7 @@ class AADApplication : M365DSCResourceBase
                 $batchRequests.Add(@{
                         id     = "SourceAPI|$sourceApiKey"
                         method = 'GET'
-                        url    = "/servicePrincipals?`$filter=appId eq '$sourceApiKey'&`$select=displayName,appRoles,publishedPermissionScopes"
+                        url    = "/servicePrincipals?`$filter=appId eq '$sourceApiKey'&`$select=id,displayName,appRoles,publishedPermissionScopes"
                     })
             }
 
@@ -1786,6 +1804,7 @@ class AADApplication : M365DSCResourceBase
                         }
                     }
 
+                    $apiIds[$pendingApiId] = [System.String]$sourceApi.Id
                     $apiNames[$pendingApiId] = [System.String]$sourceApi.DisplayName
 
                     $scopesById = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
@@ -1852,6 +1871,7 @@ class AADApplication : M365DSCResourceBase
             $sourceApiName = $apiNames[$sourceApiKey]
             $scopesById = $apiScopes[$sourceApiKey]
             $rolesById = $apiRoles[$sourceApiKey]
+            $adminConsents = @($oAuth2grant | Where-Object -FilterScript { $_.consentType -eq 'AllPrincipals' -and $_.resourceId -eq $apiIds[$sourceApiKey] })
 
             foreach ($resourceAccess in $requiredAccess.ResourceAccess)
             {
@@ -1874,9 +1894,9 @@ class AADApplication : M365DSCResourceBase
 
                     if ($null -ne $appServicePrincipal)
                     {
-                        if ($oAuth2grant.Count -gt 0)
+                        if ($adminConsents.Count -gt 0)
                         {
-                            $scopes = ($oAuth2grant.Scope -join ' ').Split(' ')
+                            $scopes = ($adminConsents.scope -join ' ').Split(' ')
                             if ($scopes.Contains($scopeInfoValue))
                             {
                                 $currentPermission.AdminConsentGranted = $true

@@ -11,6 +11,8 @@
 * AADActivityBasedTimeoutPolicy
   * Fixed an issue where a configuration without any timeout was silently ignored. It
     now returns an error.
+* AADAdministrativeUnit
+  * Fixed an issue where a different `Visibility` was not reported as drift.
 * AADApplication
   * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
@@ -18,6 +20,8 @@
   * Fixed an issue where `AuthenticationBehaviors` was not applied.
   * Changed the export to write one warning instead of one per application when the
     `OnPremisesPublishing` settings cannot be read.
+  * Changed `AdminConsentGranted` to be reported as drift. It no longer includes the
+    consent of single users or for a different API.
 * AADAuthenticationFlowPolicy
   * Fixed an issue where a failed update was reported as success.
 * AADAuthenticationMethodPolicy

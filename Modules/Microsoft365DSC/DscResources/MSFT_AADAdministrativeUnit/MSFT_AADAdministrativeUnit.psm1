@@ -733,7 +733,9 @@ class AADAdministrativeUnit : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('Visibility')
+            CompareRules = @(
+                @{ Type = 'SetWhen'; Side = 'Current'; Property = 'Visibility'; Value = 'Public'; When = @{ Side = 'Current'; Property = 'Visibility'; Equals = $null } }
+            )
         }
     }
 
