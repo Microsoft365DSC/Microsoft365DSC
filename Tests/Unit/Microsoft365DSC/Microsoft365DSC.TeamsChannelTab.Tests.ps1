@@ -30,9 +30,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
             }
 

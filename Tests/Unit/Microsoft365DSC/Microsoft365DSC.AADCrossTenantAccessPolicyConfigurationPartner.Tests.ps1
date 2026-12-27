@@ -330,9 +330,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         throw 'Directory_ObjectNotFound: Unable to read the company information from the directory.'
                     }
                 }
-
-                Mock -CommandName Start-Sleep -MockWith {
-                }
             }
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'AADCrossTenantAccessPolicyConfigurationPartner' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'

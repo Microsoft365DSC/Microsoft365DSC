@@ -40,8 +40,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             $Global:PartialExportFileName = 'c:\TestPath'
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
 
             function New-HashFromTenantName
             {

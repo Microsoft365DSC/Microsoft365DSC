@@ -45,9 +45,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
-            }
-
             Mock -CommandName Update-MgBetaDeviceAppManagementMobileApp -MockWith {
             }
 

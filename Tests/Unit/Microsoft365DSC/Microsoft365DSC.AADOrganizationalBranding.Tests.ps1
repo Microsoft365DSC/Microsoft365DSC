@@ -79,9 +79,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Start-Sleep -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
-            }
-
             Mock -CommandName Get-MgOrganizationBrandingLocalization -MockWith {
                 $relativeUrls = @{
                     bannerLogo = 'current/bannerlogo?ts=1'
@@ -129,9 +126,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Write-M365DSCHost -MockWith {
-            }
-
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
             }
 
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {

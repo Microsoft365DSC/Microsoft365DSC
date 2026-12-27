@@ -324,9 +324,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return 'ExportBlock'
                 }
 
-                Mock -CommandName Save-M365DSCPartialExport -MockWith {
-                }
-
                 $script:expectedExportCert = [System.Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes("exportpublickey"))
 
                 $testParams = @{

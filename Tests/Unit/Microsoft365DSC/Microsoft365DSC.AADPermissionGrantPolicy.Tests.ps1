@@ -66,9 +66,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-MgBetaPolicyPermissionGrantPolicyExclude -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
-            }
-
             Mock -CommandName Get-MgServicePrincipal -MockWith {
                 return @{
                     AppId                  = '00000003-0000-0000-c000-000000000000'
@@ -112,9 +109,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Write-M365DSCHost -MockWith {
-            }
-
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
             }
 
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {
