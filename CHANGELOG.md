@@ -486,6 +486,7 @@
     assembly `System.IO.Pipelines` on PowerShell 7.6.7 and later.
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
+  * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.16.
   * Updated MSCloudLoginAssistant to version 1.2.13.
 * MISC
   * Added the workload `PLACES` to the export and the reports.

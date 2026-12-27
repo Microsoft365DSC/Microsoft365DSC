@@ -39,7 +39,7 @@
         },
         @{
             ModuleName      = 'M365DSC.PSDesiredStateConfiguration'
-            RequiredVersion = '3.1.15'
+            RequiredVersion = '3.1.16'
         },
         @{
             ModuleName      = 'Microsoft.Graph.Authentication'
