@@ -294,7 +294,7 @@ class EXORemoteDomain : M365DSCResourceBase
 
         try
         {
-            [array]$AllRemoteDomains = Get-RemoteDomain -ErrorAction Stop
+            [array]$AllRemoteDomains = Get-RemoteDomain -ResultSize 'Unlimited' -ErrorAction Stop
 
             $dscContent = [System.Text.StringBuilder]::new()
 

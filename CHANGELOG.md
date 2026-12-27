@@ -579,6 +579,7 @@
   * Fixed an issue where the export of `AADRoleAssignmentScheduleRequest`,
     `AzureRoleAssignmentScheduleRequest` and `AzureRoleEligibilityScheduleRequest` reported
     other errors as a missing license.
+  * Fixed an issue in several EXO resources where export returned at most 1000 items.
   * Fixed an issue where failed reads and batch requests to Microsoft Graph and failed reads
     of Azure and Microsoft Sentinel, for example because of missing permissions, were treated
     as missing objects.

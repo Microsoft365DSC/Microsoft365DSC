@@ -692,6 +692,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         try
         {
             $splat = @{
+                ResultSize  = 'Unlimited'
                 ErrorAction = 'Stop'
             }
             if (-not [System.String]::IsNullOrEmpty($this.Filter))
