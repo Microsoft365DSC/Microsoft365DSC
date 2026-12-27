@@ -118,15 +118,11 @@
   * Added properties `ExtensionCustomAttribute1` to `ExtensionCustomAttribute5`,
     `MailTip`, `MailTipTranslations`, `ReportToManagerEnabled`,
     `ReportToOriginatorEnabled` and `SimpleDisplayName`.
-* EXODynamicDistributionGroup
-  * Fixed an issue where exports returned at most 1000 dynamic distribution groups.
 * EXOGlobalAddressList
   * Fixed an issue where an update combined `RecipientFilter` with the conditional
     filters.
 * EXOInboundConnector
   * Added property `TrustedOrganizations`.
-* EXOMailboxAuditBypassAssociation
-  * Fixed an issue where exports returned at most 1000 mailbox audit bypass associations.
 * EXOMailboxSettings
   * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AuditLogAgeLimit`,
     `CalendarRepairDisabled`, `CalendarVersionStoreDisabled`, `CustomAttribute1`,
@@ -177,15 +173,12 @@
   * Deprecated the property `ParentType`.
 * EXOQuarantinePolicy
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
-* EXORemoteDomain
-  * Fixed an issue where exports returned at most 1000 remote domains.
 * EXORetentionPolicyTag
   * Added properties `LocalizedComment` and `LocalizedRetentionPolicyTagName`.
 * EXORoleGroup
   * Added property `ManagedBy`.
   * Fixed an issue where role groups managed by other users could not be updated
     or removed.
-  * Fixed an issue where exports returned at most 1000 role groups.
 * EXOSafeAttachmentPolicy
   * Fixed an issue where a policy with `Redirect` but without `RedirectAddress` ended the
     configuration without an error.
@@ -206,7 +199,6 @@
 * EXOTransportRule
   * Fixed an issue where `HeaderContainsMessageHeader` and `HeaderContainsWords` could not
     be added to an existing rule and were removed when not specified.
-  * Fixed an issue where exports returned at most 1000 transport rules.
 * IntuneDeviceConfigurationPolicyAndroidDeviceOwner
   * Fixed an issue where policies with `KioskModeAppPositions` or
     `KioskModeManagedFolders` could not be retrieved.
@@ -499,6 +491,7 @@
   * Fixed an issue where the export of `AADRoleAssignmentScheduleRequest`,
     `AzureRoleAssignmentScheduleRequest` and `AzureRoleEligibilityScheduleRequest` reported
     other errors as a missing license.
+  * Fixed an issue in several EXO resources where export returned at most 1000 items.
 
 # 2.26.1223.1
 
