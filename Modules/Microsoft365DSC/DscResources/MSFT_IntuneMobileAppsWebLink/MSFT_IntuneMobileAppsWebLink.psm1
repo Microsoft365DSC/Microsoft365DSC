@@ -131,34 +131,6 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
 
     [System.String] $Filter
 
-    IntuneMobileAppsWebLink() : base()
-    {
-        $this.ResourceCache['customProperties'] = @(
-            'UseManagedBrowser'
-            'FullScreenEnabled'
-            'PreComposedIconEnabled'
-            'IgnoreManifestScope'
-            'TargetApplicationBundleIdentifier'
-        )
-        $this.ResourceCache['odataToPropertiesMap'] = @{
-            'iosiPadOSWebClip' = @(
-                'UseManagedBrowser'
-                'FullScreenEnabled'
-                'PreComposedIconEnabled'
-                'IgnoreManifestScope'
-                'TargetApplicationBundleIdentifier'
-            )
-            'macOSWebClip'     = @(
-                'FullScreenEnabled'
-                'PreComposedIconEnabled'
-            )
-            'webApp'           = @(
-                'UseManagedBrowser'
-            )
-            'windowsWebApp'    = @()
-        }
-    }
-
     [IntuneMobileAppsWebLink] Get()
     {
         if ($this.RequiresPowerShellCore())
@@ -172,14 +144,6 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
 
         try
         {
-            foreach ($property in $this.ResourceCache['customProperties'])
-            {
-                if ($this.GetBoundParameters().ContainsKey($property) -and $this.ResourceCache['odataToPropertiesMap'].($this.TargetType) -notcontains $property)
-                {
-                    throw "Property '$property' is not supported for the target type '$($this.TargetType)'."
-                }
-            }
-
             if (-not $this.ExportedInstance -or $this.ExportedInstance.DisplayName -ne $this.DisplayName)
             {
 
@@ -281,6 +245,8 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
 
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Web Link with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
+        $this.ValidateBoundParameters()
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -291,14 +257,6 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
         if ($boundParameters.ContainsKey('RoleScopeTagIds'))
         {
             $boundParameters.RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
-        }
-
-        foreach ($property in $this.ResourceCache['customProperties'])
-        {
-            if ($boundParameters.ContainsKey($property) -and $this.ResourceCache['odataToPropertiesMap'].($this.TargetType) -notcontains $property)
-            {
-                throw "Property '$property' is not supported for the target type '$($this.TargetType)'."
-            }
         }
 
         $boundParameters.Remove('Categories') | Out-Null
@@ -372,7 +330,16 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
 
     [bool] Test()
     {
+        $this.ValidateBoundParameters()
+
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    hidden [void] ValidateBoundParameters()
+    {
+        $this.AssertPropertyAllowed(@('IgnoreManifestScope', 'TargetApplicationBundleIdentifier'), 'TargetType', @('iosiPadOSWebClip'))
+        $this.AssertPropertyAllowed(@('FullScreenEnabled', 'PreComposedIconEnabled'), 'TargetType', @('iosiPadOSWebClip', 'macOSWebClip'))
+        $this.AssertPropertyAllowed('UseManagedBrowser', 'TargetType', @('iosiPadOSWebClip', 'webApp'))
     }
 
     hidden [System.Object[]] GetExportInstances()

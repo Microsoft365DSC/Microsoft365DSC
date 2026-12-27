@@ -177,18 +177,7 @@ class SPOSearchResultSource : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the SharePoint Online Search Result Source with Name {$($this.Name)}"
 
-        if ($this.UseAutoDiscover -eq $true)
-        {
-            if ($this.Protocol -ne 'Exchange')
-            {
-                throw 'UseAutoDiscover can only be used with the Exchange protocol.'
-            }
-
-            if (-not [System.String]::IsNullOrEmpty($this.SourceURL))
-            {
-                throw 'SourceURL cannot be combined with UseAutoDiscover.'
-            }
-        }
+        $this.ValidateBoundParameters()
 
         Confirm-M365DSCDependencies
 
@@ -355,7 +344,21 @@ class SPOSearchResultSource : M365DSCResourceBase
 
     [bool] Test()
     {
+        $this.ValidateBoundParameters()
+
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    hidden [void] ValidateBoundParameters()
+    {
+        if ($this.UseAutoDiscover -and $this.Ensure -ne 'Absent')
+        {
+            $this.AssertPropertyAllowed('UseAutoDiscover', 'Protocol', @('Exchange'))
+            if (-not [System.String]::IsNullOrEmpty($this.SourceURL))
+            {
+                throw 'SourceURL cannot be combined with UseAutoDiscover.'
+            }
+        }
     }
 
     [string] Export()

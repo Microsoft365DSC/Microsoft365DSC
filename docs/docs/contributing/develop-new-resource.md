@@ -191,6 +191,14 @@ Read the configured values off `$this` (`$this.Name`, `$this.Ensure`), and use `
 
 Write a real body only when the comparison itself is non-standard. If all you need is to exclude a property or post-process values before comparing, keep the delegation and override `GetCompareParameters()` instead.
 
+If a property only fits some values of another property, call `AssertPropertyAllowed()` in `Test()` and `Set()`. It throws when the property has a value although it does not fit:
+
+```powershell
+$this.AssertPropertyAllowed('DisplayLanguageLocale', 'TargetPlatform', @('windows'))
+```
+
+Separate the names of nested properties with a dot, for example `MinimumSupportedOperatingSystem.V8_1`.
+
 Microsoft365DSC also supports [ReverseDSC](https://github.com/Microsoft/ReverseDSC) natively, which is what `Export()` provides. The base class implements it. `Export()` loops through each instance of your resource in the tenant, stores it in `$this.ExportedInstance`, runs `Get()` without a second round trip to the service and converts the result into DSC strings. A resource only tells the base class what to export:
 
 * `GetWorkload()` returns the name of the connection.

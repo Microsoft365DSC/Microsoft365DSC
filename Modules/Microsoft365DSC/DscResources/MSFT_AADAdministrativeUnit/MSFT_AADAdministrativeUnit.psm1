@@ -295,6 +295,8 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
+        $this.AssertPropertyAllowed('Members', 'MembershipType', @('Assigned'))
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -306,10 +308,6 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present')
         {
-            if ($this.MembershipType -eq 'Dynamic' -and $this.Members.Count -gt 0)
-            {
-                throw "AU {$($this.DisplayName)}: Members is not allowed when MembershipType is Dynamic"
-            }
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $createParameters = Rename-M365DSCCimInstanceParameter -Properties $createParameters
             $createParameters.Remove('Id') | Out-Null
@@ -609,6 +607,8 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
     [bool] Test()
     {
+        $this.AssertPropertyAllowed('Members', 'MembershipType', @('Assigned'))
+
         return ([M365DSCResourceBase] $this).Test()
     }
 

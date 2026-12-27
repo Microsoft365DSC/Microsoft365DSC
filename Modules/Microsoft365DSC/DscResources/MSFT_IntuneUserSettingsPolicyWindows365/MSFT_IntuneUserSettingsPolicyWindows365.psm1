@@ -337,11 +337,9 @@ class IntuneUserSettingsPolicyWindows365 : M365DSCIntuneResourceBase
 
     hidden [void] ValidateBoundParameters()
     {
-        if ($null -ne $this.CrossRegionDisasterRecoverySetting -and
-            $this.CrossRegionDisasterRecoverySetting.UserInitiatedDisasterRecoveryAllowed -and
-            $this.CrossRegionDisasterRecoverySetting.DisasterRecoveryType -ne 'premium')
+        if ($this.CrossRegionDisasterRecoverySetting.UserInitiatedDisasterRecoveryAllowed)
         {
-            throw "The property UserInitiatedDisasterRecoveryAllowed can only be set to 'True' when DisasterRecoveryType is configured as 'premium'."
+            $this.AssertPropertyAllowed('CrossRegionDisasterRecoverySetting.UserInitiatedDisasterRecoveryAllowed', 'CrossRegionDisasterRecoverySetting.DisasterRecoveryType', @('premium'))
         }
     }
 }
