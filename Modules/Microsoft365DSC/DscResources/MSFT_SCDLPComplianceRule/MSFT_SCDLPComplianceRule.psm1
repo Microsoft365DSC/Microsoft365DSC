@@ -663,9 +663,9 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 Comment                                      = $PolicyRule.Comment
                 DisplayName                                  = $PolicyRule.DisplayName
                 AdvancedRule                                 = $newAdvancedRule
-                ContentContainsSensitiveInformation          = $this.ConvertToContainsSensitiveInformation($PolicyRule.ContentContainsSensitiveInformation)
+                ContentContainsSensitiveInformation          = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ContentContainsSensitiveInformation
                 EndpointDlpRestrictions                      = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($PolicyRule.EndpointDlpRestrictions)
-                ExceptIfContentContainsSensitiveInformation  = $this.ConvertToContainsSensitiveInformation($PolicyRule.ExceptIfContentContainsSensitiveInformation)
+                ExceptIfContentContainsSensitiveInformation  = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ExceptIfContentContainsSensitiveInformation
                 ContentPropertyContainsWords                 = $PolicyRule.ContentPropertyContainsWords
                 Disabled                                     = $PolicyRule.Disabled
                 Quarantine                                   = $PolicyRule.Quarantine
@@ -1099,78 +1099,6 @@ class SCDLPComplianceRule : M365DSCResourceBase
         }
 
         return $Condition
-    }
-
-    hidden [System.Collections.Hashtable] ConvertToContainsSensitiveInformation([System.Object] $SensitiveInformation)
-    {
-        if ($null -eq $SensitiveInformation)
-        {
-            return $null
-        }
-
-        if ($null -ne $SensitiveInformation.groups)
-        {
-            $shapedGroups = @()
-            foreach ($group in $SensitiveInformation.groups)
-            {
-                $shapedGroup = @{}
-                foreach ($key in $group.Keys)
-                {
-                    $shapedGroup[$key] = $group[$key]
-                }
-
-                $shapedTypes = @()
-                foreach ($sensitiveType in $group.sensitivetypes)
-                {
-                    $shapedType = @{}
-                    foreach ($key in $sensitiveType.Keys)
-                    {
-                        if ($key -in @('confidencelevel', 'rulePackId'))
-                        {
-                            continue
-                        }
-                        $shapedType[$key] = $sensitiveType[$key]
-                    }
-                    $shapedTypes += $shapedType
-                }
-
-                $null = $shapedGroup.Remove('sensitivetypes')
-                if ($shapedTypes.Count -gt 0)
-                {
-                    $shapedGroup.SensitiveInformation = [array]$shapedTypes
-                }
-                $shapedGroups += $shapedGroup
-            }
-
-            return @{
-                Groups   = [array]$shapedGroups
-                Operator = $SensitiveInformation.operator
-            }
-        }
-
-        $shapedInformation = @()
-        foreach ($item in $SensitiveInformation)
-        {
-            $shapedItem = @{}
-            foreach ($key in $item.Keys)
-            {
-                if ($key -in @('confidencelevel', 'rulePackId'))
-                {
-                    continue
-                }
-                $shapedItem[$key] = $item[$key]
-            }
-            $shapedInformation += $shapedItem
-        }
-
-        if ($shapedInformation.Count -eq 0)
-        {
-            return $null
-        }
-
-        return @{
-            SensitiveInformation = [array]$shapedInformation
-        }
     }
 
     hidden static [System.Object[]] GetSCDLPSensitiveInformationGroups([System.Object[]] $SensitiveInformationGroups)

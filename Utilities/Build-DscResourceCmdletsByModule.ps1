@@ -162,6 +162,10 @@ foreach ($file in $resourceFiles)
     {
         $resourceCmdlets += 'Invoke-MgGraphRequest'
     }
+    if ($content -like '*Get-M365DSCRecipientAddress*')
+    {
+        $resourceCmdlets += 'Get-Recipient'
+    }
     if ($content -like '*Get-M365DSCGroupDisplayNameById*')
     {
         $resourceCmdlets += 'Get-MgGroup'

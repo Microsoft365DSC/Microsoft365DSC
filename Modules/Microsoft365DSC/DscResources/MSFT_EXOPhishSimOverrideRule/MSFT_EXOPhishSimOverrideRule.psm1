@@ -175,12 +175,12 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
 
             if ($boundParameters.ContainsKey('Domains'))
             {
-                [EXOPhishSimOverrideRule]::AddDeltaParameters($setParameters, 'Domains', $this.Domains, $currentInstance.Domains)
+                Add-M365DSCDeltaParameter -Parameters $setParameters -Name 'Domains' -Desired $this.Domains -Current $currentInstance.Domains
             }
 
             if ($boundParameters.ContainsKey('SenderIpRanges'))
             {
-                [EXOPhishSimOverrideRule]::AddDeltaParameters($setParameters, 'SenderIpRanges', $this.SenderIpRanges, $currentInstance.SenderIpRanges)
+                Add-M365DSCDeltaParameter -Parameters $setParameters -Name 'SenderIpRanges' -Desired $this.SenderIpRanges -Current $currentInstance.SenderIpRanges
             }
 
             if ($setParameters.Count -gt 1)
@@ -267,19 +267,5 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
     {
         $instances = [EXOPhishSimOverrideRule]::InvokeExchangeCommand($CommandName, @{})
         return $instances | Where-Object -Property Mode -NE 'PendingDeletion' | Select-Object -First 1
-    }
-
-    hidden static [void] AddDeltaParameters([System.Collections.Hashtable] $Parameters, [System.String] $Name, [System.String[]] $Desired, [System.String[]] $Current)
-    {
-        $toAdd = @($Desired | Where-Object -FilterScript { $_ -notin $Current })
-        $toRemove = @($Current | Where-Object -FilterScript { $_ -notin $Desired })
-        if ($toAdd.Count -gt 0)
-        {
-            $Parameters["Add$Name"] = $toAdd
-        }
-        if ($toRemove.Count -gt 0)
-        {
-            $Parameters["Remove$Name"] = $toRemove
-        }
     }
 }

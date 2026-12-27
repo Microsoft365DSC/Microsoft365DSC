@@ -470,6 +470,123 @@ function Remove-M365DSCAzureBillingAccountsRoleAssignment
         -Path "providers/Microsoft.Billing/billingAccounts/$($BillingAccountId)/billingRoleAssignments/$($AssignmentId)?api-version=2024-04-01"
 }
 
+<#
+.SYNOPSIS
+    Sends a request to the Microsoft Sentinel REST API of a workspace.
+
+.PARAMETER SubscriptionId
+    Specifies the subscription of the workspace.
+
+.PARAMETER ResourceGroupName
+    Specifies the resource group of the workspace.
+
+.PARAMETER WorkspaceName
+    Specifies the name of the workspace.
+
+.PARAMETER TenantId
+    Specifies the tenant that decides which cloud is used.
+
+.PARAMETER Path
+    Specifies the path below Microsoft.SecurityInsights, including the API version.
+
+.PARAMETER Operation
+    Specifies the text that describes the request in the error message.
+
+.PARAMETER Source
+    Specifies the name of the resource for the log entry of an error.
+
+.PARAMETER Method
+    Specifies the HTTP method.
+
+.PARAMETER Body
+    Specifies the request payload, sent as JSON.
+
+.OUTPUTS
+    System.Object. Returns nothing when the object of a GET request does not exist.
+
+.EXAMPLE
+    PS> Invoke-M365DSCSentinelRequest @workspace -Path "alertrules/$($id)?api-version=2023-12-01-preview" -Operation "Reading the alert rule {$id}" -Source 'SentinelAlertRule'
+
+.FUNCTIONALITY
+    Internal
+#>
+function Invoke-M365DSCSentinelRequest
+{
+    [CmdletBinding()]
+    [OutputType([System.Object])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $SubscriptionId,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ResourceGroupName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $WorkspaceName,
+
+        [Parameter()]
+        [System.String]
+        $TenantId,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Path,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Operation,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Source,
+
+        [Parameter()]
+        [ValidateSet('GET', 'PUT', 'POST', 'DELETE')]
+        [System.String]
+        $Method = 'GET',
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $Body
+    )
+
+    try
+    {
+        $requestParameters = @{
+            Method = $Method
+            Uri    = (Get-M365DSCAPIEndpoint -TenantId $TenantId).AzureManagement +
+                "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroupName" +
+                "/providers/Microsoft.OperationalInsights/workspaces/$WorkspaceName/providers/Microsoft.SecurityInsights/$Path"
+        }
+        if ($null -ne $Body)
+        {
+            $requestParameters.Payload = ConvertTo-Json $Body -Depth 10 -Compress
+            Write-Verbose -Message "Sending $Method to {$($requestParameters.Uri)} with payload:`r`n$($requestParameters.Payload)"
+        }
+
+        $response = Invoke-AzRestMethod @requestParameters
+        Assert-M365DSCAzureResponse -Response $response -Operation $Operation -AllowNotFound:($Method -eq 'GET')
+        if ($Method -eq 'GET' -and $response.StatusCode -ne 404)
+        {
+            return ConvertFrom-Json $response.Content
+        }
+    }
+    catch
+    {
+        Write-Verbose -Message $_
+        New-M365DSCLogEntry -Message "$Operation failed:" `
+            -Exception $_ `
+            -Source $Source `
+            -TenantId $TenantId
+
+        throw
+    }
+}
+
 Export-ModuleMember -Function @(
     'Assert-M365DSCAzureResponse',
     'Get-M365DSCAzureBillingAccount',
@@ -478,6 +595,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCAzureBillingAccountsRoleDefinition',
     'Get-M365DSCAzureBillingProfile',
     'Get-M365DSCAzureBillingSubscription',
+    'Invoke-M365DSCSentinelRequest',
     'New-M365DSCAzureBillingAccountsAssociatedTenant',
     'New-M365DSCAzureBillingAccountsRoleAssignment',
     'Remove-M365DSCAzureBillingAccountsAssociatedTenant',

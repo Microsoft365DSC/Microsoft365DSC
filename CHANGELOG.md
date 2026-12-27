@@ -98,6 +98,8 @@
   * Fixed an issue where creation failed when `Owners` contained a service principal.
   * Fixed an issue where a user in `AppRoleAssignedTo` was not found by the complete user
     principal name.
+  * Fixed an issue where a custom security attribute without a value received the value of the
+    attribute before it.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
   * Fixed an issue where a failed update was reported as success.

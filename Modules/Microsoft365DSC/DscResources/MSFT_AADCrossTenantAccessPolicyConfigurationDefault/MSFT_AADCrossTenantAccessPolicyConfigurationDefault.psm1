@@ -227,7 +227,7 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                 {
                     'appServiceConnectInbound'
                     {
-                        $settingValue = $this.GetAppServiceConnectSetting($OperationParams.$settingName)
+                        $settingValue = Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'applications'
                     }
                     'automaticUserConsentSettings'
                     {
@@ -243,19 +243,15 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                     }
                     'm365CollaborationInbound'
                     {
-                        $settingValue = $this.GetM365CollaborationInboundSetting($OperationParams.$settingName)
+                        $settingValue = Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'users'
                     }
                     'm365CollaborationOutbound'
                     {
-                        $settingValue = $this.UpdateSettingUserIdFromUPN($this.GetM365CollaborationOutboundSetting($OperationParams.$settingName))
-                    }
-                    'tenantRestrictions'
-                    {
-                        $settingValue = $this.UpdateSettingUserIdFromUPN($this.GetTenantRestrictions($OperationParams.$settingName))
+                        $settingValue = Resolve-M365DSCCrossTenantTarget -Setting (Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'usersAndGroups')
                     }
                     default
                     {
-                        $settingValue = $this.UpdateSettingUserIdFromUPN($this.GetB2BSetting($OperationParams.$settingName))
+                        $settingValue = Resolve-M365DSCCrossTenantTarget -Setting (Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName)
                     }
                 }
                 $OperationParams.Remove($settingName)
@@ -347,154 +343,12 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
         return $result
     }
 
-    hidden [System.Collections.Hashtable] GetB2BSetting([System.Object] $Setting)
-    {
-        #region Applications
-        $applications = @{
-            accessType = $Setting.applications.accessType
-        }
-
-        if ($null -ne $Setting.applications.targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.applications.targets)
-            {
-                $targets += @{
-                    target     = $currentTarget.target
-                    targetType = $currentTarget.targetType
-                }
-            }
-            $applications.Add('targets', $targets)
-        }
-        #endregion
-
-        #region UsersAndGroups
-        $usersAndGroups = @{
-            accessType = $Setting.usersAndGroups.accessType
-        }
-
-        if ($null -ne $Setting.usersAndGroups.targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.usersAndGroups.targets)
-            {
-                $targets += @{
-                    target     = $currentTarget.target
-                    targetType = $currentTarget.targetType
-                }
-            }
-            $usersAndGroups.Add('targets', $targets)
-        }
-        #endregion
-        $results = @{
-            applications   = $applications
-            usersAndGroups = $usersAndGroups
-        }
-
-        return $results
-    }
-
-    hidden [System.Collections.Hashtable] GetAppServiceConnectSetting([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        $body.Remove('usersAndGroups')
-
-        return $body
-    }
-
-    hidden [System.Collections.Hashtable] GetM365CollaborationInboundSetting([System.Object] $Setting)
-    {
-        # Targets are external principals that do not exist in the local tenant.
-        $users = @{
-            accessType = $Setting.Users.AccessType
-        }
-
-        if ($null -ne $Setting.Users.Targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.Users.Targets)
-            {
-                $targets += @{
-                    target     = $currentTarget.Target
-                    targetType = $currentTarget.TargetType
-                }
-            }
-            $users.Add('targets', $targets)
-        }
-
-        return @{
-            users = $users
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetM365CollaborationOutboundSetting([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        $body.Remove('applications')
-
-        return $body
-    }
-
     hidden [System.Collections.Hashtable] GetDefaultInvitationRedemptionIdentityProviderConfiguration([System.Object] $Setting)
     {
         return @{
             fallbackIdentityProvider               = $Setting.FallbackIdentityProvider
             primaryIdentityProviderPrecedenceOrder = $Setting.PrimaryIdentityProviderPrecedenceOrder
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetTenantRestrictions([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        <#
-        $body.Add('devices', @{
-            mode = $Setting.Devices.Mode
-            rule = $Setting.Devices.Rule
-        })
-        #>
-
-        return $body
-    }
-
-    # A missing name in a list that blocks access throws, because the user or group would keep the access.
-    hidden [System.Collections.Hashtable] UpdateSettingUserIdFromUPN([System.Collections.Hashtable] $Setting)
-    {
-        if ($null -ne $Setting.UsersAndGroups.Targets)
-        {
-            $resolvedTargets = @()
-            foreach ($currentTarget in $Setting.UsersAndGroups.Targets)
-            {
-                if ($currentTarget.TargetType -in @('user', 'group') -and -not [System.String]::IsNullOrEmpty($currentTarget.Target) -and `
-                        $currentTarget.Target -ne 'AllUsers' -and -not [System.Guid]::TryParse($currentTarget.Target, [ref][System.Guid]::Empty))
-                {
-                    if ($currentTarget.TargetType -eq 'user')
-                    {
-                        $targetId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $currentTarget.Target
-                    }
-                    else
-                    {
-                        $targetId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $currentTarget.Target
-                    }
-
-                    if ($null -eq $targetId)
-                    {
-                        if ($Setting.UsersAndGroups.AccessType -eq 'blocked')
-                        {
-                            throw "Could not resolve the blocked $($currentTarget.TargetType) {$($currentTarget.Target)}."
-                        }
-                        continue
-                    }
-                    $currentTarget.Target = $targetId
-                }
-                $resolvedTargets += $currentTarget
-            }
-            if ($resolvedTargets.Count -eq 0 -and $Setting.UsersAndGroups.Targets.Count -gt 0)
-            {
-                throw 'None of the users and groups in the targets exist.'
-            }
-            $Setting.UsersAndGroups.Targets = $resolvedTargets
-        }
-        return $Setting
     }
 
     hidden [System.Collections.Hashtable] GetInboundTrust([System.Object] $Setting)

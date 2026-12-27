@@ -254,7 +254,9 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCIntuneResourceBase
 
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Built In Store App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-        $this.ValidateBoundParameters()
+        Assert-M365DSCIntuneStoreAppParameter -Parameters $this.GetBoundParameters() `
+            -AndroidProperties $this.ResourceCache['androidExclusive'] `
+            -IosProperties $this.ResourceCache['iOSExclusive']
 
         Confirm-M365DSCDependencies
 
@@ -357,7 +359,9 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCIntuneResourceBase
 
     [bool] Test()
     {
-        $this.ValidateBoundParameters()
+        Assert-M365DSCIntuneStoreAppParameter -Parameters $this.GetBoundParameters() `
+            -AndroidProperties $this.ResourceCache['androidExclusive'] `
+            -IosProperties $this.ResourceCache['iOSExclusive']
 
         return ([M365DSCResourceBase] $this).Test()
     }
@@ -385,35 +389,6 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCIntuneResourceBase
     {
         return @{
             ExcludedProperties = @('AppStoreUrl', 'TargetPlatform')
-        }
-    }
-
-    hidden [void] ValidateBoundParameters()
-    {
-        $boundParameters = $this.GetBoundParameters()
-        if ($boundParameters.ContainsKey('ApplicableDeviceType') -and $boundParameters.TargetPlatform -ne 'iOS')
-        {
-            throw 'ApplicableDeviceType is only applicable for iOS Store Apps.'
-        }
-
-        if ($boundParameters.ContainsKey('BundleId') -and $boundParameters.TargetPlatform -ne 'iOS')
-        {
-            throw 'BundleId is only applicable for iOS Store Apps.'
-        }
-
-        if ($boundParameters.ContainsKey('MinimumSupportedOperatingSystem'))
-        {
-            foreach ($property in $boundParameters.MinimumSupportedOperatingSystem.PSObject.Properties | Where-Object -Property Value -NE $null)
-            {
-                if ($property.Name -in $this.ResourceCache['androidExclusive'] -and $this.TargetPlatform -ne 'Android')
-                {
-                    throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for Android Store Apps."
-                }
-                if ($property.Name -in $this.ResourceCache['iOSExclusive'] -and $this.TargetPlatform -ne 'IOS')
-                {
-                    throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for iOS Store Apps."
-                }
-            }
         }
     }
 }
