@@ -424,6 +424,11 @@
 * SPOAccessControlSettings
   * Fixed an issue where the reason of a failed update of
     `EnableRestrictedAccessControl` was hidden.
+* SPOApp
+  * Fixed an issue where no app was exported with an application secret, access tokens or
+    credentials together with an application or tenant id.
+  * Fixed an issue where the export reported success when the app catalog could not be read.
+  * Fixed an issue where the export failed in a tenant without an app catalog.
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
