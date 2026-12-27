@@ -50,6 +50,7 @@ Describe 'Start-M365DSCConfigurationExtract' {
     }
 
     AfterEach {
+        $Global:M365DSCExportInProgress = $false
         Set-Location -Path $Script:LocationBefore
     }
 
