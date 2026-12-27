@@ -506,7 +506,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName Set-Label -Exactly 1 -ParameterFilter { $Identity -eq 'label-secret' -and $Priority -eq 4 }
             }
 
-            It 'Should not call Set-Label when the label already holds the priority' {
+            It 'Should not call Set-Label when the label already has the priority' {
                 [SCSensitivityLabel]::SetLabelPriority('Confidential-Partners', 3)
                 Should -Invoke -CommandName Set-Label -Exactly 0
             }

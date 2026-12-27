@@ -302,7 +302,7 @@ Describe 'DependsOn injection' {
         $result | Should -Match 'Ensure      = "Present"'
     }
 
-    It 'References a target whose key holds quotes by the name its block is declared under' {
+    It 'References a target whose key contains quotes by the name its block is declared under' {
         $session = New-TestSession
         $instanceName = 'AADGroup-Tag__A___prod_'
         $session.RegisterInstance('AADGroup', $instanceName, 'Tag "A" (prod)', $null)
@@ -330,7 +330,7 @@ Describe 'DependsOn injection' {
         $result | Should -Not -Match '# Dependency stubs'
     }
 
-    It 'Declares a stub for a key holding quotes under a name the parser accepts' {
+    It 'Declares a stub for a key containing quotes under a name the parser accepts' {
         $session = New-TestSession
         $session.ResolveRelations('IntuneDeviceConfigurationPolicyWindows10', 'Policy-A', @{
                 Assignments = @(

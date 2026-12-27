@@ -883,7 +883,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
-        Context -Name 'Terms of use that the tenant does not hold' -Fixture {
+        Context -Name 'Terms of use that the tenant does not have' -Fixture {
             BeforeAll {
                 $testParams = @{
                     DisplayName          = 'Allin'

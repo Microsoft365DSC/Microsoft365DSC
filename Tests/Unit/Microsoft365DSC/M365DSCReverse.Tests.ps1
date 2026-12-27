@@ -94,7 +94,7 @@ Describe 'Start-M365DSCConfigurationExtract' {
 
         $content = Get-Content -Path (Join-Path -Path $Script:OutputPath -ChildPath 'M365TenantConfig.ps1') -Raw
 
-        # The script param block holds both credentials, separated by a comma.
+        # The script param block contains both credentials, separated by a comma.
         $scriptParamBlock = $content.Substring(0, $content.IndexOf('Configuration M365TenantConfig'))
         $parseErrors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseInput($scriptParamBlock, [ref]$null, [ref]$parseErrors)

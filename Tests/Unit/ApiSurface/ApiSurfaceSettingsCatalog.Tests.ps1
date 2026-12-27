@@ -165,7 +165,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
             @(Get-SettingsCatalogTreeName -Setting $tree) | Should -Be @('Parent', 'Child', 'GrandChild')
         }
 
-        It 'Returns nothing for an empty tree' {
+        It 'Doesn''t return anything for an empty tree' {
             @(Get-SettingsCatalogTreeName -Setting @()) | Should -HaveCount 0
         }
     }

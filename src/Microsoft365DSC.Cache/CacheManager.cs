@@ -87,7 +87,7 @@ namespace Microsoft365DSC.Cache
         /// Finds a CIM class in the cached schema by its ClassName.
         /// </summary>
         /// <param name="className">The class name to look for, including the MSFT_ prefix.</param>
-        /// <returns>The matching schema entry, or <c>null</c> when the schema is not loaded or holds no such class.</returns>
+        /// <returns>The matching schema entry, or <c>null</c> when the schema is not loaded or contains no such class.</returns>
         public static object? FilterLoadedCimClassesByName(string className)
         {
             // One read of the field, so the schema cannot be replaced between the load check and the scan.

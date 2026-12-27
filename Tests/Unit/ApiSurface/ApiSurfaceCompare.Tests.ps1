@@ -836,7 +836,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
                     Where-Object { $_.code -eq 'RES-PROP-NESTED' }) | Should -HaveCount 0
         }
 
-        It 'raises a nested finding to warning when the baseline did not hold it' {
+        It 'raises a nested finding to warning when the baseline did not contain it' {
             $before = New-TestSnapshot -GraphType ([ordered]@{
                     'beta:testPolicy' = [ordered]@{
                         kind = 'EntityType'; baseType = 'entity'; isAbstract = $false

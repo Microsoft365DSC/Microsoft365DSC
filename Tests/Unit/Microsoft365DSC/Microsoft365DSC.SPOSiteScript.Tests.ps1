@@ -88,7 +88,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                # calls to Get-PnPSiteScript without proper Identity returns nothing
+                # calls to Get-PnPSiteScript without proper Identity don't return anything
                 Mock -CommandName Get-PnPSiteScript -ParameterFilter { $Identity -ne '12345-67890-abcde-f0123' } -MockWith {
                     return $null
                 }

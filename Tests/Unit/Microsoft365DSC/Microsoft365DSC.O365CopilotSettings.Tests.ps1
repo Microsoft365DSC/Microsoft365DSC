@@ -189,7 +189,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 { (New-M365DSCResourceInstance -ResourceName 'O365CopilotSettings' -Property $testParams).Get() } | Should -Throw -ExpectedMessage "*'Frontier' failed with status '403'. The service message.*"
             }
 
-            It 'Should throw from the Get method when the batch request returns nothing' {
+            It 'Should throw from the Get method when the batch request doesn''t return anything' {
                 Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
                 }
                 { (New-M365DSCResourceInstance -ResourceName 'O365CopilotSettings' -Property $testParams).Get() } | Should -Throw -ExpectedMessage "*'AllowConnectedOfficeExperiences' failed*"

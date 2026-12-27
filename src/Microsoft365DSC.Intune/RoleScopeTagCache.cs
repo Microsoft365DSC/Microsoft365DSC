@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Microsoft365DSC.Intune
 {
     /// <summary>
-    /// Process-wide cache of the Intune role scope tags of one tenant, holding the display name of
+    /// Process-wide cache of the Intune role scope tags of one tenant, containing the display name of
     /// every tag id and the ids behind every display name.
     /// </summary>
     public static class RoleScopeTagCache

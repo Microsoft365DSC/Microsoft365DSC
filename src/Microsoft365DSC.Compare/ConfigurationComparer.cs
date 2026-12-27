@@ -425,7 +425,7 @@ namespace Microsoft365DSC.Compare
 
         /// <summary>
         /// Copies a blueprint annotation onto the drift it explains. The comment travels with the
-        /// destination resource as "_metadata_&lt;Property&gt;" holding "### Level|Information".
+        /// destination resource as "_metadata_&lt;Property&gt;" containing "### Level|Information".
         /// </summary>
         private static void ApplyAnnotation(ConfigurationDeltaProperty property, Hashtable destination, string propertyName)
         {
@@ -566,7 +566,7 @@ namespace Microsoft365DSC.Compare
 
         public object? ValueInDestination { get; set; }
 
-        /// <summary>Set only for collection drifts, holding the added and removed entries.</summary>
+        /// <summary>Set only for collection drifts, containing the added and removed entries.</summary>
         public object? DeltaValue { get; set; }
 
         /// <summary>Blueprint severity of the annotated property, when the destination carries one.</summary>

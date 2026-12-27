@@ -9,7 +9,7 @@
     when the filesystem or privileges do not allow one.
 
 .PARAMETER ModuleRoot
-    Folder holding the module manifest.
+    Folder containing the module manifest.
 
 .PARAMETER Version
     Module version, used as the leaf folder name. Must match the manifest's ModuleVersion.

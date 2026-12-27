@@ -253,7 +253,7 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         }
     }
 
-    It 'returns nothing extra when the first call returns no responses' {
+    It 'doesn''t return anything extra when the first call returns no responses' {
         $global:M365DSCTestBatchState.EmptyFromCall = 1
 
         $requests = New-M365DSCTestBatchRequests -Count 3

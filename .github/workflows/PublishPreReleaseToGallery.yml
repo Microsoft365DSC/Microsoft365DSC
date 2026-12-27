@@ -144,7 +144,7 @@ jobs:
           $manifest = Import-PowerShellDataFile -Path $manifestPath
           if ($manifest.ModuleVersion -ne $env:MODULE_VERSION -or $manifest.PrivateData.PSData.PreRelease -ne $env:MODULE_PRERELEASE)
           {
-              throw "Manifest holds $($manifest.ModuleVersion)-$($manifest.PrivateData.PSData.PreRelease) instead of $env:MODULE_VERSION-$env:MODULE_PRERELEASE."
+              throw "Manifest contains $($manifest.ModuleVersion)-$($manifest.PrivateData.PSData.PreRelease) instead of $env:MODULE_VERSION-$env:MODULE_PRERELEASE."
           }
 
       - name: Install Modules
@@ -208,7 +208,7 @@ jobs:
           $packageVersion = '{0}-{1}' -f $manifest.Version, $manifest.PrivateData.PSData.Prerelease
           if ($packageVersion -ne "$env:MODULE_VERSION-$env:MODULE_PRERELEASE")
           {
-              throw "The built manifest holds $packageVersion instead of $env:MODULE_VERSION-$env:MODULE_PRERELEASE."
+              throw "The built manifest contains $packageVersion instead of $env:MODULE_VERSION-$env:MODULE_PRERELEASE."
           }
 
           if ($env:WHATIF -eq 'true')

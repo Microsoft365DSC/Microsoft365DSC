@@ -26,7 +26,7 @@ Describe 'ConvertFrom-M365DSCNotificationEndpointRegistration' {
         $result[1].EventType | Should -Be 'NonDrift'
     }
 
-    It 'Should skip malformed entries and return nothing for an empty value' {
+    It 'Should skip malformed entries and not return anything for an empty value' {
         $result = InModuleScope -ModuleName M365DSCLogEngine -ScriptBlock {
             ConvertFrom-M365DSCNotificationEndpointRegistration -Value 'https://a.com|Drift;garbage;;https://b.com|Error|Extra;'
         }

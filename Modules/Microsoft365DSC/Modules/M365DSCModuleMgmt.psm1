@@ -984,7 +984,7 @@ function Test-M365DSCDependenciesForNewVersions
     Gets the newest version of Microsoft365DSC in a repository.
 
 .DESCRIPTION
-    Returns nothing when the repository cannot be queried.
+    Doesn't return anything when the repository cannot be queried.
 
 .PARAMETER Repository
     Specifies the repository to query.

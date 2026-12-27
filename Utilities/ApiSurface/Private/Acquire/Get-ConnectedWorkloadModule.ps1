@@ -65,7 +65,7 @@ function Get-ConnectedWorkloadModule
     Specifies the workloads the capture was asked for.
 
 .PARAMETER RepositoryRoot
-    Specifies the root of the Microsoft365DSC repository, which holds New-M365DSCConnection.
+    Specifies the root of the Microsoft365DSC repository, which contains New-M365DSCConnection.
 
 .PARAMETER Credential
     Specifies the credential to authenticate with.

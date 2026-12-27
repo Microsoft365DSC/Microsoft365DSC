@@ -1173,7 +1173,7 @@ Describe 'ResourceComparer.Compare schema handling' {
         (Invoke-ResourceCompare -Desired $desired -Current $current -SchemaOverride $altered).TestResult | Should -BeTrue
     }
 
-    It 'Follows the schema CacheManager currently holds after a reload' {
+    It 'Follows the schema CacheManager currently contains after a reload' {
         $desired = @{ Identity = 'a'; DisplayName = 'x' }
         $current = @{ Identity = 'a'; DisplayName = 'y' }
 

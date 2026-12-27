@@ -25,7 +25,7 @@
     Configuration scripts to compile. Each needs a ConfigurationData.psd1 in its folder.
 
 .PARAMETER ModuleRoot
-    Module folders to measure, each holding a Microsoft365DSC.psd1. The first one is the parity
+    Module folders to measure, each containing a Microsoft365DSC.psd1. The first one is the parity
     reference.
 
 .PARAMETER Edition
