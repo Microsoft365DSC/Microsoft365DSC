@@ -135,76 +135,21 @@ class <ResourceName> : <BaseClassName>
 <CompareParametersBlock>
 <#ENDIF CompareParametersBlock#>
 
-    [string] Export()
+<#IF UsesOwnWorkload#>
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('<Workload>')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-<ExportGetAllBlock>
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.<ExportedInstanceLabel>)" -DeferWrite
-
-                $Params = @{
-<ExportParameterBlock>
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-<ExportComplexToStringBlock>
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential<NoEscapeArgument>
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiRedX
-
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return '<Workload>'
     }
+
+<#ENDIF UsesOwnWorkload#>
+    hidden [System.Object[]] GetExportInstances()
+    {
+<ExportGetAllBlock>
+    }
+<#IF ExportKeyBlock#>
+
+<ExportKeyBlock>
+<#ENDIF ExportKeyBlock#>
 }
 <#IF CimInstanceClassBlock#>
 

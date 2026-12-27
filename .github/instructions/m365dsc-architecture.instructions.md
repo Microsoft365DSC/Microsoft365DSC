@@ -51,7 +51,8 @@ class AADExample : M365DSCResourceBase
     [AADExample] Get() { }
     [void] Set() { }
     [bool] Test() { }
-    [string] Export() { }
+    hidden [System.String] GetWorkload() { }
+    hidden [System.Object[]] GetExportInstances() { }
 }
 ```
 
