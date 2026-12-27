@@ -41,7 +41,7 @@
     $instance = New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property @{ DisplayName = 'Contoso' }
 
 .FUNCTIONALITY
-    Public
+    Internal
 
 .OUTPUTS
     System.Object

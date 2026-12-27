@@ -598,6 +598,9 @@ function Export-M365DSCConfiguration
 
 .OUTPUTS
     System.String[]
+
+.FUNCTIONALITY
+    Public
 #>
 function Get-M365DSCResourcesByExportMode
 {

@@ -978,7 +978,7 @@ function Get-M365DSCSourceLocation
     Text, such as a stack trace, or an ErrorRecord.
 
 .FUNCTIONALITY
-    Public
+    Internal
 
 .OUTPUTS
     System.String
@@ -1041,7 +1041,7 @@ function Resolve-M365DSCSourceLocation
     Line numbers in the source file.
 
 .FUNCTIONALITY
-    Public
+    Internal
 
 .OUTPUTS
     System.Management.Automation.LineBreakpoint
