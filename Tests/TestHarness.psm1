@@ -142,9 +142,9 @@ function Invoke-TestHarness
 
     if ([String]::IsNullOrEmpty($TestResultsFile) -eq $false)
     {
-        $Configuration.Output.Enabled = $true
-        $Configuration.Output.OutputFormat = 'NUnitXml'
-        $Configuration.Output.OutputFile = $TestResultsFile
+        $Configuration.TestResult.Enabled = $true
+        $Configuration.TestResult.OutputFormat = 'NUnitXml'
+        $Configuration.TestResult.OutputPath = $TestResultsFile
     }
 
     if ($IgnoreCodeCoverage.IsPresent -eq $false)
