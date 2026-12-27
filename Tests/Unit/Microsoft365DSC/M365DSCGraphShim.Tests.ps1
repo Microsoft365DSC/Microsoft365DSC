@@ -196,9 +196,9 @@ Describe 'M365DSCGraphShim' {
         }
 
         It 'Hides only a missing object in Invoke-M365DSCGraphRequest' {
-            Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCMgxRequestCommand -MockWith {
+            Mock -ModuleName M365DSCGraphUtil -CommandName Get-M365DSCMgxRequestCommand -MockWith {
             }
-            Mock -ModuleName M365DSCUtil -CommandName Invoke-MgGraphRequest -MockWith {
+            Mock -ModuleName M365DSCGraphUtil -CommandName Invoke-MgGraphRequest -MockWith {
                 $exception = [System.Exception]::new($Script:FailedMessage)
                 $exception | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = $Script:FailedStatus })
                 throw $exception

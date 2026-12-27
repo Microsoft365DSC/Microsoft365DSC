@@ -407,7 +407,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
         foreach ($commandName in @('Get-MgUser', 'Get-MgGroup', 'Get-MgServicePrincipal'))
         {
             $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = '$commandName'`n$readMock")
-            Mock -ModuleName M365DSCUtil -CommandName $commandName -MockWith $mockScript
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName $commandName -MockWith $mockScript
         }
 
         $writeMock = {
@@ -463,7 +463,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
         $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = 'Invoke-AzRestMethod'`n$restMock")
         Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith $mockScript
         $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = 'Invoke-MgGraphRequest'`n$restMock")
-        foreach ($helperModule in @('M365DSCIntuneUtil', 'M365DSCUtil', 'M365DSCExportUtil'))
+        foreach ($helperModule in @('M365DSCIntuneUtil', 'M365DSCGraphUtil', 'M365DSCExportUtil'))
         {
             Mock -ModuleName $helperModule -CommandName Invoke-MgGraphRequest -MockWith $mockScript
         }
@@ -495,7 +495,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
         {
             Mock -ModuleName $exportModule -CommandName Save-M365DSCPartialExport -MockWith { }
         }
-        foreach ($waitingModule in @($moduleName, 'M365DSCUtil', 'M365DSCIntuneUtil', 'M365DSCErrorHandler'))
+        foreach ($waitingModule in @($moduleName, 'M365DSCUtil', 'M365DSCGraphUtil', 'M365DSCIntuneUtil', 'M365DSCErrorHandler'))
         {
             Mock -ModuleName $waitingModule -CommandName Start-Sleep -MockWith { }
         }

@@ -880,6 +880,324 @@ function Update-M365DSCResourceDocumentationPage
     Write-Output -InputObject 'Generation of Resource Documentation pages completed'
 }
 
+<#
+.SYNOPSIS
+    Generates Markdown documentation for public Microsoft365DSC cmdlets.
+
+.DESCRIPTION
+    Reads module help and command metadata, then creates per-cmdlet Markdown files in the docs cmdlets folder.
+
+.FUNCTIONALITY
+    Internal
+#>
+function New-M365DSCCmdletDocumentation
+{
+    param()
+
+    $cmdletDocsRoot = Join-Path -Path $PSScriptRoot -ChildPath '../../../docs/docs/user-guide/cmdlets'
+
+    if ((Test-Path -Path $cmdletDocsRoot) -eq $false)
+    {
+        $null = New-Item -Path $cmdletDocsRoot -ItemType Directory
+    }
+
+    $filesInFolder = Get-ChildItem -Path $cmdletDocsRoot
+    if ($filesInFolder.Count -ne 0)
+    {
+        Remove-Item -Path $filesInFolder.FullName -Confirm:$false
+    }
+
+    Write-Host -Object ' '
+    Write-Host -Object 'Creating Markdown documentation for M365DSC cmdlets:' -ForegroundColor Gray
+
+    $counter = 0
+    foreach ($command in (Get-Module Microsoft365DSC).ExportedCommands.GetEnumerator())
+    {
+        $commandName = $command.Key
+        $helpInfo = Get-Help $commandName
+        $functionality = $helpInfo.Functionality -split ', '
+        if ('Public' -in $functionality)
+        {
+            Write-Host -Object "  * $commandName " -ForegroundColor Gray -NoNewline
+
+            $output = New-Object -TypeName System.Text.StringBuilder
+
+            $null = $output.AppendLine("# $($commandName)")
+            $null = $output.AppendLine()
+
+            if ($helpInfo.description.Count -ne 0)
+            {
+                $null = $output.AppendLine('## Description')
+                $null = $output.AppendLine()
+                $null = $output.AppendLine($helpInfo.Description[0].Text)
+                $null = $output.AppendLine()
+            }
+
+            $cmd = Get-Command -Name $commandName
+            if ([System.String]::IsNullOrEmpty($cmd.OutputType) -eq $false)
+            {
+                $null = $output.AppendLine('## Output')
+                $null = $output.AppendLine()
+                $null = $output.AppendLine('This function outputs information as the following type:')
+                $null = $output.AppendLine("**$($cmd.OutputType)**")
+                $null = $output.AppendLine()
+            }
+            else
+            {
+                $null = $output.AppendLine('## Output')
+                $null = $output.AppendLine()
+                $null = $output.AppendLine('This function does not generate any output.')
+                $null = $output.AppendLine()
+            }
+
+            $ast = $cmd.ScriptBlock.Ast
+            $parameters = @()
+            if ($null -ne $ast.Body.ParamBlock)
+            {
+                $parameters = $ast.Body.ParamBlock.Parameters
+            }
+            elseif ($null -ne $ast.Parameters)
+            {
+                $parameters = $ast.Parameters
+            }
+
+            $null = $output.AppendLine('## Parameters')
+            $null = $output.AppendLine()
+            if ($parameters.Count -gt 0)
+            {
+                $null = $output.AppendLine('| Parameter | Required | DataType | Default Value | Allowed Values | Description |')
+                $null = $output.AppendLine('| --- | --- | --- | --- | --- | --- |')
+
+                foreach ($parameter in $parameters)
+                {
+                    $paramName = $parameter.Name.VariablePath.UserPath
+
+                    $paramHelp = $helpInfo.parameters.parameter | Where-Object -Property Name -EQ $paramName
+                    $description = ''
+                    if ($paramHelp.description.Count -gt 0)
+                    {
+                        $description = $paramHelp.description[0].Text
+                    }
+
+                    # A parameter in several parameter sets is required only in the sets that mark it as mandatory
+                    $parameterSets = $cmd.Parameters[$paramName].ParameterSets
+                    $mandatorySets = @()
+                    foreach ($parameterSetName in $parameterSets.Keys)
+                    {
+                        if ($parameterSets[$parameterSetName].IsMandatory)
+                        {
+                            $mandatorySets += $parameterSetName
+                        }
+                    }
+                    $mandatory = 'False'
+                    if ($mandatorySets.Count -gt 0 -and $mandatorySets.Count -eq $parameterSets.Count)
+                    {
+                        $mandatory = 'True'
+                    }
+                    elseif ($mandatorySets.Count -gt 0)
+                    {
+                        $mandatory = "True ($($mandatorySets -join ', '))"
+                    }
+
+                    $defaultValueText = $null
+                    if ($parameter.DefaultValue -is [System.Management.Automation.Language.StringConstantExpressionAst])
+                    {
+                        $defaultValueText = $parameter.DefaultValue.Value
+                    }
+                    elseif ($null -ne $parameter.DefaultValue)
+                    {
+                        $defaultValueText = $parameter.DefaultValue.Extent.Text
+                    }
+                    $defaultValue = " $defaultValueText "
+                    if ($defaultValue -eq '  ')
+                    {
+                        $defaultValue = ' '
+                    }
+                    $validateSetValue = " $($parameter.Attributes.Where({$_.TypeName.FullName -eq 'ValidateSet'}).PositionalArguments.Value -join ', ') "
+                    if ($validateSetValue -eq '  ')
+                    {
+                        $validateSetValue = ' '
+                    }
+                    $description = " $($description.Split("`n") -join ' ') "
+                    if ($description -eq '  ')
+                    {
+                        $description = ' '
+                    }
+                    $null = $output.AppendLine("| $($paramName) | $($mandatory) | $($parameter.StaticType.Name) |$defaultValue|$validateSetValue|$description|")
+                }
+                $null = $output.AppendLine()
+            }
+            else
+            {
+                $null = $output.AppendLine('This function does not have any input parameters.')
+                $null = $output.AppendLine()
+            }
+
+            if ($helpInfo.examples.example.Count -ne 0)
+            {
+                $null = $output.AppendLine('## Examples')
+                $null = $output.AppendLine()
+                foreach ($example in $helpInfo.examples.example)
+                {
+                    $null = $output.AppendLine($example.title)
+                    $null = $output.AppendLine()
+                    $null = $output.AppendLine("``$($example.code)``")
+                    $null = $output.AppendLine()
+                }
+            }
+
+            $savePath = Join-Path -Path $cmdletDocsRoot -ChildPath "$commandName.md"
+            $null = Out-File `
+                -InputObject ($output.ToString() -replace '\r?\n', "`r`n").TrimEnd("`r`n") `
+                -FilePath $savePath `
+                -Encoding utf8 `
+                -Force
+            Write-Host -Object $Global:M365DSCEmojiGreenCheckmark -ForegroundColor Gray
+            $counter++
+        }
+    }
+
+    Write-Host -Object ' '
+    Write-Host -Object "Total number files created: $counter" -ForegroundColor Gray
+    Write-Host -Object ' '
+}
+
+<#
+.Description
+This function creates an example from the resource schema, using ReverseDSC code.
+
+.Parameter ResourceName
+Specifies the resource name for which the example should be generated.
+
+.Functionality
+Internal, Hidden
+#>
+function New-M365DSCResourceExample
+{
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ResourceName
+    )
+
+    $resource = Get-DscResourceV2 -Name $ResourceName -Module 'Microsoft365DSC'
+    $params = Get-DSCFakeParameters -ModulePath $resource.Path
+    $params.Credential = '$Credscredential'
+
+    if ($params.ContainsKey('ApplicationId'))
+    {
+        $params.Remove('ApplicationId')
+    }
+
+    if ($params.ContainsKey('TenantId'))
+    {
+        $params.Remove('TenantId')
+    }
+
+    if ($params.ContainsKey('ApplicationSecret'))
+    {
+        $params.Remove('ApplicationSecret')
+    }
+
+    if ($params.ContainsKey('CertificateThumbprint'))
+    {
+        $params.Remove('CertificateThumbprint')
+    }
+
+    if ($params.ContainsKey('CertificatePath'))
+    {
+        $params.Remove('CertificatePath')
+    }
+
+    if ($params.ContainsKey('CertificatePassword'))
+    {
+        $params.Remove('CertificatePassword')
+    }
+
+    [System.String]$userName = 'admin@contoso.onmicrosoft.com'
+    [System.String]$userPassword = 'dummypassword'
+    [System.Security.SecureString]$secStringPassword = ConvertTo-SecureString $userPassword -AsPlainText -Force
+    [System.Management.Automation.PSCredential]$credObject = New-Object System.Management.Automation.PSCredential ($userName, $secStringPassword)
+
+    $resourceExample = Get-M365DSCExportContentForResource -ResourceName $ResourceName -ModulePath $resource.Path -Results $params -ConnectionMode Credentials -Credential $credObject
+
+    $resourceExample = $resourceExample.TrimEnd() -replace ';', ''
+
+    $exampleText = @"
+<#
+This example is used to test new resources and showcase the usage of new resources being worked on.
+It is not meant to use as a production baseline.
+#>
+
+Configuration Example
+{
+    param
+    (
+        [Parameter(Mandatory = `$true)]
+        [PSCredential]
+        `$Credscredential
+    )
+    Import-DscResource -ModuleName Microsoft365DSC
+
+    node localhost
+    {
+$resourceExample
+    }
+}
+"@
+
+    return $exampleText
+}
+
+<#
+.SYNOPSIS
+    Creates missing resource examples and removes stale example folders.
+
+.DESCRIPTION
+    Compares available resources and existing example folders, generates missing examples, and removes examples for resources that no longer exist.
+
+.FUNCTIONALITY
+    Internal
+#>
+function New-M365DSCMissingResourcesExample
+{
+    $location = $PSScriptRoot
+
+    $m365Resources = Get-DscResourceV2 -Module 'Microsoft365DSC' | Select-Object -ExpandProperty Name
+    $examplesPath = Join-Path $location -ChildPath '../../../Examples/Resources'
+    $examples = Get-ChildItem -Path $examplesPath | Where-Object -Property PsIsContainer -EQ $true | Select-Object -ExpandProperty Name
+
+    [System.Array]$differences = Compare-Object -ReferenceObject $m365Resources -DifferenceObject $examples
+
+    $count = 1
+    $total = $differences.Count
+
+    foreach ($difference in $differences)
+    {
+        Write-Host "[$count/$total] Processing $($difference.InputObject)"
+        $path = Join-Path -Path $examplesPath -ChildPath $difference.InputObject
+        switch ($difference.SideIndicator)
+        {
+            '<='
+            {
+                Write-Host '  - Example missing, generating!'
+                $null = New-Item -Path $path -ItemType Directory
+                $exampleFile = Join-Path -Path $path -ChildPath '1-Configure.ps1'
+                Set-Content -Path $exampleFile -Value (New-M365DSCResourceExample -ResourceName $difference.InputObject)
+            }
+            '=>'
+            {
+                Write-Host '  - No resource for existing example, removing!'
+                Remove-Item -Path $path -Recurse -Force -Confirm:$false
+            }
+        }
+        $count++
+    }
+}
+
 Export-ModuleMember -Function @(
-    'Update-M365DSCResourceDocumentationPage'
+    'Update-M365DSCResourceDocumentationPage',
+    'New-M365DSCCmdletDocumentation',
+    'New-M365DSCMissingResourcesExample'
 )

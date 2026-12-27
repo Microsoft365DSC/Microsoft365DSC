@@ -182,7 +182,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     OneDriveSharedByMemberOf    = @("Contoso's Group")
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     return @{
                         Id = '19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc'
                     }
@@ -227,7 +227,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $instance = New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams
                 $instance.Get().SharePointLocationException | Should -Be @('https://contoso.sharepoint.com/od', 'https://northwind.com/ex')
                 $instance.Set()
-                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1 -ParameterFilter { $Filter -eq "displayName eq 'Contoso''s Group'" }
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly 1 -ParameterFilter { $Filter -eq "displayName eq 'Contoso''s Group'" }
             }
         }
 
@@ -252,7 +252,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential        = $Credential
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     return @{
                         Id = '19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc'
                     }

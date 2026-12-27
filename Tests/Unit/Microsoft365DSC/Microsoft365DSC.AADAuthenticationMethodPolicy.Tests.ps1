@@ -88,14 +88,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgGroup -ModuleName M365DSCUtil -MockWith {
+            Mock -CommandName Get-MgGroup -ModuleName M365DSCPrincipalUtil -MockWith {
                 return @{
                     DisplayName = "FakeStringValue2"
                     Id = "a8ab05ba-6680-4f93-88ae-71099eedfda1"
                 }
             }
 
-            Mock -CommandName Get-MgUser -ModuleName M365DSCUtil -MockWith {
+            Mock -CommandName Get-MgUser -ModuleName M365DSCPrincipalUtil -MockWith {
                 return @{
                     Id = "FakeStringValue"
                     UserPrincipalName = "FakeStringValue"

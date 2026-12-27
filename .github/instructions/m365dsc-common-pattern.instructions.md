@@ -245,7 +245,7 @@ Refer to `Modules/Microsoft365DSC/DscResources/MSFT_AADUser/MSFT_AADUser.psm1` f
 
 The documentation is built automatically inside of the pipeline and deployed to the website https://microsoft365dsc.com.
 
-The cmdlet responsible for this is `Update-M365DSCResourceDocumentationPage` and `New-M365DSCCmdletDocumentation` from the module `Modules/Microsoft365DSC/Modules/M365DSCDogGenerator` and `Modules/Microsoft365DSC/Modules/M365DSCUtil`.
+The cmdlets responsible for this are `Update-M365DSCResourceDocumentationPage` and `New-M365DSCCmdletDocumentation` from the module `Modules/Microsoft365DSC/Modules/M365DSCDocGenerator.psm1`.
 
 Telemetry rules:
 

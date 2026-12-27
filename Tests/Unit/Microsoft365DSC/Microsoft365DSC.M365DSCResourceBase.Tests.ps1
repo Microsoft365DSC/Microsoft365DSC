@@ -904,8 +904,8 @@ Describe 'Export of a skipped instance' {
         @{ Mark = 'RedX' }
     ) {
         $Global:M365DSCTestHostOutput = @()
-        Mock -CommandName Write-Host -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += [System.String]$Object }
-        Mock -CommandName Write-Verbose -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += $Message }
+        Mock -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += [System.String]$Object }
+        Mock -CommandName Write-Verbose -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += $Message }
         $Global:M365DSCExportInstanceFailureMessage = 'Simulated failure'
 
         Write-M365DSCHost -Message (Get-Variable -Name "M365DSCEmoji$Mark" -Scope Global -ValueOnly) -CommitWrite
@@ -916,8 +916,8 @@ Describe 'Export of a skipped instance' {
 
     It 'Write-M365DSCHost keeps the check mark without a failure message' {
         $Global:M365DSCTestHostOutput = @()
-        Mock -CommandName Write-Host -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += [System.String]$Object }
-        Mock -CommandName Write-Verbose -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += $Message }
+        Mock -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += [System.String]$Object }
+        Mock -CommandName Write-Verbose -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += $Message }
 
         Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
 

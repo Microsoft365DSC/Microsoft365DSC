@@ -76,7 +76,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Script:uploadedFiles[$Uri.Split('/')[-1]] = $Body.Length
             }
 
-            Mock -ModuleName M365DSCUtil -CommandName Start-Sleep -MockWith {
+            Mock -ModuleName M365DSCGraphUtil -CommandName Start-Sleep -MockWith {
             }
 
             Mock -CommandName Get-MgOrganizationBrandingLocalization -MockWith {

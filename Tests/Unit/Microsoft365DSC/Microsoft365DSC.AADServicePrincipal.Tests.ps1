@@ -120,13 +120,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgServicePrincipal -ParameterFilter { $Filter -eq "displayName eq 'Contoso Automation'" } -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -ParameterFilter { $Filter -eq "displayName eq 'Contoso Automation'" } -MockWith {
                     return @{
                         Id = '12345678-1234-1234-1234-123456789012'
                     }
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                 }
 
                 Mock -CommandName New-MgBetaServicePrincipalOwnerByRef -MockWith {

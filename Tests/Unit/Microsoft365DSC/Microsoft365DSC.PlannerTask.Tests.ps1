@@ -44,7 +44,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $Script:exportedInstances =$null
             $Script:ExportMode = $false
 
-            Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                 return @{
                     UserPrincipalName = 'john.smith@contoso.com'
                     Id                = '12345-12345-12345-12345-12345'

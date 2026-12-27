@@ -50,7 +50,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -ModuleName M365DSCUtil -CommandName 'Get-MgGroup' -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName 'Get-MgGroup' -MockWith {
                 return @{
                     Id          = '12345-12345-12345-12345-12345'
                     DisplayName = 'All Company'
@@ -195,7 +195,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     UsageGuidelinesUrl            = 'https://contoso.com/usage'
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     return @{
                         Id          = '12345-12345-12345-12345-12345'
                         DisplayName = 'All Company'
@@ -254,7 +254,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ($BodyParameter.values | Where-Object -Property Name -EQ 'GroupCreationAllowedGroupId').value -eq ''
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                 }
                 $testParams.GroupCreationAllowedGroupName = 'Unknown Group'
                 { (New-M365DSCResourceInstance -ResourceName 'AADGroupsSettings' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*Unknown Group*not found*'

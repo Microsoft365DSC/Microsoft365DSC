@@ -16,7 +16,7 @@
       - Modules/M365DSCReverse.psm1, which must call .Export() per resource and is itself a nested
         module with its own session state.
       - The PowerShell 7 side of the Windows PowerShell 5.1 dispatch
-        (Invoke-M365DSCClassResourceInPowerShellCore, M365DSCUtil.psm1).
+        (Invoke-M365DSCClassResourceInPowerShellCore, M365DSCPowerShellCore.psm1).
 
     These functions must NOT be added to the manifest's FunctionsToExport.
 #>

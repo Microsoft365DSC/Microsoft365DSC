@@ -1,0 +1,534 @@
+# Per-runspace cache of resolved directory names during an export, keyed by '<types>:<id>'
+$Script:M365DSCDirectoryNameCache = [System.Collections.Hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
+
+<#
+.SYNOPSIS
+    Resolves an access package resource origin id to the display name of the object behind it.
+
+.DESCRIPTION
+    Entitlement management stores the origin id of an AadGroup or AadApplication resource as the object's
+    GUID, but the resources report and accept an object's display name as well. This function turns a GUID
+    into that display name for the origin systems that have one. An origin id that is not a GUID, an origin
+    system without a directory object, and a GUID with no resolved object are returned unchanged.
+
+.PARAMETER OriginId
+    Specifies the origin id to resolve.
+
+.PARAMETER OriginSystem
+    Specifies the origin system the resource belongs to, such as AadGroup or AadApplication.
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCAccessPackageResourceOriginDisplayName
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $OriginId,
+
+        [Parameter()]
+        [System.String]
+        $OriginSystem
+    )
+
+    if (-not [System.Guid]::TryParse($OriginId, [ref][System.Guid]::Empty))
+    {
+        return $OriginId
+    }
+
+    $displayName = $null
+    switch ($OriginSystem)
+    {
+        'AadApplication'
+        {
+            $displayName = Get-M365DSCPrincipalNameById -PrincipalId $OriginId -Type 'ServicePrincipal'
+        }
+        'AadGroup'
+        {
+            $displayName = Get-M365DSCGroupDisplayNameById -GroupId $OriginId
+        }
+    }
+
+    if ([System.String]::IsNullOrEmpty($displayName))
+    {
+        Write-Verbose -Message "The origin id {$OriginId} of origin system {$OriginSystem} could not be resolved to a display name. Returning the id instead."
+        return $OriginId
+    }
+
+    return $displayName
+}
+
+<#
+.SYNOPSIS
+    Clears the cached group display names, user principal names and service principal display names.
+
+.DESCRIPTION
+    Removes the names cached by Get-M365DSCGroupDisplayNameById, Get-M365DSCUserPrincipalNameById and
+    Get-M365DSCPrincipalNameById. The next lookup reads them from Microsoft Graph again.
+
+.FUNCTIONALITY
+    Internal
+#>
+function Clear-M365DSCDirectoryNameCache
+{
+    [CmdletBinding()]
+    param ()
+
+    $Script:M365DSCDirectoryNameCache.Clear()
+}
+
+<#
+.SYNOPSIS
+    Resolves a group display name from its group id.
+
+.DESCRIPTION
+    Queries Microsoft Graph for a group by id and returns its display name.
+    Writes a warning and returns $null when the group does not exist.
+    During an export, names are cached until Clear-M365DSCDirectoryNameCache is called.
+
+.PARAMETER GroupId
+    Specifies the group id to resolve.
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCGroupDisplayNameById
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $GroupId
+    )
+
+    return Get-M365DSCPrincipalNameById -PrincipalId $GroupId -Type 'Group'
+}
+
+<#
+.SYNOPSIS
+    Resolves a group id from its display name.
+
+.DESCRIPTION
+    Queries Microsoft Graph for a group by display name and returns its id.
+    Writes a warning and returns $null when no group or several groups have the display name.
+
+.PARAMETER GroupDisplayName
+    Specifies the group display name to resolve.
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCGroupIdByDisplayName
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $GroupDisplayName
+    )
+
+    $escapedName = $GroupDisplayName -replace "'", "''"
+    $group = @(Get-MgGroup -Filter "displayName eq '$escapedName'" -Property Id -ErrorAction Stop)
+    if ($group.Count -eq 0)
+    {
+        Write-Warning -Message "Could not find a group with display name {$GroupDisplayName}."
+        return $null
+    }
+    if ($group.Count -gt 1)
+    {
+        Write-Warning -Message "Found $($group.Count) groups with display name {$GroupDisplayName}. Skipping group ID resolution for this ambiguous display name."
+        return $null
+    }
+    return $group[0].Id
+}
+
+<#
+.SYNOPSIS
+    Resolves a user principal name from user id.
+
+.DESCRIPTION
+    Queries Microsoft Graph for a user by id and returns UserPrincipalName.
+    Writes a warning and returns $null when the user does not exist.
+    During an export, names are cached until Clear-M365DSCDirectoryNameCache is called.
+
+.PARAMETER UserId
+    Specifies the user id to resolve.
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCUserPrincipalNameById
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $UserId
+    )
+
+    return Get-M365DSCPrincipalNameById -PrincipalId $UserId -Type 'User'
+}
+
+<#
+.SYNOPSIS
+    Resolves the name of a user, group or service principal from its id.
+
+.DESCRIPTION
+    Returns the user principal name of a user, or the display name of a group or service principal.
+    Writes a warning and returns $null when no object of the given types has the id.
+    During an export, names are cached until Clear-M365DSCDirectoryNameCache is called.
+
+.PARAMETER PrincipalId
+    Specifies the id to resolve.
+
+.PARAMETER Type
+    Specifies the types to try, in this order.
+
+.OUTPUTS
+    System.String
+
+.EXAMPLE
+    PS> Get-M365DSCPrincipalNameById -PrincipalId $approver.id
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCPrincipalNameById
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $PrincipalId,
+
+        [Parameter()]
+        [ValidateSet('User', 'Group', 'ServicePrincipal')]
+        [System.String[]]
+        $Type = @('User', 'Group')
+    )
+
+    $cacheKey = "$($Type -join ','):$PrincipalId"
+    $useCache = $Global:M365DSCExportInProgress -eq $true
+    if ($useCache -and $Script:M365DSCDirectoryNameCache.ContainsKey($cacheKey))
+    {
+        return $Script:M365DSCDirectoryNameCache[$cacheKey]
+    }
+
+    $name = $null
+    foreach ($currentType in $Type)
+    {
+        if ($currentType -eq 'User')
+        {
+            $user = Invoke-M365DSCCommand -ScriptBlock { Get-MgUser -UserId $PrincipalId -Property UserPrincipalName -ErrorAction Stop } -SuppressNotFoundError
+            $name = $user.UserPrincipalName
+        }
+        elseif ($currentType -eq 'Group')
+        {
+            $group = Invoke-M365DSCCommand -ScriptBlock { Get-MgGroup -GroupId $PrincipalId -Property DisplayName -ErrorAction Stop } -SuppressNotFoundError
+            $name = $group.DisplayName
+        }
+        else
+        {
+            $servicePrincipal = Invoke-M365DSCCommand -ScriptBlock { Get-MgServicePrincipal -ServicePrincipalId $PrincipalId -Property DisplayName -ErrorAction Stop } -SuppressNotFoundError
+            $name = $servicePrincipal.DisplayName
+        }
+
+        if (-not [System.String]::IsNullOrEmpty($name))
+        {
+            break
+        }
+    }
+
+    if ([System.String]::IsNullOrEmpty($name))
+    {
+        Write-Warning -Message "Could not find a $($Type -join ' or ') with id {$PrincipalId}."
+        $name = $null
+    }
+    if ($useCache)
+    {
+        $Script:M365DSCDirectoryNameCache[$cacheKey] = $name
+    }
+    return $name
+}
+
+<#
+.SYNOPSIS
+    Finds a user, group or service principal by its name.
+
+.DESCRIPTION
+    Users are found by their user principal name, groups and service principals by their display name.
+    The first type with a match wins. Writes a warning and returns $null when nothing or several objects
+    of one type have the name.
+
+.PARAMETER Name
+    Specifies the name to find.
+
+.PARAMETER Type
+    Specifies the types to try, in this order.
+
+.OUTPUTS
+    System.Collections.Hashtable with the keys Id, Name and Type.
+
+.EXAMPLE
+    PS> Get-M365DSCPrincipalByName -Name 'Finance Team' -Type @('Group', 'User')
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCPrincipalByName
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [ValidateSet('User', 'Group', 'ServicePrincipal')]
+        [System.String[]]
+        $Type = @('User', 'Group')
+    )
+
+    $escapedName = $Name -replace "'", "''"
+    foreach ($currentType in $Type)
+    {
+        if ($currentType -eq 'User')
+        {
+            $principals = @(Get-MgUser -Filter "userPrincipalName eq '$escapedName'" -Property 'id,userPrincipalName' -ErrorAction Stop)
+        }
+        elseif ($currentType -eq 'Group')
+        {
+            $principals = @(Get-MgGroup -Filter "displayName eq '$escapedName'" -Property 'id,displayName' -ErrorAction Stop)
+        }
+        else
+        {
+            $principals = @(Get-MgServicePrincipal -Filter "displayName eq '$escapedName'" -Property 'id,displayName' -ErrorAction Stop)
+        }
+
+        if ($principals.Count -gt 1)
+        {
+            Write-Warning -Message "Found $($principals.Count) objects of type $currentType with name {$Name}. Skipping this ambiguous name."
+            return $null
+        }
+        if ($principals.Count -eq 1)
+        {
+            $principalName = $principals[0].DisplayName
+            if ($currentType -eq 'User')
+            {
+                $principalName = $principals[0].UserPrincipalName
+            }
+            return @{
+                Id   = $principals[0].Id
+                Name = $principalName
+                Type = $currentType
+            }
+        }
+    }
+
+    Write-Warning -Message "Could not find a $($Type -join ' or ') with name {$Name}."
+    return $null
+}
+
+<#
+.SYNOPSIS
+    Resolves a user id from user principal name.
+
+.DESCRIPTION
+    Queries Microsoft Graph for a user by principal name and returns the user id.
+    Writes a warning and returns $null when the user does not exist.
+
+.PARAMETER UserPrincipalName
+    Specifies the user principal name to resolve.
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCUserIdByPrincipalName
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $UserPrincipalName
+    )
+
+    $user = Invoke-M365DSCCommand -ScriptBlock { Get-MgUser -UserId $UserPrincipalName -Property Id -ErrorAction Stop } -SuppressNotFoundError
+    if ($null -eq $user)
+    {
+        Write-Warning -Message "Could not find a user with principal name {$UserPrincipalName}."
+        return $null
+    }
+    return $user.Id
+}
+
+<#
+.SYNOPSIS
+    Returns the targets of an authentication method policy with the display names of their groups.
+
+.DESCRIPTION
+    Converts the include or exclude targets of a policy. A target whose group does not exist is skipped.
+
+.PARAMETER Targets
+    Specifies the targets returned by Microsoft Graph.
+
+.PARAMETER AdditionalProperties
+    Specifies the properties to return in addition to the id and the type of the target.
+
+.OUTPUTS
+    System.Object[]
+
+.EXAMPLE
+    PS> Get-M365DSCAuthenticationTargets -Targets $policy.includeTargets
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCAuthenticationTargets
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [AllowNull()]
+        [System.Object[]]
+        $Targets,
+
+        [Parameter()]
+        [System.String[]]
+        $AdditionalProperties = @()
+    )
+
+    $results = @()
+    foreach ($target in $Targets)
+    {
+        $targetId = $target.id
+        if ($targetId -ne 'all_users')
+        {
+            $targetId = Get-M365DSCGroupDisplayNameById -GroupId $target.id
+            if ($null -eq $targetId)
+            {
+                continue
+            }
+        }
+
+        $result = [ordered]@{
+            Id = $targetId
+        }
+        foreach ($propertyName in (@('TargetType') + $AdditionalProperties))
+        {
+            if ($null -ne $target.$propertyName)
+            {
+                $result.Add($propertyName, $target.$propertyName)
+            }
+        }
+        $results += $result
+    }
+
+    return , $results
+}
+
+<#
+.SYNOPSIS
+    Replaces the names in the include and exclude targets of an authentication method with ids.
+
+.DESCRIPTION
+    A user or group that does not exist is left out of a list of include targets with a warning. The
+    function throws when an excluded target, the only target or all include targets do not exist,
+    because the setting would apply to other users than configured.
+
+.PARAMETER Settings
+    Specifies the settings that contain the targets. The targets are updated in place.
+
+.EXAMPLE
+    PS> Update-M365DSCAuthenticationTargets -Settings $updateParameters
+
+.FUNCTIONALITY
+    Internal
+#>
+function Update-M365DSCAuthenticationTargets
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Collections.Hashtable]
+        $Settings
+    )
+
+    foreach ($propertyName in @('IncludeTargets', 'ExcludeTargets', 'IncludeTarget', 'ExcludeTarget'))
+    {
+        if ($null -eq $Settings.$propertyName)
+        {
+            continue
+        }
+
+        $resolvedTargets = @()
+        foreach ($target in $Settings.$propertyName)
+        {
+            if ($target.TargetType -in @('Group', 'User') -and -not [System.String]::IsNullOrEmpty($target.Id) -and `
+                    $target.Id -ne 'all_users' -and -not [System.Guid]::TryParse($target.Id, [ref][System.Guid]::Empty))
+            {
+                if ($target.TargetType -eq 'Group')
+                {
+                    $targetId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $target.Id
+                }
+                else
+                {
+                    $targetId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $target.Id
+                }
+
+                if ($null -eq $targetId)
+                {
+                    if ($propertyName -ne 'IncludeTargets')
+                    {
+                        throw "Could not resolve the $($target.TargetType) {$($target.Id)} in $propertyName."
+                    }
+                    continue
+                }
+                $target.Id = $targetId
+            }
+            $resolvedTargets += $target
+        }
+
+        if ($propertyName -eq 'IncludeTargets')
+        {
+            if ($resolvedTargets.Count -eq 0 -and $Settings.$propertyName.Count -gt 0)
+            {
+                throw 'None of the users and groups in IncludeTargets exist.'
+            }
+            $Settings.$propertyName = $resolvedTargets
+        }
+    }
+}
+
+Export-ModuleMember -Function @(
+    'Clear-M365DSCDirectoryNameCache',
+    'Get-M365DSCAccessPackageResourceOriginDisplayName',
+    'Get-M365DSCAuthenticationTargets',
+    'Get-M365DSCGroupDisplayNameById',
+    'Get-M365DSCGroupIdByDisplayName',
+    'Get-M365DSCPrincipalByName',
+    'Get-M365DSCPrincipalNameById',
+    'Get-M365DSCUserIdByPrincipalName',
+    'Get-M365DSCUserPrincipalNameById',
+    'Update-M365DSCAuthenticationTargets'
+)

@@ -45,11 +45,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return $null
             }
 
-            Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                 return $null
             }
 
-            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                 return $null
             }
 
@@ -658,7 +658,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                     if ($Filter -like "*approver@contoso.com*")
                     {
                         return @{ Id = '11111111-1111-1111-1111-111111111111'; UserPrincipalName = 'approver@contoso.com' }
@@ -775,7 +775,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                     if ($Filter -like "*approver@contoso.com*")
                     {
                         return @{ Id = '22222222-2222-2222-2222-222222222222'; UserPrincipalName = 'approver@contoso.com' }
@@ -783,7 +783,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 } -ParameterFilter { $Filter }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     if ($Filter -like "*PIM Approvers*")
                     {
                         return @{ Id = '33333333-3333-3333-3333-333333333333'; DisplayName = 'PIM Approvers' }
