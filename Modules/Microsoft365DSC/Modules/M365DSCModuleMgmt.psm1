@@ -1084,26 +1084,6 @@ function Test-M365DSCModuleValidity
 
 <#
 .SYNOPSIS
-    Tests whether the current Windows identity is a local administrator.
-
-.FUNCTIONALITY
-    Private
-
-.OUTPUTS
-    System.Boolean
-#>
-function Test-M365DSCCurrentUserIsAdministrator
-{
-    [CmdletBinding()]
-    [OutputType([System.Boolean])]
-    param()
-
-    $principal = [System.Security.Principal.WindowsPrincipal] [System.Security.Principal.WindowsIdentity]::GetCurrent()
-    return $principal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
-}
-
-<#
-.SYNOPSIS
     Tests whether a module folder or its parent folder is a junction or symbolic link.
 
 .DESCRIPTION
@@ -1841,6 +1821,160 @@ function Update-M365DSCModule
     }
 }
 
+<#
+.SYNOPSIS
+    Installs the Microsoft365DSC Dev branch package.
+
+.DESCRIPTION
+    Downloads the Dev branch archive from GitHub, installs required dependencies, and updates the local Microsoft365DSC module files.
+
+.PARAMETER Scope
+    Specifies the installation scope of the dependencies and of the module files. CurrentUser
+    installs the module to the PowerShell modules folder of the user profile, AllUsers to the one
+    in Program Files.
+
+.EXAMPLE
+    Install-M365DSCDevBranch
+
+.EXAMPLE
+    Install-M365DSCDevBranch -Scope CurrentUser
+
+.FUNCTIONALITY
+    Public
+#>
+function Install-M365DSCDevBranch
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [ValidateSet('CurrentUser', 'AllUsers')]
+        [System.String]
+        $Scope = 'AllUsers'
+    )
+
+    if ($PSEdition -eq 'Core' -and -not $IsWindows)
+    {
+        throw 'Install-M365DSCDevBranch is only supported on Windows.'
+    }
+
+    $downloadPath = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath "M365DSCDev_$([System.Guid]::NewGuid())"
+    try
+    {
+        $longPathsEnabled = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem').LongPathsEnabled -eq 1
+        if (-not $longPathsEnabled)
+        {
+            $message = 'Long paths are not enabled on this system. You may encounter issues with the installation of Microsoft365DSC because of long file names.'
+            $message += 'To enable long paths, set the registry LongPathsEnabled DWORD entry to 1 in HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem.'
+            Write-Warning -Message $message
+        }
+
+        #region Download and Extract Dev branch's ZIP
+        Write-Host 'Downloading the Zip package...' -NoNewline
+        $url = 'https://github.com/microsoft/Microsoft365DSC/archive/Dev.zip'
+        $null = New-Item -Path $downloadPath -ItemType Directory -Force
+        $output = Join-Path -Path $downloadPath -ChildPath 'dev.zip'
+        $extractPath = Join-Path -Path $downloadPath -ChildPath 'O365Dev'
+
+        Invoke-WebRequest -Uri $url -OutFile $output -UseBasicParsing
+
+        Expand-Archive $output -DestinationPath $extractPath -Force
+        Write-Host 'Done' -ForegroundColor Green
+        #endregion
+
+        $sourcePath = Join-Path -Path $extractPath -ChildPath 'Microsoft365DSC-Dev\Modules\Microsoft365DSC'
+        $manifest = Import-PowerShellDataFile (Join-Path -Path $sourcePath -ChildPath 'Microsoft365DSC.psd1')
+        if (-not (Test-M365DSCCurrentUserIsAdministrator) -and $Scope -eq 'AllUsers')
+        {
+            throw 'Cannot install the Dev branch for all users. You need to run this command as a local administrator.'
+        }
+
+        #region Install M365DSC
+        Write-Host 'Updating the Core Microsoft365DSC module...' -NoNewline
+        $modulesRoot = Join-Path -Path $env:ProgramFiles -ChildPath 'PowerShell\Modules'
+        if ($Scope -eq 'CurrentUser')
+        {
+            $modulesRoot = Join-Path -Path ([System.Environment]::GetFolderPath('MyDocuments')) -ChildPath 'PowerShell\Modules'
+        }
+        $defaultPath = Join-Path -Path $modulesRoot -ChildPath 'Microsoft365DSC'
+        if (-not (Test-Path -LiteralPath $defaultPath))
+        {
+            $null = New-Item -Path $defaultPath -ItemType Directory -Force
+        }
+        $currentVersionPath = Join-Path -Path $defaultPath -ChildPath ([System.Version]$($manifest.ModuleVersion)).ToString()
+
+        # Removes files and folders of a previous Dev branch install that no longer exist on Dev.
+        # Version folders of installed releases are kept.
+        $version = $null
+        $installedItems = @()
+        foreach ($rootItem in (Get-ChildItem -LiteralPath $defaultPath))
+        {
+            if ($rootItem.PSIsContainer -and [System.Version]::TryParse($rootItem.Name, [ref]$version))
+            {
+                continue
+            }
+            $installedItems += $rootItem
+            if ($rootItem.PSIsContainer)
+            {
+                $installedItems += Get-ChildItem -LiteralPath $rootItem.FullName -Recurse
+            }
+        }
+        foreach ($installedItem in $installedItems)
+        {
+            $relativePath = $installedItem.FullName.Substring($defaultPath.Length).TrimStart('\', '/')
+            if (-not (Test-Path -LiteralPath (Join-Path -Path $sourcePath -ChildPath $relativePath)) -and
+                (Test-Path -LiteralPath $installedItem.FullName))
+            {
+                try
+                {
+                    Remove-Item -LiteralPath $installedItem.FullName -Recurse -Force -ErrorAction Stop
+                }
+                catch
+                {
+                    Write-Verbose -Message $_
+                }
+            }
+        }
+
+        Copy-Item -Path (Join-Path -Path $sourcePath -ChildPath '*') `
+            -Destination $defaultPath -Recurse -Force
+
+        Import-Module -Name (Join-Path -Path $defaultPath -ChildPath 'Microsoft365DSC.psd1') -Force | Out-Null
+        $oldModule = Get-Module 'Microsoft365DSC' | Where-Object -Property ModuleBase -EQ $currentVersionPath
+        if ($null -ne $oldModule)
+        {
+            Remove-Module -ModuleInfo $oldModule -Force | Out-Null
+        }
+        if (Test-Path $currentVersionPath)
+        {
+            try
+            {
+                Remove-Item $currentVersionPath -Recurse -Confirm:$false -Force `
+                    -ErrorAction Stop
+            }
+            catch
+            {
+                Write-Verbose -Message $_
+            }
+        }
+        Write-Host 'Done' -ForegroundColor Green
+        #endregion
+
+        # Installs the dependencies of the installed Dev branch
+        Update-M365DSCDependencies -Scope $Scope -ErrorAction Stop
+    }
+    catch
+    {
+        New-M365DSCLogEntry -Message 'Error installing Dev Branch:' `
+            -Exception $_ `
+            -Source $($MyInvocation.MyCommand.Source)
+        Write-Error $_
+    }
+    finally
+    {
+        Remove-Item -LiteralPath $downloadPath -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 Export-ModuleMember -Function @(
     'Confirm-M365DSCDependencies',
     'Confirm-M365DSCLoadedModule',
@@ -1860,5 +1994,6 @@ Export-ModuleMember -Function @(
     'Test-M365DSCModuleValidity',
     'Uninstall-M365DSCOutdatedDependencies',
     'Update-M365DSCDependencies',
-    'Update-M365DSCModule'
+    'Update-M365DSCModule',
+    'Install-M365DSCDevBranch'
 )

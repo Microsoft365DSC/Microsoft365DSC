@@ -38,7 +38,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return "Credentials"
             }
 
-            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
             }
 
             # Mock Write-M365DSCHost to hide output during the tests
@@ -85,7 +85,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     return @{
                         Id = "some-group-id"
                     }

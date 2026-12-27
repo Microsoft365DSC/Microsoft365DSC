@@ -74,7 +74,7 @@ The resource's own `Test()` splats the result:
 
 This lives with the other class entry points because PowerShell classes do not cross module boundaries: `M365DSCUtil.psm1` cannot write `[AADGroup]::new()`.
 
-**`Get-M365DSCResourceComparisonParameters`** (in `M365DSCUtil.psm1`)
+**`Get-M365DSCResourceComparisonParameters`** (in `M365DSCResourceSchema.psm1`)
 
 * Caches the result per resource for the lifetime of the session
 * Delegates to `Get-M365DSCResourceCompareParameters`
@@ -275,7 +275,7 @@ Note that the report path constructs the instance with no properties set, so any
 
 * **Base Class:** `Modules/Microsoft365DSC/DscResources/_Base/M365DSCResourceBase.psm1`
 * **Class Entry Points:** `Modules/Microsoft365DSC/DscResources/_Base/M365DSCResourceFactory.psm1`
-* **Helper Functions:** `Modules/Microsoft365DSC/Modules/M365DSCUtil.psm1`
+* **Helper Functions:** `Modules/Microsoft365DSC/Modules/M365DSCUtil.psm1`, `Modules/Microsoft365DSC/Modules/M365DSCResourceSchema.psm1`
 * **Comparison Engine:** `Modules/Microsoft365DSC/Modules/M365DSCCompare.psm1`, `src/Microsoft365DSC.Compare/ConfigurationComparer.cs`
 * **Offline Comparison Data:** `Modules/Microsoft365DSC/SchemaDefinition.json` (generated), read by `src/Microsoft365DSC.Compare/SchemaIndex.cs`
 * **Offline Data Generator:** `Utilities/New-M365DSCSchemaFromClasses.ps1`

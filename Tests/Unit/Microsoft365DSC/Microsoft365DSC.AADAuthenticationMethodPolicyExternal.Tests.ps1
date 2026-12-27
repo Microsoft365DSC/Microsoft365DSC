@@ -69,7 +69,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Invoke-M365DSCGraphRequest -MockWith $scriptBlock
             Mock -CommandName Get-MgBetaPolicyAuthenticationMethodPolicy -MockWith $scriptBlock
 
-            Mock -CommandName Get-MgGroup -ModuleName M365DSCUtil -MockWith {
+            Mock -CommandName Get-MgGroup -ModuleName M365DSCPrincipalUtil -MockWith {
                 return @{
                     Id = "00000000-0000-0000-0000-000000000000"
                     DisplayName = "Fakegroup"

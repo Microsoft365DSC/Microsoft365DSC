@@ -2137,8 +2137,412 @@ function Convert-ObjectToHtmlList
     return $output
 }
 
+<#
+.SYNOPSIS
+    Compares a tenant export against a blueprint configuration.
+
+.DESCRIPTION
+    Downloads or opens a blueprint file, exports matching tenant resources, and generates a delta report showing drift between blueprint and tenant state.
+
+.PARAMETER BluePrintUrl
+    Specifies the blueprint URL or local path.
+
+.PARAMETER OutputReportPath
+    Specifies the output path of the generated report.
+
+.PARAMETER Credentials
+    Specifies delegated credentials used for authentication.
+
+.PARAMETER ApplicationId
+    Specifies the application id used for app-based authentication.
+
+.PARAMETER TenantId
+    Specifies the tenant id or tenant domain used for authentication.
+
+.PARAMETER ApplicationSecret
+    Specifies the application secret used for app-based authentication.
+
+.PARAMETER CertificatePath
+    Specifies the certificate path used for app-based authentication.
+
+.PARAMETER CertificatePassword
+    Specifies the certificate password used for app-based authentication.
+
+.PARAMETER CertificateThumbprint
+    Specifies the certificate thumbprint used for app-based authentication.
+
+.PARAMETER ManagedIdentity
+    Indicates that managed identity authentication should be used.
+
+.PARAMETER AccessTokens
+    Specifies access tokens used for authentication.
+
+.PARAMETER HeaderFilePath
+    Specifies a custom report header file path.
+
+.PARAMETER Type
+    Specifies the delta report output type.
+
+.PARAMETER ExcludedProperties
+    Specifies property names to exclude from comparison.
+
+.PARAMETER ExcludedResources
+    Specifies resource names to exclude from comparison.
+
+.PARAMETER DriftOnly
+    Indicates that only drifts should be included in the report. A resource of the blueprint that is
+    missing in the tenant is a drift.
+
+.PARAMETER KeepExport
+    Indicates that the temporary export should be retained. The folder of the export is shown
+    when the assessment completes.
+
+.PARAMETER UseVariableSubstitution
+    Indicates that variable substitution should be applied during comparison.
+
+.PARAMETER SourceConfigurationDataPath
+    Specifies source configuration data for variable substitution.
+
+.PARAMETER DestinationConfigurationDataPath
+    Specifies destination configuration data for variable substitution.
+
+.PARAMETER ExcludedSubstitutionProperties
+    Specifies properties excluded from substitution.
+
+.PARAMETER Parallel
+    Indicates that export should run in parallel.
+
+.PARAMETER ThrottleLimit
+    Specifies the number of parallel workers. Requires Parallel. Default: 3.
+
+.PARAMETER TokenReplacement
+    Specifies token replacement mappings applied to exported content.
+
+.PARAMETER WithStatistics
+    Indicates whether export statistics should be collected.
+
+.EXAMPLE
+    PS> Assert-M365DSCBlueprint -BluePrintUrl 'C:\DS\blueprint.m365' -OutputReportPath 'C:\DSC\BlueprintReport.html'
+
+.EXAMPLE
+    PS> Assert-M365DSCBlueprint -BluePrintUrl 'C:\DS\blueprint.m365' -OutputReportPath 'C:\DSC\BlueprintReport.html' -Credentials $credentials -HeaderFilePath 'C:\DSC\ReportCustomHeader.html'
+
+.EXAMPLE
+    PS> Assert-M365DSCBlueprint -BluePrintUrl 'C:\DS\blueprint.m365' -OutputReportPath 'C:\DSC\BlueprintReport.html' -ApplicationId $clientid -TenantId $tenantId -CertificateThumbprint $certthumbprint -HeaderFilePath 'C:\DSC\ReportCustomHeader.html'
+
+.EXAMPLE
+    PS> Assert-M365DSCBlueprint -BluePrintUrl 'C:\DS\blueprint.m365' -OutputReportPath 'C:\DSC\BlueprintReport.html' -KeepExport $true
+
+.EXAMPLE
+    PS> Assert-M365DSCBlueprint -BluePrintUrl 'C:\DS\blueprint.m365' -OutputReportPath 'C:\DSC\BlueprintReport.html' -KeepExport $true -Parallel -ThrottleLimit 2
+
+.EXAMPLE
+    PS> Assert-M365DSCBlueprint -BluePrintUrl 'C:\DS\blueprint.m365' -OutputReportPath 'C:\DSC\BlueprintReport.html' -TokenReplacement @{ 'alternate-email.onmicrosoft.com' = 'AlternateEmail' }
+
+.FUNCTIONALITY
+    Public
+
+#>
+function Assert-M365DSCBlueprint
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $BluePrintUrl,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $OutputReportPath,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $Credentials,
+
+        [Parameter()]
+        [System.String]
+        $ApplicationId,
+
+        [Parameter()]
+        [System.String]
+        $TenantId,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ApplicationSecret,
+
+        [Parameter()]
+        [System.String]
+        $CertificatePath,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $CertificatePassword,
+
+        [Parameter()]
+        [System.String]
+        $CertificateThumbprint,
+
+        [Parameter()]
+        [Switch]
+        $ManagedIdentity,
+
+        [Parameter()]
+        [System.String[]]
+        $AccessTokens,
+
+        [Parameter()]
+        [System.String]
+        $HeaderFilePath,
+
+        [Parameter()]
+        [System.String]
+        [ValidateSet('HTML', 'JSON')]
+        $Type = 'HTML',
+
+        [Parameter()]
+        [System.String[]]
+        $ExcludedProperties,
+
+        [Parameter()]
+        [System.String[]]
+        $ExcludedResources,
+
+        [Parameter()]
+        [System.Boolean]
+        $DriftOnly = $true,
+
+        [Parameter()]
+        [System.Boolean]
+        $KeepExport = $false,
+
+        [Parameter()]
+        [Switch]
+        $UseVariableSubstitution,
+
+        [Parameter()]
+        [System.String]
+        $SourceConfigurationDataPath,
+
+        [Parameter()]
+        [System.String]
+        $DestinationConfigurationDataPath,
+
+        [Parameter()]
+        [System.String[]]
+        $ExcludedSubstitutionProperties,
+
+        [Parameter()]
+        [Switch]
+        $Parallel,
+
+        [Parameter()]
+        [ValidateRange(1, [System.Int32]::MaxValue)]
+        [System.Int32]
+        $ThrottleLimit = 3,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $TokenReplacement,
+
+        [Parameter()]
+        [Switch]
+        $WithStatistics
+    )
+
+    #Ensure the proper dependencies are installed in the current environment.
+    Confirm-M365DSCDependencies
+
+    #region Telemetry
+    $data = [System.Collections.Generic.Dictionary[[System.String], [System.Object]]]::new()
+    $data.Add('Event', 'AssertBlueprint')
+    $data.Add('BluePrintSource', $(if ($BluePrintUrl -match '^https?://') { 'Url' } else { 'File' }))
+    Add-M365DSCTelemetryEvent -Data $data
+    #endregion
+
+    $TempBluePrintName = 'TempBlueprint_' + (New-Guid).ToString() + '.M365'
+    $LocalBluePrintPath = Join-Path -Path $env:TEMP -ChildPath $TempBluePrintName
+    try
+    {
+        # Download the BluePrint locally in a temp location
+        Invoke-WebRequest -Uri $BluePrintUrl -OutFile $LocalBluePrintPath -UseBasicParsing
+    }
+    catch
+    {
+        # If the download failed, we assume the provided Url was a local path
+        # and we try copying the item instead.
+        $downloadError = $_
+        try
+        {
+            Copy-Item -Path $BluePrintUrl -Destination $LocalBluePrintPath -ErrorAction Stop
+        }
+        catch
+        {
+            throw "Could not download or copy the blueprint {$BluePrintUrl}. Download error: $($downloadError.Exception.Message) Copy error: $($_.Exception.Message)"
+        }
+    }
+
+    if (Test-Path -Path $LocalBluePrintPath)
+    {
+        # Parse the content of the BluePrint into an array of PowerShell Objects
+        $fileContent = Get-Content $LocalBluePrintPath -Raw
+        $fileContent = $fileContent -replace ' -ModuleVersion[^\r\n]*', ''
+
+        try
+        {
+            $parsedBluePrint = ConvertTo-DSCObject -Content $fileContent
+        }
+        catch
+        {
+            Remove-Item -Path $LocalBluePrintPath -Force -ErrorAction SilentlyContinue
+            throw $_
+        }
+
+        # Generate an Array of Resource Types contained in the BluePrint
+        $ResourcesInBluePrint = @()
+        foreach ($resource in $parsedBluePrint)
+        {
+            if ($resource.ResourceName -in $ExcludedResources)
+            {
+                continue
+            }
+            if ($ResourcesInBluePrint -notcontains $resource.ResourceName)
+            {
+                $ResourcesInBluePrint += $resource.ResourceName
+            }
+        }
+
+        if ([System.String]::IsNullOrEmpty($ResourcesInBluePrint))
+        {
+            Remove-Item -Path $LocalBluePrintPath -Force -ErrorAction SilentlyContinue
+            if (-not [System.String]::IsNullOrEmpty($ExcludedResources))
+            {
+                Write-Warning -Message 'All resources were excluded from the blueprint, no assessment was run.'
+                return
+            }
+
+            throw "The blueprint {$BluePrintUrl} contains no resources."
+        }
+
+        Write-Host "Selected BluePrint contains ($($ResourcesInBluePrint.Length)) components to assess."
+
+        # Call the Export-M365DSCConfiguration cmdlet to extract only the resource
+        # types contained within the BluePrint
+        Write-Host "Initiating the Export of those ($($ResourcesInBluePrint.Length)) components from the tenant..."
+        $TempExportName = 'TempExport_' + (New-Guid).ToString() + '.ps1'
+        $exportFolder = Join-Path -Path $env:TEMP -ChildPath ('M365DSCBlueprint_' + (New-Guid).ToString())
+
+        $exportParams = @{
+            Components     = $ResourcesInBluePrint
+            Path           = $exportFolder
+            FileName       = $TempExportName
+            WithStatistics = $true
+        }
+        if ($Parallel.IsPresent)
+        {
+            $exportParams.Parallel = $true
+            $exportParams.ThrottleLimit = $ThrottleLimit
+        }
+
+        foreach ($parameterName in @('ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePath', 'CertificatePassword', 'AccessTokens', 'TokenReplacement'))
+        {
+            if ($PSBoundParameters.ContainsKey($parameterName))
+            {
+                $exportParams.$parameterName = $PSBoundParameters[$parameterName]
+            }
+        }
+        if ($PSBoundParameters.ContainsKey('Credentials'))
+        {
+            $exportParams.Credential = $Credentials
+        }
+        if ($null -ne $ApplicationSecret)
+        {
+            $exportParams.ApplicationSecret = $ApplicationSecret.GetNetworkCredential().Password
+        }
+        if ($ManagedIdentity.IsPresent)
+        {
+            $exportParams.ManagedIdentity = $true
+        }
+
+        $ExportPath = Join-Path -Path $exportFolder -ChildPath $TempExportName
+        try
+        {
+            $statistics = Export-M365DSCConfiguration @exportParams | Select-Object -Last 1
+            if ($WithStatistics)
+            {
+                $statistics
+            }
+
+            $unreadResources = @($ResourcesInBluePrint | Where-Object -FilterScript { $_ -notin $Global:M365DSCExportResourceTypes })
+            $unreadResources += $statistics.FailedResources.ResourceName
+            $unreadResources += $statistics.SkippedResources.ResourceName
+            $unreadResources = $unreadResources | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) } | Sort-Object -Unique
+            if ($unreadResources.Count -gt 0)
+            {
+                Write-Warning -Message "The export could not read all resources of the tenant. The report can list resources of these types as missing although they exist: $($unreadResources -join ', ')"
+            }
+
+            # Call the New-M365DSCDeltaReport configuration to generate the Delta Report between
+            # the BluePrint and the extracted resources
+            $deltaReportParams = @{
+                Source                = $ExportPath
+                Destination           = $LocalBluePrintPath
+                OutputPath            = $OutputReportPath
+                DriftOnly             = $DriftOnly
+                IsBlueprintAssessment = $true
+                HeaderFilePath        = $HeaderFilePath
+                Type                  = $Type
+                ExcludedProperties    = $ExcludedProperties
+                ExcludedResources     = $ExcludedResources
+            }
+
+            if ($UseVariableSubstitution)
+            {
+                $deltaReportParams.UseVariableSubstitution = $true
+                if (-not [System.String]::IsNullOrEmpty($SourceConfigurationDataPath))
+                {
+                    $deltaReportParams.SourceConfigurationDataPath = $SourceConfigurationDataPath
+                }
+                if (-not [System.String]::IsNullOrEmpty($DestinationConfigurationDataPath))
+                {
+                    $deltaReportParams.DestinationConfigurationDataPath = $DestinationConfigurationDataPath
+                }
+                if ($null -ne $ExcludedSubstitutionProperties -and $ExcludedSubstitutionProperties.Count -gt 0)
+                {
+                    $deltaReportParams.ExcludedSubstitutionProperties = $ExcludedSubstitutionProperties
+                }
+            }
+
+            New-M365DSCDeltaReport @deltaReportParams
+        }
+        finally
+        {
+            # Clean up the temporary files
+            Remove-Item $LocalBluePrintPath -Force -ErrorAction SilentlyContinue
+            if (-not $KeepExport)
+            {
+                if (-not [System.String]::IsNullOrEmpty($Global:PartialExportFileName))
+                {
+                    Close-M365DSCPartialExport -FileName $Global:PartialExportFileName -RemoveFile
+                }
+                Remove-Item -LiteralPath $exportFolder -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            elseif (Test-Path -LiteralPath $exportFolder)
+            {
+                Write-Host "The export is kept in {$exportFolder}. Its ConfigurationData.psd1 can contain the application secret or access tokens."
+            }
+        }
+    }
+    else
+    {
+        Write-Error "M365DSC Template {$BluePrintUrl} could not be downloaded or copied."
+    }
+}
+
 Export-ModuleMember -Function @(
     'New-M365DSCDeltaReport',
     'New-M365DSCReportFromConfiguration',
-    'Get-M365DSCCIMInstanceKey'
+    'Get-M365DSCCIMInstanceKey',
+    'Assert-M365DSCBlueprint'
 )

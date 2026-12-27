@@ -38,19 +38,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return 'Credentials'
             }
 
-            Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                 return @{
                     Id                = '76d3c3f6-8269-462b-9385-37435cb33f1e'
                     UserPrincipalName = 'alexw@contoso.com'
                 }
             }
-            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -ParameterFilter { $GroupId -eq 'f1eb1a09-c0c2-4df4-9e69-fee01f00db31' } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -ParameterFilter { $GroupId -eq 'f1eb1a09-c0c2-4df4-9e69-fee01f00db31' } -MockWith {
                 return @{
                     Id          = 'f1eb1a09-c0c2-4df4-9e69-fee01f00db31'
                     DisplayName = 'Group 01'
                 }
             }
-            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -ParameterFilter { $Filter -eq "DisplayName eq 'Group 01'" } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -ParameterFilter { $Filter -eq "DisplayName eq 'Group 01'" } -MockWith {
                 return @(@{
                     Id          = 'f1eb1a09-c0c2-4df4-9e69-fee01f00db31'
                     DisplayName = 'Group 01'
@@ -949,8 +949,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Global:M365DSCExportInProgress = $true
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADConditionalAccessPolicy' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
-                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 1
-                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -Exactly 1
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgDirectoryRoleTemplate -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaIdentityConditionalAccessNamedLocation -Exactly 1
             }
