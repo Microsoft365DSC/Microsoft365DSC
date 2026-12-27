@@ -250,31 +250,18 @@ class EXOPlace : M365DSCResourceBase
             $updateParameters.Remove('ParentType') | Out-Null
         }
 
-        $ensureValue = if ([System.String]::IsNullOrEmpty($this.Ensure))
-        {
-            'Present'
-        }
-        else
-        {
-            $this.Ensure
-        }
-
-        # CASE: Place doesn't exist yet, create the underlying Room mailbox before applying place metadata.
-        if ($ensureValue -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
+        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Exchange Online Room Mailbox for Place with Identity {$($this.Identity)}"
 
-            $roomName = if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
+            $roomName = $this.Identity
+            if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
             {
-                $this.DisplayName
+                $roomName = $this.DisplayName
             }
             elseif ($this.Identity -like '*@*')
             {
-                $this.Identity.Split('@')[0]
-            }
-            else
-            {
-                $this.Identity
+                $roomName = $this.Identity.Split('@')[0]
             }
 
             $newMailboxParameters = @{
@@ -297,15 +284,16 @@ class EXOPlace : M365DSCResourceBase
                 Set-Place @updateParameters
             }
         }
-        elseif ($ensureValue -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
+        elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Exchange Online Place with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Exchange Online Place with Identity {$($currentInstance.Identity)}"
+            $updateParameters.Identity = $currentInstance.Identity
             Set-Place @updateParameters
         }
-        elseif ($ensureValue -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
+        elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Exchange Online Room Mailbox for Place with Identity {$($this.Identity)}"
-            Remove-Mailbox -Identity $this.Identity -Confirm:$false
+            Write-Verbose -Message "Removing the Exchange Online Room Mailbox for Place with Identity {$($currentInstance.Identity)}"
+            Remove-Mailbox -Identity $currentInstance.Identity -Confirm:$false
         }
     }
 

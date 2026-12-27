@@ -192,6 +192,37 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Instance matched by DisplayName fallback should be removed using resolved Identity' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Credential  = $Credential;
+                    DisplayName = "Conference Room 1";
+                    Ensure      = "Absent";
+                    Identity    = "old-tenant-room@old.contoso.com";
+                }
+
+                Mock -CommandName Get-Place -ParameterFilter { $Identity -eq "old-tenant-room@old.contoso.com" } -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName Get-Place -ParameterFilter { $ResultSize -eq 'Unlimited' } -MockWith {
+                    return @(
+                        @{
+                            DisplayName = "Conference Room 1";
+                            Identity    = "new-tenant-room@new.contoso.com";
+                        }
+                    )
+                }
+            }
+
+            It 'Should remove the room mailbox using the resolved Identity from Get()' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Set()
+                Should -Invoke -CommandName Remove-Mailbox -Exactly 1 -ParameterFilter {
+                    $Identity -eq "new-tenant-room@new.contoso.com" -and $Confirm -eq $false
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true
