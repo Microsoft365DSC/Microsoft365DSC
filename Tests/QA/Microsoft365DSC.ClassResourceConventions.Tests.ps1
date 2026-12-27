@@ -160,6 +160,7 @@ BeforeDiscovery {
     $exportMissingPlumbing = [System.Collections.Generic.List[string]]::new()
     $dscTypeNameConflicts  = [System.Collections.Generic.List[string]]::new()
     $unmaskedSecrets       = [System.Collections.Generic.List[string]]::new()
+    $hiddenMissingState    = [System.Collections.Generic.List[string]]::new()
 
     $utilitiesSource = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath '../../src/Microsoft365DSC.Utilities/Utilities.cs') -Raw
     $secretList = [regex]::Match($utilitiesSource, '(?s)SecretPropertyNames \{ get; \} =\s*\[(.*?)\]').Groups[1].Value
@@ -220,6 +221,24 @@ BeforeDiscovery {
 
         $isSingleInstance = @($mainClass.Members | Where-Object {
                 $_ -is [System.Management.Automation.Language.PropertyMemberAst] -and $_.Name -eq 'IsSingleInstance' }).Count -gt 0
+
+        #region desired values returned for a missing object
+        $hasEnsure = @($mainClass.Members | Where-Object {
+                $_ -is [System.Management.Automation.Language.PropertyMemberAst] -and $_.Name -eq 'Ensure' }).Count -gt 0
+        $getText = $methods['Get'].Body.Extent.Text
+        foreach ($name in [regex]::Matches($getText, '\$(\w+)\s*=\s*\$this\.GetBoundParameters\(\)').ForEach({ $_.Groups[1].Value }))
+        {
+            if ($getText -match "AsResult\(\`$$name\)" -and
+                (-not $hasEnsure -or $getText -notmatch "\`$$name(\.Ensure|\['Ensure'\])\s*=\s*'Absent'"))
+            {
+                $hiddenMissingState.Add(('{0}: ${1}' -f $resourceName, $name))
+            }
+        }
+        if ($getText -match 'AsResult\(\$this\.GetBoundParameters\(\)\)')
+        {
+            $hiddenMissingState.Add(('{0}: $this.GetBoundParameters()' -f $resourceName))
+        }
+        #endregion
 
         #region writes to $this
         foreach ($assignment in $mainClass.FindAll({
@@ -665,6 +684,12 @@ BeforeDiscovery {
             Offenders = @($unmaskedSecrets)
             Because   = 'events, notifications and verbose output show the value otherwise. Add the name to ' +
                         'SecretPropertyNames in src/Microsoft365DSC.Utilities/Utilities.cs'
+        }
+        @{
+            Name      = 'does not return the desired values from Get() when the object is missing'
+            Offenders = @($hiddenMissingState)
+            Because   = 'Test() compares the configuration with itself and reports no drift otherwise. Return the ' +
+                        'key properties only, or set Ensure to Absent when the resource has the property'
         }
     )
 }

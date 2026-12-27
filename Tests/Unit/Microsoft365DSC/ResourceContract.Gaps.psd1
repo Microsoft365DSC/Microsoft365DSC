@@ -254,6 +254,8 @@
         SetError = '*'
     }
     AADPIMGroupSetting = @{
+        Get      = '*'
+        Present  = '*'
         Absent   = '*'
         Create   = '*'
         Update   = '*'
@@ -292,10 +294,13 @@
         Export = '*'
     }
     AADRoleManagementPolicyRule = @{
-        Update = 'RoleDisplayName'
+        Get    = @('PolicyId', 'RuleType')
+        Update = @('PolicyId', 'RoleDisplayName')
         Export = '*'
     }
     AADRoleSetting = @{
+        Get      = '*'
+        Present  = '*'
         Absent   = '*'
         Create   = '*'
         Update   = '*'
@@ -436,6 +441,7 @@
         Export  = '*'
     }
     AzureRoleEligibilityScheduleSettings = @{
+        Get      = '*'
         Update   = '*'
         SetError = '*'
         Export   = '*'
@@ -835,10 +841,9 @@
         Export = @('AppName', 'Identity')
     }
     EXOSharedMailbox = @{
-        GetError = '*'
-        Create   = 'Identity'
-        Update   = @('Alias', 'AuditEnabled', 'EmailAddresses', 'Identity', 'MessageCopyForSendOnBehalfEnabled', 'MessageCopyForSentAsEnabled', 'PrimarySMTPAddress')
-        Export   = @('Alias', 'AuditEnabled', 'DisplayName', 'EmailAddresses', 'Identity', 'MessageCopyForSendOnBehalfEnabled', 'MessageCopyForSentAsEnabled', 'PrimarySMTPAddress')
+        Create = 'Identity'
+        Update = @('Alias', 'AuditEnabled', 'EmailAddresses', 'Identity', 'MessageCopyForSendOnBehalfEnabled', 'MessageCopyForSentAsEnabled', 'PrimarySMTPAddress')
+        Export = @('Alias', 'AuditEnabled', 'DisplayName', 'EmailAddresses', 'Identity', 'MessageCopyForSendOnBehalfEnabled', 'MessageCopyForSentAsEnabled', 'PrimarySMTPAddress')
     }
     EXOSmtpDaneInbound = @{
         Present  = '*'
@@ -1690,9 +1695,8 @@
         Export  = @('CdnType', 'LibraryUrl', 'ThumbnailUrl')
     }
     SPOPropertyBag = @{
-        GetError = '*'
-        Create   = 'Url'
-        Update   = 'Url'
+        Create = 'Url'
+        Update = 'Url'
     }
     SPORetentionLabelsSettings = @{
         Update   = @('AdvancedRecordVersioningDisabled', 'AllowFilesWithKeepLabelToBeDeletedODB', 'AllowFilesWithKeepLabelToBeDeletedSPO', 'MetadataEditBlockingEnabled')

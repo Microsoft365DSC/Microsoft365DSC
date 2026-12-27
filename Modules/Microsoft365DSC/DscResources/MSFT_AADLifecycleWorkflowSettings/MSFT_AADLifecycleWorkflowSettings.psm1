@@ -82,7 +82,9 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    IsSingleInstance = 'Yes'
+                }
                 $instance = Get-MgBetaIdentityGovernanceLifecycleWorkflowSetting -ErrorAction SilentlyContinue
             }
             else

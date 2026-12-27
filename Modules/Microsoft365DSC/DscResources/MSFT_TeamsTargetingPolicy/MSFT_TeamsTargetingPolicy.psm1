@@ -92,8 +92,9 @@ class TeamsTargetingPolicy : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
+            $nullResult = @{
+                IsSingleInstance = 'Yes'
+            }
 
             $instance = Get-CsTeamsTargetingPolicy -ErrorAction SilentlyContinue
             if ($null -eq $instance)

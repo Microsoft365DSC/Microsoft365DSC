@@ -240,6 +240,10 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
         Write-Verbose -Message "Getting configuration of the Azure Role Eligibility Schedule Settings with RoleDefinitionDisplayName {$($this.RoleDefinitionDisplayName)} and ScopeId {$($this.ScopeId)}"
 
+        $nullReturn = @{
+            RoleDefinitionDisplayName = $this.RoleDefinitionDisplayName
+            ScopeId                   = $this.ScopeId
+        }
         if ($null -eq $this.ExportedInstance)
         {
             $null = $this.Connect('Azure')
@@ -251,8 +255,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             #region Telemetry
             $this.AddTelemetry('Get')
             #endregion
-
-            $nullReturn = $this.GetBoundParameters()
 
             $apiVersion = '2020-10-01'
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.ScopeId)/providers/Microsoft.Authorization/roleManagementPolicyAssignments?api-version=$apiVersion"
@@ -313,8 +315,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
             $rules = $this.ExportedInstance.rules
             $policyIdValue = $this.ExportedInstance.policyId
         }
-
-        $nullReturn = $this.GetBoundParameters()
 
         if ($null -eq $rules -or $rules.Count -eq 0)
         {

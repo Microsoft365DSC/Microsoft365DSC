@@ -766,7 +766,9 @@ class FabricAdminTenantSettings : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullResult = $this.GetBoundParameters()
+            $nullResult = @{
+                IsSingleInstance = 'Yes'
+            }
 
             if ($null -ne $this.ResourceCache['exportedInstances'] -and $this.ResourceCache['ExportMode'])
             {

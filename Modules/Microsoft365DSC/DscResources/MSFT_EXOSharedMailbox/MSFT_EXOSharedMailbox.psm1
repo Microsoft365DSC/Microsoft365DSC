@@ -100,27 +100,24 @@ class EXOSharedMailbox : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                try
+                if (-not [System.String]::IsNullOrEmpty($this.Identity))
                 {
-                    if (-not [System.String]::IsNullOrEmpty($this.Identity))
-                    {
-                        $mailbox = Get-Mailbox -Identity $this.Identity `
+                    $mailbox = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-Mailbox -Identity $this.Identity `
                             -RecipientTypeDetails 'SharedMailbox' `
                             -ResultSize Unlimited `
-                            -ErrorAction SilentlyContinue
-                    }
-
-                    if ($null -eq $mailbox)
-                    {
-                        $mailbox = Get-Mailbox -Identity $this.DisplayName `
-                            -RecipientTypeDetails 'SharedMailbox' `
-                            -ResultSize Unlimited `
-                            -ErrorAction SilentlyContinue
-                    }
+                            -ErrorAction Stop
+                    } -SuppressNotFoundError
                 }
-                catch
+
+                if ($null -eq $mailbox)
                 {
-                    Write-Verbose -Message "Could not retrieve AAD roledefinition by Id: {$Id}"
+                    $mailbox = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-Mailbox -Identity $this.DisplayName `
+                            -RecipientTypeDetails 'SharedMailbox' `
+                            -ResultSize Unlimited `
+                            -ErrorAction Stop
+                    } -SuppressNotFoundError
                 }
 
                 if ($null -eq $mailbox)

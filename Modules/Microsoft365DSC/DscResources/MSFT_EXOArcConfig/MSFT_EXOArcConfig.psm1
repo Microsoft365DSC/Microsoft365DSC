@@ -67,7 +67,9 @@ class EXOArcConfig : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    IsSingleInstance = 'Yes'
+                }
 
                 $ArcConfigSettings = Get-ArcConfig -ErrorAction SilentlyContinue
                 if ($null -eq $ArcConfigSettings)

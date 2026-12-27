@@ -66,8 +66,9 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
-                $nullResult.Ensure = 'Absent'
+                $nullResult = @{
+                    Identity = $this.Identity
+                }
 
                 # We need the Where-Object clause because calling the cmdlet by Identity only can retrieve similar
                 # patterns.

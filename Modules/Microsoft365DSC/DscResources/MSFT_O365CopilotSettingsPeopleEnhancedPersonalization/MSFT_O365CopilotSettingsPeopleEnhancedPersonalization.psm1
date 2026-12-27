@@ -75,7 +75,9 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullResult = $this.GetBoundParameters()
+            $nullResult = @{
+                IsSingleInstance = 'Yes'
+            }
 
             $uri = '/beta/copilot/settings/people/enhancedpersonalization'
             $instance = Invoke-M365DSCGraphRequest -Uri $uri -Method Get

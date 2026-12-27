@@ -78,7 +78,7 @@ class TeamsUser : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 Write-Verbose -Message "Checking for existance of Team User $($this.User)"
-                $team = Get-TeamByName ([System.Net.WebUtility]::UrlEncode($this.TeamName)) -ErrorAction SilentlyContinue
+                $team = Get-TeamByName ([System.Net.WebUtility]::UrlEncode($this.TeamName))
                 if ($null -eq $team)
                 {
                     Write-Verbose -Message "Could not find the Teams User with TeamName {$($this.TeamName)} and User {$($this.User)}"
@@ -87,18 +87,7 @@ class TeamsUser : M365DSCResourceBase
 
                 Write-Verbose -Message "Retrieve team GroupId: $($team.GroupId)"
 
-                try
-                {
-                    Write-Verbose -Message 'Retrieving user without a specific Role specified'
-                    $allMembers = Get-TeamUser -GroupId $team.GroupId -ErrorAction SilentlyContinue
-                }
-                catch
-                {
-                    Write-Warning -Message "The current user doesn't have the rights to access the list of members for Team {$($this.TeamName)}."
-                    Write-Verbose -Message $_
-                    return $this.AsResult($nullReturn)
-                }
-
+                $allMembers = Get-TeamUser -GroupId $team.GroupId -ErrorAction Stop
                 if ($null -eq $allMembers)
                 {
                     Write-Verbose -Message "Failed to get Team's users for Team $($this.TeamName)"

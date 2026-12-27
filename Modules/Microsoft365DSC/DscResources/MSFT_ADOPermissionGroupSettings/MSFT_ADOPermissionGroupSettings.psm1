@@ -79,7 +79,10 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    OrganizationName = $this.OrganizationName
+                    GroupName        = $this.GroupName
+                }
                 if ($null -eq $this.ResourceCache['AllGroups'] -or $this.ResourceCache['CurrentOrganization'] -ne $this.OrganizationName)
                 {
                     $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/graph/groups?api-version=7.1-preview.1"

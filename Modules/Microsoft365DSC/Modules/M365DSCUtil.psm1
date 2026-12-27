@@ -137,7 +137,7 @@ function Get-TeamByName
         New-M365DSCLogEntry -Message "Error resolving team {$([System.Net.WebUtility]::UrlDecode($TeamName))}:" `
             -Exception $_ `
             -Source $($MyInvocation.MyCommand.Source)
-        return $null
+        throw
     }
 }
 

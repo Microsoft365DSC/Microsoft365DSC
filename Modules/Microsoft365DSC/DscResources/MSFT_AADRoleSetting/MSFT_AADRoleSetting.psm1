@@ -273,7 +273,9 @@ class AADRoleSetting : M365DSCResourceBase
             $RoleDefinition = $this.ExportedInstance
         }
 
-        $nullReturn = $this.GetBoundParameters()
+        $nullReturn = @{
+            DisplayName = $this.DisplayName
+        }
         if ($null -eq $RoleDefinition)
         {
             return $this.AsResult($nullReturn)

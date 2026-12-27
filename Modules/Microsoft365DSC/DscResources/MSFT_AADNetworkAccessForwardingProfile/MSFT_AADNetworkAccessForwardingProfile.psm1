@@ -79,7 +79,9 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    Name = $this.Name
+                }
 
                 $getValue = $null
                 #region resource generator code

@@ -101,7 +101,11 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    Id               = $this.Id
+                    GroupDisplayName = $this.GroupDisplayName
+                    PIMGroupRole     = $this.PIMGroupRole
+                }
 
                 #get groupId
                 $groupFilter = "DisplayName eq '$($this.GroupDisplayName -replace "'", "''")'"
