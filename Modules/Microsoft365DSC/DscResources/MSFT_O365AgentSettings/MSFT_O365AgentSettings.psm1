@@ -188,53 +188,9 @@ class O365AgentSettings : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $Params = @{
-                IsSingleInstance = 'Yes'
-            }
-            $Results = $this.GetForExport($Params)
-
-            $complexProperties = $this.ConvertComplexProperties($Results)
-
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential `
-                -NoEscape $complexProperties
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-
-            return $currentDSCBlock
-        }
-        catch
-        {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiRedX
-
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'MicrosoftGraph'
     }
 
     hidden [System.Collections.Hashtable] GetValueObjects()

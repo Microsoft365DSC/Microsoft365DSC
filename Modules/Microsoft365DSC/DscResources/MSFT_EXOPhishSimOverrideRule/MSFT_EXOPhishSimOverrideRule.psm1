@@ -201,54 +201,14 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $rule = [EXOPhishSimOverrideRule]::GetActiveInstance('Get-ExoPhishSimOverrideRule')
-            if ($null -eq $rule)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                return ''
-            }
-
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $params = @{
-                IsSingleInstance = 'Yes'
-            }
-            $this.ExportedInstance = $rule
-            $Results = $this.GetForExport($params)
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $currentDSCBlock
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return [EXOPhishSimOverrideRule]::GetActiveInstance('Get-ExoPhishSimOverrideRule')
     }
 
     hidden static [System.Object[]] InvokeExchangeCommand([System.String] $CommandName, [System.Collections.Hashtable] $Parameters)

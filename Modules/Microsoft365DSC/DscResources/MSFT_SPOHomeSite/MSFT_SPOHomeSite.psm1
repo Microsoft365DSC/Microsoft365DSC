@@ -151,57 +151,13 @@ class SPOHomeSite : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'PNP'
+    }
 
-        try
-        {
-            $ConnectionMode = $this.Connect('PNP')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Export')
-            #endregion
-
-            $this.ExportedInstance = Get-PnPHomeSite -ErrorAction Stop
-            if ([System.String]::IsNullOrEmpty($this.ExportedInstance))
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                return ''
-            }
-
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $Params = @{
-                IsSingleInstance = 'Yes'
-            }
-            $dscContent = [System.Text.StringBuilder]::new()
-            $Results = $this.GetForExport($Params)
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential
-            [void]$dscContent.Append($currentDSCBlock)
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-PnPHomeSite -ErrorAction Stop | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) }
     }
 }

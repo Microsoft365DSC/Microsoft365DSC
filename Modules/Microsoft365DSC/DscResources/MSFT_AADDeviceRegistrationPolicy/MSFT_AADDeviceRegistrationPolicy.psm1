@@ -290,65 +290,21 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $i = $null
-        if ($this.RequiresPowerShellCore())
+        return 'MicrosoftGraph'
+    }
+
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        if ("$($ErrorRecord.Exception.Message) $($ErrorRecord.ErrorDetails.Message)" -like '*Insufficient privileges*')
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Insufficient permissions or license to export the device registration policy."
+            $this.SkipExport($ErrorRecord)
+            return $true
         }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-            $dscContent = [System.Text.StringBuilder]::new()
-            $params = @{
-                IsSingleInstance = 'Yes'
-            }
-
-            $Results = $this.GetForExport($Params)
-
-            $complexProperties = $this.ConvertComplexProperties($Results)
-
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential `
-                -RawResults $this.RawExportResults `
-                -NoEscape $complexProperties
-
-            [void]$dscContent.Append($currentDSCBlock)
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            $i++
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient privileges*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Insufficient permissions or license to export Attribute Sets."
-                $this.SkipExport($_)
-                return ''
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
+        return ([M365DSCResourceBase] $this).SkipFailedExport($ErrorRecord)
     }
 
     hidden [System.String[]] GetUserNames([System.String[]] $UserIds)

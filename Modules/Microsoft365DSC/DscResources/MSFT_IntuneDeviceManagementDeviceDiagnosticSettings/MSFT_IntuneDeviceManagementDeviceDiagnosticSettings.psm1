@@ -126,48 +126,4 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCIntuneResourceBase
     {
         return ([M365DSCResourceBase] $this).Test()
     }
-
-    [string] Export()
-    {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $params = @{
-                IsSingleInstance = 'Yes'
-            }
-            $Results = $this.GetForExport($Params)
-
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential
-
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $currentDSCBlock
-        }
-        catch
-        {
-            if (-not $this.SkipFailedExport($_))
-            {
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
-    }
 }
