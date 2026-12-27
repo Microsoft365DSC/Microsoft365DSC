@@ -112,16 +112,21 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                     if ($null -eq $this.ResourceCache['AllRoleDefinitions'])
                     {
                         [array]$this.ResourceCache['AllRoleDefinitions'] = Get-MgBetaRoleManagementEntitlementManagementRoleDefinition -All -Top 50
-                        $this.ResourceCache['AllRoleDefinitions'] += @{
-                            Id          = 'e65cf63f-9cc2-4b48-8871-cb667e9d90fb'
-                            DisplayName = 'Connected organization administrator'
-                        }
                     }
 
                     Write-Verbose -Message "Getting role assignment for Principal {$($this.Principal)}"
-                    $getValue = $this.ResourceCache['AllRoleAssignments'] | Where-Object {
-                        ($_.Principal.displayName -eq $this.Principal -or $_.Principal.userPrincipalName -eq $this.Principal -or $_.Principal.Id -eq $this.Principal) `
-                            -and ($_.RoleDefinitionId -eq $($this.ResourceCache['AllRoleDefinitions'] | Where-Object { $_.DisplayName -eq $this.RoleDefinition }).Id)
+                    $roleInfo = $this.ResourceCache['AllRoleDefinitions'] | Where-Object -Property DisplayName -EQ $this.RoleDefinition
+                    $roleAssignments = $this.ResourceCache['AllRoleAssignments'] | Where-Object -Property RoleDefinitionId -EQ $roleInfo.Id
+                    $getValue = $roleAssignments | Where-Object -FilterScript {
+                        $_.Principal.displayName -eq $this.Principal -or $_.Principal.userPrincipalName -eq $this.Principal -or $_.PrincipalId -eq $this.Principal
+                    }
+
+                    # Graph does not expand the principal of a group
+                    $groupAssignments = $roleAssignments | Where-Object -FilterScript { $null -eq $_.Principal.'@odata.type' }
+                    if ($null -eq $getValue -and $null -ne $groupAssignments)
+                    {
+                        $groups = Get-MgGroup -Filter "displayName eq '$($this.Principal -replace "'", "''")'" -All
+                        $getValue = $groupAssignments | Where-Object -FilterScript { $_.PrincipalId -in $groups.Id }
                     }
                 }
             }
@@ -311,10 +316,6 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 if ($null -eq $this.ResourceCache['AllRoleDefinitions'])
                 {
                     [array]$this.ResourceCache['AllRoleDefinitions'] = Get-MgBetaRoleManagementEntitlementManagementRoleDefinition -All -Top 50
-                    $this.ResourceCache['AllRoleDefinitions'] += @{
-                        Id          = 'e65cf63f-9cc2-4b48-8871-cb667e9d90fb'
-                        DisplayName = 'Connected organization administrator'
-                    }
                 }
 
                 Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.id)" -DeferWrite

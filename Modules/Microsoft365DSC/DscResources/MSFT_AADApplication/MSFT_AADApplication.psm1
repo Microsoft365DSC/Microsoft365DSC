@@ -1594,11 +1594,14 @@ class AADApplication : M365DSCResourceBase
         {
             $instance = $Instances[$index]
             $applicationKey = [System.String]$instance.Id
-            $requests.Add(@{
-                    id     = "$applicationKey|onPremisesPublishing"
-                    method = 'GET'
-                    url    = "/applications/$applicationKey/onPremisesPublishing"
-                })
+            if (-not $this.ResourceCache['IsPublishingRefused'])
+            {
+                $requests.Add(@{
+                        id     = "$applicationKey|onPremisesPublishing"
+                        method = 'GET'
+                        url    = "/applications/$applicationKey/onPremisesPublishing"
+                    })
+            }
             $requests.Add(@{
                     id     = "$applicationKey|tokenLifetimePolicies"
                     method = 'GET'
@@ -1630,7 +1633,7 @@ class AADApplication : M365DSCResourceBase
         $responses = $null
         try
         {
-            $responses = Invoke-M365DSCGraphBatchRequest -Requests $requests.ToArray() -SkipErrorCheckForUrl '*/onPremisesPublishing'
+            $responses = Invoke-M365DSCGraphBatchRequest -Requests $requests.ToArray() -SkipErrorCheck
         }
         catch
         {
@@ -1638,16 +1641,29 @@ class AADApplication : M365DSCResourceBase
             return
         }
 
-        $cache = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
+        $responsesById = @{}
         foreach ($response in $responses)
         {
-            $responseId = [System.String]$response.id
-            $separator = $responseId.LastIndexOf('|')
-            if ($separator -lt 0)
+            $responsesById[[System.String]$response.id] = $response
+        }
+
+        $cache = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
+        $failedApplicationKeys = @()
+        foreach ($request in $requests)
+        {
+            $applicationKey, $propertyName = $request.id.Split('|')
+            $response = $responsesById[$request.id]
+            $isPublishingRefused = $propertyName -eq 'onPremisesPublishing' -and $response.status -eq 403
+            if ($isPublishingRefused -and -not $this.ResourceCache['IsPublishingRefused'])
             {
-                continue
+                Write-Warning -Message "The OnPremisesPublishing settings of the applications are not exported. $($response.body.error.message)"
+                $this.ResourceCache['IsPublishingRefused'] = $true
             }
-            $applicationKey = $responseId.Substring(0, $separator)
+            if ($null -eq $response -or ($response.status -ge 400 -and $response.status -ne 404 -and -not $isPublishingRefused))
+            {
+                $failedApplicationKeys += $applicationKey
+            }
+
             $entry = $null
             if (-not $cache.TryGetValue($applicationKey, [ref] $entry))
             {
@@ -1655,10 +1671,16 @@ class AADApplication : M365DSCResourceBase
                 $cache[$applicationKey] = $entry
             }
             $entry.Add(@{
-                    id     = $responseId.Substring($separator + 1)
+                    id     = $propertyName
                     status = $response.status
                     body   = $response.body
                 })
+        }
+
+        # Get() reads these applications again and reports the error
+        foreach ($applicationKey in $failedApplicationKeys)
+        {
+            $null = $cache.Remove($applicationKey)
         }
         $this.ResourceCache['NavigationCache'] = $cache
     }
