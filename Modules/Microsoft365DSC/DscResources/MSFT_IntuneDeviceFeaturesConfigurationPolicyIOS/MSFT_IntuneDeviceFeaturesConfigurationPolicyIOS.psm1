@@ -426,28 +426,6 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
         return $InputObject
     }
 
-    hidden [System.Object[]] ConvertStringToBooleans([System.Object[]] $Configurations)
-    {
-        foreach ($config in $Configurations)
-        {
-            if ($config.ContainsKey('value'))
-            {
-                switch ($config.value)
-                {
-                    'True'
-                    {
-                        $config.value = $true
-                    }
-                    'False'
-                    {
-                        $config.value = $false
-                    }
-                }
-            }
-        }
-        return $Configurations
-    }
-
     hidden [System.Collections.Hashtable] GetPolicyParameters([System.Collections.Hashtable] $Parameters)
     {
         $Parameters.Remove('Assignments')
@@ -499,9 +477,12 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
         if ($Parameters.IosSingleSignOnExtension)
         {
             $this.ConvertDataTypeFormat($Parameters.IosSingleSignOnExtension)
-            if ($null -ne $Parameters.IosSingleSignOnExtension.configurations)
+            foreach ($configuration in $Parameters.IosSingleSignOnExtension.configurations)
             {
-                $this.ConvertStringToBooleans($Parameters.IosSingleSignOnExtension.configurations)
+                if ($configuration.ContainsKey('value') -and $configuration.value -in @('True', 'False'))
+                {
+                    $configuration.value = $configuration.value -eq 'True'
+                }
             }
             $Parameters['IosSingleSignOnExtension'] = $Parameters.IosSingleSignOnExtension[0]
         }

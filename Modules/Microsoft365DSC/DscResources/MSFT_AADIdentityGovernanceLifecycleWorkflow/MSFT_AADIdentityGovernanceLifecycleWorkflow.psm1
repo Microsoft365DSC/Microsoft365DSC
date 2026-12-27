@@ -124,7 +124,7 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
             if ($null -ne $instance)
             {
                 $executionConditionsResults = $this.GetWorkflowExecutionConditions($instance.Id)
-                $taskResults = $this.GetTasks($instance.Id)
+                $taskResults = $this.ConvertTasks((Get-MgBetaIdentityGovernanceLifecycleWorkflowTask -WorkflowId $instance.Id))
 
                 if ($null -ne $instance.AdministrationScopeTargets)
                 {
@@ -370,13 +370,6 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
         }
 
         return $executionConditionsResult
-    }
-
-    hidden [System.Object[]] GetTasks([System.String] $WorkflowId)
-    {
-        $workflowTasks = Get-MgBetaIdentityGovernanceLifecycleWorkflowTask -WorkflowId $WorkflowId
-
-        return $this.ConvertTasks($workflowTasks)
     }
 
     hidden [System.Object[]] ConvertTasks([System.Object[]] $Tasks)

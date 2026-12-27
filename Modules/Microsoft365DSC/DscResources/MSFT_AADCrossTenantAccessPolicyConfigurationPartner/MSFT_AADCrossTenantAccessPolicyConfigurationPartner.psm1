@@ -373,11 +373,18 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
         if ($null -ne $OperationParams.AutomaticUserConsentSettings)
         {
-            $OperationParams.AutomaticUserConsentSettings = $this.GetAutomaticUserConsentSettings($OperationParams.AutomaticUserConsentSettings)
+            $OperationParams.AutomaticUserConsentSettings = @{
+                InboundAllowed  = $OperationParams.AutomaticUserConsentSettings.InboundAllowed
+                OutboundAllowed = $OperationParams.AutomaticUserConsentSettings.OutboundAllowed
+            }
         }
         if ($null -ne $OperationParams.InboundTrust)
         {
-            $OperationParams.InboundTrust = $this.GetInboundTrust($OperationParams.InboundTrust)
+            $OperationParams.InboundTrust = @{
+                IsCompliantDeviceAccepted           = $OperationParams.InboundTrust.isCompliantDeviceAccepted
+                IsHybridAzureADJoinedDeviceAccepted = $OperationParams.InboundTrust.isHybridAzureADJoinedDeviceAccepted
+                IsMfaAccepted                       = $OperationParams.InboundTrust.isMfaAccepted
+            }
         }
         if ($null -ne $OperationParams.M365CollaborationInbound)
         {
@@ -390,12 +397,33 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
         if ($null -ne $OperationParams.TenantRestrictions)
         {
-            $OperationParams.TenantRestrictions = $this.GetTenantRestrictions($OperationParams.TenantRestrictions)
+            $devices = $OperationParams.TenantRestrictions.Devices
+            $OperationParams.TenantRestrictions = Get-M365DSCCrossTenantSetting -Setting $OperationParams.TenantRestrictions
+            if ($null -ne $devices.Mode -or $null -ne $devices.Rule)
+            {
+                $OperationParams.TenantRestrictions.Devices = @{
+                    Mode = $devices.Mode
+                    Rule = $devices.Rule
+                }
+            }
             $OperationParams.TenantRestrictions = Resolve-M365DSCCrossTenantTarget -Setting $OperationParams.TenantRestrictions -AllowMissing:$allowMissingTargets
         }
         if ($null -ne $OperationParams.IdentitySynchronization)
         {
-            $identitySynchronizationValue = $this.GetIdentitySynchronization($OperationParams.IdentitySynchronization)
+            $identitySynchronizationValue = @{
+                groupSyncInbound = @{
+                    isSyncAllowed = $OperationParams.IdentitySynchronization.GroupSyncInbound.IsSyncAllowed
+                }
+                userSyncInbound  = @{
+                    isSyncAllowed = $OperationParams.IdentitySynchronization.UserSyncInbound.IsSyncAllowed
+                }
+            }
+            if ($null -ne $OperationParams.IdentitySynchronization.RoleEnabledGroupSyncInbound.IsSyncAllowed)
+            {
+                $identitySynchronizationValue.roleEnabledGroupSyncInbound = @{
+                    isSyncAllowed = $OperationParams.IdentitySynchronization.RoleEnabledGroupSyncInbound.IsSyncAllowed
+                }
+            }
             $OperationParams.Remove('IdentitySynchronization') | Out-Null
         }
 
@@ -508,16 +536,6 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
     }
 
-    hidden [System.Collections.Hashtable] GetAutomaticUserConsentSettings([System.Object] $Setting)
-    {
-        $result = @{
-            InboundAllowed  = $Setting.InboundAllowed
-            OutboundAllowed = $Setting.OutboundAllowed
-        }
-
-        return $result
-    }
-
     hidden [System.Boolean] TestB2BIsDefault([System.Object] $B2BSetting)
     {
         if ($null -eq $B2BSetting.Applications.AccessType -and `
@@ -554,27 +572,6 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
         }
 
         return $Setting
-    }
-
-    hidden [System.Collections.Hashtable] GetIdentitySynchronization([System.Object] $Setting)
-    {
-        $value = @{
-            groupSyncInbound = @{
-                isSyncAllowed = $Setting.GroupSyncInbound.IsSyncAllowed
-            }
-            userSyncInbound = @{
-                isSyncAllowed = $Setting.UserSyncInbound.IsSyncAllowed
-            }
-        }
-
-        if ($null -ne $Setting.RoleEnabledGroupSyncInbound.IsSyncAllowed)
-        {
-            $value.roleEnabledGroupSyncInbound = @{
-                isSyncAllowed = $Setting.RoleEnabledGroupSyncInbound.IsSyncAllowed
-            }
-        }
-
-        return $value
     }
 
     hidden [void] SetIdentitySynchronization([System.String] $PartnerTenantId, [System.Collections.Hashtable] $Value, [System.Boolean] $UsePatch)
@@ -622,32 +619,6 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
                 Start-Sleep -Seconds 5
             }
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetTenantRestrictions([System.Object] $Setting)
-    {
-        $result = Get-M365DSCCrossTenantSetting -Setting $Setting
-
-        if ($null -ne $Setting.Devices.Mode -or $null -ne $Setting.Devices.Rule)
-        {
-            $result.Add('Devices', @{
-                    Mode = $Setting.Devices.Mode
-                    Rule = $Setting.Devices.Rule
-                })
-        }
-
-        return $result
-    }
-
-    hidden [System.Collections.Hashtable] GetInboundTrust([System.Object] $Setting)
-    {
-        $result = @{
-            IsCompliantDeviceAccepted           = $Setting.isCompliantDeviceAccepted
-            IsHybridAzureADJoinedDeviceAccepted = $Setting.isHybridAzureADJoinedDeviceAccepted
-            IsMfaAccepted                       = $Setting.isMfaAccepted
-        }
-
-        return $result
     }
 }
 

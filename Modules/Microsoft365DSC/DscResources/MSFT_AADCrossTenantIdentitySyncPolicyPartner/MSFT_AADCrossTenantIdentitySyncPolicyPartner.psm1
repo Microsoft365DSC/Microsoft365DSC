@@ -149,7 +149,20 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
                 isSyncAllowed = $this.IsSyncAllowed
             }
         }
-        $this.AddOptionalSyncValues($params)
+        $boundParameters = $this.GetBoundParameters()
+        if ($boundParameters.ContainsKey('ExternalCloudAuthorizedApplicationId'))
+        {
+            $params.externalCloudAuthorizedApplicationId = $this.ExternalCloudAuthorizedApplicationId
+        }
+
+        # Graph rejects roleEnabledGroupSyncInbound unless group synchronization is already enabled
+        # on the partner, which another resource owns.
+        if ($boundParameters.ContainsKey('IsRoleEnabledGroupSyncAllowed'))
+        {
+            $params.roleEnabledGroupSyncInbound = @{
+                isSyncAllowed = $this.IsRoleEnabledGroupSyncAllowed
+            }
+        }
 
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
@@ -265,24 +278,6 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    hidden [void] AddOptionalSyncValues([System.Collections.Hashtable] $Params)
-    {
-        $bound = $this.GetBoundParameters()
-        if ($bound.ContainsKey('ExternalCloudAuthorizedApplicationId'))
-        {
-            $Params.externalCloudAuthorizedApplicationId = $this.ExternalCloudAuthorizedApplicationId
-        }
-
-        # Graph rejects roleEnabledGroupSyncInbound unless group synchronization is already enabled
-        # on the partner, which another resource owns.
-        if ($bound.ContainsKey('IsRoleEnabledGroupSyncAllowed'))
-        {
-            $Params.roleEnabledGroupSyncInbound = @{
-                isSyncAllowed = $this.IsRoleEnabledGroupSyncAllowed
-            }
         }
     }
 }

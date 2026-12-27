@@ -595,17 +595,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         }
     }
 
-    hidden static [System.Object[]] GetSCDLPSensitiveInformation([System.Object[]] $SensitiveInformationItems)
-    {
-        $returnValue = @()
-
-        foreach ($item in $SensitiveInformationItems.SensitiveInformation)
-        {
-            $returnValue += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($item)
-        }
-        return $returnValue
-    }
-
     hidden static [System.Object[]] GetSCDLPSensitiveInformationGroups([System.Object[]] $SensitiveInformationGroups)
     {
         $returnValue = @()
@@ -691,7 +680,10 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             }
             else
             {
-                $values += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
+                foreach ($sensitiveType in $item.SensitiveInformation)
+                {
+                    $values += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($sensitiveType)
+                }
             }
         }
 
