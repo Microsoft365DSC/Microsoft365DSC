@@ -77,6 +77,11 @@ function New-M365DscUnitTestHelper
             Import-Module -Name "$StubModule" -WarningAction SilentlyContinue -Global
             Import-Module -Name "$GenericStubModule" -WarningAction SilentlyContinue
             $resourceImport
+            BeforeAll {
+                # The Export() method of the base class writes the progress from this module
+                Mock -CommandName Write-M365DSCHost -ModuleName '_Shared' -MockWith {
+                }
+            }
 "@
 
     return @{
