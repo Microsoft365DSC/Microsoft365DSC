@@ -1150,7 +1150,11 @@ class AADApplication : M365DSCResourceBase
                     {
                         if ($diff.InputObject.Contains('@'))
                         {
-                            $ownerObjectId = $(Get-MgUser -UserId $diff.InputObject -ErrorAction Stop).Id
+                            $ownerObjectId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $diff.InputObject
+                            if ($null -eq $ownerObjectId)
+                            {
+                                continue
+                            }
                         }
                         else
                         {

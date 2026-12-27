@@ -174,12 +174,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                     $setting.Add('odataType', $setting.'@odata.type')
                     $setting.Remove('@odata.type') | Out-Null
                     $setting.Remove('description') | Out-Null
-                    if (-not [System.String]::IsNullOrEmpty($setting.id))
+                    if ($setting.odataType -eq '#microsoft.graph.singleUser')
                     {
-                        $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
+                        $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                        if ($null -ne $userName)
                         {
-                            $setting.Id = $user.UserPrincipalName
+                            $setting.Id = $userName
                         }
                     }
                 }
@@ -199,12 +199,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                             $setting.Add('odataType', $setting.'@odata.type')
                             $setting.Remove('@odata.type') | Out-Null
                             $setting.Remove('description') | Out-Null
-                            if (-not [System.String]::IsNullOrEmpty($setting.id))
+                            if ($setting.odataType -eq '#microsoft.graph.singleUser')
                             {
-                                $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                                if ($null -ne $user)
+                                $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                                if ($null -ne $userName)
                                 {
-                                    $setting.Id = $user.UserPrincipalName
+                                    $setting.Id = $userName
                                 }
                             }
                         }
@@ -217,12 +217,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                             $setting.Add('odataType', $setting.'@odata.type')
                             $setting.Remove('@odata.type') | Out-Null
                             $setting.Remove('description') | Out-Null
-                            if (-not [System.String]::IsNullOrEmpty($setting.id))
+                            if ($setting.odataType -eq '#microsoft.graph.singleUser')
                             {
-                                $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                                if ($null -ne $user)
+                                $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                                if ($null -ne $userName)
                                 {
-                                    $setting.Id = $user.UserPrincipalName
+                                    $setting.Id = $userName
                                 }
                             }
                         }
@@ -250,19 +250,19 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                         if ($odataType -eq '#microsoft.graph.singleUser')
                         {
                             # Handle single user - try to resolve to UserPrincipalName
-                            $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                            if ($null -ne $user)
+                            $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                            if ($null -ne $userName)
                             {
-                                $setting.Id = $user.UserPrincipalName
+                                $setting.Id = $userName
                             }
                         }
                         elseif ($odataType -eq '#microsoft.graph.groupMembers')
                         {
                             # Handle group members - try to resolve group to DisplayName, fallback to GUID
-                            $group = Get-MgGroup -GroupId $setting.id -ErrorAction SilentlyContinue
-                            if ($null -ne $group)
+                            $groupName = Get-M365DSCGroupDisplayNameById -GroupId $setting.id
+                            if ($null -ne $groupName)
                             {
-                                $setting.Id = $group.DisplayName
+                                $setting.Id = $groupName
                             }
                         }
                     }

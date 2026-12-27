@@ -51,7 +51,14 @@
             "name": "GroupMember.Read.All"
           }
         ],
-        "update": []
+        "update": [
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          }
+        ]
       },
       "application": {
         "read": [
@@ -62,7 +69,14 @@
             "name": "GroupMember.Read.All"
           }
         ],
-        "update": []
+        "update": [
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          }
+        ]
       }
     }
   },

@@ -206,8 +206,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
             elseif ($roleAssignment.RoleAssigneeType -eq 'User')
             {
                 $null = $this.Connect('MicrosoftGraph')
-                $userInfo = Get-MgUser -UserId ($roleAssignment.RoleAssignee)
-                $result.Add('User', $userInfo.UserPrincipalName)
+                $result.Add('User', (Get-M365DSCUserPrincipalNameById -UserId $roleAssignment.RoleAssignee))
             }
 
             Write-Verbose -Message "Found the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"

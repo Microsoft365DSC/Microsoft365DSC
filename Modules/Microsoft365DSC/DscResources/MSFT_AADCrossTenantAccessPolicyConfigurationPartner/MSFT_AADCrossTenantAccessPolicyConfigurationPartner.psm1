@@ -194,22 +194,18 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
                 # The outbound targets are local principals, so report them the way the configuration declares them.
                 $M365CollaborationOutboundValue.UsersAndGroups.Targets = Get-M365DSCArrayFromProperty -PropertyValue (
                     $M365CollaborationOutboundValue.UsersAndGroups.Targets | ForEach-Object {
-                        $targetValue = $_.Target
+                        $targetValue = $null
                         if ($_.TargetType -eq 'user' -and $_.Target -ne 'AllUsers')
                         {
-                            $user = Get-MgUser -UserId $_.Target -ErrorAction SilentlyContinue
-                            if ($null -ne $user)
-                            {
-                                $targetValue = $user.UserPrincipalName
-                            }
+                            $targetValue = Get-M365DSCUserPrincipalNameById -UserId $_.Target
                         }
                         elseif ($_.TargetType -eq 'group')
                         {
-                            $group = Get-MgGroup -GroupId $_.Target -ErrorAction SilentlyContinue
-                            if ($null -ne $group)
-                            {
-                                $targetValue = $group.DisplayName
-                            }
+                            $targetValue = Get-M365DSCGroupDisplayNameById -GroupId $_.Target
+                        }
+                        if ($null -eq $targetValue)
+                        {
+                            $targetValue = $_.Target
                         }
                         [ordered]@{
                             Target     = $targetValue
@@ -553,21 +549,18 @@ class AADCrossTenantAccessPolicyConfigurationPartner : M365DSCResourceBase
     {
         foreach ($currentTarget in $Setting.UsersAndGroups.Targets)
         {
-            if ($currentTarget.TargetType -eq 'User')
+            $targetName = $null
+            if ($currentTarget.TargetType -eq 'User' -and $currentTarget.Target -ne 'AllUsers')
             {
-                $user = Get-MgUser -UserId $currentTarget.Target -ErrorAction SilentlyContinue
-                if ($null -ne $user)
-                {
-                    $currentTarget.Target = $user.UserPrincipalName
-                }
+                $targetName = Get-M365DSCUserPrincipalNameById -UserId $currentTarget.Target
             }
             elseif ($currentTarget.TargetType -eq 'Group')
             {
-                $group = Get-MgGroup -GroupId $currentTarget.Target -ErrorAction SilentlyContinue
-                if ($null -ne $group)
-                {
-                    $currentTarget.Target = $group.DisplayName
-                }
+                $targetName = Get-M365DSCGroupDisplayNameById -GroupId $currentTarget.Target
+            }
+            if ($null -ne $targetName)
+            {
+                $currentTarget.Target = $targetName
             }
         }
 

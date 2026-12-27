@@ -261,10 +261,10 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                 -not [System.Guid]::TryParse($this.OriginId, [ref][System.Guid]::Empty))
         {
             Write-Verbose -Message "The Group reference was provided by name {$($this.OriginId)}. Retrieving associated id."
-            $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($this.OriginId -replace "'", "''")'" -All
-            if ($null -ne $groupInfo)
+            $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.OriginId
+            if ($null -ne $groupId)
             {
-                $resource.OriginId = $groupInfo.Id
+                $resource.OriginId = $groupId
             }
             elseif ($this.Ensure -eq 'Present')
             {

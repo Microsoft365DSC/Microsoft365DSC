@@ -73,6 +73,9 @@
           },
           {
             "name": "RoleManagementPolicy.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
           }
         ],
         "update": [
@@ -81,6 +84,12 @@
           },
           {
             "name": "RoleManagementPolicy.ReadWrite.AzureADGroup"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       },
@@ -97,6 +106,9 @@
           },
           {
             "name": "RoleManagementPolicy.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
           }
         ],
         "update": [
@@ -105,6 +117,12 @@
           },
           {
             "name": "RoleManagementPolicy.ReadWrite.AzureADGroup"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }
@@ -114,6 +132,7 @@
     "Microsoft.Graph.Authentication",
     "Microsoft.Graph.Beta.Identity.SignIns",
     "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Users",
     "MSCloudLoginAssistant"
   ],
   "supportedEnvironments": [
@@ -140,6 +159,12 @@
       "module": "Microsoft.Graph.Groups",
       "cmdlets": [
         "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Users",
+      "cmdlets": [
+        "Get-MgUser"
       ]
     },
     {

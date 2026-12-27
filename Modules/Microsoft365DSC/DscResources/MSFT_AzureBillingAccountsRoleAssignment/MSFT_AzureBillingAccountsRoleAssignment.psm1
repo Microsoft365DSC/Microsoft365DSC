@@ -101,7 +101,7 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
             if ($null -ne $currentAccount)
             {
                 $instances = Get-M365DSCAzureBillingAccountsRoleAssignment -BillingAccountId $currentAccount.Name -ErrorAction Stop
-                $PrincipalIdValue = $this.GetPrincipalIdFromName($this.PrincipalName, $this.PrincipalType)
+                $PrincipalIdValue = $this.GetPrincipalId()
                 $instance = $instances.value | Where-Object -FilterScript { $_.properties.principalId -eq $PrincipalIdValue }
 
                 if ($null -ne $instance)
@@ -157,7 +157,11 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
 
         $billingAccounts = Get-M365DSCAzureBillingAccount
         $account = $billingAccounts.value | Where-Object -FilterScript { $_.properties.displayName -eq $this.BillingAccount }
-        $PrincipalIdValue = $this.GetPrincipalIdFromName($this.PrincipalName, $this.PrincipalType)
+        $PrincipalIdValue = $this.GetPrincipalId()
+        if ([System.String]::IsNullOrEmpty($PrincipalIdValue))
+        {
+            throw "Could not resolve the principal {$($this.PrincipalName)}."
+        }
         $RoleDefinitionValues = Get-M365DSCAzureBillingAccountsRoleDefinition -BillingAccountId $account.Name
         $roleDefinitionInstance = $RoleDefinitionValues.value | Where-Object -FilterScript { $_.properties.roleName -eq $currentInstance.RoleDefinition }
         $instanceParams = @{
@@ -257,11 +261,21 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
                         $Global:M365DSCExportResourceInstancesCount++
                     }
 
-                    $PrincipalNameValue = $this.GetPrincipalNameFromId($assignment.properties.principalId, $assignment.properties.principalType)
+                    $PrincipalNameValue = $null
+                    if ($assignment.properties.principalType -in @('User', 'Group', 'ServicePrincipal'))
+                    {
+                        $PrincipalNameValue = Get-M365DSCPrincipalNameById -PrincipalId $assignment.properties.principalId -Type $assignment.properties.principalType
+                    }
                     $roleDefinitionId = $assignment.properties.roleDefinitionId.Split('/')
                     $roleDefinitionId = $roleDefinitionId[$roleDefinitionId.Length - 1]
 
                     Write-M365DSCHost -Message "        |---[$j/$($assignments.value.Length)] $($assignment.properties.principalId)" -DeferWrite
+                    if ($null -eq $PrincipalNameValue)
+                    {
+                        $j++
+                        Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+                        continue
+                    }
                     $params = @{
                         BillingAccount    = $config.properties.displayName
                         PrincipalName     = $PrincipalNameValue
@@ -303,63 +317,14 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
         }
     }
 
-    hidden [System.String] GetPrincipalNameFromId([System.String] $PrincipalId, [System.String] $PrincipalType)
+    hidden [System.String] GetPrincipalId()
     {
-        $result = $null
-        if ($PrincipalType -eq 'User')
+        $principalTypes = @('User', 'Group', 'ServicePrincipal')
+        if (-not [System.String]::IsNullOrEmpty($this.PrincipalType))
         {
-            $userInfo = Get-MgUser -UserId $PrincipalId
-            if ($null -ne $userInfo)
-            {
-                $result = $userInfo.UserPrincipalName
-            }
+            $principalTypes = @($this.PrincipalType)
         }
-        elseif ($PrincipalType -eq 'ServicePrincipal')
-        {
-            $spnInfo = Get-MgServicePrincipal -ServicePrincipalId $PrincipalId
-            if ($null -ne $spnInfo)
-            {
-                $result = $spnInfo.DisplayName
-            }
-        }
-        elseif ($PrincipalType -eq 'Group')
-        {
-            $groupInfo = Get-MgGroup -GroupId $PrincipalId
-            if ($null -ne $groupInfo)
-            {
-                $result = $groupInfo.DisplayName
-            }
-        }
-        return $result
-    }
 
-    hidden [System.String] GetPrincipalIdFromName([System.String] $PrincipalName, [System.String] $PrincipalType)
-    {
-        $result = $null
-        if ($PrincipalType -eq 'User')
-        {
-            $userInfo = Get-MgUser -Filter "UserPrincipalName eq '$($PrincipalName -replace "'", "''")'"
-            if ($null -ne $userInfo)
-            {
-                $result = $userInfo.Id
-            }
-        }
-        elseif ($PrincipalType -eq 'ServicePrincipal')
-        {
-            $spnInfo = Get-MgServicePrincipal -Filter "DisplayName eq '$($PrincipalName -replace "'", "''")'"
-            if ($null -ne $spnInfo)
-            {
-                $result = $spnInfo.Id
-            }
-        }
-        elseif ($PrincipalType -eq 'Group')
-        {
-            $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($PrincipalName -replace "'", "''")'"
-            if ($null -ne $groupInfo)
-            {
-                $result = $groupInfo.Id
-            }
-        }
-        return $result
+        return (Get-M365DSCPrincipalByName -Name $this.PrincipalName -Type $principalTypes).Id
     }
 }

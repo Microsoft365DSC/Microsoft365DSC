@@ -125,7 +125,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = '5678-5678-5678-5678'
                     }
@@ -148,7 +148,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Updates the Team fun settings in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'TeamsTeam' -Property $testParams).Set()
-                Should -Invoke -CommandName Get-MgUser -Exactly 1 -ParameterFilter { $UserId -eq 'JohnDoe@contoso.com' }
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 1 -ParameterFilter { $UserId -eq 'JohnDoe@contoso.com' }
                 Should -Invoke -CommandName New-MgGroup -Exactly 1 -ParameterFilter {
                     $BodyParameter.description -eq 'Test Team' -and $BodyParameter.visibility -eq 'Private' -and
                     $BodyParameter.'owners@odata.bind' -like '*/directoryObjects/5678-5678-5678-5678'

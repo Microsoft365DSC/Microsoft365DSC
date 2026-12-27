@@ -89,8 +89,6 @@
   * Initial release.
 * AADRoleManagementAlertConfiguration
   * Initial release.
-* AADRoleManagementPolicyRule
-  * Fixed an issue where a role with an apostrophe in its name was not found.
 * AADRoleSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
@@ -282,8 +280,6 @@
     only a part of the baseline.
   * Fixed an issue where policies with `MinDevicePasswordComplexCharacters` could not be
     retrieved or updated.
-* IntuneWindowsUpdateForBusinessHotpatchProfileWindows10
-  * Fixed an issue where a profile with an apostrophe in `DisplayName` was not found.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings
@@ -505,7 +501,8 @@
     tenant were used after a connection to another tenant in the same session.
   * Fixed an issue where secrets, for example the pre-shared key of Wi-Fi policies, were
     written to the event log, the notifications and the verbose output.
-  * Fixed an issue where filters with an apostrophe, `&` or `#` were not escaped.
+  * Fixed an issue where objects with an apostrophe, `&` or `#` in their name
+    were not found or not updated.
   * Fixed an issue where changes that Exchange Online or Security and Compliance rejected
     were not reported by `Set()`.
   * Fixed an issue where changes that Azure, Microsoft Graph or Microsoft Sentinel rejected
@@ -536,6 +533,10 @@
     Windows PowerShell.
   * Fixed an issue where several resources ignored users, groups and applications that do not
     exist without a warning. An excluded or required one that does not exist is an error.
+  * Fixed an issue where several resources ignored a failed read of a user or group.
+  * Added the permissions to read users and groups to the resources where they were missing.
+  * Changed the behavior when several groups have the configured display name. The resources
+    skip the name with a warning or return an error instead of using all or the first of them.
   * Fixed an issue where Intune apps and policies that are only assigned through a policy
     set could not be read.
   * Fixed an issue where errors were hidden when the assignments of eight Intune

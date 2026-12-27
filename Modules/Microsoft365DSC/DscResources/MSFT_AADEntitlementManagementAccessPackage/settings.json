@@ -42,11 +42,23 @@
         "read": [
           {
             "name": "EntitlementManagement.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ],
         "update": [
           {
             "name": "EntitlementManagement.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ]
       },
@@ -54,11 +66,23 @@
         "read": [
           {
             "name": "EntitlementManagement.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ],
         "update": [
           {
             "name": "EntitlementManagement.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
           }
         ]
       }
@@ -68,6 +92,7 @@
     "Microsoft.Graph.Applications",
     "Microsoft.Graph.Beta.Identity.Governance",
     "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Users",
     "MSCloudLoginAssistant"
   ],
   "supportedEnvironments": [
@@ -107,6 +132,12 @@
       "module": "Microsoft.Graph.Groups",
       "cmdlets": [
         "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Users",
+      "cmdlets": [
+        "Get-MgUser"
       ]
     },
     {

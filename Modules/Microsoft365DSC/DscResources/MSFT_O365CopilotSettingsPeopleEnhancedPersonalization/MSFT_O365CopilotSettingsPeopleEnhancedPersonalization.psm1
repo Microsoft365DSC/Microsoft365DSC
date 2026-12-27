@@ -88,23 +88,17 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
             }
 
             # Convert GroupId toDisplayName if needed
-            if ($null -ne $instance.disabledForGroup)
+            $disabledForGroupName = $null
+            if (-not [System.String]::IsNullOrEmpty($instance.disabledForGroup))
             {
-                $currdisabledForGroup = Get-MgGroup -GroupId $instance.disabledForGroup -Property DisplayName
+                $disabledForGroupName = Get-M365DSCGroupDisplayNameById -GroupId $instance.disabledForGroup
             }
 
             Write-Verbose -Message 'Found the Microsoft 365 Copilot Settings People Enhanced Personalization'
             $results = @{
                 IsSingleInstance        = 'Yes'
                 isEnabledInOrganization = $instance.isEnabledInOrganization
-                disabledForGroup        = if ($null -ne $currdisabledForGroup)
-                {
-                    $currdisabledForGroup.displayName
-                }
-                else
-                {
-                    $null
-                }
+                disabledForGroup        = $disabledForGroupName
             }
             return $this.AsResult($results)
         }
@@ -138,14 +132,10 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
         {
             if (-not ([System.Guid]::TryParse($disabledForGroupId, [ref][System.Guid]::Empty)))
             {
-                $group = Get-MgGroup -Filter "displayName eq '$disabledForGroupId'" -Property Id -Top 1
-                if ($null -ne $group)
+                $disabledForGroupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.disabledForGroup
+                if ($null -eq $disabledForGroupId)
                 {
-                    $disabledForGroupId = $group.Id
-                }
-                else
-                {
-                    throw "Group with display name '$disabledForGroupId' not found."
+                    throw "Could not resolve the group {$($this.disabledForGroup)} in disabledForGroup."
                 }
             }
         }

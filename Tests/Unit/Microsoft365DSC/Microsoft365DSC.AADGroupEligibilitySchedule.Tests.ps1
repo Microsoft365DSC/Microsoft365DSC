@@ -72,6 +72,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+                return @{
+                    Id = 'FakeId'
+                    DisplayName = 'FakeStringValue'
+                }
+            }
+
             Mock -CommandName Get-MgBetaDirectoryObjectById -MockWith {
                 return @{
                     '@odata.type' = '#microsoft.graph.group'
@@ -160,7 +167,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                mock -CommandName Get-MgUser -MockWith {
+                mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = 'FakeId'
                         UserPrincipalName = 'John.Smith@contoso.com'
@@ -192,9 +199,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
-                Should -Invoke -CommandName Get-MgGroup -Exactly 2
+                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 0
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -202,9 +210,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $false
-                Should -Invoke -CommandName Get-MgGroup -Exactly 2
+                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 0
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -214,9 +223,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Create the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 1
-                Should -Invoke -CommandName Get-MgGroup -Exactly 4
+                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 3
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 0
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 1
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 1
@@ -255,7 +265,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential = $Credential;
                 }
 
-                mock -CommandName Get-MgUser -MockWith {
+                mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = 'UserFakeId'
                         UserPrincipalName = 'John.Smith@contoso.com'
@@ -304,7 +314,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 ((New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
                 Should -Invoke -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 1
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -315,7 +325,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $false
                 Should -Invoke -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 1
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -325,9 +335,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Remove the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 1
-                Should -Invoke -CommandName Get-MgGroup -Exactly 2
+                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 1
-                Should -Invoke -CommandName Get-MgUser -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -371,7 +382,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         }
                     }
                 }
-                mock -CommandName Get-MgUser -MockWith {
+                mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = 'UserFakeId'
                         UserPrincipalName = 'John.Smith@contoso.com'
@@ -420,7 +431,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Should -Invoke -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 1
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -446,7 +457,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                = $Credential;
                 }
 
-                mock -CommandName Get-MgUser -MockWith {
+                mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = 'UserFakeId'
                         UserPrincipalName = 'John.Smith@contoso.com'
@@ -512,7 +523,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 ((New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
                 Should -Invoke -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 1
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -523,7 +534,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $false
                 Should -Invoke -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 1
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -533,9 +544,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 1
-                Should -Invoke -CommandName Get-MgGroup -Exactly 2
+                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 1
-                Should -Invoke -CommandName Get-MgUser -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaPolicyRoleManagementPolicyRule -Exactly 1
                 Should -Invoke -CommandName Update-MgBetaPolicyRoleManagementPolicyRule -Exactly 0
@@ -585,7 +597,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                 }
 
-                mock -CommandName Get-MgUser -MockWith {
+                mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = 'UserFakeId'
                         UserPrincipalName = 'John.Smith@contoso.com'
@@ -631,7 +643,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName Get-MgGroup -Exactly 1
                 Should -Invoke -CommandName Get-MgBetaDirectoryObjectById -Exactly 2
-                Should -Invoke -CommandName Get-MgUser -Exactly 0
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
                 Should -Invoke -CommandName Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule -Exactly 0
             }
 

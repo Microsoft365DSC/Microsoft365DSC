@@ -39,7 +39,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName New-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -MockWith {
             }
 
-            Mock -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
                 return @{
                     Id = '123456'
                     UserPrincipalName = 'John.Smith@contoso.com'
@@ -332,6 +332,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADRoleAssignmentScheduleRequest' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly 0
             }
         }
     }

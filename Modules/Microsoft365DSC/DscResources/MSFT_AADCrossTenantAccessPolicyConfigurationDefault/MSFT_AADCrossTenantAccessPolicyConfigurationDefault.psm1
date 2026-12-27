@@ -160,18 +160,18 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                 {
                     if ($target.TargetType -ne 'user')
                     {
-                        $group = [System.Array](Get-MgGroup -GroupId $target.Target -ErrorAction SilentlyContinue)
-                        if ($null -ne $group -and $group.Length -eq 1)
+                        $targetName = Get-M365DSCGroupDisplayNameById -GroupId $target.Target
+                        if ($null -ne $targetName)
                         {
-                            $target.Target = $group.DisplayName
+                            $target.Target = $targetName
                         }
                     }
                     elseif ($target.Target -ne 'AllUsers')
                     {
-                        $user = Get-MgUser -UserId $target.Target -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
+                        $targetName = Get-M365DSCUserPrincipalNameById -UserId $target.Target
+                        if ($null -ne $targetName)
                         {
-                            $target.Target = $user.UserPrincipalName
+                            $target.Target = $targetName
                         }
                     }
                 }

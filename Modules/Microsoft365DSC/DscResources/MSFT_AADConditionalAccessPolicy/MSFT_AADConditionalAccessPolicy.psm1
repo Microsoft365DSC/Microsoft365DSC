@@ -363,14 +363,10 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     if ($IncludeUserGUID -notin 'GuestsOrExternalUsers', 'All', 'None')
                     {
-                        $IncludeUser = $this.ReadOnce("user:$IncludeUserGUID", { (Get-MgUser -UserId $IncludeUserGUID -ErrorAction SilentlyContinue).UserPrincipalName })
+                        $IncludeUser = Get-M365DSCUserPrincipalNameById -UserId $IncludeUserGUID
                         if ($IncludeUser)
                         {
                             $includeUsersValue += $IncludeUser
-                        }
-                        else
-                        {
-                            Write-Warning -Message "Couldn't find IncludedUser '$IncludeUserGUID', that is defined in policy '$PolicyDisplayName'. Skipping user."
                         }
                     }
                     else
@@ -389,14 +385,10 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     if ($ExcludedUser -notin 'GuestsOrExternalUsers', 'All', 'None')
                     {
-                        $ExcludeUser = $this.ReadOnce("user:$ExcludedUser", { (Get-MgUser -UserId $ExcludedUser -ErrorAction SilentlyContinue).UserPrincipalName })
+                        $ExcludeUser = Get-M365DSCUserPrincipalNameById -UserId $ExcludedUser
                         if ($ExcludeUser)
                         {
                             $excludeUsersValue += $ExcludeUser
-                        }
-                        else
-                        {
-                            Write-Warning -Message "Couldn't find ExcludedUser '$ExcludedUser', that is defined in policy '$PolicyDisplayName'. Skipping user."
                         }
                     }
                     else
@@ -413,14 +405,10 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($IncludeGroupGUID in $Policy.Conditions.Users.IncludeGroups)
                 {
-                    $IncludeGroup = $this.ReadOnce("group:$IncludeGroupGUID", { (Get-MgGroup -GroupId $IncludeGroupGUID -ErrorAction SilentlyContinue).DisplayName })
+                    $IncludeGroup = Get-M365DSCGroupDisplayNameById -GroupId $IncludeGroupGUID
                     if ($IncludeGroup)
                     {
                         $includeGroupsValue += $IncludeGroup
-                    }
-                    else
-                    {
-                        Write-Warning -Message "Couldn't find IncludedGroup '$IncludeGroupGUID', that is defined in policy '$PolicyDisplayName'. Skipping group."
                     }
                 }
             }
@@ -432,14 +420,10 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($ExcludeGroupGUID in $Policy.Conditions.Users.ExcludeGroups)
                 {
-                    $ExcludeGroup = $this.ReadOnce("group:$ExcludeGroupGUID", { (Get-MgGroup -GroupId $ExcludeGroupGUID -ErrorAction SilentlyContinue).DisplayName })
+                    $ExcludeGroup = Get-M365DSCGroupDisplayNameById -GroupId $ExcludeGroupGUID
                     if ($ExcludeGroup)
                     {
                         $excludeGroupsValue += $ExcludeGroup
-                    }
-                    else
-                    {
-                        Write-Warning -Message "Couldn't find ExcludedGroup '$ExcludeGroupGUID', that is defined in policy '$PolicyDisplayName'. Skipping group."
                     }
                 }
             }
@@ -985,7 +969,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     {
                         if ($includeuser -notin 'GuestsOrExternalUsers', 'All', 'None')
                         {
-                            $userguid = (Get-MgUser -UserId $includeuser -ErrorAction Stop).Id
+                            $userguid = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $includeuser
+                            if ($null -eq $userguid)
+                            {
+                                throw "Could not resolve the user {$includeuser} in includeUsers of policy {$($this.DisplayName)}."
+                            }
                             $conditions.users.includeUsers += $userguid
                         }
                         else
@@ -1011,7 +999,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     {
                         if ($excludeuser -notin 'GuestsOrExternalUsers', 'All', 'None')
                         {
-                            $userguid = (Get-MgUser -UserId $excludeuser -ErrorAction Stop).Id
+                            $userguid = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $excludeuser
+                            if ($null -eq $userguid)
+                            {
+                                throw "Could not resolve the user {$excludeuser} in excludeUsers of policy {$($this.DisplayName)}."
+                            }
                             $conditions.users.excludeUsers += $userguid
                         }
                         else
@@ -1035,19 +1027,14 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     #translate user Group names to GUID
                     if ($includegroup)
                     {
-                        [array]$groupLookup = Get-MgGroup -Filter "DisplayName eq '$($includegroup -replace "'", "''")'" -ErrorAction Stop
-
-                        if ($groupLookup.Count -gt 1)
+                        $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $includegroup
+                        if ($null -eq $groupId)
                         {
-                            throw "More than one group found with displayname '$includegroup', couldn't add to policy '$($this.DisplayName)'"
-                        }
-                        elseif ($null -eq $groupLookup)
-                        {
-                            throw "Couldn't find group '$includegroup', couldn't add to policy '$($this.DisplayName)'"
+                            throw "Could not resolve the group {$includegroup} in IncludeGroups of policy {$($this.DisplayName)}."
                         }
 
                         Write-Verbose -Message 'Adding group to includegroups'
-                        $conditions.Users.IncludeGroups += $GroupLookup.Id
+                        $conditions.Users.IncludeGroups += $groupId
                     }
                 }
             }
@@ -1065,19 +1052,14 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     #translate user Group names to GUID
                     if ($ExcludeGroup)
                     {
-                        [array]$groupLookup = Get-MgGroup -Filter "DisplayName eq '$($ExcludeGroup -replace "'", "''")'" -ErrorAction Stop
-
-                        if ($groupLookup.Count -gt 1)
+                        $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $ExcludeGroup
+                        if ($null -eq $groupId)
                         {
-                            throw "More than one group found with displayname '$ExcludeGroup', couldn't add to policy '$($this.DisplayName)'"
-                        }
-                        elseif ($null -eq $GroupLookup)
-                        {
-                            throw "Couldn't find group '$ExcludeGroup', couldn't add to policy '$($this.DisplayName)'"
+                            throw "Could not resolve the group {$ExcludeGroup} in ExcludeGroups of policy {$($this.DisplayName)}."
                         }
 
                         Write-Verbose -Message 'Adding group to ExcludeGroups'
-                        $conditions.users.excludeGroups += $GroupLookup.Id
+                        $conditions.users.excludeGroups += $groupId
                     }
                 }
             }

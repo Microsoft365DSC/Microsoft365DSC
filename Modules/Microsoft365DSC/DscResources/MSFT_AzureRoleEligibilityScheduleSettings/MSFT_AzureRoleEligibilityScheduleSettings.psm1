@@ -654,33 +654,15 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                             $primaryApprovers = @()
                             foreach ($item in $this.ActivateApprover)
                             {
-                                $userFilter = "UserPrincipalName eq '$($item -replace "'", "''")'"
-                                $user = Get-MgUser -Filter $userFilter -ErrorAction SilentlyContinue
-                                if ($null -ne $user)
+                                $approver = Get-M365DSCPrincipalByName -Name $item
+                                if ($null -eq $approver)
                                 {
-                                    $primaryApprovers += @{
-                                        id       = $user.Id
-                                        userType = 'User'
-                                        isBackup = $false
-                                    }
+                                    throw "Could not resolve the approver {$item}."
                                 }
-                                else
-                                {
-                                    Write-Verbose -Message "User '$item' not found, trying with group"
-                                    $groupFilter = "displayName eq '$($item -replace "'", "''")'"
-                                    $group = Get-MgGroup -Filter $groupFilter -ErrorAction SilentlyContinue
-                                    if ($null -ne $group)
-                                    {
-                                        $primaryApprovers += @{
-                                            id       = $group.Id
-                                            userType = 'Group'
-                                            isBackup = $false
-                                        }
-                                    }
-                                    else
-                                    {
-                                        throw "Approver '$item' not found as user or group. Cannot add as approver."
-                                    }
+                                $primaryApprovers += @{
+                                    id       = $approver.Id
+                                    userType = $approver.Type
+                                    isBackup = $false
                                 }
                             }
                         }

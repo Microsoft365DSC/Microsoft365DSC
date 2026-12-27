@@ -409,6 +409,10 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
                 }
                 $targetGroupsValue += $entry.Id
             }
+            if ($this.TargetGroups.Count -gt 0 -and $targetGroupsValue.Count -eq 0)
+            {
+                throw "No target groups of the rule {$($this.Name)} exist."
+            }
             $setParameters.TargetGroups = $targetGroupsValue
         }
 

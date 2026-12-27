@@ -136,19 +136,17 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
             }
 
             Write-Verbose -Message 'Getting Role Eligibility by PrincipalId and RoleDefinitionId'
-            $PrincipalInstance = $this.FindPrincipal() | Select-Object -First 1
-            $PrincipalValue = $PrincipalInstance.UserPrincipalName
-            if ([System.String]::IsNullOrEmpty($PrincipalValue))
-            {
-                $PrincipalValue = $PrincipalInstance.DisplayName
-            }
-
-            Write-Verbose -Message "Found Principal {$PrincipalValue}"
             $roleDefinitionId = $this.ResourceCache['RoleDefinitions'].GetEnumerator() | Where-Object { $_.Value.DisplayName -eq $this.RoleDefinition } | Select-Object -ExpandProperty Key
             Write-Verbose -Message "Retrieved role definition {$($this.RoleDefinition)} with ID {$roleDefinitionId}"
 
             if ($null -eq $schedule)
             {
+                $PrincipalInstance = $this.FindPrincipal()
+                if ($null -eq $PrincipalInstance)
+                {
+                    return $this.AsResult($nullResult)
+                }
+
                 Write-Verbose -Message "Retrieving the request by PrincipalId {$($PrincipalInstance.Id)}, RoleDefinitionId {$($roleDefinitionId)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
                 [array]$requests = $this.ResourceCache['AllSchedules'] | Where-Object -FilterScript {
                     $_.PrincipalId -eq $PrincipalInstance.Id -and
@@ -253,13 +251,13 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
 
             Write-Verbose -Message "Found the Entra ID Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $results = @{
-                Principal        = $PrincipalValue
+                Principal        = $this.Principal
                 PrincipalType    = $principalTypeValue
                 RoleDefinition   = $this.RoleDefinition
                 DirectoryScopeId = $schedule.DirectoryScopeId
                 AppScopeId       = $schedule.AppScopeId
                 Id               = $schedule.Id
-                Justification    = "Assignment of role eligibility '$($this.RoleDefinition)' to principal '$PrincipalValue' of type '$($this.PrincipalType)'."
+                Justification    = "Assignment of role eligibility '$($this.RoleDefinition)' to principal '$($this.Principal)' of type '$($this.PrincipalType)'."
                 ScheduleInfo     = $ScheduleInfoValue
                 Ensure           = 'Present'
             }
@@ -308,8 +306,11 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
             Write-Warning -Message "The role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has a duration without a start date. It is created again each time it ends and the tenant no longer lists it. Set ScheduleInfo.StartDateTime to keep it ended."
         }
 
-        $PrincipalId = $null
-        $PrincipalId = ($this.FindPrincipal() | Select-Object -First 1).Id
+        $PrincipalId = $this.FindPrincipal().Id
+        if ($null -eq $PrincipalId)
+        {
+            throw "Couldn't find Principal with Name {$($this.Principal)} of type {$($this.PrincipalType)}"
+        }
 
         Write-Verbose -Message "Retrieving RoleDefinitionId from Set()"
         $roleDefinitionId = (Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter "DisplayName eq '$($this.RoleDefinition -replace "'", "''")'").Id
@@ -581,40 +582,19 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
         }
     }
 
-    hidden [System.Object] FindPrincipal()
+    hidden [System.Collections.Hashtable] FindPrincipal()
     {
         $principalTypes = @('User', 'Group', 'ServicePrincipal')
-        if (-not [System.String]::IsNullOrEmpty($this.PrincipalType))
+        if ($this.PrincipalType -eq 'agentUser')
+        {
+            $principalTypes = @('User')
+        }
+        elseif (-not [System.String]::IsNullOrEmpty($this.PrincipalType))
         {
             $principalTypes = @($this.PrincipalType)
         }
 
-        $escapedPrincipal = $this.Principal -replace "'", "''"
-        foreach ($principalType in $principalTypes)
-        {
-            if ($principalType -eq 'User' -or $principalType -eq 'agentUser')
-            {
-                Write-Verbose -Message "Retrieving Principal by UserPrincipalName {$($this.Principal)}"
-                [Array] $principalMatches = Get-MgUser -Filter "UserPrincipalName eq '$escapedPrincipal'" -ErrorAction SilentlyContinue
-            }
-            elseif ($principalType -eq 'Group')
-            {
-                Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
-                [Array] $principalMatches = Get-MgGroup -Filter "DisplayName eq '$escapedPrincipal'" -ErrorAction SilentlyContinue
-            }
-            else
-            {
-                Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
-                [Array] $principalMatches = Get-MgServicePrincipal -Filter "DisplayName eq '$escapedPrincipal'" -ErrorAction SilentlyContinue
-            }
-
-            if ($principalMatches.Count -gt 0)
-            {
-                return $principalMatches
-            }
-        }
-
-        return $null
+        return Get-M365DSCPrincipalByName -Name $this.Principal -Type $principalTypes
     }
 }
 

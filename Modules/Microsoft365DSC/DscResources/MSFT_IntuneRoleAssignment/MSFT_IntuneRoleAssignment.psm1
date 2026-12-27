@@ -253,13 +253,13 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
         $membersValue = $this.Members
         if ($this.GetBoundParameters().ContainsKey('MembersDisplayNames'))
         {
-            $membersValue = $this.GetGroupIds($this.MembersDisplayNames, 'member')
+            $membersValue = $this.GetGroupIds($this.MembersDisplayNames)
         }
 
         $resourceScopesValue = $this.ResourceScopes
         if ($this.GetBoundParameters().ContainsKey('ResourceScopesDisplayNames'))
         {
-            $resourceScopesValue = $this.GetGroupIds($this.ResourceScopesDisplayNames, 'resource scope')
+            $resourceScopesValue = $this.GetGroupIds($this.ResourceScopesDisplayNames)
         }
 
         $scopeTypeValue = $this.ScopeType
@@ -341,20 +341,15 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
         }
     }
 
-    hidden [System.String[]] GetGroupIds([System.String[]] $DisplayNames, [System.String] $Description)
+    hidden [System.String[]] GetGroupIds([System.String[]] $DisplayNames)
     {
         $groupIds = @()
         foreach ($displayName in $DisplayNames)
         {
-            $group = Get-MgGroup -All -Filter "DisplayName eq '$($displayName -replace "'", "''")'" -ErrorAction Stop
-            if ($null -eq $group)
+            $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $displayName
+            if ($null -ne $groupId -and $groupId -notin $groupIds)
             {
-                Write-Warning -Message "No $Description of type group with DisplayName {$displayName} was found"
-                continue
-            }
-            if ($groupIds -notcontains $group.Id)
-            {
-                $groupIds += $group.Id
+                $groupIds += $groupId
             }
         }
 

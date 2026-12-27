@@ -266,12 +266,12 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             $groupIds = @()
             foreach ($group in $this.$propertyName)
             {
-                $groupObject = Get-MgGroup -Filter "displayName eq '$($group -replace "'", "''")'" -Property Id -ErrorAction Stop
-                if ($null -eq $groupObject)
+                $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $group
+                if ($null -eq $groupId)
                 {
                     throw "Failed to find group with display name '$group' to add to $propertyName. Ensure the group exists and the display name is correct."
                 }
-                $groupIds += $groupObject.Id
+                $groupIds += $groupId
             }
             $boundParameters[$propertyName] = $groupIds
         }
@@ -516,7 +516,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             $identity = $member.Identity
             if ($member.Type -eq 'Group')
             {
-                $identity = (Get-MgGroup -Filter "displayName eq '$($member.Identity -replace "'", "''")'" -Property Id -ErrorAction Stop).Id
+                $identity = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $member.Identity
                 if ($null -eq $identity)
                 {
                     throw "Failed to find group with display name '$($member.Identity)' to add to Locations. Ensure the group exists and the display name is correct."

@@ -300,16 +300,16 @@ class AADServicePrincipal : M365DSCResourceBase
                 }
                 if ($principal.PrincipalType -eq 'User')
                 {
-                    $user = Get-MgUser -UserId $principal.PrincipalId
                     $currentAssignment.PrincipalType = 'User'
-                    $currentAssignment.Identity = $user.UserPrincipalName
-                    $AppRoleAssignedToValues += $currentAssignment
+                    $currentAssignment.Identity = Get-M365DSCUserPrincipalNameById -UserId $principal.PrincipalId
                 }
                 elseif ($principal.PrincipalType -eq 'Group')
                 {
-                    $group = Get-MgGroup -GroupId $principal.PrincipalId
                     $currentAssignment.PrincipalType = 'Group'
-                    $currentAssignment.Identity = $group.DisplayName
+                    $currentAssignment.Identity = Get-M365DSCGroupDisplayNameById -GroupId $principal.PrincipalId
+                }
+                if ($null -ne $currentAssignment.Identity)
+                {
                     $AppRoleAssignedToValues += $currentAssignment
                 }
             }
@@ -596,14 +596,10 @@ class AADServicePrincipal : M365DSCResourceBase
             # Assign Owners
             foreach ($owner in $this.Owners)
             {
-                $ownerInfo = Get-MgUser -UserId $owner -ErrorAction SilentlyContinue
+                $ownerInfo = Get-M365DSCPrincipalByName -Name $owner -Type @('User', 'ServicePrincipal')
                 if ($null -eq $ownerInfo)
                 {
-                    $ownerInfo = Get-MgBetaServicePrincipal -Filter "displayName eq '$($owner -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    if ($null -eq $ownerInfo)
-                    {
-                        throw "Owner {$owner} was not found as a user or service principal in the tenant."
-                    }
+                    throw "Owner {$owner} was not found as a user or service principal in the tenant."
                 }
                 $body = @{
                     '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$($ownerInfo.Id)"
@@ -834,14 +830,10 @@ class AADServicePrincipal : M365DSCResourceBase
             }
             foreach ($diff in $diffOwners)
             {
-                $ownerInfo = Get-MgUser -UserId $diff.InputObject -ErrorAction SilentlyContinue
+                $ownerInfo = Get-M365DSCPrincipalByName -Name $diff.InputObject -Type @('User', 'ServicePrincipal')
                 if ($null -eq $ownerInfo)
                 {
-                    $ownerInfo = Get-MgBetaServicePrincipal -Filter "displayName eq '$($diff.InputObject -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    if ($null -eq $ownerInfo)
-                    {
-                        throw "Owner {$($diff.InputObject)} was not found as a user or service principal in the tenant."
-                    }
+                    throw "Owner {$($diff.InputObject)} was not found as a user or service principal in the tenant."
                 }
                 if ($diff.SideIndicator -eq '=>')
                 {

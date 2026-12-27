@@ -125,7 +125,7 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCIntuneResourceB
             }
 
             $resolvedTargetGroups = @()
-            foreach ($targetGroupId in @($specificSetting.targetGroupIds))
+            foreach ($targetGroupId in $specificSetting.targetGroupIds)
             {
                 $displayName = Get-M365DSCGroupDisplayNameById -GroupId $targetGroupId
                 if (-not [System.String]::IsNullOrEmpty($displayName))

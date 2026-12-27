@@ -303,8 +303,15 @@ class TeamsTeam : M365DSCResourceBase
                 foreach ($currentOwner in $this.Owner)
                 {
                     Write-Verbose -Message "Retrieving Group Owner {$currentOwner}"
-                    $ownerUser = Get-MgUser -UserId $currentOwner -ErrorAction Stop
-                    $ownerUrls += "$($graphUrl)v1.0/directoryObjects/$($ownerUser.Id)"
+                    $ownerId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $currentOwner
+                    if ($null -ne $ownerId)
+                    {
+                        $ownerUrls += "$($graphUrl)v1.0/directoryObjects/$ownerId"
+                    }
+                }
+                if ($this.Owner.Count -gt 0 -and $ownerUrls.Count -eq 0)
+                {
+                    throw "None of the owners of the team {$($this.DisplayName)} exist."
                 }
 
                 $group = $null

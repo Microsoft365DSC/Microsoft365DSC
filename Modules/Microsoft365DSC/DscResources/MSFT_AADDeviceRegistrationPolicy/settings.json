@@ -80,6 +80,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "User.Read.All"
           }
         ],
         "update": [
@@ -88,6 +91,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "User.Read.All"
           }
         ]
       },
@@ -95,11 +101,23 @@
         "read": [
           {
             "name": "Policy.Read.DeviceConfiguration"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "Policy.ReadWrite.DeviceConfiguration"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }
