@@ -602,8 +602,47 @@ function Write-M365DSCDriftsToEventLog
         }
         $EventMessage.Append("    </CurrentValues>`r`n") | Out-Null
         $EventMessage.Append('</M365DSCEvent>') | Out-Null
-        Write-Verbose -Message $EventMessage.ToString()
-        Add-M365DSCEvent -Message $EventMessage.ToString() -EventType 'Drift' -EntryType 'Warning' `
+        $eventText = $EventMessage.ToString()
+        Write-Verbose -Message $eventText
+
+        # Shorten the event message if it exceeds the maximum allowed length to prevent incomplete XML
+        $maxMessageLength = 31839
+        if ($eventText.Length -gt $maxMessageLength)
+        {
+            $eventXml = [System.Xml.XmlDocument]::new()
+            $eventXml.LoadXml($eventText)
+            foreach ($maxValueLength in @(1000, 200, 50))
+            {
+                foreach ($textNode in $eventXml.SelectNodes('//text()'))
+                {
+                    if ($textNode.Value.Length -gt $maxValueLength)
+                    {
+                        $textNode.Value = $textNode.Value.Substring(0, $maxValueLength).TrimEnd([System.Char[]](0xD800..0xDBFF)) + '...'
+                    }
+                }
+
+                if ($eventXml.OuterXml.Length -le $maxMessageLength)
+                {
+                    break
+                }
+            }
+
+            # Remove values without drift because they are the least important ones
+            $driftedNames = $Drifts.DriftInfo | ForEach-Object -Process { ($_.PropertyName -split '[.\[]')[0] }
+            $removableNodes = @($eventXml.SelectNodes('//DesiredValues/Param | //CurrentValues/Param') |
+                    Sort-Object -Property { $_.GetAttribute('Name') -in $driftedNames })
+            $removableNodes += @($eventXml.SelectNodes('//ParametersNotInDesiredState/Param'))
+            foreach ($removableNode in $removableNodes)
+            {
+                if ($eventXml.OuterXml.Length -le $maxMessageLength)
+                {
+                    break
+                }
+                $null = $removableNode.ParentNode.RemoveChild($removableNode)
+            }
+            $eventText = $eventXml.OuterXml
+        }
+        Add-M365DSCEvent -Message $eventText -EventType 'Drift' -EntryType 'Warning' `
             -EventID 1 -Source $ResourceName
     }
 }

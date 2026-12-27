@@ -486,7 +486,10 @@ function ConvertTo-M365DSCXmlEscapedString
         $Value
     )
 
-    return [System.Security.SecurityElement]::Escape([System.String]$Value)
+    # Characters that XML 1.0 does not allow, including surrogates without their other half
+    # Examples are control characters, vertical tabs, and other non-printable characters.
+    $invalidCharacters = '[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]'
+    return [System.Security.SecurityElement]::Escape([System.String]$Value -replace $invalidCharacters)
 }
 
 <#
@@ -1887,6 +1890,10 @@ function Assert-M365DSCBlueprint
             Remove-Item $LocalBluePrintPath -Force -ErrorAction SilentlyContinue
             if (-not $KeepExport)
             {
+                if (-not [System.String]::IsNullOrEmpty($Global:PartialExportFileName))
+                {
+                    Close-M365DSCPartialExport -FileName $Global:PartialExportFileName -RemoveFile
+                }
                 Remove-Item -LiteralPath $exportFolder -Recurse -Force -ErrorAction SilentlyContinue
             }
             elseif (Test-Path -LiteralPath $exportFolder)
@@ -2681,7 +2688,9 @@ function Invoke-M365DSCClassResourceInPowerShellCore
     $partialExportFileName = $Global:PartialExportFileName
     $exportResourceInstancesCount = $Global:M365DSCExportResourceInstancesCount
 
-    $output = Invoke-Command -Session $Script:PSCoreSession -ScriptBlock {
+    $verbosePreferenceValue = $VerbosePreference
+    $output = Invoke-Command -Session $Script:PSCoreSession -ErrorVariable sessionErrors -ScriptBlock {
+        $Global:VerbosePreference = $using:verbosePreferenceValue
         $Global:PartialExportFileName = $using:partialExportFileName
         $Global:M365DSCExportResourceInstancesCount = $using:exportResourceInstancesCount
 
@@ -2698,7 +2707,18 @@ function Invoke-M365DSCClassResourceInPowerShellCore
                 M365DSCRelayError = $_.Exception.Message
             }
         }
+
+        [PSCustomObject]@{
+            M365DSCRelayCompleted = $true
+        }
     }
+
+    $completed = @($output | Where-Object -FilterScript { $null -ne $_ -and $null -ne $_.PSObject.Properties['M365DSCRelayCompleted'] })
+    if ($completed.Count -eq 0)
+    {
+        throw "The PowerShell 7 session ended before {$MethodName} of {$ClassName} was completed. $($sessionErrors -join ' ')"
+    }
+    $output = $output | Where-Object -FilterScript { $null -eq $_ -or $null -eq $_.PSObject.Properties['M365DSCRelayCompleted'] }
 
     if ($null -ne $exportResourceInstancesCount)
     {
@@ -2713,6 +2733,10 @@ function Invoke-M365DSCClassResourceInPowerShellCore
     if ($relayError.Count -gt 0)
     {
         throw $relayError[-1].M365DSCRelayError
+    }
+    if ($MethodName -eq 'Test' -and $null -eq $output)
+    {
+        throw "The PowerShell 7 session did not return a result for {Test} of {$ClassName}."
     }
 
     return $output

@@ -155,6 +155,11 @@ Describe 'New-M365DSCConnection' {
             { New-M365DSCConnection -Workload 'ExchangeOnline' -InboundParameters $Script:SpThumbprint.Clone() } |
                 Should -Throw -ExpectedMessage '*failed earlier in this session: AADSTS700016*'
             Should -Invoke -ModuleName M365DSCConnection -CommandName Connect-M365Tenant -Exactly -Times 1
+
+            Mock -ModuleName M365DSCConnection -CommandName Start-Sleep
+            Mock -ModuleName M365DSCConnection -CommandName Connect-M365Tenant -MockWith { throw 'The request timed out.' } -ParameterFilter { $Workload -eq 'MicrosoftTeams' }
+            { New-M365DSCConnection -Workload 'MicrosoftTeams' -InboundParameters $Script:SpThumbprint.Clone() } | Should -Throw -ExpectedMessage '*timed out*'
+            Should -Invoke -ModuleName M365DSCConnection -CommandName Connect-M365Tenant -Exactly -Times 2 -ParameterFilter { $Workload -eq 'MicrosoftTeams' }
         }
     }
 }

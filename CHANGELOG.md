@@ -521,6 +521,14 @@
     swapped, and a different intent was not listed.
   * Fixed an issue where `Test()` of several resources failed or reported a wrong drift in Windows
     PowerShell.
+  * Fixed an issue where a session to PowerShell 7 that ended early was reported as success.
+  * Fixed an issue where one connection timeout skipped all resources of the workload in the
+    export.
+  * Fixed an issue where a resource failed when the partial export file could not be written.
+  * Changed the export to keep the partial export file when a resource failed.
+  * Fixed an issue where long drift events contained incomplete XML.
+  * Fixed an issue where `Export-M365DSCDiagnosticData` did not check for administrator rights in
+    Windows PowerShell.
   * Fixed an issue where several resources ignored users, groups and applications that do not
     exist without a warning. An excluded or required one that does not exist is an error.
   * Fixed an issue where Intune apps and policies that are only assigned through a policy
