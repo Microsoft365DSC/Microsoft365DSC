@@ -1555,7 +1555,8 @@ function Remove-NullEntriesFromHashtable
     Specifies resource names to exclude from comparison.
 
 .PARAMETER DriftOnly
-    Indicates that only drifts should be included in the report.
+    Indicates that only drifts should be included in the report. A resource of the blueprint that is
+    missing in the tenant is a drift.
 
 .PARAMETER KeepExport
     Indicates that the temporary export should be retained. The folder of the export is shown
@@ -1577,7 +1578,7 @@ function Remove-NullEntriesFromHashtable
     Indicates that export should run in parallel.
 
 .PARAMETER ThrottleLimit
-    Specifies the number of parallel workers. Requires Parallel. Default: 5.
+    Specifies the number of parallel workers. Requires Parallel. Default: 3.
 
 .PARAMETER TokenReplacement
     Specifies token replacement mappings applied to exported content.
@@ -1704,7 +1705,7 @@ function Assert-M365DSCBlueprint
         [Parameter()]
         [ValidateRange(1, [System.Int32]::MaxValue)]
         [System.Int32]
-        $ThrottleLimit = 5,
+        $ThrottleLimit = 3,
 
         [Parameter()]
         [System.Collections.Hashtable]
@@ -1801,7 +1802,7 @@ function Assert-M365DSCBlueprint
             Components     = $ResourcesInBluePrint
             Path           = $exportFolder
             FileName       = $TempExportName
-            WithStatistics = $WithStatistics.IsPresent
+            WithStatistics = $true
         }
         if ($Parallel.IsPresent)
         {
@@ -1832,7 +1833,20 @@ function Assert-M365DSCBlueprint
         $ExportPath = Join-Path -Path $exportFolder -ChildPath $TempExportName
         try
         {
-            Export-M365DSCConfiguration @exportParams
+            $statistics = Export-M365DSCConfiguration @exportParams | Select-Object -Last 1
+            if ($WithStatistics)
+            {
+                $statistics
+            }
+
+            $unreadResources = @($ResourcesInBluePrint | Where-Object -FilterScript { $_ -notin $Global:M365DSCExportResourceTypes })
+            $unreadResources += $statistics.FailedResources.ResourceName
+            $unreadResources += $statistics.SkippedResources.ResourceName
+            $unreadResources = $unreadResources | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) } | Sort-Object -Unique
+            if ($unreadResources.Count -gt 0)
+            {
+                Write-Warning -Message "The export could not read all resources of the tenant. The report can list resources of these types as missing although they exist: $($unreadResources -join ', ')"
+            }
 
             # Call the New-M365DSCDeltaReport configuration to generate the Delta Report between
             # the BluePrint and the extracted resources

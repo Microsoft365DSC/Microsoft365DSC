@@ -53,6 +53,7 @@ function Initialize-M365DSCDllLoader
             'Microsoft365DSC.Reporting.dll'
         )
 
+        $loadedAssemblies = [System.AppDomain]::CurrentDomain.GetAssemblies()
         foreach ($dllName in $dllsToLoad)
         {
             $dllPath = Join-Path -Path $moduleRoot -ChildPath "Dependencies/Assemblies/$dllName"
@@ -61,34 +62,21 @@ function Initialize-M365DSCDllLoader
                 throw "$dllName not found at: $dllPath. Please run Utilities/Build-DllFiles.ps1 to build the dll file."
             }
 
-            Write-Verbose -Message "Loading dll from: $dllPath"
-            try
+            $assemblyName = [System.Reflection.AssemblyName]::GetAssemblyName($dllPath)
+            $loadedAssembly = $loadedAssemblies | Where-Object -FilterScript { $_.GetName().Name -eq $assemblyName.Name } | Select-Object -First 1
+            if ($null -ne $loadedAssembly)
             {
-                Add-Type -Path $dllPath -ErrorAction Stop
-                Write-Verbose -Message "Loaded assembly: $([System.Reflection.AssemblyName]::GetAssemblyName($dllPath).FullName)"
-            }
-            catch
-            {
-                if ($_.Exception.Message -notlike "*Assembly with same name is already loaded*")
+                if ($loadedAssembly.GetName().Version -ne $assemblyName.Version)
                 {
-                    throw "$dllName could not be loaded from $($dllPath): $($_.Exception.Message)"
+                    throw "$dllName version $($loadedAssembly.GetName().Version) is already loaded from $($loadedAssembly.Location), but version $($assemblyName.Version) is required. Close this PowerShell session and start a new one."
                 }
 
-                # Check if another copy of the assembly is loaded
-                $expectedVersion = [System.Reflection.AssemblyName]::GetAssemblyName($dllPath).Version
-                $assemblyName = [System.IO.Path]::GetFileNameWithoutExtension($dllName)
-                $loadedAssembly = [System.AppDomain]::CurrentDomain.GetAssemblies() | `
-                    Where-Object -FilterScript { $_.GetName().Name -eq $assemblyName } | `
-                    Select-Object -First 1
-                if ($null -ne $loadedAssembly -and $loadedAssembly.GetName().Version -ne $expectedVersion)
-                {
-                    Write-Warning -Message "$assemblyName version $($loadedAssembly.GetName().Version) is already loaded from $($loadedAssembly.Location), but version $expectedVersion is expected. Start a new PowerShell session to load the expected version."
-                }
-                else
-                {
-                    Write-Verbose -Message "Assembly $dllName is already loaded. Skipping."
-                }
+                Write-Verbose -Message "$dllName is already loaded. Skipping."
+                continue
             }
+
+            Write-Verbose -Message "Loading dll from: $dllPath"
+            Add-Type -Path $dllPath -ErrorAction Stop
         }
 
         Write-Verbose -Message "Microsoft365DSC C# dll files loaded successfully."

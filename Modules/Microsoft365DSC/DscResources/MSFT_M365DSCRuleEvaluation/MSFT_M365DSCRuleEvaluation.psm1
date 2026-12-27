@@ -107,9 +107,19 @@ class M365DSCRuleEvaluation : M365DSCResourceBase
             Initialize-M365DSCResourcesDictionary
 
             Write-Verbose -Message "Exporting instances of {$($this.ResourceTypeName)}"
-            [Array]$instances = Invoke-M365DSCResourceMethod -ResourceName $this.ResourceTypeName `
-                -MethodName 'Export' `
-                -Parameters $params
+            Initialize-M365DSCDllLoader -ErrorAction Stop
+            ('Microsoft365DSC.Relations.ExportInstanceNames' -as [System.Type])::Reset()
+            [Array]$instances = @()
+            try
+            {
+                $instances = Invoke-M365DSCResourceMethod -ResourceName $this.ResourceTypeName `
+                    -MethodName 'Export' `
+                    -Parameters $params
+            }
+            finally
+            {
+                Close-M365DSCPartialExport -FileName $Global:PartialExportFileName -RemoveFile
+            }
 
             $DSCStringContent = @"
         # Generated with Microsoft365DSC version 1.23.906.1

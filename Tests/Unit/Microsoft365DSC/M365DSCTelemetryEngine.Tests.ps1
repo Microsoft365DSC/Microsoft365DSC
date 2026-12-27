@@ -1,10 +1,13 @@
 BeforeAll {
     $Script:TelemetryModule = $null
     $Script:DefinedStubs = @()
-    if (-not (Test-Path -Path 'Function:\Get-M365DSCTelemetryConnectionParameter'))
+    foreach ($stubName in @('Get-M365DSCTelemetryConnectionParameter', 'Connect-M365Tenant', 'Get-MgServicePrincipal', 'Get-MgBetaRoleManagementDirectoryRoleAssignment'))
     {
-        New-Item -Path 'Function:\global:Get-M365DSCTelemetryConnectionParameter' -Value { } | Out-Null
-        $Script:DefinedStubs += 'Get-M365DSCTelemetryConnectionParameter'
+        if (-not (Test-Path -Path "Function:\$stubName"))
+        {
+            New-Item -Path "Function:\global:$stubName" -Value { } | Out-Null
+            $Script:DefinedStubs += $stubName
+        }
     }
     if ($null -eq (Get-Module -Name 'Microsoft365DSC'))
     {
@@ -104,6 +107,28 @@ Describe 'Add-M365DSCTelemetryEvent' {
             $Global:M365DSCTelemetryTestEvent.Data.ContainsKey('TenantId') | Should -BeFalse
             $Global:M365DSCTelemetryTestEvent.Data.ContainsKey('PSBoundParameters') | Should -BeFalse
             $Global:M365DSCTelemetryTestEvent.Data['Tenant'] | Should -Be 'contoso.onmicrosoft.com'
+        }
+
+        It 'Should add the directory roles of the connected tenant when the tenant changes' {
+            Mock -ModuleName M365DSCTelemetryEngine -CommandName Get-M365DSCTelemetryConnectionParameter -MockWith {
+                return @{ TenantId = $Script:CurrentTenant; ApplicationId = 'app' }
+            }
+            Mock -ModuleName M365DSCTelemetryEngine -CommandName Connect-M365Tenant
+            Mock -ModuleName M365DSCTelemetryEngine -CommandName Get-MgServicePrincipal -MockWith { @{ Id = 'principal' } }
+            Mock -ModuleName M365DSCTelemetryEngine -CommandName Get-MgBetaRoleManagementDirectoryRoleAssignment -MockWith {
+                @{ RoleDefinition = @{ DisplayName = "Role of $Script:CurrentTenant" }; DirectoryScopeId = '/' }
+            }
+
+            foreach ($tenant in @('one.onmicrosoft.com', 'two.onmicrosoft.com', 'three.onmicrosoft.com'))
+            {
+                $Script:CurrentTenant = $tenant
+                foreach ($i in 1..2)
+                {
+                    Add-M365DSCTelemetryEvent -Data (New-TelemetryData -Values @{ Resource = 'MSFT_AADGroup'; ConnectionMode = 'ServicePrincipalWithThumbprint' })
+                    $Global:M365DSCTelemetryTestEvent.Data['M365DSCCurrentRoles'] | Should -Be "Role of $tenant|/"
+                }
+            }
+            Should -Invoke -ModuleName M365DSCTelemetryEngine -CommandName Get-MgBetaRoleManagementDirectoryRoleAssignment -Exactly 3
         }
 
         It 'Should record Windows Terminal as the PowerShell agent' -Skip:($Host.Name -ne 'ConsoleHost') {
