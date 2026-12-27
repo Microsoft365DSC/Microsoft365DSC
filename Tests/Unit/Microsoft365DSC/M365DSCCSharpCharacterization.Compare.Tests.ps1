@@ -1016,7 +1016,15 @@ Describe 'ResourceComparer.Compare complex properties' {
         (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
     }
 
-    It 'Matches elements in any order when only a mandatory array tells them apart' {
+    It 'Matches elements in any order when their keys do not tell them apart' {
+        $desired = @{ Identity = 'a'; Nesting = @{ KeyedTargets = @(@{ Id = '1'; Value = 'a' }, @{ Id = '1'; Value = 'b' }) } }
+        $current = @{ Identity = 'a'; Nesting = @{ KeyedTargets = @(@{ Id = '1'; Value = 'c' }, @{ Id = '1'; Value = 'a' }) } }
+        Get-DriftNames -Result (Invoke-ResourceCompare -Desired $desired -Current $current) | Should -Be @('Nesting.KeyedTargets[1].Value')
+        $current.Nesting.KeyedTargets[0].Value = 'b'
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+        $desired.Nesting.KeyedTargets = @(@{ Id = '1' }, @{ Id = '1'; Value = 'b' })
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+
         $desired = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('a') }, @{ Name = 'one'; Values = @('b') }) }
         $current = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('b') }, @{ Name = 'one'; Values = @('a') }) }
 
@@ -1088,14 +1096,29 @@ Describe 'ResourceComparer.Compare Intune policy assignments' {
         (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
     }
 
-    It 'Reports a filter drift with the desired filter type under CurrentValue' -Tag 'CurrentBehaviour' {
+    It 'Reports a drift of the filter, the type and the intent' {
         $desired = @{ Identity = 'a'; Assignments = @((New-Assignment -GroupId 'g1' -GroupDisplayName 'Group 1' -FilterType 'include' -FilterId 'f1')) }
         $current = @{ Identity = 'a'; Assignments = @((New-Assignment -GroupId 'g1' -GroupDisplayName 'Group 1' -FilterType 'exclude' -FilterId 'f1')) }
         $result = Invoke-ResourceCompare -Desired $desired -Current $current
 
         Get-DriftNames -Result $result | Should -Be @('Assignments[0].Filters')
-        $result.DriftInfo[0]['CurrentValue'] | Should -Be 'include'
-        $result.DriftInfo[0]['DesiredValue'] | Should -Be 'exclude'
+        $result.DriftInfo[0]['CurrentValue'] | Should -Be 'exclude'
+        $result.DriftInfo[0]['DesiredValue'] | Should -Be 'include'
+
+        $current.Assignments[0].dataType = '#microsoft.graph.exclusionGroupAssignmentTarget'
+        $result = Invoke-ResourceCompare -Desired $desired -Current $current
+        Get-DriftNames -Result $result | Should -Be @('Assignments[0].dataType')
+        $result.DriftInfo[0]['CurrentValue'] | Should -Be '#microsoft.graph.exclusionGroupAssignmentTarget'
+
+        $desired.Assignments[0].intent = 'required'
+        $current.Assignments[0].intent = 'available'
+        $result = Invoke-ResourceCompare -Desired $desired -Current $current
+        Get-DriftNames -Result $result | Should -Be @('Assignments[0].intent')
+        $result.DriftInfo[0]['CurrentValue'] | Should -Be 'available'
+
+        $desired.Assignments = @(@{ dataType = '#microsoft.graph.groupAssignmentTarget'; groupId = 'g2' })
+        $current.Assignments = @(@{ dataType = '#microsoft.graph.groupAssignmentTarget'; groupId = 'g1' })
+        Get-DriftNames -Result (Invoke-ResourceCompare -Desired $desired -Current $current) | Should -Be @('Assignments[0].groupId')
     }
 }
 

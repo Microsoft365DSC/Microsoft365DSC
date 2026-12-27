@@ -515,6 +515,12 @@
   * Fixed an issue where an error during retrieval was reported as a missing instance in
     Exchange Online, Intune, SharePoint Online and Teams resources.
   * Fixed an issue where several resources reported no drift when the object did not exist.
+  * Fixed an issue where complex values in another order were reported as drift when several of
+    them had the same key.
+  * Fixed an issue where the current and the desired value of a drift in Intune assignments were
+    swapped, and a different intent was not listed.
+  * Fixed an issue where `Test()` of several resources failed or reported a wrong drift in Windows
+    PowerShell.
   * Fixed an issue where several resources ignored users, groups and applications that do not
     exist without a warning. An excluded or required one that does not exist is an error.
   * Fixed an issue where Intune apps and policies that are only assigned through a policy

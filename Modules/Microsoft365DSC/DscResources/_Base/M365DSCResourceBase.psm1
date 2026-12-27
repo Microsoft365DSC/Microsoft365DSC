@@ -1086,9 +1086,14 @@ class M365DSCResourceBase
         $previousVerbosePreference = Set-M365DSCVerboseScope
         try
         {
-            $this.AddTelemetry('Test')
-
             $compareParameters = $this.GetCompareParameters()
+            if ($null -ne $compareParameters.PostProcessing -and $this.RequiresPowerShellCore())
+            {
+                # The post processing calls service commands that only exist in the PowerShell 7 session
+                return $this.InvokeInPowerShellCore('Test')
+            }
+
+            $this.AddTelemetry('Test')
             $compareParameters.Remove('ReportPostProcessing')
             return (Test-M365DSCTargetResource -DesiredValues $this.GetBoundParameters() `
                     -ResourceName $this.GetResourceName() `
