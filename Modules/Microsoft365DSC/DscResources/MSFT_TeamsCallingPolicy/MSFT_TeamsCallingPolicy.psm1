@@ -224,7 +224,7 @@ class TeamsCallingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Calling Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Calling Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -248,11 +248,11 @@ class TeamsCallingPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "Could not find Teams Calling Policy ${$Identity}"
+                Write-Verbose -Message "Could not find the Teams Calling Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Calling Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Calling Policy with Identity {$($this.Identity)}"
             $result = @{
                 Identity                                   = $this.Identity
                 AIInterpreter                              = $policy.AIInterpreter
@@ -313,7 +313,7 @@ class TeamsCallingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Teams Calling Policy'
+        Write-Verbose -Message "Setting configuration of the Teams Calling Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -325,17 +325,17 @@ class TeamsCallingPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new Teams Calling Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Calling Policy with Identity {$($this.Identity)}"
             New-CsTeamsCallingPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating settings for Teams Calling Policy {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Calling Policy with Identity {$($this.Identity)}"
             Set-CsTeamsCallingPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Teams Calling Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Calling Policy with Identity {$($this.Identity)}"
             Remove-CsTeamsCallingPolicy -Identity $this.Identity -Confirm:$false
         }
     }

@@ -26,17 +26,19 @@ Configuration Example
     {
         EXORetentionPolicyTag "EXORetentionPolicyTag-Example"
         {
-            Comment                   = "This is my modified tag"; # Updated Property
-            Ensure                    = "Present";
-            Identity                  = "MyTag";
-            MessageClass              = "*";
-            MustDisplayCommentEnabled = $False;
-            RetentionAction           = "MoveToArchive";
-            RetentionEnabled          = $False;
-            Type                      = "Personal";
-            ApplicationId             = $ApplicationId;
-            TenantId                  = $TenantId;
-            CertificateThumbprint     = $CertificateThumbprint;
+            Comment                         = "This is my modified tag"; # Updated Property
+            LocalizedComment                = @("DE:Verschiebt Elemente in das Archivpostfach");
+            LocalizedRetentionPolicyTagName = @("DE:Archivierung");
+            Ensure                          = "Present";
+            Identity                        = "MyTag";
+            MessageClass                    = "*";
+            MustDisplayCommentEnabled       = $False;
+            RetentionAction                 = "MoveToArchive";
+            RetentionEnabled                = $False;
+            Type                            = "Personal";
+            ApplicationId                   = $ApplicationId;
+            TenantId                        = $TenantId;
+            CertificateThumbprint           = $CertificateThumbprint;
         }
     }
 }

@@ -14,7 +14,7 @@ Generated files (do not edit):
 
 Resource definitions (manually authored):
 
-- Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods.
+- Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods. Intune resources derive from `M365DSCIntuneResourceBase`. A resource that overrides `GetExportInstances()` inherits `Export()`.
 - A resource's parameter set is the list of `[DscProperty()]` declarations on that class. Add, remove or change a parameter by editing those declarations directly.
 - Complex types are plain `class MSFT_*` declarations further down the same file. They carry no version attribute.
 - The repository ships no MOF schema. `.github/workflows/Validation Checks.yml` fails the build when any `.schema.mof` file is present, when a resource does not declare `[DscResource()]`, or when a resource still declares a `Get-`, `Set-`, `Test-` or `Export-TargetResource` function.
@@ -38,7 +38,7 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
 1. **No helper/debug methods.** Do not add helper functions for debugging. Use existing utilities (`Write-Verbose`, `New-M365DSCLogEntry`, etc.).
 2. **No status output from `Test()`.** `Test()` must return only `$true` or `$false`. Do not output status messages or results from it.
 3. **No logging `Get()` results.** Do not write the result of `Get()` to the log or console. The caller handles result inspection.
-4. **`Export()` must honour `$Filter`.** Every resource declares `[DscProperty()] [System.String] $Filter`, and `Export()` passes `$this.Filter` through to the underlying list call so filtering happens client-side. See `Modules/Microsoft365DSC/DscResources/MSFT_AADGroup/MSFT_AADGroup.psm1` for the pattern.
+4. **`Export()` must honour `$Filter`.** Every resource declares `[DscProperty()] [System.String] $Filter`, and `Export()` or `GetExportInstances()` passes `$this.Filter` through to the underlying list call so filtering happens client-side. See `Modules/Microsoft365DSC/DscResources/MSFT_AADGroup/MSFT_AADGroup.psm1` for the pattern.
 5. **When creating a new hashtable, create it fresh rather than clearing an existing one.** Do not reuse a hashtable by removing all items. Just instantiate a new `@{}`.
 6. **Standard error handling in catch blocks.** Do not add extra `Write-Verbose` in catch blocks. Use the standard `New-M365DSCLogEntry` + `throw` pattern aligned with other resources.
 
@@ -64,7 +64,7 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
 14. **Use `elseif` for mutually exclusive `Ensure` branches in `Set()`.** Pattern: `if ($this.Ensure -eq 'Present' -and ...) { } elseif ($this.Ensure -eq 'Absent' -and ...) { }`. Only enter the `Absent` branch when the resource currently exists.
 15. **No module-scope helper functions in resource modules.** The build merges every resource into shared part modules, so a function defined in a resource file leaks into every other resource. Code used once is inlined in the method that needs it. Code used more than once becomes a `hidden` method on the class, or a `hidden static` method called as `[ClassName]::Method()` where no `$this` exists, such as inside a `PostProcessing` block. See `MSFT_AADPermissionGrantPolicy` for both kinds.
 16. **Hidden methods are named `VerbNoun` in PascalCase.** Start with an approved PowerShell verb (e.g., `GetConditionSetAsHashtable`, `TestConditionSetsEqual`, `ConvertToPermissionName`). The class scopes the name, no resource prefix is needed.
-17. **Use `Write-Verbose -Message "..."` (named parameter).** Always pass the message with the `-Message` parameter, not positionally.
+17. **Use `Write-Verbose -Message "..."` (named parameter).** Always pass the message with the `-Message` parameter, not positionally. All resources use the same messages with a readable resource name and the key properties: `Getting configuration of the <name> with <key>`, `Could not find the <name> with <key>`, `Found the <name> with <key>`, `Setting configuration of the <name> with <key>`, and `Creating`, `Updating` or `Removing the <name> with <key>`. Resources with a single instance leave out the key. Example: `Found the Intune App Category with DisplayName {$($this.DisplayName)}`.
 18. **Error messages must be resource-specific.** Never copy-paste error messages from other resources. Each message must reference the current resource's context. When `Ensure = 'Absent'` is unsupported, throw: `"This resource cannot delete [Entity]. Please make sure you set its Ensure value to Present."`.
 19. **Do not wrap Boolean values in quotes.** Use `$true`/`$false`, never `'true'`/`'false'` or `"true"`/`"false"`, including in example files and test params.
 20. **Use `($null -ne $var)` style (null on the left) for all null comparisons.** This is the enforced PowerShell best practice in this codebase (e.g., `($null -ne $Role)` not `($Role -ne $null)`).
@@ -89,6 +89,31 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
     ```
 
 25. **Changing a resource's property set means updating its examples.** The files under `Examples/Resources/<ResourceName>/` must configure every configurable non-authentication property. Read [.github/instructions/m365dsc-examples.instructions.md](./.github/instructions/m365dsc-examples.instructions.md) in full before editing anything under `Examples/`, and verify with `Utilities/Measure-M365DSCExampleCoverage.ps1` and the Pester gates in `Tests/QA/`.
+26. **Deprecate a property before removing it.** Removing a property breaks existing configurations and is only allowed in a breaking change release, see [breaking-changes.md](./docs/docs/concepts/breaking-changes.md). When the service no longer accepts a property, keep it in the class and stop sending it. Put the TODO line above its declaration, state the deprecation in its description, and write a warning in `Set()` when it is specified. Exclude it from the comparison and remove it from the examples.
+
+    ```powershell
+    #TODO: Remove during the next breaking change
+    [DscProperty()]
+    [System.ComponentModel.Description('The issuer of the certificate. Deprecated, this property has no effect.')]
+    [System.String] $Issuer
+    ```
+
+    ```powershell
+    Write-Warning -Message "The property 'Issuer' is deprecated and will be ignored. It will be removed in a future release."
+    ```
+27. **No one-line `if`/`else` assignments.** Assign the default value first, then use a multi-line `if`/`else` that assigns the variable. Leave out the `else` when it repeats the default value. Hashtable values may keep the one-line form. Tests are exempt.
+
+    ```powershell
+    # Bad
+    $userName = if ($null -ne $claims.upn) { $claims.upn } else { $claims.oid }
+
+    # Good
+    $userName = $claims.oid
+    if ($null -ne $claims.upn)
+    {
+        $userName = $claims.upn
+    }
+    ```
 
 Quick checklist:
 

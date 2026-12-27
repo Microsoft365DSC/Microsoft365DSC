@@ -73,7 +73,7 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of HostedConnectionFilterPolicy for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -91,7 +91,7 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
                 $HostedConnectionFilterPolicy = Get-HostedConnectionFilterPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
                 if (-not $HostedConnectionFilterPolicy)
                 {
-                    Write-Verbose -Message "HostedConnectionFilterPolicy [$($this.Identity)] does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -100,7 +100,7 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
                 $HostedConnectionFilterPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found HostedConnectionFilterPolicy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure           = 'Present'
@@ -135,7 +135,7 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of HostedConnectionFilterPolicy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -156,6 +156,7 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
             $HostedConnectionFilterPolicyParams += @{
                 Name = $HostedConnectionFilterPolicyParams.Identity
             }
@@ -191,6 +192,7 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
             if ($this.GetBoundParameters().MakeDefault)
             {
                 Set-HostedConnectionFilterPolicy @HostedConnectionFilterPolicyParams -MakeDefault -Confirm:$false
@@ -202,7 +204,7 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing HostedConnectionFilterPolicy $($this.Identity)"
+            Write-Verbose -Message "Removing the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
             Remove-HostedConnectionFilterPolicy -Identity $this.Identity -Confirm:$false
         }
     }

@@ -271,7 +271,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     IsHidden                        = $false # Drift
                     IsRoleScopesVisible             = $true
                     IncompatibleAccessPackages      = @('packageId1') # Drift
-                    IncompatibleGroups              = @('groupId1') # Drift
+                    AccessPackageResourceRoleScopes = @(
+                        ([MSFT_AccessPackageResourceRoleScope] @{
+                            AccessPackageResourceOriginId          = 'Contoso Group'
+                            AccessPackageResourceRoleDisplayName   = 'Owner' # Drift
+                            AccessPackageResourceScopeOriginSystem = 'AadGroup'
+                        })
+                    )
                     Ensure                          = 'Present'
                     Credential                      = $Credential
                 }
@@ -282,10 +288,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
+                Mock -CommandName Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef -MockWith {
+                }
+
                 Mock -CommandName Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef -MockWith {
                 }
 
-                Mock -CommandName Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef -MockWith {
+                Mock -CommandName Get-M365DSCAccessPackageResourceOriginDisplayName -MockWith {
+                    return 'Contoso Group'
+                }
+
+                Mock -CommandName Get-MgGroup -MockWith {
+                    return @{
+                        Id = 'groupObjectId'
+                    }
+                }
+
+                Mock -CommandName Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -MockWith {
                 }
 
                 Mock -CommandName Remove-MgBetaEntitlementManagementAccessPackageResourceRoleScope -MockWith {
@@ -304,12 +323,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementAccessPackage' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaEntitlementManagementAccessPackage -Exactly 1
                 Should -Invoke -CommandName Remove-MgBetaEntitlementManagementAccessPackageResourceRoleScope -Exactly 0
+                Should -Invoke -CommandName Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef -Exactly 0
                 Should -Invoke -CommandName Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef -Exactly 1 -ParameterFilter {
-                    $AccessPackageId -eq 'FakeStringValue' -and $Id -eq 'https://graph.microsoft.com/beta/identityGovernance/entitlementManagement/accessPackages/packageId2'
+                    $AccessPackageId -eq 'FakeStringValue' -and $Id -eq 'packageId2'
                 }
-                Should -Invoke -CommandName Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef -Exactly 1 -ParameterFilter {
-                    $AccessPackageId -eq 'FakeStringValue' -and $Id -eq 'https://graph.microsoft.com/beta/groups/groupId2'
-                }
+                Should -Invoke -CommandName Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -Exactly 1 -ParameterFilter { $Filter -eq "originId eq 'groupObjectId'" }
             }
         }
 

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppCategory : M365DSCResourceBase
+class IntuneAppCategory : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The name of the app.')]
@@ -63,7 +63,7 @@ class IntuneAppCategory : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune App Category with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}."
+        Write-Verbose -Message "Getting configuration of the Intune App Category with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -86,7 +86,7 @@ class IntuneAppCategory : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find MobileAppCategory by Id {$($this.Id)}."
+                    Write-Verbose -Message "Could not find the Intune App Category with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -99,7 +99,7 @@ class IntuneAppCategory : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find MobileAppCategory by DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune App Category with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -108,6 +108,7 @@ class IntuneAppCategory : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Intune App Category with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id          = $instance.Id
                 DisplayName = $instance.DisplayName
@@ -131,6 +132,8 @@ class IntuneAppCategory : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune App Category with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -144,7 +147,7 @@ class IntuneAppCategory : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune App Category with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Category with DisplayName {$($this.DisplayName)}"
             New-MgBetaDeviceAppManagementMobileAppCategory -BodyParameter $setParameters
         }
         # UPDATE
@@ -166,65 +169,9 @@ class IntuneAppCategory : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $getValue = Get-MgBetaDeviceAppManagementMobileAppCategory -All -Filter $this.Filter -ErrorAction Stop
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-MgBetaDeviceAppManagementMobileAppCategory -All -Filter $this.Filter -ErrorAction Stop
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

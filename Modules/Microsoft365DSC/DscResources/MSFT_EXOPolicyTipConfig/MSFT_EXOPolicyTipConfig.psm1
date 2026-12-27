@@ -57,7 +57,7 @@ class EXOPolicyTipConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Policy Tip configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Policy Tip Config with Name {$($this.Name)}"
 
         try
         {
@@ -75,7 +75,7 @@ class EXOPolicyTipConfig : M365DSCResourceBase
                 $PolicyTipConfig = Get-PolicyTipConfig -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $PolicyTipConfig)
                 {
-                    Write-Verbose -Message "Policy Tip Config $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Policy Tip Config with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -84,7 +84,7 @@ class EXOPolicyTipConfig : M365DSCResourceBase
                 $PolicyTipConfig = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Policy Tip Config with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Exchange Online Policy Tip Config with Name {$($this.Name)}"
 
             $result = @{
                 Name   = $PolicyTipConfig.Name
@@ -110,7 +110,7 @@ class EXOPolicyTipConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Policy Tip config for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Policy Tip Config with Name {$($this.Name)}"
 
         $currentPolicyTipConfig = $this.Get().ToHashtable()
 
@@ -135,7 +135,7 @@ class EXOPolicyTipConfig : M365DSCResourceBase
         # CASE: Policy Tip Config doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentPolicyTipConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Policy Tip Config '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Policy Tip Config with Name {$($this.Name)}"
             # Create Policy Tip Config
             New-PolicyTipConfig @NewPolicyTipConfigParams
 
@@ -143,13 +143,13 @@ class EXOPolicyTipConfig : M365DSCResourceBase
         # CASE: Policy Tip Config exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicyTipConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Policy Tip Config '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Policy Tip Config with Name {$($this.Name)}"
             Remove-PolicyTipConfig -Identity $this.Name -Confirm:$false
         }
         # CASE: Policy Tip Config exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentPolicyTipConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Policy Tip Config '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Policy Tip Config with Name {$($this.Name)}"
             Write-Verbose -Message "Setting Policy Tip Config $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetPolicyTipConfigParams)"
             Set-PolicyTipConfig @SetPolicyTipConfigParams
         }

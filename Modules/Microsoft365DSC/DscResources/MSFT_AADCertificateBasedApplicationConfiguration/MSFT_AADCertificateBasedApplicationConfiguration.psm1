@@ -68,7 +68,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Certificate-Based Application Configuration '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -92,15 +92,15 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an AAD Certificate Based Application Configuration with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Certificate Based Application Configuration with Id {$($this.Id)}"
                     $instance = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -All `
-                        -Filter "displayName eq '$($this.DisplayName)'" `
+                        -Filter "displayName eq '$($this.DisplayName -replace "'", "''")'" `
                         -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an AAD Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -115,8 +115,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
             {
                 Write-Verbose -Message "GET: Fetching trusted certificate authorities for $($instance.Id)"
                 $certificateAuthorities = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                    -CertificateBasedApplicationConfigurationId $instance.Id `
-                    -ErrorAction SilentlyContinue
+                    -CertificateBasedApplicationConfigurationId $instance.Id
 
                 foreach ($ca in $certificateAuthorities)
                 {
@@ -133,6 +132,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                 throw
             }
 
+            Write-Verbose -Message "Found the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName                   = $instance.DisplayName
                 Id                            = $instance.Id
@@ -159,11 +159,21 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Certificate-Based Application Configuration '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
+
+        #TODO: Remove during the next breaking change
+        foreach ($propertyName in @('Issuer', 'IssuerSubjectKeyIdentifier'))
+        {
+            if ($this.TrustedCertificateAuthorities | Where-Object -Property $propertyName)
+            {
+                Write-Warning -Message "The property '$propertyName' of 'TrustedCertificateAuthorities' is deprecated and will be ignored. It will be removed in a future release."
+            }
+        }
+
         Write-Verbose -Message "SET: Resolving current instance state"
         $currentInstance = $this.Get().ToHashtable()
         Write-Verbose -Message "SET: Current instance Ensure = $($currentInstance.Ensure)"
@@ -171,7 +181,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Certificate-Based Application Configuration: $($this.DisplayName)"
+            Write-Verbose -Message "Creating the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
             $params = @{
                 displayName = $this.DisplayName
@@ -195,16 +205,6 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                             isRootAuthority = $ca.IsRootAuthority
                         }
 
-                        if (-not [System.String]::IsNullOrEmpty($ca.Issuer))
-                        {
-                            $caParams.issuer = $ca.Issuer
-                        }
-
-                        if (-not [System.String]::IsNullOrEmpty($ca.IssuerSubjectKeyIdentifier))
-                        {
-                            $caParams.issuerSubjectKeyIdentifier = $ca.IssuerSubjectKeyIdentifier
-                        }
-
                         $params.trustedCertificateAuthorities += $caParams
                     }
                 }
@@ -219,7 +219,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Certificate-Based Application Configuration: $($this.DisplayName)"
+            Write-Verbose -Message "Updating the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
             $updateParams = @{
                 DisplayName = $this.DisplayName
@@ -276,22 +276,8 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                     Write-Verbose -Message "Certificate authorities need to be updated"
 
                     # Get current certificate authorities to compare
-                    $currentCAs = @()
-                    try
-                    {
-                        $currentCertAuthorities = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                            -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                            -ErrorAction SilentlyContinue
-
-                        if ($null -ne $currentCertAuthorities)
-                        {
-                            $currentCAs = $currentCertAuthorities
-                        }
-                    }
-                    catch
-                    {
-                        Write-Verbose -Message "Could not retrieve current certificate authorities: $_"
-                    }
+                    $currentCAs = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                        -CertificateBasedApplicationConfigurationId $currentInstance.Id
 
                     # Remove certificate authorities that are no longer needed
                     foreach ($currentCA in $currentCAs)
@@ -316,17 +302,10 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                         if (-not $found)
                         {
                             Write-Verbose -Message "Removing certificate authority: $($currentCA.Issuer)"
-                            try
-                            {
-                                Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                                    -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                                    -CertificateAuthorityAsEntityId $currentCA.Id `
-                                    -ErrorAction Stop
-                            }
-                            catch
-                            {
-                                Write-Verbose -Message "Error removing certificate authority: $_"
-                            }
+                            Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                                -CertificateBasedApplicationConfigurationId $currentInstance.Id `
+                                -CertificateAuthorityAsEntityId $currentCA.Id `
+                                -ErrorAction Stop
                         }
                     }
 
@@ -358,16 +337,9 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                                     IsRootAuthority = $desiredCA.IsRootAuthority
                                 }
 
-                                try
-                                {
-                                    New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                                        -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                                        -BodyParameter $caParams
-                                }
-                                catch
-                                {
-                                    Write-Verbose -Message "Error adding certificate authority: $_"
-                                }
+                                New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                                    -CertificateBasedApplicationConfigurationId $currentInstance.Id `
+                                    -BodyParameter $caParams
                             }
                             else
                             {
@@ -386,17 +358,10 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                                         IsRootAuthority = $desiredCA.IsRootAuthority
                                     }
 
-                                    try
-                                    {
-                                        Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                                            -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                                            -CertificateAuthorityAsEntityId $existingCA.Id `
-                                            -BodyParameter $updateCAParams
-                                    }
-                                    catch
-                                    {
-                                        Write-Verbose -Message "Error updating certificate authority: $_"
-                                    }
+                                    Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                                        -CertificateBasedApplicationConfigurationId $currentInstance.Id `
+                                        -CertificateAuthorityAsEntityId $existingCA.Id `
+                                        -BodyParameter $updateCAParams
                                 }
                             }
                         }
@@ -412,7 +377,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Certificate-Based Application Configuration: $($this.DisplayName)"
+            Write-Verbose -Message "Removing the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
             try
             {
@@ -468,8 +433,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.DisplayName
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.DisplayName)" -DeferWrite
 
                 $params = @{
                     DisplayName = $config.DisplayName
@@ -480,44 +444,14 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results)
-                {
-                    if ($null -ne $Results.TrustedCertificateAuthorities -and $Results.TrustedCertificateAuthorities.Count -gt 0)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'TrustedCertificateAuthorities'
-                                CimInstanceName = 'AADCertificateBasedApplicationConfigurationTrustedCertificateAuthority'
-                                IsRequired      = $False
-                            }
-                        )
-
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.TrustedCertificateAuthorities `
-                            -CIMInstanceName 'AADCertificateBasedApplicationConfigurationTrustedCertificateAuthority' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.TrustedCertificateAuthorities = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('TrustedCertificateAuthorities') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('TrustedCertificateAuthorities') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('TrustedCertificateAuthorities')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -532,6 +466,13 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            ExcludedProperties = @('Issuer', 'IssuerSubjectKeyIdentifier')
         }
     }
 
@@ -567,11 +508,13 @@ class MSFT_AADCertificateBasedApplicationConfigurationTrustedCertificateAuthorit
     [System.ComponentModel.Description('Indicates if the certificate is a root authority.')]
     [System.Nullable[System.Boolean]] $IsRootAuthority
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
-    [System.ComponentModel.Description('The issuer of the certificate.')]
+    [System.ComponentModel.Description('The issuer of the certificate. Deprecated, this property has no effect.')]
     [System.String] $Issuer
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
-    [System.ComponentModel.Description('The subject key identifier of the issuer.')]
+    [System.ComponentModel.Description('The subject key identifier of the issuer. Deprecated, this property has no effect.')]
     [System.String] $IssuerSubjectKeyIdentifier
 }

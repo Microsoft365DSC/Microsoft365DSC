@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
+class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('DisplayName of the Assignment Filter.')]
@@ -110,7 +110,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
 
                 if ($null -eq $assignmentFilter)
                 {
-                    Write-Verbose -Message "No assignment filter with Id {$($this.Id)} was found."
+                    Write-Verbose -Message "Could not find the Intune Device and App Management Assignment Filter with Id {$($this.Id)}"
 
                     Write-Verbose -Message "Checking if filter exists with DisplayName {$($this.DisplayName)}."
                     [array]$assignmentFilter = Get-MgBetaDeviceManagementAssignmentFilter -All | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
@@ -120,7 +120,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
                     }
                     elseif ($assignmentFilter.Count -eq 0)
                     {
-                        Write-Verbose -Message "No assignment filter with name {$($this.DisplayName)} was found."
+                        Write-Verbose -Message "Could not find the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                 }
@@ -130,7 +130,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
                 $assignmentFilter = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found assignment filter {$($assignmentFilter.displayName)}"
+            Write-Verbose -Message "Found the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
 
             $returnHashtable = @{}
             $returnHashtable.Add('Id', $assignmentFilter.Id)
@@ -160,7 +160,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Intune Device and App Management Assignment Filter {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -170,7 +170,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new assignment filter {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
 
             $createParameters = @{}
             foreach ($property in @('DisplayName', 'Description', 'Platform', 'RoleScopeTags', 'Rule', 'AssignmentFilterManagementType'))
@@ -185,7 +185,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing assignment filter {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
 
             if ($currentPolicy.AssignmentFilterManagementType -ne $this.AssignmentFilterManagementType)
             {
@@ -207,7 +207,7 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing assignment filter {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device and App Management Assignment Filter with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementAssignmentFilter -DeviceAndAppManagementAssignmentFilterId $currentPolicy.Id | Out-Null
         }
     }
@@ -217,95 +217,17 @@ class IntuneDeviceAndAppManagementAssignmentFilter : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        $policies = $null
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.Filter
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            Write-Warning -Message 'Microsoft Graph filter is only supported for the platform on this resource. Other filters are only supported using startswith, endswith and contains and done by best-effort.'
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-
-        try
-        {
-            $mergedFilter = $this.Filter
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                Write-Warning -Message 'Microsoft Graph filter is only supported for the platform on this resource. Other filters are only supported using startswith, endswith and contains and done by best-effort.'
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$assignmentFilters = Get-MgBetaDeviceManagementAssignmentFilter -All -Filter $mergedFilter -ErrorAction Stop
-            $assignmentFilters = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $assignmentFilters
-
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($assignmentFilter in $assignmentFilters)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($assignmentFilters.Count)] $($assignmentFilter.displayName)" -DeferWrite
-
-                $params = @{
-                    DisplayName = $assignmentFilter.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $assignmentFilter
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Ensure -eq 'Present')
-                {
-                    $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                        -ConnectionMode $ConnectionMode `
-                        -ModulePath $this.GetModulePath() `
-                        -Results $Results `
-                        -Credential $this.Credential
-                    [void]$dscContent.Append($currentDSCBlock)
-                    Save-M365DSCPartialExport -Content $currentDSCBlock `
-                        -FileName $Global:PartialExportFileName
-                }
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$assignmentFilters = Get-MgBetaDeviceManagementAssignmentFilter -All -Filter $mergedFilter -ErrorAction Stop
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $assignmentFilters
     }
 }

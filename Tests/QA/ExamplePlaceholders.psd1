@@ -79,6 +79,36 @@
             Properties = @('NextSigningCertificate')
         }
         @{
+            Name       = '<base64-encoded-banner-logo>'
+            Meaning    = 'Base64 banner logo shown on the sign-in page.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAAPUAAAAkCAYAAABonw22AAAACXBIWXMAAAsTAAALEwEAmpwY...'
+            Properties = @('BannerLogo')
+        }
+        @{
+            Name       = '<base64-encoded-favicon>'
+            Meaning    = 'Base64 icon shown in the browser tab of the sign-in page.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwY...'
+            Properties = @('Favicon')
+        }
+        @{
+            Name       = '<base64-encoded-header-logo>'
+            Meaning    = 'Base64 logo shown in the header of the sign-in page.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAAPUAAAAkCAYAAABonw22AAAACXBIWXMAAA7EAAAOxAGVKw4b...'
+            Properties = @('HeaderLogo')
+        }
+        @{
+            Name       = '<base64-encoded-square-logo>'
+            Meaning    = 'Base64 square logo shown during the Windows device setup.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAAACXBIWXMAAAsTAAALEwEAmpwY...'
+            Properties = @('SquareLogo')
+        }
+        @{
+            Name       = '<base64-encoded-square-logo-dark>'
+            Meaning    = 'Base64 square logo for dark backgrounds, shown during the Windows device setup.'
+            Sample     = 'iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAYAAAA+VemSAAAACXBIWXMAAA7EAAAOxAGVKw4b...'
+            Properties = @('SquareLogoDark')
+        }
+        @{
             Name       = '<base64-encoded-default-associations>'
             Meaning    = 'Base64 of the Windows default application associations XML a policy deploys.'
             Sample     = 'PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48RGVmYXVsdEFzc29jaWF0aW9ucz4...'
@@ -167,6 +197,12 @@
             Meaning    = 'Object ID of the application instance of a second recording bot that pairs with the first for resiliency.'
             Sample     = '9e1f4a72-3c58-4b26-8d0e-6a7b5c3f1d94'
             Properties = @('ComplianceRecordingPairedApplications')
+        }
+        @{
+            Name       = '<custom-banner-text-id>'
+            Meaning    = 'ID of a custom banner text that already exists in the tenant.'
+            Sample     = '2f8d4b16-7a5c-4e93-b0d1-6c9e3a7f5b28'
+            Properties = @('CustomBanner')
         }
         @{
             Name       = '<defender-machine-id>'

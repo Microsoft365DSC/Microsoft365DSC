@@ -18,6 +18,10 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
     [System.Nullable[System.Int32]] $AssignmentBlockedDays
 
     [DscProperty()]
+    [System.ComponentModel.Description('Sets an indefinite block on assignment for all the telephone numbers upon unassignment. Cannot be combined with AssignmentBlockedDays.')]
+    [System.Nullable[System.Boolean]] $AssignmentBlockedForever
+
+    [DscProperty()]
     [System.ComponentModel.Description('Enables email notifications for all telephone number assignment operations.')]
     [System.Nullable[System.Boolean]] $AssignmentEmailEnabled
 
@@ -66,7 +70,7 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams Phone Number Tenant Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams Phone Number Tenant Configuration'
 
         try
         {
@@ -78,10 +82,12 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
 
             $config = Get-CsPhoneNumberTenantConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Phone Number Tenant Configuration'
             $result = @{
                 IsSingleInstance             = 'Yes'
                 AllowOnPremToOnlineMigration = $config.AllowOnPremToOnlineMigration
                 AssignmentBlockedDays        = $config.AssignmentBlockedDays
+                AssignmentBlockedForever     = [System.Boolean] $config.AssignmentBlockedForever
                 AssignmentEmailEnabled       = $config.AssignmentEmailEnabled
                 UnassignmentEmailEnabled     = $config.UnassignmentEmailEnabled
             }
@@ -104,7 +110,7 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams Phone Number Tenant Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams Phone Number Tenant Configuration'
 
         $null = $this.Connect('MicrosoftTeams')
 
@@ -112,10 +118,31 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
+        $currentInstance = Get-CsPhoneNumberTenantConfiguration -ErrorAction Stop
         $setParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $setParameters.Remove('IsSingleInstance') | Out-Null
 
-        Set-CsPhoneNumberTenantConfiguration @setParameters | Out-Null
+        # Remove the block type first because Teams doesn't allow direct replacement
+        if ($setParameters.AssignmentBlockedForever)
+        {
+            if ($null -ne $currentInstance.AssignmentBlockedDays)
+            {
+                Remove-CsPhoneNumberTenantConfiguration -AssignmentBlockedDays | Out-Null
+            }
+        }
+        else
+        {
+            if ($null -ne $currentInstance.AssignmentBlockedForever -and ($setParameters.ContainsKey('AssignmentBlockedForever') -or $setParameters.ContainsKey('AssignmentBlockedDays')))
+            {
+                Remove-CsPhoneNumberTenantConfiguration -AssignmentBlockedForever | Out-Null
+            }
+            $setParameters.Remove('AssignmentBlockedForever') | Out-Null
+        }
+
+        if ($setParameters.Count -gt 0)
+        {
+            Set-CsPhoneNumberTenantConfiguration @setParameters | Out-Null
+        }
     }
 
     [bool] Test()

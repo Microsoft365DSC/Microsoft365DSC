@@ -78,7 +78,7 @@ class SPOStorageEntity : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for SPO Storage Entity for $($this.Key)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Storage Entity with Key {$($this.Key)}"
 
         try
         {
@@ -107,7 +107,7 @@ class SPOStorageEntity : M365DSCResourceBase
                 ## so checking key
                 if ($null -eq $Entity.Key)
                 {
-                    Write-Verbose -Message "No storage entity found for $($this.Key)"
+                    Write-Verbose -Message "Could not find the SharePoint Online Storage Entity with Key {$($this.Key)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -116,7 +116,7 @@ class SPOStorageEntity : M365DSCResourceBase
                 $Entity = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found storage entity $($Entity.Key)"
+            Write-Verbose -Message "Found the SharePoint Online Storage Entity with Key {$($this.Key)}"
 
             $result = @{
                 Key         = $Entity.Key
@@ -146,7 +146,7 @@ class SPOStorageEntity : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for SPO Storage Entity for $($this.Key)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Storage Entity with Key {$($this.Key)}"
 
         Confirm-M365DSCDependencies
 

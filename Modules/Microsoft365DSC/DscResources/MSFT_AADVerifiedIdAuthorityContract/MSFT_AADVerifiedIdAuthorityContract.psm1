@@ -79,7 +79,7 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Verified Id Authority Contract with Name {$($this.Name)} for Authority with Linked Domain Url {$($this.linkedDomainUrl)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
         try
         {
@@ -101,13 +101,13 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
             else
             {
                 $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-                $response = $this.InvokeVerifiedIdWebRequest($uri, 'GET')
+                $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
                 $authorities = $response.value
                 if ($null -eq $authorities)
                 {
                     return $this.AsResult($nullResult)
                 }
-                $authority = $this.GetVerifiedIdAuthorityObject(($authorities | Where-Object -FilterScript { $_.didModel.linkedDomainUrls[0] -eq $this.linkedDomainUrl }))
+                $authority = Get-M365DSCVerifiedIdAuthorityValue -Authority ($authorities | Where-Object -FilterScript { $_.didModel.linkedDomainUrls[0] -eq $this.linkedDomainUrl })
 
                 if ($null -eq $authority)
                 {
@@ -115,7 +115,7 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
                 }
 
                 $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($authority.Id)/contracts"
-                $response = $this.InvokeVerifiedIdWebRequest($uri, 'GET')
+                $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
                 $contracts = $response.value
             }
             if ($null -eq $contracts)
@@ -129,6 +129,7 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
             $results = @{
                 id              = $contract.id
                 name            = $contract.name
@@ -157,6 +158,8 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
         Confirm-M365DSCDependencies
 
@@ -190,24 +193,25 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-            $response = $this.InvokeVerifiedIdWebRequest($uri, 'GET')
+            $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
             $authorities = $response.value
-            $authority = $this.GetVerifiedIdAuthorityObject(($authorities | Where-Object -FilterScript { $_.didModel.linkedDomainUrls[0] -eq $this.linkedDomainUrl }))
+            $authority = Get-M365DSCVerifiedIdAuthorityValue -Authority ($authorities | Where-Object -FilterScript { $_.didModel.linkedDomainUrls[0] -eq $this.linkedDomainUrl })
 
-            Write-Verbose -Message "Creating an VerifiedId Authority Contract with Name {$($this.name)} for Authority Id $($authority.Id)"
+            Write-Verbose -Message "Creating the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
             $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($authority.Id)/contracts"
-            $null = $this.InvokeVerifiedIdWebRequest($uri, 'POST', $body)
+            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'POST' -Body $body
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating an VerifiedId Authority Contract with Name {$($this.name)} for Authority Id $($currentInstance.authorityId)"
+            Write-Verbose -Message "Updating the Entra ID Verified ID Authority Contract with Id {$($currentInstance.authorityId)}, linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
             $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($currentInstance.authorityId)/contracts/$($currentInstance.id)"
             $body.Remove('name') | Out-Null
-            $null = $this.InvokeVerifiedIdWebRequest($uri, 'PATCH', $body)
+            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'PATCH' -Body $body
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
             Write-Warning -Message 'Removal of Contracts is not supported'
         }
     }
@@ -237,14 +241,14 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
             $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-            $response = $this.InvokeVerifiedIdWebRequest($uri, 'GET')
+            $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
             [array] $authorities = $response.value
             [array] $this.ResourceCache['exportedInstances'] = $()
 
             foreach ($authority in $authorities)
             {
                 $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($authority.Id)/contracts"
-                $response = $this.InvokeVerifiedIdWebRequest($uri, 'GET')
+                $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
                 $contracts = $response.value
 
                 foreach ($contract in $contracts)
@@ -266,125 +270,14 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
                     if ($Results.Ensure -eq 'Present')
                     {
 
-                        if ($null -ne $Results.displays)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'displays'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractDisplayModel'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'logo'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractDisplayCredentialLogo'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'card'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractDisplayCard'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'consent'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractDisplayConsent'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'claims'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractDisplayClaims'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.displays `
-                                -CIMInstanceName 'AADVerifiedIdAuthorityContractDisplayModel' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.displays = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('displays') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.rules)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'rules'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractRulesModel'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'attestations'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractAttestations'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'vc'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractVcType'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'customStatusEndpoint'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractCustomStatusEndpoint'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'idTokenHints'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractAttestationValues'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'idTokens'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractAttestationValues'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'presentations'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractAttestationValues'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'selfIssued'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractAttestationValues'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'accessTokens'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractAttestationValues'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'mapping'
-                                    CimInstanceName = 'AADVerifiedIdAuthorityContractClaimMapping'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.rules`
-                                -CIMInstanceName 'AADVerifiedIdAuthorityContractRulesModel' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.rules = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('rules') | Out-Null
-                            }
-                        }
+                        $complexProperties = $this.ConvertComplexProperties($Results)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('displays', 'rules')
+                            -NoEscape $complexProperties
 
                         [void]$dscContent.Append($currentDSCBlock)
                         Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -458,66 +351,25 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
         {
             $ruleValues = @{}
             $attestations = @{}
-            if ($null -ne $Contract.rules.attestations.idTokenHints)
-            {
-                $idTokenHints = @()
-                foreach ($idTokenHint in $Contract.rules.attestations.idTokenHints)
-                {
-                    $mapping = @()
-                    foreach ($map in $idTokenHint.mapping)
-                    {
-                        $mapping += @{
-                            outputClaim = $map.outputClaim
-                            inputClaim  = $map.inputClaim
-                            required    = $map.required
-                            indexed     = $map.indexed
-                            type        = $map.type
-                        }
-                    }
-                    $idTokenHints += @{
-                        required       = $idTokenHint.required
-                        mapping        = $mapping
-                        trustedIssuers = $idTokenHint.trustedIssuers
-                    }
-                }
-                $attestations.Add('idTokenHints', $idTokenHints)
+            $attestationProperties = [ordered]@{
+                idTokenHints  = @('trustedIssuers')
+                idTokens      = @('configuration', 'clientId', 'redirectUri')
+                presentations = @('trustedIssuers', 'credentialType')
+                selfIssued    = @()
+                accessTokens  = @()
             }
-
-            if ($null -ne $Contract.rules.attestations.idTokens)
+            foreach ($attestationType in $attestationProperties.Keys)
             {
-                $idTokens = @()
-                foreach ($idToken in $Contract.rules.attestations.idTokens)
+                if ($null -eq $Contract.rules.attestations.$attestationType)
                 {
-                    $mapping = @()
-                    foreach ($map in $idToken.mapping)
-                    {
-                        $mapping += @{
-                            outputClaim = $map.outputClaim
-                            inputClaim  = $map.inputClaim
-                            required    = $map.required
-                            indexed     = $map.indexed
-                            type        = $map.type
-                        }
-                    }
-                    $idTokens += @{
-                        required      = $idToken.required
-                        mapping       = $mapping
-                        configuration = $idToken.configuration
-                        clientId      = $idToken.clientId
-                        redirectUri   = $idToken.redirectUri
-                        scopeValue    = $idToken.scope
-                    }
+                    continue
                 }
-                $attestations.Add('idTokens', $idTokens)
-            }
 
-            if ($null -ne $Contract.rules.attestations.presentations)
-            {
-                $presentations = @()
-                foreach ($presentation in $Contract.rules.attestations.presentations)
+                $attestationValues = @()
+                foreach ($attestation in $Contract.rules.attestations.$attestationType)
                 {
                     $mapping = @()
-                    foreach ($map in $presentation.mapping)
+                    foreach ($map in $attestation.mapping)
                     {
                         $mapping += @{
                             outputClaim = $map.outputClaim
@@ -527,62 +379,22 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
                             type        = $map.type
                         }
                     }
-                    $presentations += @{
-                        required       = $presentation.required
-                        mapping        = $mapping
-                        trustedIssuers = $presentation.trustedIssuers
-                        credentialType = $presentation.credentialType
-                    }
-                }
-                $attestations.Add('presentations', $presentations)
-            }
 
-            if ($null -ne $Contract.rules.attestations.selfIssued)
-            {
-                $mySelfIssueds = @()
-                foreach ($mySelfIssued in $Contract.rules.attestations.selfIssued)
-                {
-                    $mapping = @()
-                    foreach ($map in $mySelfIssued.mapping)
-                    {
-                        $mapping += @{
-                            outputClaim = $map.outputClaim
-                            inputClaim  = $map.inputClaim
-                            required    = $map.required
-                            indexed     = $map.indexed
-                            type        = $map.type
-                        }
-                    }
-                    $mySelfIssueds += @{
-                        required = $mySelfIssued.required
+                    $attestationValue = @{
+                        required = $attestation.required
                         mapping  = $mapping
                     }
-                }
-                $attestations.Add('selfIssued', $mySelfIssueds)
-            }
-
-            if ($null -ne $Contract.rules.attestations.accessTokens)
-            {
-                $accessTokenValues = @()
-                foreach ($accessToken in $Contract.rules.attestations.accessTokens)
-                {
-                    $mapping = @()
-                    foreach ($map in $accessToken.mapping)
+                    foreach ($propertyName in $attestationProperties[$attestationType])
                     {
-                        $mapping += @{
-                            outputClaim = $map.outputClaim
-                            inputClaim  = $map.inputClaim
-                            required    = $map.required
-                            indexed     = $map.indexed
-                            type        = $map.type
-                        }
+                        $attestationValue.Add($propertyName, $attestation.$propertyName)
                     }
-                    $accessTokenValues += @{
-                        required = $accessToken.required
-                        mapping  = $mapping
+                    if ($attestationType -eq 'idTokens')
+                    {
+                        $attestationValue.Add('scopeValue', $attestation.scope)
                     }
+                    $attestationValues += $attestationValue
                 }
-                $attestations.Add('accessTokens', $accessTokenValues)
+                $attestations.Add($attestationType, $attestationValues)
             }
 
             $ruleValues.Add('attestations', $attestations)
@@ -595,66 +407,6 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
         }
 
         return $values
-    }
-
-    hidden [System.Collections.Hashtable] GetVerifiedIdAuthorityObject([System.Object] $Authority)
-    {
-        if ($null -eq $Authority)
-        {
-            return $null
-        }
-
-        Write-Verbose -Message "Retrieving values for authority {$($Authority.didModel.linkedDomainUrls[0])}"
-        $did = ($Authority.didModel.did -split ':')[1]
-        $values = @{
-            Id              = $Authority.Id
-            Name            = $Authority.Name
-            LinkedDomainUrl = $Authority.didModel.linkedDomainUrls[0]
-            DidMethod       = $did
-        }
-        if ($null -ne $Authority.KeyVaultMetadata)
-        {
-            $KeyVaultMetadata = @{
-                SubscriptionId = $Authority.KeyVaultMetadata.SubscriptionId
-                ResourceGroup  = $Authority.KeyVaultMetadata.ResourceGroup
-                ResourceName   = $Authority.KeyVaultMetadata.ResourceName
-                ResourceUrl    = $Authority.KeyVaultMetadata.ResourceUrl
-            }
-
-            $values.Add('KeyVaultMetadata', $KeyVaultMetadata)
-        }
-        return $values
-    }
-
-    hidden [System.Object] InvokeVerifiedIdWebRequest([System.String] $Uri, [System.String] $Method)
-    {
-        return $this.InvokeVerifiedIdWebRequest($Uri, $Method, $null)
-    }
-
-    hidden [System.Object] InvokeVerifiedIdWebRequest([System.String] $Uri, [System.String] $Method, [System.Collections.Hashtable] $Body)
-    {
-        $headers = @{
-            Authorization  = (Get-MSCloudLoginConnectionProfile -Workload AdminAPI).AccessToken
-            'Content-Type' = 'application/json'
-        }
-
-        $response = $null
-        if ($Method -eq 'PATCH' -or $Method -eq 'POST')
-        {
-            $BodyJson = $Body | ConvertTo-Json -Depth 10
-            $response = Invoke-WebRequest -Method $Method -Uri $Uri -Headers $headers -Body $BodyJson -UseBasicParsing
-        }
-        else
-        {
-            $response = Invoke-WebRequest -Method $Method -Uri $Uri -Headers $headers -UseBasicParsing
-        }
-
-        if ($Method -eq 'DELETE')
-        {
-            return $null
-        }
-        $result = ConvertFrom-Json $response.Content
-        return $result
     }
 }
 

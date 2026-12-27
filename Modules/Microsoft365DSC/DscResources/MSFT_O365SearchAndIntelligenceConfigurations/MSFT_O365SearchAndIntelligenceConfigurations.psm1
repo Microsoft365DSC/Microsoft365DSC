@@ -71,7 +71,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the O365 Search and Intelligence Configurations'
+        Write-Verbose -Message 'Getting configuration of the Microsoft 365 Search and Intelligence Configurations'
 
         try
         {
@@ -126,6 +126,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             $MeetingInsightsResponse = Invoke-M365DSCCommand -ScriptBlock { Get-MeetingInsightsSettings }
             $MeetingInsightsValue = [Boolean]::Parse($MeetingInsightsResponse.Split(':')[1].Trim())
 
+            Write-Verbose -Message 'Found the Microsoft 365 Search and Intelligence Configurations'
             $result = @{
                 IsSingleInstance                       = 'Yes'
                 ItemInsightsIsEnabledInOrganization    = $ItemInsights.IsEnabledInOrganization
@@ -154,7 +155,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the O365 Search and Intelligence Configurations'
+        Write-Verbose -Message 'Setting configuration of the Microsoft 365 Search and Intelligence Configurations'
 
         Confirm-M365DSCDependencies
 
@@ -176,16 +177,13 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
         if ($this.GetBoundParameters().ContainsKey('ItemInsightsDisabledForGroup'))
         {
             $disabledForGroupValue = $null
-            try
+            if (-not [System.String]::IsNullOrEmpty($this.ItemInsightsDisabledForGroup))
             {
-                $group = Get-MgGroup -Filter "DisplayName eq '$($this.ItemInsightsDisabledForGroup -replace "'", "''")'"
-                $disabledForGroupValue = $group.Id
-            }
-            catch
-            {
-                $this.LogError($_, 'Error retrieving data getting group')
-
-                throw
+                $disabledForGroupValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.ItemInsightsDisabledForGroup
+                if ($null -eq $disabledForGroupValue)
+                {
+                    throw "Could not resolve the group {$($this.ItemInsightsDisabledForGroup)} in ItemInsightsDisabledForGroup."
+                }
             }
             $ItemInsightsUpdateParams.Add('DisabledForGroup', $disabledForGroupValue)
         }
@@ -200,16 +198,13 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
         if ($this.GetBoundParameters().ContainsKey('PersonInsightsDisabledForGroup'))
         {
             $disabledForGroupValue = $null
-            try
+            if (-not [System.String]::IsNullOrEmpty($this.PersonInsightsDisabledForGroup))
             {
-                $group = Get-MgGroup -Filter "DisplayName eq '$($this.PersonInsightsDisabledForGroup -replace "'", "''")'"
-                $disabledForGroupValue = $group.Id
-            }
-            catch
-            {
-                $this.LogError($_, 'Error retrieving data getting group')
-
-                throw
+                $disabledForGroupValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.PersonInsightsDisabledForGroup
+                if ($null -eq $disabledForGroupValue)
+                {
+                    throw "Could not resolve the group {$($this.PersonInsightsDisabledForGroup)} in PersonInsightsDisabledForGroup."
+                }
             }
             $PersonInsightsUpdateParams.Add('DisabledForGroup', $disabledForGroupValue)
         }

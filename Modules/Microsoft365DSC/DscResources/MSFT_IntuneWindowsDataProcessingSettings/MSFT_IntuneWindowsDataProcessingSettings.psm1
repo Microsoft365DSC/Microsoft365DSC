@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsDataProcessingSettings : M365DSCResourceBase
+class IntuneWindowsDataProcessingSettings : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]
@@ -78,6 +78,7 @@ class IntuneWindowsDataProcessingSettings : M365DSCResourceBase
 
             $settings = Invoke-M365DSCGraphRequest -Method GET -Uri '/beta/deviceManagement/dataProcessorServiceForWindowsFeaturesOnboarding'
 
+            Write-Verbose -Message 'Found the Intune Windows Data Processing Settings'
             $results = @{
                 IsSingleInstance                                 = 'Yes'
                 AreDataProcessorServiceForWindowsFeaturesEnabled = $settings.areDataProcessorServiceForWindowsFeaturesEnabled
@@ -102,7 +103,7 @@ class IntuneWindowsDataProcessingSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Intune Windows Data Processing Settings'
+        Write-Verbose -Message 'Setting configuration of the Intune Windows Data Processing Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 
@@ -159,16 +160,8 @@ class IntuneWindowsDataProcessingSettings : M365DSCResourceBase
         }
         catch
         {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
+            if (-not $this.SkipFailedExport($_))
             {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
                 throw
             }
         }

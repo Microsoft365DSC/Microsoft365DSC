@@ -33,6 +33,7 @@ Configuration Example {
             BusinessPhones                       = @("+1 425 555 0100")
             Street                               = "1 Contoso Plaza"
             City                                 = "Redmond"
+            DefaultUsageLocation                 = "US"
             State                                = "WA"
             PostalCode                           = "98052"
             PreferredLanguage                    = "en"

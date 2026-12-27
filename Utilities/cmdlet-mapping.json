@@ -97,6 +97,39 @@
       }
     ]
   },
+  "Get-MgBetaAdminPeopleNamePronunciation": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/people/namePronunciation",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaAdminPeoplePhotoUpdateSetting": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/people/photoUpdateSettings",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaAdminPeoplePronoun": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/people/pronouns",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaAdminReportSetting": {
     "SourceModule": "Microsoft.Graph.Beta.Reports",
     "ApiVersion": "beta",
@@ -1921,6 +1954,22 @@
       }
     ]
   },
+  "Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/identityGovernance/roleManagementAlerts/alertConfigurations/{unifiedRoleManagementAlertConfiguration-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/identityGovernance/roleManagementAlerts/alertConfigurations",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaIdentityProvider": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
     "ApiVersion": "beta",
@@ -1949,6 +1998,38 @@
       {
         "Method": "GET",
         "URI": "/identity/userFlowAttributes",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaNetworkAccessCloudFirewallPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/cloudFirewallPolicies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaNetworkAccessCloudFirewallPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules",
         "ApiVersion": "beta"
       }
     ]
@@ -2103,6 +2184,38 @@
       }
     ]
   },
+  "Get-MgBetaNetworkAccessThreatIntelligencePolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/threatIntelligencePolicies/{threatIntelligencePolicy-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/threatIntelligencePolicies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaNetworkAccessThreatIntelligencePolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/threatIntelligencePolicies/{threatIntelligencePolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/threatIntelligencePolicies/{threatIntelligencePolicy-id}/policyRules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaOnPremisePublishingProfileConnectorGroup": {
     "SourceModule": "Microsoft.Graph.Beta.Applications",
     "ApiVersion": "beta",
@@ -2169,6 +2282,102 @@
       {
         "Method": "GET",
         "URI": "/organization/{organization-id}/settings/peopleInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaPlaceAsBuilding": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/building",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/building",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaPlaceAsDesk": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/desk",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/desk",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaPlaceAsFloor": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/floor",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/floor",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaPlaceAsRoom": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/room",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/room",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaPlaceAsSection": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/section",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/section",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaPlaceAsWorkspace": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/places/{place-id}/workspace",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/places/workspace",
         "ApiVersion": "beta"
       }
     ]
@@ -2962,6 +3171,38 @@
       }
     ]
   },
+  "Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities/{certificateAuthorityDetail-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Get-MgDirectoryRole": {
     "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
     "ApiVersion": "v1.0",
@@ -3071,6 +3312,22 @@
       {
         "Method": "GET",
         "URI": "/groups/{group-id}/planner/plans/{plannerPlan-id}/tasks",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Get-MgOrganizationBrandingLocalization": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
+        "ApiVersion": "v1.0"
+      },
+      {
+        "Method": "GET",
+        "URI": "/organization/{organization-id}/branding/localizations",
         "ApiVersion": "v1.0"
       }
     ]
@@ -4129,6 +4386,28 @@
       }
     ]
   },
+  "New-MgBetaNetworkAccessCloudFirewallPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/networkAccess/cloudFirewallPolicies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaNetworkAccessCloudFirewallPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaNetworkAccessConnectivityRemoteNetwork": {
     "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
     "ApiVersion": "beta",
@@ -4195,6 +4474,28 @@
       }
     ]
   },
+  "New-MgBetaNetworkAccessThreatIntelligencePolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/networkAccess/threatIntelligencePolicies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaNetworkAccessThreatIntelligencePolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/networkAccess/threatIntelligencePolicies/{threatIntelligencePolicy-id}/policyRules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaOnPremisePublishingProfileConnectorGroup": {
     "SourceModule": "Microsoft.Graph.Beta.Applications",
     "ApiVersion": "beta",
@@ -4213,6 +4514,17 @@
       {
         "Method": "POST",
         "URI": "/organization/{organization-id}/certificateBasedAuthConfiguration",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaPlace": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/places",
         "ApiVersion": "beta"
       }
     ]
@@ -4547,6 +4859,28 @@
       }
     ]
   },
+  "New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "New-MgDirectoryRole": {
     "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
     "ApiVersion": "v1.0",
@@ -4598,6 +4932,17 @@
       {
         "Method": "POST",
         "URI": "/groups/{group-id}/owners/$ref",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "New-MgOrganizationBrandingLocalization": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/organization/{organization-id}/branding/localizations",
         "ApiVersion": "v1.0"
       }
     ]
@@ -5482,6 +5827,28 @@
       }
     ]
   },
+  "Remove-MgBetaNetworkAccessCloudFirewallPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaNetworkAccessCloudFirewallPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Remove-MgBetaNetworkAccessConnectivityRemoteNetwork": {
     "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
     "ApiVersion": "beta",
@@ -5548,6 +5915,28 @@
       }
     ]
   },
+  "Remove-MgBetaNetworkAccessThreatIntelligencePolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/networkAccess/threatIntelligencePolicies/{threatIntelligencePolicy-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaNetworkAccessThreatIntelligencePolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/networkAccess/threatIntelligencePolicies/{threatIntelligencePolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Remove-MgBetaOnPremisePublishingProfileConnectorGroup": {
     "SourceModule": "Microsoft.Graph.Beta.Applications",
     "ApiVersion": "beta",
@@ -5566,6 +5955,17 @@
       {
         "Method": "DELETE",
         "URI": "/organization/{organization-id}/certificateBasedAuthConfiguration/{certificateBasedAuthConfiguration-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaPlace": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/places/{place-id}",
         "ApiVersion": "beta"
       }
     ]
@@ -5878,6 +6278,28 @@
       }
     ]
   },
+  "Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities/{certificateAuthorityDetail-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Remove-MgGroup": {
     "SourceModule": "Microsoft.Graph.Groups",
     "ApiVersion": "v1.0",
@@ -5918,6 +6340,17 @@
       {
         "Method": "DELETE",
         "URI": "/groups/{group-id}/owners/{directoryObject-id}/$ref",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Remove-MgOrganizationBrandingLocalization": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
         "ApiVersion": "v1.0"
       }
     ]
@@ -6106,6 +6539,39 @@
         "Method": "PATCH",
         "URI": "/applications/{application-id}/federatedIdentityCredentials/{federatedIdentityCredential-id}",
         "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgBetaAdminPeopleNamePronunciation": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/people/namePronunciation",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaAdminPeoplePhotoUpdateSetting": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/people/photoUpdateSettings",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaAdminPeoplePronoun": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/people/pronouns",
+        "ApiVersion": "beta"
       }
     ]
   },
@@ -6791,6 +7257,17 @@
       }
     ]
   },
+  "Update-MgBetaIdentityGovernanceRoleManagementAlertConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/identityGovernance/roleManagementAlerts/alertConfigurations/{unifiedRoleManagementAlertConfiguration-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Update-MgBetaIdentityProvider": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
     "ApiVersion": "beta",
@@ -6809,6 +7286,28 @@
       {
         "Method": "PATCH",
         "URI": "/identity/userFlowAttributes/{identityUserFlowAttribute-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaNetworkAccessCloudFirewallPolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaNetworkAccessCloudFirewallPolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/cloudFirewallPolicies/{cloudFirewallPolicy-id}/policyRules/{policyRule-id}",
         "ApiVersion": "beta"
       }
     ]
@@ -6879,6 +7378,28 @@
       }
     ]
   },
+  "Update-MgBetaNetworkAccessThreatIntelligencePolicy": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/threatIntelligencePolicies/{threatIntelligencePolicy-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaNetworkAccessThreatIntelligencePolicyRule": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/threatIntelligencePolicies/{threatIntelligencePolicy-id}/policyRules/{policyRule-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Update-MgBetaOnPremisePublishingProfileConnectorGroup": {
     "SourceModule": "Microsoft.Graph.Beta.Applications",
     "ApiVersion": "beta",
@@ -6919,6 +7440,17 @@
       {
         "Method": "PATCH",
         "URI": "/organization/{organization-id}/settings/peopleInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaPlace": {
+    "SourceModule": "Microsoft.Graph.Beta.Calendar",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/places/{place-id}",
         "ApiVersion": "beta"
       }
     ]
@@ -7297,6 +7829,28 @@
       }
     ]
   },
+  "Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/{certificateBasedAuthPki-id}/certificateAuthorities/{certificateAuthorityDetail-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Update-MgGroupLifecyclePolicy": {
     "SourceModule": "Microsoft.Graph.Groups",
     "ApiVersion": "v1.0",
@@ -7304,6 +7858,17 @@
       {
         "Method": "PATCH",
         "URI": "/groupLifecyclePolicies/{groupLifecyclePolicy-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgOrganizationBrandingLocalization": {
+    "SourceModule": "Microsoft.Graph.Identity.DirectoryManagement",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
         "ApiVersion": "v1.0"
       }
     ]

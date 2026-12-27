@@ -77,7 +77,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
     [System.String[]] $SkypeLocationException
 
     [DscProperty()]
-    [System.ComponentModel.Description('The TeamsChannelLocation parameter specifies the Teams Channel to include in the policy.')]
+    [System.ComponentModel.Description('The TeamsChannelLocation parameter specifies the Teams Channel to include in the policy. If the service refuses a new policy, use SCAppRetentionCompliancePolicy with the application Group:MicrosoftTeams.')]
     [System.String[]] $TeamsChannelLocation
 
     [DscProperty()]
@@ -85,7 +85,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
     [System.String[]] $TeamsChannelLocationException
 
     [DscProperty()]
-    [System.ComponentModel.Description('The TeamsChatLocation parameter specifies the Teams Chat to include in the policy.')]
+    [System.ComponentModel.Description('The TeamsChatLocation parameter specifies the Teams Chat to include in the policy. If the service refuses a new policy, use SCAppRetentionCompliancePolicy with the application User:TeamsChatUserInteractions.')]
     [System.String[]] $TeamsChatLocation
 
     [DscProperty()]
@@ -133,7 +133,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of RetentionCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Retention Compliance Policy with Name {$($this.Name)}"
 
         try
         {
@@ -152,7 +152,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
 
                 if ($null -eq $PolicyObject -or $PolicyObject.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "RetentionCompliancePolicy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Retention Compliance Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -161,117 +161,37 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
                 $PolicyObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing RetentionCompliancePolicy $($this.Name)"
+            Write-Verbose -Message "Found the Purview Retention Compliance Policy with Name {$($this.Name)}"
 
+            $result = @{
+                Ensure               = 'Present'
+                Name                 = $PolicyObject.Name
+                Comment              = $PolicyObject.Comment
+                Enabled              = $PolicyObject.Enabled
+                RestrictiveRetention = $PolicyObject.RestrictiveRetention
+            }
+
+            $locationNames = $this.GetLocationNames()
             if ($PolicyObject.TeamsPolicy)
             {
-                $result = @{
-                    Ensure                        = 'Present'
-                    Name                          = $PolicyObject.Name
-                    Comment                       = $PolicyObject.Comment
-                    Enabled                       = $PolicyObject.Enabled
-                    RestrictiveRetention          = $PolicyObject.RestrictiveRetention
-                    TeamsChannelLocation          = @()
-                    TeamsChannelLocationException = @()
-                    TeamsChatLocation             = @()
-                    TeamsChatLocationException    = @()
-                }
-
-                if ($PolicyObject.TeamsChannelLocation.Count -gt 0)
-                {
-                    $result.TeamsChannelLocation = [array]$PolicyObject.TeamsChannelLocation.Name
-                }
-                if ($PolicyObject.TeamsChatLocation.Count -gt 0)
-                {
-                    $result.TeamsChatLocation = [array]$PolicyObject.TeamsChatLocation.Name
-                }
-                if ($PolicyObject.TeamsChannelLocationException.Count -gt 0)
-                {
-                    $result.TeamsChannelLocationException = [array]$PolicyObject.TeamsChannelLocationException.Name
-                }
-                if ($PolicyObject.TeamsChatLocationException.Count -gt 0)
-                {
-                    $result.TeamsChatLocationException = [array]$PolicyObject.TeamsChatLocationException.Name
-                }
+                $locationNames = $this.GetTeamsLocationNames()
             }
             else
             {
-                $result = @{
-                    Ensure                       = 'Present'
-                    Name                         = $PolicyObject.Name
-                    AdaptiveScopeLocation        = $null
-                    Applications                 = $null
-                    Comment                      = $PolicyObject.Comment
-                    Enabled                      = $PolicyObject.Enabled
-                    ExchangeLocation             = @()
-                    ExchangeLocationException    = @()
-                    ModernGroupLocation          = @()
-                    ModernGroupLocationException = @()
-                    OneDriveLocation             = @()
-                    OneDriveLocationException    = @()
-                    PublicFolderLocation         = @()
-                    RestrictiveRetention         = $PolicyObject.RestrictiveRetention
-                    SharePointLocation           = @()
-                    SharePointLocationException  = @()
-                    SkypeLocation                = @()
-                    SkypeLocationException       = @()
-                }
-
                 if ($PolicyObject.AdaptiveScopeLocation.Count -gt 0)
                 {
-                    $result.AdaptiveScopeLocation = [array]$PolicyObject.AdaptiveScopeLocation.Name
+                    $result.AdaptiveScopeLocation = [System.String[]]$PolicyObject.AdaptiveScopeLocation.Name
                 }
                 if ($PolicyObject.Applications.Count -gt 0)
                 {
                     $result.Applications = [System.String[]]$PolicyObject.Applications
                 }
-                if ($PolicyObject.ExchangeLocation.Count -gt 0)
-                {
-                    $result.ExchangeLocation = [array]$PolicyObject.ExchangeLocation.Name
-                }
-                if ($PolicyObject.ModernGroupLocation.Count -gt 0)
-                {
-                    $result.ModernGroupLocation = [array]$PolicyObject.ModernGroupLocation.Name
-                }
-                if ($PolicyObject.OneDriveLocation.Count -gt 0)
-                {
-                    $result.OneDriveLocation = [array]$PolicyObject.OneDriveLocation.Name
-                }
-                if ($PolicyObject.PublicFolderLocation.Count -gt 0)
-                {
-                    $result.PublicFolderLocation = [array]$PolicyObject.PublicFolderLocation.Name
-                }
-                if ($PolicyObject.SharePointLocation.Count -gt 0)
-                {
-                    $result.SharePointLocation = [array]$PolicyObject.SharePointLocation.Name
-                }
-                if ($PolicyObject.SkypeLocation.Count -gt 0)
-                {
-                    $result.SkypeLocation = [array]$PolicyObject.SkypeLocation.Name
-                }
-                if ($PolicyObject.ExchangeLocationException.Count -gt 0)
-                {
-                    $result.ExchangeLocationException = [array]$PolicyObject.ExchangeLocationException.Name
-                }
-                if ($PolicyObject.ModernGroupLocationException.Count -gt 0)
-                {
-                    $result.ModernGroupLocationException = [array]$PolicyObject.ModernGroupLocationException.Name
-                }
-                if ($PolicyObject.OneDriveLocationException.Count -gt 0)
-                {
-                    $result.OneDriveLocationException = [array]$PolicyObject.OneDriveLocationException.Name
-                }
-                if ($PolicyObject.SharePointLocationException.Count -gt 0)
-                {
-                    $result.SharePointLocationException = [array]$PolicyObject.SharePointLocationException.Name
-                }
-                if ($PolicyObject.SkypeLocationException.Count -gt 0)
-                {
-                    $result.SkypeLocationException = [array]$PolicyObject.SkypeLocationException.Name
-                }
+            }
+            foreach ($locationName in $locationNames)
+            {
+                $result.Add($locationName, (Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.$locationName.Name -ElementType ([System.String])))
             }
 
-            Write-Verbose -Message "Found RetentionCompliancePolicy $($this.Name)"
             return $this.AsResult($result)
         }
         catch
@@ -311,7 +231,7 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             throw 'Skype Location must be a any value that uniquely identifies the user.Ex Name, email address, GUID'
         }
 
-        Write-Verbose -Message "Setting configuration of RetentionCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Retention Compliance Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -338,255 +258,15 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
 
             if ($CurrentPolicy.Ensure -eq 'Present')
             {
+                $locationNames = $this.GetLocationNames()
                 if ($isAdaptive)
                 {
-                    $ToBeRemoved = $CurrentPolicy.AdaptiveScopeLocation | `
-                            Where-Object { $this.AdaptiveScopeLocation -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveAdaptiveScopeLocation', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.AdaptiveScopeLocation | `
-                            Where-Object { $CurrentPolicy.AdaptiveScopeLocation -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddAdaptiveScopeLocation', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('AdaptiveScopeLocation')
+                    $locationNames += 'AdaptiveScopeLocation'
                 }
-
-                # Exchange Location is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.ExchangeLocation -or `
-                        $null -ne $this.ExchangeLocation)
-                {
-                    $ToBeRemoved = $CurrentPolicy.ExchangeLocation | `
-                            Where-Object { $this.ExchangeLocation -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveExchangeLocation', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.ExchangeLocation | `
-                            Where-Object { $CurrentPolicy.ExchangeLocation -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddExchangeLocation', $ToBeAdded)
-                    }
-
-                    $CreationParams.Remove('ExchangeLocation')
-                }
-
-                # Exchange Location Exception is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.ExchangeLocationException -or `
-                        $null -ne $this.ExchangeLocationException)
-                {
-                    $ToBeRemoved = $CurrentPolicy.ExchangeLocationException | `
-                            Where-Object { $this.ExchangeLocationException -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveExchangeLocationException', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.ExchangeLocationException | `
-                            Where-Object { $CurrentPolicy.ExchangeLocationException -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddExchangeLocationException', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('ExchangeLocationException')
-                }
-
-                # Modern Group Location is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.ModernGroupLocation -or `
-                        $null -ne $this.ModernGroupLocation)
-                {
-                    $ToBeRemoved = $CurrentPolicy.ModernGroupLocation | `
-                            Where-Object { $this.ModernGroupLocation -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveModernGroupLocation', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.ModernGroupLocation | `
-                            Where-Object { $CurrentPolicy.ModernGroupLocation -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddModernGroupLocation', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('ModernGroupLocation')
-                }
-
-                # Modern Group Location Exception is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.ModernGroupLocationException -or `
-                        $null -ne $this.ModernGroupLocationException)
-                {
-                    $ToBeRemoved = $CurrentPolicy.ModernGroupLocationException | `
-                            Where-Object { $this.ModernGroupLocationException -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveModernGroupLocationException', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.ModernGroupLocationException | `
-                            Where-Object { $CurrentPolicy.ModernGroupLocationException -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddModernGroupLocationException', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('ModernGroupLocationException')
-                }
-
-                # OneDrive Location is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.OneDriveLocation -or `
-                        $null -ne $this.OneDriveLocation)
-                {
-                    $ToBeRemoved = $CurrentPolicy.OneDriveLocation | `
-                            Where-Object { $this.OneDriveLocation -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveOneDriveLocation', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.OneDriveLocation | `
-                            Where-Object { $CurrentPolicy.OneDriveLocation -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddOneDriveLocation', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('OneDriveLocation')
-                }
-
-                # OneDrive Location Exception is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.OneDriveLocationException -or `
-                        $null -ne $this.OneDriveLocationException)
-                {
-                    $ToBeRemoved = $CurrentPolicy.OneDriveLocationException | `
-                            Where-Object { $this.OneDriveLocationException -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveOneDriveLocationException', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.OneDriveLocationException | `
-                            Where-Object { $CurrentPolicy.OneDriveLocationException -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddOneDriveLocationException', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('OneDriveLocationException')
-                }
-
-                # Public Folder Location is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.PublicFolderLocation -or `
-                        $null -ne $this.PublicFolderLocation)
-                {
-                    $ToBeRemoved = $CurrentPolicy.PublicFolderLocation | `
-                            Where-Object { $this.PublicFolderLocation -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemovePublicFolderLocation', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.PublicFolderLocation | `
-                            Where-Object { $CurrentPolicy.PublicFolderLocation -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddPublicFolderLocation', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('PublicFolderLocation')
-                }
-
-                # SharePoint Location is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.SharePointLocation -or `
-                        $null -ne $this.SharePointLocation)
-                {
-                    $ToBeRemoved = $CurrentPolicy.SharePointLocation | `
-                            Where-Object { $this.SharePointLocation -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveSharePointLocation', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.SharePointLocation | `
-                            Where-Object { $CurrentPolicy.SharePointLocation -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddSharePointLocation', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('SharePointLocation')
-                }
-
-                # SharePoint Location Exception is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.SharePointLocationException -or `
-                        $null -ne $this.SharePointLocationException)
-                {
-                    $ToBeRemoved = $CurrentPolicy.SharePointLocationException | `
-                            Where-Object { $this.SharePointLocationException -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveSharePointLocationException', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.SharePointLocationException | `
-                            Where-Object { $CurrentPolicy.SharePointLocationException -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddSharePointLocationException', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('SharePointLocationException')
-                }
-
-                # Skype Location is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.SkypeLocation -or `
-                        $null -ne $this.SkypeLocation)
-                {
-                    $ToBeRemoved = $CurrentPolicy.SkypeLocation | `
-                            Where-Object { $this.SkypeLocation -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveSkypeLocation', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.SkypeLocation | `
-                            Where-Object { $CurrentPolicy.SkypeLocation -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddSkypeLocation', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('SkypeLocation')
-                }
-
-                # Skype Location Exception is specified or already existing, we need to determine
-                # the delta.
-                if ($null -ne $CurrentPolicy.SkypeLocationException -or `
-                        $null -ne $this.SkypeLocationException)
-                {
-                    $ToBeRemoved = $CurrentPolicy.SkypeLocationException | `
-                            Where-Object { $this.SkypeLocationException -notcontains $_ }
-                    if ($null -ne $ToBeRemoved)
-                    {
-                        $CreationParams.Add('RemoveSkypeLocationException', $ToBeRemoved)
-                    }
-
-                    $ToBeAdded = $this.SkypeLocationException | `
-                            Where-Object { $CurrentPolicy.SkypeLocationException -notcontains $_ }
-                    if ($null -ne $ToBeAdded)
-                    {
-                        $CreationParams.Add('AddSkypeLocationException', $ToBeAdded)
-                    }
-                    $CreationParams.Remove('SkypeLocationException')
-                }
+                Update-M365DSCLocationParameter -Parameters $CreationParams `
+                    -CurrentValues $CurrentPolicy `
+                    -DesiredValues $this `
+                    -LocationNames $locationNames
             }
         }
         else
@@ -594,124 +274,33 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
             $isTeamsBased = $true
             Write-Verbose -Message "Policy $($this.Name) is a Teams Policy"
             $CreationParams = @{
-                Identity             = $this.Name
-                Comment              = $this.Comment
-                Enabled              = $this.Enabled
-                RestrictiveRetention = $this.RestrictiveRetention
+                Identity = $this.Name
             }
 
-            if ($null -ne $this.TeamsChannelLocation)
+            foreach ($propertyName in @('Comment', 'Enabled', 'RestrictiveRetention') + $this.GetTeamsLocationNames())
             {
-                $CreationParams.Add('TeamsChannelLocation', $this.TeamsChannelLocation)
-            }
-            if ($null -ne $this.TeamsChannelLocationException)
-            {
-                $CreationParams.Add('TeamsChannelLocationException', $this.TeamsChannelLocationException)
-            }
-            if ($null -ne $this.TeamsChatLocation)
-            {
-                $CreationParams.Add('TeamsChatLocation', $this.TeamsChatLocation)
-            }
-            if ($null -ne $this.TeamsChatLocationException)
-            {
-                $CreationParams.Add('TeamsChatLocationException', $this.TeamsChatLocationException)
-            }
-
-            # Teams Chat Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.TeamsChatLocation -or `
-                    $null -ne $this.TeamsChatLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.TeamsChatLocation | `
-                        Where-Object { $this.TeamsChatLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
+                if ($null -ne $this.$propertyName)
                 {
-                    Write-Verbose -Message 'Adding the RemoveTeamsChatLocation property.'
-                    $CreationParams.Add('RemoveTeamsChatLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.TeamsChatLocation | `
-                        Where-Object { $CurrentPolicy.TeamsChatLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    Write-Verbose -Message 'Adding the AddTeamsChatLocation property.'
-                    $CreationParams.Add('AddTeamsChatLocation', $ToBeAdded)
+                    $CreationParams.Add($propertyName, $this.$propertyName)
                 }
             }
 
-            # Teams Chat Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.TeamsChatLocationException -or `
-                    $null -ne $this.TeamsChatLocationException)
+            if ($CurrentPolicy.Ensure -eq 'Present')
             {
-                $ToBeRemoved = $CurrentPolicy.TeamsChatLocationException | `
-                        Where-Object { $this.TeamsChatLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    Write-Verbose -Message 'Adding the RemoveTeamsChatLocationException property.'
-                    $CreationParams.Add('RemoveTeamsChatLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.TeamsChatLocationException | `
-                        Where-Object { $CurrentPolicy.TeamsChatLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    Write-Verbose -Message 'Adding the AddTeamsChatLocationException property.'
-                    $CreationParams.Add('AddTeamsChatLocationException', $ToBeAdded)
-                }
-            }
-
-            # Teams Channel Location is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.TeamsChannelLocation -or `
-                    $null -ne $this.TeamsChannelLocation)
-            {
-                $ToBeRemoved = $CurrentPolicy.TeamsChannelLocation | `
-                        Where-Object { $this.TeamsChannelLocation -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    Write-Verbose -Message 'Adding the RemoveTeamsChannelLocation property.'
-                    $CreationParams.Add('RemoveTeamsChannelLocation', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.TeamsChannelLocation | `
-                        Where-Object { $CurrentPolicy.TeamsChannelLocation -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    Write-Verbose -Message 'Adding the AddTeamsChannelLocation property.'
-                    $CreationParams.Add('AddTeamsChannelLocation', $ToBeAdded)
-                }
-            }
-
-            # Teams Channel Location Exception is specified or already existing, we need to determine
-            # the delta.
-            if ($null -ne $CurrentPolicy.TeamsChannelLocationException -or `
-                    $null -ne $this.TeamsChannelLocationException)
-            {
-                $ToBeRemoved = $CurrentPolicy.TeamsChannelLocationException | `
-                        Where-Object { $this.TeamsChannelLocationException -notcontains $_ }
-                if ($null -ne $ToBeRemoved)
-                {
-                    Write-Verbose -Message 'Adding the RemoveTeamsChannelLocationException property.'
-                    $CreationParams.Add('RemoveTeamsChannelLocationException', $ToBeRemoved)
-                }
-
-                $ToBeAdded = $this.TeamsChannelLocationException | `
-                        Where-Object { $CurrentPolicy.TeamsChannelLocationException -notcontains $_ }
-                if ($null -ne $ToBeAdded)
-                {
-                    Write-Verbose -Message 'Adding the AddTeamsChannelLocationException property.'
-                    $CreationParams.Add('AddTeamsChannelLocationException', $ToBeAdded)
-                }
+                Update-M365DSCLocationParameter -Parameters $CreationParams `
+                    -CurrentValues $CurrentPolicy `
+                    -DesiredValues $this `
+                    -LocationNames $this.GetTeamsLocationNames()
             }
         }
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Retention Compliance Policy with Name {$($this.Name)}"
             $pendingPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-RetentionCompliancePolicy -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
             if ($null -ne $pendingPolicy -and "$($pendingPolicy.Mode)" -eq 'PendingDeletion')
             {
                 Write-Verbose -Message "Completing the pending deletion of the Retention Compliance Policy {$($this.Name)}"
-                $this.CompleteDeletion($pendingPolicy.Guid)
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionCompliancePolicy -Identity "$($pendingPolicy.Guid)" -ForceDeletion -Confirm:$false -ErrorAction Stop }
             }
 
             $CreationParams.Add('Name', $this.Name)
@@ -744,79 +333,21 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
-            # Remove Teams specific parameters
-            $CreationParams.Remove('TeamsChatLocationException') | Out-Null
-            $CreationParams.Remove('TeamsChannelLocationException') | Out-Null
-            $CreationParams.Remove('TeamsChannelLocation') | Out-Null
-            $CreationParams.Remove('TeamsChatLocation') | Out-Null
-
+            Write-Verbose -Message "Updating the Purview Retention Compliance Policy with Name {$($this.Name)}"
             if ($isTeamsBased)
             {
                 $CreationParams.Remove('RestrictiveRetention') | Out-Null
             }
 
-            Write-Verbose "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
-            $success = $false
-            $retries = 1
-            while (!$success -and $retries -le 10)
-            {
-                try
-                {
-                    Set-RetentionCompliancePolicy @CreationParams -Force -ErrorAction Stop
-                    $success = $true
-                }
-                catch
-                {
-                    if ($_.Exception.Message -like '*failed to be deployed*')
-                    {
-                        Write-Warning -Message "The update succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                        $success = $true
-                    }
-                    elseif ($_.Exception.Message -like '*are being deployed. Once deployed, additional actions can be performed*' -and $retries -lt 10)
-                    {
-                        Write-Verbose -Message "The policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($retries * 30) seconds}"
-                        Start-Sleep -Seconds 30
-                    }
-                    else
-                    {
-                        throw
-                    }
-                }
-                $retries++
-            }
+            Write-Verbose -Message "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Set-RetentionCompliancePolicy @CreationParams -Force -ErrorAction Stop }
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
-            $success = $false
-            $retries = 1
-            while (!$success -and $retries -le 10)
-            {
-                try
-                {
-                    Remove-RetentionCompliancePolicy -Identity $this.Name -Confirm:$false -ErrorAction Stop
-                    $success = $true
-                }
-                catch
-                {
-                    if ($_.Exception.Message -like '*failed to be deployed*')
-                    {
-                        Write-Warning -Message "The removal succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                        $success = $true
-                    }
-                    elseif ($_.Exception.Message -like '*are being deployed. Once deployed, additional actions can be performed*' -and $retries -lt 10)
-                    {
-                        Write-Verbose -Message "The policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($retries * 30) seconds}"
-                        Start-Sleep -Seconds 30
-                    }
-                    else
-                    {
-                        throw
-                    }
-                }
-                $retries++
-            }
-
-            $this.CompleteDeletion($this.Name)
+            Write-Verbose -Message "Removing the Purview Retention Compliance Policy with Name {$($this.Name)}"
+            $identity = $this.Name
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionCompliancePolicy -Identity $identity -Confirm:$false -ErrorAction Stop }
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionCompliancePolicy -Identity $identity -ForceDeletion -Confirm:$false -ErrorAction Stop }
         }
     }
 
@@ -884,31 +415,30 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
         }
     }
 
-    hidden [void] CompleteDeletion([System.String] $Identity)
+    hidden [System.String[]] GetLocationNames()
     {
-        for ($attempt = 1; $attempt -le 10; $attempt++)
-        {
-            try
-            {
-                Remove-RetentionCompliancePolicy -Identity $Identity -ForceDeletion -Confirm:$false -ErrorAction Stop
-                return
-            }
-            catch
-            {
-                if ($_.Exception.Message -like '*failed to be deployed*')
-                {
-                    Write-Warning -Message "The deletion succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                    return
-                }
+        return @(
+            'ExchangeLocation'
+            'ModernGroupLocation'
+            'OneDriveLocation'
+            'PublicFolderLocation'
+            'SharePointLocation'
+            'SkypeLocation'
+            'ExchangeLocationException'
+            'ModernGroupLocationException'
+            'OneDriveLocationException'
+            'SharePointLocationException'
+            'SkypeLocationException'
+        )
+    }
 
-                if ($_.Exception.Message -notlike '*are being deployed. Once deployed, additional actions can be performed*' -or $attempt -eq 10)
-                {
-                    throw
-                }
-
-                Write-Verbose -Message "The policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($attempt * 30) seconds}"
-                Start-Sleep -Seconds 30
-            }
-        }
+    hidden [System.String[]] GetTeamsLocationNames()
+    {
+        return @(
+            'TeamsChannelLocation'
+            'TeamsChatLocation'
+            'TeamsChannelLocationException'
+            'TeamsChatLocationException'
+        )
     }
 }

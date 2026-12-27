@@ -70,7 +70,7 @@ class TeamsAcsFederationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams ACS Federation Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams ACS Federation Configuration'
 
         try
         {
@@ -82,6 +82,7 @@ class TeamsAcsFederationConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsAcsFederationConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams ACS Federation Configuration'
             $result = @{
                 IsSingleInstance               = 'Yes'
                 AllowedAcsResources            = [System.String[]] $config.AllowedAcsResources
@@ -109,7 +110,7 @@ class TeamsAcsFederationConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams ACS Federation Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams ACS Federation Configuration'
 
         $null = $this.Connect('MicrosoftTeams')
 

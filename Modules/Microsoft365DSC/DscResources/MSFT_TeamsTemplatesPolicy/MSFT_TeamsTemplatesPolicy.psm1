@@ -65,7 +65,7 @@ class TeamsTemplatesPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Calling Policy {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Templates Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -89,10 +89,10 @@ class TeamsTemplatesPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "Could not find Teams Templates Policy ${$Identity}"
+                Write-Verbose -Message "Could not find the Teams Templates Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
-            Write-Verbose -Message "Found Teams Templates Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Templates Policy with Identity {$($this.Identity)}"
             $allTemplates = Get-CsTeamTemplateList -ErrorAction 'Stop'
 
             $hiddenTemplatesNames = @()
@@ -133,6 +133,8 @@ class TeamsTemplatesPolicy : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Teams Templates Policy with Identity {$($this.Identity)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -153,19 +155,21 @@ class TeamsTemplatesPolicy : M365DSCResourceBase
         }
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Teams Templates Policy with Identity {$($this.Identity)}"
             Write-Verbose -Message "Creating a new Teams Template Policy {$($this.Identity)} with parameters:"
             Write-Verbose -Message $(Convert-M365DscHashtableToString -Hashtable $SetParameters)
             New-CsTeamsTemplatePermissionPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Teams Templates Policy with Identity {$($this.Identity)}"
             Write-Verbose -Message "Updating settings for Teams Templates Policy {$($this.Identity)} with parameters:"
             Write-Verbose -Message $(Convert-M365DscHashtableToString -Hashtable $SetParameters)
             Set-CsTeamsTemplatePermissionPolicy @SetParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Teams Templates Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Templates Policy with Identity {$($this.Identity)}"
             Remove-CsTeamsTemplatePermissionPolicy -Identity $this.Identity -Confirm:$false
         }
     }

@@ -74,6 +74,10 @@ class EXOInboundConnector : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $TreatMessagesAsInternal
 
     [DscProperty()]
+    [System.ComponentModel.Description('The TrustedOrganizations parameter specifies other Microsoft 365 organizations that are trusted mail sources (for example, after acquisitions and mergers). This parameter works only for mail flow between two Microsoft 365 organizations, so no other parameters are used.')]
+    [System.String[]] $TrustedOrganizations
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specifies if this Outbound connector should exist.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -119,7 +123,7 @@ class EXOInboundConnector : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of InboundConnector for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
 
         try
         {
@@ -137,7 +141,7 @@ class EXOInboundConnector : M365DSCResourceBase
                 $InboundConnector = Get-InboundConnector -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $InboundConnector)
                 {
-                    Write-Verbose -Message "InboundConnector $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -146,7 +150,7 @@ class EXOInboundConnector : M365DSCResourceBase
                 $InboundConnector = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found InboundConnector $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
 
             $ConnectorSourceValue = $InboundConnector.ConnectorSource
             if ($ConnectorSourceValue -eq 'AdminUI')
@@ -172,6 +176,7 @@ class EXOInboundConnector : M365DSCResourceBase
                 SenderIPAddresses            = $InboundConnector.SenderIPAddresses
                 TlsSenderCertificateName     = $InboundConnector.TlsSenderCertificateName
                 TreatMessagesAsInternal      = $InboundConnector.TreatMessagesAsInternal
+                TrustedOrganizations         = $InboundConnector.TrustedOrganizations
                 Ensure                       = 'Present'
             }
 
@@ -197,7 +202,7 @@ class EXOInboundConnector : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message "Setting configuration of InboundConnector for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 
@@ -233,7 +238,7 @@ class EXOInboundConnector : M365DSCResourceBase
     {
         return @{
             CompareRules = @(
-                @{ Type = 'Normalize'; Paths = @('SenderDomains'); Side = 'Desired'; Using = 'PrefixUnless'; Pattern = '^smtp:'; Format = 'smtp:{0};1' }
+                @{ Type = 'Normalize'; Paths = @('SenderDomains', 'TrustedOrganizations'); Side = 'Desired'; Using = 'PrefixUnless'; Pattern = '^smtp:'; Format = 'smtp:{0};1' }
             )
         }
     }

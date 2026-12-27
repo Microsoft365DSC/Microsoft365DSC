@@ -58,7 +58,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -MockWith {
+            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {
                 return Get-MgBetaDeviceManagementConfigurationPolicy
             }
 
@@ -73,6 +73,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicySetting -MockWith {
                 return @(
+                    @{
+                        Id = '99'
+                            SettingDefinitions = @(
+                                @{
+                                    Id = 'device_vendor_msft_policy_config_devicelock_mindevicepasswordcomplexcharacters'
+                                    Name = 'MinDevicePasswordComplexCharacters'
+                                    OffsetUri = '/Config/DeviceLock/MinDevicePasswordComplexCharacters'
+                                    '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingDefinition'
+                                }
+                            )
+                            SettingInstance = @{
+                                SettingDefinitionId = 'device_vendor_msft_policy_config_devicelock_mindevicepasswordcomplexcharacters'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
+                                simpleSettingValue = @{
+                                    '@odata.type' = '#microsoft.graph.deviceManagementConfigurationIntegerSettingValue'
+                                    value = 3
+                                }
+                            }
+                    },
                     @{
                         Id = '0'
                             SettingDefinitions = @(
@@ -304,14 +323,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     @{
                                         SettingDefinitionId = 'device_vendor_msft_policy_config_deviceinstallation_preventinstallationofmatchingdevicesetupclasses_deviceinstall_classes_deny_list'
                                         '@odata.type' = "#microsoft.graph.deviceManagementConfigurationGroupSettingCollectionInstance"
-                                        groupSettingCollectionValue = @{
+                                        groupSettingCollectionValue = @(@{
                                             children = @(
                                                 @{
                                                     '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance'
                                                     settingDefinitionId = 'device_vendor_msft_policy_config_deviceinstallation_preventinstallationofmatchingdevicesetupclasses_deviceinstall_classes_deny_list'
-                                                    simpleSettingCollectionValue = @{
+                                                    simpleSettingCollectionValue = @(@{
                                                         value = '{d48179be-ec20-11d1-b6b8-00c04fa372a7}'
-                                                    }
+                                                    })
                                                 },
                                                 @{
                                                     '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
@@ -322,7 +341,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                                     }
                                                 }
                                             )
-                                        }
+                                        })
                                     }
                                 )
                                 value = "device_vendor_msft_policy_config_deviceinstallation_preventinstallationofmatchingdevicesetupclasses_1"
@@ -478,7 +497,117 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             }
                         }
                     }
+                    @{
+                        Id = '10'
+                        SettingDefinitions = @(
+                            @{
+                                Id = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall'
+                                Name = 'EnableFirewall'
+                                OffsetUri = '/MdmStore/DomainProfile/EnableFirewall'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition'
+                                options = @(
+                                    @{
+                                        name = 'Enable Firewall'
+                                        itemId = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall_true'
+                                        optionValue = @{
+                                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
+                                            value = 'true'
+                                        }
+                                    }
+                                )
+                            },
+                            @{
+                                Id = 'vendor_msft_firewall_mdmstore_domainprofile_logmaxfilesize'
+                                Name = 'LogMaxFileSize'
+                                OffsetUri = '/MdmStore/DomainProfile/LogMaxFileSize'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingDefinition'
+                                dependentOn = @(
+                                    @{
+                                        dependentOn = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall_true'
+                                        parentSettingId = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall'
+                                    }
+                                )
+                            }
+                        )
+                        SettingInstance = @{
+                            SettingDefinitionId = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall'
+                            SettingInstanceTemplateReference = @{
+                                SettingInstanceTemplateId = 'f0d70bbf-6a6e-4832-822a-fd6bc34903b2'
+                            }
+                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+                            choiceSettingValue = @{
+                                children = @(
+                                    @{
+                                        '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
+                                        settingDefinitionId = 'vendor_msft_firewall_mdmstore_domainprofile_logmaxfilesize'
+                                        simpleSettingValue = @{
+                                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationIntegerSettingValue'
+                                            value = 16384
+                                        }
+                                    }
+                                )
+                                value = 'vendor_msft_firewall_mdmstore_domainprofile_enablefirewall_true'
+                            }
+                        }
+                    }
+                    @{
+                        Id = '11'
+                        SettingDefinitions = @(
+                            @{
+                                Id = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall'
+                                Name = 'EnableFirewall'
+                                OffsetUri = '/MdmStore/PublicProfile/EnableFirewall'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition'
+                                options = @(
+                                    @{
+                                        name = 'Enable Firewall'
+                                        itemId = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall_true'
+                                        optionValue = @{
+                                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
+                                            value = 'true'
+                                        }
+                                    }
+                                )
+                            },
+                            @{
+                                Id = 'vendor_msft_firewall_mdmstore_publicprofile_logmaxfilesize'
+                                Name = 'LogMaxFileSize'
+                                OffsetUri = '/MdmStore/PublicProfile/LogMaxFileSize'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingDefinition'
+                                dependentOn = @(
+                                    @{
+                                        dependentOn = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall_true'
+                                        parentSettingId = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall'
+                                    }
+                                )
+                            }
+                        )
+                        SettingInstance = @{
+                            SettingDefinitionId = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall'
+                            SettingInstanceTemplateReference = @{
+                                SettingInstanceTemplateId = 'ba1f210a-e5d1-47ba-b9f5-221685721a35'
+                            }
+                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+                            choiceSettingValue = @{
+                                children = @(
+                                    @{
+                                        '@odata.type' = '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance'
+                                        settingDefinitionId = 'vendor_msft_firewall_mdmstore_publicprofile_logmaxfilesize'
+                                        simpleSettingValue = @{
+                                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationIntegerSettingValue'
+                                            value = 16384
+                                        }
+                                    }
+                                )
+                                value = 'vendor_msft_firewall_mdmstore_publicprofile_enablefirewall_true'
+                            }
+                        }
+                    }
                 )
+            }
+
+            Mock -CommandName Get-M365DSCSettingCatalogTemplate -MockWith {
+                return @()
             }
 
             Mock -CommandName Update-DeviceConfigurationPolicyAssignment -MockWith {
@@ -525,6 +654,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Description = "My Test"
                     deviceSettings = ([MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineWindows365] @{
+                        DomainProfile_EnableFirewall = 'true'
+                        DomainProfile_LogMaxFileSize = 16384
+                        PublicProfile_EnableFirewall = 'true'
+                        PublicProfile_LogMaxFileSize = 16384
                         Pol_MSS_DisableIPSourceRoutingIPv6 = 1
                         DisableIPSourceRoutingIPv6 = 2
                         DeviceInstall_Classes_Deny = 1
@@ -580,6 +713,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Description = "My Test"
                     deviceSettings = ([MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineWindows365] @{
+                        DomainProfile_EnableFirewall = 'true'
+                        DomainProfile_LogMaxFileSize = 16384
+                        PublicProfile_EnableFirewall = 'true'
+                        PublicProfile_LogMaxFileSize = 16384
                         Pol_MSS_DisableIPSourceRoutingIPv6 = 1
                         DisableIPSourceRoutingIPv6 = 2
                         DeviceInstall_Classes_Deny = 1
@@ -634,6 +771,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Description = "My Test"
                     deviceSettings = ([MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineWindows365] @{
+                        DomainProfile_EnableFirewall = 'true'
+                        DomainProfile_LogMaxFileSize = 16384
+                        PublicProfile_EnableFirewall = 'true'
+                        PublicProfile_LogMaxFileSize = 16384
                         Pol_MSS_DisableIPSourceRoutingIPv6 = 1
                         DisableIPSourceRoutingIPv6 = 2
                         DeviceInstall_Classes_Deny = 1
@@ -644,6 +785,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         CSE_NOCHANGES10 = 1
                         CreatePageFile = @('*S-1-5-32-544')
                         HardenedUNCPaths_Pol_HardenedPaths = 1
+                        MinDevicePasswordComplexCharacters = 3
                         pol_hardenedpaths = @(
                             ([MSFT_MicrosoftGraphIntuneSettingsCatalogpol_hardenedpaths] @{
                                 value = "RequireMutualAuthentication=1,RequireIntegrity=1"
@@ -679,6 +821,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     Description = "My Test"
                     deviceSettings = ([MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineWindows365] @{
+                        DomainProfile_EnableFirewall = 'true'
+                        DomainProfile_LogMaxFileSize = 16384
+                        PublicProfile_EnableFirewall = 'true'
+                        PublicProfile_LogMaxFileSize = 16384
                         Pol_MSS_DisableIPSourceRoutingIPv6 = 1
                         DisableIPSourceRoutingIPv6 = 1 #drift
                         DeviceInstall_Classes_Deny = 1
@@ -732,7 +878,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneSecurityBaselineWindows365' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'DomainProfile_LogMaxFileSize\s+= 16384'
             }
         }
     }

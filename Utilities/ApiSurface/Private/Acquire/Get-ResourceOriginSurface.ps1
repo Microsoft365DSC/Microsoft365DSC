@@ -53,8 +53,8 @@ function Get-ResourceOriginSurface
                 }
 
                 $commands += [PSCustomObject]@{
-                    Module = [System.String] $entry.module
-                    Name   = [System.String] $cmdlet
+                    Module = $entry.module
+                    Name   = $cmdlet
                 }
             }
         }
@@ -62,11 +62,11 @@ function Get-ResourceOriginSurface
         $rows += [PSCustomObject]@{
             Resource                    = $folder.Name -replace '^MSFT_', ''
             Workload                    = [System.String] $origin.workload
-            ApiVersion                  = [System.String] $origin.apiVersion
-            EntityType                  = [System.String] $origin.entityType
-            ODataSubtype                = [System.String[]] @(@($origin.odataSubtype) | Where-Object { -not [System.String]::IsNullOrEmpty($_) })
-            CmdletNoun                  = [System.String] $origin.cmdletNoun
-            CmdletVerb                  = [System.String] $origin.cmdletVerb
+            ApiVersion                  = $origin.apiVersion
+            EntityType                  = $origin.entityType
+            ODataSubtype                = @(@($origin.odataSubtype) | Where-Object { -not [System.String]::IsNullOrEmpty($_) })
+            CmdletNoun                  = $origin.cmdletNoun
+            CmdletVerb                  = $origin.cmdletVerb
             IncludeNavigationProperties = [System.Boolean] $origin.includeNavigationProperties
             Commands                    = $commands
         }

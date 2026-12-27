@@ -81,7 +81,7 @@ class AADFilteringProfile : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Filtering Profile with Id {$($this.Id)} and Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Filtering Profile with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
         {
@@ -114,6 +114,7 @@ class AADFilteringProfile : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Entra ID Filtering Profile with Id {$($this.Id)} and Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -137,6 +138,7 @@ class AADFilteringProfile : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Entra ID Filtering Profile with Name {$($this.Name)}"
             $results = @{
                 Name        = $instance.Name
                 Id          = $instance.Id
@@ -163,6 +165,8 @@ class AADFilteringProfile : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Filtering Profile with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -202,20 +206,20 @@ class AADFilteringProfile : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new filtering profile {$($this.Name)}"
+            Write-Verbose -Message "Creating the Entra ID Filtering Profile with Name {$($this.Name)}"
             New-MgBetaNetworkAccessFilteringProfile -BodyParameter $instanceParams
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating filtering profile {$($this.Name)} by removing and recreating"
+            Write-Verbose -Message "Updating the Entra ID Filtering Profile with Name {$($this.Name)}"
             Remove-MgBetaNetworkAccessFilteringProfile -FilteringProfileId $currentInstance.Id
             New-MgBetaNetworkAccessFilteringProfile -BodyParameter $instanceParams
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing filtering profile {$($this.Name)}"
+            Write-Verbose -Message "Removing the Entra ID Filtering Profile with Name {$($this.Name)}"
             Remove-MgBetaNetworkAccessFilteringProfile -FilteringProfileId $currentInstance.Id
         }
     }
@@ -263,8 +267,7 @@ class AADFilteringProfile : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Name
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Name = $config.Name
                     Id   = $config.Id
@@ -273,25 +276,14 @@ class AADFilteringProfile : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.Policies)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Policies -CIMInstanceName AADFilteringProfilePolicyLink
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Policies = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Policies') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Policies') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

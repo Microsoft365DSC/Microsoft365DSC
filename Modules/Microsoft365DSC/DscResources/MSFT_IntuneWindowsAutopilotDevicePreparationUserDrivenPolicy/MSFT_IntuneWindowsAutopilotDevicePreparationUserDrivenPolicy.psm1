@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceBase
+class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]
@@ -125,7 +125,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -154,7 +154,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -169,7 +169,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Windows Autopilot Device Preparation User Driven Policy with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Windows Autopilot Device Preparation User Driven Policy with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -179,7 +179,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
                 $settings = $getValue.settings
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -243,15 +243,8 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
             }
             $results.Add('AssignmentTarget', $assignmentResult)
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -273,7 +266,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -303,7 +296,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
                 $batchRequestsScripts += @{
                     id = $script
                     method = 'GET'
-                    url = "/deviceManagement/deviceManagementScripts?`$filter=displayName eq '$($script -replace "'", "''")'&`$select=id,displayName"
+                    url = "/deviceManagement/deviceManagementScripts?`$filter=displayName eq '$([System.Uri]::EscapeDataString($script.Replace("'", "''")))'&`$select=id,displayName"
                 }
             }
             $batchResponsesScripts = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsScripts
@@ -325,7 +318,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
                 $batchRequestsApps += @{
                     id = $app
                     method = 'GET'
-                    url = "/deviceAppManagement/mobileApps?`$filter=displayName eq '$($app -replace "'", "''")'&`$select=id,displayName"
+                    url = "/deviceAppManagement/mobileApps?`$filter=displayName eq '$([System.Uri]::EscapeDataString($app.Replace("'", "''")))'&`$select=id,displayName"
                 }
             }
             $batchResponsesApps = Invoke-M365DSCGraphBatchRequest -Requests $batchRequestsApps
@@ -342,7 +335,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Windows Autopilot Device Preparation User Driven Policy with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Windows Autopilot Device Preparation User Driven Policy with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove("Assignments") | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -382,7 +375,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove("Assignments") | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -425,7 +418,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             #endregion
@@ -437,98 +430,9 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCResourceB
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $policyTemplateID = '80d33118-b7b4-40d8-b15f-81be745e053f_1'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [System.String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [System.String]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    DisplayName = $config.Name
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return $this.GetSettingsCatalogPolicies('80d33118-b7b4-40d8-b15f-81be745e053f_1')
     }
 
     hidden static [void] SetAssignmentTarget([System.String] $PolicyId, [System.String] $GroupDisplayName)

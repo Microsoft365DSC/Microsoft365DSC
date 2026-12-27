@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
+class IntuneSecurityBaselineMicrosoftEdge : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]
@@ -18,6 +18,11 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
     [System.String] $Id
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The version of the security baseline. An existing policy keeps its version if this property is not specified. A new policy uses version 128 by default.')]
+    [ValidateSet('128', '139')]
+    [System.String] $BaselineVersion
 
     [DscProperty()]
     [System.ComponentModel.Description('Allow unconfigured sites to be reloaded in Internet Explorer mode (0: Disabled, 1: Enabled)')]
@@ -88,6 +93,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
     [ValidateSet('0', '1')]
     [System.Nullable[System.Int32]] $NativeMessagingUserLevelHosts
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
     [System.ComponentModel.Description('Specifies whether to allow insecure websites to make requests to more-private network endpoints (0: Disabled, 1: Enabled)')]
     [ValidateSet('0', '1')]
@@ -127,6 +133,11 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
     [System.ComponentModel.Description('Configure Edge TyposquattingChecker (0: Disabled, 1: Enabled)')]
     [ValidateSet('0', '1')]
     [System.Nullable[System.Int32]] $TyposquattingCheckerEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow software WebGL fallback using SwiftShader (0: Disabled, 1: Enabled)')]
+    [ValidateSet('0', '1')]
+    [System.Nullable[System.Int32]] $EnableUnsafeSwiftShader
 
     [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune policy.')]
@@ -184,7 +195,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Security Baseline Microsoft Edge with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Security Baseline Microsoft Edge with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -212,7 +223,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Security Baseline Microsoft Edge with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Security Baseline Microsoft Edge with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -225,7 +236,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Security Baseline Microsoft Edge with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Security Baseline Microsoft Edge with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -235,7 +246,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
                 $settings = $getValue.settings
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Security Baseline Microsoft Edge with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Security Baseline Microsoft Edge with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -256,20 +267,14 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
                 DisplayName     = $getValue.Name
                 RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Id              = $getValue.Id
+                BaselineVersion = [IntuneSecurityBaselineMicrosoftEdge]::GetBaselineTemplates()["$($getValue.TemplateReference.TemplateId)"]
                 Ensure          = 'Present'
                 #endregion
             }
             $results += $policySettings
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -292,7 +297,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Security Baseline Microsoft Edge with Id {$($this.Id)} and Name {$Name}"
+        Write-Verbose -Message "Setting configuration of the Intune Security Baseline Microsoft Edge with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -307,13 +312,29 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
             $resolvedRoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
         }
 
-        $templateReferenceId = 'c66347b7-8325-4954-a235-3bf2233dfbfd_3'
+        $templateReferenceId = $null
+        if ($this.Ensure -eq 'Present')
+        {
+            $templateReferenceId = Get-M365DSCIntuneBaselineTemplateId -BaselineTemplates ([IntuneSecurityBaselineMicrosoftEdge]::GetBaselineTemplates()) `
+                -DefaultVersion '128' `
+                -BaselineVersion $this.BaselineVersion `
+                -CurrentInstance $currentInstance
+
+            $settingParameters = $boundParameters.Clone()
+            foreach ($name in @('Assignments', 'BaselineVersion', 'Description', 'DisplayName', 'Ensure', 'Id', 'RoleScopeTagIds'))
+            {
+                $settingParameters.Remove($name)
+            }
+            Confirm-M365DSCIntuneBaselineSetting -Settings $settingParameters `
+                -TemplateId $templateReferenceId `
+                -BaselineVersion $this.BaselineVersion
+        }
         $platforms = 'windows10'
         $technologies = 'mdm'
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Security Baseline Microsoft Edge with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Security Baseline Microsoft Edge with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -345,7 +366,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Security Baseline Microsoft Edge with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Security Baseline Microsoft Edge with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -375,7 +396,7 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Security Baseline Microsoft Edge with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Security Baseline Microsoft Edge with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             #endregion
@@ -387,105 +408,28 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $policyTemplateID = 'c66347b7-8325-4954-a235-3bf2233dfbfd_3'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.Name
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $policyTemplateIds = [System.String[]] ([IntuneSecurityBaselineMicrosoftEdge]::GetBaselineTemplates()).Keys
+        $mergedFilter = $this.GetMergedFilter("templateReference/templateId eq '$($policyTemplateIds -join "' or templateReference/templateId eq '")'")
+        return Get-M365DSCExportCachedConfigurationPolicies `
+            -TemplateId $policyTemplateIds `
+            -Filter $mergedFilter
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
     {
-        return $this.GetSettingsCatalogCompareParameters()
+        $compareParameters = $this.GetSettingsCatalogCompareParameters()
+        $compareParameters.CompareRules += @{ Type = 'RemoveWhen'; Properties = @('BaselineVersion'); When = @{ Property = 'BaselineVersion'; IsNullOrEmpty = $true } }
+        return $compareParameters
+    }
+
+    hidden static [System.Collections.Specialized.OrderedDictionary] GetBaselineTemplates()
+    {
+        return [ordered]@{
+            'c66347b7-8325-4954-a235-3bf2233dfbfd_3' = '128'
+            'c66347b7-8325-4954-a235-3bf2233dfbfd_4' = '139'
+        }
     }
 }
 

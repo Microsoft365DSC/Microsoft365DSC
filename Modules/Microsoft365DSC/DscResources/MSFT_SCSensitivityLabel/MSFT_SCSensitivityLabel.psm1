@@ -54,6 +54,10 @@ class SCSensitivityLabel : M365DSCResourceBase
     [System.String] $ApplyContentMarkingFooterFontColor
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ApplyContentMarkingFooterFontName parameter specifies the font of the footer text. This parameter is meaningful only when the ApplyContentMarkingFooterEnabled parameter value is either $true or $false. This parameter is supported only by the Azure Information Protection unified labeling client and not by Office apps and services that support built-in labeling.')]
+    [System.String] $ApplyContentMarkingFooterFontName
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ApplyContentMarkingFooterFontSize parameter specifies the font size (in points) of the footer text.')]
     [System.Nullable[System.Int32]] $ApplyContentMarkingFooterFontSize
 
@@ -79,6 +83,10 @@ class SCSensitivityLabel : M365DSCResourceBase
     [System.String] $ApplyContentMarkingHeaderFontColor
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ApplyContentMarkingHeaderFontName parameter specifies the font of the header text. This parameter is meaningful only when the ApplyContentMarkingHeaderEnabled parameter value is either $true or $false.')]
+    [System.String] $ApplyContentMarkingHeaderFontName
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ApplyContentMarkingHeaderFontSize parameter specifies the font size (in points) of the header text.')]
     [System.Nullable[System.Int32]] $ApplyContentMarkingHeaderFontSize
 
@@ -97,6 +105,10 @@ class SCSensitivityLabel : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The ApplyWaterMarkingFontColor parameter specifies the color of the watermark text. This parameter accepts a hexadecimal color code value in the format #xxxxxx.')]
     [System.String] $ApplyWaterMarkingFontColor
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ApplyWaterMarkingFontName parameter specifies the font of the watermark text. This parameter is meaningful only when the ApplyWaterMarkingEnabled parameter value is either $true or $false.')]
+    [System.String] $ApplyWaterMarkingFontName
 
     [DscProperty()]
     [System.ComponentModel.Description('The ApplyWaterMarkingFontSize parameter specifies the font size (in points) of the watermark text.')]
@@ -335,7 +347,7 @@ class SCSensitivityLabel : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Sensitivity Label for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Sensitivity Label with Name {$($this.Name)}"
 
         try
         {
@@ -370,7 +382,7 @@ class SCSensitivityLabel : M365DSCResourceBase
 
                 if ($null -eq $label)
                 {
-                    Write-Verbose -Message "Sensitivity label $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Sensitivity Label with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -398,7 +410,7 @@ class SCSensitivityLabel : M365DSCResourceBase
             {
                 [array]$advancedSettingsValue = $this.ConvertStringToAdvancedSettings($label.Settings)
             }
-            Write-Verbose "Found existing Sensitivity Label $($this.Name)"
+            Write-Verbose -Message "Found the Purview Sensitivity Label with Name {$($this.Name)}"
 
             [Array]$labelActions = $label.LabelActions
             $actions = @()
@@ -684,18 +696,21 @@ class SCSensitivityLabel : M365DSCResourceBase
                 ApplyContentMarkingFooterAlignment             = ($footer | Where-Object { $_.Key -eq 'alignment' }).Value
                 ApplyContentMarkingFooterEnabled               = $footerEnabledValue
                 ApplyContentMarkingFooterFontColor             = ($footer | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyContentMarkingFooterFontName              = ($footer | Where-Object { $_.Key -eq 'fontname' }).Value
                 ApplyContentMarkingFooterFontSize              = ($footer | Where-Object { $_.Key -eq 'fontsize' }).Value
                 ApplyContentMarkingFooterMargin                = ($footer | Where-Object { $_.Key -eq 'margin' }).Value
                 ApplyContentMarkingFooterText                  = $ApplyContentMarkingFooterTextValue
                 ApplyContentMarkingHeaderAlignment             = ($header | Where-Object { $_.Key -eq 'alignment' }).Value
                 ApplyContentMarkingHeaderEnabled               = $headerEnabledValue
                 ApplyContentMarkingHeaderFontColor             = ($header | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyContentMarkingHeaderFontName              = ($header | Where-Object { $_.Key -eq 'fontname' }).Value
                 ApplyContentMarkingHeaderFontSize              = ($header | Where-Object { $_.Key -eq 'fontsize' }).Value
                 ApplyContentMarkingHeaderMargin                = ($header | Where-Object { $_.Key -eq 'margin' }).Value
                 #TODO ADD HEADER PLACEMENT?
                 ApplyContentMarkingHeaderText                  = $ApplyContentMarkingHeaderTextValue
                 ApplyWaterMarkingEnabled                       = $watermarkEnabledValue
                 ApplyWaterMarkingFontColor                     = ($watermark | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyWaterMarkingFontName                      = ($watermark | Where-Object { $_.Key -eq 'fontname' }).Value
                 ApplyWaterMarkingFontSize                      = ($watermark | Where-Object { $_.Key -eq 'fontsize' }).Value
                 ApplyWaterMarkingLayout                        = ($watermark | Where-Object { $_.Key -eq 'layout' }).Value
                 ApplyWaterMarkingText                          = $ApplyWaterMarkingTextValue
@@ -739,7 +754,7 @@ class SCSensitivityLabel : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Sensitivity label for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Sensitivity Label with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -765,19 +780,40 @@ class SCSensitivityLabel : M365DSCResourceBase
 
         if ('Present' -eq $this.Ensure -and $this.GetBoundParameters().ContainsKey('AutoLabelingSettings'))
         {
-            Write-Verbose 'Generating required JSON string for AutoLabelingSettings'
+            Write-Verbose -Message 'Generating required JSON string for AutoLabelingSettings'
 
-            Write-Verbose 'Retrieving all existing Sensitive Information Types'
+            Write-Verbose -Message 'Retrieving all existing Sensitive Information Types'
             $existingSITs = Get-DlpSensitiveInformationType | Select-Object -Property Name, Id, RulePackId
 
             # Convert the AutoLabelingSettings to the correct JSON format, ready to be inserted into the label cmdlets
             $autoLabelingSettingsHT = Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.AutoLabelingSettings
 
-            Write-Verbose 'Processing all setting groups'
+            Write-Verbose -Message 'Processing all setting groups'
             [array]$grps = foreach ($group in $autoLabelingSettingsHT.Groups)
             {
                 $groupCollection = @()
-                Write-Verbose 'Processing all Sensitive Information Types'
+                $groupSettings = @(
+                    @{
+                        Key   = 'groupname'
+                        Value = $group.Name
+                    }
+                )
+                if ($autoLabelingSettingsHT.ContainsKey('PolicyTip'))
+                {
+                    $groupSettings += @{
+                        Key   = 'policytip'
+                        Value = $autoLabelingSettingsHT.PolicyTip
+                    }
+                }
+                if ($autoLabelingSettingsHT.ContainsKey('AutoApplyType') -and $autoLabelingSettingsHT.AutoApplyType -eq 'Recommend')
+                {
+                    $groupSettings += @{
+                        Key   = 'autoapplytype'
+                        Value = $autoLabelingSettingsHT.AutoApplyType
+                    }
+                }
+
+                Write-Verbose -Message 'Processing all Sensitive Information Types'
                 foreach ($sit in $group.SensitiveInformationType)
                 {
                     $currentSIT = $existingSITs | Where-Object { $_.Name -eq $sit.Name }
@@ -797,26 +833,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                         Key   = 'rulepackage'
                         Value = $currentSIT.RulePackId
                     }
-                    $settingsCollection += @{
-                        Key   = 'groupname'
-                        Value = $group.Name
-                    }
-
-                    if ($autoLabelingSettingsHT.ContainsKey('PolicyTip'))
-                    {
-                        $settingsCollection += @{
-                            Key   = 'policytip'
-                            Value = $autoLabelingSettingsHT.PolicyTip
-                        }
-                    }
-
-                    if ($autoLabelingSettingsHT.ContainsKey('AutoApplyType') -and $autoLabelingSettingsHT.AutoApplyType -eq 'Recommend')
-                    {
-                        $settingsCollection += @{
-                            Key   = 'autoapplytype'
-                            Value = $autoLabelingSettingsHT.AutoApplyType
-                        }
-                    }
+                    $settingsCollection += $groupSettings
 
                     $groupCollection += @{
                         Key        = 'CCSI'
@@ -826,7 +843,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                     }
                 }
 
-                Write-Verbose 'Processing all Trainable Classifiers'
+                Write-Verbose -Message 'Processing all Trainable Classifiers'
                 foreach ($trainableClassifier in $group.TrainableClassifier)
                 {
                     $currentTrainableClassifier = $this.ResourceCache['allTrainableClassifiers'] | Where-Object { $_.Name -eq $trainableClassifier.name }
@@ -835,7 +852,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                         if ([String]::IsNullOrEmpty($trainableClassifier.id) -eq $false -and `
                                 $trainableClassifier.id -ne $currentTrainableClassifier.Id)
                         {
-                            Write-Verbose ("[WARNING] Provided ID ($($trainableClassifier.id)) does not match the known " + `
+                            Write-Verbose -Message ("[WARNING] Provided ID ($($trainableClassifier.id)) does not match the known " + `
                                     "ID ($($currentTrainableClassifier.id)) for trainable classifier '$($trainableClassifier.name)'.")
                         }
                         $requiredId = $currentTrainableClassifier.Id
@@ -856,26 +873,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                             Value = $trainableClassifier[$key]
                         }
                     }
-                    $settingsCollection += @{
-                        Key   = 'groupname'
-                        Value = $group.Name
-                    }
-
-                    if ($autoLabelingSettingsHT.ContainsKey('PolicyTip'))
-                    {
-                        $settingsCollection += @{
-                            Key   = 'policytip'
-                            Value = $autoLabelingSettingsHT.PolicyTip
-                        }
-                    }
-
-                    if ($autoLabelingSettingsHT.ContainsKey('AutoApplyType') -and $autoLabelingSettingsHT.AutoApplyType -eq 'Recommend')
-                    {
-                        $settingsCollection += @{
-                            Key   = 'autoapplytype'
-                            Value = $autoLabelingSettingsHT.AutoApplyType
-                        }
-                    }
+                    $settingsCollection += $groupSettings
 
                     $groupCollection += @{
                         Key        = 'ContentMatchesModule'
@@ -893,45 +891,13 @@ class SCSensitivityLabel : M365DSCResourceBase
             $desiredAutoLabelingSettings = @{
                 $autoLabelingSettingsHT.Operator = $grps
             }
-            Write-Verbose 'Completed generating required JSON string for AutoLabelingSettings'
+            Write-Verbose -Message 'Completed generating required JSON string for AutoLabelingSettings'
         }
 
         if ($this.Ensure -eq 'Present' -and $label.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Label {$($this.Name)} doesn't already exist, creating it"
-            $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-
-            if ($this.GetBoundParameters().ContainsKey('AdvancedSettings'))
-            {
-                $advanced = $this.ConvertCIMToAdvancedSettings($this.AdvancedSettings)
-                $CreationParams['AdvancedSettings'] = $advanced
-                $isLabelGroup = $null -ne ($this.AdvancedSettings | Where-Object -FilterScript { $_.Key -eq 'islabelgroup' -and $_.Value -eq $true })
-                if ($isLabelGroup)
-                {
-                    $CreationParams.Add('IsLabelGroup', $true)
-                    $CreationParams.Remove('ContentType') | Out-Null
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('LocaleSettings'))
-            {
-                $locale = $this.ConvertCIMToLocaleSettings($this.LocaleSettings)
-                $CreationParams['LocaleSettings'] = $locale
-            }
-
-            if ($CreationParams.ContainsKey('SiteAndGroupExternalSharingControlType'))
-            {
-                $CreationParams.SiteExternalSharingControlType = $CreationParams.SiteAndGroupExternalSharingControlType
-                $CreationParams.Remove('SiteAndGroupExternalSharingControlType')
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('AutoLabelingSettings') -and $null -ne $desiredAutoLabelingSettings)
-            {
-                $CreationParams.Conditions = $desiredAutoLabelingSettings | ConvertTo-Json -Depth 20
-                $CreationParams.Remove('AutoLabelingSettings')
-            }
-
-            $CreationParams.Remove('Priority') | Out-Null
+            Write-Verbose -Message "Creating the Purview Sensitivity Label with Name {$($this.Name)}"
+            $CreationParams = $this.GetLabelParameters($desiredAutoLabelingSettings)
 
             try
             {
@@ -955,42 +921,10 @@ class SCSensitivityLabel : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $label.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Label {$($this.Name)} already exist, updating it"
-            $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-
-            if ($this.GetBoundParameters().ContainsKey('AdvancedSettings'))
-            {
-                $advanced = $this.ConvertCIMToAdvancedSettings($this.AdvancedSettings)
-                $SetParams['AdvancedSettings'] = $advanced
-                $isLabelGroup = $null -ne ($this.AdvancedSettings | Where-Object -FilterScript { $_.Key -eq 'islabelgroup' -and $_.Value -eq $true })
-                if ($isLabelGroup)
-                {
-                    $SetParams.Remove('ContentType') | Out-Null
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('LocaleSettings'))
-            {
-                $locale = $this.ConvertCIMToLocaleSettings($this.LocaleSettings)
-                $SetParams['LocaleSettings'] = $locale
-            }
-
-            if ($SetParams.ContainsKey('SiteAndGroupExternalSharingControlType'))
-            {
-                $SetParams.SiteExternalSharingControlType = $SetParams.SiteAndGroupExternalSharingControlType
-                $SetParams.Remove('SiteAndGroupExternalSharingControlType')
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('AutoLabelingSettings') -and $null -ne $desiredAutoLabelingSettings)
-            {
-                $SetParams.Conditions = $desiredAutoLabelingSettings | ConvertTo-Json -Depth 20
-                $SetParams.Remove('AutoLabelingSettings')
-            }
-
-            #Remove unused parameters for Set-Label cmdlet
-            $SetParams.Remove('Name') | Out-Null
-
-            $SetParams.Remove('Priority') | Out-Null
+            Write-Verbose -Message "Updating the Purview Sensitivity Label with Name {$($this.Name)}"
+            $SetParams = $this.GetLabelParameters($desiredAutoLabelingSettings)
+            $SetParams.Remove('IsLabelGroup')
+            $SetParams.Remove('Name')
 
             try
             {
@@ -1015,7 +949,7 @@ class SCSensitivityLabel : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $label.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Deleting Sensitivity label $($this.Name)."
+            Write-Verbose -Message "Removing the Purview Sensitivity Label with Name {$($this.Name)}"
 
             try
             {
@@ -1074,104 +1008,14 @@ class SCSensitivityLabel : M365DSCResourceBase
                 $this.ExportedInstance = $label
                 $Results = $this.GetForExport(@{ Name = $label.Name })
 
-                if ($null -ne $Results.AdvancedSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AdvancedSettings'
-                            CimInstanceName = 'MSFT_SCLabelSetting'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AdvancedSettings `
-                        -CIMInstanceName 'MSFT_SCLabelSetting' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AdvancedSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AdvancedSettings') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.LocaleSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'LocaleSettings'
-                            CimInstanceName = 'MSFT_SCLabelLocaleSettings'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'LabelSettings'
-                            CimInstanceName = 'MSFT_SCLabelSetting'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LocaleSettings `
-                        -CIMInstanceName 'MSFT_SCLabelLocaleSettings' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LocaleSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LocaleSettings') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.AutoLabelingSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AutoLabelingSettings'
-                            CimInstanceName = 'MSFT_SCSLAutoLabelingSettings'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Groups'
-                            CimInstanceName = 'MSFT_SCSLSensitiveInformationGroup'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'SensitiveInformationType'
-                            CimInstanceName = 'MSFT_SCSLSensitiveInformationType'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'TrainableClassifier'
-                            CimInstanceName = 'MSFT_SCSLTrainableClassifiers'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AutoLabelingSettings `
-                        -CIMInstanceName 'MSFT_SCSLAutoLabelingSettings' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AutoLabelingSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AutoLabelingSettings') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, @('AdvancedSettings', 'LocaleSettings'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('AdvancedSettings', 'LocaleSettings', 'AutoLabelingSettings') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 $currentDSCBlock = $currentDSCBlock.Replace("''", "'")
@@ -1384,6 +1228,44 @@ class SCSensitivityLabel : M365DSCResourceBase
         }
 
         return $settings
+    }
+
+    # Returns the parameters for New-Label. Set() removes the ones that do not apply to Set-Label.
+    hidden [System.Collections.Hashtable] GetLabelParameters([System.Collections.Hashtable] $DesiredAutoLabelingSettings)
+    {
+        $parameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+
+        if ($parameters.ContainsKey('AdvancedSettings'))
+        {
+            $parameters['AdvancedSettings'] = $this.ConvertCIMToAdvancedSettings($this.AdvancedSettings)
+            $isLabelGroup = $null -ne ($this.AdvancedSettings | Where-Object -FilterScript { $_.Key -eq 'islabelgroup' -and $_.Value -eq $true })
+            if ($isLabelGroup)
+            {
+                $parameters.Add('IsLabelGroup', $true)
+                $parameters.Remove('ContentType')
+            }
+        }
+
+        if ($parameters.ContainsKey('LocaleSettings'))
+        {
+            $parameters['LocaleSettings'] = $this.ConvertCIMToLocaleSettings($this.LocaleSettings)
+        }
+
+        if ($parameters.ContainsKey('SiteAndGroupExternalSharingControlType'))
+        {
+            $parameters.SiteExternalSharingControlType = $parameters.SiteAndGroupExternalSharingControlType
+            $parameters.Remove('SiteAndGroupExternalSharingControlType')
+        }
+
+        if ($parameters.ContainsKey('AutoLabelingSettings') -and $null -ne $DesiredAutoLabelingSettings)
+        {
+            $parameters.Conditions = $DesiredAutoLabelingSettings | ConvertTo-Json -Depth 20
+            $parameters.Remove('AutoLabelingSettings')
+        }
+
+        $parameters.Remove('Priority')
+
+        return $parameters
     }
 }
 

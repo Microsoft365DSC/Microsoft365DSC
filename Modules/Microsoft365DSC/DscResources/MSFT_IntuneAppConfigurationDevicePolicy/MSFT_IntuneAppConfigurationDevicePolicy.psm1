@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
+class IntuneAppConfigurationDevicePolicy : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Setting to specify whether to allow ConnectedApps experience for this Android app.')]
@@ -115,7 +115,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune App Configuration Device Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune App Configuration Device Policy with Id {$($this.Id)}"
 
         try
         {
@@ -139,8 +139,6 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune App Configuration Device Policy with Id {$($this.Id)}"
-
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
                         $getValue = Get-MgBetaDeviceAppManagementMobileAppConfiguration `
@@ -152,7 +150,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune App Configuration Device Policy with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune App Configuration Device Policy with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -161,40 +159,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $policyId = $getValue.Id
-            Write-Verbose -Message "An Intune App Configuration Device Policy with Id {$policyId} and DisplayName {$($this.DisplayName)} was found."
-
-            #region resource generator code
-            $complexPermissionActions = @()
-            foreach ($currentpermissionActions in $getValue.permissionActions)
-            {
-                $mypermissionActions = [ordered]@{}
-                if ($null -ne $currentpermissionActions.action)
-                {
-                    $mypermissionActions.Add('Action', $currentpermissionActions.action)
-                }
-                $mypermissionActions.Add('Permission', $currentpermissionActions.permission)
-                if ($mypermissionActions.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexPermissionActions += $mypermissionActions
-                }
-            }
-
-            $complexSettings = @()
-            foreach ($currentsettings in $getValue.settings)
-            {
-                $mysettings = [ordered]@{}
-                $mysettings.Add('AppConfigKey', $currentsettings.appConfigKey)
-                if ($null -ne $currentsettings.appConfigKeyType)
-                {
-                    $mysettings.Add('AppConfigKeyType', $currentsettings.appConfigKeyType)
-                }
-                $mysettings.Add('AppConfigKeyValue', $currentsettings.appConfigKeyValue)
-                if ($mysettings.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexSettings += $mysettings
-                }
-            }
-            #endregion
+            Write-Verbose -Message "Found the Intune App Configuration Device Policy with Id {$($this.Id)}"
 
             $platform = 'android'
             if ($null -ne $getValue.encodedSettingXml -or $null -ne $getValue.settings)
@@ -234,10 +199,10 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
                 CredentialProviderRoleState = $getValue.credentialProviderRoleState
                 PackageId                   = $getValue.packageId
                 PayloadJson                 = $payloadJsonValue
-                PermissionActions           = $complexPermissionActions
+                PermissionActions           = $this.GetComplexValue($getValue, 'PermissionActions')
                 ProfileApplicability        = $getValue.profileApplicability
                 EncodedSettingXml           = $getValue.encodedSettingXml
-                Settings                    = $complexSettings
+                Settings                    = $this.GetComplexValue($getValue, 'Settings')
                 Description                 = $getValue.Description
                 DisplayName                 = $getValue.DisplayName
                 RoleScopeTagIds             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
@@ -251,12 +216,8 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
                 $results.Remove('EncodedSettingXml') | Out-Null
                 $results.Remove('Settings') | Out-Null
             }
-            $assignmentsValues = Get-MgBetaDeviceAppManagementMobileAppConfigurationAssignment -ManagedDeviceMobileAppConfigurationId $policyId
-
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppConfigurationAssignment -ManagedDeviceMobileAppConfigurationId $policyId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -277,6 +238,8 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune App Configuration Device Policy with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -322,7 +285,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune App Configuration Device Policy with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Configuration Device Policy with Id {$($this.Id)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -352,7 +315,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune App Configuration Device Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune App Configuration Device Policy with Id {$($this.Id)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -384,7 +347,7 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune App Configuration Device Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune App Configuration Device Policy with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementMobileAppConfiguration -ManagedDeviceMobileAppConfigurationId $currentInstance.Id
             #endregion
@@ -396,122 +359,12 @@ class IntuneAppConfigurationDevicePolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceAppManagementMobileAppConfiguration `
-                -Filter $this.Filter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.PermissionActions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PermissionActions `
-                        -CIMInstanceName 'MicrosoftGraphandroidPermissionAction'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PermissionActions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PermissionActions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Settings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Settings `
-                        -CIMInstanceName 'MicrosoftGraphappConfigurationSettingItem'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Settings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Settings') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('PermissionActions', 'Settings', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-MgBetaDeviceAppManagementMobileAppConfiguration `
+            -Filter $this.Filter `
+            -All `
+            -ErrorAction Stop
     }
 }
 

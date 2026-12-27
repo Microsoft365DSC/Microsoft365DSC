@@ -76,7 +76,7 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Azure Billing Accounts Associated Tenant for Billing Account {$($this.BillingAccount)} and Display Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
 
         try
         {
@@ -102,9 +102,11 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
             $results = @{
                 BillingAccount              = $this.BillingAccount
                 DisplayName                 = $this.DisplayName
@@ -132,7 +134,7 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Azure Billing Accounts Associated Tenant for Billing Account {$($this.BillingAccount)} and Display Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
 
         Confirm-M365DSCDependencies
 
@@ -153,7 +155,7 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Adding associated tenant {$($this.AssociatedTenantId)}"
+            Write-Verbose -Message "Creating the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
             New-M365DSCAzureBillingAccountsAssociatedTenant -BillingAccountId $account.Name `
                 -AssociatedTenantId $this.AssociatedTenantId `
                 -Body $instanceParams
@@ -161,7 +163,7 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating associated tenant {$($this.AssociatedTenantId)}"
+            Write-Verbose -Message "Updating the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
             New-M365DSCAzureBillingAccountsAssociatedTenant -BillingAccountId $account.Name `
                 -AssociatedTenantId $this.AssociatedTenantId `
                 -Body $instanceParams
@@ -169,7 +171,7 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing associated tenant {$($this.AssociatedTenantId)}"
+            Write-Verbose -Message "Removing the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
             Remove-M365DSCAzureBillingAccountsAssociatedTenant -BillingAccountId $account.Name `
                 -AssociatedTenantId $this.AssociatedTenantId
         }

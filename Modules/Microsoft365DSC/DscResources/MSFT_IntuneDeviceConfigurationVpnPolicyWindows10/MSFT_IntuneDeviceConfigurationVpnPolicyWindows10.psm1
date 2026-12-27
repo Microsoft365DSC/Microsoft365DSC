@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Associated Apps. This collection can contain a maximum of 10000 elements.')]
@@ -198,7 +198,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Vpn Policy for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration VPN Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -222,7 +222,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Vpn Policy for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration VPN Policy for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -235,7 +235,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Vpn Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration VPN Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -244,237 +244,19 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Configuration Vpn Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Device Configuration VPN Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
-            $complexAssociatedApps = @()
-            foreach ($currentassociatedApps in $getValue.associatedApps)
-            {
-                $myassociatedApps = [ordered]@{}
-                if ($null -ne $currentassociatedApps.appType)
-                {
-                    $myassociatedApps.Add('AppType', $currentassociatedApps.appType)
-                }
-                $myassociatedApps.Add('Identifier', $currentassociatedApps.identifier)
-                if ($myassociatedApps.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAssociatedApps += $myassociatedApps
-                }
-            }
-
-            $complexCryptographySuite = [ordered]@{}
-            if ($null -ne $getValue.cryptographySuite.authenticationTransformConstants)
-            {
-                $complexCryptographySuite.Add('AuthenticationTransformConstants', $getValue.cryptographySuite.authenticationTransformConstants)
-            }
-            if ($null -ne $getValue.cryptographySuite.cipherTransformConstants)
-            {
-                $complexCryptographySuite.Add('CipherTransformConstants', $getValue.cryptographySuite.cipherTransformConstants)
-            }
-            if ($null -ne $getValue.cryptographySuite.dhGroup)
-            {
-                $complexCryptographySuite.Add('DhGroup', $getValue.cryptographySuite.dhGroup)
-            }
-            if ($null -ne $getValue.cryptographySuite.encryptionMethod)
-            {
-                $complexCryptographySuite.Add('EncryptionMethod', $getValue.cryptographySuite.encryptionMethod)
-            }
-            if ($null -ne $getValue.cryptographySuite.integrityCheckMethod)
-            {
-                $complexCryptographySuite.Add('IntegrityCheckMethod', $getValue.cryptographySuite.integrityCheckMethod)
-            }
-            if ($null -ne $getValue.cryptographySuite.pfsGroup)
-            {
-                $complexCryptographySuite.Add('PfsGroup', $getValue.cryptographySuite.pfsGroup)
-            }
-            if ($complexCryptographySuite.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexCryptographySuite = $null
-            }
-
-            $complexDnsRules = @()
-            foreach ($currentdnsRules in $getValue.dnsRules)
-            {
-                $mydnsRules = [ordered]@{}
-                $mydnsRules.Add('AutoTrigger', $currentdnsRules.autoTrigger)
-                $mydnsRules.Add('Name', $currentdnsRules.name)
-                $mydnsRules.Add('Persistent', $currentdnsRules.persistent)
-                $mydnsRules.Add('ProxyServerUri', $currentdnsRules.proxyServerUri)
-                $mydnsRules.Add('Servers', $currentdnsRules.servers)
-                if ($mydnsRules.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexDnsRules += $mydnsRules
-                }
-            }
-
-            $complexProxyServer = [ordered]@{}
-            $complexProxyServer.Add('BypassProxyServerForLocalAddress', $getValue.proxyServer.bypassProxyServerForLocalAddress)
-            $complexProxyServer.Add('Address', $getValue.proxyServer.address)
-            $complexProxyServer.Add('AutomaticConfigurationScriptUrl', $getValue.proxyServer.automaticConfigurationScriptUrl)
-            $complexProxyServer.Add('Port', $getValue.proxyServer.port)
-            $complexProxyServer.Add('AutomaticallyDetectProxySettings', $getValue.proxyServer.automaticallyDetectProxySettings)
-            if ($null -ne $getValue.proxyServer.'@odata.type')
-            {
-                $complexProxyServer.Add('odataType', $getValue.proxyServer.'@odata.type')
-            }
-            if ($complexProxyServer.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexProxyServer = $null
-            }
-
-            $complexRoutes = @()
-            foreach ($currentroutes in $getValue.routes)
-            {
-                $myroutes = [ordered]@{}
-                $myroutes.Add('DestinationPrefix', $currentroutes.destinationPrefix)
-                $myroutes.Add('PrefixSize', $currentroutes.prefixSize)
-                if ($myroutes.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexRoutes += $myroutes
-                }
-            }
-
-            $complexSingleSignOnEku = [ordered]@{}
-            $complexSingleSignOnEku.Add('Name', $getValue.singleSignOnEku.name)
-            $complexSingleSignOnEku.Add('ObjectIdentifier', $getValue.singleSignOnEku.objectIdentifier)
-            if ($complexSingleSignOnEku.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexSingleSignOnEku = $null
-            }
-
-            $complexTrafficRules = @()
-            foreach ($currenttrafficRules in $getValue.trafficRules)
-            {
-                $mytrafficRules = [ordered]@{}
-                $mytrafficRules.Add('AppId', $currenttrafficRules.appId)
-                if ($null -ne $currenttrafficRules.appType)
-                {
-                    $mytrafficRules.Add('AppType', $currenttrafficRules.appType)
-                }
-                $mytrafficRules.Add('Claims', $currenttrafficRules.claims)
-                $complexLocalAddressRanges = @()
-                foreach ($currentLocalAddressRanges in $currenttrafficRules.localAddressRanges)
-                {
-                    $myLocalAddressRanges = [ordered]@{}
-                    $myLocalAddressRanges.Add('LowerAddress', $currentLocalAddressRanges.lowerAddress)
-                    $myLocalAddressRanges.Add('UpperAddress', $currentLocalAddressRanges.upperAddress)
-                    $myLocalAddressRanges.Add('CidrAddress', $currentLocalAddressRanges.cidrAddress)
-                    if ($null -ne $currentLocalAddressRanges.'@odata.type')
-                    {
-                        $myLocalAddressRanges.Add('odataType', $currentLocalAddressRanges.'@odata.type')
-                    }
-                    if ($myLocalAddressRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexLocalAddressRanges += $myLocalAddressRanges
-                    }
-                }
-                $mytrafficRules.Add('LocalAddressRanges', $complexLocalAddressRanges)
-                $complexLocalPortRanges = @()
-                foreach ($currentLocalPortRanges in $currenttrafficRules.localPortRanges)
-                {
-                    $myLocalPortRanges = [ordered]@{}
-                    $myLocalPortRanges.Add('LowerNumber', $currentLocalPortRanges.lowerNumber)
-                    $myLocalPortRanges.Add('UpperNumber', $currentLocalPortRanges.upperNumber)
-                    if ($myLocalPortRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexLocalPortRanges += $myLocalPortRanges
-                    }
-                }
-                $mytrafficRules.Add('LocalPortRanges', $complexLocalPortRanges)
-                $mytrafficRules.Add('Name', $currenttrafficRules.name)
-                $mytrafficRules.Add('Protocols', $currenttrafficRules.protocols)
-                $complexRemoteAddressRanges = @()
-                foreach ($currentRemoteAddressRanges in $currenttrafficRules.remoteAddressRanges)
-                {
-                    $myRemoteAddressRanges = [ordered]@{}
-                    $myRemoteAddressRanges.Add('LowerAddress', $currentRemoteAddressRanges.lowerAddress)
-                    $myRemoteAddressRanges.Add('UpperAddress', $currentRemoteAddressRanges.upperAddress)
-                    $myRemoteAddressRanges.Add('CidrAddress', $currentRemoteAddressRanges.cidrAddress)
-                    if ($null -ne $currentRemoteAddressRanges.'@odata.type')
-                    {
-                        $myRemoteAddressRanges.Add('odataType', $currentRemoteAddressRanges.'@odata.type')
-                    }
-                    if ($myRemoteAddressRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexRemoteAddressRanges += $myRemoteAddressRanges
-                    }
-                }
-                $mytrafficRules.Add('RemoteAddressRanges', $complexRemoteAddressRanges)
-                $complexRemotePortRanges = @()
-                foreach ($currentRemotePortRanges in $currenttrafficRules.remotePortRanges)
-                {
-                    $myRemotePortRanges = [ordered]@{}
-                    $myRemotePortRanges.Add('LowerNumber', $currentRemotePortRanges.lowerNumber)
-                    $myRemotePortRanges.Add('UpperNumber', $currentRemotePortRanges.upperNumber)
-                    if ($myRemotePortRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexRemotePortRanges += $myRemotePortRanges
-                    }
-                }
-                $mytrafficRules.Add('RemotePortRanges', $complexRemotePortRanges)
-                if ($null -ne $currenttrafficRules.routingPolicyType)
-                {
-                    $mytrafficRules.Add('RoutingPolicyType', $currenttrafficRules.routingPolicyType)
-                }
-                if ($null -ne $currenttrafficRules.vpnTrafficDirection)
-                {
-                    $mytrafficRules.Add('VpnTrafficDirection', $currenttrafficRules.vpnTrafficDirection)
-                }
-                if ($mytrafficRules.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexTrafficRules += $mytrafficRules
-                }
-            }
-
-            $complexServers = @()
-            foreach ($currentservers in $getValue.servers)
-            {
-                $myservers = [ordered]@{}
-                $myservers.Add('Address', $currentservers.address)
-                $myservers.Add('Description', $currentservers.description)
-                $myservers.Add('IsDefaultServer', $currentservers.isDefaultServer)
-                if ($myservers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexServers += $myservers
-                }
-            }
-
-            $complexDeviceManagementApplicabilityRuleDeviceMode = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('DeviceMode', $getValue.DeviceManagementApplicabilityRuleDeviceMode.DeviceMode)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('Name', $getValue.DeviceManagementApplicabilityRuleDeviceMode.Name)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleDeviceMode.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleDeviceMode.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleDeviceMode = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsEdition = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSEdition.Name)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('OsEditionTypes', [string[]]$getValue.DeviceManagementApplicabilityRuleOSEdition.OsEditionTypes)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSEdition.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsEdition.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsEdition = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsVersion = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MaxOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MaxOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MinOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MinOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSVersion.Name)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSVersion.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsVersion.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsVersion = $null
-            }
+            $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
             #endregion
 
             $results = @{
                 #region resource generator code
-                AssociatedApps                              = $complexAssociatedApps
+                AssociatedApps                              = $this.GetComplexValue($getValue, 'AssociatedApps')
                 AuthenticationMethod                        = $getValue.authenticationMethod
                 ConnectionType                              = $getValue.connectionType
-                CryptographySuite                           = $complexCryptographySuite
-                DnsRules                                    = $complexDnsRules
+                CryptographySuite                           = $this.GetComplexValue($getValue, 'CryptographySuite')
+                DnsRules                                    = $this.GetComplexValue($getValue, 'DnsRules')
                 DnsSuffixes                                 = $getValue.dnsSuffixes
                 EapXml                                      = $getValue.eapXml
                 EnableAlwaysOn                              = $getValue.enableAlwaysOn
@@ -486,21 +268,21 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
                 MicrosoftTunnelSiteId                       = $getValue.microsoftTunnelSiteId
                 OnlyAssociatedAppsCanUseConnection          = $getValue.onlyAssociatedAppsCanUseConnection
                 ProfileTarget                               = $getValue.profileTarget
-                ProxyServer                                 = $complexProxyServer
+                ProxyServer                                 = $this.GetComplexValue($getValue, 'ProxyServer')
                 RememberUserCredentials                     = $getValue.rememberUserCredentials
-                Routes                                      = $complexRoutes
-                SingleSignOnEku                             = $complexSingleSignOnEku
+                Routes                                      = $this.GetComplexValue($getValue, 'Routes')
+                SingleSignOnEku                             = $this.GetComplexValue($getValue, 'SingleSignOnEku')
                 SingleSignOnIssuerHash                      = $getValue.singleSignOnIssuerHash
-                TrafficRules                                = $complexTrafficRules
+                TrafficRules                                = $this.GetComplexValue($getValue, 'TrafficRules')
                 TrustedNetworkDomains                       = $getValue.trustedNetworkDomains
                 WindowsInformationProtectionDomain          = $getValue.windowsInformationProtectionDomain
                 ConnectionName                              = $getValue.connectionName
                 CustomXml                                   = $getValue.customXml
-                Servers                                     = $complexServers
+                Servers                                     = $this.GetComplexValue($getValue, 'Servers')
                 Description                                 = $getValue.Description
-                DeviceManagementApplicabilityRuleDeviceMode = $complexDeviceManagementApplicabilityRuleDeviceMode
-                DeviceManagementApplicabilityRuleOsEdition  = $complexDeviceManagementApplicabilityRuleOsEdition
-                DeviceManagementApplicabilityRuleOsVersion  = $complexDeviceManagementApplicabilityRuleOsVersion
+                DeviceManagementApplicabilityRuleDeviceMode = $applicabilityRules.DeviceMode
+                DeviceManagementApplicabilityRuleOsEdition  = $applicabilityRules.OsEdition
+                DeviceManagementApplicabilityRuleOsVersion  = $applicabilityRules.OsVersion
                 DisplayName                                 = $getValue.DisplayName
                 Id                                          = $getValue.Id
                 RoleScopeTagIds                             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
@@ -508,17 +290,8 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
                 #endregion
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -540,6 +313,8 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration VPN Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -559,7 +334,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Configuration Vpn Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration VPN Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -580,7 +355,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Configuration Vpn Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration VPN Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -603,7 +378,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Configuration Vpn Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration VPN Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion
@@ -615,291 +390,11 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.windows10VpnConfiguration' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.AssociatedApps)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AssociatedApps `
-                        -CIMInstanceName 'MicrosoftGraphwindows10AssociatedApps'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AssociatedApps = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AssociatedApps') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.CryptographySuite)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CryptographySuite `
-                        -CIMInstanceName 'MicrosoftGraphcryptographySuite'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CryptographySuite = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CryptographySuite') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DnsRules)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DnsRules `
-                        -CIMInstanceName 'MicrosoftGraphvpnDnsRule'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DnsRules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DnsRules') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ProxyServer)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ProxyServer `
-                        -CIMInstanceName 'MicrosoftGraphwindows10VpnProxyServer'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ProxyServer = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ProxyServer') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Routes)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Routes `
-                        -CIMInstanceName 'MicrosoftGraphvpnRoute'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Routes = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Routes') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.SingleSignOnEku)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.SingleSignOnEku `
-                        -CIMInstanceName 'MicrosoftGraphextendedKeyUsage'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.SingleSignOnEku = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('SingleSignOnEku') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.TrafficRules)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'TrafficRules'
-                            CimInstanceName = 'MicrosoftGraphVpnTrafficRule'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'LocalAddressRanges'
-                            CimInstanceName = 'MicrosoftGraphIPv4Range'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'LocalPortRanges'
-                            CimInstanceName = 'MicrosoftGraphNumberRange'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'RemoteAddressRanges'
-                            CimInstanceName = 'MicrosoftGraphIPv4Range'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'RemotePortRanges'
-                            CimInstanceName = 'MicrosoftGraphNumberRange'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.TrafficRules `
-                        -CIMInstanceName 'MicrosoftGraphvpnTrafficRule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.TrafficRules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('TrafficRules') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Servers)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Servers `
-                        -CIMInstanceName 'MicrosoftGraphvpnServer'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Servers = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Servers') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleDeviceMode)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleDeviceMode `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleDeviceMode'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleDeviceMode = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleDeviceMode') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleOsEdition)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleOsEdition `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleOsEdition'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsEdition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsEdition') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleOsVersion)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleOsVersion `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleOsVersion'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsVersion = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsVersion') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('AssociatedApps', 'CryptographySuite', 'DnsRules', 'ProxyServer', 'Routes',
-                    'SingleSignOnEku', 'TrafficRules', 'Servers', 'DeviceManagementApplicabilityRuleDeviceMode',
-                    'DeviceManagementApplicabilityRuleOsEdition',
-                    'DeviceManagementApplicabilityRuleOsVersion', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.windows10VpnConfiguration' `
+            -Filter $this.Filter
     }
 }
 

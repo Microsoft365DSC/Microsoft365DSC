@@ -71,7 +71,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Verified ID Face Check for Verified ID Authority {$($this.VerifiedIdAuthorityId)}"
+        Write-Verbose -Message "Getting configuration of the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
 
         try
         {
@@ -90,11 +90,13 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             $resourceGroupInstance = Get-AzResourceGroup -Id "/subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)" -ErrorAction SilentlyContinue
             if ($null -eq $resourceGroupInstance)
             {
+                Write-Verbose -Message "Could not find the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
                 return $this.AsResult($nullResult)
             }
 
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($resourceGroupInstance.ResourceId)/providers/Microsoft.VerifiedId/authorities/$($this.VerifiedIdAuthorityId)?api-version=2024-01-26-preview"
             $response = Invoke-AzRestMethod -Uri $uri -Method Get
+            Assert-M365DSCAzureResponse -Response $response -Operation "Reading FaceCheck of Verified ID Authority {$($this.VerifiedIdAuthorityId)}" -AllowNotFound
             $authorities = ConvertFrom-Json $response.Content
 
             $EnabledValue = $false
@@ -103,6 +105,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
                 $EnabledValue = $true
             }
 
+            Write-Verbose -Message "Found the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
             $results = @{
                 SubscriptionId              = $this.SubscriptionId
                 ResourceGroupName           = $this.ResourceGroupName
@@ -129,7 +132,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Verified ID Face Check for Verified ID Authority {$($this.VerifiedIdAuthorityId)}"
+        Write-Verbose -Message "Setting configuration of the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
 
         Confirm-M365DSCDependencies
 
@@ -142,6 +145,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)/providers/Microsoft.VerifiedId/authorities/$($this.VerifiedIdAuthorityId)?api-version=2024-01-26-preview"
             $payload = '{"location": "' + $this.VerifiedIdAuthorityLocation + '"}'
             $response = Invoke-AzRestMethod -Uri $uri -Method Put -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Enabling FaceCheck on Verified ID Authority {$($this.VerifiedIdAuthorityId)}"
         }
         else
         {
@@ -149,6 +153,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)/providers/Microsoft.VerifiedId/authorities/$($this.VerifiedIdAuthorityId)?api-version=2024-01-26-preview"
             $payload = '{"location": null}'
             $response = Invoke-AzRestMethod -Uri $uri -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Disabling FaceCheck on Verified ID Authority {$($this.VerifiedIdAuthorityId)}"
         }
     }
 
@@ -198,8 +203,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
                 {
                     $Global:M365DSCExportResourceInstancesCount++
                 }
-                $displayedKey = $resourceGroup.ResourceGroupName
-                Write-M365DSCHost -Message "    |---[$j/$($resourceGroups.Length)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$j/$($resourceGroups.Length)] $($resourceGroup.ResourceGroupName)" -DeferWrite
 
                 if ($authorities.Length -eq 0)
                 {
@@ -215,11 +219,11 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
                 {
                     $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($resourceGroup.ResourceId)/providers/Microsoft.VerifiedId/authorities/$($authority.id)?api-version=2024-01-26-preview"
                     $response = Invoke-AzRestMethod -Uri $uri -Method Get
+                    Assert-M365DSCAzureResponse -Response $response -Operation "Reading FaceCheck of Verified ID Authority {$($authority.id)}" -AllowNotFound
 
                     $Global:M365DSCExportResourceInstancesCount++
 
-                    $displayedKey = $authority.name
-                    Write-M365DSCHost -Message "        |---[$i/$($authorities.value.Length)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$i/$($authorities.value.Length)] $($authority.name)" -DeferWrite
 
                     $resourceIdParts = $resourceGroup.ResourceId.Split('/')
 

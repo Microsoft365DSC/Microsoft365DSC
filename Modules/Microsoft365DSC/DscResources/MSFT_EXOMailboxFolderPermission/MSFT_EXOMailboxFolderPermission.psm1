@@ -57,7 +57,7 @@ class EXOMailboxFolderPermission : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Mailbox Folder Permission with Identity {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Folder Permission with Identity {$($this.Identity)}"
 
         try
         {
@@ -76,7 +76,7 @@ class EXOMailboxFolderPermission : M365DSCResourceBase
             $instances = Get-MailboxFolderPermission -Identity $this.Identity -ErrorAction SilentlyContinue
             if ($null -eq $instances)
             {
-                Write-Verbose -Message "No Mailbox Folder Permissions found for $($this.Identity)"
+                Write-Verbose -Message "Could not find the Exchange Online Mailbox Folder Permission with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -93,6 +93,7 @@ class EXOMailboxFolderPermission : M365DSCResourceBase
                 $permissionsObj += $currentPermission
             }
 
+            Write-Verbose -Message "Found the Exchange Online Mailbox Folder Permission with Identity {$($this.Identity)}"
             $results = @{
                 Identity        = $this.Identity
                 UserPermissions = $permissionsObj
@@ -117,7 +118,7 @@ class EXOMailboxFolderPermission : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Mailbox Folder Permission with Identity {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Folder Permission with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -128,6 +129,7 @@ class EXOMailboxFolderPermission : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Mailbox Folder Permission with Identity {$($this.Identity)}"
             Write-Verbose -Message "There was some error in fetching the mailbox folder permissions for the folder {$($this.Identity)}."
             return
         }

@@ -70,7 +70,7 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Authentication Method Policy '$DisplayName'"
+        Write-Verbose -Message 'Getting configuration of the Entra ID Authentication Method Policy'
 
         try
         {
@@ -88,11 +88,12 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
             {
                 $getValue = $this.ExportedInstance
             }
-            Write-Verbose -Message "An Azure AD Authentication Method Policy was found."
+            Write-Verbose -Message 'Found the Entra ID Authentication Method Policy'
 
             #region resource generator code
             $complexRegistrationEnforcement = [ordered]@{}
             $complexAuthenticationMethodsRegistrationCampaign = [ordered]@{}
+            $complexAuthenticationMethodsRegistrationCampaign.Add('EnforceRegistrationAfterAllowedSnoozes', $getValue.registrationEnforcement.authenticationMethodsRegistrationCampaign.enforceRegistrationAfterAllowedSnoozes)
             $complexExcludeTargets = @()
             foreach ($currentExcludeTargets in $getValue.registrationEnforcement.authenticationMethodsRegistrationCampaign.excludeTargets)
             {
@@ -228,6 +229,15 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
                         }
                         $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
                     }
+                    elseif ($currentExcludeTargets.targetType -eq 'User')
+                    {
+                        $myExcludeTargetsUserPrincipalName = Get-M365DSCUserPrincipalNameById -UserId $currentExcludeTargets.Id
+                        if ($null -eq $myExcludeTargetsUserPrincipalName)
+                        {
+                            continue
+                        }
+                        $myExcludeTargets.Add('Id', $myExcludeTargetsUserPrincipalName)
+                    }
                 }
                 else
                 {
@@ -257,6 +267,15 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
                             continue
                         }
                         $myIncludeTargets.Add('Id', $myIncludeTargetsDisplayName)
+                    }
+                    elseif ($currentIncludeTargets.targetType -eq 'User')
+                    {
+                        $myIncludeTargetsUserPrincipalName = Get-M365DSCUserPrincipalNameById -UserId $currentIncludeTargets.Id
+                        if ($null -eq $myIncludeTargetsUserPrincipalName)
+                        {
+                            continue
+                        }
+                        $myIncludeTargets.Add('Id', $myIncludeTargetsUserPrincipalName)
                     }
                 }
                 else
@@ -312,7 +331,7 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Authentication Method Policy '$DisplayName'"
+        Write-Verbose -Message 'Setting configuration of the Entra ID Authentication Method Policy'
 
         Confirm-M365DSCDependencies
 
@@ -324,11 +343,9 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
         Write-Verbose -Message "Updating the Azure AD Authentication Method Policy"
 
         $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.RegistrationEnforcement.AuthenticationMethodsRegistrationCampaign.ExcludeTargets
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.RegistrationEnforcement.AuthenticationMethodsRegistrationCampaign.IncludeTargets
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.ReportSuspiciousActivitySettings.IncludeTarget
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.SystemCredentialPreferences.ExcludeTargets
-        Update-M365DSCAuthenticationTargets -Targets $updateParameters.SystemCredentialPreferences.IncludeTargets
+        Update-M365DSCAuthenticationTargets -Settings $updateParameters.RegistrationEnforcement.AuthenticationMethodsRegistrationCampaign
+        Update-M365DSCAuthenticationTargets -Settings $updateParameters.ReportSuspiciousActivitySettings
+        Update-M365DSCAuthenticationTargets -Settings $updateParameters.SystemCredentialPreferences
 
         #region resource generator code
         $updateParameters.Remove('IsSingleInstance') | Out-Null
@@ -378,126 +395,23 @@ class AADAuthenticationMethodPolicy : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
                 if (-not [String]::IsNullOrEmpty($config.displayName))
                 {
-                    $displayedKey = $config.displayName
-
-                    Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
                     $params = @{
                         IsSingleInstance = 'Yes'
                     }
 
                     $this.ExportedInstance = $config
                     $Results = $this.GetForExport($Params)
-                    if ($null -ne $Results.RegistrationEnforcement)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'RegistrationEnforcement'
-                                CimInstanceName = 'MicrosoftGraphRegistrationEnforcement'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'AuthenticationMethodsRegistrationCampaign'
-                                CimInstanceName = 'MicrosoftGraphAuthenticationMethodsRegistrationCampaign'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'ExcludeTargets'
-                                CimInstanceName = 'MicrosoftGraphExcludeTarget'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'IncludeTargets'
-                                CimInstanceName = 'MicrosoftGraphAuthenticationMethodsRegistrationCampaignIncludeTarget'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.RegistrationEnforcement `
-                            -CIMInstanceName 'MicrosoftGraphregistrationEnforcement' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.RegistrationEnforcement = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('RegistrationEnforcement') | Out-Null
-                        }
-                    }
-
-                    if ($null -ne $Results.ReportSuspiciousActivitySettings)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'ReportSuspiciousActivitySettings'
-                                CimInstanceName = 'MicrosoftGraphReportSuspiciousActivitySettings'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'IncludeTarget'
-                                CimInstanceName = 'AADAuthenticationMethodPolicyIncludeTarget'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.ReportSuspiciousActivitySettings `
-                            -CIMInstanceName 'MicrosoftGraphreportSuspiciousActivitySettings' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.ReportSuspiciousActivitySettings = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('ReportSuspiciousActivitySettings') | Out-Null
-                        }
-                    }
-
-                    if ($null -ne $Results.SystemCredentialPreferences)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'SystemCredentialPreferences'
-                                CimInstanceName = 'MicrosoftGraphSystemCredentialPreferences'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'ExcludeTargets'
-                                CimInstanceName = 'AADAuthenticationMethodPolicyExcludeTarget'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'IncludeTargets'
-                                CimInstanceName = 'AADAuthenticationMethodPolicyIncludeTarget'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.SystemCredentialPreferences `
-                            -CIMInstanceName 'MicrosoftGraphsystemCredentialPreferences' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.SystemCredentialPreferences = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('SystemCredentialPreferences') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('RegistrationEnforcement', 'ReportSuspiciousActivitySettings', 'SystemCredentialPreferences')
+                        -NoEscape $complexProperties
 
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -558,6 +472,10 @@ class MSFT_MicrosoftGraphsystemCredentialPreferences
 
 class MSFT_MicrosoftGraphAuthenticationMethodsRegistrationCampaign
 {
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether a user is required to perform registration after snoozing 3 times. If true, the user is required to register after 3 snoozes. If false, the user can snooze indefinitely. The default value is true.')]
+    [System.Nullable[System.Boolean]] $EnforceRegistrationAfterAllowedSnoozes
+
     [DscProperty()]
     [System.ComponentModel.Description('Users and groups of users that are excluded from being prompted to set up the authentication method.')]
     [MSFT_MicrosoftGraphExcludeTarget[]] $ExcludeTargets

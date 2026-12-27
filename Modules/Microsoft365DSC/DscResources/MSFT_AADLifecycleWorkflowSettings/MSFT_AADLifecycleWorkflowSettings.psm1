@@ -70,7 +70,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the AAD Lifecycle Workflow Settings'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Lifecycle Workflow Settings'
 
         try
         {
@@ -82,7 +82,9 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    IsSingleInstance = 'Yes'
+                }
                 $instance = Get-MgBetaIdentityGovernanceLifecycleWorkflowSetting -ErrorAction SilentlyContinue
             }
             else
@@ -92,6 +94,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message 'Could not find the Entra ID Lifecycle Workflow Settings'
                 return $this.AsResult($nullResult)
             }
 
@@ -122,6 +125,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
                 $complexQuarantineConfiguration = $null
             }
 
+            Write-Verbose -Message 'Found the Entra ID Lifecycle Workflow Settings'
             $results = @{
                 IsSingleInstance                = 'Yes'
                 WorkflowScheduleIntervalInHours = $instance.WorkflowScheduleIntervalInHours
@@ -147,7 +151,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the AAD Lifecycle Workflow Settings'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Lifecycle Workflow Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 
@@ -242,8 +246,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     IsSingleInstance = 'Yes'
                 }
@@ -251,36 +254,14 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.QuarantineConfiguration)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Conditions'
-                            CimInstanceName = 'MicrosoftGraphquarantineCondition'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.QuarantineConfiguration `
-                        -CIMInstanceName MicrosoftGraphquarantineConfiguration `
-                        -ComplexTypeMapping $complexMapping
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.QuarantineConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('QuarantineConfiguration') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('QuarantineConfiguration')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
@@ -291,7 +272,7 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like 'Insufficient license *')
+            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
             {
                 Write-M365DSCHost -Message "`r`n    " -DeferWrite
                 Write-M365DSCHost -Message $Global:M365DSCEmojiYellowCircle -DeferWrite

@@ -254,7 +254,7 @@ class PPTenantSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Power Platform Tenant Settings Configuration'
+        Write-Verbose -Message 'Getting configuration of the Power Platform Tenant Settings'
 
         try
         {
@@ -270,6 +270,7 @@ class PPTenantSettings : M365DSCResourceBase
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 '/providers/Microsoft.BusinessAppPlatform/listTenantSettings?api-version=2016-11-01'
             $PPTenantSettings = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST'
+            Write-Verbose -Message 'Found the Power Platform Tenant Settings'
             $result = @{
                 IsSingleInstance                                   = 'Yes'
 
@@ -373,7 +374,7 @@ class PPTenantSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Power Platform Tenant Settings configuration'
+        Write-Verbose -Message 'Setting configuration of the Power Platform Tenant Settings'
 
         Confirm-M365DSCDependencies
 

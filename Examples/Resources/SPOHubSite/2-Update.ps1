@@ -32,6 +32,9 @@ Configuration Example
             LogoUrl               = "https://contoso.sharepoint.com/sites/SalesandMarketing/SiteAssets/hublogo.png"
             RequiresJoinApproval  = $true
             AllowedToJoin         = @("AdeleV@$TenantId", "MeganB@$TenantId")
+            EnablePermissionsSync = $true
+            HideNameInNavigation  = $false
+            ParentHubSiteUrl      = "https://contoso.sharepoint.com/sites/Corporate"
             Ensure                = "Present"
             ApplicationId         = $ApplicationId
             TenantId              = $TenantId

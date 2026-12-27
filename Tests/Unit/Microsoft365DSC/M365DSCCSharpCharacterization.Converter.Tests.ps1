@@ -86,19 +86,30 @@ BeforeAll {
 }
 
 Describe 'ComplexObjectConverter.ToDscString' {
-    It 'Renders a flat hashtable with sorted keys, four-space indentation and CRLF line endings' {
-        $result = ConvertTo-DscString -InputObject @{ Beta = 'b'; alpha = 'a'; Gamma = 3; Flag = $true; Arr = @('x', 'y'); One = @('single') }
+    It 'Renders a flat hashtable with sorted keys, invariant values, four-space indentation and CRLF line endings' {
+        $culture = [System.Threading.Thread]::CurrentThread.CurrentCulture
+        try
+        {
+            # The regional settings of the computer should not change the result
+            [System.Threading.Thread]::CurrentThread.CurrentCulture = [System.Globalization.CultureInfo]::new('sv-SE')
+            $result = ConvertTo-DscString -InputObject @{ Beta = 'b'; alpha = 'a'; Date = [System.DateTime]::new(2026, 3, 14, 15, 9, 0); Gamma = -47.5; Flag = $true; Arr = @('x', 1.5); One = @('single') }
+        }
+        finally
+        {
+            [System.Threading.Thread]::CurrentThread.CurrentCulture = $culture
+        }
 
         $expected = Join-Lines -Lines @(
             'MSFT_Thing{'
             ($Script:Indent16 + 'alpha = "a"')
             ($Script:Indent16 + 'Arr = @(')
             ($Script:Indent20 + '"x"')
-            ($Script:Indent20 + '"y"')
+            ($Script:Indent20 + '1.5')
             ($Script:Indent16 + ')')
             ($Script:Indent16 + 'Beta = "b"')
+            ($Script:Indent16 + 'Date = "03/14/2026 15:09:00"')
             ($Script:Indent16 + 'Flag = $True')
-            ($Script:Indent16 + 'Gamma = 3')
+            ($Script:Indent16 + 'Gamma = -47.5')
             ($Script:Indent16 + 'One = @("single")')
             ($Script:Indent12 + '}')
         )
@@ -214,14 +225,14 @@ Describe 'ComplexObjectConverter.ToDscString' {
         $result | Should -BeExactly (Join-Lines -Lines @('MSFT_Thing{', ($Script:Indent16 + 'S = "' + $escaped + '"'), ($Script:Indent12 + '}')))
     }
 
-    It 'Replaces the right single quotation mark with two single quotes and leaves the replacement character alone' {
+    It 'Leaves the right single quotation mark and the replacement character alone' {
         $value = 'a' + [string][char]0xFFFD + 'b' + [string][char]0x2019 + 'c'
         $result = ConvertTo-DscString -InputObject @{ S = $value }
 
-        $result | Should -BeExactly (Join-Lines -Lines @('MSFT_Thing{', ($Script:Indent16 + 'S = "a' + [string][char]0xFFFD + 'b''''c"'), ($Script:Indent12 + '}')))
+        $result | Should -BeExactly (Join-Lines -Lines @('MSFT_Thing{', ($Script:Indent16 + 'S = "a' + [string][char]0xFFFD + 'b' + [string][char]0x2019 + 'c"'), ($Script:Indent12 + '}')))
     }
 
-    It 'Escapes array items without the smart quote handling' {
+    It 'Escapes array items like string values' {
         $result = ConvertTo-DscString -InputObject @{ Arr = @('a$b', 'c"d', 'e`f', ('g' + [string][char]0x201C)) }
 
         $expected = Join-Lines -Lines @(
@@ -230,7 +241,7 @@ Describe 'ComplexObjectConverter.ToDscString' {
             ($Script:Indent20 + '"a`$b"')
             ($Script:Indent20 + '"c`"d"')
             ($Script:Indent20 + '"e``f"')
-            ($Script:Indent20 + '"g' + [string][char]0x201C + '"')
+            ($Script:Indent20 + '"g`' + [string][char]0x201C + '"')
             ($Script:Indent16 + ')')
             ($Script:Indent12 + '}')
         )

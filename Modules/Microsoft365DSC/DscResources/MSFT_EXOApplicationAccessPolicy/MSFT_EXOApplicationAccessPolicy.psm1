@@ -70,7 +70,7 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Application Access Policy configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Application Access Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -116,7 +116,7 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
 
                 if ($null -eq $ApplicationAccessPolicy)
                 {
-                    Write-Verbose -Message "Application Access Policy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Application Access Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -126,7 +126,7 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
                 $ScopeIdentityValue = $ApplicationAccessPolicy.ScopeIdentity
             }
 
-            Write-Verbose -Message "Found Application Access Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Exchange Online Application Access Policy with Identity {$($this.Identity)}"
 
             $ApplicationAccessPolicy = $ApplicationAccessPolicy[0]
             $result = @{
@@ -158,7 +158,7 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
 
         $this.WarnResourceDeprecated("RBAC for Applications with 'EXOServicePrincipal', 'EXOManagementScope' and 'EXOManagementRoleAssignment'", 'https://learn.microsoft.com/exchange/permissions-exo/application-rbac')
 
-        Write-Verbose -Message "Setting Application Access Policy configuration for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Application Access Policy with Identity {$($this.Identity)}"
 
         $currentApplicationAccessPolicyConfig = $this.Get().ToHashtable()
 
@@ -185,7 +185,7 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
         # CASE: Application Access Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentApplicationAccessPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Application Access Policy '$($this.Identity)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Application Access Policy with Identity {$($this.Identity)}"
             # Create Application Access Policy
             New-ApplicationAccessPolicy @NewApplicationAccessPolicyParams
 
@@ -193,7 +193,7 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
         # CASE: Application Access Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentApplicationAccessPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Application Access Policy '$($this.Identity)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Application Access Policy with Identity {$($this.Identity)}"
             Remove-ApplicationAccessPolicy -Identity $this.Identity -Confirm:$false
         }
         # CASE: Application Access Policy exists and it should, but Description attribute has different values than desired (Set-ApplicationAccessPolicy is only able to change description attribute)

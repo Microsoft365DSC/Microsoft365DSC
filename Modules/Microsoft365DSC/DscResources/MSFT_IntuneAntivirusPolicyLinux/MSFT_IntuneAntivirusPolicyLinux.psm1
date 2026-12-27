@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAntivirusPolicyLinux : M365DSCResourceBase
+class IntuneAntivirusPolicyLinux : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]
@@ -130,8 +130,8 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
     [System.String] $nonExecMountPolicy
 
     [DscProperty()]
-    [System.ComponentModel.Description('Enforcement Level (0: Realtime, 1: OnDemand, 2: Passive)')]
-    [ValidateSet('0', '1', '2')]
+    [System.ComponentModel.Description('Enforcement Level (0: Realtime, 1: OnDemand, 2: Passive, 3: Audit)')]
+    [ValidateSet('0', '1', '2', '3')]
     [System.String] $antivirusengine_enforcementLevel
 
     [DscProperty()]
@@ -285,7 +285,7 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Antivirus Policy for Linux with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Antivirus Policy for Linux with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -303,7 +303,7 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Antivirus Policy for Linux with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Antivirus Policy for Linux with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -313,7 +313,7 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
                 $settings = $getValue.settings
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Antivirus Policy for Linux with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Antivirus Policy for Linux with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -331,114 +331,18 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
             $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings -AllSettingDefinitions $settingDefinitions
 
             #region resource generator code
-            $complexExclusions = @()
-            foreach ($currentExclusions in $policySettings.exclusions)
-            {
-                $myExclusions = [ordered]@{}
-                if ($null -ne $currentExclusions.exclusions_item_type)
-                {
-                    $myExclusions.Add('Exclusions_item_type', $currentExclusions.exclusions_item_type)
-                }
-                if ($null -ne $currentExclusions.exclusions_item_extension)
-                {
-                    $myExclusions.Add('Exclusions_item_extension', $currentExclusions.exclusions_item_extension)
-                }
-                if ($null -ne $currentExclusions.exclusions_item_name)
-                {
-                    $myExclusions.Add('Exclusions_item_name', $currentExclusions.exclusions_item_name)
-                }
-                if ($null -ne $currentExclusions.exclusions_item_path)
-                {
-                    $myExclusions.Add('Exclusions_item_path', $currentExclusions.exclusions_item_path)
-                }
-                if ($null -ne $currentExclusions.exclusions_item_isDirectory)
-                {
-                    $myExclusions.Add('Exclusions_item_isDirectory', $currentExclusions.exclusions_item_isDirectory)
-                }
-                if ($myExclusions.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExclusions += $myExclusions
-                }
-            }
-            $policySettings.Remove('exclusions') | Out-Null
-
-            $complexThreatTypeSettings = @()
-            foreach ($currentThreatTypeSettings in $policySettings.threatTypeSettings)
-            {
-                $myThreatTypeSettings = [ordered]@{}
-                if ($null -ne $currentThreatTypeSettings.threatTypeSettings_item_key)
-                {
-                    $myThreatTypeSettings.Add('ThreatTypeSettings_item_key', $currentThreatTypeSettings.threatTypeSettings_item_key)
-                }
-                if ($null -ne $currentThreatTypeSettings.threatTypeSettings_item_value)
-                {
-                    $myThreatTypeSettings.Add('ThreatTypeSettings_item_value', $currentThreatTypeSettings.threatTypeSettings_item_value)
-                }
-                if ($myThreatTypeSettings.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexThreatTypeSettings += $myThreatTypeSettings
-                }
-            }
-            $policySettings.Remove('threatTypeSettings') | Out-Null
+            $complexExclusions = $this.GetComplexValue($policySettings, 'exclusions')
+            $policySettings.Remove('exclusions')
+            $complexThreatTypeSettings = $this.GetComplexValue($policySettings, 'threatTypeSettings')
+            $policySettings.Remove('threatTypeSettings')
             #endregion
 
-            # TODO: Remove during next breaking change and update mof schema
-            if ($policySettings.ContainsKey('diagnosticLevel'))
+            foreach ($valueMap in $this.GetSettingValueMaps().GetEnumerator())
             {
-                switch ($policySettings.diagnosticLevel)
+                $optionName = [System.String]$policySettings[$valueMap.Key]
+                if ($valueMap.Value.ContainsKey($optionName))
                 {
-                    'optional' { $policySettings.diagnosticLevel = '0' }
-                    'required' { $policySettings.diagnosticLevel = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('exclusionsMergePolicy'))
-            {
-                switch ($policySettings.exclusionsMergePolicy)
-                {
-                    'merge' { $policySettings.exclusionsMergePolicy = '0' }
-                    'admin_only' { $policySettings.exclusionsMergePolicy = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('threatTypeSettingsMergePolicy'))
-            {
-                switch ($policySettings.threatTypeSettingsMergePolicy)
-                {
-                    'merge' { $policySettings.threatTypeSettingsMergePolicy = '0' }
-                    'admin_only' { $policySettings.threatTypeSettingsMergePolicy = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('behaviorMonitoring'))
-            {
-                switch ($policySettings.behaviorMonitoring)
-                {
-                    'disabled' { $policySettings.behaviorMonitoring = '0' }
-                    'enabled' { $policySettings.behaviorMonitoring = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('networkprotection_enforcementLevel'))
-            {
-                switch ($policySettings.networkprotection_enforcementLevel)
-                {
-                    'disabled' { $policySettings.networkprotection_enforcementLevel = '0' }
-                    'audit' { $policySettings.networkprotection_enforcementLevel = '1' }
-                    'block' { $policySettings.networkprotection_enforcementLevel = '2' }
-                }
-            }
-            if ($policySettings.ContainsKey('nonExecMountPolicy'))
-            {
-                switch ($policySettings.nonExecMountPolicy)
-                {
-                    'unmute' { $policySettings.nonExecMountPolicy = '0' }
-                    'mute' { $policySettings.nonExecMountPolicy = '1' }
-                }
-            }
-            if ($policySettings.ContainsKey('antivirusengine_enforcementLevel'))
-            {
-                switch ($policySettings.antivirusengine_enforcementLevel)
-                {
-                    'real_time' { $policySettings.antivirusengine_enforcementLevel = '0' }
-                    'on_demand' { $policySettings.antivirusengine_enforcementLevel = '1' }
-                    'passive' { $policySettings.antivirusengine_enforcementLevel = '2' }
+                    $policySettings[$valueMap.Key] = $valueMap.Value[$optionName]
                 }
             }
 
@@ -455,15 +359,8 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
             }
             $results += $policySettings
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -485,6 +382,8 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy for Linux with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -502,69 +401,18 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
         $platforms = 'linux'
         $technologies = 'microsoftSense'
 
-        # TODO: Remove during next breaking change and update mof schema
-        if ($boundParameters.ContainsKey('diagnosticLevel'))
+        foreach ($valueMap in $this.GetSettingValueMaps().GetEnumerator())
         {
-            switch ($boundParameters.diagnosticLevel)
+            $mappedValue = ($valueMap.Value.GetEnumerator() | Where-Object -Property Value -EQ $boundParameters[$valueMap.Key]).Key
+            if ($null -ne $mappedValue)
             {
-                '0' { $boundParameters.diagnosticLevel = 'optional' }
-                '1' { $boundParameters.diagnosticLevel = 'required' }
-            }
-        }
-        if ($boundParameters.ContainsKey('exclusionsMergePolicy'))
-        {
-            switch ($boundParameters.exclusionsMergePolicy)
-            {
-                '0' { $boundParameters.exclusionsMergePolicy = 'merge' }
-                '1' { $boundParameters.exclusionsMergePolicy = 'admin_only' }
-            }
-        }
-        if ($boundParameters.ContainsKey('threatTypeSettingsMergePolicy'))
-        {
-            switch ($boundParameters.threatTypeSettingsMergePolicy)
-            {
-                '0' { $boundParameters.threatTypeSettingsMergePolicy = 'merge' }
-                '1' { $boundParameters.threatTypeSettingsMergePolicy = 'admin_only' }
-            }
-        }
-        if ($boundParameters.ContainsKey('behaviorMonitoring'))
-        {
-            switch ($boundParameters.behaviorMonitoring)
-            {
-                '0' { $boundParameters.behaviorMonitoring = 'disabled' }
-                '1' { $boundParameters.behaviorMonitoring = 'enabled' }
-            }
-        }
-        if ($boundParameters.ContainsKey('networkprotection_enforcementLevel'))
-        {
-            switch ($boundParameters.networkprotection_enforcementLevel)
-            {
-                '0' { $boundParameters.networkprotection_enforcementLevel = 'disabled' }
-                '1' { $boundParameters.networkprotection_enforcementLevel = 'audit' }
-                '2' { $boundParameters.networkprotection_enforcementLevel = 'block' }
-            }
-        }
-        if ($boundParameters.ContainsKey('nonExecMountPolicy'))
-        {
-            switch ($boundParameters.nonExecMountPolicy)
-            {
-                '0' { $boundParameters.nonExecMountPolicy = 'unmute' }
-                '1' { $boundParameters.nonExecMountPolicy = 'mute' }
-            }
-        }
-        if ($boundParameters.ContainsKey('antivirusengine_enforcementLevel'))
-        {
-            switch ($boundParameters.antivirusengine_enforcementLevel)
-            {
-                '0' { $boundParameters.antivirusengine_enforcementLevel = 'real_time' }
-                '1' { $boundParameters.antivirusengine_enforcementLevel = 'on_demand' }
-                '2' { $boundParameters.antivirusengine_enforcementLevel = 'passive' }
+                $boundParameters[$valueMap.Key] = $mappedValue
             }
         }
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Antivirus Policy for Linux with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Antivirus Policy for Linux with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -596,7 +444,7 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Antivirus Policy for Linux with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Antivirus Policy for Linux with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -626,7 +474,7 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Antivirus Policy for Linux with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Antivirus Policy for Linux with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             #endregion
@@ -638,134 +486,53 @@ class IntuneAntivirusPolicyLinux : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $policyTemplateID = '4cfd164c-5e8a-4ea9-b15d-9aa71e4ffff4_1'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.Name
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.exclusions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.exclusions `
-                        -CIMInstanceName 'MicrosoftGraphIntuneSettingsCatalogExclusions' -IsArray
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.exclusions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('exclusions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.threatTypeSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.threatTypeSettings `
-                        -CIMInstanceName 'MicrosoftGraphIntuneSettingsCatalogThreatTypeSettings' -IsArray
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.threatTypeSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('threatTypeSettings') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('exclusions', 'threatTypeSettings', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return $this.GetSettingsCatalogPolicies('4cfd164c-5e8a-4ea9-b15d-9aa71e4ffff4_1')
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return $this.GetSettingsCatalogCompareParameters()
+    }
+
+    # Returns the value of the resource for each option of the settings.
+    # TODO: Remove during the next breaking change and use the option names as values of the properties
+    hidden [System.Collections.Hashtable] GetSettingValueMaps()
+    {
+        return @{
+            diagnosticLevel                    = @{
+                optional = '0'
+                required = '1'
+            }
+            exclusionsMergePolicy              = @{
+                merge      = '0'
+                admin_only = '1'
+            }
+            threatTypeSettingsMergePolicy      = @{
+                merge      = '0'
+                admin_only = '1'
+            }
+            behaviorMonitoring                 = @{
+                disabled = '0'
+                enabled  = '1'
+            }
+            networkprotection_enforcementLevel = @{
+                disabled = '0'
+                audit    = '1'
+                block    = '2'
+            }
+            nonExecMountPolicy                 = @{
+                unmute = '0'
+                mute   = '1'
+            }
+            antivirusengine_enforcementLevel   = @{
+                real_time = '0'
+                on_demand = '1'
+                passive   = '2'
+                audit     = '3'
+            }
+        }
     }
 }
 

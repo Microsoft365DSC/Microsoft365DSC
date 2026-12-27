@@ -65,7 +65,7 @@ class EXOExternalInOutlook : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of ExternalInOutlook with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online External in Outlook with Identity {$($this.Identity)}"
 
         try
         {
@@ -83,7 +83,7 @@ class EXOExternalInOutlook : M365DSCResourceBase
                 $instance = Get-ExternalInOutlook -Identity $this.Identity
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "No settings found for ExternalInOutlook with Identity $($this.Identity)"
+                    Write-Verbose -Message "Could not find the Exchange Online External in Outlook with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -92,7 +92,7 @@ class EXOExternalInOutlook : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found the settings for ExternalInOutlook: $($instance.Identity)"
+            Write-Verbose -Message "Found the Exchange Online External in Outlook with Identity {$($this.Identity)}"
 
             $results = @{
                 Identity  = $instance.Identity
@@ -119,7 +119,7 @@ class EXOExternalInOutlook : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of ExternalInOutlook with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online External in Outlook with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 
@@ -132,18 +132,18 @@ class EXOExternalInOutlook : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message 'The setting cannot be created, it can only be enabled or disabled.'
+            Write-Verbose -Message "Creating the Exchange Online External in Outlook with Identity {$($this.Identity)}"
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Updating the settings for ExternalInOutlook.'
+            Write-Verbose -Message "Updating the Exchange Online External in Outlook with Identity {$($this.Identity)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             Set-ExternalInOutlook @updateParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'The setting cannot be removed, it can only be enabled or disabled.'
+            Write-Verbose -Message "Removing the Exchange Online External in Outlook with Identity {$($this.Identity)}"
         }
     }
 

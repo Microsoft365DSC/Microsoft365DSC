@@ -44,6 +44,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-InsiderRiskEntityList -MockWith {
             }
 
+            Mock -CommandName Get-DlpSensitiveInformationType -MockWith {
+                return @{
+                    Id   = '50842eb7-edc8-4019-85dd-5a5c1f2bb085'
+                    Name = 'Credit Card Number'
+                }
+            }
+
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
@@ -189,6 +196,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCInsiderRiskEntityList' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-InsiderRiskEntityList -Exactly 1
+
+                Mock -CommandName Get-InsiderRiskEntityList -MockWith {
+                    return @{
+                        ListType = 'SensitiveTypeLists'
+                        Name     = $Identity
+                        Entities = @('{"Guid":"11111111-1111-1111-1111-111111111111"}')
+                    }
+                }
+                $testParams.Remove('FileTypes')
+                $testParams.Name = 'IrmDsbldSysExSensitiveTypes'
+                $testParams.ListType = 'SensitiveTypeLists'
+                $testParams.SensitiveInformationTypes = @('Credit Card Number')
+                $instance = New-M365DSCResourceInstance -ResourceName 'SCInsiderRiskEntityList' -Property $testParams
+                $instance.Get().SensitiveInformationTypes | Should -Be 'Credit Card Number'
+                $instance.Set()
+                Should -Invoke -CommandName Set-InsiderRiskEntityList -Exactly 1 -ParameterFilter {
+                    $AddEntities -eq '{"Guid":"50842eb7-edc8-4019-85dd-5a5c1f2bb085"}' -and $RemoveEntities -eq '{"Guid":"11111111-1111-1111-1111-111111111111"}'
+                }
             }
         }
 

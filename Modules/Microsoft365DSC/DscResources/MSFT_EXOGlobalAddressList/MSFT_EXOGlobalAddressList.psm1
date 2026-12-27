@@ -135,7 +135,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Global Address List configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Global Address List with Name {$($this.Name)}"
 
         try
         {
@@ -159,7 +159,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
                 $GlobalAddressList = Get-GlobalAddressList -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $GlobalAddressList)
                 {
-                    Write-Verbose -Message "Global Address List $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Global Address List with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -199,7 +199,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
                 Ensure                       = 'Present'
             }
 
-            Write-Verbose -Message "Found Global Address List $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Global Address List with Name {$($this.Name)}"
             return $this.AsResult($result)
         }
         catch
@@ -218,7 +218,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Global Address List configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Global Address List with Name {$($this.Name)}"
 
         $currentGlobalAddressListConfig = $this.Get().ToHashtable()
 
@@ -228,49 +228,11 @@ class EXOGlobalAddressList : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        # RecipientFilter parameter cannot be used in combination with the IncludedRecipients parameter or any Conditional parameters (which are used to create precanned filters).
-        if ($this.RecipientFilter)
-        {
-            $NewGlobalAddressListParams = @{
-                Name            = $this.Name
-                RecipientFilter = $this.RecipientFilter
-                Confirm         = $false
-            }
+        $globalAddressListParams = @{
+            Name    = $this.Name
+            Confirm = $false
         }
-        else
-        {
-            $NewGlobalAddressListParams = @{
-                Name                         = $this.Name
-                ConditionalCompany           = $this.ConditionalCompany
-                ConditionalCustomAttribute1  = $this.ConditionalCustomAttribute1
-                ConditionalCustomAttribute10 = $this.ConditionalCustomAttribute10
-                ConditionalCustomAttribute11 = $this.ConditionalCustomAttribute11
-                ConditionalCustomAttribute12 = $this.ConditionalCustomAttribute12
-                ConditionalCustomAttribute13 = $this.ConditionalCustomAttribute13
-                ConditionalCustomAttribute14 = $this.ConditionalCustomAttribute14
-                ConditionalCustomAttribute15 = $this.ConditionalCustomAttribute15
-                ConditionalCustomAttribute2  = $this.ConditionalCustomAttribute2
-                ConditionalCustomAttribute3  = $this.ConditionalCustomAttribute3
-                ConditionalCustomAttribute4  = $this.ConditionalCustomAttribute4
-                ConditionalCustomAttribute5  = $this.ConditionalCustomAttribute5
-                ConditionalCustomAttribute6  = $this.ConditionalCustomAttribute6
-                ConditionalCustomAttribute7  = $this.ConditionalCustomAttribute7
-                ConditionalCustomAttribute8  = $this.ConditionalCustomAttribute8
-                ConditionalCustomAttribute9  = $this.ConditionalCustomAttribute9
-                ConditionalDepartment        = $this.ConditionalDepartment
-                ConditionalStateOrProvince   = $this.ConditionalStateOrProvince
-                Confirm                      = $false
-            }
-
-            if (-not [System.String]::IsNullOrEmpty($this.IncludedRecipients))
-            {
-                $NewGlobalAddressListParams.Add('IncludedRecipients', $this.IncludedRecipients)
-            }
-        }
-
-        $SetGlobalAddressListParams = @{
-            Identity                     = $this.Name
-            Name                         = $this.Name
+        $precannedFilters = @{
             ConditionalCompany           = $this.ConditionalCompany
             ConditionalCustomAttribute1  = $this.ConditionalCustomAttribute1
             ConditionalCustomAttribute10 = $this.ConditionalCustomAttribute10
@@ -289,39 +251,41 @@ class EXOGlobalAddressList : M365DSCResourceBase
             ConditionalCustomAttribute9  = $this.ConditionalCustomAttribute9
             ConditionalDepartment        = $this.ConditionalDepartment
             ConditionalStateOrProvince   = $this.ConditionalStateOrProvince
-            Confirm                      = $false
         }
-
         if (-not [System.String]::IsNullOrEmpty($this.IncludedRecipients))
         {
-            $SetGlobalAddressListParams.Add('IncludedRecipients', $this.IncludedRecipients)
+            $precannedFilters.Add('IncludedRecipients', $this.IncludedRecipients)
         }
 
-        if (-not [System.String]::IsNullOrEmpty($this.RecipientFilter))
+        if ($this.RecipientFilter)
         {
-            $SetGlobalAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
+            Write-Verbose -Message "You can't use RecipientFilter and precanned filters at the same time. All precanned filters will be ignored."
+            $globalAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
+        }
+        else
+        {
+            $globalAddressListParams += $precannedFilters
         }
 
         # CASE: Global Address List doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentGlobalAddressListConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Global Address List '$($this.Name)' does not exist but it should. Create and configure it."
-            # Create Global Address List
-            New-GlobalAddressList @NewGlobalAddressListParams
-
+            Write-Verbose -Message "Creating the Exchange Online Global Address List with Name {$($this.Name)}"
+            New-GlobalAddressList @globalAddressListParams
         }
         # CASE: Global Address List exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentGlobalAddressListConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Global Address List '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Global Address List with Name {$($this.Name)}"
             Remove-GlobalAddressList -Identity $this.Name -Confirm:$false
         }
         # CASE: Global Address List exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentGlobalAddressListConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Global Address List '$($this.Name)' already exists, but needs updating."
-            Write-Verbose -Message "Setting Global Address List $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetGlobalAddressListParams)"
-            Set-GlobalAddressList @SetGlobalAddressListParams
+            Write-Verbose -Message "Updating the Exchange Online Global Address List with Name {$($this.Name)}"
+            $globalAddressListParams.Add('Identity', $this.Name)
+            Write-Verbose -Message "Setting Global Address List $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $globalAddressListParams)"
+            Set-GlobalAddressList @globalAddressListParams
         }
     }
 

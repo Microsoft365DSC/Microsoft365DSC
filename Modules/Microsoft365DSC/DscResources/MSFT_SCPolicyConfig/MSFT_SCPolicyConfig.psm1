@@ -175,7 +175,7 @@ class SCPolicyConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCFilePlanPropertyReferenceId for $Name"
+        Write-Verbose -Message 'Getting configuration of the Purview Policy Config'
 
         try
         {
@@ -196,54 +196,6 @@ class SCPolicyConfig : M365DSCResourceBase
             $DLPRemovableMediaGroupsObject = ConvertFrom-Json $instance.DLPRemovableMediaGroups
             $DlpNetworkShareGroupsObject = ConvertFrom-Json $instance.DlpNetworkShareGroups
 
-            # AdvancedClassificationEnabled
-            $AdvancedClassificationEnabledValue = $false # default value
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'AdvancedClassificationEnabled' }).Value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $AdvancedClassificationEnabledValue = [Boolean]::Parse($valueToParse)
-            }
-
-            # BandwidthLimitEnabled
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'BandwidthLimitEnabled' }).Value
-            $BandwidthLimitEnabledValue = $true #default value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $BandwidthLimitEnabledValue = [Boolean]::Parse($valueToParse)
-            }
-
-            # DailyBandwidthLimitInMB
-            $DailyBandwidthLimitInMBValue = 1000 # default value
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'DailyBandwidthLimitInMB' }).Value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $DailyBandwidthLimitInMBValue = [UInt32]::Parse($valueToParse)
-            }
-
-            # PathExclusion
-            $PathExclusionValue = @()
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'PathExclusion' }).Value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $PathExclusionValue = [Array]($valueToParse)
-            }
-
-            # MacPathExclusion
-            $MacPathExclusionValue = @()
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'MacPathExclusion' }).Value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $MacPathExclusionValue = [Array]($valueToParse)
-            }
-
-            # MacDefaultPathExclusionsEnabled
-            $MacDefaultPathExclusionsEnabledValue = $true # default value
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'MacDefaultPathExclusionsEnabled' }).Value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $MacDefaultPathExclusionsEnabledValue = [Boolean]::Parse($valueToParse)
-            }
-
             #EvidenceStoreSettings
             $entry = $EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'EvidenceStoreSettings' }
             if ($null -ne $entry)
@@ -255,14 +207,6 @@ class SCPolicyConfig : M365DSCResourceBase
                     StorageAccounts       = [Array]$entry.StorageAccounts
                     Store                 = $entry.Store
                 }
-            }
-
-            # NetworkPathEnforcementEnabled
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'NetworkPathEnforcementEnabled' }).Value
-            $NetworkPathEnforcementEnabledValue = $false # default value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $NetworkPathEnforcementEnabledValue = [Boolean]::Parse($valueToParse)
             }
 
             # NetworkPathExclusion
@@ -291,72 +235,8 @@ class SCPolicyConfig : M365DSCResourceBase
                 $DlpAppGroupsValue += $entry
             }
 
-            # UnallowedApp
-            $entries = [Array]($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'UnallowedApp' })
-            $UnallowedAppValue = @()
-            foreach ($entry in $entries)
-            {
-                $current = [ordered]@{
-                    Value      = $entry.Value
-                    Executable = $entry.Executable
-                }
-                $UnallowedAppValue += $current
-            }
-
-            # UnallowedCloudSyncApp
-            $entries = [Array]($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'UnallowedCloudSyncApp' })
-            $UnallowedCloudSyncAppValue = @()
-            foreach ($entry in $entries)
-            {
-                $current = [ordered]@{
-                    Value      = $entry.Value
-                    Executable = $entry.Executable
-                }
-                $UnallowedCloudSyncAppValue += $current
-            }
-
-            # IncludePredefinedUnallowedBluetoothApps
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'IncludePredefinedUnallowedBluetoothApps' }).Value
-            $IncludePredefinedUnallowedBluetoothAppsValue = $true # default value
-            if (-not [System.String]::IsNullOrEMpty($valueToParse))
-            {
-                $IncludePredefinedUnallowedBluetoothAppsValue = [Boolean]::Parse($valueToParse)
-            }
-
-            # UnallowedBluetoothApp
-            $entries = [Array]($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'UnallowedBluetoothApp' })
-            $UnallowedBluetoothAppValue = @()
-            foreach ($entry in $entries)
-            {
-                $current = [ordered]@{
-                    Value      = $entry.Value
-                    Executable = $entry.Executable
-                }
-                $UnallowedBluetoothAppValue += $current
-            }
-
-            # UnallowedBrowser
-            $entries = [Array]($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'UnallowedBrowser' })
-            $UnallowedBrowserValue = @()
-            foreach ($entry in $entries)
-            {
-                $current = [ordered]@{
-                    Value      = $entry.Value
-                    Executable = $entry.Executable
-                }
-                $UnallowedBrowserValue += $current
-            }
-
             # CloudAppMode
             $CloudAppModeValue = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'CloudAppMode' }).Value
-
-            # CloudAppRestrictionList
-            $CloudAppRestrictionListValue = @()
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'CloudAppRestrictionList' }).Value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $CloudAppRestrictionListValue = [Array]($valueToParse)
-            }
 
             # SiteGroups
             $SiteGroupsValue = @()
@@ -404,22 +284,6 @@ class SCPolicyConfig : M365DSCResourceBase
                     }
                 }
 
-                # serverDlpEnabled
-                $serverDlpEnabledValue = $false #default value
-                $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'serverDlpEnabled' }).Value
-                if (-not [System.String]::IsNullOrEmpty($valueToParse))
-                {
-                    $serverDlpEnabledValue = [Boolean]::Parse($valueToParse)
-                }
-
-                # AuditFileActivity
-                $AuditFileActivityValue = $false # default value
-                $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'AuditFileActivity' }).Value
-                if (-not [System.String]::IsNullOrEmpty($valueToParse))
-                {
-                    $AuditFileActivityValue = [Boolean]::Parse($valueToParse)
-                }
-
                 # VPNSettings
                 $entity = $EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'VPNSettings' }
                 if ($null -ne $entity)
@@ -431,8 +295,6 @@ class SCPolicyConfig : M365DSCResourceBase
             else
             {
                 $BusinessJustificationListValue = @()
-                $serverDlpEnabledValue = $false
-                $AuditFileActivityValue = $false
                 $VPNSettingsValue = @()
             }
 
@@ -449,8 +311,8 @@ class SCPolicyConfig : M365DSCResourceBase
                 foreach ($printer in $group.printers)
                 {
                     $current = [ordered]@{
-                        universalPrinter = [Boolean]$printer.universalPrinter
-                        usbPrinter       = [Boolean]$printer.usbPrinter
+                        universalPrinter = $printer.universalPrinter -eq 'true'
+                        usbPrinter       = $printer.usbPrinter -eq 'true'
                         usbPrinterId     = $printer.usbPrinterPID
                         name             = $printer.name
                         alias            = $printer.alias
@@ -459,9 +321,9 @@ class SCPolicyConfig : M365DSCResourceBase
                             fromAddress = $printer.ipRange.from
                             toAddress   = $printer.ipRange.to
                         }
-                        corporatePrinter = [Boolean]$printer.CorporatePrinter
-                        printToLocal     = [Boolean]$printer.printToLocal
-                        printToFile      = [Boolean]$printer.printToFile
+                        corporatePrinter = $printer.CorporatePrinter -eq 'true'
+                        printToLocal     = $printer.printToLocal -eq 'true'
+                        printToFile      = $printer.printToFile -eq 'true'
                     }
 
                     $printers += $current
@@ -531,39 +393,16 @@ class SCPolicyConfig : M365DSCResourceBase
                 $EnableLabelCoauthValue = $instance.EnableLabelCoauth
             }
 
-            #FileCopiedToCloudFullUrlEnabledValue
-            $FileCopiedToCloudFullUrlEnabledValue = $false
-            $valueToParse = ($EndpointDlpGlobalSettingsValue | Where-Object { $_.Setting -eq 'FileCopiedToCloudFullUrlEnabled' }).Value
-            if (-not [System.String]::IsNullOrEmpty($valueToParse))
-            {
-                $FileCopiedToCloudFullUrlEnabledValue = [Boolean]::Parse($valueToParse)
-            }
-
+            Write-Verbose -Message 'Found the Purview Policy Config'
             $results = @{
                 IsSingleInstance                        = 'Yes'
-                AdvancedClassificationEnabled           = $AdvancedClassificationEnabledValue
-                BandwidthLimitEnabled                   = $BandwidthLimitEnabledValue
-                FileCopiedToCloudFullUrlEnabled         = $FileCopiedToCloudFullUrlEnabledValue
-                DailyBandwidthLimitInMB                 = $DailyBandwidthLimitInMBValue
-                PathExclusion                           = $PathExclusionValue
-                MacPathExclusion                        = $MacPathExclusionValue
-                MacDefaultPathExclusionsEnabled         = $MacDefaultPathExclusionsEnabledValue
                 EvidenceStoreSettings                   = $EvidenceStoreSettingsValue
-                NetworkPathEnforcementEnabled           = $NetworkPathEnforcementEnabledValue
                 NetworkPathExclusion                    = $NetworkPathExclusionValue
                 DLPAppGroups                            = $DlpAppGroupsValue
-                UnallowedApp                            = $UnallowedAppValue
-                UnallowedCloudSyncApp                   = $UnallowedCloudSyncAppValue
-                IncludePredefinedUnallowedBluetoothApps = $IncludePredefinedUnallowedBluetoothAppsValue
-                UnallowedBluetoothApp                   = $UnallowedBluetoothAppValue
-                UnallowedBrowser                        = $UnallowedBrowserValue
                 CloudAppMode                            = $CloudAppModeValue
-                CloudAppRestrictionList                 = $CloudAppRestrictionListValue
                 SiteGroups                              = $SiteGroupsValue
                 CustomBusinessJustificationNotification = $CustomBusinessJustificationNotificationValue
                 BusinessJustificationList               = $BusinessJustificationListValue
-                ServerDlpEnabled                        = $serverDlpEnabledValue
-                AuditFileActivity                       = $AuditFileActivityValue
                 DLPPrinterGroups                        = $DlpPrinterGroupsValue
                 DLPRemovableMediaGroups                 = $DLPRemovableMediaGroupsValue
                 DLPNetworkShareGroups                   = $DlpNetworkShareGroupsValue
@@ -571,6 +410,45 @@ class SCPolicyConfig : M365DSCResourceBase
                 EnableLabelCoauth                       = $EnableLabelCoauthValue
                 EnableSpoAipMigration                   = $instance.EnableSpoAipMigration
                 QuarantineParameters                    = $QuarantineParametersValue
+            }
+            $defaultValues = @{
+                AdvancedClassificationEnabled           = $false
+                AuditFileActivity                       = $false
+                BandwidthLimitEnabled                   = $true
+                CloudAppRestrictionList                 = @()
+                DailyBandwidthLimitInMB                 = 1000
+                FileCopiedToCloudFullUrlEnabled         = $false
+                IncludePredefinedUnallowedBluetoothApps = $true
+                MacDefaultPathExclusionsEnabled         = $true
+                MacPathExclusion                        = @()
+                NetworkPathEnforcementEnabled           = $false
+                PathExclusion                           = @()
+                serverDlpEnabled                        = $false
+            }
+            foreach ($settingName in $defaultValues.Keys)
+            {
+                $settingValue = ($EndpointDlpGlobalSettingsValue | Where-Object -Property Setting -EQ $settingName).Value
+                if ([System.String]::IsNullOrEmpty($settingValue))
+                {
+                    $settingValue = $defaultValues[$settingName]
+                }
+                elseif ($defaultValues[$settingName] -is [System.Boolean])
+                {
+                    $settingValue = [System.Boolean]::Parse($settingValue)
+                }
+                $results.Add($settingName, $settingValue)
+            }
+            foreach ($settingName in @('UnallowedApp', 'UnallowedCloudSyncApp', 'UnallowedBluetoothApp', 'UnallowedBrowser'))
+            {
+                $applications = @()
+                foreach ($entry in ($EndpointDlpGlobalSettingsValue | Where-Object -Property Setting -EQ $settingName))
+                {
+                    $applications += @{
+                        Value      = $entry.Value
+                        Executable = $entry.Executable
+                    }
+                }
+                $results.Add($settingName, $applications)
             }
             return $this.AsResult($results)
         }
@@ -591,7 +469,7 @@ class SCPolicyConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCFilePlanPropertyReferenceId for $Name"
+        Write-Verbose -Message 'Setting configuration of the Purview Policy Config'
 
         $null = $this.Connect('SecurityComplianceCenter')
 
@@ -599,12 +477,22 @@ class SCPolicyConfig : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
+        $boundParameters = $this.GetBoundParameters()
+        $currentPolicyConfig = Get-PolicyConfig -ErrorAction Stop
+
+        $currentSiteGroups = ConvertFrom-Json $currentPolicyConfig.SiteGroups
         $SiteGroupsValue = @()
         foreach ($site in $this.SiteGroups)
         {
             $entry = @{
-                Name        = $site.Name
-                Description = $site.Description
+                Name = $site.Name
+            }
+
+            $currentGroup = [SCPolicyConfig]::FindGroup($currentSiteGroups, $site.Id, $site.Name)
+            if ($null -ne $currentGroup)
+            {
+                $entry.Add('Id', $currentGroup.Id)
+                $entry.Add('Description', $currentGroup.Description)
             }
 
             $addressesValue = @()
@@ -622,246 +510,159 @@ class SCPolicyConfig : M365DSCResourceBase
             $SiteGroupsValue += $entry
         }
 
+        # Set-PolicyConfig replaces the whole list
         $EndpointDlpGlobalSettingsValue = @()
-        if ($null -ne $this.AdvancedClassificationEnabled)
+        foreach ($setting in (ConvertFrom-Json $currentPolicyConfig.EndpointDlpGlobalSettings))
         {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'AdvancedClassificationEnabled'
-                Value   = "$($this.AdvancedClassificationEnabled.ToString().ToLower())"
+            if (-not $boundParameters.ContainsKey($setting.Setting))
+            {
+                $entry = @{}
+                foreach ($property in $setting.PSObject.Properties)
+                {
+                    $entry.Add($property.Name, $property.Value)
+                }
+                $EndpointDlpGlobalSettingsValue += $entry
             }
         }
 
-        if ($null -ne $this.BandwidthLimitEnabled)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'BandwidthLimitEnabled'
-                Value   = "$($this.BandwidthLimitEnabled.ToString().ToLower())"
-            }
-        }
-
-        if ($null -ne $this.DailyBandwidthLimitInMB -and $this.BandwidthLimitEnabled)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'DailyBandwidthLimitInMB'
-                Value   = "$($this.DailyBandwidthLimitInMB.ToString().ToLower())"
-            }
-        }
-
+        # These settings are stored as JSON text
+        $jsonSettings = @{}
         if ($null -ne $this.EvidenceStoreSettings)
         {
-            $entry += @{
-                Setting = 'EvidenceStoreSettings'
-                Value   = @{
-                    FileEvidenceIsEnabled = $this.EvidenceStoreSettings.FileEvidenceIsEnabled
-                    Store                 = $this.EvidenceStoreSettings.Store
-                    NumberOfDaysToRetain  = $this.EvidenceStoreSettings.NumberOfDaysToRetain
-                }
-            }
-
-            $StorageAccountsValue = @()
+            $storageAccounts = @()
             foreach ($storageAccount in $this.EvidenceStoreSettings.StorageAccounts)
             {
-                $StorageAccountsValue += @{
+                $storageAccounts += @{
                     Name    = $storageAccount.Name
                     BlobUri = $storageAccount.BlobUri
                 }
             }
-            $entry.Value.Add('StorageAccounts', $StorageAccountsValue)
-            $entry.Value = ConvertTo-Json $entry.Value -Depth 10 -Compress
 
-            $EndpointDlpGlobalSettingsValue += $entry
-        }
-
-        if ($null -ne $this.MacDefaultPathExclusionsEnabled)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'MacDefaultPathExclusionsEnabled'
-                Value   = "$($this.MacDefaultPathExclusionsEnabled.ToString().ToLower())"
-            }
-        }
-
-        foreach ($path in $this.PathExclusion)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'PathExclusion'
-                Value   = "$($path.ToString())"
-            }
-        }
-
-        foreach ($path in $this.MacPathExclusion)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'MacPathExclusion'
-                Value   = "$($path.ToString())"
-            }
-        }
-
-        foreach ($app in $this.UnallowedApp)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting    = 'UnallowedApp'
-                Value      = "$($app.Value.ToString())"
-                Executable = "$($app.Executable.ToString())"
-            }
-        }
-
-        foreach ($app in $this.UnallowedCloudSyncApp)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting    = 'UnallowedCloudSyncApp'
-                Value      = "$($app.Value.ToString())"
-                Executable = "$($app.Executable.ToString())"
-            }
-        }
-
-        if ($null -ne $this.NetworkPathEnforcementEnabled)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'NetworkPathEnforcementEnabled'
-                Value   = "$($this.NetworkPathEnforcementEnabled.ToString().ToLower())"
-            }
-        }
-
-        if ($null -ne $this.NetworkPathExclusion)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'NetworkPathExclusion'
-                Value   = "$($this.NetworkPathExclusion.ToString())"
-            }
+            $jsonSettings.EvidenceStoreSettings = ConvertTo-Json @{
+                FileEvidenceIsEnabled = $this.EvidenceStoreSettings.FileEvidenceIsEnabled
+                Store                 = $this.EvidenceStoreSettings.Store
+                NumberOfDaysToRetain  = $this.EvidenceStoreSettings.NumberOfDaysToRetain
+                StorageAccounts       = $storageAccounts
+            } -Depth 10 -Compress
         }
 
         if ($null -ne $this.QuarantineParameters)
         {
-            $entry = @{
-                Setting = 'QuarantineParameters'
-                Value   = @{
-                    EnableQuarantineForCloudSyncApps = $this.QuarantineParameters.EnableQuarantineForCloudSyncApps
-                    QuarantinePath                   = $this.QuarantineParameters.QuarantinePath
-                    MacQuarantinePath                = $this.QuarantineParameters.MacQuarantinePath
-                    ShouldReplaceFile                = $this.QuarantineParameters.ShouldReplaceFile
-                    FileReplacementText              = $this.QuarantineParameters.FileReplacementText
-                }
-            }
-            $entry.Value = (ConvertTo-Json $entry.Value -Depth 10 -Compress)
-            $EndpointDlpGlobalSettingsValue += $entry
-        }
-
-        if ($null -ne $this.IncludePredefinedUnallowedBluetoothApps)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'IncludePredefinedUnallowedBluetoothApps'
-                Value   = "$($this.IncludePredefinedUnallowedBluetoothApps.ToString())"
-            }
-        }
-
-        foreach ($app in  $this.UnallowedBluetoothApp)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting    = 'UnallowedBluetoothApp'
-                Value      = "$($app.Value.ToString())"
-                Executable = "$($app.Executable.ToString())"
-            }
-        }
-
-        foreach ($app in  $this.UnallowedBrowser)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting    = 'UnallowedBrowser'
-                Value      = "$($app.Value.ToString())"
-                Executable = "$($app.Executable.ToString())"
-            }
-        }
-
-        foreach ($domain in  $this.CloudAppRestrictionList)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'CloudAppRestrictionList'
-                Value   = "$($domain.ToString())"
-            }
-        }
-
-        if (-not [System.String]::IsNullOrEmpty($this.CloudAppMode))
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'CloudAppMode'
-                Value   = "$($this.CloudAppMode.ToString())"
-            }
-        }
-
-        if ($null -ne $this.CustomBusinessJustificationNotification)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'CustomBusinessJustificationNotification'
-                Value   = "$($this.CustomBusinessJustificationNotification.ToString())"
-            }
+            $jsonSettings.QuarantineParameters = ConvertTo-Json @{
+                EnableQuarantineForCloudSyncApps = $this.QuarantineParameters.EnableQuarantineForCloudSyncApps
+                QuarantinePath                   = $this.QuarantineParameters.QuarantinePath
+                MacQuarantinePath                = $this.QuarantineParameters.MacQuarantinePath
+                ShouldReplaceFile                = $this.QuarantineParameters.ShouldReplaceFile
+                FileReplacementText              = $this.QuarantineParameters.FileReplacementText
+            } -Depth 10 -Compress
         }
 
         if ($null -ne $this.BusinessJustificationList)
         {
-            $valueEntry = @()
+            $justifications = @()
             foreach ($justification in $this.BusinessJustificationList)
             {
-                $valueEntry += @{
+                $justifications += @{
                     Id                = $justification.Id
                     Enable            = $justification.Enable
                     justificationText = @($justification.justificationText)
                 }
             }
-
-            $entry = @{
-                Setting = 'BusinessJustificationList'
-                Value   = (ConvertTo-Json $valueEntry -Depth 10 -Compress)
-            }
-            $EndpointDlpGlobalSettingsValue += $entry
+            $jsonSettings.BusinessJustificationList = ConvertTo-Json $justifications -Depth 10 -Compress
         }
 
         if ($null -ne $this.VPNSettings)
         {
-            $entry = @{
-                Setting = 'VPNSettings'
-                Value   = @{
-                    serverAddress = @()
-                }
-            }
-            foreach ($vpnAddress in $this.VPNSettings)
+            $jsonSettings.VPNSettings = ConvertTo-Json @{ serverAddress = $this.VPNSettings } -Depth 10 -Compress
+        }
+
+        foreach ($settingName in @(
+                'AdvancedClassificationEnabled'
+                'BandwidthLimitEnabled'
+                'DailyBandwidthLimitInMB'
+                'EvidenceStoreSettings'
+                'MacDefaultPathExclusionsEnabled'
+                'PathExclusion'
+                'MacPathExclusion'
+                'UnallowedApp'
+                'UnallowedCloudSyncApp'
+                'NetworkPathEnforcementEnabled'
+                'NetworkPathExclusion'
+                'QuarantineParameters'
+                'IncludePredefinedUnallowedBluetoothApps'
+                'UnallowedBluetoothApp'
+                'UnallowedBrowser'
+                'CloudAppRestrictionList'
+                'CloudAppMode'
+                'CustomBusinessJustificationNotification'
+                'BusinessJustificationList'
+                'VPNSettings'
+                'serverDlpEnabled'
+                'AuditFileActivity'
+                'FileCopiedToCloudFullUrlEnabled'
+            ))
+        {
+            if (($settingName -eq 'DailyBandwidthLimitInMB' -and $this.BandwidthLimitEnabled -eq $false) -or
+                ($settingName -eq 'CloudAppMode' -and [System.String]::IsNullOrEmpty($this.CloudAppMode)))
             {
-                $entry.Value.serverAddress += $vpnAddress
+                continue
             }
-            $EndpointDlpGlobalSettingsValue += $entry
+
+            $settingValues = $this.$settingName
+            if ($jsonSettings.ContainsKey($settingName))
+            {
+                $settingValues = $jsonSettings[$settingName]
+            }
+
+            foreach ($settingValue in $settingValues)
+            {
+                $entry = @{
+                    Setting = $settingName
+                    Value   = "$settingValue"
+                }
+                if ($settingValue -is [MSFT_PolicyConfigApp])
+                {
+                    $entry.Value = $settingValue.Value
+                    $entry.Add('Executable', "$($settingValue.Executable)")
+                }
+                elseif ($settingValue -is [System.Boolean] -and $settingName -ne 'IncludePredefinedUnallowedBluetoothApps')
+                {
+                    $entry.Value = $entry.Value.ToLower()
+                }
+                $EndpointDlpGlobalSettingsValue += $entry
+            }
         }
 
-        if ($null -ne $this.serverDlpEnabled)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'serverDlpEnabled'
-                Value   = "$($this.serverDlpEnabled.ToString().ToLower())"
-            }
-        }
-
-        if ($null -ne $this.AuditFileActivity)
-        {
-            $EndpointDlpGlobalSettingsValue += @{
-                Setting = 'AuditFileActivity'
-                Value   = "$($this.AuditFileActivity.ToString().ToLower())"
-            }
-        }
-
+        $currentAppGroups = ConvertFrom-Json $currentPolicyConfig.DlpAppGroups
         $DLPAppGroupsValue = @()
         foreach ($group in $this.DLPAppGroups)
         {
             $entry = @{
-                Name        = "$($group.Name.ToString())"
-                Description = "$($group.Description.ToString())"
+                Name        = $group.Name
+                Description = "$($group.Description)"
+            }
+
+            $currentGroup = [SCPolicyConfig]::FindGroup($currentAppGroups, $group.Id, $group.Name)
+            if ($null -ne $currentGroup)
+            {
+                $entry.Add('Id', $currentGroup.Id)
             }
 
             $appsValues = @()
             foreach ($app in $group.Apps)
             {
-                $appsValues += @{
+                $appEntry = @{
                     Name           = $app.Name
                     ExecutableName = $app.ExecutableName
                     Quarantine     = $app.Quarantine
                 }
+
+                $currentApp = $currentGroup.Apps | Where-Object -Property ExecutableName -EQ $app.ExecutableName | Select-Object -First 1
+                if ($null -ne $currentApp.FfeEnabled)
+                {
+                    $appEntry.Add('FfeEnabled', $currentApp.FfeEnabled)
+                }
+                $appsValues += $appEntry
             }
             $entry.Add('Apps', (ConvertTo-Json $appsValues -Depth 10 -Compress))
             $DLPAppGroupsValue += $entry
@@ -880,22 +681,31 @@ class SCPolicyConfig : M365DSCResourceBase
 
             foreach ($printer in $group.printers)
             {
-                $entry.printers += @{
-                    alias            = $printer.alias
-                    name             = $printer.name
-                    usbPrinterPID    = $printer.usbPrinterId
-                    usbPrinterVID    = $printer.usbPrinterVID
-                    universalPrinter = "$($printer.universalPrinter.Tostring().ToLower())"
-                    corporatePrinter = "$($printer.corporatePrinter.Tostring().ToLower())"
-                    printToFile      = "$($printer.printToFile.Tostring().ToLower())"
-                    printToLocal     = "$($printer.printToLocal.Tostring().ToLower())"
-                    ipRange          = @(
-                        @{
-                            from = $printer.ipRange.fromAddress
-                            to   = $printer.ipRange.toAddress
-                        }
-                    )
+                $printerEntry = Remove-NullEntriesFromHashtable -Hash @{
+                    alias         = $printer.alias
+                    name          = $printer.name
+                    usbPrinterPID = $printer.usbPrinterId
+                    usbPrinterVID = $printer.usbPrinterVID
                 }
+
+                foreach ($flag in @('universalPrinter', 'usbPrinter', 'corporatePrinter', 'printToFile', 'printToLocal'))
+                {
+                    if ($null -ne $printer.$flag)
+                    {
+                        $printerEntry.Add($flag, "$($printer.$flag)".ToLower())
+                    }
+                }
+
+                if (-not [System.String]::IsNullOrEmpty($printer.ipRange.fromAddress))
+                {
+                    $printerEntry.Add('ipRange', @(
+                            @{
+                                from = $printer.ipRange.fromAddress
+                                to   = $printer.ipRange.toAddress
+                            }
+                        ))
+                }
+                $entry.printers += $printerEntry
             }
             $DlpPrinterGroupsValue.groups += $entry
             $groupCount++
@@ -919,7 +729,7 @@ class SCPolicyConfig : M365DSCResourceBase
 
             foreach ($media in $group.removableMedia)
             {
-                $entry.removableMedia += @{
+                $entry.removableMedia += Remove-NullEntriesFromHashtable -Hash @{
                     alias             = $media.alias
                     name              = $media.name
                     removableMediaPID = $media.removableMediaPID
@@ -939,20 +749,66 @@ class SCPolicyConfig : M365DSCResourceBase
         }
 
         $params = @{
-            SiteGroups                = $SiteGroupsValue
-            EnableLabelCoauth         = $this.EnableLabelCoauth
-            DlpAppGroups              = $DLPAppGroupsValue
-            DlpPrinterGroups          = ConvertTo-Json $DlpPrinterGroupsValue -Depth 10 -Compress
-            DLPRemovableMediaGroups   = ConvertTo-Json $DLPRemovableMediaGroupsValue -Depth 10 -Compress
             EndpointDlpGlobalSettings = $EndpointDlpGlobalSettingsValue
         }
-        $CurrentPolicyConfig = $this.Get().ToHashtable()
-        if ($this.EnableSpoAipMigration -ne $CurrentPolicyConfig.EnableSpoAipMigration)
+
+        if ($boundParameters.ContainsKey('SiteGroups'))
+        {
+            $params.Add('SiteGroups', $SiteGroupsValue)
+        }
+
+        if ($boundParameters.ContainsKey('DLPAppGroups'))
+        {
+            $params.Add('DlpAppGroups', $DLPAppGroupsValue)
+        }
+
+        if ($boundParameters.ContainsKey('DLPPrinterGroups'))
+        {
+            $params.Add('DlpPrinterGroups', (ConvertTo-Json $DlpPrinterGroupsValue -Depth 10 -Compress))
+        }
+
+        if ($boundParameters.ContainsKey('DLPRemovableMediaGroups'))
+        {
+            $params.Add('DLPRemovableMediaGroups', (ConvertTo-Json $DLPRemovableMediaGroupsValue -Depth 10 -Compress))
+        }
+
+        if ($boundParameters.ContainsKey('EnableLabelCoauth'))
+        {
+            $params.Add('EnableLabelCoauth', $this.EnableLabelCoauth)
+        }
+
+        if ($boundParameters.ContainsKey('DLPNetworkShareGroups'))
+        {
+            $DLPNetworkShareGroupsValue = @{
+                groups = @()
+            }
+            foreach ($group in $this.DLPNetworkShareGroups)
+            {
+                $DLPNetworkShareGroupsValue.groups += @{
+                    groupName    = $group.groupName
+                    networkPaths = @($group.networkPaths)
+                }
+            }
+            $params.Add('DlpNetworkShareGroups', (ConvertTo-Json $DLPNetworkShareGroupsValue -Depth 10 -Compress))
+        }
+
+        if ($boundParameters.ContainsKey('EnableSpoAipMigration') -and `
+                $this.EnableSpoAipMigration -ne $currentPolicyConfig.EnableSpoAipMigration)
         {
             $params.Add('EnableSpoAipMigration', $this.EnableSpoAipMigration)
         }
         Write-Verbose -Message "Updating policy config with values:`r`n$(Convert-M365DscHashtableToString -Hashtable $params)"
         Set-PolicyConfig @params
+    }
+
+    hidden static [System.Object] FindGroup([System.Object[]] $Groups, [System.String] $Id, [System.String] $Name)
+    {
+        $group = $Groups | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($Id) -and $_.Id -eq $Id }
+        if ($null -eq $group)
+        {
+            $group = $Groups | Where-Object -Property Name -EQ $Name | Select-Object -First 1
+        }
+        return $group
     }
 
     [bool] Test()
@@ -984,262 +840,14 @@ class SCPolicyConfig : M365DSCResourceBase
                 $Global:M365DSCExportResourceInstancesCount++
             }
             $Results = $this.GetForExport($Params)
-            if ($null -ne $Results.BusinessJustificationList -and $Results.BusinessJustificationList.Length -gt 0)
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.BusinessJustificationList `
-                    -CIMInstanceName 'PolicyConfigBusinessJustificationList'
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.BusinessJustificationList = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('BusinessJustificationList') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.DLPAppGroups -and $Results.DLPAppGroups.Length -gt 0)
-            {
-                $complexTypeMapping = @(
-                    @{
-                        Name            = 'DLPAppGroups'
-                        CimInstanceName = 'PolicyConfigDLPAppGroups'
-                    },
-                    @{
-                        Name            = 'Apps'
-                        CimInstanceName = 'PolicyConfigDLPApp'
-                        IsArray         = $true
-                    }
-                )
-
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.DLPAppGroups `
-                    -CIMInstanceName 'PolicyConfigDLPAppGroups' `
-                    -ComplexTypeMapping $complexTypeMapping
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.DLPAppGroups = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('DLPAppGroups') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.DLPNetworkShareGroups -and $Results.DLPNetworkShareGroups.Length -gt 0)
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.DLPNetworkShareGroups `
-                    -CIMInstanceName 'PolicyConfigDLPNetworkShareGroups'
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.DLPNetworkShareGroups = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('DLPNetworkShareGroups') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.DLPPrinterGroups -and $Results.DLPPrinterGroups.Length -gt 0)
-            {
-                $complexTypeMapping = @(
-                    @{
-                        Name            = 'DLPPrinterGroups'
-                        CimInstanceName = 'PolicyConfigDLPPrinterGroups'
-                    },
-                    @{
-                        Name            = 'printers'
-                        CimInstanceName = 'PolicyConfigPrinter'
-                        IsArray         = $true
-                    },
-                    @{
-                        Name            = 'ipRange'
-                        CimInstanceName = 'PolicyConfigIPRange'
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.DLPPrinterGroups `
-                    -CIMInstanceName 'PolicyConfigDLPPrinterGroups' `
-                    -ComplexTypeMapping $complexTypeMapping
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.DLPPrinterGroups = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('DLPPrinterGroups') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.DLPRemovableMediaGroups -and $Results.DLPRemovableMediaGroups.Length -gt 0)
-            {
-                $complexTypeMapping = @(
-                    @{
-                        Name            = 'DLPRemovableMediaGroups'
-                        CimInstanceName = 'PolicyConfigDLPRemovableMediaGroups'
-                    },
-                    @{
-                        Name            = 'removableMedia'
-                        CimInstanceName = 'PolicyConfigRemovableMedia'
-                        IsArray         = $true
-                    }
-                )
-
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.DLPRemovableMediaGroups `
-                    -CIMInstanceName 'PolicyConfigDLPRemovableMediaGroups' `
-                    -ComplexTypeMapping $complexTypeMapping
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.DLPRemovableMediaGroups = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('DLPRemovableMediaGroups') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.EvidenceStoreSettings)
-            {
-                $complexTypeMapping = @(
-                    @{
-                        Name            = 'EvidenceStoreSettings'
-                        CimInstanceName = 'PolicyConfigEvidenceStoreSettings'
-                    },
-                    @{
-                        Name            = 'StorageAccounts'
-                        CimInstanceName = 'PolicyConfigStorageAccount'
-                        IsArray         = $true
-                    }
-                )
-
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.EvidenceStoreSettings `
-                    -CIMInstanceName 'PolicyConfigEvidenceStoreSettings' `
-                    -ComplexTypeMapping $complexTypeMapping
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.EvidenceStoreSettings = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('EvidenceStoreSettings') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.SiteGroups -and $Results.SiteGroups.Length -gt 0)
-            {
-                $complexTypeMapping = @(
-                    @{
-                        Name            = 'SiteGroups'
-                        CimInstanceName = 'PolicyConfigDLPSiteGroups'
-                    },
-                    @{
-                        Name            = 'Addresses'
-                        CimInstanceName = 'PolicyConfigSiteGroupAddress'
-                        IsArray         = $true
-                    }
-                )
-
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.SiteGroups `
-                    -CIMInstanceName 'PolicyConfigDLPSiteGroups' `
-                    -ComplexTypeMapping $complexTypeMapping
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.SiteGroups = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('SiteGroups') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.UnallowedApp -and -not [System.String]::IsNullOrEmpty($Results.UnallowedApp))
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.UnallowedApp `
-                    -CIMInstanceName 'PolicyConfigApp'
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.UnallowedApp = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('UnallowedApp') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.UnallowedCloudSyncApp -and -not [System.String]::IsNullOrEmpty($Results.UnallowedCloudSyncApp))
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.UnallowedCloudSyncApp `
-                    -CIMInstanceName 'PolicyConfigApp'
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.UnallowedCloudSyncApp = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('UnallowedCloudSyncApp') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.UnallowedBluetoothApp -and -not [System.String]::IsNullOrEmpty($Results.UnallowedBluetoothApp))
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.UnallowedBluetoothApp `
-                    -CIMInstanceName 'PolicyConfigApp'
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.UnallowedBluetoothApp = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('UnallowedBluetoothApp') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.UnallowedBrowser -and -not [System.String]::IsNullOrEmpty($Results.UnallowedBrowser))
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.UnallowedBrowser `
-                    -CIMInstanceName 'PolicyConfigApp'
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.UnallowedBrowser = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('UnallowedBrowser') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.QuarantineParameters -and -not [System.String]::IsNullOrEmpty($Results.QuarantineParameters))
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.QuarantineParameters `
-                    -CIMInstanceName 'PolicyConfigQuarantineParameters'
-                if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                {
-                    $Results.QuarantineParameters = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('QuarantineParameters') | Out-Null
-                }
-            }
+            $complexProperties = $this.ConvertComplexProperties($Results)
 
             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                 -ConnectionMode $ConnectionMode `
                 -ModulePath $this.GetModulePath() `
                 -Results $Results `
                 -Credential $this.Credential `
-                -NoEscape @('QuarantineParameters', 'BusinessJustificationList', 'DLPAppGroups', 'DLPNetworkShareGroups',
-                'DLPPrinterGroups', 'DLPRemovableMediaGroups', 'SiteGroups', 'UnallowedApp', 'UnallowedCloudSyncApp',
-                'UnallowedBluetoothApp', 'UnallowedBrowser', 'EvidenceStoreSettings')
+                -NoEscape $complexProperties
 
             [void]$dscContent.Append($currentDSCBlock)
             Save-M365DSCPartialExport -Content $currentDSCBlock `

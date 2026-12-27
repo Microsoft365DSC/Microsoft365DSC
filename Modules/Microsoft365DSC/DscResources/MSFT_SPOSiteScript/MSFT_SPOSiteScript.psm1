@@ -70,7 +70,7 @@ class SPOSiteScript : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Site Script: $($this.Title)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Site Script with Title {$($this.Title)}"
 
         try
         {
@@ -99,7 +99,7 @@ class SPOSiteScript : M365DSCResourceBase
                     # No script was returned
                     if ($null -eq $SiteScript)
                     {
-                        Write-Verbose -Message "No Site Script with the Title, {$($this.Title)}, was found."
+                        Write-Verbose -Message "Could not find the SharePoint Online Site Script with Title {$($this.Title)}"
                         return $this.AsResult($nullReturn)
                     }
                     else
@@ -115,6 +115,7 @@ class SPOSiteScript : M365DSCResourceBase
             }
             ##### End of Check
 
+            Write-Verbose -Message "Found the SharePoint Online Site Script with Title {$($this.Title)}"
             $result = @{
                 Identity    = $SiteScript.Id
                 Title       = $SiteScript.Title
@@ -142,7 +143,7 @@ class SPOSiteScript : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Site Script: $($this.Title)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Site Script with Title {$($this.Title)}"
 
         Confirm-M365DSCDependencies
 
@@ -163,7 +164,7 @@ class SPOSiteScript : M365DSCResourceBase
             }
 
             # Adding the Site Script Again.
-            Write-Verbose -Message "Site Script, {$($this.Title)}, doesn't exist. Creating it."
+            Write-Verbose -Message "Creating the SharePoint Online Site Script with Title {$($this.Title)}"
             $newSiteScript = Add-PnPSiteScript @CreationParams
 
             # let's make sure the Site Script gets added
@@ -188,7 +189,7 @@ class SPOSiteScript : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Site Script {$($this.Title)}"
+            Write-Verbose -Message "Removing the SharePoint Online Site Script with Title {$($this.Title)}"
             try
             {
                 # The Site Script exists and it shouldn't

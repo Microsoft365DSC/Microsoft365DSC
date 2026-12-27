@@ -39,11 +39,17 @@
         "update": [
           {
             "name": "DeviceManagementRBAC.ReadWrite.All"
+          },
+          {
+            "name": "RoleManagement.Read.CloudPC"
           }
         ],
         "read": [
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "RoleManagement.Read.CloudPC"
           }
         ]
       },
@@ -51,11 +57,17 @@
         "update": [
           {
             "name": "DeviceManagementRBAC.ReadWrite.All"
+          },
+          {
+            "name": "RoleManagement.Read.CloudPC"
           }
         ],
         "read": [
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "RoleManagement.Read.CloudPC"
           }
         ]
       }

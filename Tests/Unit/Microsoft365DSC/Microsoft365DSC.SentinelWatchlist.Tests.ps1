@@ -43,7 +43,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-M365DSCAPIEndpoint -MockWith {
+            Mock -ModuleName M365DSCAzureHelper -CommandName Get-M365DSCAPIEndpoint -MockWith {
                 return @{
                     AzureManagement = 'https://management.azure.com'
                 }
@@ -76,7 +76,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
                         statuscode = 200
                         Content = '{}'
@@ -92,7 +92,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1
+                Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 1
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -116,14 +121,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
                         StatusCode = '200'
                         Content = @"
 {"value":[
 {
       "id": "/subscriptions/xxxx/resourceGroups/xxxx/providers/Microsoft.OperationalInsights/workspaces/xxxx/providers/Microsoft.SecurityInsights/Watchlists/xxxx",
-      "name": "MyWatchList",
+      "name": "MyAlias",
       "type": "Microsoft.SecurityInsights/Watchlists",
       "properties": {
         "watchlistId": "xxxx",
@@ -167,7 +172,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1
+                Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 1
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Get() } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
             }
         }
 
@@ -191,14 +206,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
                         StatusCode = '200'
                         Content = @"
 {"value":[
 {
       "id": "/subscriptions/xxxx/resourceGroups/xxxx/providers/Microsoft.OperationalInsights/workspaces/xxxx/providers/Microsoft.SecurityInsights/Watchlists/xxxx",
-      "name": "MyWatchList",
+      "name": "MyAlias",
       "type": "Microsoft.SecurityInsights/Watchlists",
       "properties": {
         "watchlistId": "xxxx",
@@ -259,14 +274,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
                         StatusCode = '200'
                         Content = @"
 {"value":[
 {
       "id": "/subscriptions/xxxx/resourceGroups/xxxx/providers/Microsoft.OperationalInsights/workspaces/xxxx/providers/Microsoft.SecurityInsights/Watchlists/xxxx",
-      "name": "MyWatchList",
+      "name": "MyAlias",
       "type": "Microsoft.SecurityInsights/Watchlists",
       "properties": {
         "watchlistId": "xxxx",
@@ -312,7 +327,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelWatchlist' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1
+                Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 1
             }
         }
 
@@ -324,14 +339,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
                         StatusCode = '200'
                         Content = @"
 {"value":[
 {
       "id": "/subscriptions/xxxx/resourceGroups/xxxx/providers/Microsoft.OperationalInsights/workspaces/xxxx/providers/Microsoft.SecurityInsights/Watchlists/xxxx",
-      "name": "MyWatchList",
+      "name": "MyAlias",
       "type": "Microsoft.SecurityInsights/Watchlists",
       "properties": {
         "watchlistId": "xxxx",

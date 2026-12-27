@@ -63,7 +63,7 @@ class TeamsApplicationAccessPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Application Access Policy {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Application Access Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -88,10 +88,11 @@ class TeamsApplicationAccessPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find the Teams Application Access Policy {$($this.Identity)}"
+                Write-Verbose -Message "Could not find the Teams Application Access Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
+            Write-Verbose -Message "Found the Teams Application Access Policy with Identity {$($this.Identity)}"
             $result = @{
                 Identity    = $this.Identity
                 AppIds      = [System.String[]] $instance.AppIds
@@ -117,7 +118,7 @@ class TeamsApplicationAccessPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Teams Application Access Policy {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Teams Application Access Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -128,17 +129,17 @@ class TeamsApplicationAccessPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating the Teams Application Access Policy {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Application Access Policy with Identity {$($this.Identity)}"
             New-CsApplicationAccessPolicy @setParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Teams Application Access Policy {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Application Access Policy with Identity {$($this.Identity)}"
             Set-CsApplicationAccessPolicy @setParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Teams Application Access Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Application Access Policy with Identity {$($this.Identity)}"
             Remove-CsApplicationAccessPolicy -Identity $this.Identity | Out-Null
         }
     }

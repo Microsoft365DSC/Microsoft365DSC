@@ -67,7 +67,7 @@ class AADCrossTenantAccessPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Cross Tenant Access Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Cross Tenant Access Policy'
 
         try
         {
@@ -87,10 +87,11 @@ class AADCrossTenantAccessPolicy : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Azure AD Cross Tenant Access Policy with name {$($this.DisplayName)}"
+                Write-Verbose -Message 'Could not find the Entra ID Cross Tenant Access Policy'
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message 'Found the Entra ID Cross Tenant Access Policy'
             $results = @{
                 IsSingleInstance      = 'Yes'
                 DisplayName           = $getValue.DisplayName
@@ -116,7 +117,7 @@ class AADCrossTenantAccessPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AzureAD Cross Tenant Access Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Cross Tenant Access Policy'
 
         Confirm-M365DSCDependencies
 
@@ -126,11 +127,11 @@ class AADCrossTenantAccessPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message 'Azure AD Cross Tenant Access Policy instance cannot be created'
+            Write-Verbose -Message 'Creating the Entra ID Cross Tenant Access Policy'
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Updating the Azure AD Cross Tenant Access Policy'
+            Write-Verbose -Message 'Updating the Entra ID Cross Tenant Access Policy'
             $UpdateParams = @{}
             if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
             {
@@ -144,6 +145,7 @@ class AADCrossTenantAccessPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Removing the Entra ID Cross Tenant Access Policy'
             throw 'Azure AD Cross Tenant Access Policies cannot be removed.'
         }
     }

@@ -66,7 +66,7 @@ class SPOTheme : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for SPO Theme $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Theme with Name {$($this.Name)}"
 
         try
         {
@@ -91,11 +91,12 @@ class SPOTheme : M365DSCResourceBase
 
             if ($null -eq $theme)
             {
-                Write-Verbose -Message "The specified theme doesn't exist."
+                Write-Verbose -Message "Could not find the SharePoint Online Theme with Name {$($this.Name)}"
                 return $this.AsResult($nullReturn)
             }
             $convertedPalette = $this.ConvertExistingThemePaletteToArray([System.Collections.Hashtable]$theme.Palette)
 
+            Write-Verbose -Message "Found the SharePoint Online Theme with Name {$($this.Name)}"
             $result = @{
                 Name       = $theme.Name
                 IsInverted = $theme.IsInverted
@@ -122,7 +123,7 @@ class SPOTheme : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for SPO Theme $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Theme with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -131,7 +132,7 @@ class SPOTheme : M365DSCResourceBase
         $CurrentPalette = $this.Get().ToHashtable()
         if ($this.Ensure -eq 'Present')
         {
-            Write-Verbose 'Converting Received Palette Values into Hashtable'
+            Write-Verbose -Message 'Converting Received Palette Values into Hashtable'
             $convertedPalettes = Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.Palette
             $hashPalette = @{}
             foreach ($convertedPalette in $convertedPalettes)
@@ -166,7 +167,7 @@ class SPOTheme : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPalette.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing theme $($this.Name)"
+            Write-Verbose -Message "Removing the SharePoint Online Theme with Name {$($this.Name)}"
             try
             {
                 Remove-PnPTenantTheme -Identity $this.Name
@@ -229,28 +230,13 @@ class SPOTheme : M365DSCResourceBase
 
                 $this.ExportedInstance = $theme
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.Palette)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Palette `
-                        -CIMInstanceName 'MSFT_SPOThemePaletteProperty' `
-                        -IsArray
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Palette = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Palette') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Palette')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

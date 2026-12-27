@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
+class IntuneMobileAppsWin32AppWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
@@ -173,8 +173,6 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
 
     [IntuneMobileAppsWin32AppWindows10] Get()
     {
-        $complexMsiInformation = $null
-        $complexInstallExperience = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [IntuneMobileAppsWin32AppWindows10]::new()
@@ -182,7 +180,7 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Mobile Apps Win32 App for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Win32 App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -203,12 +201,12 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'Categories' -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'Categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Mobile Apps Win32 App for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Win32 App for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -221,36 +219,20 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Mobile Apps Win32 App for Windows10 with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Win32 App for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
 
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'Categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'Categories', 'assignments'
             }
             else
             {
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'Categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'Categories', 'assignments'
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Mobile Apps Win32 App for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Mobile Apps Win32 App for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-
             $complexRules = @()
             foreach ($rule in $getValue.rules)
             {
@@ -298,34 +280,6 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
                 $complexRules += $baseRule
             }
 
-            if ($null -ne $getValue.installExperience)
-            {
-                $complexInstallExperience = [ordered]@{}
-                $complexInstallExperience.Add('DeviceRestartBehavior', $getValue.installExperience.deviceRestartBehavior)
-                $complexInstallExperience.Add('MaxRunTimeInMinutes', $getValue.installExperience.maxRunTimeInMinutes)
-                $complexInstallExperience.Add('RunAsAccount', $getValue.installExperience.runAsAccount)
-            }
-
-            $complexReturnCodes = @()
-            foreach ($returnCode in $getValue.returnCodes)
-            {
-                $complexReturnCodes += @{
-                    ReturnCode = $returnCode.returnCode
-                    Type       = $returnCode.type
-                }
-            }
-
-            if ($null -ne $getValue.msiInformation)
-            {
-                $complexMsiInformation = [ordered]@{}
-                $complexMsiInformation.Add('ProductCode', $getValue.msiInformation.productCode)
-                $complexMsiInformation.Add('ProductVersion', $getValue.msiInformation.productVersion)
-                $complexMsiInformation.Add('UpgradeCode', $getValue.msiInformation.upgradeCode)
-                $complexMsiInformation.Add('RequiresReboot', $getValue.msiInformation.requiresReboot)
-                $complexMsiInformation.Add('PackageType', $getValue.msiInformation.packageType)
-                $complexMsiInformation.Add('ProductName', $getValue.msiInformation.productName)
-                $complexMsiInformation.Add('Publisher', $getValue.msiInformation.publisher)
-            }
             #endregion
 
             [System.String[]]$allowedArchitecturesValue = @()
@@ -337,7 +291,7 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
             $results = @{
                 #region resource generator code
                 AllowedArchitectures           = $allowedArchitecturesValue
-                Categories                     = $complexCategories
+                Categories                     = $this.GetComplexValue($getValue, 'Categories')
                 Description                    = $getValue.Description
                 Developer                      = $getValue.Developer
                 DisplayName                    = $getValue.DisplayName
@@ -349,16 +303,16 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
                 MinimumMemoryInMB              = $getValue.minimumMemoryInMB
                 MinimumNumberOfProcessors      = $getValue.minimumNumberOfProcessors
                 MinimumCpuSpeedInMHz           = $getValue.minimumCpuSpeedInMHz
-                InstallExperience              = $complexInstallExperience
-                ReturnCodes                    = $complexReturnCodes
+                InstallExperience              = $this.GetComplexValue($getValue, 'InstallExperience')
+                ReturnCodes                    = $this.GetComplexValue($getValue, 'ReturnCodes')
                 Rules                          = $complexRules
-                MsiInformation                 = $complexMsiInformation
+                MsiInformation                 = $this.GetComplexValue($getValue, 'MsiInformation')
                 SetupFilePath                  = $getValue.setupFilePath
                 MinimumSupportedWindowsRelease = $getValue.minimumSupportedWindowsRelease
                 DisplayVersion                 = $getValue.displayVersion
                 AllowAvailableUninstall        = $getValue.allowAvailableUninstall
                 IsFeatured                     = $getValue.IsFeatured
-                LargeIcon                      = $complexLargeIcon
+                LargeIcon                      = $this.GetComplexValue($getValue, 'LargeIcon')
                 Notes                          = $getValue.Notes
                 Owner                          = $getValue.Owner
                 PrivacyInformationUrl          = $getValue.PrivacyInformationUrl
@@ -368,12 +322,8 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
                 Ensure                         = 'Present'
                 #endregion
             }
-            $assignmentsValues = Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                [array]$assignmentsValues = $assignmentsValues | Where-Object -Property source -EQ 'direct'
-                $assignmentResult += ConvertFrom-IntuneMobileAppAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             foreach ($assignment in $assignmentResult)
             {
@@ -433,7 +383,7 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Win32 App for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Win32 App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -469,55 +419,48 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
+        $boundParameters.Remove('Assignments') | Out-Null
+        $boundParameters.Remove('Id') | Out-Null
+        if ($this.Ensure -eq 'Present')
+        {
+            foreach ($rule in $boundParameters.Rules)
+            {
+                $odataType = $rule.'@odata.type'
+                $rule.'@odata.type' = "#microsoft.graph.win32LobApp$($odataType)Rule"
+                switch ($odataType)
+                {
+                    'FileSystem'
+                    {
+                        $rule.Add('operationType', $rule.fileSystemOperationType)
+                        $rule.Remove('fileSystemOperationType') | Out-Null
+                    }
+                    'Registry'
+                    {
+                        $rule.Add('operationType', $rule.registryOperationType)
+                        $rule.Remove('registryOperationType') | Out-Null
+                    }
+                    'PowerShellScript'
+                    {
+                        $rule.Add('scriptContent', $this.EncodeTextPayload($rule.script))
+                        $rule.Remove('script') | Out-Null
+                        $rule.Add('operationType', $rule.powerShellScriptOperationType)
+                        $rule.Remove('powerShellScriptOperationType') | Out-Null
+                    }
+                }
+            }
+        }
+        $boundParameters.Add('@odata.type', '#microsoft.graph.win32LobApp')
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Mobile Apps Win32 App for Windows10 with DisplayName {$($this.DisplayName)}"
-            $createParameters = $boundParameters
-            $createParameters.Remove('Assignments') | Out-Null
-
-            if (-not $createParameters.ContainsKey('FileName') -or [System.String]::IsNullOrEmpty($createParameters.FileName))
+            Write-Verbose -Message "Creating the Intune Mobile Apps Win32 App for Windows 10 with DisplayName {$($this.DisplayName)}"
+            if (-not $boundParameters.ContainsKey('FileName') -or [System.String]::IsNullOrEmpty($boundParameters.FileName))
             {
                 throw 'FileName is required to create an Intune Mobile Apps Win32 App for Windows10.'
             }
 
-            $createParameters.Remove('Id') | Out-Null
-
-            if ($createParameters.ContainsKey('Rules'))
-            {
-                $rulesToProcess = @()
-                $rulesToProcess = $createParameters.Rules
-
-                foreach ($rule in $rulesToProcess)
-                {
-                    $odataType = $rule.'@odata.type'
-                    $rule.'@odata.type' = "#microsoft.graph.win32LobApp$($odataType)Rule"
-                    switch ($odataType)
-                    {
-                        'FileSystem'
-                        {
-                            $rule.Add('operationType', $rule.fileSystemOperationType)
-                            $rule.Remove('fileSystemOperationType') | Out-Null
-                        }
-                        'Registry'
-                        {
-                            $rule.Add('operationType', $rule.registryOperationType)
-                            $rule.Remove('registryOperationType') | Out-Null
-                        }
-                        'PowerShellScript'
-                        {
-                            $rule.Add('scriptContent', $this.EncodeTextPayload($rule.script))
-                            $rule.Remove('script') | Out-Null
-                            $rule.Add('operationType', $rule.powerShellScriptOperationType)
-                            $rule.Remove('powerShellScriptOperationType') | Out-Null
-                        }
-                    }
-                }
-
-                $createParameters.Rules = $rulesToProcess
-            }
             #region resource generator code
-            $createParameters.Add('@odata.type', '#microsoft.graph.win32LobApp')
-            $policy = New-MgBetaDeviceAppManagementMobileApp -BodyParameter $createParameters
+            $policy = New-MgBetaDeviceAppManagementMobileApp -BodyParameter $boundParameters
 
             Invoke-M365DSCIntuneMobileAppInitialUpload -AppId $policy.Id -OdataType '#microsoft.graph.win32LobApp' -FileExtension 'intunewin'
 
@@ -543,51 +486,11 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Mobile Apps Win32 App for Windows10 with Id {$($currentInstance.Id)}"
-            $updateParameters = $boundParameters
-            $updateParameters.Remove('Assignments') | Out-Null
-
-            $updateParameters.Remove('Id') | Out-Null
-
-            if ($updateParameters.ContainsKey('Rules'))
-            {
-                $rulesToProcess = @()
-                $rulesToProcess = $updateParameters.Rules
-
-                foreach ($rule in $rulesToProcess)
-                {
-                    $odataType = $rule.'@odata.type'
-                    $rule.'@odata.type' = "#microsoft.graph.win32LobApp$($odataType)Rule"
-                    switch ($odataType)
-                    {
-                        'FileSystem'
-                        {
-                            $rule.Add('operationType', $rule.fileSystemOperationType)
-                            $rule.Remove('fileSystemOperationType') | Out-Null
-                        }
-                        'Registry'
-                        {
-                            $rule.Add('operationType', $rule.registryOperationType)
-                            $rule.Remove('registryOperationType') | Out-Null
-                        }
-                        'PowerShellScript'
-                        {
-                            $rule.Add('scriptContent', $this.EncodeTextPayload($rule.script))
-                            $rule.Remove('script') | Out-Null
-                            $rule.Add('operationType', $rule.powerShellScriptOperationType)
-                            $rule.Remove('powerShellScriptOperationType') | Out-Null
-                        }
-                    }
-                }
-
-                $updateParameters.Rules = $rulesToProcess
-            }
-
+            Write-Verbose -Message "Updating the Intune Mobile Apps Win32 App for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
-            $updateParameters.Add('@odata.type', '#microsoft.graph.win32LobApp')
             Update-MgBetaDeviceAppManagementMobileApp `
                 -MobileAppId $currentInstance.Id `
-                -BodyParameter $updateParameters
+                -BodyParameter $boundParameters
 
             if ($this.GetBoundParameters().ContainsKey('Categories'))
             {
@@ -610,7 +513,7 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Mobile Apps Win32 App for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Mobile Apps Win32 App for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementMobileApp -MobileAppId $currentInstance.Id
             #endregion
@@ -622,234 +525,13 @@ class IntuneMobileAppsWin32AppWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "isof('microsoft.graph.win32LobApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceAppManagementMobileApp `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.Categories)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Categories `
-                        -CIMInstanceName 'DeviceManagementMobileAppCategory'
-
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Categories = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Categories') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Rules)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Rules `
-                        -CIMInstanceName 'MicrosoftGraphWin32LobAppRule'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Rules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Rules') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.InstallExperience)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.InstallExperience `
-                        -CIMInstanceName 'MicrosoftGraphWin32LobAppInstallExperience'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.InstallExperience = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('InstallExperience') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ReturnCodes)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ReturnCodes `
-                        -CIMInstanceName 'MicrosoftGraphWin32LobAppReturnCode'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ReturnCodes = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ReturnCodes') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.MsiInformation)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.MsiInformation `
-                        -CIMInstanceName 'MicrosoftGraphWin32LobAppMsiInformation'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.MsiInformation = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MsiInformation') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.LargeIcon)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LargeIcon `
-                        -CIMInstanceName 'DeviceManagementMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LargeIcon = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LargeIcon') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.Relationships)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Relationships'
-                            CIMInstanceName = 'MicrosoftGraphMobileAppRelationship'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Relationships `
-                        -CIMInstanceName 'MicrosoftGraphMobileAppRelationship' `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Relationships = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Relationships') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AssignmentSettings'
-                            CIMInstanceName = 'DeviceManagementWin32MobileAppAssignmentSettings'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'AutoUpdateSettings'
-                            CIMInstanceName = 'DeviceManagementWin32MobileAppAssignmentSettingsAutoUpdateSettings'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'InstallTimeSettings'
-                            CIMInstanceName = 'DeviceManagementWin32MobileAppAssignmentSettingsInstallTimeSettings'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'RestartSettings'
-                            CIMInstanceName = 'DeviceManagementWin32MobileAppAssignmentSettingsRestartSettings'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName DeviceManagementWin32MobileAppAssignment `
-                        -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'Categories', 'Rules', 'LargeIcon', 'InstallExperience', 'ReturnCodes', 'MsiInformation', 'Relationships') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.win32LobApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop
     }
 
     hidden [void] UpdateRelationships([System.String] $AppId, [System.Object[]] $Relationships)

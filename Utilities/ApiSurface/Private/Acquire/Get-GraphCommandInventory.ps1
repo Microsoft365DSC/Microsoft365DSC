@@ -108,7 +108,7 @@ function ConvertTo-GraphNounMap
 
     foreach ($entry in $Row)
     {
-        $command = [System.String] $entry.Command
+        $command = $entry.Command
         if ($command -notmatch '^(?<verb>[A-Za-z]+)-Mg(Beta)?(?<noun>.+)$')
         {
             continue
@@ -133,10 +133,10 @@ function ConvertTo-GraphNounMap
         $null = $map[$noun].Commands.Add($command)
 
         foreach ($pair in @(
-                @{ Key = 'Modules'; Value = [System.String] $entry.Module }
-                @{ Key = 'ApiVersions'; Value = [System.String] $entry.ApiVersion }
-                @{ Key = 'Uris'; Value = [System.String] $entry.Uri }
-                @{ Key = 'OutputTypes'; Value = [System.String] $entry.OutputType }
+                @{ Key = 'Modules'; Value = $entry.Module }
+                @{ Key = 'ApiVersions'; Value = $entry.ApiVersion }
+                @{ Key = 'Uris'; Value = $entry.Uri }
+                @{ Key = 'OutputTypes'; Value = $entry.OutputType }
             ))
         {
             if (-not [System.String]::IsNullOrWhiteSpace($pair.Value))

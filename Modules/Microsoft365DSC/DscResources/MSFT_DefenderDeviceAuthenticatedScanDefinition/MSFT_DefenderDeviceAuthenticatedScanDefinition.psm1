@@ -85,7 +85,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Defender Device Authenticated Scan Definition with Name $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
 
         try
         {
@@ -118,17 +118,8 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
-            }
-
-            $ScannerAgentValue = $null
-            if ($null -ne $instance.scannerAgent)
-            {
-                $ScannerAgentValue = @{
-                    id          = $instance.scannerAgent.id
-                    machineId   = $instance.scannerAgent.machineId
-                    machineName = $instance.scannerAgent.machineName
-                }
             }
 
             # This property cannot be retrieve, nor changed once set.
@@ -158,6 +149,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
             $results = @{
                 Name                     = $instance.scanName
                 Id                       = $instance.id
@@ -165,7 +157,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 Target                   = $instance.Target
                 IsActive                 = $instance.isActive
                 ScanType                 = $instance.scanType
-                ScannerAgent             = $ScannerAgentValue
+                ScannerAgent             = $this.GetComplexValue($instance, 'ScannerAgent')
                 ScanAuthenticationParams = $ScanAuthenticationParamsValue
                 Ensure                   = 'Present'
             }
@@ -187,7 +179,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Defender Device Authenticated Scan Definition with Name $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -232,6 +224,10 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         {
             $instanceParams.scanAuthenticationParams.Add('isGMSAUser', $this.ScanAuthenticationParams.IsGMSAUser)
         }
+        if ($this.Ensure -eq 'Present')
+        {
+            Write-Verbose -Message "Device authenticated scan definition {$($this.Name)} without secrets:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
+        }
         if ($null -ne $this.ScanAuthenticationParams.CommunityString)
         {
             $instanceParams.scanAuthenticationParams.Add('communityString', $this.ScanAuthenticationParams.CommunityString)
@@ -256,7 +252,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new device authenticated scan definition {$($this.Name)} with payload:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
+            Write-Verbose -Message "Creating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
             $response = Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
                 -Method POST `
                 -Body $instanceParams
@@ -265,7 +261,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating device authenticated scan definition {$($this.Name)} with payload:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
+            Write-Verbose -Message "Updating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
             $response = Invoke-M365DSCDefenderREST -Uri "https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/$($currentInstance.Id)" `
                 -Method PATCH `
                 -Body $instanceParams
@@ -274,6 +270,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
             $instanceParams = @{
                 ScanDefinitionIds = @($currentInstance.Id)
             }
@@ -325,8 +322,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.scanName
-                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.scanName)" -DeferWrite
                 $params = @{
                     Name = $config.scanName
                     id   = $config.id
@@ -335,38 +331,14 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.ScannerAgent)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.ScannerAgent -CIMInstanceName DefenderDeviceAuthenticatedScanDefinitionScanAgent
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.ScannerAgent = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScannerAgent') | Out-Null
-                    }
-                }
-
-                if ($Results.ScanAuthenticationParams)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.ScanAuthenticationParams -CIMInstanceName DefenderDeviceAuthenticatedScanDefinitionAuthenticationParams
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.ScanAuthenticationParams = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScanAuthenticationParams') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ScannerAgent', 'ScanAuthenticationParams')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

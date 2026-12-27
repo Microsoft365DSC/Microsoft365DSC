@@ -62,7 +62,7 @@ class SCComplianceCase : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCComplianceCase for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Compliance Case with Name {$($this.Name)}"
 
         try
         {
@@ -81,7 +81,7 @@ class SCComplianceCase : M365DSCResourceBase
 
                 if ($null -eq $Case)
                 {
-                    Write-Verbose -Message "SCComplianceCase $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Compliance Case with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -90,7 +90,7 @@ class SCComplianceCase : M365DSCResourceBase
                 $Case = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing SCComplianceCase $($this.Name)"
+            Write-Verbose -Message "Found the Purview Compliance Case with Name {$($this.Name)}"
             $currentStatus = $Case.Status
             if ('Closing' -eq $currentStatus)
             {
@@ -121,7 +121,7 @@ class SCComplianceCase : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCComplianceCase for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Compliance Case with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -134,7 +134,7 @@ class SCComplianceCase : M365DSCResourceBase
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $CreationParams.Remove('Status')
 
-            Write-Verbose "Creating new Compliance Case $($this.Name) calling the New-ComplianceCase cmdlet."
+            Write-Verbose -Message "Creating the Purview Compliance Case with Name {$($this.Name)}"
             New-ComplianceCase @CreationParams
 
             # There is a possibility that the new case has to be closed to begin with (could be for future re-open);
@@ -146,6 +146,7 @@ class SCComplianceCase : M365DSCResourceBase
         # Compliance Case exists and it should. Update it.
         elseif ($this.Ensure -eq 'Present' -and $CurrentCase.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Compliance Case with Name {$($this.Name)}"
             # The only real value we can update is the description;
             if ($CurrentCase.Description -ne $this.Description)
             {
@@ -167,6 +168,7 @@ class SCComplianceCase : M365DSCResourceBase
         # Compliance Case exists but it shouldn't. Remove it.
         elseif ($this.Ensure -eq 'Absent' -and $CurrentCase.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Compliance Case with Name {$($this.Name)}"
             Remove-ComplianceCase -Identity $this.Name -Confirm:$false
         }
     }

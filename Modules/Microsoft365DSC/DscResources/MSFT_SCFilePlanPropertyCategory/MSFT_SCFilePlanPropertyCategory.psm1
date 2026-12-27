@@ -53,7 +53,7 @@ class SCFilePlanPropertyCategory : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCFilePlanPropertyCategory for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview File Plan Property Category with Name {$($this.Name)}"
 
         try
         {
@@ -72,7 +72,7 @@ class SCFilePlanPropertyCategory : M365DSCResourceBase
 
                 if ($null -eq $property)
                 {
-                    Write-Verbose -Message "SCFilePlanPropertyCategory $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview File Plan Property Category with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -81,7 +81,7 @@ class SCFilePlanPropertyCategory : M365DSCResourceBase
                 $property = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing SCFilePlanPropertyCategory $($this.Name)"
+            Write-Verbose -Message "Found the Purview File Plan Property Category with Name {$($this.Name)}"
 
             $result = @{
                 Name   = $property.DisplayName
@@ -106,7 +106,7 @@ class SCFilePlanPropertyCategory : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCFilePlanPropertyCategory for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview File Plan Property Category with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -116,6 +116,7 @@ class SCFilePlanPropertyCategory : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $Current.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview File Plan Property Category with Name {$($this.Name)}"
             $pendingProperty = Get-FilePlanPropertyCategory -ErrorAction Stop | Where-Object -FilterScript { $_.DisplayName -eq $this.Name -and "$($_.Mode)" -eq 'PendingDeletion' }
             foreach ($pending in $pendingProperty)
             {
@@ -128,10 +129,12 @@ class SCFilePlanPropertyCategory : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $Current.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview File Plan Property Category with Name {$($this.Name)}"
             # Do Nothing
         }
         elseif ($this.Ensure -eq 'Absent' -and $Current.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview File Plan Property Category with Name {$($this.Name)}"
             try
             {
                 $property = Get-FilePlanPropertyCategory | Where-Object -FilterScript { $_.DisplayName -eq $this.Name }

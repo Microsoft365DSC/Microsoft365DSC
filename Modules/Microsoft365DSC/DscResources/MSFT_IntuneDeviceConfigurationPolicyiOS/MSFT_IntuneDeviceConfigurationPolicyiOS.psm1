@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
+class IntuneDeviceConfigurationPolicyiOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Id of the Intune policy.')]
@@ -859,7 +859,7 @@ class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Nothing with id {$($this.id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Policy for iOS with Id {$($this.id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -868,7 +868,7 @@ class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found something with id {$($this.id)}"
+            Write-Verbose -Message "Found the Intune Device Configuration Policy for iOS with Id {$($this.id)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Id                                             = $getValue.Id
@@ -1164,17 +1164,8 @@ class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
             }
             $results.Add('NetworkUsageRules', $complexNetworkUsageRules)
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -1196,7 +1187,7 @@ class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Policy iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -1223,7 +1214,7 @@ class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.iosGeneralDeviceConfiguration')
@@ -1242,7 +1233,7 @@ class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
             $updateParameters.Add('@odata.type', '#microsoft.graph.iosGeneralDeviceConfiguration')
@@ -1262,7 +1253,7 @@ class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
@@ -1275,301 +1266,11 @@ class IntuneDeviceConfigurationPolicyiOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.iosGeneralDeviceConfiguration' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results)
-                {
-                    if ($Results.AppsSingleAppModeList)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.AppsSingleAppModeList -CIMInstanceName MicrosoftGraphapplistitem
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.AppsSingleAppModeList = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('AppsSingleAppModeList') | Out-Null
-                        }
-                    }
-                    if ($Results.AppsVisibilityList)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.AppsVisibilityList -CIMInstanceName MicrosoftGraphapplistitem
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.AppsVisibilityList = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('AppsVisibilityList') | Out-Null
-                        }
-                    }
-                    if ($Results.CompliantAppsList)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.CompliantAppsList -CIMInstanceName MicrosoftGraphapplistitem
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.CompliantAppsList = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('CompliantAppsList') | Out-Null
-                        }
-                    }
-                    if ($Results.MediaContentRatingAustralia.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingAustralia -CIMInstanceName MicrosoftGraphmediacontentratingaustralia
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingAustralia = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingAustralia') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingAustralia') | Out-Null
-                    }
-                    if ($Results.MediaContentRatingCanada.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingCanada -CIMInstanceName MicrosoftGraphmediacontentratingcanada
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingCanada = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingCanada') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingCanada') | Out-Null
-                    }
-                    if ($Results.MediaContentRatingFrance.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingFrance -CIMInstanceName MicrosoftGraphmediacontentratingfrance
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingFrance = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingFrance') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingFrance') | Out-Null
-                    }
-                    if ($Results.MediaContentRatingGermany.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingGermany -CIMInstanceName MicrosoftGraphmediacontentratinggermany
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingGermany = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingGermany') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingGermany') | Out-Null
-                    }
-                    if ($Results.MediaContentRatingIreland.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingIreland -CIMInstanceName MicrosoftGraphmediacontentratingireland
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingIreland = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingIreland') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingIreland') | Out-Null
-                    }
-                    if ($Results.MediaContentRatingJapan.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingJapan -CIMInstanceName MicrosoftGraphmediacontentratingjapan
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingJapan = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingJapan') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingJapan') | Out-Null
-                    }
-                    if ($Results.MediaContentRatingNewZealand.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingNewZealand -CIMInstanceName MicrosoftGraphmediacontentratingnewzealand
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingNewZealand = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingNewZealand') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingNewZealand') | Out-Null
-                    }
-                    if ($Results.MediaContentRatingUnitedKingdom.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingUnitedKingdom -CIMInstanceName MicrosoftGraphmediacontentratingunitedkingdom
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingUnitedKingdom = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingUnitedKingdom') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingUnitedKingdom') | Out-Null
-                    }
-                    if ($Results.MediaContentRatingUnitedStates.Count -gt 0)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.MediaContentRatingUnitedStates -CIMInstanceName MicrosoftGraphmediacontentratingunitedstates
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.MediaContentRatingUnitedStates = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('MediaContentRatingUnitedStates') | Out-Null
-                        }
-                    }
-                    else
-                    {
-                        $Results.Remove('MediaContentRatingUnitedStates') | Out-Null
-                    }
-                    if ($Results.NetworkUsageRules)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.NetworkUsageRules -CIMInstanceName MicrosoftGraphiosnetworkusagerule
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.NetworkUsageRules = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('NetworkUsageRules') | Out-Null
-                        }
-                    }
-
-                    if ($Results.Assignments)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.Assignments = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('Assignments') | Out-Null
-                        }
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('AppsSingleAppModeList', 'AppsVisibilityList', 'CompliantAppsList', 'MediaContentRatingAustralia',
-                    'MediaContentRatingCanada', 'MediaContentRatingFrance', 'MediaContentRatingGermany', 'MediaContentRatingIreland',
-                    'MediaContentRatingJapan', 'MediaContentRatingNewZealand', 'MediaContentRatingUnitedKingdom',
-                    'MediaContentRatingUnitedStates', 'NetworkUsageRules', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.iosGeneralDeviceConfiguration' `
+            -Filter $this.Filter
     }
 }
 

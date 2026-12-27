@@ -54,6 +54,8 @@ Configuration Example
             Disabled                                     = $False
             DocumentIsPasswordProtected                  = $False
             DocumentIsUnsupported                        = $False
+            DocumentNameMatchesWords                     = @('invoice', 'statement')
+            DocumentSizeOver                             = '10MB'
             Ensure                                       = 'Present'
             ExceptIfAccessScope                          = 'NotInOrganization'
             ExceptIfAnyOfRecipientAddressContainsWords   = 'archive'

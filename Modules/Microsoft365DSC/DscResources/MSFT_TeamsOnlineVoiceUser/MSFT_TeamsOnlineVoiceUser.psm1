@@ -65,7 +65,7 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Online Voice User $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Online Voice User with Identity {$($this.Identity)}"
 
         try
         {
@@ -90,11 +90,11 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find Teams Online Voice User ${$Identity}"
+                Write-Verbose -Message "Could not find the Teams Online Voice User with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Online Voicemail Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Online Voice User with Identity {$($this.Identity)}"
             $telephoneNumberValue = $instance.LineUri
 
             if (-not [System.String]::IsNullOrEmpty($telephoneNumberValue))
@@ -134,7 +134,7 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Teams Online Voice User {$($this.Identity)}"
+        Write-Verbose -Message "Setting configuration of the Teams Online Voice User with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

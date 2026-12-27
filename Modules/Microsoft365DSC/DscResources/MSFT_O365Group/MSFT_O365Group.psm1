@@ -73,8 +73,6 @@ class O365Group : M365DSCResourceBase
 
     [O365Group] Get()
     {
-        $nullReturn = $null
-        $newMemberList = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [O365Group]::new()
@@ -82,7 +80,7 @@ class O365Group : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Office 365 Group $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
 
         try
         {
@@ -97,77 +95,50 @@ class O365Group : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                Write-Verbose -Message "Retrieving AzureADGroup by MailNickName {$($this.MailNickName)}"
-                [array]$ADGroup = Get-MgGroup -All | Where-Object -FilterScript { $_.MailNickName -eq $this.MailNickName }
+                $ADGroup = $this.FindGroups() | Select-Object -First 1
                 if ($null -eq $ADGroup)
                 {
-                    Write-Verbose -Message "Retrieving AzureADGroup by DisplayName {$($this.DisplayName)}"
-                    [array]$ADGroup = Get-MgGroup -All | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
-                    if ($null -eq $ADGroup)
-                    {
-                        Write-Verbose -Message "Office 365 Group {$($this.DisplayName)} was not found."
-                        return $this.AsResult($nullReturn)
-                    }
+                    Write-Verbose -Message "Could not find the Microsoft 365 Group with DisplayName {$($this.DisplayName)}"
+                    return $this.AsResult($nullReturn)
                 }
-                if ($ADGroup.Length -gt 1)
-                {
-                    $Message = "Multiple O365 groups were found with DisplayName {$($this.DisplayName)}. Please specify the MailNickName parameter to uniquely identify the group."
-                    $this.LogError($_, $Message)
-                }
-                $ADGroup = $ADGroup[0]
             }
             else
             {
                 $ADGroup = $this.ExportedInstance
             }
-            Write-Verbose -Message "Found Existing Instance of Group {$($ADGroup.DisplayName)}"
+            Write-Verbose -Message "Found the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
 
-            try
+            $membersList = Get-MgGroupMember -GroupId $ADGroup.Id -All
+            Write-Verbose -Message "Found Members for Group {$($ADGroup.DisplayName)}"
+            $owners = Get-MgGroupOwner -GroupId $ADGroup.Id -All
+            Write-Verbose -Message "Found Owners for Group {$($ADGroup.DisplayName)}"
+
+            $ownersUPN = Get-M365DSCArrayFromProperty -PropertyValue $owners.userPrincipalName -ElementType ([System.String])
+            $newMemberList = @()
+            foreach ($member in $membersList)
             {
-                $membersList = Get-MgGroupMember -GroupId $ADGroup.Id
-                Write-Verbose -Message "Found Members for Group {$($ADGroup.DisplayName)}"
-                $owners = Get-MgGroupOwner -GroupId $ADGroup.Id
-                Write-Verbose -Message "Found Owners for Group {$($ADGroup.DisplayName)}"
-                $ownersUPN = @()
-                if ($null -ne $owners)
+                if (-not [System.String]::IsNullOrEmpty($member.userPrincipalName) -and $ownersUPN -notcontains $member.userPrincipalName)
                 {
-                    $ownersUPN = [System.String[]]$owners.userPrincipalName
-                    $newMemberList = @()
-
-                    foreach ($member in $membersList)
-                    {
-                        if ($null -ne $ownersUPN -and $ownersUPN.Length -ge 1 -and `
-                                -not [System.String]::IsNullOrEmpty($member.userPrincipalName) -and `
-                                -not $ownersUPN.Contains($member.userPrincipalName))
-                        {
-                            $newMemberList += $member.userPrincipalName
-                        }
-                    }
+                    $newMemberList += $member.userPrincipalName
                 }
-
-                $currentDescription = ''
-                if ($null -ne $ADGroup.Description)
-                {
-                    $currentDescription = $ADGroup.Description.ToString()
-                }
-
-                $returnValue = @{
-                    DisplayName  = $ADGroup.DisplayName
-                    MailNickName = $ADGroup.MailNickName
-                    Members      = $newMemberList
-                    ManagedBy    = $ownersUPN
-                    Description  = $currentDescription
-                    Theme        = $ADGroup.Theme
-                    Ensure       = 'Present'
-                }
-                return $this.AsResult($returnValue)
             }
-            catch
+
+            $currentDescription = ''
+            if ($null -ne $ADGroup.Description)
             {
-                $Message = "An error occured retrieving info for Group $($this.DisplayName)"
-                $this.LogError($_, $Message)
+                $currentDescription = $ADGroup.Description.ToString()
             }
-            return $this.AsResult($nullReturn)
+
+            $returnValue = @{
+                DisplayName  = $ADGroup.DisplayName
+                MailNickName = $ADGroup.MailNickName
+                Members      = $newMemberList
+                ManagedBy    = $ownersUPN
+                Description  = $currentDescription
+                Theme        = $ADGroup.Theme
+                Ensure       = 'Present'
+            }
+            return $this.AsResult($returnValue)
         }
         catch
         {
@@ -188,7 +159,7 @@ class O365Group : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Office 365 Group $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
 
         Confirm-M365DSCDependencies
 
@@ -277,11 +248,6 @@ class O365Group : M365DSCResourceBase
                 Write-Verbose -Message "Office 365 Group {$($this.DisplayName)} was not found."
                 return
             }
-            elseif ($ADGroup.Length -gt 1)
-            {
-                $Message = "Multiple O365 groups were found with DisplayName {$($this.DisplayName)}. Please specify the MailNickName parameter to uniquely identify the group."
-                $this.LogError($_, $Message)
-            }
 
             Write-Verbose -Message "Found Existing Instance of Group {$($ADGroup.DisplayName)}"
 
@@ -315,7 +281,7 @@ class O365Group : M365DSCResourceBase
             {
                 try
                 {
-                    $membersList = Get-MgGroupMember -GroupId $ADGroup[0].Id -ErrorAction Stop
+                    $membersList = Get-MgGroupMember -GroupId $ADGroup[0].Id -All -ErrorAction Stop
                     break
                 }
                 catch
@@ -351,12 +317,12 @@ class O365Group : M365DSCResourceBase
                         {
                             if ($diff.SideIndicator -eq '<=')
                             {
-                                Write-Verbose "Will be removing Member: {$($diff.InputObject)}"
+                                Write-Verbose -Message "Will be removing Member: {$($diff.InputObject)}"
                                 $membersToRemove += $diff.InputObject
                             }
                             elseif ($diff.SideIndicator -eq '=>')
                             {
-                                Write-Verbose "Will be adding Member: {$($diff.InputObject)}"
+                                Write-Verbose -Message "Will be adding Member: {$($diff.InputObject)}"
                                 $membersToAdd += $diff.InputObject
                             }
                         }
@@ -364,7 +330,7 @@ class O365Group : M365DSCResourceBase
 
                     foreach ($member in $membersToAdd)
                     {
-                        Write-Verbose "Adding members {$member}"
+                        Write-Verbose -Message "Adding members {$member}"
                         $userId = (Get-MgUser -UserId $member).Id
                         New-MgGroupMemberByRef -GroupId $ADGroup[0].Id -BodyParameter @{
                             '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$userId"
@@ -373,7 +339,7 @@ class O365Group : M365DSCResourceBase
 
                     foreach ($member in $membersToRemove)
                     {
-                        Write-Verbose "Removing members {$member}"
+                        Write-Verbose -Message "Removing members {$member}"
                         $userId = (Get-MgUser -UserId $member).Id
 
                         # There are no cmldet to remove members from group available at the time of writing this resource (March 8th 2022)
@@ -385,7 +351,7 @@ class O365Group : M365DSCResourceBase
             #endregion
 
             #region Owners
-            $ownersList = Get-MgGroupOwner -GroupId $ADGroup[0].Id
+            $ownersList = Get-MgGroupOwner -GroupId $ADGroup[0].Id -All
 
             $curOwners = @()
             foreach ($owner in $ownersList)
@@ -408,12 +374,12 @@ class O365Group : M365DSCResourceBase
                     {
                         if ($diff.SideIndicator -eq '<=')
                         {
-                            Write-Verbose "Will be removing Member: {$($diff.InputObject)}"
+                            Write-Verbose -Message "Will be removing Member: {$($diff.InputObject)}"
                             $ownersToRemove += $diff.InputObject
                         }
                         elseif ($diff.SideIndicator -eq '=>')
                         {
-                            Write-Verbose "Will be adding Owner: {$($diff.InputObject)}"
+                            Write-Verbose -Message "Will be adding Owner: {$($diff.InputObject)}"
                             $ownersToAdd += $diff.InputObject
                         }
                     }
@@ -431,7 +397,7 @@ class O365Group : M365DSCResourceBase
 
                     foreach ($owner in $ownersToRemove)
                     {
-                        Write-Verbose "Removing owner {$owner}"
+                        Write-Verbose -Message "Removing owner {$owner}"
                         $userId = (Get-MgUser -UserId $owner).Id
 
                         # There are no cmldet to remove members from group available at the time of writing this resource (March 8th 2022)
@@ -449,15 +415,10 @@ class O365Group : M365DSCResourceBase
             {
                 Write-Verbose -Message "Office 365 Group {$($this.DisplayName)} was not found."
             }
-            elseif ($ADGroup.Count -eq 1)
+            else
             {
                 Write-Verbose -Message "Removing O365Group $($ADGroup[0].DisplayName)"
                 Remove-MgGroup -GroupId $ADGroup[0].Id | Out-Null
-            }
-            else
-            {
-                Write-Verbose -Message "There was more than one group identified with the name $($currentGroup.MailNickName)."
-                Write-Verbose -Message 'No action taken. Please remove the group manually.'
             }
         }
     }
@@ -469,6 +430,10 @@ class O365Group : M365DSCResourceBase
         {
             Write-Verbose -Message "Retrieving AzureADGroup by DisplayName {$($this.DisplayName)}"
             [array]$groups = Get-MgGroup -All | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
+        }
+        if ($groups.Count -gt 1)
+        {
+            throw "Multiple groups were found with MailNickName {$($this.MailNickName)} or DisplayName {$($this.DisplayName)}. Please specify a MailNickName that identifies exactly one group."
         }
         return $groups
     }
@@ -494,8 +459,13 @@ class O365Group : M365DSCResourceBase
         try
         {
             $dscContent = [System.Text.StringBuilder]::new()
+            $groupFilter = "groupTypes/any(c:c eq 'Unified')"
+            if (-not [System.String]::IsNullOrEmpty($this.Filter))
+            {
+                $groupFilter = "($($this.Filter)) and $groupFilter"
+            }
             $ExportParameters = @{
-                Filter      = $this.Filter
+                Filter      = $groupFilter
                 All         = [switch]$true
                 ErrorAction = 'Stop'
             }

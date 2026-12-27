@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('User provided description for the resource object.')]
@@ -84,7 +84,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Administrative Template Policy for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Administrative Template Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -108,7 +108,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Administrative Template Policy for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Administrative Template Policy for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -118,7 +118,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
                             -ErrorAction SilentlyContinue
                         if ($null -eq $getValue)
                         {
-                            Write-Verbose -Message "Could not find an Intune Device Configuration Administrative Template Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+                            Write-Verbose -Message "Could not find the Intune Device Configuration Administrative Template Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                             return $this.AsResult($nullResult)
                         }
                         if (([array]$getValue).Count -gt 1)
@@ -135,7 +135,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Configuration Administrative Template Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Device Configuration Administrative Template Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region
             $settings = Get-MgBetaDeviceManagementGroupPolicyConfigurationDefinitionValue `
@@ -236,13 +236,8 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
                 Ensure           = 'Present'
                 #endregion
             }
-            $returnAssignments = @()
-            $graphAssignments = Get-MgBetaDeviceManagementGroupPolicyConfigurationAssignment -GroupPolicyConfigurationId $resolvedId
-            if ($graphAssignments.Count -gt 0)
-            {
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementGroupPolicyConfigurationAssignment -GroupPolicyConfigurationId $resolvedId
             }
             $results.Add('Assignments', $returnAssignments)
 
@@ -262,6 +257,8 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Administrative Template Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -289,7 +286,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Configuration Administrative Template Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Administrative Template Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
             $createParameters.Remove('DefinitionValues') | Out-Null
@@ -310,35 +307,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
             $formattedDefinitionValuesToAdd = @()
             foreach ($definitionValue in $targetDefinitionValues)
             {
-                $definitionValue = Rename-M365DSCCimInstanceParameter -Properties $definitionValue -KeyMapping $keyToRename
-                $complexPresentationValues = @()
-                if ($null -ne $definitionValue.PresentationValues)
-                {
-                    foreach ($presentationValue in [Hashtable[]]$definitionValue.PresentationValues)
-                    {
-                        $value = $presentationValue.Clone()
-                        $value = Rename-M365DSCCimInstanceParameter -Properties $value -KeyMapping $keyToRename
-                        $this.RemoveForeignSubtypeProperties($value, @{
-                                '#microsoft.graph.groupPolicyPresentationValueBoolean'     = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueDecimal'     = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueLongDecimal' = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueText'        = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueMultiText'   = @('values')
-                                '#microsoft.graph.groupPolicyPresentationValueList'        = @('values')
-                            })
-                        $value.Add('presentation@odata.bind', (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/groupPolicyDefinitions('$($definitionValue.Definition.Id)')/presentations('$($presentationValue.presentationDefinitionId)')")
-                        $value.Remove('PresentationDefinitionId')
-                        $value.Remove('PresentationDefinitionLabel')
-                        $value.Remove('id')
-                        $complexPresentationValues += $value
-                    }
-                }
-                $complexDefinitionValue = @{
-                    'definition@odata.bind' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/groupPolicyDefinitions('$($definitionValue.Definition.Id)')"
-                    enabled                 = $definitionValue.Enabled
-                    presentationValues      = $complexPresentationValues
-                }
-                $formattedDefinitionValuesToAdd += $complexDefinitionValue
+                $formattedDefinitionValuesToAdd += $this.ConvertDefinitionValue($definitionValue, $null, $keyToRename)
             }
 
             $this.UpdateGroupPolicyDefinitionValue($policy.Id, $formattedDefinitionValuesToAdd, @(), @())
@@ -346,7 +315,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Configuration Administrative Template Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Administrative Template Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
             $updateParameters.Remove('DefinitionValues') | Out-Null
@@ -398,35 +367,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
             foreach ($definitionValueId in $definitionValuesToAdd)
             {
                 $definitionValue = $targetDefinitionValues | Where-Object -FilterScript { $_.Definition.Id -eq $definitionValueId }
-                $definitionValue = Rename-M365DSCCimInstanceParameter -Properties $definitionValue -KeyMapping $keyToRename
-                $complexPresentationValues = @()
-                if ($null -ne $definitionValue.PresentationValues)
-                {
-                    foreach ($presentationValue in [Hashtable[]]$definitionValue.PresentationValues)
-                    {
-                        $value = $presentationValue.Clone()
-                        $value = Rename-M365DSCCimInstanceParameter -Properties $value -KeyMapping $keyToRename
-                        $this.RemoveForeignSubtypeProperties($value, @{
-                                '#microsoft.graph.groupPolicyPresentationValueBoolean'     = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueDecimal'     = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueLongDecimal' = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueText'        = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueMultiText'   = @('values')
-                                '#microsoft.graph.groupPolicyPresentationValueList'        = @('values')
-                            })
-                        $value.Add('presentation@odata.bind', "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/groupPolicyDefinitions('$($definitionValue.Definition.Id)')/presentations('$($presentationValue.presentationDefinitionId)')")
-                        $value.Remove('PresentationDefinitionId')
-                        $value.Remove('PresentationDefinitionLabel')
-                        $value.Remove('id')
-                        $complexPresentationValues += $value
-                    }
-                }
-                $complexDefinitionValue = @{
-                    'definition@odata.bind' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/groupPolicyDefinitions('$($definitionValue.Definition.Id)')"
-                    enabled                 = $definitionValue.Enabled
-                    presentationValues      = $complexPresentationValues
-                }
-                $formattedDefinitionValuesToAdd += $complexDefinitionValue
+                $formattedDefinitionValuesToAdd += $this.ConvertDefinitionValue($definitionValue, $null, $keyToRename)
             }
 
             $formattedDefinitionValuesToUpdate = @()
@@ -434,42 +375,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
             {
                 $definitionValue = $targetDefinitionValues | Where-Object -FilterScript { $_.Definition.Id -eq $definitionValueId }
                 $currentDefinitionValue = $currentDefinitionValues | Where-Object -FilterScript { $_.definition.id -eq $definitionValueId }
-                $definitionValue = Rename-M365DSCCimInstanceParameter -Properties $definitionValue -KeyMapping $keyToRename
-                $complexPresentationValues = @()
-                if ($null -ne $definitionValue.PresentationValues)
-                {
-                    foreach ($presentationValue in [Hashtable[]]$definitionValue.PresentationValues)
-                    {
-                        $currentPresentationValue = $currentDefinitionValue.PresentationValues | Where-Object { $_.PresentationDefinitionId -eq $presentationValue.presentationDefinitionId }
-                        $value = $presentationValue.Clone()
-                        $value = Rename-M365DSCCimInstanceParameter -Properties $value -KeyMapping $keyToRename
-                        $this.RemoveForeignSubtypeProperties($value, @{
-                                '#microsoft.graph.groupPolicyPresentationValueBoolean'     = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueDecimal'     = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueLongDecimal' = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueText'        = @('value')
-                                '#microsoft.graph.groupPolicyPresentationValueMultiText'   = @('values')
-                                '#microsoft.graph.groupPolicyPresentationValueList'        = @('values')
-                            })
-                        $value.Add('presentation@odata.bind', "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/groupPolicyDefinitions('$($definitionValue.Definition.Id)')/presentations('$($presentationValue.presentationDefinitionId)')")
-                        $value.Remove('PresentationDefinitionId')
-                        $value.Remove('PresentationDefinitionLabel')
-                        $value.Remove('id')
-
-                        if ($null -ne $currentPresentationValue)
-                        {
-                            $value.Add('id', $currentPresentationValue.Id)
-                        }
-                        $complexPresentationValues += $value
-                    }
-                }
-                $complexDefinitionValue = @{
-                    id                      = $currentDefinitionValue.Id
-                    'definition@odata.bind' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/groupPolicyDefinitions('$($definitionValue.Definition.Id)')"
-                    enabled                 = $definitionValue.Enabled
-                    presentationValues      = $complexPresentationValues
-                }
-                $formattedDefinitionValuesToUpdate += $complexDefinitionValue
+                $formattedDefinitionValuesToUpdate += $this.ConvertDefinitionValue($definitionValue, $currentDefinitionValue, $keyToRename)
             }
 
             $formattedDefinitionValuesToRemove = @()
@@ -483,7 +389,7 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Configuration Administrative Template Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Administrative Template Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementGroupPolicyConfiguration -GroupPolicyConfigurationId $currentInstance.Id
             #endregion
@@ -495,136 +401,9 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementGroupPolicyConfiguration -Filter $this.Filter -All -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($params)
-
-                if ($Results.DefinitionValues)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Definition'
-                            CimInstanceName = 'MSFT_IntuneGroupPolicyDefinitionValueDefinition'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'PresentationValues'
-                            CimInstanceName = 'MSFT_IntuneGroupPolicyDefinitionValuePresentationValue'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'KeyValuePairValues'
-                            CimInstanceName = 'MSFT_IntuneGroupPolicyDefinitionValuePresentationValueKeyValuePair'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DefinitionValues `
-                        -CIMInstanceName IntuneGroupPolicyDefinitionValue `
-                        -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DefinitionValues = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DefinitionValues') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'DefinitionValues', 'PresentationValues', 'KeyValuePairValues') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Unable to perform redirect as Location Header is not set in response*' -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-MgBetaDeviceManagementGroupPolicyConfiguration -Filter $this.Filter -All -ErrorAction Stop
     }
 
     # DefinitionValues carry read-only (Definition, presentationDefinitionLabel) and random (Id) keys that must not be compared.
@@ -680,6 +459,50 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCRe
 
             throw
         }
+    }
+
+    # Returns the request body of a definition value. An existing definition value gets the Ids of its current values.
+    hidden [System.Collections.Hashtable] ConvertDefinitionValue([System.Object] $DefinitionValue, [System.Object] $CurrentDefinitionValue, [System.Collections.Hashtable] $KeyMapping)
+    {
+        $renamedDefinitionValue = Rename-M365DSCCimInstanceParameter -Properties $DefinitionValue -KeyMapping $KeyMapping
+        $definitionUrl = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/groupPolicyDefinitions('$($renamedDefinitionValue.Definition.Id)')"
+
+        $presentationValues = @()
+        foreach ($presentationValue in $renamedDefinitionValue.PresentationValues)
+        {
+            $value = Rename-M365DSCCimInstanceParameter -Properties $presentationValue.Clone() -KeyMapping $KeyMapping
+            $this.RemoveForeignSubtypeProperties($value, @{
+                    '#microsoft.graph.groupPolicyPresentationValueBoolean'     = @('value')
+                    '#microsoft.graph.groupPolicyPresentationValueDecimal'     = @('value')
+                    '#microsoft.graph.groupPolicyPresentationValueLongDecimal' = @('value')
+                    '#microsoft.graph.groupPolicyPresentationValueText'        = @('value')
+                    '#microsoft.graph.groupPolicyPresentationValueMultiText'   = @('values')
+                    '#microsoft.graph.groupPolicyPresentationValueList'        = @('values')
+                })
+            $value.Add('presentation@odata.bind', "$definitionUrl/presentations('$($presentationValue.presentationDefinitionId)')")
+            $value.Remove('PresentationDefinitionId')
+            $value.Remove('PresentationDefinitionLabel')
+            $value.Remove('id')
+
+            $currentPresentationValue = $CurrentDefinitionValue.PresentationValues | Where-Object -Property PresentationDefinitionId -EQ $presentationValue.presentationDefinitionId
+            if ($null -ne $currentPresentationValue)
+            {
+                $value.Add('id', $currentPresentationValue.Id)
+            }
+            $presentationValues += $value
+        }
+
+        $result = @{
+            'definition@odata.bind' = $definitionUrl
+            enabled                 = $renamedDefinitionValue.Enabled
+            presentationValues      = $presentationValues
+        }
+        if ($null -ne $CurrentDefinitionValue)
+        {
+            $result.Add('id', $CurrentDefinitionValue.Id)
+        }
+
+        return $result
     }
 }
 

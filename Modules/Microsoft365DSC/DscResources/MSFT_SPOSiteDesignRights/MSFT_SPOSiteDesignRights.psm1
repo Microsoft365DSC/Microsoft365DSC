@@ -67,7 +67,7 @@ class SPOSiteDesignRights : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for SPO SiteDesignRights for $($this.SiteDesignTitle)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Site Design Rights with SiteDesignTitle {$($this.SiteDesignTitle)} and Rights {$($this.Rights)}"
 
         try
         {
@@ -102,7 +102,7 @@ class SPOSiteDesignRights : M365DSCResourceBase
 
             if ($null -eq $siteDesignRights)
             {
-                Write-Verbose -Message "No Site Design Rights exist for site design $($this.SiteDesignTitle)."
+                Write-Verbose -Message "Could not find the SharePoint Online Site Design Rights with SiteDesignTitle {$($this.SiteDesignTitle)}"
                 return $this.AsResult($nullReturn)
             }
 
@@ -113,6 +113,7 @@ class SPOSiteDesignRights : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Site Design Rights User Principals = $($curUserPrincipals)"
+            Write-Verbose -Message "Found the SharePoint Online Site Design Rights with SiteDesignTitle {$($this.SiteDesignTitle)} and Rights {$($this.Rights)}"
             $result = @{
                 SiteDesignTitle = $this.SiteDesignTitle
                 UserPrincipals  = $curUserPrincipals
@@ -137,6 +138,8 @@ class SPOSiteDesignRights : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Site Design Rights with SiteDesignTitle {$($this.SiteDesignTitle)} and Rights {$($this.Rights)}"
 
         Confirm-M365DSCDependencies
 

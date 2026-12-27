@@ -138,7 +138,7 @@ class EXOAddressList : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AddressList with Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Address List with Name {$($this.Name)}"
 
         try
         {
@@ -163,7 +163,7 @@ class EXOAddressList : M365DSCResourceBase
                 $AddressList = Get-AddressList -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $AddressList)
                 {
-                    Write-Verbose -Message "Address List $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Address List with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -178,7 +178,7 @@ class EXOAddressList : M365DSCResourceBase
                 $includedRecipientsValue = $AddressList.IncludedRecipients
             }
 
-            Write-Verbose -Message "Found AddressList $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Address List with Name {$($this.Name)}"
 
             $result = @{
                 Name                         = $this.Name
@@ -224,7 +224,7 @@ class EXOAddressList : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Address List configuration with Name {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Address List with Name {$($this.Name)}"
 
         $currentAddressListConfig = $this.Get().ToHashtable()
 
@@ -232,111 +232,60 @@ class EXOAddressList : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        #Address List doesn't exist but it should
+        $addressListParams = @{
+            Name    = $this.Name
+            Confirm = $false
+        }
+        if ($this.RecipientFilter)
+        {
+            Write-Verbose -Message "You can't use RecipientFilter and precanned filters at the same time. All precanned filters will be ignored."
+            $addressListParams.Add('RecipientFilter', $this.RecipientFilter)
+        }
+        else
+        {
+            $addressListParams += @{
+                ConditionalCompany           = $this.ConditionalCompany
+                ConditionalCustomAttribute1  = $this.ConditionalCustomAttribute1
+                ConditionalCustomAttribute10 = $this.ConditionalCustomAttribute10
+                ConditionalCustomAttribute11 = $this.ConditionalCustomAttribute11
+                ConditionalCustomAttribute12 = $this.ConditionalCustomAttribute12
+                ConditionalCustomAttribute13 = $this.ConditionalCustomAttribute13
+                ConditionalCustomAttribute14 = $this.ConditionalCustomAttribute14
+                ConditionalCustomAttribute15 = $this.ConditionalCustomAttribute15
+                ConditionalCustomAttribute2  = $this.ConditionalCustomAttribute2
+                ConditionalCustomAttribute3  = $this.ConditionalCustomAttribute3
+                ConditionalCustomAttribute4  = $this.ConditionalCustomAttribute4
+                ConditionalCustomAttribute5  = $this.ConditionalCustomAttribute5
+                ConditionalCustomAttribute6  = $this.ConditionalCustomAttribute6
+                ConditionalCustomAttribute7  = $this.ConditionalCustomAttribute7
+                ConditionalCustomAttribute8  = $this.ConditionalCustomAttribute8
+                ConditionalCustomAttribute9  = $this.ConditionalCustomAttribute9
+                ConditionalDepartment        = $this.ConditionalDepartment
+                ConditionalStateOrProvince   = $this.ConditionalStateOrProvince
+                IncludedRecipients           = $this.IncludedRecipients
+            }
+            if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
+            {
+                $addressListParams.Add('DisplayName', $this.DisplayName)
+            }
+        }
+
         if ($this.Ensure -eq 'Present' -and $currentAddressListConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "The Address List '$($this.Name)' does not exist but it should. Creating Address List."
-
-            if ($this.RecipientFilter)
-            {
-                Write-Verbose -Message "You can't use RecipientFilter and precanned filters at the same time. All precanned filters will be ignored."
-                $NewAddressListParams = @{
-                    Name            = $this.Name
-                    RecipientFilter = $this.RecipientFilter
-                    Confirm         = $false
-                }
-            }
-            else
-            {
-                $NewAddressListParams = @{
-                    Name                         = $this.Name
-                    ConditionalCompany           = $this.ConditionalCompany
-                    ConditionalCustomAttribute1  = $this.ConditionalCustomAttribute1
-                    ConditionalCustomAttribute10 = $this.ConditionalCustomAttribute10
-                    ConditionalCustomAttribute11 = $this.ConditionalCustomAttribute11
-                    ConditionalCustomAttribute12 = $this.ConditionalCustomAttribute12
-                    ConditionalCustomAttribute13 = $this.ConditionalCustomAttribute13
-                    ConditionalCustomAttribute14 = $this.ConditionalCustomAttribute14
-                    ConditionalCustomAttribute15 = $this.ConditionalCustomAttribute15
-                    ConditionalCustomAttribute2  = $this.ConditionalCustomAttribute2
-                    ConditionalCustomAttribute3  = $this.ConditionalCustomAttribute3
-                    ConditionalCustomAttribute4  = $this.ConditionalCustomAttribute4
-                    ConditionalCustomAttribute5  = $this.ConditionalCustomAttribute5
-                    ConditionalCustomAttribute6  = $this.ConditionalCustomAttribute6
-                    ConditionalCustomAttribute7  = $this.ConditionalCustomAttribute7
-                    ConditionalCustomAttribute8  = $this.ConditionalCustomAttribute8
-                    ConditionalCustomAttribute9  = $this.ConditionalCustomAttribute9
-                    ConditionalDepartment        = $this.ConditionalDepartment
-                    ConditionalStateOrProvince   = $this.ConditionalStateOrProvince
-                    IncludedRecipients           = $this.IncludedRecipients
-                    Confirm                      = $false
-                }
-
-                if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
-                {
-                    $NewAddressListParams.Add('DisplayName', $this.DisplayName)
-                }
-            }
-            New-AddressList @NewAddressListParams
+            Write-Verbose -Message "Creating the Exchange Online Address List with Name {$($this.Name)}"
+            New-AddressList @addressListParams
         }
-        #Address List exists but shouldn't
         elseif ($this.Ensure -eq 'Absent' -and $currentAddressListConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Address List '$($this.Name)' exists but shouldn't. Removing Address List."
+            Write-Verbose -Message "Removing the Exchange Online Address List with Name {$($this.Name)}"
             Remove-AddressList -Identity $this.Name -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $currentAddressListConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Address List '$($this.Name)' already exists. Updating settings"
-            if ($this.RecipientFilter)
-            {
-                Write-Verbose -Message "You can't use RecipientFilter and precanned filters at the same time. All precanned filters will be ignored."
-                $SetAddressListParams = @{
-                    Identity        = $this.Name
-                    Name            = $this.Name
-                    RecipientFilter = $this.RecipientFilter
-                    Confirm         = $false
-                }
-            }
-            else
-            {
-                $SetAddressListParams = @{
-                    Identity                     = $this.Name
-                    Name                         = $this.Name
-                    ConditionalCompany           = $this.ConditionalCompany
-                    ConditionalCustomAttribute1  = $this.ConditionalCustomAttribute1
-                    ConditionalCustomAttribute10 = $this.ConditionalCustomAttribute10
-                    ConditionalCustomAttribute11 = $this.ConditionalCustomAttribute11
-                    ConditionalCustomAttribute12 = $this.ConditionalCustomAttribute12
-                    ConditionalCustomAttribute13 = $this.ConditionalCustomAttribute13
-                    ConditionalCustomAttribute14 = $this.ConditionalCustomAttribute14
-                    ConditionalCustomAttribute15 = $this.ConditionalCustomAttribute15
-                    ConditionalCustomAttribute2  = $this.ConditionalCustomAttribute2
-                    ConditionalCustomAttribute3  = $this.ConditionalCustomAttribute3
-                    ConditionalCustomAttribute4  = $this.ConditionalCustomAttribute4
-                    ConditionalCustomAttribute5  = $this.ConditionalCustomAttribute5
-                    ConditionalCustomAttribute6  = $this.ConditionalCustomAttribute6
-                    ConditionalCustomAttribute7  = $this.ConditionalCustomAttribute7
-                    ConditionalCustomAttribute8  = $this.ConditionalCustomAttribute8
-                    ConditionalCustomAttribute9  = $this.ConditionalCustomAttribute9
-                    ConditionalDepartment        = $this.ConditionalDepartment
-                    ConditionalStateOrProvince   = $this.ConditionalStateOrProvince
-                    IncludedRecipients           = $this.IncludedRecipients
-                    Confirm                      = $false
-                }
-
-                if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
-                {
-                    $SetAddressListParams.Add('DisplayName', $this.DisplayName)
-                }
-
-                if (-not [System.String]::IsNullOrEmpty($this.RecipientFilter))
-                {
-                    $SetAddressListParams.Add('RecipientFilter', $this.RecipientFilter)
-                }
-            }
-            Write-Verbose -Message "Setting Address List '$($this.Name)' with values: $(Convert-M365DscHashtableToString -Hashtable $SetAddressListParams)"
-            Set-AddressList @SetAddressListParams
+            Write-Verbose -Message "Updating the Exchange Online Address List with Name {$($this.Name)}"
+            $addressListParams.Add('Identity', $this.Name)
+            Write-Verbose -Message "Setting Address List '$($this.Name)' with values: $(Convert-M365DscHashtableToString -Hashtable $addressListParams)"
+            Set-AddressList @addressListParams
         }
     }
 

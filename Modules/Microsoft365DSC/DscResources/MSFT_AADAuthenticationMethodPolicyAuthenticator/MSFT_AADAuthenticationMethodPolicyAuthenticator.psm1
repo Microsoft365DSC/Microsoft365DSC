@@ -78,7 +78,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy Authenticator with Id {$($this.Id)}"
 
         try
         {
@@ -100,7 +100,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Authentication Method Policy Authenticator with id {$($this.id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy Authenticator with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -109,316 +109,37 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Authentication Method Policy Authenticator with Id {$($resolvedId)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy Authenticator with Id {$($this.Id)}"
 
             #region resource generator code
             $complexFeatureSettings = [ordered]@{}
 
-            Write-Verbose 'Processing FeatureSettings > companionAppAllowedState > excludeTarget'
-            $complexCompanionAppAllowedState = [ordered]@{}
-            $complexExcludeTarget = [ordered]@{}
-            if ($getValue.featureSettings.companionAppAllowedState.excludeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
+            foreach ($featureName in @('companionAppAllowedState', 'displayAppInformationRequiredState', 'displayLocationInformationRequiredState'))
             {
-                $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.companionAppAllowedState.excludeTarget.id
-                if ($null -eq $myExcludeTargetsDisplayName)
-                {
-                    continue
-                }
-                $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
-            }
-            else
-            {
-                if ($getValue.featureSettings.companionAppAllowedState.excludeTarget.id -eq '00000000-0000-0000-0000-000000000000')
-                {
-                    $complexExcludeTarget.Add('Id', '00000000-0000-0000-0000-000000000000')
-                }
-                else
-                {
-                    $complexExcludeTarget.Add('Id', 'all_users')
-                }
-            }
+                $feature = $getValue.featureSettings.$featureName
 
-            if ($null -ne $getValue.featureSettings.companionAppAllowedState.excludeTarget.targetType)
-            {
-                $complexExcludeTarget.Add('TargetType', $getValue.featureSettings.companionAppAllowedState.excludeTarget.targetType)
-            }
-
-            if ($complexExcludeTarget.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexExcludeTarget = $null
-            }
-            $complexCompanionAppAllowedState.Add('ExcludeTarget', $complexExcludeTarget)
-
-            Write-Verbose 'Processing FeatureSettings > companionAppAllowedState > includeTarget'
-            $complexIncludeTarget = [ordered]@{}
-            if ($getValue.featureSettings.companionAppAllowedState.includeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
-            {
-                $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.companionAppAllowedState.includeTarget.id
-                if ($null -eq $myIncludeTargetsDisplayName)
-                {
-                    continue
-                }
-                $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
-            }
-            else
-            {
-                if ($getValue.featureSettings.companionAppAllowedState.includeTarget.id -eq '00000000-0000-0000-0000-000000000000')
-                {
-                    $complexIncludeTarget.Add('Id', '00000000-0000-0000-0000-000000000000')
-                }
-                else
-                {
-                    $complexIncludeTarget.Add('Id', 'all_users')
-                }
-            }
-
-            if ($null -ne $getValue.featureSettings.companionAppAllowedState.includeTarget.targetType)
-            {
-                $complexIncludeTarget.Add('TargetType', $getValue.featureSettings.companionAppAllowedState.includeTarget.targetType)
-            }
-
-            if ($complexIncludeTarget.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexIncludeTarget = $null
-            }
-            $complexCompanionAppAllowedState.Add('IncludeTarget', $complexIncludeTarget)
-
-            Write-Verbose 'Processing FeatureSettings > companionAppAllowedState > state'
-            if ($null -ne $getValue.featureSettings.companionAppAllowedState.state)
-            {
-                $complexCompanionAppAllowedState.Add('State', $getValue.featureSettings.companionAppAllowedState.state)
-            }
-
-            if ($complexCompanionAppAllowedState.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexCompanionAppAllowedState = $null
-            }
-
-            $complexFeatureSettings.Add('CompanionAppAllowedState', $complexCompanionAppAllowedState)
-            $complexDisplayAppInformationRequiredState = [ordered]@{}
-
-            Write-Verbose 'Processing FeatureSettings > displayAppInformationRequiredState > excludeTarget'
-            $complexExcludeTarget = [ordered]@{}
-            if ($getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
-            {
-                $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.id
-                if ($null -eq $myExcludeTargetsDisplayName)
-                {
-                    continue
-                }
-                $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
-            }
-            else
-            {
-                if ($getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.id -eq '00000000-0000-0000-0000-000000000000')
-                {
-                    $complexExcludeTarget.Add('Id', '00000000-0000-0000-0000-000000000000')
-                }
-                else
-                {
-                    $complexExcludeTarget.Add('Id', 'all_users')
-                }
-            }
-
-            if ($null -ne $getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.targetType)
-            {
-                $complexExcludeTarget.Add('TargetType', $getValue.featureSettings.displayAppInformationRequiredState.excludeTarget.targetType)
-            }
-            if ($complexExcludeTarget.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexExcludeTarget = $null
-            }
-            $complexDisplayAppInformationRequiredState.Add('ExcludeTarget', $complexExcludeTarget)
-
-            Write-Verbose 'Processing FeatureSettings > displayAppInformationRequiredState > includeTarget'
-            $complexIncludeTarget = [ordered]@{}
-            if ($getValue.featureSettings.displayAppInformationRequiredState.includeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
-            {
-                $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.displayAppInformationRequiredState.includeTarget.id
-                if ($null -eq $myIncludeTargetsDisplayName)
-                {
-                    continue
-                }
-                $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
-            }
-            else
-            {
-                if ($getValue.featureSettings.displayAppInformationRequiredState.includeTarget.id -eq '00000000-0000-0000-0000-000000000000')
-                {
-                    $complexIncludeTarget.Add('Id', '00000000-0000-0000-0000-000000000000')
-                }
-                else
-                {
-                    $complexIncludeTarget.Add('Id', 'all_users')
-                }
-            }
-
-            if ($null -ne $getValue.featureSettings.displayAppInformationRequiredState.includeTarget.targetType)
-            {
-                $complexIncludeTarget.Add('TargetType', $getValue.featureSettings.displayAppInformationRequiredState.includeTarget.targetType)
-            }
-
-            if ($complexIncludeTarget.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexIncludeTarget = $null
-            }
-            $complexDisplayAppInformationRequiredState.Add('IncludeTarget', $complexIncludeTarget)
-
-            Write-Verbose 'Processing FeatureSettings > displayAppInformationRequiredState > state'
-            if ($null -ne $getValue.featureSettings.displayAppInformationRequiredState.state)
-            {
-                $complexDisplayAppInformationRequiredState.Add('State', $getValue.featureSettings.displayAppInformationRequiredState.state)
-            }
-
-            if ($complexDisplayAppInformationRequiredState.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDisplayAppInformationRequiredState = $null
-            }
-
-            $complexFeatureSettings.Add('DisplayAppInformationRequiredState', $complexDisplayAppInformationRequiredState)
-
-            Write-Verbose 'Processing FeatureSettings > displayLocationInformationRequiredState > excludeTarget'
-            $complexDisplayLocationInformationRequiredState = [ordered]@{}
-            $complexExcludeTarget = [ordered]@{}
-            if ($getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
-            {
-                $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.id
-                if ($null -eq $myExcludeTargetsDisplayName)
-                {
-                    continue
-                }
-                $complexExcludeTarget.Add('Id', $myExcludeTargetsDisplayName)
-            }
-            else
-            {
-                if ($getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.id -eq '00000000-0000-0000-0000-000000000000')
-                {
-                    $complexExcludeTarget.Add('Id', '00000000-0000-0000-0000-000000000000')
-                }
-                else
-                {
-                    $complexExcludeTarget.Add('Id', 'all_users')
-                }
-            }
-
-            if ($null -ne $getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.targetType)
-            {
-                $complexExcludeTarget.Add('TargetType', $getValue.featureSettings.displayLocationInformationRequiredState.excludeTarget.targetType)
-            }
-
-            if ($complexExcludeTarget.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexExcludeTarget = $null
-            }
-
-            $complexDisplayLocationInformationRequiredState.Add('ExcludeTarget', $complexExcludeTarget)
-
-            Write-Verbose 'Processing FeatureSettings > displayLocationInformationRequiredState > includeTarget'
-            $complexIncludeTarget = [ordered]@{}
-            if ($getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
-            {
-                $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.id
-                if ($null -eq $myIncludeTargetsDisplayName)
-                {
-                    continue
-                }
-                $complexIncludeTarget.Add('Id', $myIncludeTargetsDisplayName)
-            }
-            else
-            {
-                if ($getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.id -eq '00000000-0000-0000-0000-000000000000')
-                {
-                    $complexIncludeTarget.Add('Id', '00000000-0000-0000-0000-000000000000')
-                }
-                else
-                {
-                    $complexIncludeTarget.Add('Id', 'all_users')
-                }
-            }
-
-            if ($null -ne $getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.targetType)
-            {
-                $complexIncludeTarget.Add('TargetType', $getValue.featureSettings.displayLocationInformationRequiredState.includeTarget.targetType)
-            }
-
-            if ($complexIncludeTarget.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexIncludeTarget = $null
-            }
-
-            $complexDisplayLocationInformationRequiredState.Add('IncludeTarget', $complexIncludeTarget)
-
-            Write-Verbose 'Processing FeatureSettings > displayLocationInformationRequiredState > state'
-            if ($null -ne $getValue.featureSettings.displayLocationInformationRequiredState.state)
-            {
-                $complexDisplayLocationInformationRequiredState.Add('State', $getValue.featureSettings.displayLocationInformationRequiredState.state)
-            }
-
-            if ($complexDisplayLocationInformationRequiredState.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDisplayLocationInformationRequiredState = $null
-            }
-
-            $complexFeatureSettings.Add('DisplayLocationInformationRequiredState', $complexDisplayLocationInformationRequiredState)
-
-            $complexExcludeTargets = @()
-            foreach ($currentExcludeTargets in $getValue.ExcludeTargets)
-            {
-                $myExcludeTargets = [ordered]@{}
-                if ($currentExcludeTargets.id -ne 'all_users')
-                {
-                    $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentExcludeTargets.id
-                    if ($null -eq $myExcludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myExcludeTargets.Add('Id', $currentExcludeTargets.id)
+                Write-Verbose -Message "Processing FeatureSettings > $featureName > excludeTarget"
+                $complexFeature = [ordered]@{
+                    ExcludeTarget = $this.GetFeatureTarget($feature.excludeTarget)
                 }
 
-                if ($null -ne $currentExcludeTargets.targetType)
-                {
-                    $myExcludeTargets.Add('TargetType', $currentExcludeTargets.targetType)
-                }
+                Write-Verbose -Message "Processing FeatureSettings > $featureName > includeTarget"
+                $complexFeature.Add('IncludeTarget', $this.GetFeatureTarget($feature.includeTarget))
 
-                if ($myExcludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
+                Write-Verbose -Message "Processing FeatureSettings > $featureName > state"
+                $complexFeature.Add('State', $feature.state)
+
+                if ($complexFeature.Values.Where({ $null -ne $_ }).Count -eq 0)
                 {
-                    $complexExcludeTargets += $myExcludeTargets
+                    $complexFeature = $null
                 }
+                $complexFeatureSettings.Add($featureName, $complexFeature)
             }
+
+            $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.ExcludeTargets
             #endregion
 
-            $complexIncludeTargets = @()
-            foreach ($currentIncludeTargets in $getValue.includeTargets)
-            {
-                $myIncludeTargets = [ordered]@{}
-                if ($currentIncludeTargets.id -ne 'all_users')
-                {
-                    $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentIncludeTargets.id
-                    if ($null -eq $myIncludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myIncludeTargets.Add('Id', $myIncludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myIncludeTargets.Add('Id', $currentIncludeTargets.id)
-                }
-
-                if ($null -ne $currentIncludeTargets.targetType)
-                {
-                    $myIncludeTargets.Add('TargetType', $currentIncludeTargets.targetType)
-                }
-
-                if ($myIncludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexIncludeTargets += $myIncludeTargets
-                }
-            }
+            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets
 
             $results = @{
                 #region resource generator code
@@ -450,7 +171,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy Authenticator with Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy Authenticator with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -467,14 +188,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             $updateParameters.Remove('Id') | Out-Null
 
             # replace group Displayname with group id
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.companionAppAllowedState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.companionAppAllowedState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayAppInformationRequiredState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayAppInformationRequiredState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayLocationInformationRequiredState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayLocationInformationRequiredState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.companionAppAllowedState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.displayAppInformationRequiredState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.displayLocationInformationRequiredState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
 
             #region resource generator code
             Write-Verbose -Message "Parameters:`r`n$(ConvertTo-Json $updateParameters -Depth 10)"
@@ -486,7 +203,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy Authenticator with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy Authenticator with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $currentInstance.Id
             #endregion
@@ -536,12 +253,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     Id     = $config.Id
                     Ensure = 'Present'
@@ -549,89 +261,14 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.FeatureSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'FeatureSettings'
-                            CimInstanceName = 'MicrosoftGraphMicrosoftAuthenticatorFeatureSettings'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'CompanionAppAllowedState'
-                            CimInstanceName = 'MicrosoftGraphAuthenticationMethodFeatureConfiguration'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ExcludeTarget'
-                            CimInstanceName = 'AADAuthenticationMethodPolicyAuthenticatorFeatureTarget'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'IncludeTarget'
-                            CimInstanceName = 'AADAuthenticationMethodPolicyAuthenticatorFeatureTarget'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'DisplayAppInformationRequiredState'
-                            CimInstanceName = 'MicrosoftGraphAuthenticationMethodFeatureConfiguration'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'DisplayLocationInformationRequiredState'
-                            CimInstanceName = 'MicrosoftGraphAuthenticationMethodFeatureConfiguration'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.FeatureSettings `
-                        -CIMInstanceName 'MicrosoftGraphmicrosoftAuthenticatorFeatureSettings' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.FeatureSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('FeatureSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ExcludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExcludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyAuthenticatorExcludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExcludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExcludeTargets') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.IncludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyAuthenticatorIncludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludeTargets') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('FeatureSettings', 'ExcludeTargets', 'IncludeTargets')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -646,6 +283,29 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    # Returns the target of a feature with the display name of the group, or $null if the group does not exist.
+    hidden [System.Object] GetFeatureTarget([System.Object] $Target)
+    {
+        $targetId = 'all_users'
+        if ($Target.id -notmatch 'all_users|00000000-0000-0000-0000-000000000000')
+        {
+            $targetId = Get-M365DSCGroupDisplayNameById -GroupId $Target.id
+            if ($null -eq $targetId)
+            {
+                return $null
+            }
+        }
+        elseif ($Target.id -eq '00000000-0000-0000-0000-000000000000')
+        {
+            $targetId = '00000000-0000-0000-0000-000000000000'
+        }
+
+        return [ordered]@{
+            Id         = $targetId
+            TargetType = $Target.targetType
         }
     }
 }

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
+class IntuneMobileThreatDefenseConnector : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
@@ -152,7 +152,7 @@ class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Mobile Threat Defense Connector with Id {$($this.Id)}."
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Threat Defense Connector with Id {$($this.Id)}"
 
         try
         {
@@ -176,7 +176,6 @@ class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find MobileThreatDefenseConnector by Id: {$($this.Id)}."
                 if (-not [string]::IsNullOrEmpty($this.DisplayName))
                 {
                     # There is no API which searches MobileThreatDefenseConnector by its DisplayName so the below code is commented out.
@@ -192,7 +191,7 @@ class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find MobileThreatDefenseConnector by DisplayName: {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Mobile Threat Defense Connector with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -203,6 +202,7 @@ class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
                 $displayNameValue = $this.GetMobileThreatDefenseConnectorIdOrDisplayName($instance.Id, $null).DisplayName
             }
 
+            Write-Verbose -Message "Found the Intune Mobile Threat Defense Connector with Id {$($this.Id)}"
             $results = @{
                 Id                                                  = $instance.Id
                 DisplayName                                         = $displayNameValue
@@ -249,6 +249,8 @@ class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Mobile Threat Defense Connector with Id {$($this.Id)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -265,16 +267,19 @@ class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Intune Mobile Threat Defense Connector with Id {$($this.Id)}"
             New-MgBetaDeviceManagementMobileThreatDefenseConnector -BodyParameter $SetParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Intune Mobile Threat Defense Connector with Id {$($this.Id)}"
             Update-MgBetaDeviceManagementMobileThreatDefenseConnector -MobileThreatDefenseConnectorId $currentInstance.Id -BodyParameter $SetParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Intune Mobile Threat Defense Connector with Id {$($this.Id)}"
             Remove-MgBetaDeviceManagementMobileThreatDefenseConnector -MobileThreatDefenseConnectorId $currentInstance.Id
         }
     }
@@ -284,65 +289,9 @@ class IntuneMobileThreatDefenseConnector : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $getValue = Get-MgBetaDeviceManagementMobileThreatDefenseConnector -All -Filter $this.Filter -ErrorAction Stop
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-MgBetaDeviceManagementMobileThreatDefenseConnector -All -Filter $this.Filter -ErrorAction Stop
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

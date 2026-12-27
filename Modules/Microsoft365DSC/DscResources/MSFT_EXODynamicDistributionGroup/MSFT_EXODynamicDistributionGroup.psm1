@@ -350,7 +350,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the EXO Dynamic Distribution Group with Identity {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
 
         try
         {
@@ -376,7 +376,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Could not find an EXO Dynamic Distribution Group with Identity $($this.Identity)."
+                    Write-Verbose -Message "Could not find the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -385,7 +385,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An EXO Dynamic Distribution Group with Identity {$($this.Identity)} was found"
+            Write-Verbose -Message "Found the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
 
             $acceptMessagesOnlyFromValue = @()
             if ($null -ne $instance.AcceptMessagesOnlyFrom)
@@ -460,7 +460,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
             {
                 if ($mailTipTranslation -notlike 'default:*')
                 {
-                    $mailTipTranslationsValue += [EXODynamicDistributionGroup]::RemoveMailTipHtml($mailTipTranslation)
+                    $mailTipTranslationsValue += Remove-M365DSCMailTipHtml -Value $mailTipTranslation
                 }
             }
 
@@ -514,7 +514,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
                 HiddenFromAddressListsEnabled        = $instance.HiddenFromAddressListsEnabled
                 Identity                             = $instance.Identity
                 IncludedRecipients                   = [System.String[]]$includedRecipientsValue
-                MailTip                              = [EXODynamicDistributionGroup]::RemoveMailTipHtml($instance.MailTip)
+                MailTip                              = Remove-M365DSCMailTipHtml -Value $instance.MailTip
                 MailTipTranslations                  = [System.String[]]$mailTipTranslationsValue
                 ManagedBy                            = $managedByValue
                 ModeratedBy                          = $moderatedByValue
@@ -543,7 +543,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         {
             $this.LogError($_, 'Error retrieving data:')
 
-            return $this.AsResult($nullResult)
+            throw
         }
     }
 
@@ -554,6 +554,8 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 
@@ -635,7 +637,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
                 $createParameters.Remove($param) | Out-Null
             }
 
-            Write-Verbose -Message "Creating an EXO Dynamic Distribution Group with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
             $group = New-DynamicDistributionGroup @createParameters -ErrorAction Stop
 
             if ($updateParameters.Count -gt 1)
@@ -646,7 +648,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the EXO Dynamic Distribution Group with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             if ($this.EmailAddresses.Length -gt 0)
@@ -664,7 +666,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the EXO Dynamic Distribution Group with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
             Remove-DynamicDistributionGroup -Identity $currentInstance.Identity -Confirm:$false
         }
     }
@@ -715,12 +717,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Identity
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                     Ensure   = 'Present'
@@ -850,15 +847,5 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         }
 
         return $trimmed
-    }
-
-    hidden static [System.String] RemoveMailTipHtml([System.String] $Value)
-    {
-        if ([System.String]::IsNullOrEmpty($Value))
-        {
-            return $Value
-        }
-
-        return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
     }
 }

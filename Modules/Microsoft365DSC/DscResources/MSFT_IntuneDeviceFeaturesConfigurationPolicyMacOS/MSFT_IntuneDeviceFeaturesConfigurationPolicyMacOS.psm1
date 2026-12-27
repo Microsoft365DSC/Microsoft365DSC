@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
+class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Whether to show admin host information on the login window.')]
@@ -247,7 +247,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -286,253 +286,30 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} was found"
+                Write-Verbose -Message "Could not find the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Intune Device Features Configuration Policy for macOS with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-            $complexAirPrintDestinations = @()
-            foreach ($currentAirPrintDestinations in $getValue.airPrintDestinations)
-            {
-                $myAirPrintDestinations = [ordered]@{}
-                $myAirPrintDestinations.Add('ForceTls', $currentAirPrintDestinations.forceTls)
-                $myAirPrintDestinations.Add('IpAddress', $currentAirPrintDestinations.ipAddress)
-                $myAirPrintDestinations.Add('Port', $currentAirPrintDestinations.port)
-                $myAirPrintDestinations.Add('ResourcePath', $currentAirPrintDestinations.resourcePath)
-                if ($myAirPrintDestinations.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAirPrintDestinations += $myAirPrintDestinations
-                }
-            }
-
-            $complexAppAssociatedDomains = @()
-            foreach ($currentAppAssociatedDomains in $getValue.appAssociatedDomains)
-            {
-                $myAppAssociatedDomains = [ordered]@{}
-                $myAppAssociatedDomains.Add('ApplicationIdentifier', $currentAppAssociatedDomains.applicationIdentifier)
-                $myAppAssociatedDomains.Add('DirectDownloadsEnabled', $currentAppAssociatedDomains.directDownloadsEnabled)
-                $myAppAssociatedDomains.Add('Domains', [Array]$currentAppAssociatedDomains.domains)
-                if ($myAppAssociatedDomains.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAppAssociatedDomains += $myAppAssociatedDomains
-                }
-            }
-
-            $complexAssociatedDomains = @()
-            foreach ($currentAssociatedDomains in $getValue.associatedDomains)
-            {
-                $myAssociatedDomains = [ordered]@{}
-                $myAssociatedDomains.Add('Name', $currentAssociatedDomains.name)
-                $myAssociatedDomains.Add('Value', $currentAssociatedDomains.value)
-                if ($myAssociatedDomains.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAssociatedDomains += $myAssociatedDomains
-                }
-            }
-
-            $complexAutoLaunchItems = @()
-            foreach ($currentAutoLaunchItems in $getValue.autoLaunchItems)
-            {
-                $myAutoLaunchItems = [ordered]@{}
-                $myAutoLaunchItems.Add('Hide', $currentAutoLaunchItems.hide)
-                $myAutoLaunchItems.Add('Path', $currentAutoLaunchItems.path)
-                if ($myAutoLaunchItems.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAutoLaunchItems += $myAutoLaunchItems
-                }
-            }
-
-            $complexContentCachingClientListenRanges = @()
-            foreach ($currentContentCachingClientListenRanges in $getValue.contentCachingClientListenRanges)
-            {
-                $myContentCachingClientListenRanges = [ordered]@{}
-                $myContentCachingClientListenRanges.Add('LowerAddress', $currentContentCachingClientListenRanges.lowerAddress)
-                if ($null -ne $currentContentCachingClientListenRanges.'@odata.type')
-                {
-                    $myContentCachingClientListenRanges.Add('ODataType', $currentContentCachingClientListenRanges.'@odata.type')
-                }
-                $myContentCachingClientListenRanges.Add('UpperAddress', $currentContentCachingClientListenRanges.upperAddress)
-                if ($myContentCachingClientListenRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexContentCachingClientListenRanges += $myContentCachingClientListenRanges
-                }
-            }
-
-            $complexContentCachingPeerFilterRanges = @()
-            foreach ($currentContentCachingPeerFilterRanges in $getValue.contentCachingPeerFilterRanges)
-            {
-                $myContentCachingPeerFilterRanges = [ordered]@{}
-                $myContentCachingPeerFilterRanges.Add('LowerAddress', $currentContentCachingPeerFilterRanges.lowerAddress)
-                if ($null -ne $currentContentCachingPeerFilterRanges.'@odata.type')
-                {
-                    $myContentCachingPeerFilterRanges.Add('ODataType', $currentContentCachingPeerFilterRanges.'@odata.type')
-                }
-                $myContentCachingPeerFilterRanges.Add('UpperAddress', $currentContentCachingPeerFilterRanges.upperAddress)
-                if ($myContentCachingPeerFilterRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexContentCachingPeerFilterRanges += $myContentCachingPeerFilterRanges
-                }
-            }
-
-            $complexContentCachingPeerListenRanges = @()
-            foreach ($currentContentCachingPeerListenRanges in $getValue.contentCachingPeerListenRanges)
-            {
-                $myContentCachingPeerListenRanges = [ordered]@{}
-                $myContentCachingPeerListenRanges.Add('LowerAddress', $currentContentCachingPeerListenRanges.lowerAddress)
-                if ($null -ne $currentContentCachingPeerListenRanges.'@odata.type')
-                {
-                    $myContentCachingPeerListenRanges.Add('ODataType', $currentContentCachingPeerListenRanges.'@odata.type')
-                }
-                $myContentCachingPeerListenRanges.Add('UpperAddress', $currentContentCachingPeerListenRanges.upperAddress)
-                if ($myContentCachingPeerListenRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexContentCachingPeerListenRanges += $myContentCachingPeerListenRanges
-                }
-            }
-
-            $complexContentCachingPublicRanges = @()
-            foreach ($currentContentCachingPublicRanges in $getValue.contentCachingPublicRanges)
-            {
-                $myContentCachingPublicRanges = [ordered]@{}
-                $myContentCachingPublicRanges.Add('LowerAddress', $currentContentCachingPublicRanges.lowerAddress)
-                if ($null -ne $currentContentCachingPublicRanges.'@odata.type')
-                {
-                    $myContentCachingPublicRanges.Add('ODataType', $currentContentCachingPublicRanges.'@odata.type')
-                }
-                $myContentCachingPublicRanges.Add('UpperAddress', $currentContentCachingPublicRanges.upperAddress)
-                if ($myContentCachingPublicRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexContentCachingPublicRanges += $myContentCachingPublicRanges
-                }
-            }
-
-            $complexMacOSSingleSignOnExtension = [ordered]@{}
-            $complexMacOSSingleSignOnExtension.Add('ActiveDirectorySiteCode', $getValue.macOSSingleSignOnExtension.activeDirectorySiteCode)
-            $complexMacOSSingleSignOnExtension.Add('BlockActiveDirectorySiteAutoDiscovery', $getValue.macOSSingleSignOnExtension.blockActiveDirectorySiteAutoDiscovery)
-            $complexMacOSSingleSignOnExtension.Add('BlockAutomaticLogin', $getValue.macOSSingleSignOnExtension.blockAutomaticLogin)
-            $complexMacOSSingleSignOnExtension.Add('BundleIdAccessControlList', [Array]$getValue.macOSSingleSignOnExtension.bundleIdAccessControlList)
-            $complexMacOSSingleSignOnExtension.Add('CacheName', $getValue.macOSSingleSignOnExtension.cacheName)
-            $complexConfigurations = @()
-            foreach ($currentConfigurations in $getValue.macOSSingleSignOnExtension.configurations)
-            {
-                $myConfigurations = [ordered]@{}
-                $myConfigurations.Add('Key', $currentConfigurations.key)
-                if ($null -ne $currentConfigurations.'@odata.type')
-                {
-                    $myConfigurations.Add('ODataType', $currentConfigurations.'@odata.type')
-                }
-                $myConfigurations.Add('Value', $currentConfigurations.value)
-                if ($myConfigurations.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexConfigurations += $myConfigurations
-                }
-            }
-            $complexMacOSSingleSignOnExtension.Add('Configurations', $complexConfigurations)
-            $complexMacOSSingleSignOnExtension.Add('CredentialBundleIdAccessControlList', [Array]$getValue.macOSSingleSignOnExtension.credentialBundleIdAccessControlList)
-            $complexMacOSSingleSignOnExtension.Add('CredentialsCacheMonitored', $getValue.macOSSingleSignOnExtension.credentialsCacheMonitored)
-            $complexMacOSSingleSignOnExtension.Add('DomainRealms', [Array]$getValue.macOSSingleSignOnExtension.domainRealms)
-            $complexMacOSSingleSignOnExtension.Add('Domains', [Array]$getValue.macOSSingleSignOnExtension.domains)
-            $complexMacOSSingleSignOnExtension.Add('EnableSharedDeviceMode', $getValue.macOSSingleSignOnExtension.enableSharedDeviceMode)
-            $complexMacOSSingleSignOnExtension.Add('ExtensionIdentifier', $getValue.macOSSingleSignOnExtension.extensionIdentifier)
-            $complexMacOSSingleSignOnExtension.Add('IsDefaultRealm', $getValue.macOSSingleSignOnExtension.isDefaultRealm)
-            $complexMacOSSingleSignOnExtension.Add('KerberosAppsInBundleIdACLIncluded', $getValue.macOSSingleSignOnExtension.kerberosAppsInBundleIdACLIncluded)
-            $complexMacOSSingleSignOnExtension.Add('ManagedAppsInBundleIdACLIncluded', $getValue.macOSSingleSignOnExtension.managedAppsInBundleIdACLIncluded)
-            $complexMacOSSingleSignOnExtension.Add('ModeCredentialUsed', $getValue.macOSSingleSignOnExtension.modeCredentialUsed)
-            if ($null -ne $getValue.macOSSingleSignOnExtension.'@odata.type')
-            {
-                $complexMacOSSingleSignOnExtension.Add('ODataType', $getValue.macOSSingleSignOnExtension.'@odata.type')
-            }
-            $complexMacOSSingleSignOnExtension.Add('PasswordBlockModification', $getValue.macOSSingleSignOnExtension.passwordBlockModification)
-            $complexMacOSSingleSignOnExtension.Add('PasswordChangeUrl', $getValue.macOSSingleSignOnExtension.passwordChangeUrl)
-            $complexMacOSSingleSignOnExtension.Add('PasswordEnableLocalSync', $getValue.macOSSingleSignOnExtension.passwordEnableLocalSync)
-            $complexMacOSSingleSignOnExtension.Add('PasswordExpirationDays', $getValue.macOSSingleSignOnExtension.passwordExpirationDays)
-            $complexMacOSSingleSignOnExtension.Add('PasswordExpirationNotificationDays', $getValue.macOSSingleSignOnExtension.passwordExpirationNotificationDays)
-            $complexMacOSSingleSignOnExtension.Add('PasswordMinimumAgeDays', $getValue.macOSSingleSignOnExtension.passwordMinimumAgeDays)
-            $complexMacOSSingleSignOnExtension.Add('PasswordMinimumLength', $getValue.macOSSingleSignOnExtension.passwordMinimumLength)
-            $complexMacOSSingleSignOnExtension.Add('PasswordPreviousPasswordBlockCount', $getValue.macOSSingleSignOnExtension.passwordPreviousPasswordBlockCount)
-            $complexMacOSSingleSignOnExtension.Add('PasswordRequireActiveDirectoryComplexity', $getValue.macOSSingleSignOnExtension.passwordRequireActiveDirectoryComplexity)
-            $complexMacOSSingleSignOnExtension.Add('PasswordRequirementsDescription', $getValue.macOSSingleSignOnExtension.passwordRequirementsDescription)
-            $complexMacOSSingleSignOnExtension.Add('PreferredKDCs', [Array]($getValue.macOSSingleSignOnExtension.preferredKDCs | Select-Object -Unique))
-            $complexMacOSSingleSignOnExtension.Add('Realm', $getValue.macOSSingleSignOnExtension.realm)
-            $complexMacOSSingleSignOnExtension.Add('RequireUserPresence', $getValue.macOSSingleSignOnExtension.requireUserPresence)
-            $complexMacOSSingleSignOnExtension.Add('SignInHelpText', $getValue.macOSSingleSignOnExtension.signInHelpText)
-            $complexMacOSSingleSignOnExtension.Add('TeamIdentifier', $getValue.macOSSingleSignOnExtension.teamIdentifier)
-            $complexMacOSSingleSignOnExtension.Add('TlsForLDAPRequired', $getValue.macOSSingleSignOnExtension.tlsForLDAPRequired)
-            $complexMacOSSingleSignOnExtension.Add('UrlPrefixes', [Array]$getValue.macOSSingleSignOnExtension.urlPrefixes)
-            $complexMacOSSingleSignOnExtension.Add('UsernameLabelCustom', $getValue.macOSSingleSignOnExtension.usernameLabelCustom)
-            $complexMacOSSingleSignOnExtension.Add('UserPrincipalName', $getValue.macOSSingleSignOnExtension.userPrincipalName)
-            $complexMacOSSingleSignOnExtension.Add('UserSetupDelayed', $getValue.macOSSingleSignOnExtension.userSetupDelayed)
-            if ($complexMacOSSingleSignOnExtension.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMacOSSingleSignOnExtension = $null
-            }
-
-            $complexSingleSignOnExtension = [ordered]@{}
-            $complexSingleSignOnExtension.Add('ActiveDirectorySiteCode', $getValue.singleSignOnExtension.activeDirectorySiteCode)
-            $complexSingleSignOnExtension.Add('BlockActiveDirectorySiteAutoDiscovery', $getValue.singleSignOnExtension.blockActiveDirectorySiteAutoDiscovery)
-            $complexSingleSignOnExtension.Add('BlockAutomaticLogin', $getValue.singleSignOnExtension.blockAutomaticLogin)
-            $complexSingleSignOnExtension.Add('CacheName', $getValue.singleSignOnExtension.cacheName)
-            $complexConfigurations = @()
-            foreach ($currentConfigurations in $getValue.singleSignOnExtension.configurations)
-            {
-                $myConfigurations = [ordered]@{}
-                $myConfigurations.Add('Key', $currentConfigurations.key)
-                if ($null -ne $currentConfigurations.'@odata.type')
-                {
-                    $myConfigurations.Add('ODataType', $currentConfigurations.'@odata.type')
-                }
-                $myConfigurations.Add('Value', $currentConfigurations.value)
-                if ($myConfigurations.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexConfigurations += $myConfigurations
-                }
-            }
-            $complexSingleSignOnExtension.Add('Configurations', $complexConfigurations)
-            $complexSingleSignOnExtension.Add('CredentialBundleIdAccessControlList', [Array]$getValue.singleSignOnExtension.credentialBundleIdAccessControlList)
-            $complexSingleSignOnExtension.Add('DomainRealms', [Array]$getValue.singleSignOnExtension.domainRealms)
-            $complexSingleSignOnExtension.Add('Domains', [Array]$getValue.singleSignOnExtension.domains)
-            $complexSingleSignOnExtension.Add('ExtensionIdentifier', $getValue.singleSignOnExtension.extensionIdentifier)
-            $complexSingleSignOnExtension.Add('IsDefaultRealm', $getValue.singleSignOnExtension.isDefaultRealm)
-            if ($null -ne $getValue.singleSignOnExtension.'@odata.type')
-            {
-                $complexSingleSignOnExtension.Add('ODataType', $getValue.singleSignOnExtension.'@odata.type')
-            }
-            $complexSingleSignOnExtension.Add('PasswordBlockModification', $getValue.singleSignOnExtension.passwordBlockModification)
-            $complexSingleSignOnExtension.Add('PasswordChangeUrl', $getValue.singleSignOnExtension.passwordChangeUrl)
-            $complexSingleSignOnExtension.Add('PasswordEnableLocalSync', $getValue.singleSignOnExtension.passwordEnableLocalSync)
-            $complexSingleSignOnExtension.Add('PasswordExpirationDays', $getValue.singleSignOnExtension.passwordExpirationDays)
-            $complexSingleSignOnExtension.Add('PasswordExpirationNotificationDays', $getValue.singleSignOnExtension.passwordExpirationNotificationDays)
-            $complexSingleSignOnExtension.Add('PasswordMinimumAgeDays', $getValue.singleSignOnExtension.passwordMinimumAgeDays)
-            $complexSingleSignOnExtension.Add('PasswordMinimumLength', $getValue.singleSignOnExtension.passwordMinimumLength)
-            $complexSingleSignOnExtension.Add('PasswordPreviousPasswordBlockCount', $getValue.singleSignOnExtension.passwordPreviousPasswordBlockCount)
-            $complexSingleSignOnExtension.Add('PasswordRequireActiveDirectoryComplexity', $getValue.singleSignOnExtension.passwordRequireActiveDirectoryComplexity)
-            $complexSingleSignOnExtension.Add('PasswordRequirementsDescription', $getValue.singleSignOnExtension.passwordRequirementsDescription)
-            $complexSingleSignOnExtension.Add('Realm', $getValue.singleSignOnExtension.realm)
-            $complexSingleSignOnExtension.Add('RequireUserPresence', $getValue.singleSignOnExtension.requireUserPresence)
-            $complexSingleSignOnExtension.Add('TeamIdentifier', $getValue.singleSignOnExtension.teamIdentifier)
-            $complexSingleSignOnExtension.Add('UrlPrefixes', [Array]$getValue.singleSignOnExtension.urlPrefixes)
-            $complexSingleSignOnExtension.Add('UserPrincipalName', $getValue.singleSignOnExtension.userPrincipalName)
-            if ($complexSingleSignOnExtension.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexSingleSignOnExtension = $null
-            }
+            $complexMacOSSingleSignOnExtension = $this.GetComplexValue($getValue, 'MacOSSingleSignOnExtension')
+            $complexMacOSSingleSignOnExtension.PreferredKDCs = [System.Array]($getValue.macOSSingleSignOnExtension.preferredKDCs | Select-Object -Unique)
 
             $result = @{
                 AdminShowHostInfo                        = $getValue.adminShowHostInfo
-                AirPrintDestinations                     = [Array]$complexAirPrintDestinations
-                AppAssociatedDomains                     = [Array]$complexAppAssociatedDomains
-                AssociatedDomains                        = [Array]$complexAssociatedDomains
+                AirPrintDestinations                     = $this.GetComplexValue($getValue, 'AirPrintDestinations')
+                AppAssociatedDomains                     = $this.GetComplexValue($getValue, 'AppAssociatedDomains')
+                AssociatedDomains                        = $this.GetComplexValue($getValue, 'AssociatedDomains')
                 AuthorizedUsersListHidden                = $getValue.authorizedUsersListHidden
                 AuthorizedUsersListHideAdminUsers        = $getValue.authorizedUsersListHideAdminUsers
                 AuthorizedUsersListHideLocalUsers        = $getValue.authorizedUsersListHideLocalUsers
                 AuthorizedUsersListHideMobileAccounts    = $getValue.authorizedUsersListHideMobileAccounts
                 AuthorizedUsersListIncludeNetworkUsers   = $getValue.authorizedUsersListIncludeNetworkUsers
                 AuthorizedUsersListShowOtherManagedUsers = $getValue.authorizedUsersListShowOtherManagedUsers
-                AutoLaunchItems                          = [Array]$complexAutoLaunchItems
+                AutoLaunchItems                          = $this.GetComplexValue($getValue, 'AutoLaunchItems')
                 ConsoleAccessDisabled                    = $getValue.consoleAccessDisabled
                 ContentCachingBlockDeletion              = $getValue.contentCachingBlockDeletion
-                ContentCachingClientListenRanges         = [Array]$complexContentCachingClientListenRanges
+                ContentCachingClientListenRanges         = $this.GetComplexValue($getValue, 'ContentCachingClientListenRanges')
                 ContentCachingClientPolicy               = $getValue.contentCachingClientPolicy
                 ContentCachingDataPath                   = $getValue.contentCachingDataPath
                 ContentCachingDisableConnectionSharing   = $getValue.contentCachingDisableConnectionSharing
@@ -543,11 +320,11 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
                 ContentCachingMaxSizeBytes               = $getValue.contentCachingMaxSizeBytes
                 ContentCachingParents                    = $getValue.contentCachingParents
                 ContentCachingParentSelectionPolicy      = $getValue.contentCachingParentSelectionPolicy
-                ContentCachingPeerFilterRanges           = [Array]$complexContentCachingPeerFilterRanges
-                ContentCachingPeerListenRanges           = [Array]$complexContentCachingPeerListenRanges
+                ContentCachingPeerFilterRanges           = $this.GetComplexValue($getValue, 'ContentCachingPeerFilterRanges')
+                ContentCachingPeerListenRanges           = $this.GetComplexValue($getValue, 'ContentCachingPeerListenRanges')
                 ContentCachingPeerPolicy                 = $getValue.contentCachingPeerPolicy
                 ContentCachingPort                       = $getValue.contentCachingPort
-                ContentCachingPublicRanges               = [Array]$complexContentCachingPublicRanges
+                ContentCachingPublicRanges               = $this.GetComplexValue($getValue, 'ContentCachingPublicRanges')
                 ContentCachingShowAlerts                 = $getValue.contentCachingShowAlerts
                 ContentCachingType                       = $getValue.contentCachingType
                 Description                              = $getValue.Description
@@ -563,22 +340,13 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
                 ScreenLockDisableImmediate               = $getValue.screenLockDisableImmediate
                 ShutDownDisabled                         = $getValue.shutDownDisabled
                 ShutDownDisabledWhileLoggedIn            = $getValue.shutDownDisabledWhileLoggedIn
-                SingleSignOnExtension                    = $complexSingleSignOnExtension
+                SingleSignOnExtension                    = $this.GetComplexValue($getValue, 'SingleSignOnExtension')
                 SleepDisabled                            = $getValue.sleepDisabled
                 Ensure                                   = 'Present'
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id -ErrorAction SilentlyContinue
-            }
-            $assignmentResult = @()
-            if ($null -ne $assignmentsValues -and $assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments $assignmentsValues
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id
             }
             $result.Add('Assignments', $assignmentResult)
 
@@ -600,7 +368,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -657,7 +425,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Creating the Intune Device Features Configuration Policy for macOS with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
                 $createdInstance = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
@@ -673,7 +441,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Updating the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                 $updateParameters = $boundParameters
                 Update-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
@@ -692,7 +460,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Intune Device Features Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Removing the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id | Out-Null
             }
         }
@@ -709,249 +477,12 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.macOSDeviceFeaturesConfiguration' `
+            -Filter $this.Filter
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $exportedInstances = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.macOSDeviceFeaturesConfiguration' `
-                -Filter $this.Filter
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-            $configurationsMapping = @(
-                @{
-                    Name            = 'Configurations'
-                    CimInstanceName = 'MicrosoftGraphKeyTypedValuePair'
-                    IsRequired      = $false
-                }
-            )
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.DisplayName)" -DeferWrite
-
-                $Params = @{
-                    Id          = $exportedInstance.Id
-                    DisplayName = $exportedInstance.DisplayName
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.AirPrintDestinations)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AirPrintDestinations `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphAirPrintDestination'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AirPrintDestinations = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AirPrintDestinations') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.AppAssociatedDomains)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AppAssociatedDomains `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphMacOSAssociatedDomainsItem'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AppAssociatedDomains = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AppAssociatedDomains') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName 'MSFT_DeviceManagementConfigurationPolicyAssignments'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.AssociatedDomains)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AssociatedDomains `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphKeyValuePair2'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AssociatedDomains = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AssociatedDomains') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.AutoLaunchItems)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AutoLaunchItems `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphMacOSLaunchItem'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AutoLaunchItems = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AutoLaunchItems') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ContentCachingClientListenRanges)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ContentCachingClientListenRanges `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphIpRange2'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ContentCachingClientListenRanges = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ContentCachingClientListenRanges') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ContentCachingPeerFilterRanges)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ContentCachingPeerFilterRanges `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphIpRange2'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ContentCachingPeerFilterRanges = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ContentCachingPeerFilterRanges') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ContentCachingPeerListenRanges)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ContentCachingPeerListenRanges `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphIpRange2'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ContentCachingPeerListenRanges = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ContentCachingPeerListenRanges') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ContentCachingPublicRanges)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ContentCachingPublicRanges `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphIpRange2'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ContentCachingPublicRanges = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ContentCachingPublicRanges') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.MacOSSingleSignOnExtension)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.MacOSSingleSignOnExtension `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphMacOSSingleSignOnExtension' `
-                        -ComplexTypeMapping $configurationsMapping
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.MacOSSingleSignOnExtension = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MacOSSingleSignOnExtension') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.SingleSignOnExtension)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.SingleSignOnExtension `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphSingleSignOnExtension' `
-                        -ComplexTypeMapping $configurationsMapping
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.SingleSignOnExtension = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('SingleSignOnExtension') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('AirPrintDestinations', 'AppAssociatedDomains', 'Assignments', 'AssociatedDomains', 'AutoLaunchItems', 'ContentCachingClientListenRanges', 'ContentCachingPeerFilterRanges', 'ContentCachingPeerListenRanges', 'ContentCachingPublicRanges', 'MacOSSingleSignOnExtension', 'SingleSignOnExtension')
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
     }
 
     hidden [void] ConvertConfigurationValues([System.Collections.Hashtable] $Extension)

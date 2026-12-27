@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
+class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The Message Template Branding Options. Branding is defined in the Intune Admin Console. Possible values are: none, includeCompanyLogo, includeCompanyName, includeContactInformation, includeCompanyPortalLink, includeDeviceDetails')]
@@ -80,7 +80,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Device Compliance Notification Message Template with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Compliance Notification Message Template with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -108,7 +108,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Compliance Notification Message Template with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Compliance Notification Message Template with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -121,7 +121,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Compliance Notification Message Template with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Device Compliance Notification Message Template with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -130,7 +130,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Compliance Notification Message Template with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Device Compliance Notification Message Template with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             $enumBrandingOptions = $null
@@ -139,16 +139,6 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
                 $enumBrandingOptions = $getValue.BrandingOptions.Split(',')
             }
 
-            $messages = @()
-            foreach ($message in $getValue.LocalizedNotificationMessages)
-            {
-                $messages += @{
-                    IsDefault       = $message.IsDefault
-                    Locale          = $message.Locale
-                    MessageTemplate = $message.MessageTemplate
-                    Subject         = $message.Subject
-                }
-            }
             #endregion
 
             $results = @{
@@ -156,7 +146,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
                 BrandingOptions               = $enumBrandingOptions
                 Description                   = $getValue.Description
                 DisplayName                   = $getValue.DisplayName
-                LocalizedNotificationMessages = $messages
+                LocalizedNotificationMessages = $this.GetComplexValue($getValue, 'LocalizedNotificationMessages')
                 RoleScopeTagIds               = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Id                            = $getValue.Id
                 Ensure                        = 'Present'
@@ -204,7 +194,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Compliance Notification Message Template with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Compliance Notification Message Template with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
@@ -224,7 +214,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Compliance Notification Message Template with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Compliance Notification Message Template with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -273,7 +263,7 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Compliance Notification Message Template with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Compliance Notification Message Template with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementNotificationMessageTemplate -NotificationMessageTemplateId $currentInstance.Id
             #endregion
@@ -285,101 +275,14 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "displayName ne 'EnrollmentNotificationInternalMEO'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceManagementNotificationMessageTemplate `
-                -ExpandProperty 'localizedNotificationMessages' `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.LocalizedNotificationMessages)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.LocalizedNotificationMessages) -CIMInstanceName DeviceManagementNotificationMessageTemplate
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.LocalizedNotificationMessages = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LocalizedNotificationMessages') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('LocalizedNotificationMessages') `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $mergedFilter = $this.GetMergedFilter("displayName ne 'EnrollmentNotificationInternalMEO'")
+        return Get-MgBetaDeviceManagementNotificationMessageTemplate `
+            -ExpandProperty 'localizedNotificationMessages' `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop
     }
 }
 

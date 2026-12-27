@@ -120,7 +120,7 @@ class TeamsClientConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Client'
+        Write-Verbose -Message 'Getting configuration of the Teams Client Configuration'
 
         try
         {
@@ -135,6 +135,7 @@ class TeamsClientConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsClientConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Client Configuration'
             $result = @{
                 AllowBox                         = $config.AllowBox
                 AllowDropBox                     = $config.AllowDropBox
@@ -177,7 +178,7 @@ class TeamsClientConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Client'
+        Write-Verbose -Message 'Setting configuration of the Teams Client Configuration'
 
         Confirm-M365DSCDependencies
 

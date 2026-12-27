@@ -49,6 +49,10 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
     [System.String[]] $RemoveExchangeLocation
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ExternalMailRightsManagementOwner parameter specifies the email address of a user mailbox that''s used to encrypt incoming email messages from external senders using RMS. This parameter works only on Exchange locations, and the policy must apply a label that has an encryption action.')]
+    [System.String] $ExternalMailRightsManagementOwner
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Mode parameter specifies the action and notification level of the auto-labeling policy.')]
     [ValidateSet('Enable', 'Disable', 'TestWithNotifications', 'TestWithoutNotifications')]
     [System.String] $Mode
@@ -146,7 +150,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Auto sensitivity Label Policy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
         try
         {
@@ -167,7 +171,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
 
                 if ($null -eq $policy -or $policy.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "Auto Sensitivity label policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -176,7 +180,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
                 $policy = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing Auto Sensitivity label policy $($this.Name)"
+            Write-Verbose -Message "Found the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
             $result = @{
                 Name                              = $policy.Name
                 Comment                           = $policy.Comment
@@ -189,6 +193,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
                 ExchangeLocation                  = $policy.ExchangeLocation.Name
                 AddExchangeLocation               = $policy.AddExchangeLocation
                 RemoveExchangeLocation            = $policy.RemoveExchangeLocation
+                ExternalMailRightsManagementOwner = $policy.ExternalMailRightsManagementOwner
                 Mode                              = $policy.Mode
                 OneDriveLocation                  = $policy.OneDriveLocation.Name
                 AddOneDriveLocation               = $policy.AddOneDriveLocation
@@ -223,7 +228,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Sensitivity label policy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
         #region Telemetry
         $this.AddTelemetry('Set')
@@ -236,19 +241,24 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
         {
             if ($boundParameters.ContainsKey('Mode') -eq $false)
             {
-                Write-Verbose 'SharePoint or OneDrive location has been specified. Setting Mode to TestWithoutNotifications.'
+                Write-Verbose -Message 'SharePoint or OneDrive location has been specified. Setting Mode to TestWithoutNotifications.'
                 $boundParameters.Add('Mode', 'TestWithoutNotifications')
             }
             elseif ($boundParameters.Mode -eq 'Enable')
             {
-                Write-Verbose 'SharePoint or OneDrive location has been specified. Changing Mode to TestWithoutNotifications.'
+                Write-Verbose -Message 'SharePoint or OneDrive location has been specified. Changing Mode to TestWithoutNotifications.'
                 $boundParameters.Mode = 'TestWithoutNotifications'
             }
         }
 
+        if ($boundParameters.ContainsKey('ExternalMailRightsManagementOwner') -and [System.String]::IsNullOrEmpty($this.ExternalMailRightsManagementOwner))
+        {
+            $boundParameters.ExternalMailRightsManagementOwner = $null
+        }
+
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose "Creating new Auto Sensitivity label policy $($this.Name)."
+            Write-Verbose -Message "Creating the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
             $createParameters = $boundParameters
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
@@ -265,37 +275,25 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             $CreationParams.Remove('RemoveSharePointLocation') | Out-Null
             $CreationParams.Remove('RemoveSharePointLocationException') | Out-Null
 
-            try
-            {
-                New-AutoSensitivityLabelPolicy @CreationParams
-            }
-            catch
-            {
-                Write-Warning "New-AutoSensitivityLabelPolicy is not available in tenant $($this.Credential.UserName.Split('@')[0])"
-            }
-            try
-            {
-                Start-Sleep 5
-                $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
+            New-AutoSensitivityLabelPolicy @CreationParams
 
-                #Remove unused parameters for Set-Label cmdlet
-                $SetParams.Remove('Name') | Out-Null
-                $SetParams.Remove('ExchangeLocationException') | Out-Null
-                $SetParams.Remove('ExchangeLocation') | Out-Null
-                $SetParams.Remove('OneDriveLocation') | Out-Null
-                $SetParams.Remove('OneDriveLocationException') | Out-Null
-                $SetParams.Remove('SharePointLocation') | Out-Null
-                $SetParams.Remove('SharePointLocationException') | Out-Null
+            Start-Sleep 5
+            $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
 
-                Set-AutoSensitivityLabelPolicy @SetParams -Identity $this.Name
-            }
-            catch
-            {
-                Write-Warning "Set-AutoSensitivityLabelPolicy is not available in tenant $($this.Credential.UserName.Split('@')[0])"
-            }
+            #Remove unused parameters for Set-Label cmdlet
+            $SetParams.Remove('Name') | Out-Null
+            $SetParams.Remove('ExchangeLocationException') | Out-Null
+            $SetParams.Remove('ExchangeLocation') | Out-Null
+            $SetParams.Remove('OneDriveLocation') | Out-Null
+            $SetParams.Remove('OneDriveLocationException') | Out-Null
+            $SetParams.Remove('SharePointLocation') | Out-Null
+            $SetParams.Remove('SharePointLocationException') | Out-Null
+
+            Set-AutoSensitivityLabelPolicy @SetParams -Identity $this.Name
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
             $updateParameters = $boundParameters
             $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $updateParameters
 
@@ -308,28 +306,14 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             $SetParams.Remove('SharePointLocation') | Out-Null
             $SetParams.Remove('SharePointLocationException') | Out-Null
 
-            try
-            {
-                Set-AutoSensitivityLabelPolicy @SetParams -Identity $this.Name
-            }
-            catch
-            {
-                Write-Warning "Set-AutoSensitivityLabelPolicy is not available in tenant $($this.Credential.UserName.Split('@')[0])"
-            }
+            Set-AutoSensitivityLabelPolicy @SetParams -Identity $this.Name
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
             # If the label exists and it shouldn't, simply remove it;Need to force deletoion
-            Write-Verbose -Message "Deleting Auto Sensitivity label policy $($this.Name)."
+            Write-Verbose -Message "Removing the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
-            try
-            {
-                Remove-AutoSensitivityLabelPolicy -Identity $this.Name -Confirm:$false
-            }
-            catch
-            {
-                Write-Warning "Remove-AutoSensitivityLabelPolicy is not available in tenant $($this.Credential.UserName.Split('@')[0])"
-            }
+            Remove-AutoSensitivityLabelPolicy -Identity $this.Name -Confirm:$false
         }
     }
 

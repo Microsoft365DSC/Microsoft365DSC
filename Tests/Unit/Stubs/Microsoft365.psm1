@@ -512,6 +512,60 @@ function Get-AppRetentionComplianceRule
     )
 }
 
+function Get-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Name
+    )
+}
+
+function Get-MailUser
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Anr,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $HVEAccount,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $OrganizationalUnit,
+
+        [Parameter()]
+        [System.Object]
+        $ResultSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $SharedWithMailUser,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $SoftDeletedMailUser,
+
+        [Parameter()]
+        [System.String]
+        $SortBy
+    )
+}
+
 function Get-PhishSimOverridePolicy
 {
     [CmdletBinding()]
@@ -529,6 +583,32 @@ function Get-SecOpsOverridePolicy
         [Parameter()]
         [System.Object]
         $Identity
+    )
+}
+
+function Get-SmimeConfig
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity
+    )
+}
+
+function Get-TeamsProtectionPolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $State
     )
 }
 
@@ -749,6 +829,45 @@ function New-AppRetentionComplianceRule
     )
 }
 
+function New-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $DoNotPersistDictionary,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $DoNotPersistKeywords,
+
+        [Parameter()]
+        [System.Byte[]]
+        $FileData,
+
+        [Parameter()]
+        [System.String]
+        $MatchStyle,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $Organization,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function New-DlpSensitiveInformationType
 {
     [CmdletBinding()]
@@ -790,6 +909,109 @@ function New-DlpSensitiveInformationType
         $FileData
     )
 }
+function New-MailUser
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Alias,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $ExternalEmailAddress,
+
+        [Parameter()]
+        [System.String]
+        $FederatedIdentity,
+
+        [Parameter()]
+        [System.String]
+        $FirstName,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $HVEAccount,
+
+        [Parameter()]
+        [System.String]
+        $ImmutableId,
+
+        [Parameter()]
+        [System.String]
+        $Initials,
+
+        [Parameter()]
+        [System.String]
+        $LastName,
+
+        [Parameter()]
+        [System.Object]
+        $MacAttachmentFormat,
+
+        [Parameter()]
+        [System.String]
+        $MailboxRegion,
+
+        [Parameter()]
+        [System.Object]
+        $MessageBodyFormat,
+
+        [Parameter()]
+        [System.Object]
+        $MessageFormat,
+
+        [Parameter()]
+        [System.Object]
+        $MicrosoftOnlineServicesID,
+
+        [Parameter()]
+        [System.Object]
+        $ModeratedBy,
+
+        [Parameter()]
+        [System.Boolean]
+        $ModerationEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $OrganizationalUnit,
+
+        [Parameter()]
+        [System.Security.SecureString]
+        $Password,
+
+        [Parameter()]
+        [System.Object]
+        $PrimarySmtpAddress,
+
+        [Parameter()]
+        [System.Boolean]
+        $RemotePowerShellEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $SendModerationNotifications,
+
+        [Parameter()]
+        [System.Boolean]
+        $UsePreferMessageFormat,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function New-PhishSimOverridePolicy
 {
     [CmdletBinding()]
@@ -835,6 +1057,49 @@ function New-SecOpsOverridePolicy
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force
+    )
+}
+
+function New-TeamsProtectionPolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Comments,
+
+        [Parameter()]
+        [System.Boolean]
+        $Enabled,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExceptIfRecipientDomainIs,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExceptIfSentTo,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExceptIfSentToMemberOf,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $Organization,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsProtectionPolicy,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
     )
 }
 
@@ -972,6 +1237,40 @@ function Remove-AppRetentionComplianceRule
         [Parameter()]
         [System.Object]
         $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MailUser
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PermanentlyDelete,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
@@ -1247,6 +1546,41 @@ function Set-AppRetentionComplianceRule
     )
 }
 
+function Set-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $DoNotPersistKeywords,
+
+        [Parameter()]
+        [System.Byte[]]
+        $FileData,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $MatchStyle,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-DlpSensitiveInformationType
 {
     [CmdletBinding()]
@@ -1384,6 +1718,325 @@ function Remove-DlpSensitiveInformationTypeRulePackage
     )
 }
 
+function Set-MailUser
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $AcceptMessagesOnlyFrom,
+
+        [Parameter()]
+        [System.Object]
+        $AcceptMessagesOnlyFromDLMembers,
+
+        [Parameter()]
+        [System.Object]
+        $AcceptMessagesOnlyFromSendersOrMembers,
+
+        [Parameter()]
+        [System.String]
+        $Alias,
+
+        [Parameter()]
+        [System.Guid]
+        $ArchiveGuid,
+
+        [Parameter()]
+        [System.Object]
+        $BypassModerationFromSendersOrMembers,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute1,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute10,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute11,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute12,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute13,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute14,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute15,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute2,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute3,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute4,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute5,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute6,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute7,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute8,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttribute9,
+
+        [Parameter()]
+        [System.Object]
+        $DataEncryptionPolicy,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $EmailAddresses,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $EnableLitigationHoldForMigration,
+
+        [Parameter()]
+        [System.Guid]
+        $ExchangeGuid,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ExcludeFromAllHolds,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ExcludeFromAllOrgHolds,
+
+        [Parameter()]
+        [System.String[]]
+        $ExcludeFromOrgHolds,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute1,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute2,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute3,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute4,
+
+        [Parameter()]
+        [System.Object]
+        $ExtensionCustomAttribute5,
+
+        [Parameter()]
+        [System.Object]
+        $ExternalEmailAddress,
+
+        [Parameter()]
+        [System.String]
+        $FederatedIdentity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ForceUpgrade,
+
+        [Parameter()]
+        [System.Object]
+        $GrantSendOnBehalfTo,
+
+        [Parameter()]
+        [System.Boolean]
+        $HiddenFromAddressListsEnabled,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $HVEAccount,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $ImmutableId,
+
+        [Parameter()]
+        [System.Object]
+        $JournalArchiveAddress,
+
+        [Parameter()]
+        [System.Object]
+        $MacAttachmentFormat,
+
+        [Parameter()]
+        [System.String]
+        $MailboxRegion,
+
+        [Parameter()]
+        [System.String]
+        $MailTip,
+
+        [Parameter()]
+        [System.Object]
+        $MailTipTranslations,
+
+        [Parameter()]
+        [System.Object]
+        $MaxReceiveSize,
+
+        [Parameter()]
+        [System.Object]
+        $MaxSendSize,
+
+        [Parameter()]
+        [System.Object]
+        $MessageBodyFormat,
+
+        [Parameter()]
+        [System.Object]
+        $MessageFormat,
+
+        [Parameter()]
+        [System.Object]
+        $MicrosoftOnlineServicesID,
+
+        [Parameter()]
+        [System.Object]
+        $ModeratedBy,
+
+        [Parameter()]
+        [System.Boolean]
+        $ModerationEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PrimarySmtpAddress,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RecalculateInactiveMailUser,
+
+        [Parameter()]
+        [System.Object]
+        $RecipientLimits,
+
+        [Parameter()]
+        [System.Object]
+        $RejectMessagesFrom,
+
+        [Parameter()]
+        [System.Object]
+        $RejectMessagesFromDLMembers,
+
+        [Parameter()]
+        [System.Object]
+        $RejectMessagesFromSendersOrMembers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveComplianceTagHoldApplied,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveDelayHoldApplied,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveDelayReleaseHoldApplied,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveDisabledArchive,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveLitigationHoldEnabled,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveMailboxProvisioningConstraint,
+
+        [Parameter()]
+        [System.String[]]
+        $RemoveOrphanedHolds,
+
+        [Parameter()]
+        [System.Boolean]
+        $RequireSenderAuthenticationEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $SendModerationNotifications,
+
+        [Parameter()]
+        [System.String]
+        $SimpleDisplayName,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UnblockForwardSyncPostCrossTenantMigration,
+
+        [Parameter()]
+        [System.Object]
+        $UseMapiRichTextFormat,
+
+        [Parameter()]
+        [System.Boolean]
+        $UsePreferMessageFormat,
+
+        [Parameter()]
+        [System.Object]
+        $UserCertificate,
+
+        [Parameter()]
+        [System.Object]
+        $UserSMimeCertificate,
+
+        [Parameter()]
+        [System.Object]
+        $WindowsEmailAddress,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-SecOpsOverridePolicy
 {
     [CmdletBinding()]
@@ -1411,6 +2064,156 @@ function Set-SecOpsOverridePolicy
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force
+    )
+}
+
+function Set-SmimeConfig
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Boolean]
+        $NoSignOnReply,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAAllowUserChoiceOfSigningCertificate,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAAlwaysEncrypt,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAAlwaysSign,
+
+        [Parameter()]
+        [System.UInt32]
+        $OWABCCEncryptedEmailForking,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWACheckCRLOnSend,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAClearSign,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWACopyRecipientHeaders,
+
+        [Parameter()]
+        [System.UInt32]
+        $OWACRLConnectionTimeout,
+
+        [Parameter()]
+        [System.UInt32]
+        $OWACRLRetrievalTimeout,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWADisableCRLCheck,
+
+        [Parameter()]
+        [System.UInt32]
+        $OWADLExpansionTimeout,
+
+        [Parameter()]
+        [System.String]
+        $OWAEncryptionAlgorithms,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAEncryptTemporaryBuffers,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAForceSMIMEClientUpgrade,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAIncludeCertificateChainAndRootCertificate,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAIncludeCertificateChainWithoutRootCertificate,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAIncludeSMIMECapabilitiesInMessage,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAOnlyUseSmartCard,
+
+        [Parameter()]
+        [System.String]
+        $OWASenderCertificateAttributesToDisplay,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWASignedEmailCertificateInclusion,
+
+        [Parameter()]
+        [System.String]
+        $OWASigningAlgorithms,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWATripleWrapSignedEncryptedMail,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAUseKeyIdentifier,
+
+        [Parameter()]
+        [System.Boolean]
+        $OWAUseSecondaryProxiesWhenFindingCertificates,
+
+        [Parameter()]
+        [System.Byte[]]
+        $SMIMECertificateIssuingCA,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-TeamsProtectionPolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Comments,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExceptIfRecipientDomainIs,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExceptIfSentTo,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExceptIfSentToMemberOf,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
     )
 }
 
@@ -2332,6 +3135,10 @@ function Disable-DnssecForVerifiedDomain
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm,
+
         [Parameter()]
         [System.Object]
         $DomainName
@@ -9603,6 +10410,14 @@ function New-OutboundConnector
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $SmtpDaneMode,
+
+        [Parameter()]
+        [System.Object]
+        $MtaStsMode,
+
+        [Parameter()]
         [System.Boolean]
         $RouteAllMessagesViaOnPremises,
 
@@ -9746,6 +10561,10 @@ function New-QuarantinePolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Boolean]
+        $IncludeMessagesFromBlockedSenderAddress,
+
         [Parameter()]
         [System.Object]
         $MultiLanguageCustomDisclaimer,
@@ -12162,6 +12981,10 @@ function Set-AcceptedDomain
     param(
         [Parameter()]
         [System.Boolean]
+        $SendingToDomainDisabled,
+
+        [Parameter()]
+        [System.Boolean]
         $CanHaveCloudCache,
 
         [Parameter()]
@@ -13436,7 +14259,39 @@ function Set-Contact
 
         [Parameter()]
         [System.String]
+        $AssistantName,
+
+        [Parameter()]
+        [System.String]
+        $City,
+
+        [Parameter()]
+        [System.String]
+        $Company,
+
+        [Parameter()]
+        [System.Object]
+        $CountryOrRegion,
+
+        [Parameter()]
+        [System.String]
+        $Department,
+
+        [Parameter()]
+        [System.String]
+        $Fax,
+
+        [Parameter()]
+        [System.String]
         $FirstName,
+
+        [Parameter()]
+        [System.Object]
+        $GeoCoordinates,
+
+        [Parameter()]
+        [System.String]
+        $HomePhone,
 
         [Parameter()]
         [System.String]
@@ -13444,7 +14299,83 @@ function Set-Contact
 
         [Parameter()]
         [System.String]
-        $LastName
+        $LastName,
+
+        [Parameter()]
+        [System.Object]
+        $Manager,
+
+        [Parameter()]
+        [System.String]
+        $MobilePhone,
+
+        [Parameter()]
+        [System.String]
+        $Notes,
+
+        [Parameter()]
+        [System.String]
+        $Office,
+
+        [Parameter()]
+        [System.Object]
+        $OtherFax,
+
+        [Parameter()]
+        [System.Object]
+        $OtherHomePhone,
+
+        [Parameter()]
+        [System.Object]
+        $OtherTelephone,
+
+        [Parameter()]
+        [System.String]
+        $Pager,
+
+        [Parameter()]
+        [System.String]
+        $Phone,
+
+        [Parameter()]
+        [System.String]
+        $PhoneticDisplayName,
+
+        [Parameter()]
+        [System.String]
+        $PostalCode,
+
+        [Parameter()]
+        [System.Object]
+        $PostOfficeBox,
+
+        [Parameter()]
+        [System.Object]
+        $SeniorityIndex,
+
+        [Parameter()]
+        [System.String]
+        $SimpleDisplayName,
+
+        [Parameter()]
+        [System.String]
+        $StateOrProvince,
+
+        [Parameter()]
+        [System.String]
+        $StreetAddress,
+
+        [Parameter()]
+        [System.String]
+        $TelephoneAssistant,
+
+        [Parameter()]
+        [System.String]
+        $Title,
+
+        [Parameter()]
+        [System.String]
+        $WebPage
     )
 }
 function Set-DataClassification
@@ -16498,6 +17429,34 @@ function Set-OrganizationConfig
     param(
         [Parameter()]
         [System.Boolean]
+        $RecipientDelimiters,
+
+        [Parameter()]
+        [System.Object]
+        $MessageRecallMaxRecallableAge,
+
+        [Parameter()]
+        [System.Boolean]
+        $MessageRecallAlertRecipientsReadMessagesOnlyEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $MessageRecallAlertRecipientsEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $DLPWaitOnSendTimeout,
+
+        [Parameter()]
+        [System.Boolean]
+        $DLPWaitOnSendEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $DefaultFolderPermissionRestricted,
+
+        [Parameter()]
+        [System.Boolean]
         $FindTimeLockPollForAttendeesEnabled,
 
         [Parameter()]
@@ -17087,6 +18046,14 @@ function Set-OutboundConnector
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $SmtpDaneMode,
+
+        [Parameter()]
+        [System.Object]
+        $MtaStsMode,
+
+        [Parameter()]
         [System.Boolean]
         $RouteAllMessagesViaOnPremises,
 
@@ -17175,6 +18142,10 @@ function Set-OwaMailboxPolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $ExternalContentSettingsAllowed,
+
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Confirm,
@@ -17727,10 +18698,6 @@ function Set-Place
         $Floor,
 
         [Parameter()]
-        [System.Object]
-        $ParentType,
-
-        [Parameter()]
         [System.String]
         $VideoDeviceName,
 
@@ -17784,6 +18751,10 @@ function Set-QuarantinePolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Boolean]
+        $IncludeMessagesFromBlockedSenderAddress,
+
         [Parameter()]
         [System.Object]
         $MultiLanguageCustomDisclaimer,
@@ -18616,6 +19587,10 @@ function Set-TransportConfig
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Boolean]
+        $PreventDuplicateJournalingEnabled,
+
         [Parameter()]
         [System.Boolean]
         $InternalDelayDsnEnabled,
@@ -24970,6 +25945,625 @@ function Invoke-MgBetaInstantiateApplicationTemplate
         $ProxyUseDefaultCredentials
     )
 }
+#endregion
+
+#region Microsoft.Graph.Beta.Calendar
+function Get-MgBetaPlaceAsBuilding
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaPlaceAsDesk
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaPlaceAsFloor
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaPlaceAsRoom
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaPlaceAsSection
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaPlaceAsWorkspace
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function New-MgBetaPlace
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $Address,
+
+        [Parameter()]
+        [System.Object]
+        $CheckIns,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $GeoCoordinates,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsWheelChairAccessible,
+
+        [Parameter()]
+        [System.String]
+        $Label,
+
+        [Parameter()]
+        [System.String]
+        $ParentId,
+
+        [Parameter()]
+        [System.String]
+        $Phone,
+
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.String[]]
+        $Tags,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
+function Remove-MgBetaPlace
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru
+    )
+}
+
+function Update-MgBetaPlace
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $Address,
+
+        [Parameter()]
+        [System.Object]
+        $CheckIns,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $GeoCoordinates,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsWheelChairAccessible,
+
+        [Parameter()]
+        [System.String]
+        $Label,
+
+        [Parameter()]
+        [System.String]
+        $ParentId,
+
+        [Parameter()]
+        [System.String]
+        $Phone,
+
+        [Parameter()]
+        [System.String]
+        $PlaceId1,
+
+        [Parameter()]
+        [System.String[]]
+        $Tags,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+#endregion
+
+#region Microsoft.Graph.Beta.Copilot
+function Update-MgBetaCopilotAdminPolicySetting
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CopilotPolicySettingId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $PolicyId,
+
+        [Parameter()]
+        [System.String]
+        $Value,
+
+        [Parameter()]
+        [System.Object]
+        $ValueObject,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 #endregion
 
 #region Microsoft.Graph.Beta.DeviceManagement
@@ -45233,6 +46827,75 @@ function Get-MgBetaDirectoryObjectById
 #endregion
 
 #region Microsoft.Graph.Beta.Identity.DirectoryManagement
+function Get-MgBetaAdminPeopleNamePronunciation
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
+function Get-MgBetaAdminPeoplePhotoUpdateSetting
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
+function Get-MgBetaAdminPeoplePronoun
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function Get-MgBetaDirectoryAttributeSet
 {
     [CmdletBinding()]
@@ -45310,6 +46973,111 @@ function Get-MgBetaDirectoryAttributeSet
         $HttpPipelineAppend
     )
 }
+function Update-MgBetaAdminPeopleNamePronunciation
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabledInOrganization,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Update-MgBetaAdminPeoplePhotoUpdateSetting
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String[]]
+        $AllowedRoles,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Update-MgBetaAdminPeoplePronoun
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabledInOrganization,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Update-MgBetaDirectoryAttributeSet
 {
     [CmdletBinding()]
@@ -49586,6 +51354,73 @@ function New-MgBetaDirectoryAttributeSet
 #endregion
 
 #region Microsoft.Graph.Beta.Identity.Governance
+function Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertConfigurationId,
+
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
 function Get-MgBetaRoleManagementDirectoryRoleAssignmentSchedule
 {
     [CmdletBinding()]
@@ -50691,6 +52526,65 @@ function Remove-MgBetaProgram
         [Parameter()]
         [System.String]
         $ProgramId
+    )
+}
+
+function Update-MgBetaIdentityGovernanceRoleManagementAlertConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertConfigurationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [PSObject]
+        $AlertDefinition,
+
+        [Parameter()]
+        [System.String]
+        $AlertDefinitionId,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabled,
+
+        [Parameter()]
+        [System.String]
+        $ScopeId,
+
+        [Parameter()]
+        [System.String]
+        $ScopeType,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
     )
 }
 
@@ -65825,6 +67719,704 @@ function Update-MgBetaUserAuthenticationRequirement
 #endregion
 
 #region Microsoft.Graph.Beta.NetworkAccess
+function Get-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaNetworkAccessThreatIntelligencePolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaNetworkAccessThreatIntelligencePolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function New-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [PSObject[]]
+        $PolicyRules,
+
+        [Parameter()]
+        [PSObject]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function New-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function New-MgBetaNetworkAccessThreatIntelligencePolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [PSObject[]]
+        $PolicyRules,
+
+        [Parameter()]
+        [PSObject]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function New-MgBetaNetworkAccessThreatIntelligencePolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MgBetaNetworkAccessThreatIntelligencePolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MgBetaNetworkAccessThreatIntelligencePolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Update-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [PSObject[]]
+        $PolicyRules,
+
+        [Parameter()]
+        [PSObject]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Update-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Update-MgBetaNetworkAccessFilteringPolicyRule
 {
     [CmdletBinding()]
@@ -67927,6 +70519,116 @@ function Get-MgBetaNetworkAccessSettingConditionalAccess
         $Break
     )
 }
+function Update-MgBetaNetworkAccessThreatIntelligencePolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [PSObject[]]
+        $PolicyRules,
+
+        [Parameter()]
+        [PSObject]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Update-MgBetaNetworkAccessThreatIntelligencePolicyRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 #endregion
 
 #region Microsoft.Graph.Beta.Reports
@@ -74391,6 +77093,73 @@ function Get-MgDirectoryRoleTemplate
         $ResponseHeadersVariable
     )
 }
+function Get-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
 function New-MgDevice
 {
     [CmdletBinding()]
@@ -75107,6 +77876,169 @@ function New-MgDirectoryRole
         $RoleTemplateId
     )
 }
+function New-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String[]]
+        $CdnList,
+
+        [Parameter()]
+        [PSObject]
+        $ContentCustomization,
+
+        [Parameter()]
+        [System.String]
+        $CustomAccountResetCredentialsUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountText,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomForgotMyPasswordText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomResetItNowText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseUrl,
+
+        [Parameter()]
+        [System.String]
+        $FaviconInputFile,
+
+        [Parameter()]
+        [System.String]
+        $FaviconRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $HeaderBackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [PSObject]
+        $LoginPageLayoutConfiguration,
+
+        [Parameter()]
+        [PSObject]
+        $LoginPageTextVisibilitySettings,
+
+        [Parameter()]
+        [System.String]
+        $SignInPageText,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $UsernameHintText,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Remove-MgDirectoryAdministrativeUnit
 {
     [CmdletBinding()]
@@ -75329,6 +78261,41 @@ function Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurat
         [Parameter()]
         [System.String]
         $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
 
         [Parameter()]
         [PSObject]
@@ -75685,6 +78652,173 @@ function Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurat
         [Parameter()]
         [System.String]
         $Thumbprint,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Update-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String[]]
+        $CdnList,
+
+        [Parameter()]
+        [PSObject]
+        $ContentCustomization,
+
+        [Parameter()]
+        [System.String]
+        $CustomAccountResetCredentialsUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountText,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomForgotMyPasswordText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomResetItNowText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseUrl,
+
+        [Parameter()]
+        [System.String]
+        $FaviconInputFile,
+
+        [Parameter()]
+        [System.String]
+        $FaviconRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $HeaderBackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [PSObject]
+        $LoginPageLayoutConfiguration,
+
+        [Parameter()]
+        [PSObject]
+        $LoginPageTextVisibilitySettings,
+
+        [Parameter()]
+        [System.String]
+        $SignInPageText,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $UsernameHintText,
 
         [Parameter()]
         [System.Collections.IDictionary]
@@ -79075,6 +82209,87 @@ function Set-TenantSettings
         [Parameter()]
         [System.Object]
         $RequestBody
+    )
+}
+
+#endregion
+
+#region MicrosoftPlaces
+function Get-PlacesSettings
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Collection,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ReadFromPrimary,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsDev,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-PlacesSettings
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Collection,
+
+        [Parameter()]
+        [System.String]
+        $WorkplaceWifiNetworkSSIDList,
+
+        [Parameter()]
+        [System.String]
+        $AllowInConnectionsList,
+
+        [Parameter()]
+        [System.String]
+        $SpaceAnalyticsEnabled,
+
+        [Parameter()]
+        [System.String]
+        $SpaceAnalyticsBuildingsList,
+
+        [Parameter()]
+        [System.String]
+        $PeopleDirectoryLocationFormat,
+
+        [Parameter()]
+        [System.String]
+        $EnableBuildings,
+
+        [Parameter()]
+        [System.String]
+        $PlacesFinderEnabled,
+
+        [Parameter()]
+        [System.String]
+        $EnablePlacesWebApp,
+
+        [Parameter()]
+        [System.String]
+        $EnableHybridGuidance,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsDev,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
     )
 }
 
@@ -83599,6 +86814,31 @@ function Set-CsOnlineVoicemailPolicy
     )
 }
 
+function Remove-CsPhoneNumberTenantConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AllowOnPremToOnlineMigration,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AssignmentBlockedDays,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AssignmentBlockedForever,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AssignmentEmailEnabled,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UnassignmentEmailEnabled
+    )
+}
 function Set-CsPhoneNumberTenantConfiguration
 {
     [CmdletBinding()]
@@ -93465,7 +96705,63 @@ function Set-PnPTenant
 
         [Parameter()]
         [System.Guid[]]
-        $WhoCanShareAuthenticatedGuestAllowList
+        $WhoCanShareAuthenticatedGuestAllowList,
+
+        [Parameter()]
+        [System.Boolean]
+        $AIBuilderEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowClassicPublishingSiteCreation,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowEveryoneExceptExternalUsersClaimInPrivateSite,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowOverrideForBlockUserInfoVisibility,
+
+        [Parameter()]
+        [System.Boolean]
+        $AllowSensitivityLabelOnRecords,
+
+        [Parameter()]
+        [System.String]
+        $BlockUserInfoVisibilityInOneDrive,
+
+        [Parameter()]
+        [System.String]
+        $BlockUserInfoVisibilityInSharePoint,
+
+        [Parameter()]
+        [System.Boolean]
+        $EnableSiteArchive,
+
+        [Parameter()]
+        [System.Boolean]
+        $ESignatureEnabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $ExtendPermissionsToUnprotectedFiles,
+
+        [Parameter()]
+        [System.String]
+        $LabelMismatchEmailHelpLink,
+
+        [Parameter()]
+        [System.Boolean]
+        $SelfServiceSiteCreationDisabled,
+
+        [Parameter()]
+        [System.Boolean]
+        $KnowledgeAgentEnabled,
+
+        [Parameter()]
+        [System.String[]]
+        $KnowledgeAgentSelectedSitesList
     )
 }
 function Set-PnPTenantCdnEnabled
@@ -93732,7 +97028,27 @@ function Set-PnPTenantSite
 
         [Parameter()]
         [System.Guid[]]
-        $RestrictedAccessControlGroups
+        $RestrictedAccessControlGroups,
+
+        [Parameter()]
+        [System.Boolean]
+        $EnableAutoExpirationVersionTrim,
+
+        [Parameter()]
+        [System.Int32]
+        $ExpireVersionsAfterDays,
+
+        [Parameter()]
+        [System.Int32]
+        $MajorVersionLimit,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ApplyToNewDocumentLibraries,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Force
     )
 }
 function Set-PnPTenantSyncClientRestriction
@@ -96409,6 +99725,14 @@ function New-DlpCompliancePolicy
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $EnforcementPlanes,
+
+        [Parameter()]
+        [System.Object]
+        $Locations,
+
+        [Parameter()]
         [System.String]
         $DisplayName,
 
@@ -96573,6 +99897,14 @@ function New-DlpComplianceRule
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $RestrictAccess,
+
+        [Parameter()]
+        [System.Boolean]
+        $RestrictWebGrounding,
+
         [Parameter()]
         [System.String]
         $DisplayName,
@@ -97930,6 +101262,10 @@ function New-RoleGroup
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $ManagedBy,
+
+        [Parameter()]
         [System.String]
         $Description,
 
@@ -98540,6 +101876,10 @@ function Remove-RoleGroup
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $BypassSecurityGroupManagerCheck,
+
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Force,
@@ -99433,6 +102773,14 @@ function Set-DlpCompliancePolicy
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $EnforcementPlanes,
+
+        [Parameter()]
+        [System.Object]
+        $Locations,
+
+        [Parameter()]
         [System.String]
         $DisplayName,
 
@@ -99661,6 +103009,14 @@ function Set-DlpComplianceRule
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $RestrictAccess,
+
+        [Parameter()]
+        [System.Boolean]
+        $RestrictWebGrounding,
+
         [Parameter()]
         [System.String]
         $DisplayName,
@@ -101045,6 +104401,14 @@ function Set-RoleGroup
     [CmdletBinding()]
     param(
         [Parameter()]
+        [System.Object]
+        $ManagedBy,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $BypassSecurityGroupManagerCheck,
+
+        [Parameter()]
         [System.String]
         $Description,
 
@@ -101357,6 +104721,10 @@ function Update-RoleGroupMember
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $BypassSecurityGroupManagerCheck,
+
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Confirm,

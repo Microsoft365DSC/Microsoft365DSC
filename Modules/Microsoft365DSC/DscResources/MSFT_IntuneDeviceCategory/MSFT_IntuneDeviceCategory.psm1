@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceCategory : M365DSCResourceBase
+class IntuneDeviceCategory : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the device category.')]
@@ -68,7 +68,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Category {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Category with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -86,7 +86,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
                 $category = Get-MgBetaDeviceManagementDeviceCategory -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -All
                 if ($null -eq $category)
                 {
-                    Write-Verbose -Message "No Device Category with DisplayName {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Category with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -95,7 +95,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
                 $category = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Device Category with Identity {$Identity}"
+            Write-Verbose -Message "Found the Intune Device Category with DisplayName {$($this.DisplayName)}"
             $result = @{
                 DisplayName     = $category.DisplayName
                 Description     = $category.Description
@@ -121,7 +121,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Updating the Intune Device Category with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Category with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -137,7 +137,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentCategory.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Device Category {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Category with DisplayName {$($this.DisplayName)}"
             $createParameters = @{
                 DisplayName = $this.DisplayName
             }
@@ -153,7 +153,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentCategory.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Device Category {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Category with DisplayName {$($this.DisplayName)}"
             $category = Get-MgBetaDeviceManagementDeviceCategory -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
             $updateParameters = @{
                 DisplayName = $this.DisplayName
@@ -170,7 +170,7 @@ class IntuneDeviceCategory : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentCategory.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Device Category {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Category with DisplayName {$($this.DisplayName)}"
             $category = Get-MgBetaDeviceManagementDeviceCategory -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
             Remove-MgBetaDeviceManagementDeviceCategory -DeviceCategoryId $category.id
         }
@@ -181,78 +181,8 @@ class IntuneDeviceCategory : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$categories = Get-MgBetaDeviceManagementDeviceCategory -All -Filter $this.Filter -ErrorAction Stop
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($categories.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($category in $categories)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($categories.Count)] $($category.displayName)" -DeferWrite
-                $params = @{
-                    DisplayName = $category.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $category
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-MgBetaDeviceManagementDeviceCategory -All -Filter $this.Filter -ErrorAction Stop
     }
 }

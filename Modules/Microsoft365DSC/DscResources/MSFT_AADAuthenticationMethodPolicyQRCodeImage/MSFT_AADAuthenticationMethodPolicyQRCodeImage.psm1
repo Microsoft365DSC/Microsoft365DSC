@@ -78,7 +78,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy QR Code with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
 
         try
         {
@@ -103,69 +103,15 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
-            #region resource generator code
-            $complexExcludeTargets = @()
-            foreach ($currentExcludeTargets in $instance.excludeTargets)
-            {
-                $myExcludeTargets = [ordered]@{}
-                if ($currentExcludeTargets.id -ne 'all_users')
-                {
-                    $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentExcludeTargets.Id
-                    if ($null -eq $myExcludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myExcludeTargets.Add('Id', $currentExcludeTargets.id)
-                }
+            $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $instance.excludeTargets
 
-                if ($null -ne $currentExcludeTargets.targetType)
-                {
-                    $myExcludeTargets.Add('TargetType', $currentExcludeTargets.targetType)
-                }
+            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $instance.includeTargets
 
-                if ($myExcludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExcludeTargets += $myExcludeTargets
-                }
-            }
-            #endregion
-
-            $complexIncludeTargets = @()
-            foreach ($currentIncludeTargets in $instance.includeTargets)
-            {
-                $myIncludeTargets = [ordered]@{}
-                if ($currentIncludeTargets.id -ne 'all_users')
-                {
-                    $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentIncludeTargets.Id
-                    if ($null -eq $myIncludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myIncludeTargets.Add('Id', $myIncludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myIncludeTargets.Add('Id', $currentIncludeTargets.id)
-                }
-
-                if ($null -ne $currentIncludeTargets.targetType)
-                {
-                    $myIncludeTargets.Add('TargetType', $currentIncludeTargets.targetType)
-                }
-
-                if ($myIncludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexIncludeTargets += $myIncludeTargets
-                }
-            }
-
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
             $results = @{
                 Id                           = $instance.Id
                 State                        = $instance.State
@@ -193,7 +139,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy QR Code with Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -209,8 +155,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
             $updateParameters.Remove('Id') | Out-Null
 
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
 
             #region resource generator code
             $updateParameters.Add('@odata.type', '#microsoft.graph.qrCodePinAuthenticationMethodConfiguration')
@@ -221,7 +166,7 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy QR Code Image with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $currentInstance.Id
             #endregion
@@ -268,50 +213,21 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     Id = $config.Id
                 }
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.ExcludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExcludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyQRCodeImageExcludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExcludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExcludeTargets') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.IncludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyQRCodeImageIncludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludeTargets') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ExcludeTargets', 'IncludeTargets')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

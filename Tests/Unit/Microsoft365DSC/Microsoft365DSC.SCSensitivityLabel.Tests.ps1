@@ -72,6 +72,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         ParentId       = 'MyLabel'
                         Priority       = '2'
                         Settings       = '[LabelStatus, Enabled]'
+                        LabelActions   = @('{"Type":"applywatermarking","SubType":null,"Settings":[{"Key":"disabled","Value":"false"},{"Key":"fontname","Value":"Calibri"},{"Key":"text","Value":"Confidential"}]}')
                         LocaleSettings = '{"LocaleKey":"DisplayName","Settings":[{"Key":"en-us","Value":"English DisplayName"}]}'
                         Conditions     = '{"And":[{"Or":[{"Key":"CCSI","Value":"cb353f78-2b72-4c3c-8827-92ebe4f69fdf","Properties":null,"Settings":[{"Key":"mincount","Value":"1"},{"Key":"maxconfidence","Value":"100"},{"Key":"rulepackage","Value":"00000000-0000-0000-0000-000000000000"},{"Key":"name","Value":"ABA Routing Number"},{"Key":"groupname","Value":"Group1"},{"Key":"minconfidence","Value":"85"},{"Key":"maxcount","Value":"-1"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"confidencelevel","Value":"High"},{"Key":"autoapplytype","Value":"Recommend"}]},{"Key":"ContentMatchesModule","Value":"ba38aa0f-8c86-4c73-87db-95147a0f4420","Properties":null,"Settings":[{"Key":"name","Value":"Legal Affairs"},{"Key":"groupname","Value":"Group1"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"autoapplytype","Value":"Recommend"}]}]},{"And":[{"Key":"CCSI","Value":"50b8b56b-4ef8-44c2-a924-03374f5831ce","Properties":null,"Settings":[{"Key":"mincount","Value":"10"},{"Key":"maxconfidence","Value":"100"},{"Key":"rulepackage","Value":"00000000-0000-0000-0000-000000000004"},{"Key":"name","Value":"All Full Names"},{"Key":"groupname","Value":"Group2"},{"Key":"minconfidence","Value":"85"},{"Key":"maxcount","Value":"100"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"confidencelevel","Value":"High"},{"Key":"autoapplytype","Value":"Recommend"}]},{"Key":"ContentMatchesModule","Value":"ba38aa0f-8c86-4c73-87db-95147a0f4420","Properties":null,"Settings":[{"Key":"name","Value":"Legal Affairs"},{"Key":"groupname","Value":"Group2"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"autoapplytype","Value":"Recommend"}]}]}]}'
                     }
@@ -256,18 +257,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Label already exists and is correctly configured' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Name             = 'TestLabel'
-                    Comment          = 'This is a test label'
-                    ToolTip          = 'Test tool tip'
-                    DisplayName      = 'Test label'
-                    ParentId         = 'MyLabel'
+                    Name                      = 'TestLabel'
+                    Comment                   = 'This is a test label'
+                    ToolTip                   = 'Test tool tip'
+                    DisplayName               = 'Test label'
+                    ParentId                  = 'MyLabel'
+                    ApplyWaterMarkingFontName = 'Calibri'
 
-                    AdvancedSettings = ([MSFT_SCLabelSetting] @{
+                    AdvancedSettings          = ([MSFT_SCLabelSetting] @{
                             Key   = 'LabelStatus'
                             Value = 'Enabled'
                         })
 
-                    LocaleSettings   = ([MSFT_SCLabelLocaleSettings] @{
+                    LocaleSettings            = ([MSFT_SCLabelLocaleSettings] @{
                             LocaleKey     = 'DisplayName'
                             LabelSettings = ([MSFT_SCLabelSetting] @{
                                     Key   = 'en-us'
@@ -275,7 +277,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 })
                         })
 
-                    AutoLabelingSettings = [MSFT_SCSLAutoLabelingSettings] @{
+                    AutoLabelingSettings      = [MSFT_SCSLAutoLabelingSettings] @{
                             Operator      = 'And'
                             AutoApplyType = 'Recommend'
                             PolicyTip     = 'My Perfect Test Tip!'
@@ -317,8 +319,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             )
                         }
 
-                    Credential       = $Credential
-                    Ensure           = 'Present'
+                    Credential                = $Credential
+                    Ensure                    = 'Present'
                 }
             }
 

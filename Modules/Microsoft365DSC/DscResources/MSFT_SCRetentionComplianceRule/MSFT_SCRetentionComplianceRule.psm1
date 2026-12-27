@@ -92,7 +92,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of RetentionComplianceRule for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Retention Compliance Rule with Name {$($this.Name)}"
 
         try
         {
@@ -118,7 +118,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
 
                 if ($null -eq $RuleObject -or $RuleObject.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "RetentionComplianceRule $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Retention Compliance Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -127,7 +127,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                 $RuleObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing RetentionComplianceRule $($this.Name)"
+            Write-Verbose -Message "Found the Purview Retention Compliance Rule with Name {$($this.Name)}"
             $AssociatedPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-RetentionCompliancePolicy -Identity $RuleObject.Policy -ErrorAction Stop }
             $PublishComplianceTagValue = $null
             if (-not [System.String]::IsNullOrEmpty($RuleObject.PublishComplianceTag))
@@ -156,7 +156,6 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                 $result.Add('ContentMatchQuery', $RuleObject.ContentMatchQuery)
             }
 
-            Write-Verbose -Message "Found RetentionComplianceRule $($this.Name)"
             return $this.AsResult($result)
         }
         catch
@@ -175,16 +174,26 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of RetentionComplianceRule for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Retention Compliance Rule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
 
         $CurrentRule = $this.Get().ToHashtable()
+        $unsupportedTeamsParameters = @(
+            'ApplyComplianceTag'
+            'ContentContainsSensitiveInformation'
+            'ContentMatchQuery'
+            'ExcludedItemClasses'
+            'ExpirationDateOption'
+            'PublishComplianceTag'
+            'RetentionDurationDisplayHint'
+        )
 
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Retention Compliance Rule with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
             Write-Verbose -Message 'Checking to see if the policy is a Teams based one.'
@@ -202,33 +211,9 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             elseif ($AssociatedPolicy.TeamsPolicy)
             {
                 Write-Verbose -Message 'The current policy is a Teams based one, removing invalid parameters for Creation.'
-                if ($CreationParams.ContainsKey('ApplyComplianceTag'))
+                foreach ($parameterName in $unsupportedTeamsParameters)
                 {
-                    $CreationParams.Remove('ApplyComplianceTag') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ContentContainsSensitiveInformation'))
-                {
-                    $CreationParams.Remove('ContentContainsSensitiveInformation') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ContentMatchQuery'))
-                {
-                    $CreationParams.Remove('ContentMatchQuery') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ExcludedItemClasses'))
-                {
-                    $CreationParams.Remove('ExcludedItemClasses') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ExpirationDateOption'))
-                {
-                    $CreationParams.Remove('ExpirationDateOption') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('PublishComplianceTag'))
-                {
-                    $CreationParams.Remove('PublishComplianceTag') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('RetentionDurationDisplayHint'))
-                {
-                    $CreationParams.Remove('RetentionDurationDisplayHint') | Out-Null
+                    $CreationParams.Remove($parameterName)
                 }
             }
 
@@ -249,6 +234,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Retention Compliance Rule with Name {$($this.Name)}"
             if (-not [System.String]::IsNullOrEmpty($this.PublishComplianceTag))
             {
                 Write-Verbose -Message "The rule publishes the retention label {$($this.PublishComplianceTag)} and has no settings to update."
@@ -273,69 +259,19 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             {
                 Write-Verbose -Message 'The current policy is a Teams based one, removing invalid parameters for Update.'
 
-                if ($CreationParams.ContainsKey('ApplyComplianceTag'))
+                foreach ($parameterName in $unsupportedTeamsParameters)
                 {
-                    $CreationParams.Remove('ApplyComplianceTag') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ContentContainsSensitiveInformation'))
-                {
-                    $CreationParams.Remove('ContentContainsSensitiveInformation') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ContentMatchQuery'))
-                {
-                    $CreationParams.Remove('ContentMatchQuery') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ExcludedItemClasses'))
-                {
-                    $CreationParams.Remove('ExcludedItemClasses') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('ExpirationDateOption'))
-                {
-                    $CreationParams.Remove('ExpirationDateOption') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('PublishComplianceTag'))
-                {
-                    $CreationParams.Remove('PublishComplianceTag') | Out-Null
-                }
-                if ($CreationParams.ContainsKey('RetentionDurationDisplayHint'))
-                {
-                    $CreationParams.Remove('RetentionDurationDisplayHint') | Out-Null
+                    $CreationParams.Remove($parameterName)
                 }
             }
 
             Write-Verbose -Message "Updating RetentionComplianceRule with values:`r`n$(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
 
-            $success = $false
-            $retries = 1
-            while (!$success -and $retries -le 10)
-            {
-                try
-                {
-                    Set-RetentionComplianceRule @CreationParams -ErrorAction Stop
-                    $success = $true
-                }
-                catch
-                {
-                    if ($_.Exception.Message -like '*failed to be deployed*')
-                    {
-                        Write-Warning -Message "The update succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                        $success = $true
-                    }
-                    elseif ($_.Exception.Message -like '*are being deployed. Once deployed, additional actions can be performed*' -and $retries -lt 10)
-                    {
-                        Write-Verbose -Message "The associated policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($retries * 30) seconds}"
-                        Start-Sleep -Seconds 30
-                    }
-                    else
-                    {
-                        throw
-                    }
-                }
-                $retries++
-            }
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Set-RetentionComplianceRule @CreationParams -ErrorAction Stop }
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentRule.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Retention Compliance Rule with Name {$($this.Name)}"
             # If the Rule exists and it shouldn't, simply remove it;
             try
             {
@@ -351,7 +287,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                 Write-Warning -Message "The removal succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
             }
 
-            $this.CompleteDeletion($CurrentRule.Name)
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionComplianceRule -Identity $CurrentRule.Name -ForceDeletion -Confirm:$false -ErrorAction Stop }
         }
     }
 
@@ -453,34 +389,6 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    hidden [void] CompleteDeletion([System.String] $Identity)
-    {
-        for ($attempt = 1; $attempt -le 10; $attempt++)
-        {
-            try
-            {
-                Remove-RetentionComplianceRule -Identity $Identity -ForceDeletion -Confirm:$false -ErrorAction Stop
-                return
-            }
-            catch
-            {
-                if ($_.Exception.Message -like '*failed to be deployed*')
-                {
-                    Write-Warning -Message "The deletion succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                    return
-                }
-
-                if ($_.Exception.Message -notlike '*are being deployed. Once deployed, additional actions can be performed*' -or $attempt -eq 10)
-                {
-                    throw
-                }
-
-                Write-Verbose -Message "The policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($attempt * 30) seconds}"
-                Start-Sleep -Seconds 30
-            }
         }
     }
 }

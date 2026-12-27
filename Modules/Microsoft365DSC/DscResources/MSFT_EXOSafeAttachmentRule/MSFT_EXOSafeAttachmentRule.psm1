@@ -93,7 +93,7 @@ class EXOSafeAttachmentRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SafeAttachmentRule for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Safe Attachment Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -111,7 +111,7 @@ class EXOSafeAttachmentRule : M365DSCResourceBase
                 $SafeAttachmentRule = Get-SafeAttachmentRule -Identity $this.Identity -ErrorAction SilentlyContinue
                 if (-not $SafeAttachmentRule)
                 {
-                    Write-Verbose -Message "SafeAttachmentRule $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Safe Attachment Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -120,7 +120,7 @@ class EXOSafeAttachmentRule : M365DSCResourceBase
                 $SafeAttachmentRule = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found existing instance of SafeAttachmentRule $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Safe Attachment Rule with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure                    = 'Present'
@@ -164,7 +164,7 @@ class EXOSafeAttachmentRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SafeAttachmentRule for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Safe Attachment Rule with Identity {$($this.Identity)}"
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCResourceBase
+class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Identity of the endpoint protection attack surface protection rules policy for Windows 10.')]
@@ -172,7 +172,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -199,8 +199,6 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager with Id {$($this.Identity)} was found"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -211,7 +209,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
                     if ($null -eq $policy)
                     {
-                        Write-Verbose -Message "No Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager with Name {$($this.DisplayName)} was found"
+                        Write-Verbose -Message "Could not find the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                 }
@@ -224,7 +222,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
             $resolvedId = $policy.Id
 
-            Write-Verbose -Message "Found Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager with Id {$($resolvedId)} and Name {$($policy.Name)}"
+            Write-Verbose -Message "Found the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -244,21 +242,10 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
             $returnHashtable = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $returnHashtable
 
-            $returnAssignments = @()
-            $graphAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $policy
-            if ($null -eq $graphAssignments)
-            {
-                $graphAssignments = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            if ($graphAssignments.Count -gt 0)
-            {
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $returnHashtable.Add('Assignments', $returnAssignments)
-
-            Write-Verbose -Message "Found Endpoint Protection Policy {$($policy.name)}"
 
             $returnHashtable.Add('Ensure', 'Present')
 
@@ -280,6 +267,8 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -299,7 +288,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -329,7 +318,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -361,7 +350,7 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune Attack Surface Reduction Rules Policy for Windows10 Config Manager {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }
@@ -371,110 +360,9 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCRes
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-
-        try
-        {
-            $policyTemplateID = '5dd36540-eb22-4e7e-b19c-2a07772ba627_1'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$policies = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
-
-                $params = @{
-                    Identity    = $policy.id
-                    DisplayName = $policy.Name
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Unable to perform redirect as Location Header is not set in response*' -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return $this.GetSettingsCatalogPolicies('5dd36540-eb22-4e7e-b19c-2a07772ba627_1')
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

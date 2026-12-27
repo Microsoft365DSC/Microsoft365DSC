@@ -80,7 +80,7 @@ class TeamsVoiceRoute : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Voice Route {$($this.Identity)}"
+        Write-Verbose -Message "Getting configuration of the Teams Voice Route with Identity {$($this.Identity)}"
 
         try
         {
@@ -106,11 +106,11 @@ class TeamsVoiceRoute : M365DSCResourceBase
 
             if ($null -eq $route)
             {
-                Write-Verbose -Message "Could not find Voice Route {$($this.Identity)}"
+                Write-Verbose -Message "Could not find the Teams Voice Route with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Voice Route {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Voice Route with Identity {$($this.Identity)}"
             $result = @{
                 Identity                = $this.Identity
                 BridgeSourcePhoneNumber = $route.BridgeSourcePhoneNumber
@@ -139,6 +139,8 @@ class TeamsVoiceRoute : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Teams Voice Route with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -187,19 +189,19 @@ class TeamsVoiceRoute : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new Voice Route {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Voice Route with Identity {$($this.Identity)}"
             $createParameters = $boundParameters
             New-CsOnlineVoiceRoute @createParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating settings for Voice Route {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Teams Voice Route with Identity {$($this.Identity)}"
             $updateParameters = $boundParameters
             Set-CsOnlineVoiceRoute @updateParameters
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Voice Route {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Voice Route with Identity {$($this.Identity)}"
             Remove-CsOnlineVoiceRoute -Identity $this.Identity
         }
     }

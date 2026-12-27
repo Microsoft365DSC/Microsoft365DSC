@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
+class IntuneAppProtectionPolicyiOS : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the iOS App Protection Policy.')]
@@ -390,7 +390,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune iOS App Protection Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune App Protection Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -411,7 +411,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
                 }
                 if ($policy.Length -eq 0)
                 {
-                    Write-Verbose -Message "No iOS App Protection Policy {$($this.Id)} was found by Id. Trying to retrieve by DisplayName"
+                    Write-Verbose -Message "Could not find the Intune App Protection Policy for iOS with Id {$($this.Id)}"
                     [Array]$policy = Get-MgBetaDeviceAppManagementiOSManagedAppProtection -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
                 }
 
@@ -422,7 +422,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No iOS App Protection Policy {$($this.DisplayName)} was found by Display Name. Instance doesn't exist."
+                    Write-Verbose -Message "Could not find the Intune App Protection Policy for iOS with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -440,7 +440,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
                 $policyId = $policy.Id
             }
 
-            Write-Verbose -Message "An Intune iOS App Protection Policy with Id {$policyId} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune App Protection Policy for iOS with Id {$policyId} and DisplayName {$($this.DisplayName)}"
 
             $policyApps = Get-MgBetaDeviceAppManagementiOSManagedAppProtectionApp -IosManagedAppProtectionId $policyId
 
@@ -453,12 +453,8 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
                 }
             }
 
-            $assignmentsValues = Get-MgBetaDeviceAppManagementiOSManagedAppProtectionAssignment -IosManagedAppProtectionId $policyId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                [array]$assignmentsValues = $assignmentsValues | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceAppManagementiOSManagedAppProtectionAssignment -IosManagedAppProtectionId $policyId
             }
 
             $exemptedAppProtocolsArray = @()
@@ -621,7 +617,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new iOS App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Protection Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id')
             $createParameters.Remove('Assignments')
@@ -670,7 +666,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing iOS App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune App Protection Policy for iOS with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id')
             $updateParameters.Remove('Assignments')
@@ -720,7 +716,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing iOS App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune App Protection Policy for iOS with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceAppManagementiOSManagedAppProtection -IosManagedAppProtectionId $currentPolicy.Id
         }
     }
@@ -730,108 +726,17 @@ class IntuneAppProtectionPolicyiOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.Filter
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        #Ensure the proper dependencies are installed in the current environment
-        Confirm-M365DSCDependencies
-
-        #region Telemetry
-        $this.AddTelemetry('Export')
-        #endregion
-
-        try
-        {
-            $mergedFilter = $this.Filter
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$policies = Get-MgBetaDeviceAppManagementiOSManagedAppProtection -All -Filter $mergedFilter -ErrorAction Stop
-            $policies = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $policies
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.displayName)" -DeferWrite
-                $params = @{
-                    Id          = $policy.id
-                    DisplayName = $policy.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$policies = Get-MgBetaDeviceAppManagementiOSManagedAppProtection -All -Filter $mergedFilter -ErrorAction Stop
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $policies
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

@@ -144,6 +144,7 @@ BeforeDiscovery {
     $thisWrites            = [System.Collections.Generic.List[string]]::new()
     $methodResultWrites    = [System.Collections.Generic.List[string]]::new()
     $fromHashtableInGet    = [System.Collections.Generic.List[string]]::new()
+    $startMessages         = [System.Collections.Generic.List[string]]::new()
     $scriptEraVariables    = [System.Collections.Generic.List[string]]::new()
     $scriptScopeVariables  = [System.Collections.Generic.List[string]]::new()
     $unsanctionedGlobals   = [System.Collections.Generic.List[string]]::new()
@@ -158,6 +159,15 @@ BeforeDiscovery {
     $reportDeclarations    = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $exportMissingPlumbing = [System.Collections.Generic.List[string]]::new()
     $dscTypeNameConflicts  = [System.Collections.Generic.List[string]]::new()
+    $unmaskedSecrets       = [System.Collections.Generic.List[string]]::new()
+    $hiddenMissingState    = [System.Collections.Generic.List[string]]::new()
+
+    $utilitiesSource = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath '../../src/Microsoft365DSC.Utilities/Utilities.cs') -Raw
+    $secretList = [regex]::Match($utilitiesSource, '(?s)SecretPropertyNames \{ get; \} =\s*\[(.*?)\]').Groups[1].Value
+    $secretNames = [regex]::Matches($secretList, '"(\w+)"').ForEach({ $_.Groups[1].Value })
+
+    # The security namespace token of Azure DevOps, not a secret.
+    $publicProperties = @('ADOPermission.Token')
 
     foreach ($file in (Get-ChildItem -Path $resourcesPath -Filter 'MSFT_*.psm1' -File -Recurse))
     {
@@ -172,6 +182,23 @@ BeforeDiscovery {
                 param($a) $a -is [System.Management.Automation.Language.TypeDefinitionAst] -and $a.IsClass }, $true)
         $mainClass = $classes | Where-Object { $_.Name -eq ($resourceName -replace '^MSFT_', '') } | Select-Object -First 1
         if ($null -eq $mainClass) { continue }
+
+        #region text properties with the name of a secret
+        foreach ($class in $classes)
+        {
+            foreach ($property in ($class.Members | Where-Object {
+                        $_ -is [System.Management.Automation.Language.PropertyMemberAst] }))
+            {
+                $propertyPath = '{0}.{1}' -f ($class.Name -replace '^MSFT_', ''), $property.Name
+                if ($property.PropertyType.TypeName.Name -in @('System.String', 'String') -and
+                    $property.Name -match '(password|passphrase|secret|sharedkey|workspacekey|communitystring|token)$' -and
+                    $property.Name -notin $secretNames -and $propertyPath -notin $publicProperties)
+                {
+                    $unmaskedSecrets.Add($propertyPath)
+                }
+            }
+        }
+        #endregion
 
         #region nested class names the DSC v1.1 compiler mistakes for a CIM type
         foreach ($class in $classes)
@@ -194,6 +221,24 @@ BeforeDiscovery {
 
         $isSingleInstance = @($mainClass.Members | Where-Object {
                 $_ -is [System.Management.Automation.Language.PropertyMemberAst] -and $_.Name -eq 'IsSingleInstance' }).Count -gt 0
+
+        #region desired values returned for a missing object
+        $hasEnsure = @($mainClass.Members | Where-Object {
+                $_ -is [System.Management.Automation.Language.PropertyMemberAst] -and $_.Name -eq 'Ensure' }).Count -gt 0
+        $getText = $methods['Get'].Body.Extent.Text
+        foreach ($name in [regex]::Matches($getText, '\$(\w+)\s*=\s*\$this\.GetBoundParameters\(\)').ForEach({ $_.Groups[1].Value }))
+        {
+            if ($getText -match "AsResult\(\`$$name\)" -and
+                (-not $hasEnsure -or $getText -notmatch "\`$$name(\.Ensure|\['Ensure'\])\s*=\s*'Absent'"))
+            {
+                $hiddenMissingState.Add(('{0}: ${1}' -f $resourceName, $name))
+            }
+        }
+        if ($getText -match 'AsResult\(\$this\.GetBoundParameters\(\)\)')
+        {
+            $hiddenMissingState.Add(('{0}: $this.GetBoundParameters()' -f $resourceName))
+        }
+        #endregion
 
         #region writes to $this
         foreach ($assignment in $mainClass.FindAll({
@@ -268,6 +313,20 @@ BeforeDiscovery {
                     $call.Member.Value -eq 'FromHashtable')
                 {
                     $fromHashtableInGet.Add(('{0} L{1}' -f $resourceName, $call.Extent.StartLineNumber))
+                }
+            }
+        }
+        #endregion
+
+        #region Start messages of Get() and Set()
+        if ($resourceName -notin @('MSFT_M365DSCRuleEvaluation', 'MSFT_M365DSCGraphAPIRuleEvaluation'))
+        {
+            foreach ($entry in @{ Get = 'Getting'; Set = 'Setting' }.GetEnumerator())
+            {
+                if ($methods.ContainsKey($entry.Key) -and
+                    $methods[$entry.Key].Extent.Text -notmatch "Write-Verbose -Message [`"']$($entry.Value) configuration of the ")
+                {
+                    $startMessages.Add("$resourceName $($entry.Key)()")
                 }
             }
         }
@@ -478,7 +537,11 @@ BeforeDiscovery {
         #region Export() plumbing
         # Single-instance resources may legitimately call $this.Get() directly, or splat parameters
         # and use $this.ExportedInstance. Either shape is fine for a resource with one instance.
-        if (-not $isMeta -and $methods.ContainsKey('Export'))
+        if (-not $isMeta -and -not $methods.ContainsKey('Export') -and -not $methods.ContainsKey('GetExportInstances'))
+        {
+            $exportMissingPlumbing.Add(('{0}: missing Export() or GetExportInstances()' -f $resourceName))
+        }
+        elseif (-not $isMeta -and $methods.ContainsKey('Export'))
         {
             $exportText = $methods['Export'].Body.Extent.Text
             $missing = @()
@@ -529,6 +592,12 @@ BeforeDiscovery {
             Name      = 'never calls $this.FromHashtable() inside Get()'
             Offenders = @($fromHashtableInGet)
             Because   = 'it overwrites the instance wholesale, which corrupts desired state for the rest of the run'
+        }
+        @{
+            Name      = 'writes the standard start message in Get() and Set()'
+            Offenders = @($startMessages)
+            Because   = 'all resources write "Getting configuration of the <name> with <key>" and ' +
+                        '"Setting configuration of the <name> with <key>"'
         }
         @{
             Name      = 'uses no script-era automatic variables'
@@ -609,6 +678,18 @@ BeforeDiscovery {
             Because   = 'Windows PowerShell compiles a configuration with PSDesiredStateConfiguration v1.1, which ' +
                         'converts a property whose type name contains "datetime" to [datetime] and one containing ' +
                         '"Array" to an array, so the embedded instance fails to compile'
+        }
+        @{
+            Name      = 'masks its text properties with the name of a secret'
+            Offenders = @($unmaskedSecrets)
+            Because   = 'events, notifications and verbose output show the value otherwise. Add the name to ' +
+                        'SecretPropertyNames in src/Microsoft365DSC.Utilities/Utilities.cs'
+        }
+        @{
+            Name      = 'does not return the desired values from Get() when the object is missing'
+            Offenders = @($hiddenMissingState)
+            Because   = 'Test() compares the configuration with itself and reports no drift otherwise. Return the ' +
+                        'key properties only, or set Ensure to Absent when the resource has the property'
         }
     )
 }

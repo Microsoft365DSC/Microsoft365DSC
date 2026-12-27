@@ -43,11 +43,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Identity               = "MyRoom@$contoso.com";
                     IsWheelChairAccessible = $True;
                     MTREnabled             = $False;
-                    ParentType             = "None";
                     Phone                  = "555-555-5555";
                     Tags                   = @("Tag1", "Tag2");
                     VideoDeviceName        = "VideoDevice";
                 }
+            }
+
+            Mock -CommandName Write-Warning -MockWith {
             }
 
             # Mock Write-M365DSCHost to hide output during the tests
@@ -70,7 +72,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Identity               = "MyRoom@$contoso.com";
                     IsWheelChairAccessible = $True;
                     MTREnabled             = $False;
-                    ParentType             = "None";
+                    ParentType             = "Floor";
                     Phone                  = "555-555-5555";
                     Tags                   = @("Tag1", "Tag2");
                     VideoDeviceName        = "VideoDevice";
@@ -98,7 +100,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Identity               = "MyRoom@$contoso.com";
                     IsWheelChairAccessible = $True;
                     MTREnabled             = $False;
-                    ParentType             = "None";
+                    ParentId               = "13897665-1010-4a41-bd9a-5a410019725a";
+                    ParentType             = "Floor";
                     Phone                  = "555-555-5555";
                     Tags                   = @("Tag1", "Tag2");
                     VideoDeviceName        = "VideoDevice";
@@ -116,6 +119,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-Place -Exactly 1
+                Should -Invoke -CommandName Write-Warning -Exactly 1 -ParameterFilter { $Message -like '*is deprecated*' }
             }
         }
 

@@ -53,7 +53,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting SmtpDaneInbound configuration for {$($this.DomainName)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"
 
         try
         {
@@ -71,7 +71,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
                 $instance = Get-AcceptedDomain -Identity $this.DomainName -ErrorAction SilentlyContinue
                 if ($null -eq $instance -or $instance.SmtpDaneStatus -ne 'Enabled')
                 {
-                    Write-Verbose -Message "No EXO SmtpDaneInbound found with DomainName {$($this.DomainName)}"
+                    Write-Verbose -Message "Could not find the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -80,7 +80,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found an EXO SmtpDaneInbound instance with DomainName {$($this.DomainName)}"
+            Write-Verbose -Message "Found the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"
 
             $results = @{
                 DomainName = $instance.DomainName
@@ -104,7 +104,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting SmtpDaneInbound configuration for {$($this.DomainName)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"
 
         Confirm-M365DSCDependencies
 
@@ -114,7 +114,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Enabling SmtpDaneInbound for {$($this.DomainName)}"
+            Write-Verbose -Message "Creating the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"
             try
             {
                 $response = Enable-SmtpDaneInbound -DomainName $this.DomainName -ErrorAction Stop
@@ -133,8 +133,8 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Disabling SmtpDaneInbound for {$($this.DomainName)}"
-            $response = Disable-SmtpDaneInbound -DomainName $currentInstance.DomainName -ErrorAction Stop
+            Write-Verbose -Message "Removing the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"
+            $response = Disable-SmtpDaneInbound -DomainName $currentInstance.DomainName -Confirm:$false -ErrorAction Stop
             if ($response.Result -eq 'Error')
             {
                 throw "Error disabling SmtpDaneInbound for DomainName '$($this.DomainName)': $($response.ErrorData)"
@@ -182,12 +182,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.DomainName
-                if (-not [String]::IsNullOrEmpty($config.DisplayName))
-                {
-                    $displayedKey = $config.DisplayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DomainName)" -DeferWrite
                 $params = @{
                     DomainName = $config.DomainName
                     Ensure     = 'Present'

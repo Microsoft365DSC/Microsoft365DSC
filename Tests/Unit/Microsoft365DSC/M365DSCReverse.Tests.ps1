@@ -140,14 +140,24 @@ Describe 'Start-M365DSCConfigurationExtract' {
                     $Global:M365DSCExportResourceSkipMessage = 'Insufficient privileges to complete the operation.'
                     return ''
                 }
+                $Script:PreferenceInResource = $Global:ErrorActionPreference
                 "        AADUser 'Test'`r`n        {`r`n            UserPrincipalName = 'john@contoso.com'`r`n        }`r`n"
             }
             $Global:M365DSCExportResourceSkipMessage = 'Stale message'
+            $preferenceBefore = $Global:ErrorActionPreference
+            $Global:ErrorActionPreference = 'Continue'
 
             $statistics = Start-M365DSCConfigurationExtract -Components @('AADGroup', 'AADUser') -Credential $Script:Credential `
                 -Path $Script:OutputPath -WithStatistics -WarningAction SilentlyContinue |
                 Where-Object -FilterScript { $_ -is [System.Collections.Hashtable] -and $_.ContainsKey('SkippedResources') }
+            $preferenceAfter = $Global:ErrorActionPreference
+            $Global:ErrorActionPreference = $preferenceBefore
 
+            $Script:PreferenceInResource | Should -Be 'Stop'
+            $preferenceAfter | Should -Be 'Continue'
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Send-M365DSCPushNotification -Times 1 -Exactly -ParameterFilter {
+                $Body -like '*Export completed, some resources were not exported.'
+            }
             $statistics.SkippedResourceCount | Should -Be 1
             $statistics.SkippedResources.Count | Should -Be 1
             $statistics.SkippedResources[0].ResourceName | Should -Be 'AADGroup'
@@ -165,6 +175,9 @@ Describe 'Start-M365DSCConfigurationExtract' {
                 -Path $Script:OutputPath -WithStatistics -WarningAction SilentlyContinue |
                 Where-Object -FilterScript { $_ -is [System.Collections.Hashtable] -and $_.ContainsKey('SkippedResources') }
 
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Send-M365DSCPushNotification -Times 1 -Exactly -ParameterFilter {
+                $Body -like '*Export completed successfully.'
+            }
             $statistics.SkippedResourceCount | Should -Be 0
             $statistics.SkippedResources.Count | Should -Be 0
             $statistics.ExportedResourceCount | Should -Be 1

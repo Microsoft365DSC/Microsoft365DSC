@@ -54,7 +54,7 @@ class TeamsPstnUsage : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting Global PSTN Usage(s)'
+        Write-Verbose -Message "Getting configuration of the Teams PSTN Usage with Usage {$($this.Usage)}"
 
         try
         {
@@ -87,11 +87,11 @@ class TeamsPstnUsage : M365DSCResourceBase
 
             if ($null -eq $foundUsage)
             {
-                Write-Verbose -Message "Could not find PSTN usage {$($this.Usage)}"
+                Write-Verbose -Message "Could not find the Teams PSTN Usage with Usage {$($this.Usage)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found PSTN usage {$($this.Usage)}"
+            Write-Verbose -Message "Found the Teams PSTN Usage with Usage {$($this.Usage)}"
             $result = @{
                 Usage  = $this.Usage
                 Ensure = 'Present'
@@ -115,7 +115,7 @@ class TeamsPstnUsage : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting PSTN Usage'
+        Write-Verbose -Message "Setting configuration of the Teams PSTN Usage with Usage {$($this.Usage)}"
 
         Confirm-M365DSCDependencies
 
@@ -125,12 +125,12 @@ class TeamsPstnUsage : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new PSTN usage {$($this.Usage)}"
+            Write-Verbose -Message "Creating the Teams PSTN Usage with Usage {$($this.Usage)}"
             Set-CsOnlinePstnUsage -Usage @{ add = $this.Usage }
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing PSTN usage {$($this.Usage)}"
+            Write-Verbose -Message "Removing the Teams PSTN Usage with Usage {$($this.Usage)}"
             Set-CsOnlinePstnUsage -Usage @{ remove = $this.Usage }
         }
     }

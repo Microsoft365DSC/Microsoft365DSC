@@ -52,13 +52,13 @@ function Get-DependencySurface
 
         foreach ($dependency in (Import-PowerShellDataFile -Path $manifest.Path).Dependencies)
         {
-            $name = [System.String] $dependency.ModuleName
+            $name = $dependency.ModuleName
             if ([System.String]::IsNullOrEmpty($name))
             {
                 continue
             }
 
-            $pins[$name] = [System.String] $dependency.RequiredVersion
+            $pins[$name] = $dependency.RequiredVersion
 
             if (-not $sources.ContainsKey($name))
             {
@@ -73,7 +73,7 @@ function Get-DependencySurface
     }
 
     $dependencies = @{}
-    foreach ($name in (Get-M365DSCOrderedName -Value ([System.String[]] @($pins.Keys))))
+    foreach ($name in (Get-M365DSCOrderedName -Value @($pins.Keys)))
     {
         $latest = $null
         if (-not $SkipGalleryLookup)

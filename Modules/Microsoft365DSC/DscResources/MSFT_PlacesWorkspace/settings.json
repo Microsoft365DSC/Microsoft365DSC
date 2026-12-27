@@ -1,0 +1,109 @@
+{
+  "resourceName": "PlacesWorkspace",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "workspace",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaPlaceAsWorkspace",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "CustomProperties",
+      "reason": "Deferred",
+      "note": "The dictionary has no fixed set of keys."
+    },
+    {
+      "name": "Id",
+      "reason": "NotConfigurable",
+      "note": "The property EmailAddress identifies the workspace."
+    },
+    {
+      "name": "ParentId",
+      "reason": "NotConfigurable",
+      "note": "The properties ParentBuilding, ParentFloor and ParentSection identify the parent place."
+    },
+    {
+      "name": "PlaceId",
+      "reason": "ReadOnly",
+      "note": "The service assigns the identifier."
+    }
+  ],
+  "description": "This resource configures a workspace in Microsoft Places.",
+  "roles": {
+    "read": [],
+    "update": [
+      "Places Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Place.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Place.ReadWrite.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Place.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Place.ReadWrite.All"
+          }
+        ]
+      }
+    },
+    "exchange": {
+      "requiredRoles": {
+        "read": [],
+        "update": [
+          "Mail Recipients",
+          "TenantPlacesManagement"
+        ]
+      },
+      "requiredRoleGroups": {
+        "read": [],
+        "update": [
+          "Organization Management"
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Calendar"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Calendar",
+      "cmdlets": [
+        "Get-MgBetaPlaceAsBuilding",
+        "Get-MgBetaPlaceAsFloor",
+        "Get-MgBetaPlaceAsSection",
+        "Get-MgBetaPlaceAsWorkspace",
+        "New-MgBetaPlace",
+        "Remove-MgBetaPlace",
+        "Update-MgBetaPlace"
+      ]
+    }
+  ]
+}

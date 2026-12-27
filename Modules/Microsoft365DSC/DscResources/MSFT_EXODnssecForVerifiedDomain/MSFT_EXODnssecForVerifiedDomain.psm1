@@ -55,7 +55,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for DnssecForVerifiedDomain with DomainName $($this.DomainName)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online DNSSEC for Verified Domain with DomainName {$($this.DomainName)}"
 
         try
         {
@@ -68,8 +68,10 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.DnssecFeatureStatus = 'Unknown'
+            $nullResult = @{
+                DomainName          = $this.DomainName
+                DnssecFeatureStatus = 'Unknown'
+            }
 
             $instance = Invoke-M365DSCCommand -ScriptBlock { Get-DnssecStatusForVerifiedDomain -DomainName $this.DomainName } -SuppressNotFoundError
             if ('Unknown' -eq $instance.DnssecFeatureStatus.ToString())
@@ -77,6 +79,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Exchange Online DNSSEC for Verified Domain with DomainName {$($this.DomainName)}"
             $results = @{
                 DomainName          = $this.DomainName
                 DnssecFeatureStatus = $instance.DnssecFeatureStatus.ToString()
@@ -99,7 +102,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for DnssecForVerifiedDomain with DomainName $($this.DomainName)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online DNSSEC for Verified Domain with DomainName {$($this.DomainName)}"
 
         Confirm-M365DSCDependencies
 
@@ -116,7 +119,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
         # Disable
         elseif ($this.DnssecFeatureStatus -eq 'Disabled' -and $currentInstance.DnssecFeatureStatus -eq 'Enabled')
         {
-            Disable-DnssecForVerifiedDomain -DomainName $setParameters.DomainName
+            Disable-DnssecForVerifiedDomain -DomainName $setParameters.DomainName -Confirm:$false
         }
     }
 
@@ -154,8 +157,7 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.DomainName)" -DeferWrite
                 $params = @{
                     DomainName = $config.DomainName
                 }

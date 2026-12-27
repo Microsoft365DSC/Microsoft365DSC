@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
+class IntuneAppProtectionPolicyAndroid : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the Android App Protection Policy.')]
@@ -477,7 +477,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Android App Protection Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune App Protection Policy for Android with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -495,7 +495,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                 $policy = $null
                 if (-not [string]::IsNullOrEmpty($this.Id))
                 {
-                    Write-Verbose -Message "Could not find an Intune App Protection Policy for Android with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune App Protection Policy for Android with Id {$($this.Id)}"
                     $policy = Get-MgBetaDeviceAppManagementAndroidManagedAppProtection -AndroidManagedAppProtectionId $this.Id -ErrorAction SilentlyContinue
                 }
 
@@ -506,14 +506,14 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                         Write-Verbose -Message "Searching for Policy using DisplayName {$($this.DisplayName)}"
                         $policy = Get-MgBetaDeviceAppManagementAndroidManagedAppProtection `
                             -All `
-                            -Filter "displayName eq '$($this.DisplayName)'" `
+                            -Filter "displayName eq '$($this.DisplayName -replace "'", "''")'" `
                             -ErrorAction SilentlyContinue
                     }
                 }
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "Could not find an Intune App Protection Policy for Android with Name {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -542,12 +542,8 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                 }
             }
 
-            $assignmentsValues = Get-MgBetaDeviceAppManagementAndroidManagedAppProtectionAssignment -AndroidManagedAppProtectionId $policy.Id
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                [array]$assignmentsValues = $assignmentsValues | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceAppManagementAndroidManagedAppProtectionAssignment -AndroidManagedAppProtectionId $policy.Id
             }
 
             $approvedKeyboardArray = @()
@@ -562,6 +558,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
                 $exemptedAppPackagesArray += $exemptedapppackage.Name + '|' + $exemptedapppackage.Value
             }
 
+            Write-Verbose -Message "Found the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
             $result = @{
                 AllowedAndroidDeviceManufacturers                  = $policy.AllowedAndroidDeviceManufacturers
                 AllowedAndroidDeviceModels                         = $policy.AllowedAndroidDeviceModels
@@ -743,7 +740,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Remove('Apps') | Out-Null
 
-            Write-Verbose -Message "Creating new Android App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
             $newpolicy = New-MgBetaDeviceAppManagementAndroidManagedAppProtection -BodyParameter $createParameters
 
             if ($newPolicy.Id)
@@ -767,7 +764,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Remove('Apps') | Out-Null
 
-            Write-Verbose -Message "Updating existing Android App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
             Update-MgBetaDeviceAppManagementAndroidManagedAppProtection -AndroidManagedAppProtectionId $currentPolicy.Id -BodyParameter $updateParameters
 
             Write-Verbose -Message "Update targetApps for Android App Protection Policy with Id {$($currentPolicy.Id)} and DisplayName {$($this.DisplayName)}"
@@ -786,7 +783,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Android App Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune App Protection Policy for Android with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceAppManagementAndroidManagedAppProtection -AndroidManagedAppProtectionId $currentPolicy.id
         }
     }
@@ -796,105 +793,17 @@ class IntuneAppProtectionPolicyAndroid : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.Filter
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $mergedFilter = $this.Filter
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$policies = Get-MgBetaDeviceAppManagementAndroidManagedAppProtection -All -Filter $mergedFilter -ErrorAction Stop
-            $policies = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $policies
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.displayName)" -DeferWrite
-                $params = @{
-                    Id          = $policy.Id
-                    DisplayName = $policy.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport($params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$policies = Get-MgBetaDeviceAppManagementAndroidManagedAppProtection -All -Filter $mergedFilter -ErrorAction Stop
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $policies
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

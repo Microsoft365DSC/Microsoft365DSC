@@ -86,7 +86,7 @@ class TeamsGuestMessagingConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Guest Messaging settings'
+        Write-Verbose -Message 'Getting configuration of the Teams Guest Messaging Configuration'
 
         try
         {
@@ -101,6 +101,7 @@ class TeamsGuestMessagingConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsGuestMessagingConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Guest Messaging Configuration'
             $result = @{
                 AllowUserEditMessage   = $config.AllowUserEditMessage
                 AllowUserDeleteMessage = $config.AllowUserDeleteMessage
@@ -133,7 +134,7 @@ class TeamsGuestMessagingConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Guest Messaging settings'
+        Write-Verbose -Message 'Setting configuration of the Teams Guest Messaging Configuration'
 
         $boundParameters = $this.GetBoundParameters()
 

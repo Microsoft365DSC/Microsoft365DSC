@@ -54,7 +54,7 @@ class TeamsMultiTenantOrganizationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams Multi-Tenant Organization Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams Multi Tenant Organization Configuration'
 
         try
         {
@@ -66,6 +66,7 @@ class TeamsMultiTenantOrganizationConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsMultiTenantOrganizationConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Multi Tenant Organization Configuration'
             $result = @{
                 IsSingleInstance      = 'Yes'
                 CopilotFromHomeTenant = $config.CopilotFromHomeTenant
@@ -89,7 +90,7 @@ class TeamsMultiTenantOrganizationConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams Multi-Tenant Organization Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams Multi Tenant Organization Configuration'
 
         $null = $this.Connect('MicrosoftTeams')
 

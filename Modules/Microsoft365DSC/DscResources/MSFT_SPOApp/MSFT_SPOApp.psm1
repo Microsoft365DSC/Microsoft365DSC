@@ -70,7 +70,7 @@ class SPOApp : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for app $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online App with Identity {$($this.Identity)} and Path {$($this.Path)}"
 
         try
         {
@@ -94,10 +94,11 @@ class SPOApp : M365DSCResourceBase
 
             if ($null -eq $app)
             {
-                Write-Verbose -Message "The specified app wasn't found."
+                Write-Verbose -Message "Could not find the SharePoint Online App with Identity {$($this.Identity)} and Path {$($this.Path)}"
                 return $this.AsResult($nullReturn)
             }
 
+            Write-Verbose -Message "Found the SharePoint Online App with Identity {$($this.Identity)} and Path {$($this.Path)}"
             $result = @{
                 Identity  = $app.Title
                 Path      = $this.Path
@@ -124,7 +125,7 @@ class SPOApp : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for app $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online App with Identity {$($this.Identity)} and Path {$($this.Path)}"
 
         Confirm-M365DSCDependencies
 
@@ -143,7 +144,7 @@ class SPOApp : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentApp.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing app instance $($this.Identity)"
+            Write-Verbose -Message "Removing the SharePoint Online App with Identity {$($this.Identity)} and Path {$($this.Path)}"
             Remove-PnPApp -Identity $this.Identity -Force
         }
     }

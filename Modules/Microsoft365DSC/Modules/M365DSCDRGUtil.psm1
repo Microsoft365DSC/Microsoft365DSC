@@ -409,9 +409,13 @@ function Compare-M365DSCComplexObject
 .DESCRIPTION
     A drift on a complex property carries the object itself. String interpolation renders such an
     object as its type name. This function expands its members instead.
+    The values of secret properties, such as passwords, are replaced by three asterisks.
 
 .PARAMETER Value
     The value to render.
+
+.PARAMETER PropertyName
+    The name of the property that contains the value.
 
 .PARAMETER Depth
     How many levels of nesting to expand before falling back to the type name.
@@ -428,6 +432,10 @@ function Convert-M365DSCDriftValueToString
         $Value,
 
         [Parameter()]
+        [System.String]
+        $PropertyName,
+
+        [Parameter()]
         [System.Int32]
         $Depth = 3
     )
@@ -435,6 +443,12 @@ function Convert-M365DSCDriftValueToString
     if ($null -eq $Value)
     {
         return [System.String]::Empty
+    }
+
+    Initialize-M365DSCDllLoader -ErrorAction Stop
+    if ([Microsoft365DSC.Utilities.Utilities]::IsSecretProperty($PropertyName))
+    {
+        return '***'
     }
 
     if ($Value -is [System.String] -or $Value -is [System.ValueType])
@@ -449,7 +463,6 @@ function Convert-M365DSCDriftValueToString
 
     if ($Value -is [Microsoft.Management.Infrastructure.CimInstance])
     {
-        Initialize-M365DSCDllLoader -ErrorAction Stop
         return Convert-M365DSCDriftValueToString -Value ([Microsoft365DSC.Converter.ComplexObjectConverter]::ToHashtable($Value)) -Depth $Depth
     }
 
@@ -469,7 +482,7 @@ function Convert-M365DSCDriftValueToString
         $entries = @()
         foreach ($key in ($Value.Keys | Sort-Object))
         {
-            $entries += "$key=$(Convert-M365DSCDriftValueToString -Value $Value[$key] -Depth ($Depth - 1))"
+            $entries += "$key=$(Convert-M365DSCDriftValueToString -Value $Value[$key] -PropertyName $key -Depth ($Depth - 1))"
         }
 
         return '{' + ($entries -join ', ') + '}'
@@ -559,8 +572,8 @@ function Write-M365DSCDriftsToEventLog
         $EventMessage.Append("        <ParametersNotInDesiredState>`r`n") | Out-Null
         foreach ($drift in $Drifts.DriftInfo)
         {
-            $currentText = ConvertTo-M365DSCXmlEscapedString -Value (Convert-M365DSCDriftValueToString -Value $drift.CurrentValue)
-            $desiredText = ConvertTo-M365DSCXmlEscapedString -Value (Convert-M365DSCDriftValueToString -Value $drift.DesiredValue)
+            $currentText = ConvertTo-M365DSCXmlEscapedString -Value (Convert-M365DSCDriftValueToString -Value $drift.CurrentValue -PropertyName $drift.PropertyName)
+            $desiredText = ConvertTo-M365DSCXmlEscapedString -Value (Convert-M365DSCDriftValueToString -Value $drift.DesiredValue -PropertyName $drift.PropertyName)
             $propertyName = ConvertTo-M365DSCXmlEscapedString -Value ([System.String]$drift.PropertyName).Replace('..', '.')
             $EventMessage.Append("            <Param Name=`"$propertyName`"><CurrentValue>$currentText</CurrentValue><DesiredValue>$desiredText</DesiredValue></Param>`r`n") | Out-Null
         }
@@ -589,8 +602,47 @@ function Write-M365DSCDriftsToEventLog
         }
         $EventMessage.Append("    </CurrentValues>`r`n") | Out-Null
         $EventMessage.Append('</M365DSCEvent>') | Out-Null
-        Write-Verbose -Message $EventMessage.ToString()
-        Add-M365DSCEvent -Message $EventMessage.ToString() -EventType 'Drift' -EntryType 'Warning' `
+        $eventText = $EventMessage.ToString()
+        Write-Verbose -Message $eventText
+
+        # Shorten the event message if it exceeds the maximum allowed length to prevent incomplete XML
+        $maxMessageLength = 31839
+        if ($eventText.Length -gt $maxMessageLength)
+        {
+            $eventXml = [System.Xml.XmlDocument]::new()
+            $eventXml.LoadXml($eventText)
+            foreach ($maxValueLength in @(1000, 200, 50))
+            {
+                foreach ($textNode in $eventXml.SelectNodes('//text()'))
+                {
+                    if ($textNode.Value.Length -gt $maxValueLength)
+                    {
+                        $textNode.Value = $textNode.Value.Substring(0, $maxValueLength).TrimEnd([System.Char[]](0xD800..0xDBFF)) + '...'
+                    }
+                }
+
+                if ($eventXml.OuterXml.Length -le $maxMessageLength)
+                {
+                    break
+                }
+            }
+
+            # Remove values without drift because they are the least important ones
+            $driftedNames = $Drifts.DriftInfo | ForEach-Object -Process { ($_.PropertyName -split '[.\[]')[0] }
+            $removableNodes = @($eventXml.SelectNodes('//DesiredValues/Param | //CurrentValues/Param') |
+                    Sort-Object -Property { $_.GetAttribute('Name') -in $driftedNames })
+            $removableNodes += @($eventXml.SelectNodes('//ParametersNotInDesiredState/Param'))
+            foreach ($removableNode in $removableNodes)
+            {
+                if ($eventXml.OuterXml.Length -le $maxMessageLength)
+                {
+                    break
+                }
+                $null = $removableNode.ParentNode.RemoveChild($removableNode)
+            }
+            $eventText = $eventXml.OuterXml
+        }
+        Add-M365DSCEvent -Message $eventText -EventType 'Drift' -EntryType 'Warning' `
             -EventID 1 -Source $ResourceName
     }
 }

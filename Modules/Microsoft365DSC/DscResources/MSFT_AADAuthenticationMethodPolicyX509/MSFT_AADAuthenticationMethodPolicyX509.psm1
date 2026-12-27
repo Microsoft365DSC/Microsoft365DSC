@@ -90,7 +90,7 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy X509 with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy X509 with Id {$($this.Id)}"
 
         try
         {
@@ -112,7 +112,7 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Authentication Method Policy X509 with id {$($this.id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy X509 with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -121,7 +121,7 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Authentication Method Policy X509 with Id {$($resolvedId)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy X509 with Id {$($this.Id)}"
 
             #region resource generator code
             $complexAuthenticationModeConfiguration = [ordered]@{}
@@ -135,6 +135,10 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
                     if ($null -ne $currentRules.x509CertificateAuthenticationMode)
                     {
                         $myRules.Add('X509CertificateAuthenticationMode', $currentRules.x509CertificateAuthenticationMode)
+                    }
+                    if ($null -ne $currentRules.x509CertificateRequiredAffinityLevel)
+                    {
+                        $myRules.Add('X509CertificateRequiredAffinityLevel', $currentRules.x509CertificateRequiredAffinityLevel)
                     }
                     if ($null -ne $currentRules.x509CertificateRuleType)
                     {
@@ -151,6 +155,10 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
             if ($null -ne $getValue.authenticationModeConfiguration.x509CertificateAuthenticationDefaultMode)
             {
                 $complexAuthenticationModeConfiguration.Add('X509CertificateAuthenticationDefaultMode', $getValue.authenticationModeConfiguration.x509CertificateAuthenticationDefaultMode)
+            }
+            if ($null -ne $getValue.authenticationModeConfiguration.x509CertificateDefaultRequiredAffinityLevel)
+            {
+                $complexAuthenticationModeConfiguration.Add('X509CertificateDefaultRequiredAffinityLevel', $getValue.authenticationModeConfiguration.x509CertificateDefaultRequiredAffinityLevel)
             }
             if ($complexAuthenticationModeConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
             {
@@ -199,105 +207,21 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
                 }
             }
 
-            $complexCertificateUserBindings = @()
-            foreach ($currentcertificateUserBindings in $getValue.certificateUserBindings)
-            {
-                $mycertificateUserBindings = [ordered]@{}
-                $mycertificateUserBindings.Add('Priority', $currentcertificateUserBindings.priority)
-                $mycertificateUserBindings.Add('UserProperty', $currentcertificateUserBindings.userProperty)
-                $mycertificateUserBindings.Add('X509CertificateField', $currentcertificateUserBindings.x509CertificateField)
-                if ($mycertificateUserBindings.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCertificateUserBindings += $mycertificateUserBindings
-                }
-            }
-
-            Write-Verbose 'Processing ExcludeTargets'
-            $complexExcludeTargets = @()
-            foreach ($currentExcludeTargets in $getValue.excludeTargets)
-            {
-                $myExcludeTargets = [ordered]@{}
-                if ($currentExcludeTargets.id -ne 'all_users')
-                {
-                    $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentExcludeTargets.id
-                    if ($null -eq $myExcludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myExcludeTargets.Add('Id', $currentExcludeTargets.id)
-                }
-
-                if ($null -ne $currentExcludeTargets.targetType)
-                {
-                    $myExcludeTargets.Add('TargetType', $currentExcludeTargets.targetType)
-                }
-
-                if ($myExcludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExcludeTargets += $myExcludeTargets
-                }
-            }
+            Write-Verbose -Message 'Processing ExcludeTargets'
+            $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.excludeTargets
             #endregion
 
-            Write-Verbose 'Processing IncludeTargets'
-            $complexIncludeTargets = @()
-            foreach ($currentIncludeTargets in $getValue.includeTargets)
-            {
-                $myIncludeTargets = [ordered]@{}
-                if ($currentIncludeTargets.id -ne 'all_users')
-                {
-                    $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentIncludeTargets.id
-                    if ($null -eq $myIncludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myIncludeTargets.Add('Id', $myIncludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myIncludeTargets.Add('Id', $currentIncludeTargets.id)
-                }
-
-                if ($null -ne $currentIncludeTargets.targetType)
-                {
-                    $myIncludeTargets.Add('TargetType', $currentIncludeTargets.targetType)
-                }
-
-                if ($null -ne $currentIncludeTargets.isRegistrationRequired)
-                {
-                    $myIncludeTargets.Add('isRegistrationRequired', [Boolean]$currentIncludeTargets.isRegistrationRequired)
-                }
-
-                if ($myIncludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexIncludeTargets += $myIncludeTargets
-                }
-            }
-            #region resource generator code
-            $complexIssuerHintsConfiguration = [ordered]@{}
-            if ($null -ne $getValue.issuerHintsConfiguration.state)
-            {
-                $complexIssuerHintsConfiguration.Add('State', $getValue.issuerHintsConfiguration.state)
-            }
-            if ($complexIssuerHintsConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexIssuerHintsConfiguration = $null
-            }
-
-            #endregion
+            Write-Verbose -Message 'Processing IncludeTargets'
+            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets -AdditionalProperties @('IsRegistrationRequired')
 
             $results = @{
                 #region resource generator code
                 AuthenticationModeConfiguration = $complexAuthenticationModeConfiguration
                 CertificateAuthorityScopes      = $complexCertificateAuthorityScopes
-                CertificateUserBindings         = $complexCertificateUserBindings
+                CertificateUserBindings         = $this.GetComplexValue($getValue, 'CertificateUserBindings')
                 ExcludeTargets                  = $complexExcludeTargets
                 IncludeTargets                  = $complexIncludeTargets
-                IssuerHintsConfiguration        = $complexIssuerHintsConfiguration
+                IssuerHintsConfiguration        = $this.GetComplexValue($getValue, 'IssuerHintsConfiguration')
                 RequireCertificateSidAlignment  = $getValue.requireCertificateSidAlignment
                 State                           = $getValue.State
                 Id                              = $getValue.Id
@@ -323,7 +247,7 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy X509 with Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy X509 with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -339,11 +263,10 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
             $updateParameters.Remove('Id') | Out-Null
 
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
             foreach ($certificateAuthorityScope in $updateParameters.CertificateAuthorityScopes)
             {
-                Update-M365DSCAuthenticationTargets -Targets $certificateAuthorityScope.IncludeTargets
+                Update-M365DSCAuthenticationTargets -Settings $certificateAuthorityScope
             }
 
             #region resource generator code
@@ -356,7 +279,7 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy X509 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy X509 with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $currentInstance.Id
             #endregion
@@ -406,8 +329,7 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     Id     = $config.Id
                     Ensure = 'Present'
@@ -415,127 +337,14 @@ class AADAuthenticationMethodPolicyX509 : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.AuthenticationModeConfiguration)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AuthenticationModeConfiguration'
-                            CimInstanceName = 'MicrosoftGraphX509CertificateAuthenticationModeConfiguration'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Rules'
-                            CimInstanceName = 'MicrosoftGraphX509CertificateRule'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AuthenticationModeConfiguration `
-                        -CIMInstanceName 'MicrosoftGraphx509CertificateAuthenticationModeConfiguration' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AuthenticationModeConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AuthenticationModeConfiguration') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.CertificateAuthorityScopes)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'CertificateAuthorityScopes'
-                            CimInstanceName = 'MicrosoftGraphx509CertificateAuthorityScope'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'IncludeTargets'
-                            CimInstanceName = 'MicrosoftGraphIncludeTarget'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CertificateAuthorityScopes `
-                        -CIMInstanceName 'MicrosoftGraphx509CertificateAuthorityScope' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CertificateAuthorityScopes = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CertificateAuthorityScopes') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.CertificateUserBindings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CertificateUserBindings `
-                        -CIMInstanceName 'MicrosoftGraphx509CertificateUserBinding'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CertificateUserBindings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CertificateUserBindings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ExcludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExcludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyX509ExcludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExcludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExcludeTargets') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.IncludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyX509IncludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludeTargets') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.IssuerHintsConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IssuerHintsConfiguration `
-                        -CIMInstanceName 'MicrosoftGraphx509CertificateIssuerHintsConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IssuerHintsConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IssuerHintsConfiguration') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('AuthenticationModeConfiguration', 'CertificateAuthorityScopes', 'CertificateUserBindings', 'ExcludeTargets', 'IncludeTargets', 'IssuerHintsConfiguration')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -564,6 +373,11 @@ class MSFT_MicrosoftGraphx509CertificateAuthenticationModeConfiguration
     [System.ComponentModel.Description('The type of strong authentication mode. The possible values are: x509CertificateSingleFactor, x509CertificateMultiFactor, unknownFutureValue.')]
     [ValidateSet('x509CertificateSingleFactor', 'x509CertificateMultiFactor', 'unknownFutureValue')]
     [System.String] $X509CertificateAuthenticationDefaultMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Determines the default value for the tenant affinity binding level. The possible values are: low, high.')]
+    [ValidateSet('low', 'high')]
+    [System.String] $X509CertificateDefaultRequiredAffinityLevel
 }
 
 class MSFT_MicrosoftGraphx509CertificateAuthorityScope
@@ -654,6 +468,11 @@ class MSFT_MicrosoftGraphX509CertificateRule
     [System.ComponentModel.Description('The type of strong authentication mode. The possible values are: x509CertificateSingleFactor, x509CertificateMultiFactor, unknownFutureValue. Required.')]
     [ValidateSet('x509CertificateSingleFactor', 'x509CertificateMultiFactor', 'unknownFutureValue')]
     [System.String] $X509CertificateAuthenticationMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The possible values are: low, high.')]
+    [ValidateSet('low', 'high')]
+    [System.String] $X509CertificateRequiredAffinityLevel
 
     [DscProperty()]
     [System.ComponentModel.Description('The type of the X.509 certificate mode configuration rule. The possible values are: issuerSubject, policyOID, unknownFutureValue. Required.')]

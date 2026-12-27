@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Microsoft365DSC.Compare
@@ -14,6 +15,35 @@ namespace Microsoft365DSC.Compare
     {
         private const char KeySeparator = (char)31;
         private static readonly string NullKeyMarker = ((char)1).ToString();
+
+        /// <summary>
+        /// Returns the names that pair the elements, or none when the scalar keys of a class
+        /// that also declares mandatory arrays or complex values do not identify an element.
+        /// </summary>
+        public static List<string> KeysFor(ClassDefinition definition, object[] desired, object[] current)
+        {
+            List<string> keys = definition.PairingKeys;
+            if (keys.Count == definition.Mandatory.Names.Count || (AreUnique(desired, keys) && AreUnique(current, keys)))
+            {
+                return keys;
+            }
+
+            return [];
+        }
+
+        private static bool AreUnique(object[] items, List<string> keys)
+        {
+            HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+            foreach (object item in items)
+            {
+                if (item is Hashtable hash && !seen.Add(PrimaryKeyOf(hash, keys)))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
 
         public static bool CanPair(object[] items, List<string> primaryKeyNames)
         {
@@ -42,9 +72,10 @@ namespace Microsoft365DSC.Compare
             Pair(
                 object[] desired,
                 object[] current,
-                List<string> primaryKeyNames)
+                List<string> primaryKeyNames,
+                Func<Hashtable, Hashtable, int, bool> areEqual)
         {
-            Dictionary<string, Queue<int>> currentByKey = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, List<int>> currentByKey = new(StringComparer.OrdinalIgnoreCase);
             for (int j = 0; j < current.Length; j++)
             {
                 if (current[j] is not Hashtable currentHash)
@@ -53,17 +84,41 @@ namespace Microsoft365DSC.Compare
                 }
 
                 string key = PrimaryKeyOf(currentHash, primaryKeyNames);
-                if (!currentByKey.TryGetValue(key, out Queue<int> indexes))
+                if (!currentByKey.TryGetValue(key, out List<int> indexes))
                 {
-                    indexes = new Queue<int>();
+                    indexes = [];
                     currentByKey[key] = indexes;
                 }
 
-                indexes.Enqueue(j);
+                indexes.Add(j);
             }
 
             List<(Hashtable desired, Hashtable? matched, int desiredIndex)> pairs = [];
             bool[] consumed = new bool[current.Length];
+
+            // Elements that share a key are paired with an equal one first. The desired element with the
+            // most properties chooses first because it fits the fewest current elements.
+            Dictionary<int, int> equalPairs = [];
+            IEnumerable<IGrouping<string, int>> desiredByKey = Enumerable.Range(0, desired.Length)
+                .Where(index => desired[index] is Hashtable)
+                .GroupBy(index => PrimaryKeyOf((Hashtable)desired[index], primaryKeyNames), StringComparer.OrdinalIgnoreCase);
+            foreach (IGrouping<string, int> group in desiredByKey)
+            {
+                if (!currentByKey.TryGetValue(group.Key, out List<int> candidates) || (candidates.Count < 2 && group.Count() < 2))
+                {
+                    continue;
+                }
+
+                foreach (int i in group.OrderByDescending(index => ((Hashtable)desired[index]).Count))
+                {
+                    int j = candidates.FindIndex(index => !consumed[index] && areEqual((Hashtable)desired[i], (Hashtable)current[index], i));
+                    if (j >= 0)
+                    {
+                        equalPairs[i] = candidates[j];
+                        consumed[candidates[j]] = true;
+                    }
+                }
+            }
 
             for (int i = 0; i < desired.Length; i++)
             {
@@ -73,11 +128,18 @@ namespace Microsoft365DSC.Compare
                 }
 
                 Hashtable? match = null;
-                if (currentByKey.TryGetValue(PrimaryKeyOf(desiredHash, primaryKeyNames), out Queue<int> candidates) && candidates.Count > 0)
+                if (equalPairs.TryGetValue(i, out int equalIndex))
                 {
-                    int j = candidates.Dequeue();
-                    consumed[j] = true;
-                    match = (Hashtable)current[j];
+                    match = (Hashtable)current[equalIndex];
+                }
+                else if (currentByKey.TryGetValue(PrimaryKeyOf(desiredHash, primaryKeyNames), out List<int> candidates))
+                {
+                    int j = candidates.FindIndex(index => !consumed[index]);
+                    if (j >= 0)
+                    {
+                        consumed[candidates[j]] = true;
+                        match = (Hashtable)current[candidates[j]];
+                    }
                 }
 
                 pairs.Add((desiredHash, match, i));

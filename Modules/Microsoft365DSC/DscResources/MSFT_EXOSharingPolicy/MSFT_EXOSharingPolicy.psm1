@@ -66,7 +66,7 @@ class EXOSharingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Sharing Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Sharing Policy with Name {$($this.Name)}"
 
         try
         {
@@ -84,7 +84,7 @@ class EXOSharingPolicy : M365DSCResourceBase
                 $SharingPolicy = Get-SharingPolicy -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $SharingPolicy)
                 {
-                    Write-Verbose -Message "Sharing Policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Sharing Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -93,7 +93,7 @@ class EXOSharingPolicy : M365DSCResourceBase
                 $SharingPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An EXO Sharing Policy with Name $($SharingPolicy.Name) was found."
+            Write-Verbose -Message "Found the Exchange Online Sharing Policy with Name {$($this.Name)}"
 
             $result = @{
                 Name    = $SharingPolicy.Name
@@ -121,7 +121,7 @@ class EXOSharingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Sharing Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Sharing Policy with Name {$($this.Name)}"
 
         $currentSharingPolicyConfig = $this.Get().ToHashtable()
 
@@ -151,20 +151,20 @@ class EXOSharingPolicy : M365DSCResourceBase
         # CASE: Sharing Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentSharingPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Sharing Policy '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Sharing Policy with Name {$($this.Name)}"
             # Create Sharing Policy
             New-SharingPolicy @NewSharingPolicyParams
         }
         # CASE: Sharing Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentSharingPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Sharing Policy '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Sharing Policy with Name {$($this.Name)}"
             Remove-SharingPolicy -Identity $this.Name -Confirm:$false
         }
         # CASE: Sharing Policy exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentSharingPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Sharing Policy '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Sharing Policy with Name {$($this.Name)}"
             Write-Verbose -Message "Setting Sharing Policy $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetSharingPolicyParams)"
             Set-SharingPolicy @SetSharingPolicyParams
         }

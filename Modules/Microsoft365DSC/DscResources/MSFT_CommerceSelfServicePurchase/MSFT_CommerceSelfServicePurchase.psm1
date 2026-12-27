@@ -64,7 +64,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Self Service Purchase Policy for Product {$($this.ProductName)}"
+        Write-Verbose -Message "Getting configuration of the Commerce Self Service Purchase with ProductId {$($this.ProductId)}"
 
         try
         {
@@ -92,9 +92,11 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Commerce Self Service Purchase with ProductId {$($this.ProductId)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Commerce Self Service Purchase with ProductId {$($this.ProductId)}"
             $results = @{
                 ProductId   = $instance.ProductId
                 ProductName = $instance.ProductName
@@ -119,7 +121,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Self Service Purchase Policy for Product {$($this.ProductName)}"
+        Write-Verbose -Message "Setting configuration of the Commerce Self Service Purchase with ProductId {$($this.ProductId)}"
 
         Confirm-M365DSCDependencies
 
@@ -181,8 +183,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.ProductName
-                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].items.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].items.Count)] $($config.ProductName)" -DeferWrite
                 $params = @{
                     ProductId   = $config.productId
                     ProductName = $config.productName

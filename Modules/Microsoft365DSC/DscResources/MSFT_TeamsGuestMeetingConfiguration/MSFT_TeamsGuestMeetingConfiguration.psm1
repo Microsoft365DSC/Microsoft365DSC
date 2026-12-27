@@ -75,7 +75,7 @@ class TeamsGuestMeetingConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Guest Meeting settings'
+        Write-Verbose -Message 'Getting configuration of the Teams Guest Meeting Configuration'
 
         try
         {
@@ -90,6 +90,7 @@ class TeamsGuestMeetingConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsGuestMeetingConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Guest Meeting Configuration'
             $result = @{
                 AllowIPVideo             = $config.AllowIPVideo
                 LiveCaptionsEnabledType  = $config.LiveCaptionsEnabledType
@@ -117,7 +118,7 @@ class TeamsGuestMeetingConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Guest Meeting settings'
+        Write-Verbose -Message 'Setting configuration of the Teams Guest Meeting Configuration'
 
         Confirm-M365DSCDependencies
 

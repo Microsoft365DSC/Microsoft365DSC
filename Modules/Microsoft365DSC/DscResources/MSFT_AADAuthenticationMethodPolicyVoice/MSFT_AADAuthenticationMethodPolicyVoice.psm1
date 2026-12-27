@@ -20,6 +20,10 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
     [MSFT_AADAuthenticationMethodPolicyVoiceIncludeTarget[]] $IncludeTargets
 
     [DscProperty()]
+    [System.ComponentModel.Description('Configuration for routing voice authentication traffic through a telecom provider integration.')]
+    [MSFT_MicrosoftGraphTelecomProviderSettings] $TelecomProviderSettings
+
+    [DscProperty()]
     [System.ComponentModel.Description('The state of the policy. Possible values are: enabled, disabled.')]
     [ValidateSet('enabled', 'disabled')]
     [System.String] $State
@@ -78,7 +82,7 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy Voice with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy Voice with Id {$($this.Id)}"
 
         try
         {
@@ -100,7 +104,7 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Authentication Method Policy Voice with id {$($this.id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy Voice with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -109,78 +113,26 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Authentication Method Policy Voice with Id {$($resolvedId)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy Voice with Id {$($this.Id)}"
 
             #region resource generator code
             Write-Verbose -Message 'Processing ExcludeTargets'
-            $complexExcludeTargets = @()
-            foreach ($currentExcludeTargets in $getValue.excludeTargets)
-            {
-                $myExcludeTargets = [ordered]@{}
-                if ($currentExcludeTargets.id -ne 'all_users')
-                {
-                    $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentExcludeTargets.id
-                    if ($null -eq $myExcludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myExcludeTargets.Add('Id', $currentExcludeTargets.id)
-                }
-
-                if ($null -ne $currentExcludeTargets.targetType)
-                {
-                    $myExcludeTargets.Add('TargetType', $currentExcludeTargets.targetType)
-                }
-
-                if ($myExcludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExcludeTargets += $myExcludeTargets
-                }
-            }
+            $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.excludeTargets
             #endregion
 
             Write-Verbose -Message 'Processing IncludeTargets'
-            $complexIncludeTargets = @()
-            foreach ($currentIncludeTargets in $getValue.includeTargets)
-            {
-                $myIncludeTargets = [ordered]@{}
-                if ($currentIncludeTargets.id -ne 'all_users')
-                {
-                    $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentIncludeTargets.id
-                    if ($null -eq $myIncludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myIncludeTargets.Add('Id', $myIncludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myIncludeTargets.Add('Id', $currentIncludeTargets.id)
-                }
+            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets
 
-                if ($null -ne $currentIncludeTargets.targetType)
-                {
-                    $myIncludeTargets.Add('TargetType', $currentIncludeTargets.targetType)
-                }
-
-                if ($myIncludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexIncludeTargets += $myIncludeTargets
-                }
-            }
             $results = @{
                 #region resource generator code
-                CallerIdNumber       = $getValue.callerIdNumber
-                IsOfficePhoneAllowed = $getValue.isOfficePhoneAllowed
-                ExcludeTargets       = $complexExcludeTargets
-                IncludeTargets       = $complexIncludeTargets
-                State                = $getValue.State
-                Id                   = $getValue.Id
-                Ensure               = 'Present'
+                CallerIdNumber          = $getValue.callerIdNumber
+                IsOfficePhoneAllowed    = $getValue.isOfficePhoneAllowed
+                ExcludeTargets          = $complexExcludeTargets
+                IncludeTargets          = $complexIncludeTargets
+                TelecomProviderSettings = $this.GetComplexValue($getValue, 'TelecomProviderSettings')
+                State                   = $getValue.State
+                Id                      = $getValue.Id
+                Ensure                  = 'Present'
                 #endregion
             }
 
@@ -202,7 +154,7 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy Voice with Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy Voice with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -218,8 +170,7 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
             $updateParameters.Remove('Id') | Out-Null
 
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
 
             #region resource generator code
             $updateParameters.Add('@odata.type', '#microsoft.graph.voiceAuthenticationMethodConfiguration')
@@ -230,7 +181,7 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy Voice with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy Voice with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $currentInstance.Id
             #endregion
@@ -280,8 +231,7 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     Id     = $config.Id
                     Ensure = 'Present'
@@ -289,42 +239,14 @@ class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.ExcludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExcludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyVoiceExcludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExcludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExcludeTargets') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.IncludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyVoiceIncludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludeTargets') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ExcludeTargets', 'IncludeTargets')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -365,4 +287,23 @@ class MSFT_AADAuthenticationMethodPolicyVoiceIncludeTarget
     [System.ComponentModel.Description('The type of the authentication method target. Possible values are: group and unknownFutureValue.')]
     [ValidateSet('group', 'unknownFutureValue')]
     [System.String] $TargetType
+}
+
+class MSFT_MicrosoftGraphTelecomProviderSettings
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('The application (client) ID used to authenticate to the telecom provider.')]
+    [System.String] $AppId
+
+    [DscProperty()]
+    [System.ComponentModel.Description('true to run the telecom provider integration in evaluation (nonenforcing) mode; otherwise, false.')]
+    [System.Nullable[System.Boolean]] $IsEvaluationModeEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The percentage of authentication traffic routed to the telecom provider. Valid values range from 0 through 100.')]
+    [System.Nullable[System.Int32]] $MigrationPercentage
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The endpoint URL of the telecom provider integration.')]
+    [System.String] $Url
 }

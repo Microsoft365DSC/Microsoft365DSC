@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
+class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Identity of the endpoint detection and response policy for Windows 10.')]
@@ -89,7 +89,7 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Endpoint Protection And Response Policy for Windows10 with Id {$($this.Identity)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Endpoint Detection and Response Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -115,8 +115,6 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "Could not find an Intune Endpoint Detection And Response Policy for Windows10 with Id {$($this.Identity)}"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -133,7 +131,7 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "Could not find an Intune Endpoint Detection And Response Policy for Windows10 with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Endpoint Detection and Response Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -143,7 +141,7 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
                 $settings = $policy.settings
             }
             $resolvedId = $policy.Id
-            Write-Verbose -Message "An Intune Endpoint Detection And Response Policy for Windows10 with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Endpoint Detection and Response Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -177,15 +175,8 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
             }
             $results += $policySettings
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $policy
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -206,6 +197,8 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Endpoint Detection and Response Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -254,7 +247,7 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Endpoint Protection And Response Policy for Windows10 with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Endpoint Detection and Response Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -286,7 +279,7 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Endpoint Protection And Response Policy for Windows10 {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Endpoint Detection and Response Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -316,7 +309,7 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Endpoint Protection And Response Policy for Windows 10 with Id {$($currentPolicy.Identity)}"
+            Write-Verbose -Message "Removing the Intune Endpoint Detection and Response Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }
@@ -326,109 +319,9 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-
-        try
-        {
-            $policyTemplateID = '0385b795-0f2f-44ac-8602-9f65bf6adede_1'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$policies = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
-
-                $params = @{
-                    Identity    = $policy.id
-                    DisplayName = $policy.Name
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Unable to perform redirect as Location Header is not set in response*' -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return $this.GetSettingsCatalogPolicies('0385b795-0f2f-44ac-8602-9f65bf6adede_1')
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

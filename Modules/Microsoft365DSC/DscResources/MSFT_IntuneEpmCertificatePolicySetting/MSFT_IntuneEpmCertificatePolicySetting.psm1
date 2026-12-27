@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
+class IntuneEpmCertificatePolicySetting : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Description of the setting.')]
@@ -77,7 +77,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Epm Certificate Policy Setting with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune EPM Certificate Policy Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -99,24 +99,18 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
                     $getValue = Invoke-M365DSCGraphRequest `
                         -Uri "/beta/deviceManagement/reusablePolicySettings/$($this.Id)?`$select=$($this.ResourceCache['PropertiesToRetrieve'] -join ',')" `
                         -Method GET `
-                        -SkipHttpErrorCheck `
+                        -SingleItem `
                         -ErrorAction SilentlyContinue
-                    if ($getValue -is [hashtable] -and $getValue.ContainsKey('error'))
-                    {
-                        # Policy does not exist, set it to $null
-                        $getValue = $null
-                    }
                 }
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Epm Certificate Policy Setting with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune EPM Certificate Policy Setting with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $getValue = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/reusablePolicySettings?`$filter=DisplayName eq '$($this.DisplayName -replace "'", "''")' and settingDefinitionId eq 'device_vendor_msft_policy_privilegemanagement_reusablesettings_certificatefile'&select=$($this.ResourceCache['PropertiesToRetrieve'] -join ',')" `
                             -Method GET `
-                            -SkipHttpErrorCheck `
                             -ErrorAction SilentlyContinue).value
                         if ($getValue -is [array] -and $getValue.Count -eq 0)
                         {
@@ -127,7 +121,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Epm Certificate Policy Setting with Name {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune EPM Certificate Policy Setting with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -136,7 +130,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Epm Certificate Policy Setting with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune EPM Certificate Policy Setting with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -167,7 +161,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Epm Certificate Policy Setting with Id {$($this.Id)} and Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune EPM Certificate Policy Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -192,7 +186,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Epm Certificate Policy Setting with Name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune EPM Certificate Policy Setting with DisplayName {$($this.DisplayName)}"
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
             $createParameters.Remove('Id') | Out-Null
@@ -203,7 +197,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Epm Certificate Policy Setting with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune EPM Certificate Policy Setting with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             $updateParameters.Remove('Id') | Out-Null
@@ -214,7 +208,7 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Epm Certificate Policy Setting with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune EPM Certificate Policy Setting with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             try
             {
@@ -235,78 +229,21 @@ class IntuneEpmCertificatePolicySetting : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-M365DSCExportCachedCollection -Collection 'reusablePolicySettings' `
+            -PropertyName 'settingDefinitionId' `
+            -PropertyValue 'device_vendor_msft_policy_privilegemanagement_reusablesettings_certificatefile' `
+            -Filter $this.Filter
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'reusablePolicySettings' `
-                -PropertyName 'settingDefinitionId' `
-                -PropertyValue 'device_vendor_msft_policy_privilegemanagement_reusablesettings_certificatefile' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id              = $config.Id
-                    DisplayName     = $config.DisplayName
-                    CertificateFile = $config.settingInstance.simpleSettingValue.value
-                    Ensure          = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id              = $Instance.Id
+            DisplayName     = $Instance.DisplayName
+            CertificateFile = $Instance.settingInstance.simpleSettingValue.value
+            Ensure          = 'Present'
         }
     }
 

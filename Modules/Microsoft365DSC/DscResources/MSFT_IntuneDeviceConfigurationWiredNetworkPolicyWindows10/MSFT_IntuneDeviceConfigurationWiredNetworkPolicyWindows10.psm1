@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Specify the duration for which automatic authentication attempts will be blocked from occurring after a failed authentication attempt.')]
@@ -208,7 +208,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Wired Network Policy for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Wired Network Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -232,7 +232,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Wired Network Policy for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Wired Network Policy for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -245,7 +245,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Wired Network Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Wired Network Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -254,7 +254,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Configuration Wired Network Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Device Configuration Wired Network Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             $enumSecondaryAuthenticationMethod = $null
@@ -276,33 +276,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
                 $secondaryRootCertificateForClientValidation = $this.GetDeviceConfigurationPolicyCertificate($getValue.Id, 'secondaryRootCertificateForClientValidation')
             }
 
-            $complexDeviceManagementApplicabilityRuleDeviceMode = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('DeviceMode', $getValue.DeviceManagementApplicabilityRuleDeviceMode.DeviceMode)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('Name', $getValue.DeviceManagementApplicabilityRuleDeviceMode.Name)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleDeviceMode.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleDeviceMode.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleDeviceMode = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsEdition = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSEdition.Name)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('OsEditionTypes', [string[]]$getValue.DeviceManagementApplicabilityRuleOSEdition.OsEditionTypes)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSEdition.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsEdition.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsEdition = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsVersion = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MaxOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MaxOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MinOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MinOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSVersion.Name)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSVersion.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsVersion.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsVersion = $null
-            }
+            $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
             $results = @{
                 #region resource generator code
@@ -336,9 +310,9 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
                 SecondaryRootCertificateForClientValidationId                  = $secondaryRootCertificateForClientValidation.Id
                 SecondaryRootCertificateForClientValidationDisplayName         = $secondaryRootCertificateForClientValidation.DisplayName
                 Description                                                    = $getValue.Description
-                DeviceManagementApplicabilityRuleDeviceMode                    = $complexDeviceManagementApplicabilityRuleDeviceMode
-                DeviceManagementApplicabilityRuleOsEdition                     = $complexDeviceManagementApplicabilityRuleOsEdition
-                DeviceManagementApplicabilityRuleOsVersion                     = $complexDeviceManagementApplicabilityRuleOsVersion
+                DeviceManagementApplicabilityRuleDeviceMode                    = $applicabilityRules.DeviceMode
+                DeviceManagementApplicabilityRuleOsEdition                     = $applicabilityRules.OsEdition
+                DeviceManagementApplicabilityRuleOsVersion                     = $applicabilityRules.OsVersion
                 DisplayName                                                    = $getValue.DisplayName
                 Id                                                             = $getValue.Id
                 RoleScopeTagIds                                                = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
@@ -346,17 +320,8 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
                 #endregion
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -378,6 +343,8 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Wired Network Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -392,92 +359,42 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
+        $certificateTypes = $this.GetCertificateTypes()
+        foreach ($certificateType in @('RootCertificatesForServerValidation') + $certificateTypes.Keys)
+        {
+            foreach ($suffix in @('Id', 'DisplayName', 'Ids', 'DisplayNames'))
+            {
+                $boundParameters.Remove("$certificateType$suffix")
+            }
+        }
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Configuration Wired Network Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Wired Network Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
-            $createParameters.Remove('RootCertificatesForServerValidationIds') | Out-Null
-            $createParameters.Remove('RootCertificatesForServerValidationDisplayNames') | Out-Null
-            $createParameters.Remove('IdentityCertificateForClientAuthenticationId') | Out-Null
-            $createParameters.Remove('IdentityCertificateForClientAuthenticationDisplayName') | Out-Null
-            $createParameters.Remove('SecondaryIdentityCertificateForClientAuthenticationId') | Out-Null
-            $createParameters.Remove('SecondaryIdentityCertificateForClientAuthenticationDisplayName') | Out-Null
-            $createParameters.Remove('RootCertificateForClientValidationId') | Out-Null
-            $createParameters.Remove('RootCertificateForClientValidationDisplayName') | Out-Null
-            $createParameters.Remove('SecondaryRootCertificateForClientValidationId') | Out-Null
-            $createParameters.Remove('SecondaryRootCertificateForClientValidationDisplayName') | Out-Null
-
             $createParameters.Remove('Id') | Out-Null
 
             #region resource generator code
-
-            if ($null -ne $this.RootCertificatesForServerValidationIds -and $this.RootCertificatesForServerValidationIds.Count -gt 0 )
+            if ($this.RootCertificatesForServerValidationIds.Count -gt 0)
             {
                 $rootCertificatesForServerValidation = @()
-                for ($i = 0; $i -lt $this.RootCertificatesForServerValidationIds.Length; $i++)
+                foreach ($certificateId in $this.GetRootCertificateIds())
                 {
-                    $certName = $null
-                    if ($null -ne $this.RootCertificatesForServerValidationDisplayNames -and $i -lt $this.RootCertificatesForServerValidationDisplayNames.Count)
-                    {
-                        $certName = $this.RootCertificatesForServerValidationDisplayNames[$i]
-                    }
-
-                    $checkedCertId = $this.GetCertificateId(
-                        $this.RootCertificatesForServerValidationIds[$i],
-                        $certName,
-                        @('#microsoft.graph.windows81TrustedRootCertificate'))
-                    $rootCertificatesForServerValidation += "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$checkedCertId')"
+                    $rootCertificatesForServerValidation += "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
                 }
                 $createParameters.Add('rootCertificatesForServerValidation@odata.bind', $rootCertificatesForServerValidation)
             }
 
-            if (-not [String]::IsNullOrWhiteSpace($this.IdentityCertificateForClientAuthenticationId))
+            foreach ($certificateType in $certificateTypes.GetEnumerator())
             {
-                $checkedCertId = $this.GetCertificateId(
-                    $this.IdentityCertificateForClientAuthenticationId,
-                    $this.IdentityCertificateForClientAuthenticationDisplayName,
-                    @(
-                        '#microsoft.graph.windows81SCEPCertificateProfile',
-                        '#microsoft.graph.windows81TrustedRootCertificate',
-                        '#microsoft.graph.windows10PkcsCertificateProfile'
-                    ))
-                $ref = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$checkedCertId')"
-                $createParameters.Add('identityCertificateForClientAuthentication@odata.bind', $ref)
-            }
-
-            if (-not [String]::IsNullOrWhiteSpace($this.SecondaryIdentityCertificateForClientAuthenticationId))
-            {
-                $checkedCertId = $this.GetCertificateId(
-                    $this.SecondaryIdentityCertificateForClientAuthenticationId,
-                    $this.SecondaryIdentityCertificateForClientAuthenticationDisplayName,
-                    @(
-                        '#microsoft.graph.windows81SCEPCertificateProfile',
-                        '#microsoft.graph.windows81TrustedRootCertificate',
-                        '#microsoft.graph.windows10PkcsCertificateProfile'
-                    ))
-                $ref = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$checkedCertId')"
-                $createParameters.Add('secondaryIdentityCertificateForClientAuthentication@odata.bind', $ref)
-            }
-
-            if (-not [String]::IsNullOrWhiteSpace($this.RootCertificateForClientValidationId))
-            {
-                $checkedCertId = $this.GetCertificateId(
-                    $this.RootCertificateForClientValidationId,
-                    $this.RootCertificateForClientValidationDisplayName,
-                    @('#microsoft.graph.windows81TrustedRootCertificate'))
-                $ref = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$checkedCertId')"
-                $createParameters.Add('rootCertificateForClientValidation@odata.bind', $ref)
-            }
-
-            if (-not [String]::IsNullOrWhiteSpace($this.SecondaryRootCertificateForClientValidationId))
-            {
-                $checkedCertId = $this.GetCertificateId(
-                    $this.SecondaryRootCertificateForClientValidationId,
-                    $this.SecondaryRootCertificateForClientValidationDisplayName,
-                    @('#microsoft.graph.windows81TrustedRootCertificate'))
-                $ref = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$checkedCertId')"
-                $createParameters.Add('secondaryRootCertificateForClientValidation@odata.bind', $ref)
+                $certificateId = $this."$($certificateType.Key)Id"
+                if (-not [System.String]::IsNullOrWhiteSpace($certificateId))
+                {
+                    $certificateId = $this.GetCertificateId($certificateId, $this."$($certificateType.Key)DisplayName", $certificateType.Value)
+                    $ref = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
+                    $createParameters.Add("$($certificateType.Key)@odata.bind", $ref)
+                }
             }
 
             $createParameters.Add('@odata.type', '#microsoft.graph.windowsWiredNetworkConfiguration')
@@ -494,20 +411,9 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Configuration Wired Network Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Wired Network Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
-            $updateParameters.Remove('RootCertificatesForServerValidationIds') | Out-Null
-            $updateParameters.Remove('RootCertificatesForServerValidationDisplayNames') | Out-Null
-            $updateParameters.Remove('IdentityCertificateForClientAuthenticationId') | Out-Null
-            $updateParameters.Remove('IdentityCertificateForClientAuthenticationDisplayName') | Out-Null
-            $updateParameters.Remove('SecondaryIdentityCertificateForClientAuthenticationId') | Out-Null
-            $updateParameters.Remove('SecondaryIdentityCertificateForClientAuthenticationDisplayName') | Out-Null
-            $updateParameters.Remove('RootCertificateForClientValidationId') | Out-Null
-            $updateParameters.Remove('RootCertificateForClientValidationDisplayName') | Out-Null
-            $updateParameters.Remove('SecondaryRootCertificateForClientValidationId') | Out-Null
-            $updateParameters.Remove('SecondaryRootCertificateForClientValidationDisplayName') | Out-Null
-
             $updateParameters.Remove('Id') | Out-Null
 
             #region resource generator code
@@ -527,19 +433,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
 
             if ($null -ne $this.RootCertificatesForServerValidationIds -and $this.RootCertificatesForServerValidationIds.Count -gt 0 )
             {
-                [Array]$rootCertificatesForServerValidationChecked = @()
-                for ($i = 0; $i -lt $this.RootCertificatesForServerValidationIds.Count; $i++)
-                {
-                    $certId = $this.RootCertificatesForServerValidationIds[$i]
-                    $certName = $null
-                    if ($null -ne $this.RootCertificatesForServerValidationDisplayNames -and $i -lt $this.RootCertificatesForServerValidationDisplayNames.Count)
-                    {
-                        $certName = $this.RootCertificatesForServerValidationDisplayNames[$i]
-                    }
-
-                    $checkedCertId = $this.GetCertificateId($certId, $certName, @('#microsoft.graph.windows81TrustedRootCertificate'))
-                    $rootCertificatesForServerValidationChecked += $checkedCertId
-                }
+                $rootCertificatesForServerValidationChecked = $this.GetRootCertificateIds()
                 $compareResult = Compare-Object -ReferenceObject $currentInstance.RootCertificatesForServerValidationIds `
                     -DifferenceObject $rootCertificatesForServerValidationChecked
 
@@ -557,65 +451,19 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
                 }
             }
 
-            if (-not [String]::IsNullOrWhiteSpace($this.IdentityCertificateForClientAuthenticationId))
+            foreach ($certificateType in $certificateTypes.GetEnumerator())
             {
-                if ($this.IdentityCertificateForClientAuthenticationId -ne $currentInstance.IdentityCertificateForClientAuthenticationId)
+                $certificateId = $this."$($certificateType.Key)Id"
+                if (-not [System.String]::IsNullOrWhiteSpace($certificateId) -and $certificateId -ne $currentInstance."$($certificateType.Key)Id")
                 {
-                    $resolvedCertId = $this.GetCertificateId(
-                        $this.IdentityCertificateForClientAuthenticationId,
-                        $this.IdentityCertificateForClientAuthenticationDisplayName,
-                        @(
-                            '#microsoft.graph.windows81SCEPCertificateProfile',
-                            '#microsoft.graph.windows81TrustedRootCertificate',
-                            '#microsoft.graph.windows10PkcsCertificateProfile'
-                        ))
-                    $this.UpdateDeviceConfigurationPolicyCertificateId($currentInstance.Id, $resolvedCertId, 'identityCertificateForClientAuthentication')
-                }
-            }
-
-            if (-not [String]::IsNullOrWhiteSpace($this.SecondaryIdentityCertificateForClientAuthenticationId))
-            {
-                if ($this.SecondaryIdentityCertificateForClientAuthenticationId -ne $currentInstance.SecondaryIdentityCertificateForClientAuthenticationId)
-                {
-                    $resolvedCertId = $this.GetCertificateId(
-                        $this.SecondaryIdentityCertificateForClientAuthenticationId,
-                        $this.SecondaryIdentityCertificateForClientAuthenticationDisplayName,
-                        @(
-                            '#microsoft.graph.windows81SCEPCertificateProfile',
-                            '#microsoft.graph.windows81TrustedRootCertificate',
-                            '#microsoft.graph.windows10PkcsCertificateProfile'
-                        ))
-                    $this.UpdateDeviceConfigurationPolicyCertificateId($currentInstance.Id, $resolvedCertId, 'secondaryIdentityCertificateForClientAuthentication')
-                }
-            }
-
-            if (-not [String]::IsNullOrWhiteSpace($this.RootCertificateForClientValidationId))
-            {
-                if ($this.RootCertificateForClientValidationId -ne $currentInstance.RootCertificateForClientValidationId)
-                {
-                    $resolvedCertId = $this.GetCertificateId(
-                        $this.RootCertificateForClientValidationId,
-                        $this.RootCertificateForClientValidationDisplayName,
-                        @('#microsoft.graph.windows81TrustedRootCertificate'))
-                    $this.UpdateDeviceConfigurationPolicyCertificateId($currentInstance.Id, $resolvedCertId, 'rootCertificateForClientValidation')
-                }
-            }
-
-            if (-not [String]::IsNullOrWhiteSpace($this.SecondaryRootCertificateForClientValidationId))
-            {
-                if ($this.SecondaryRootCertificateForClientValidationId -ne $currentInstance.SecondaryRootCertificateForClientValidationId)
-                {
-                    $resolvedCertId = $this.GetCertificateId(
-                        $this.SecondaryRootCertificateForClientValidationId,
-                        $this.SecondaryRootCertificateForClientValidationDisplayName,
-                        @('#microsoft.graph.windows81TrustedRootCertificate'))
-                    $this.UpdateDeviceConfigurationPolicyCertificateId($currentInstance.Id, $resolvedCertId, 'secondaryRootCertificateForClientValidation')
+                    $certificateId = $this.GetCertificateId($certificateId, $this."$($certificateType.Key)DisplayName", $certificateType.Value)
+                    $this.UpdateDeviceConfigurationPolicyCertificateId($currentInstance.Id, $certificateId, $certificateType.Key)
                 }
             }
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Configuration Wired Network Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Wired Network Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion
@@ -627,145 +475,11 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.windowsWiredNetworkConfiguration' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.DeviceManagementApplicabilityRuleDeviceMode)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleDeviceMode -CIMInstanceName DeviceManagementApplicabilityRuleDeviceMode
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleDeviceMode = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleDeviceMode') | Out-Null
-                    }
-                }
-
-                if ($Results.DeviceManagementApplicabilityRuleOsEdition)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleOsEdition -CIMInstanceName DeviceManagementApplicabilityRuleOsEdition
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsEdition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsEdition') | Out-Null
-                    }
-                }
-
-                if ($Results.DeviceManagementApplicabilityRuleOsVersion)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleOsVersion -CIMInstanceName DeviceManagementApplicabilityRuleOsVersion
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsVersion = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsVersion') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'DeviceManagementApplicabilityRuleDeviceMode', 'DeviceManagementApplicabilityRuleOsEdition', 'DeviceManagementApplicabilityRuleOsVersion') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Message: Location header not present in redirection response.*' -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.windowsWiredNetworkConfiguration' `
+            -Filter $this.Filter
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
@@ -869,6 +583,41 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
             $uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windowsWiredNetworkConfiguration/$CertificateName/`$ref"
             $null = Invoke-M365DSCGraphRequest -Method $method -Uri $uri -Body ($ref | ConvertTo-Json) -ErrorAction Stop 4>$null
         }
+    }
+
+    # Returns the policy types that are allowed for each single certificate of the policy.
+    hidden [System.Collections.Specialized.OrderedDictionary] GetCertificateTypes()
+    {
+        $rootCertificate = @('#microsoft.graph.windows81TrustedRootCertificate')
+        $clientCertificate = @(
+            '#microsoft.graph.windows81SCEPCertificateProfile'
+            '#microsoft.graph.windows81TrustedRootCertificate'
+            '#microsoft.graph.windows10PkcsCertificateProfile'
+        )
+
+        return [ordered]@{
+            identityCertificateForClientAuthentication          = $clientCertificate
+            secondaryIdentityCertificateForClientAuthentication = $clientCertificate
+            rootCertificateForClientValidation                  = $rootCertificate
+            secondaryRootCertificateForClientValidation         = $rootCertificate
+        }
+    }
+
+    hidden [System.String[]] GetRootCertificateIds()
+    {
+        $certificateIds = @()
+        for ($i = 0; $i -lt $this.RootCertificatesForServerValidationIds.Count; $i++)
+        {
+            $certificateName = $null
+            if ($i -lt $this.RootCertificatesForServerValidationDisplayNames.Count)
+            {
+                $certificateName = $this.RootCertificatesForServerValidationDisplayNames[$i]
+            }
+
+            $certificateIds += $this.GetCertificateId($this.RootCertificatesForServerValidationIds[$i], $certificateName, @('#microsoft.graph.windows81TrustedRootCertificate'))
+        }
+
+        return $certificateIds
     }
 }
 

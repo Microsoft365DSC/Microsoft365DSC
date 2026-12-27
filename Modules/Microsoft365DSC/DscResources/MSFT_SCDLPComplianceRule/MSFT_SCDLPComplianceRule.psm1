@@ -294,6 +294,229 @@ class SCDLPComplianceRule : M365DSCResourceBase
     [System.String[]] $ExceptIfContentExtensionMatchesWords
 
     [DscProperty()]
+    [System.ComponentModel.Description('The DocumentMatchesPatterns parameter specifies a condition for the DLP rule that looks for text patterns in the content of message attachments by using regular expressions. Only supported attachment types are checked. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $DocumentMatchesPatterns
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfDocumentContainsWords parameter specifies an exception for the DLP rule that looks for words in message attachments. Only supported attachment types are checked. Don''t use leading or trailing spaces. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfDocumentContainsWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfDocumentMatchesPatterns parameter specifies an exception for the DLP rule that looks for text patterns in the content of message attachments by using regular expressions. Only supported attachment types are checked. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfDocumentMatchesPatterns
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DocumentSizeOver parameter specifies a condition for the DLP rule that looks for messages where any attachment is greater than the specified size. When you enter a value, qualify the value with one of the following units: B (bytes), KB (kilobytes), MB (megabytes), GB (gigabytes), TB (terabytes). Unqualified values are typically treated as bytes, but small values might be rounded up to the nearest kilobyte. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String] $DocumentSizeOver
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfDocumentSizeOver parameter specifies an exception for the DLP rule that looks for messages where any attachment is greater than the specified size. When you enter a value, qualify the value with one of the following units: B (bytes), KB (kilobytes), MB (megabytes), GB (gigabytes), TB (terabytes). Unqualified values are typically treated as bytes, but small values might be rounded up to the nearest kilobyte. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String] $ExceptIfDocumentSizeOver
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The MessageSizeOver parameter specifies a condition for the DLP rule that looks for messages larger than the specified size. The size includes the message and all attachments. When you enter a value, qualify the value with one of the following units: B (bytes), KB (kilobytes), MB (megabytes), GB (gigabytes), TB (terabytes). Unqualified values are typically treated as bytes, but small values might be rounded up to the nearest kilobyte. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String] $MessageSizeOver
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfMessageSizeOver parameter specifies an exception for the DLP rule that looks for messages larger than the specified size. The size includes the message and all attachments. When you enter a value, qualify the value with one of the following units: B (bytes), KB (kilobytes), MB (megabytes), GB (gigabytes), TB (terabytes). Unqualified values are typically treated as bytes, although small values might be rounded up to the nearest kilobyte. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String] $ExceptIfMessageSizeOver
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfAccessScope parameter specifies an exception for the DLP rule that''s based on the access scope of the content. The rule isn''t applied to content that matches the specified access scope. Valid values are: InOrganization: The rule isn''t applied to content that''s accessible or delivered to a recipient inside the organization. NotInOrganization: The rule isn''t applied to content that''s accessible or delivered to a recipient outside the organization. None: The exception isn''t used.')]
+    [ValidateSet('InOrganization', 'NotInOrganization', 'None')]
+    [System.String] $ExceptIfAccessScope
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The NonBifurcatingAccessScope parameter specifies a condition for the DLP rule that looks for recipients in the specified access scope. The rule is applied to all copies of the message. Valid values are: HasInternal: At least one recipient is inside the organization. HasExternal: At least one recipient is outside the organization. None: The condition isn''t used. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [ValidateSet('HasInternal', 'HasExternal', 'None')]
+    [System.String] $NonBifurcatingAccessScope
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The From parameter specifies a condition for the DLP rule that looks for messages from specific senders. You identify the senders by email address. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $From
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfFrom parameter specifies an exception for the DLP rule that looks for messages from specific senders. You identify the senders by email address. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfFrom
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The FromMemberOf parameter specifies a condition for the DLP rule that looks for messages sent by group members. You identify the group by its email address.')]
+    [System.String[]] $FromMemberOf
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfFromMemberOf parameter specifies an exception for the DLP rule that looks for messages sent by group members. You identify the group by its email address.')]
+    [System.String[]] $ExceptIfFromMemberOf
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfSentToMemberOf parameter specifies an exception for the DLP rule that looks for messages sent to members of distribution groups, dynamic distribution groups, or mail-enabled security groups. You identify the groups by email address. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfSentToMemberOf
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SentTo parameter specifies a condition for the DLP rule that looks for recipients in messages. You identify the recipients by email address. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $SentTo
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SenderDomainIs parameter specifies a condition for the DLP rule that looks for messages from senders with email address in the specified domains. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $SenderDomainIs
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SenderIPRanges parameter specifies a condition for the DLP rule that looks for senders whose IP addresses matches the specified value, or fall within the specified ranges. Valid values are: Single IP address: For example, 192.168.1.1. IP address range: For example, 192.168.0.1-192.168.0.254. Classless InterDomain Routing (CIDR) IP address range: For example, 192.168.0.1/25.')]
+    [System.String[]] $SenderIPRanges
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SenderAddressLocation parameter specifies where to look for sender addresses in conditions and exceptions that examine sender email addresses. Valid values are: Header: Only examine senders in the message headers (the From field). This value is the default. Envelope: Only examine senders from the message envelope (the MAIL FROM value used in SMTP message transmission, which is typically stored in the Return-Path field). HeaderOrEnvelope: Examine senders in the message header (the From field) and the message envelope (the Return-Path field). Message envelope searching is available only for the following conditions and exceptions: From and ExceptIfFrom, FromAddressContainsWords and ExceptIfFromAddressContainsWords, FromAddressMatchesPatterns and ExceptIfFromAddressMatchesPatterns, FromMemberOf and ExceptIfFromMemberOf, SenderDomainIs and ExceptIfSenderDomainIs.')]
+    [ValidateSet('Header', 'Envelope', 'HeaderOrEnvelope')]
+    [System.String] $SenderAddressLocation
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The HeaderContainsWords parameter specifies a condition for the DLP rule that looks for words in a header field. Don''t use leading or trailing spaces. Use the format ''HeaderName:Value''. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $HeaderContainsWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfHeaderContainsWords parameter specifies an exception for the DLP rule that looks for words in a header field. Don''t use leading or trailing spaces. Use the format ''HeaderName:Value''. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfHeaderContainsWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The HeaderMatchesPatterns parameter specifies a condition for the DLP rule that looks for text patterns in a header field by using regular expressions. Use the format ''HeaderName:Value''. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $HeaderMatchesPatterns
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfHeaderMatchesPatterns parameter specifies an exception for the DLP rule that looks for text patterns in a header field by using regular expressions. Use the format ''HeaderName:Value''. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfHeaderMatchesPatterns
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RecipientADAttributeContainsWords parameter specifies a condition for the DLP rule that looks for words in Active Directory attributes of message recipients. You can use any of the following Active Directory attributes: City, Company, Country or Region, CustomAttribute1 to CustomAttribute15, Department, DisplayName, Email Addresses, Fax, FirstName, HomePhoneNumber, Initials, LastName, Manager, Mobile Phone, Notes, Office, OtherFax, OtherHomePhone, Other Telephone, Pager, Phone, Post Office Box, State or Province, Street Address, Title, UserLogonName, Postal Code. Use the format ''Attribute:Value''. Don''t use words with leading or trailing spaces. When you specify multiple attributes, the OR operator is used. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $RecipientADAttributeContainsWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfRecipientADAttributeContainsWords parameter specifies an exception for the DLP rule that looks for words in Active Directory attributes of message recipients. You can use any of the following Active Directory attributes: City, Company, Country or Region, CustomAttribute1 to CustomAttribute15, Department, DisplayName, Email Addresses, Fax, FirstName, HomePhoneNumber, Initials, LastName, Manager, Mobile Phone, Notes, Office, OtherFax, OtherHomePhone, Other Telephone, Pager, Phone, Post Office Box, State or Province, Street Address, Title, UserLogonName, Postal Code. Use the format ''Attribute:Value''. Don''t use words with leading or trailing spaces. When you specify multiple attributes, the OR operator is used. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfRecipientADAttributeContainsWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RecipientADAttributeMatchesPatterns parameter specifies a condition for the DLP rule that looks for text patterns in Active Directory attributes of message recipients by using regular expressions. You can use any of the following Active Directory attributes: City, Company, Country or Region, CustomAttribute1 to CustomAttribute15, Department, DisplayName, Email Addresses, Fax, FirstName, HomePhoneNumber, Initials, LastName, Manager, Mobile Phone, Notes, Office, OtherFax, OtherHomePhone, Other Telephone, Pager, Phone, Post Office Box, State or Province, Street Address, Title, UserLogonName, Postal Code. Use the format ''Attribute:Value''. Don''t use words with leading or trailing spaces. When you specify multiple attributes, the OR operator is used. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $RecipientADAttributeMatchesPatterns
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfRecipientADAttributeMatchesPatterns parameter specifies an exception for the DLP rule that looks for text patterns in Active Directory attributes of message recipients by using regular expressions. You can use any of the following Active Directory attributes: City, Company, Country or Region, CustomAttribute1 to CustomAttribute15, Department, DisplayName, Email Addresses, Fax, FirstName, HomePhoneNumber, Initials, LastName, Manager, Mobile Phone, Notes, Office, OtherFax, OtherHomePhone, Other Telephone, Pager, Phone, Post Office Box, State or Province, Street Address, Title, UserLogonName, Postal Code. Use the format ''Attribute:Value''. Don''t use words with leading or trailing spaces. When you specify multiple attributes, the OR operator is used. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfRecipientADAttributeMatchesPatterns
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SenderADAttributeContainsWords parameter specifies a condition for the DLP rule that looks for words in Active Directory attributes of message senders. You can use any of the following Active Directory attributes: City, Company, Country or Region, CustomAttribute1 to CustomAttribute15, Department, DisplayName, Email Addresses, Fax, FirstName, HomePhoneNumber, Initials, LastName, Manager, Mobile Phone, Notes, Office, OtherFax, OtherHomePhone, Other Telephone, Pager, Phone, Post Office Box, State or Province, Street Address, Title, UserLogonName, Postal Code. Use the format ''Attribute:Value''. Don''t use words with leading or trailing spaces. When you specify multiple attributes, the OR operator is used. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $SenderADAttributeContainsWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfSenderADAttributeContainsWords parameter specifies an exception for the DLP rule that looks for words in Active Directory attributes of message senders. You can use any of the following Active Directory attributes: City, Company, Country or Region, CustomAttribute1 to CustomAttribute15, Department, DisplayName, Email Addresses, Fax, FirstName, HomePhoneNumber, Initials, LastName, Manager, Mobile Phone, Notes, Office, OtherFax, OtherHomePhone, Other Telephone, Pager, Phone, Post Office Box, State or Province, Street Address, Title, UserLogonName, Postal Code. Use the format ''Attribute:Value''. Don''t use words with leading or trailing spaces. When you specify multiple attributes, the OR operator is used. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfSenderADAttributeContainsWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SenderADAttributeMatchesPatterns parameter specifies a condition for the DLP rule that looks for text patterns in Active Directory attributes of message senders by using regular expressions. You can use any of the following Active Directory attributes: City, Company, Country or Region, CustomAttribute1 to CustomAttribute15, Department, DisplayName, Email Addresses, Fax, FirstName, HomePhoneNumber, Initials, LastName, Manager, Mobile Phone, Notes, Office, OtherFax, OtherHomePhone, Other Telephone, Pager, Phone, Post Office Box, State or Province, Street Address, Title, UserLogonName, Postal Code. Use the format ''Attribute:Value''. Don''t use words with leading or trailing spaces. When you specify multiple attributes, the OR operator is used. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $SenderADAttributeMatchesPatterns
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfSenderADAttributeMatchesPatterns parameter specifies an exception for the DLP rule that looks for text patterns in Active Directory attributes of message senders by using regular expressions. You can use any of the following Active Directory attributes: City, Company, Country or Region, CustomAttribute1 to CustomAttribute15, Department, DisplayName, Email Addresses, Fax, FirstName, HomePhoneNumber, Initials, LastName, Manager, Mobile Phone, Notes, Office, OtherFax, OtherHomePhone, Other Telephone, Pager, Phone, Post Office Box, State or Province, Street Address, Title, UserLogonName, Postal Code. Use the format ''Attribute:Value''. Don''t use words with leading or trailing spaces. When you specify multiple attributes, the OR operator is used. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $ExceptIfSenderADAttributeMatchesPatterns
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The UnscannableDocumentExtensionIs parameter specifies a condition for the rule that looks for the specified true file extension when the files are unscannable. Irrespective of what the original file type is, this predicate matches based on the extension that is present in the name of the file.')]
+    [System.String[]] $UnscannableDocumentExtensionIs
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfUnscannableDocumentExtensionIs parameter specifies an exception for the rule that looks for the specified true file extension when the files are unscannable. Irrespective of the original file type, this predicate matches based on the extension that is present in the name of the file.')]
+    [System.String[]] $ExceptIfUnscannableDocumentExtensionIs
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The WithImportance parameter specifies a condition for the rule that looks for messages with the specified importance level. Valid values are: Low, Normal, High. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [ValidateSet('Low', 'Normal', 'High')]
+    [System.String] $WithImportance
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfWithImportance parameter specifies an exception for the rule that looks for messages with the specified importance level. Valid values are: Low, Normal, High. You can use this exception in DLP policies that are scoped only to Exchange.')]
+    [ValidateSet('Low', 'Normal', 'High')]
+    [System.String] $ExceptIfWithImportance
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The EvaluateRulePerComponent parameter specifies whether a match for conditions and exceptions in the rule is contained within the same message component. Valid values are: $true: A DLP rule match for conditions and exceptions must be in the same message component (for example, in the message body or in a single attachment). $false: A DLP rule match for conditions and exceptions can be anywhere in the message. This parameter works with the following conditions or exceptions only: Content contains, Attachment contains, Attachment is not labeled, File extension is.')]
+    [System.Nullable[System.Boolean]] $EvaluateRulePerComponent
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The EncryptRMSTemplate parameter specifies an action for the DLP rule that applies rights management service (RMS) templates to files. You identify the RMS template by name.')]
+    [System.String] $EncryptRMSTemplate
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The PrependSubject parameter specifies an action for the rule that adds text to add to the beginning of the Subject field of messages. The value for this parameter is the text that you specify. Consider ending the value for this parameter with a colon (:) and a space, or at least a space, to separate it from the original subject. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [System.String] $PrependSubject
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RedirectMessageTo parameter specifies an action for the DLP rule that redirects the message to the specified email address. You can use this action in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $RedirectMessageTo
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RemoveHeader parameter specifies an action for the DLP rule that removes a header field from the message header. This parameter uses the syntax ''HeaderName'' or ''HeaderName:HeaderValue''. The maximum header name length is 64 characters, and header names can''t contain spaces or colons ( : ). The maximum header value length is 128 characters. You can use this action in DLP policies that are scoped only to Exchange.')]
+    [System.String[]] $RemoveHeader
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The NotifyEmailCustomSubject parameter specifies the custom text in the subject line of email notification message that''s sent to recipients when the conditions of the rule are met.')]
+    [System.String] $NotifyEmailCustomSubject
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The NotifyPolicyTipCustomTextTranslations parameter specifies the localized policy tip text that''s shown when the conditions of the rule are met, based on the client settings. This parameter uses the syntax ''CultureCode:Text''. Valid culture codes are supported values from the Microsoft .NET Framework CultureInfo class.')]
+    [System.String[]] $NotifyPolicyTipCustomTextTranslations
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The NotifyPolicyTipDisplayOption parameter specifies a display option for the policy tip. Valid values are: Tip: Displays policy tip at the top of the mail. This value is the default. Dialog: Displays policy tip at the top of the mail and as a popup dialog (exchange only).')]
+    [ValidateSet('Tip', 'Dialog')]
+    [System.String] $NotifyPolicyTipDisplayOption
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The NotifyPolicyTipUrl parameter specifies the URL in the popup dialog for Exchange workloads. This URL value has priority over the global: Set-PolicyConfig -ComplianceUrl.')]
+    [System.String] $NotifyPolicyTipUrl
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The NotifyUserType parameter specifies the type of notification that''s used for the rule. Valid values are: NotSet; Email; PolicyTip; Email,PolicyTip.')]
+    [ValidateSet('NotSet', 'Email', 'PolicyTip', 'Email,PolicyTip')]
+    [System.String] $NotifyUserType
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The AddRecipients parameter specifies an action for the DLP rule that adds the specified recipients to email messages. You can use this action in DLP policies that are scoped only to Exchange.')]
+    [MSFT_SCDLPAddRecipients] $AddRecipients
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ApplyBrandingTemplate parameter specifies an action for the DLP rule that applies a custom branding template for messages encrypted by Microsoft Purview Message Encryption. You identify the custom branding template by name.')]
+    [System.String] $ApplyBrandingTemplate
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ApplyHtmlDisclaimer parameter specifies an action for the rule that adds disclaimer text to messages. You can use this condition in DLP policies that are scoped only to Exchange.')]
+    [MSFT_SCDLPHtmlDisclaimer] $ApplyHtmlDisclaimer
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The EnforcePortalAccess parameter specifies whether external recipients are required to view encrypted mail using the encrypted message portal when the ApplyBrandingTemplate action is also specified.')]
+    [System.Nullable[System.Boolean]] $EnforcePortalAccess
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Moderate parameter specifies an action for the DLP rule that sends the email message to a moderator. You can use this action in DLP policies that are scoped only to Exchange.')]
+    [MSFT_SCDLPModerate] $Moderate
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ModifySubject parameter uses regular expressions to find text patterns in the subject of the email message, and then modifies the subject with the text that you specify.')]
+    [MSFT_SCDLPModifySubject] $ModifySubject
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RestrictAccess parameter specifies an action for the DLP rule that restricts an activity on content that matches the rule.')]
+    [MSFT_SCDLPRestrictAccess[]] $RestrictAccess
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RestrictWebGrounding parameter specifies an action for the DLP rule that blocks web grounding.')]
+    [System.Nullable[System.Boolean]] $RestrictWebGrounding
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DocumentCreatedBy parameter specifies a condition for the DLP rule that looks for documents that are created by the specified identity. This parameter applies to SharePoint and OneDrive workloads.')]
+    [System.String[]] $DocumentCreatedBy
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SharedByIRMUserRisk parameter specifies the risk category of the user performing the violating action. Valid values are: FCB9FA93-6269-4ACF-A756-832E79B36A2A (Elevated Risk Level), 797C4446-5C73-484F-8E58-0CCA08D6DF6C (Moderate Risk Level), 75A4318B-94A2-4323-BA42-2CA6DB29AAFE (Minor Risk Level). This parameter applies to the Exchange, Teams, devices and Applications workloads.')]
+    [System.String[]] $SharedByIRMUserRisk
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specify if this rule should exist or not.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -333,7 +556,6 @@ class SCDLPComplianceRule : M365DSCResourceBase
     [SCDLPComplianceRule] Get()
     {
         $NotifyAllowOverrideValue = $null
-        $setHeaders = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [SCDLPComplianceRule]::new()
@@ -341,7 +563,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of DLPCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview DLP Compliance Rule with Name {$($this.Name)}"
 
         try
         {
@@ -360,7 +582,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
 
                 if ($null -eq $PolicyRule -or $PolicyRule.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "DLPComplianceRule $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview DLP Compliance Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -369,7 +591,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 $PolicyRule = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing DLPComplianceRule $($this.Name)"
+            Write-Verbose -Message "Found the Purview DLP Compliance Rule with Name {$($this.Name)}"
 
             # Cmdlet returns a string, but in order to properly validate valid values, we need to convert
             # to a String array
@@ -424,13 +646,10 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 $newAdvancedRule = $null
             }
 
-            if ($null -ne $PolicyRule.SetHeader)
+            $notifyUserTypeValue = $null
+            if ($null -ne $PolicyRule.NotifyUserType)
             {
-                $setHeaders = @()
-                foreach ($key in $PolicyRule.SetHeader.Keys)
-                {
-                    $setHeaders += "$($key):$($PolicyRule.SetHeader[$key])"
-                }
+                $notifyUserTypeValue = $PolicyRule.NotifyUserType.Replace(' ', '')
             }
 
             $fancyDoubleQuotes = '[\u201C\u201D]'
@@ -444,9 +663,9 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 Comment                                      = $PolicyRule.Comment
                 DisplayName                                  = $PolicyRule.DisplayName
                 AdvancedRule                                 = $newAdvancedRule
-                ContentContainsSensitiveInformation          = $this.ConvertToContainsSensitiveInformation($PolicyRule.ContentContainsSensitiveInformation)
+                ContentContainsSensitiveInformation          = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ContentContainsSensitiveInformation
                 EndpointDlpRestrictions                      = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($PolicyRule.EndpointDlpRestrictions)
-                ExceptIfContentContainsSensitiveInformation  = $this.ConvertToContainsSensitiveInformation($PolicyRule.ExceptIfContentContainsSensitiveInformation)
+                ExceptIfContentContainsSensitiveInformation  = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ExceptIfContentContainsSensitiveInformation
                 ContentPropertyContainsWords                 = $PolicyRule.ContentPropertyContainsWords
                 Disabled                                     = $PolicyRule.Disabled
                 Quarantine                                   = $PolicyRule.Quarantine
@@ -501,12 +720,66 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 SentToMemberOf                               = $PolicyRule.SentToMemberOf
                 DocumentContainsWords                        = $PolicyRule.DocumentContainsWords
                 ContentIsNotLabeled                          = $PolicyRule.ContentIsNotLabeled
-                SetHeader                                    = $setHeaders
+                SetHeader                                    = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.SetHeader)
                 AnyOfRecipientAddressContainsWords           = $anyOfRecipientAddressContainsWordsValue
                 AnyOfRecipientAddressMatchesPatterns         = $anyOfRecipientAddressMatchesPatternsValue
                 ExceptIfAnyOfRecipientAddressContainsWords   = $exceptIfAnyOfRecipientAddressContainsWordsValue
                 ContentExtensionMatchesWords                 = $contentExtensionMatchesWordsValue
                 ExceptIfContentExtensionMatchesWords         = $exceptIfContentExtensionMatchesWordsValue
+                DocumentMatchesPatterns                      = $PolicyRule.DocumentMatchesPatterns
+                ExceptIfDocumentContainsWords                = $PolicyRule.ExceptIfDocumentContainsWords
+                ExceptIfDocumentMatchesPatterns              = $PolicyRule.ExceptIfDocumentMatchesPatterns
+                DocumentSizeOver                             = $PolicyRule.DocumentSizeOver
+                ExceptIfDocumentSizeOver                     = $PolicyRule.ExceptIfDocumentSizeOver
+                MessageSizeOver                              = $PolicyRule.MessageSizeOver
+                ExceptIfMessageSizeOver                      = $PolicyRule.ExceptIfMessageSizeOver
+                ExceptIfAccessScope                          = $PolicyRule.ExceptIfAccessScope
+                NonBifurcatingAccessScope                    = $PolicyRule.NonBifurcatingAccessScope
+                From                                         = $PolicyRule.From
+                ExceptIfFrom                                 = $PolicyRule.ExceptIfFrom
+                FromMemberOf                                 = $PolicyRule.FromMemberOf
+                ExceptIfFromMemberOf                         = $PolicyRule.ExceptIfFromMemberOf
+                ExceptIfSentToMemberOf                       = $PolicyRule.ExceptIfSentToMemberOf
+                SentTo                                       = $PolicyRule.SentTo
+                SenderDomainIs                               = $PolicyRule.SenderDomainIs
+                SenderIPRanges                               = $PolicyRule.SenderIPRanges
+                SenderAddressLocation                        = $PolicyRule.SenderAddressLocation
+                HeaderContainsWords                          = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.HeaderContainsWords)
+                ExceptIfHeaderContainsWords                  = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.ExceptIfHeaderContainsWords)
+                HeaderMatchesPatterns                        = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.HeaderMatchesPatterns)
+                ExceptIfHeaderMatchesPatterns                = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.ExceptIfHeaderMatchesPatterns)
+                RecipientADAttributeContainsWords            = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.RecipientADAttributeContainsWords)
+                ExceptIfRecipientADAttributeContainsWords    = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.ExceptIfRecipientADAttributeContainsWords)
+                RecipientADAttributeMatchesPatterns          = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.RecipientADAttributeMatchesPatterns)
+                ExceptIfRecipientADAttributeMatchesPatterns  = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.ExceptIfRecipientADAttributeMatchesPatterns)
+                SenderADAttributeContainsWords               = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.SenderADAttributeContainsWords)
+                ExceptIfSenderADAttributeContainsWords       = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.ExceptIfSenderADAttributeContainsWords)
+                SenderADAttributeMatchesPatterns             = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.SenderADAttributeMatchesPatterns)
+                ExceptIfSenderADAttributeMatchesPatterns     = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.ExceptIfSenderADAttributeMatchesPatterns)
+                UnscannableDocumentExtensionIs               = $PolicyRule.UnscannableDocumentExtensionIs
+                ExceptIfUnscannableDocumentExtensionIs       = $PolicyRule.ExceptIfUnscannableDocumentExtensionIs
+                WithImportance                               = $PolicyRule.WithImportance
+                ExceptIfWithImportance                       = $PolicyRule.ExceptIfWithImportance
+                EvaluateRulePerComponent                     = $PolicyRule.EvaluateRulePerComponent
+                EncryptRMSTemplate                           = $PolicyRule.EncryptRMSTemplate
+                PrependSubject                               = $PolicyRule.PrependSubject
+                RedirectMessageTo                            = $PolicyRule.RedirectMessageTo
+                RemoveHeader                                 = $PolicyRule.RemoveHeader
+                NotifyEmailCustomSubject                     = $PolicyRule.NotifyEmailCustomSubject
+                NotifyPolicyTipCustomTextTranslations        = $PolicyRule.NotifyPolicyTipCustomTextTranslations
+                NotifyPolicyTipDisplayOption                 = $PolicyRule.NotifyPolicyTipDisplayOption
+                NotifyPolicyTipUrl                           = $PolicyRule.NotifyPolicyTipUrl
+                NotifyUserType                               = $notifyUserTypeValue
+                AddRecipients                                = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.AddRecipients, @('AddManagerAsRecipientType', 'AddToRecipients', 'BlindCopyTo', 'CopyTo'))
+                ApplyBrandingTemplate                        = $PolicyRule.ApplyBrandingTemplate
+                ApplyHtmlDisclaimer                          = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.ApplyHtmlDisclaimer, @('FallbackAction', 'Location', 'Text'))
+                EnforcePortalAccess                          = $PolicyRule.EnforcePortalAccess
+                Moderate                                     = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.Moderate, @('ModerateMessageByManager', 'ModerateMessageByUser'))
+                ModifySubject                                = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.ModifySubject, @('Patterns', 'ReplaceStrategy', 'SubjectText'))
+                RestrictAccess                               = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($PolicyRule.RestrictAccess)
+                RestrictWebGrounding                         = $PolicyRule.RestrictWebGrounding
+                DocumentCreatedBy                            = $PolicyRule.DocumentCreatedBy
+                SharedByIRMUserRisk                          = $PolicyRule.SharedByIRMUserRisk
             }
 
             $paramsToRemove = @()
@@ -549,7 +822,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of DLPComplianceRule for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview DLP Compliance Rule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -565,142 +838,90 @@ class SCDLPComplianceRule : M365DSCResourceBase
             $boundParameters.AdvancedRule = [SCDLPComplianceRule]::FormatJson(($newAdvancedRule | ConvertTo-Json -Depth 32))
         }
 
+        $keyValueProperties = @(
+            'SetHeader'
+            'HeaderContainsWords'
+            'ExceptIfHeaderContainsWords'
+            'HeaderMatchesPatterns'
+            'ExceptIfHeaderMatchesPatterns'
+            'RecipientADAttributeContainsWords'
+            'ExceptIfRecipientADAttributeContainsWords'
+            'RecipientADAttributeMatchesPatterns'
+            'ExceptIfRecipientADAttributeMatchesPatterns'
+            'SenderADAttributeContainsWords'
+            'ExceptIfSenderADAttributeContainsWords'
+            'SenderADAttributeMatchesPatterns'
+            'ExceptIfSenderADAttributeMatchesPatterns'
+        )
+        foreach ($propertyName in $keyValueProperties)
+        {
+            if ($null -ne $boundParameters[$propertyName])
+            {
+                $boundParameters[$propertyName] = [SCDLPComplianceRule]::ConvertToKeyValueTable($boundParameters[$propertyName])
+            }
+        }
+
+        foreach ($propertyName in @('AddRecipients', 'ApplyHtmlDisclaimer', 'Moderate', 'ModifySubject'))
+        {
+            if ($null -ne $boundParameters[$propertyName])
+            {
+                $boundParameters[$propertyName] = [SCDLPComplianceRule]::ConvertToActionTable($this.$propertyName)
+            }
+        }
+
+        if ($null -ne $boundParameters.RestrictAccess)
+        {
+            $restrictAccessValue = @()
+            foreach ($restriction in $this.RestrictAccess)
+            {
+                $restrictAccessValue += @{
+                    setting = $restriction.Setting
+                    value   = $restriction.Value
+                }
+            }
+            $boundParameters.RestrictAccess = $restrictAccessValue
+        }
+
+        foreach ($propertyName in @('ContentContainsSensitiveInformation', 'ExceptIfContentContainsSensitiveInformation'))
+        {
+            if ($null -ne $boundParameters[$propertyName])
+            {
+                $boundParameters[$propertyName] = [SCDLPComplianceRule]::ConvertToSensitiveInformationParameter($boundParameters[$propertyName])
+            }
+        }
+
+        if ($null -ne $boundParameters.ContentContainsSensitiveInformation)
+        {
+            $boundParameters.Remove('AdvancedRule')
+        }
+
+        if ($null -ne $boundParameters.EndpointDlpRestrictions)
+        {
+            $boundParameters.EndpointDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($boundParameters.EndpointDlpRestrictions)
+        }
+
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} doesn't exists but need to. Creating Rule."
-            $createParameters = $boundParameters
-            $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $createParameters
-            if ($null -ne $CreationParams.ContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $CreationParams.ContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $CreationParams.ContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $CreationParams.ExceptIfContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $CreationParams.ExceptIfContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $CreationParams.ExceptIfContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $CreationParams.ContentContainsSensitiveInformation)
-            {
-                $CreationParams.Remove('AdvancedRule')
-            }
-
-            if ($null -ne $CreationParams.EndpointDlpRestrictions)
-            {
-                $CreationParams.EndpointDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($CreationParams.EndpointDlpRestrictions)
-            }
-
-            if ($null -ne $CreationParams.SetHeader)
-            {
-                $setHeaders = @{}
-                foreach ($header in $CreationParams.SetHeader)
-                {
-                    $key, $value = $header -split ':'
-                    $setHeaders[$key] = $value
-                }
-                $CreationParams.Remove('SetHeader') | Out-Null
-                $CreationParams.Add('SetHeader', $setHeaders)
-            }
-
+            Write-Verbose -Message "Creating the Purview DLP Compliance Rule with Name {$($this.Name)}"
+            $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $boundParameters
             Write-Verbose -Message "Calling New-DLPComplianceRule with Values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             New-DLPComplianceRule @CreationParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Present')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} already exists and needs to get updated. Updating Rule."
-            $updateParameters = $boundParameters
-            $UpdateParams = Remove-M365DSCAuthenticationParameter -BoundParameters $updateParameters
-
-            if ($null -ne $UpdateParams.ContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $UpdateParams.ContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $UpdateParams.ContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $UpdateParams.ExceptIfContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $UpdateParams.ExceptIfContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $UpdateParams.ExceptIfContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $UpdateParams.ContentContainsSensitiveInformation)
-            {
-                $UpdateParams.Remove('AdvancedRule')
-            }
-
-            if ($null -ne $UpdateParams.EndpointDlpRestrictions)
-            {
-                $UpdateParams.EndpointDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($UpdateParams.EndpointDlpRestrictions)
-            }
-
-            if ($null -ne $UpdateParams.SetHeader)
-            {
-                $setHeaders = @{}
-                foreach ($header in $UpdateParams.SetHeader)
-                {
-                    $key, $value = $header -split ':'
-                    $setHeaders[$key] = $value
-                }
-                $UpdateParams.Remove('SetHeader') | Out-Null
-                $UpdateParams.Add('SetHeader', $setHeaders)
-            }
+            Write-Verbose -Message "Updating the Purview DLP Compliance Rule with Name {$($this.Name)}"
+            $UpdateParams = Remove-M365DSCAuthenticationParameter -BoundParameters $boundParameters
 
             $UpdateParams.Remove('Name') | Out-Null
             $UpdateParams.Remove('Policy') | Out-Null
             $UpdateParams.Add('Identity', $this.Name)
 
-            Write-Verbose "Updating Rule with values: $(Convert-M365DscHashtableToString -Hashtable $UpdateParams)"
+            Write-Verbose -Message "Updating Rule with values: $(Convert-M365DscHashtableToString -Hashtable $UpdateParams)"
             Set-DLPComplianceRule @UpdateParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentRule.Ensure -eq 'Present')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} already exists but shouldn't. Deleting Rule."
+            Write-Verbose -Message "Removing the Purview DLP Compliance Rule with Name {$($this.Name)}"
             Remove-DLPComplianceRule -Identity $CurrentRule.Name -Confirm:$false
         }
     }
@@ -715,6 +936,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
         return @{
             CompareRules = @(
                 @{ Type = 'CustomCompare'; Name = 'SCDLPComplianceRule' }
+                @{ Type = 'Normalize'; Paths = @('DocumentSizeOver', 'ExceptIfDocumentSizeOver', 'MessageSizeOver', 'ExceptIfMessageSizeOver'); Using = 'FormatSize' }
             )
         }
     }
@@ -758,104 +980,25 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 $this.ExportedInstance = $rule
                 $Results = $this.GetForExport(@{ Name = $rule.name; Policy = $rule.ParentPolicyName })
 
-                if ($null -ne $Results.ContentContainsSensitiveInformation)
+                # Purview ignores single conditions when AdvancedRule is specified
+                if ($null -eq $Results.ContentContainsSensitiveInformation)
                 {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'ContentContainsSensitiveInformation'
-                            CimInstanceName = 'SCDLPContainsSensitiveInformation'
-                        },
-                        @{
-                            Name            = 'Groups'
-                            CimInstanceName = 'SCDLPContainsSensitiveInformationGroup'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'SensitiveInformation'
-                            CimInstanceName = 'SCDLPSensitiveInformation'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'Labels'
-                            CimInstanceName = 'SCDLPLabel'
-                            IsArray         = $true
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ContentContainsSensitiveInformation `
-                        -CIMInstanceName 'SCDLPContainsSensitiveInformation' `
-                        -ComplexTypeMapping $complexTypeMapping
-                    if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
+                    foreach ($match in [regex]::Matches($rule.AdvancedRule, '"ConditionName":\s*"(\w+)"'))
                     {
-                        $Results.ContentContainsSensitiveInformation = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ContentContainsSensitiveInformation') | Out-Null
+                        $conditionName = $match.Groups[1].Value
+                        $Results.Remove($conditionName) | Out-Null
+                        $Results.Remove("ExceptIf$conditionName") | Out-Null
                     }
                 }
 
-                if ($null -ne $Results.ExceptIfContentContainsSensitiveInformation)
-                {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'ExceptIfContentContainsSensitiveInformation'
-                            CimInstanceName = 'SCDLPContainsSensitiveInformation'
-                        },
-                        @{
-                            Name            = 'Groups'
-                            CimInstanceName = 'SCDLPContainsSensitiveInformationGroup'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'SensitiveInformation'
-                            CimInstanceName = 'SCDLPSensitiveInformation'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'Labels'
-                            CimInstanceName = 'SCDLPLabel'
-                            IsArray         = $true
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExceptIfContentContainsSensitiveInformation `
-                        -CIMInstanceName 'SCDLPContainsSensitiveInformation' `
-                        -ComplexTypeMapping $complexTypeMapping
-                    if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.ExceptIfContentContainsSensitiveInformation = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExceptIfContentContainsSensitiveInformation') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.EndpointDlpRestrictions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EndpointDlpRestrictions `
-                        -CIMInstanceName 'SCDLPEndpointDlpRestriction' `
-                        -IsArray
-                    if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.EndpointDlpRestrictions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EndpointDlpRestrictions') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ContentContainsSensitiveInformation', 'EndpointDlpRestrictions', 'ExceptIfContentContainsSensitiveInformation') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)
@@ -958,78 +1101,6 @@ class SCDLPComplianceRule : M365DSCResourceBase
         return $Condition
     }
 
-    hidden [System.Collections.Hashtable] ConvertToContainsSensitiveInformation([System.Object] $SensitiveInformation)
-    {
-        if ($null -eq $SensitiveInformation)
-        {
-            return $null
-        }
-
-        if ($null -ne $SensitiveInformation.groups)
-        {
-            $shapedGroups = @()
-            foreach ($group in $SensitiveInformation.groups)
-            {
-                $shapedGroup = @{}
-                foreach ($key in $group.Keys)
-                {
-                    $shapedGroup[$key] = $group[$key]
-                }
-
-                $shapedTypes = @()
-                foreach ($sensitiveType in $group.sensitivetypes)
-                {
-                    $shapedType = @{}
-                    foreach ($key in $sensitiveType.Keys)
-                    {
-                        if ($key -in @('confidencelevel', 'rulePackId'))
-                        {
-                            continue
-                        }
-                        $shapedType[$key] = $sensitiveType[$key]
-                    }
-                    $shapedTypes += $shapedType
-                }
-
-                $null = $shapedGroup.Remove('sensitivetypes')
-                if ($shapedTypes.Count -gt 0)
-                {
-                    $shapedGroup.SensitiveInformation = [array]$shapedTypes
-                }
-                $shapedGroups += $shapedGroup
-            }
-
-            return @{
-                Groups   = [array]$shapedGroups
-                Operator = $SensitiveInformation.operator
-            }
-        }
-
-        $shapedInformation = @()
-        foreach ($item in $SensitiveInformation)
-        {
-            $shapedItem = @{}
-            foreach ($key in $item.Keys)
-            {
-                if ($key -in @('confidencelevel', 'rulePackId'))
-                {
-                    continue
-                }
-                $shapedItem[$key] = $item[$key]
-            }
-            $shapedInformation += $shapedItem
-        }
-
-        if ($shapedInformation.Count -eq 0)
-        {
-            return $null
-        }
-
-        return @{
-            SensitiveInformation = [array]$shapedInformation
-        }
-    }
-
     hidden static [System.Object[]] GetSCDLPSensitiveInformationGroups([System.Object[]] $SensitiveInformationGroups)
     {
         $returnValue = @()
@@ -1052,77 +1123,11 @@ class SCDLPComplianceRule : M365DSCResourceBase
             $sits = @()
             foreach ($item in $group.SensitiveInformation)
             {
-                $sit = @{
-                    name = $item.name
-                }
-
-                if ($null -ne $item.id)
-                {
-                    $sit.Add('id', $item.id)
-                }
-
-                if ($null -ne $item.maxconfidence)
-                {
-                    $sit.Add('maxconfidence', $item.maxconfidence)
-                }
-
-                if ($null -ne $item.minconfidence)
-                {
-                    $sit.Add('minconfidence', $item.minconfidence)
-                }
-
-                if ($null -ne $item.classifiertype)
-                {
-                    $sit.Add('classifiertype', $item.classifiertype)
-                }
-
-                if ($null -ne $item.mincount)
-                {
-                    $sit.Add('mincount', $item.mincount)
-                }
-
-                if ($null -ne $item.maxcount)
-                {
-                    $sit.Add('maxcount', $item.maxcount)
-                }
-                $sits += $sit
+                $sits += [SCDLPComplianceRule]::GetSensitiveInformationType($item)
             }
             foreach ($item in $group.SensitiveTypes)
             {
-                $sit = @{
-                    name = $item.name
-                }
-
-                if ($null -ne $item.id)
-                {
-                    $sit.Add('id', $item.id)
-                }
-
-                if ($null -ne $item.maxconfidence)
-                {
-                    $sit.Add('maxconfidence', $item.maxconfidence)
-                }
-
-                if ($null -ne $item.minconfidence)
-                {
-                    $sit.Add('minconfidence', $item.minconfidence)
-                }
-
-                if ($null -ne $item.classifiertype)
-                {
-                    $sit.Add('classifiertype', $item.classifiertype)
-                }
-
-                if ($null -ne $item.mincount)
-                {
-                    $sit.Add('mincount', $item.mincount)
-                }
-
-                if ($null -ne $item.maxcount)
-                {
-                    $sit.Add('maxcount', $item.maxcount)
-                }
-                $sits += $sit
+                $sits += [SCDLPComplianceRule]::GetSensitiveInformationType($item)
             }
             if ($sits.Length -gt 0)
             {
@@ -1155,6 +1160,74 @@ class SCDLPComplianceRule : M365DSCResourceBase
         $result.Add('groups', $groups)
         $returnValue += $result
         return $returnValue
+    }
+
+    hidden static [System.String[]] ConvertFromKeyValueTable([System.Object] $Table)
+    {
+        if ($null -eq $Table)
+        {
+            return $null
+        }
+
+        $entries = @()
+        foreach ($key in $Table.Keys)
+        {
+            $entries += "$($key):$($Table[$key])"
+        }
+
+        return $entries
+    }
+
+    hidden static [System.Collections.Hashtable] ConvertToKeyValueTable([System.String[]] $Entries)
+    {
+        $table = @{}
+        foreach ($entry in $Entries)
+        {
+            $key, $value = $entry -split ':', 2
+            $table[$key] = $value
+        }
+
+        return $table
+    }
+
+    hidden static [System.Collections.Hashtable] ConvertFromActionTable([System.Object] $Action, [System.String[]] $PropertyNames)
+    {
+        if ($null -eq $Action)
+        {
+            return $null
+        }
+
+        $values = @{}
+        foreach ($propertyName in $PropertyNames)
+        {
+            $values[$propertyName] = $Action[$propertyName]
+            if ($propertyName -in @('AddToRecipients', 'BlindCopyTo', 'CopyTo', 'ModerateMessageByUser'))
+            {
+                $values[$propertyName] = @($Action[$propertyName] -split ',' -ne '')
+            }
+        }
+
+        return $values
+    }
+
+    hidden static [System.Collections.Hashtable] ConvertToActionTable([System.Object] $Action)
+    {
+        $values = @{}
+        foreach ($property in $Action.PSObject.Properties)
+        {
+            if ([System.String]::IsNullOrEmpty($property.Value))
+            {
+                continue
+            }
+
+            $values[$property.Name] = $property.Value
+            if ($property.Name -in @('AddToRecipients', 'BlindCopyTo', 'CopyTo', 'ModerateMessageByUser'))
+            {
+                $values[$property.Name] = $property.Value -join ','
+            }
+        }
+
+        return $values
     }
 
     hidden static [System.String] FormatJson([System.String] $json)
@@ -1213,42 +1286,44 @@ class SCDLPComplianceRule : M365DSCResourceBase
 
         foreach ($item in $SensitiveInformationItems.SensitiveInformation)
         {
-            $result = @{
-                name = $item.name
-            }
-
-            if ($null -ne $item.id)
-            {
-                $result.Add('id', $item.id)
-            }
-
-            if ($null -ne $item.maxconfidence)
-            {
-                $result.Add('maxconfidence', $item.maxconfidence)
-            }
-
-            if ($null -ne $item.minconfidence)
-            {
-                $result.Add('minconfidence', $item.minconfidence)
-            }
-
-            if ($null -ne $item.classifiertype)
-            {
-                $result.Add('classifiertype', $item.classifiertype)
-            }
-
-            if ($null -ne $item.mincount)
-            {
-                $result.Add('mincount', $item.mincount)
-            }
-
-            if ($null -ne $item.maxcount)
-            {
-                $result.Add('maxcount', $item.maxcount)
-            }
-            $returnValue += $result
+            $returnValue += [SCDLPComplianceRule]::GetSensitiveInformationType($item)
         }
         return $returnValue
+    }
+
+    hidden static [System.Collections.Hashtable] GetSensitiveInformationType([System.Object] $Item)
+    {
+        $sensitiveInformationType = @{
+            name = $Item.name
+        }
+        foreach ($propertyName in @('id', 'maxconfidence', 'minconfidence', 'classifiertype', 'mincount', 'maxcount'))
+        {
+            if ($null -ne $Item.$propertyName)
+            {
+                $sensitiveInformationType.Add($propertyName, $Item.$propertyName)
+            }
+        }
+
+        return $sensitiveInformationType
+    }
+
+    # Returns the sensitive information in the format of the rule cmdlets.
+    hidden static [System.Object[]] ConvertToSensitiveInformationParameter([System.Object[]] $SensitiveInformation)
+    {
+        $values = @()
+        foreach ($item in $SensitiveInformation)
+        {
+            if ($null -ne $item.groups)
+            {
+                $values += [SCDLPComplianceRule]::GetSCDLPSensitiveInformationGroups($item)
+            }
+            else
+            {
+                $values += [SCDLPComplianceRule]::GetSCDLPSensitiveInformation($item)
+            }
+        }
+
+        return $values
     }
 }
 
@@ -1347,4 +1422,80 @@ class MSFT_SCDLPLabel
     [DscProperty()]
     [System.ComponentModel.Description('Type of the Sensitive Information label')]
     [System.String] $type
+}
+
+class MSFT_SCDLPAddRecipients
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('Adds the sender''s manager as the specified recipient type.')]
+    [ValidateSet('To', 'Cc', 'Bcc')]
+    [System.String] $AddManagerAsRecipientType
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The email addresses to add to the To field.')]
+    [System.String[]] $AddToRecipients
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The email addresses to add to the Bcc field.')]
+    [System.String[]] $BlindCopyTo
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The email addresses to add to the Cc field.')]
+    [System.String[]] $CopyTo
+}
+
+class MSFT_SCDLPHtmlDisclaimer
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies what to do if the HTML disclaimer can''t be added to a message.')]
+    [ValidateSet('Wrap', 'Ignore', 'Reject')]
+    [System.String] $FallbackAction
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies where to insert the HTML disclaimer text in the body of messages.')]
+    [ValidateSet('Append', 'Prepend')]
+    [System.String] $Location
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies the disclaimer text to add. Disclaimer text can include HTML tags and inline cascading style sheet (CSS) tags. You can add images using the IMG tag.')]
+    [System.String] $Text
+}
+
+class MSFT_SCDLPModerate
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('Sends the message to the sender''s manager for moderation.')]
+    [System.Nullable[System.Boolean]] $ModerateMessageByManager
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The email addresses of the moderators.')]
+    [System.String[]] $ModerateMessageByUser
+}
+
+class MSFT_SCDLPModifySubject
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The regular expressions to find in the subject. The maximum individual regular expression length is 128 characters. The maximum number of regular expressions is 10.')]
+    [System.String[]] $Patterns
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies whether the SubjectText value replaces the regular expression matches or is inserted at the beginning or the end of the subject.')]
+    [ValidateSet('Replace', 'Append', 'Prepend')]
+    [System.String] $ReplaceStrategy
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The text to insert into the subject.')]
+    [System.String] $SubjectText
+}
+
+class MSFT_SCDLPRestrictAccess
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The activity to restrict, for example UploadText.')]
+    [System.String] $Setting
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The restriction to apply to the activity.')]
+    [ValidateSet('Audit', 'Block', 'None', 'Warn')]
+    [System.String] $Value
 }

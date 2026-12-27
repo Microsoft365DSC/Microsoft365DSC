@@ -151,6 +151,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'TeamsUser' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+
+                Mock -CommandName Get-TeamUser -MockWith {
+                    throw 'Forbidden'
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'TeamsUser' -Property $testParams).Get() } | Should -Throw -ExpectedMessage 'Forbidden'
             }
 
             It 'Should return false from the Test method' {

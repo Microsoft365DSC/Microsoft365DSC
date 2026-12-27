@@ -141,12 +141,13 @@ namespace Microsoft365DSC.Compare
     {
         private readonly Dictionary<string, ParameterDefinition> _parameters;
 
-        private ClassDefinition(string className, Dictionary<string, ParameterDefinition> parameters, List<string> parameterNames, MandatoryParameters mandatory)
+        private ClassDefinition(string className, Dictionary<string, ParameterDefinition> parameters, List<string> parameterNames, MandatoryParameters mandatory, List<string> pairingKeys)
         {
             ClassName = className;
             _parameters = parameters;
             ParameterNames = parameterNames;
             Mandatory = mandatory;
+            PairingKeys = pairingKeys;
         }
 
         public string ClassName { get; }
@@ -154,6 +155,8 @@ namespace Microsoft365DSC.Compare
         public IReadOnlyList<string> ParameterNames { get; }
 
         public MandatoryParameters Mandatory { get; }
+
+        public List<string> PairingKeys { get; }
 
         public bool TryGetParameter(string name, out ParameterDefinition parameter)
         {
@@ -165,6 +168,7 @@ namespace Microsoft365DSC.Compare
             Dictionary<string, ParameterDefinition> parameters = new(StringComparer.OrdinalIgnoreCase);
             List<string> parameterNames = [];
             List<string> mandatory = [];
+            List<string> pairingKeys = [];
 
             if (MemberAccessor.TryGetMember(entry, "Parameters", out object? declared))
             {
@@ -190,11 +194,15 @@ namespace Microsoft365DSC.Compare
                     if (definition.IsKey || definition.IsRequired)
                     {
                         mandatory.Add(name!);
+                        if (!definition.IsComplex && !definition.IsArray)
+                        {
+                            pairingKeys.Add(name!);
+                        }
                     }
                 }
             }
 
-            return new ClassDefinition(className, parameters, parameterNames, new MandatoryParameters(mandatory));
+            return new ClassDefinition(className, parameters, parameterNames, new MandatoryParameters(mandatory), pairingKeys);
         }
     }
 
@@ -212,6 +220,7 @@ namespace Microsoft365DSC.Compare
             IsRequired = string.Equals(option, "Required", StringComparison.OrdinalIgnoreCase);
             IsCredential = string.Equals(cimType, "PSCredential", StringComparison.OrdinalIgnoreCase);
             IsComplex = cimType?.IndexOf(ComplexTypeMarker, StringComparison.OrdinalIgnoreCase) > -1;
+            IsArray = cimType?.EndsWith(ArraySuffix, StringComparison.Ordinal) == true;
             ElementClassName = cimType?.Replace(ArraySuffix, string.Empty) ?? string.Empty;
         }
 
@@ -228,6 +237,8 @@ namespace Microsoft365DSC.Compare
         public bool IsCredential { get; }
 
         public bool IsComplex { get; }
+
+        public bool IsArray { get; }
 
         public string ElementClassName { get; }
     }

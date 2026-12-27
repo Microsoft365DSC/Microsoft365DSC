@@ -101,7 +101,7 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Authentication Policy configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -119,7 +119,7 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
                 $AuthenticationPolicy = Get-AuthenticationPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $AuthenticationPolicy)
                 {
-                    Write-Verbose -Message "Authentication Policy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -145,7 +145,7 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
                 Ensure                             = 'Present'
             }
 
-            Write-Verbose -Message "Found Authentication Policy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
             return $this.AsResult($result)
         }
         catch
@@ -164,7 +164,7 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Authentication Policy configuration for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
 
         $currentAuthenticationPolicyConfig = $this.Get().ToHashtable()
 
@@ -192,20 +192,20 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
         # CASE: Authentication Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentAuthenticationPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Authentication Policy '$($this.Identity)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
             New-AuthenticationPolicy -Name $this.Identity @NewAuthenticationPolicyParams | Out-Null
         }
         # CASE: Authentication Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentAuthenticationPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Authentication Policy '$($this.Identity)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
             Remove-AuthenticationPolicy -Identity $this.Identity -Confirm:$false
         }
         # CASE: Authentication Policy exists and it should, but has different values than the desired one
         # Policy cannot be changed so it must be deleted and re-created again
         elseif ($this.Ensure -eq 'Present' -and $currentAuthenticationPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Authentication Policy '$($this.Identity)' exists. Updating settings."
+            Write-Verbose -Message "Updating the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
             Remove-AuthenticationPolicy -Identity $this.Identity -Confirm:$false
             New-AuthenticationPolicy -Name $this.Identity @NewAuthenticationPolicyParams | Out-Null
         }

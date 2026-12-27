@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCResourceBase
+class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Identity of the account protection local administrator password solution policy.')]
@@ -162,7 +162,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Account Protection LAPS Policy with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -190,8 +190,6 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Account Protection LAPS Policy with Id {$($this.Identity)} was found"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -214,11 +212,11 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "No Account Protection LAPS Policy with Name {$($this.DisplayName)} was found"
+                Write-Verbose -Message "Could not find the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $policy.Id
-            Write-Verbose "Found Account Protection LAPS Policy with Id {$($resolvedId)} and Name {$($policy.Name)}"
+            Write-Verbose -Message "Found the Intune Account Protection Local Administrator Password Solution Policy with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             if ($null -eq $settings)
             {
@@ -246,15 +244,8 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
                 $returnHashtable.AdPasswordEncryptionEnabled = [bool]::Parse($returnHashtable.AdPasswordEncryptionEnabled)
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $policy
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $policy.Id
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -IncludeDeviceFilter $true -Assignments $assignmentsValues
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $policy.Id
             }
             $returnHashtable.Add('Assignments', $assignmentResult)
 
@@ -278,6 +269,8 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
+
         #Ensure the proper dependencies are installed in the current environment.
         #Confirm-M365DSCDependencies
 
@@ -300,7 +293,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Account Protection LAPS Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -330,7 +323,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Account Protection LAPS Policy {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('Identity') | Out-Null
 
@@ -362,7 +355,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Account Protection LAPS Policy {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }
@@ -372,110 +365,9 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCR
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-
-        try
-        {
-            $policyTemplateID = 'adc46e5a-f4aa-4ff6-aeff-4f27bc525796_1'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$policies = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
-
-                $params = @{
-                    Identity    = $policy.Id
-                    DisplayName = $policy.Name
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Unable to perform redirect as Location Header is not set in response*' -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune." -CommitWrite
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return $this.GetSettingsCatalogPolicies('adc46e5a-f4aa-4ff6-aeff-4f27bc525796_1')
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

@@ -86,7 +86,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy Fido2 with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy FIDO2 with Id {$($this.Id)}"
 
         try
         {
@@ -108,7 +108,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Authentication Method Policy Fido2 with id {$($this.id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy FIDO2 with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -117,104 +117,17 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Authentication Method Policy Fido2 with Id {$($resolvedId)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy FIDO2 with Id {$($this.Id)}"
 
             #region resource generator code
-            Write-Verbose 'Processing KeyRestrictions'
-            $complexKeyRestrictions = [ordered]@{}
-            $complexKeyRestrictions.Add('AaGuids', $getValue.keyRestrictions.aaGuids)
-            if ($null -ne $getValue.keyRestrictions.enforcementType)
-            {
-                $complexKeyRestrictions.Add('EnforcementType', $getValue.keyRestrictions.enforcementType)
-            }
-            $complexKeyRestrictions.Add('IsEnforced', $getValue.keyRestrictions.isEnforced)
-            if ($complexKeyRestrictions.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexKeyRestrictions = $null
-            }
-
-            Write-Verbose 'Processing ExcludeTargets'
-            $complexExcludeTargets = @()
-            foreach ($currentExcludeTargets in $getValue.excludeTargets)
-            {
-                $myExcludeTargets = [ordered]@{}
-                if ($currentExcludeTargets.id -ne 'all_users')
-                {
-                    $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentExcludeTargets.id
-                    if ($null -eq $myExcludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myExcludeTargets.Add('Id', $currentExcludeTargets.id)
-                }
-
-                if ($null -ne $currentExcludeTargets.targetType)
-                {
-                    $myExcludeTargets.Add('TargetType', $currentExcludeTargets.targetType)
-                }
-
-                if ($null -ne $currentExcludeTargets.isRegistrationRequired)
-                {
-                    $myExcludeTargets.Add('IsRegistrationRequired', [System.Convert]::ToBoolean($currentExcludeTargets.isRegistrationRequired))
-                }
-
-                if ($null -ne $currentExcludeTargets.allowedPasskeyProfiles)
-                {
-                    $myExcludeTargets.Add('AllowedPasskeyProfiles', [string[]]$currentExcludeTargets.allowedPasskeyProfiles)
-                }
-
-                if ($myExcludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExcludeTargets += $myExcludeTargets
-                }
-            }
+            Write-Verbose -Message 'Processing ExcludeTargets'
+            $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.excludeTargets -AdditionalProperties @('IsRegistrationRequired', 'AllowedPasskeyProfiles')
             #endregion
 
-            Write-Verbose 'Processing IncludeTargets'
-            $complexIncludeTargets = @()
-            foreach ($currentIncludeTargets in $getValue.includeTargets)
-            {
-                $myIncludeTargets = [ordered]@{}
-                if ($currentIncludeTargets.id -ne 'all_users')
-                {
-                    $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentIncludeTargets.id
-                    if ($null -eq $myIncludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myIncludeTargets.Add('Id', $myIncludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myIncludeTargets.Add('Id', $currentIncludeTargets.id)
-                }
+            Write-Verbose -Message 'Processing IncludeTargets'
+            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets -AdditionalProperties @('IsRegistrationRequired', 'AllowedPasskeyProfiles')
 
-                if ($null -ne $currentIncludeTargets.targetType)
-                {
-                    $myIncludeTargets.Add('TargetType', $currentIncludeTargets.targetType)
-                }
-
-                if ($null -ne $currentIncludeTargets.isRegistrationRequired)
-                {
-                    $myIncludeTargets.Add('IsRegistrationRequired', [System.Convert]::ToBoolean($currentIncludeTargets.isRegistrationRequired))
-                }
-
-                if ($null -ne $currentIncludeTargets.allowedPasskeyProfiles)
-                {
-                    $myIncludeTargets.Add('AllowedPasskeyProfiles', [string[]]$currentIncludeTargets.allowedPasskeyProfiles)
-                }
-
-                if ($myIncludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexIncludeTargets += $myIncludeTargets
-                }
-            }
-
-            Write-Verbose 'Processing Passkey profiles'
+            Write-Verbose -Message 'Processing Passkey profiles'
             $complexPasskeyProfiles = @()
             foreach ($currentPasskeyProfiles in $getValue.passkeyProfiles){
                 $myPasskeyProfiles = @{}
@@ -258,7 +171,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
                 #region resource generator code
                 IsAttestationEnforced            = $getValue.isAttestationEnforced
                 IsSelfServiceRegistrationAllowed = $getValue.isSelfServiceRegistrationAllowed
-                KeyRestrictions                  = $complexKeyRestrictions
+                KeyRestrictions                  = $this.GetComplexValue($getValue, 'KeyRestrictions')
                 ExcludeTargets                   = $complexExcludeTargets
                 IncludeTargets                   = $complexIncludeTargets
                 PasskeyProfiles                  = $complexPasskeyProfiles
@@ -286,7 +199,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy Fido2 with Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy FIDO2 with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -301,8 +214,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
 
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
 
             if ($updateParameters.ContainsKey('PasskeyProfiles'))
             {
@@ -326,7 +238,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy Fido2 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy FIDO2 with Id {$($this.Id)}"
             #region resource generator code
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $currentInstance.Id
             #endregion
@@ -376,8 +288,7 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     Id     = $config.Id
                     Ensure = 'Present'
@@ -385,83 +296,14 @@ class AADAuthenticationMethodPolicyFido2 : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.KeyRestrictions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.KeyRestrictions `
-                        -CIMInstanceName 'MicrosoftGraphFido2KeyRestrictions'
-                    if (-Not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.KeyRestrictions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('KeyRestrictions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ExcludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExcludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyFido2ExcludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExcludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExcludeTargets') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.IncludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyFido2IncludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludeTargets') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.PasskeyProfiles)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'PasskeyProfiles'
-                            CimInstanceName = 'AADAuthenticationMethodPolicyFido2PasskeyProfile'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'KeyRestrictions'
-                            CimInstanceName = 'MicrosoftGraphFido2KeyRestrictions'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PasskeyProfiles `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyFido2PasskeyProfile' `
-                        -ComplexTypeMapping $complexMapping `
-                        -Whitespace ''
-                    if (-Not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PasskeyProfiles = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PasskeyProfiles') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('KeyRestrictions', 'ExcludeTargets', 'IncludeTargets', 'PasskeyProfiles') `
+                    -NoEscape $complexProperties `
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

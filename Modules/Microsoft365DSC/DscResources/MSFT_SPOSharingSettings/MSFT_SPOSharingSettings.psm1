@@ -288,7 +288,7 @@ class SPOSharingSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for SPO Sharing settings'
+        Write-Verbose -Message 'Getting configuration of the SharePoint Online Sharing Settings'
 
         try
         {
@@ -375,6 +375,7 @@ class SPOSharingSettings : M365DSCResourceBase
             {
                 $defaultLinkPermissionValue = $SPOSharingSettings.DefaultLinkPermission
             }
+            Write-Verbose -Message 'Found the SharePoint Online Sharing Settings'
             $results = @{
                 IsSingleInstance                                           = 'Yes'
                 AllowGuestUserShareToUsersNotInSiteCollection              = $SPOSharingSettings.AllowGuestUserShareToUsersNotInSiteCollection
@@ -457,7 +458,7 @@ class SPOSharingSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for SPO Sharing settings'
+        Write-Verbose -Message 'Setting configuration of the SharePoint Online Sharing Settings'
 
         Confirm-M365DSCDependencies
 

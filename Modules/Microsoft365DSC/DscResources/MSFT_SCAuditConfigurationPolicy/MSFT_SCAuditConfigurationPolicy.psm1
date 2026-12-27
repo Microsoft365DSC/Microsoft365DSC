@@ -50,7 +50,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SCAuditConfigurationPolicy for Workload {$($this.Workload)}"
+        Write-Verbose -Message "Getting configuration of the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
 
         try
         {
@@ -65,21 +65,12 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $PolicyObject = $null
                 Write-Verbose -Message "Current Workload = {$($this.Workload)}"
-
-                if ($this.Workload -eq 'OneDriveForBusiness')
-                {
-                    $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -Property Name -EQ 'a415dcce-19a0-4153-b137-eb6fd67995b5'
-                }
-                else
-                {
-                    $PolicyObject = Get-AuditConfigurationPolicy | Where-Object -Property Workload -EQ $this.Workload
-                }
+                $PolicyObject = $this.GetActivePolicy()
 
                 if ($null -eq $PolicyObject)
                 {
-                    Write-Verbose -Message "SCAuditConfigurationPolicy $($this.Workload) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -88,7 +79,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
                 $PolicyObject = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found existing SCAuditConfigurationPolicy $($this.Workload)"
+            Write-Verbose -Message "Found the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
             $result = @{
                 Ensure   = 'Present'
                 Workload = $this.Workload
@@ -112,7 +103,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SCAuditConfigurationPolicy for $($this.Workload)"
+        Write-Verbose -Message "Setting configuration of the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
 
         Confirm-M365DSCDependencies
 
@@ -122,36 +113,41 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
             $CreationParams = @{Workload = $this.Workload }
             New-AuditConfigurationPolicy @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose "SCAuditConfigurationPolicy already exists for Workload {$($this.Workload)}"
+            Write-Verbose -Message "Updating the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
             # If the Policy exists and it shouldn't, simply remove it;
-            Write-Verbose "Removing SCAuditConfigurationPolicy for Workload {$($this.Workload)}"
-            if ($this.Workload -eq 'OneDriveForBusiness')
-            {
-                $policy = Get-AuditConfigurationPolicy | Where-Object -Property Name -EQ 'a415dcce-19a0-4153-b137-eb6fd67995b5'
-            }
-            else
-            {
-                $policy = Get-AuditConfigurationPolicy | Where-Object -Property Workload -EQ $CurrentPolicy.Workload
-            }
+            Write-Verbose -Message "Removing the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
+            $policy = $this.GetActivePolicy()
 
             try
             {
-                Remove-AuditConfigurationPolicy -Identity $policy.Identity -ErrorAction Stop
+                Remove-AuditConfigurationPolicy -Identity $policy.Identity -Confirm:$false -ErrorAction Stop
             }
             catch
             {
-                Write-Verbose -Message "Policy for $($this.Workload) is already in the process of being deleted."
                 $this.LogError($_, "Error removing the audit configuration policy for $($this.Workload)")
+
+                throw
             }
         }
+    }
+
+    hidden [System.Object] GetActivePolicy()
+    {
+        $policies = Get-AuditConfigurationPolicy -ErrorAction Stop | Where-Object -Property Mode -NE 'PendingDeletion'
+        if ($this.Workload -eq 'OneDriveForBusiness')
+        {
+            return $policies | Where-Object -Property Name -EQ 'a415dcce-19a0-4153-b137-eb6fd67995b5'
+        }
+        return $policies | Where-Object -Property Workload -EQ $this.Workload
     }
 
     [bool] Test()
@@ -174,7 +170,7 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
         try
         {
-            [array]$policies = Get-AuditConfigurationPolicy -ErrorAction Stop
+            [array]$policies = Get-AuditConfigurationPolicy -ErrorAction Stop | Where-Object -Property Mode -NE 'PendingDeletion'
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
             if ($policies.Length -eq 0)

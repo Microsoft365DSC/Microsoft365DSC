@@ -64,7 +64,7 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the SecOps Override Rule'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online SecOps Override Rule'
 
         try
         {
@@ -83,7 +83,7 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
                 $this.ResourceCache['Rule'] = $instance
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message 'SecOps Override Rule not found'
+                    Write-Verbose -Message 'Could not find the Exchange Online SecOps Override Rule'
                     return $this.AsResult($nullResult)
                 }
             }
@@ -92,7 +92,7 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found SecOps Override Rule {$($instance.Identity)}"
+            Write-Verbose -Message 'Found the Exchange Online SecOps Override Rule'
 
             $policy = [EXOSecOpsOverrideRule]::GetActiveInstance('Get-SecOpsOverridePolicy')
             $this.ResourceCache['Policy'] = $policy
@@ -127,7 +127,7 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the SecOps Override Rule'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online SecOps Override Rule'
 
         Confirm-M365DSCDependencies
 
@@ -167,7 +167,7 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
                 $policyParameters = @{
                     Identity = $policy.Identity
                 }
-                [EXOSecOpsOverrideRule]::AddDeltaParameters($policyParameters, 'SentTo', $this.SentTo, [System.String[]] $policy.SentTo)
+                Add-M365DSCDeltaParameter -Parameters $policyParameters -Name 'SentTo' -Desired $this.SentTo -Current $policy.SentTo
                 if ($policyParameters.Count -gt 1)
                 {
                     Write-Verbose -Message 'Updating the SecOps mailboxes of the SecOps Override Policy'
@@ -186,11 +186,12 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
                 $newParameters.Comment = $this.Comment
             }
 
-            Write-Verbose -Message 'Creating the SecOps Override Rule'
+            Write-Verbose -Message 'Creating the Exchange Online SecOps Override Rule'
             $null = [EXOSecOpsOverrideRule]::InvokeExchangeCommand('New-ExoSecOpsOverrideRule', $newParameters)
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Updating the Exchange Online SecOps Override Rule'
             if ($boundParameters.ContainsKey('Comment') -and $this.Comment -ne $currentInstance.Comment)
             {
                 Write-Verbose -Message "Updating SecOps Override Rule {$($rule.Identity)}"
@@ -199,7 +200,7 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing SecOps Override Rule {$($rule.Identity)}"
+            Write-Verbose -Message 'Removing the Exchange Online SecOps Override Rule'
             $null = [EXOSecOpsOverrideRule]::InvokeExchangeCommand('Remove-ExoSecOpsOverrideRule', @{ Identity = $rule.Identity; Confirm = $false })
 
             $policy = $this.ResourceCache['Policy']
@@ -288,19 +289,5 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
     {
         $instances = [EXOSecOpsOverrideRule]::InvokeExchangeCommand($CommandName, @{})
         return $instances | Where-Object -Property Mode -NE 'PendingDeletion' | Select-Object -First 1
-    }
-
-    hidden static [void] AddDeltaParameters([System.Collections.Hashtable] $Parameters, [System.String] $Name, [System.String[]] $Desired, [System.String[]] $Current)
-    {
-        $toAdd = @($Desired | Where-Object -FilterScript { $_ -notin $Current })
-        $toRemove = @($Current | Where-Object -FilterScript { $_ -notin $Desired })
-        if ($toAdd.Count -gt 0)
-        {
-            $Parameters["Add$Name"] = $toAdd
-        }
-        if ($toRemove.Count -gt 0)
-        {
-            $Parameters["Remove$Name"] = $toRemove
-        }
     }
 }

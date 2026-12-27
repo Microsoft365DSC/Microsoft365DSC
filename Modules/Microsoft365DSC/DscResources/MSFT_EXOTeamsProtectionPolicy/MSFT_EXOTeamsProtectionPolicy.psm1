@@ -67,7 +67,7 @@ class EXOTeamsProtectionPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of EXO Teams Protection Policy'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Teams Protection Policy'
 
         try
         {
@@ -90,7 +90,7 @@ class EXOTeamsProtectionPolicy : M365DSCResourceBase
                 $ProtectionPolicy = Get-TeamsProtectionPolicy -ErrorAction SilentlyContinue
                 if ($null -eq $ProtectionPolicy)
                 {
-                    Write-Verbose -Message 'Teams Protection Policy does not exist.'
+                    Write-Verbose -Message 'Could not find the Exchange Online Teams Protection Policy'
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -99,7 +99,7 @@ class EXOTeamsProtectionPolicy : M365DSCResourceBase
                 $ProtectionPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'An EXO Teams Protection Policy was found.'
+            Write-Verbose -Message 'Found the Exchange Online Teams Protection Policy'
             $result = @{
                 IsSingleInstance                 = 'Yes'
                 AdminDisplayName                 = $ProtectionPolicy.AdminDisplayName
@@ -129,7 +129,7 @@ class EXOTeamsProtectionPolicy : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
-        Write-Verbose -Message 'Setting configuration of Teams Protection Policy'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Teams Protection Policy'
 
         $currentValues = $this.Get().ToHashtable()
 

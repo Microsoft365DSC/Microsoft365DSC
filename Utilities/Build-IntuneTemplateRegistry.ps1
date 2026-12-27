@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Rewrites IntuneTemplateRegistry.json from the template each resource pins.
+    Rewrites IntuneTemplateRegistry.json from the templates each resource pins.
 #>
 [CmdletBinding()]
 param ()
@@ -11,9 +11,9 @@ $repositoryRoot = Join-Path -Path $PSScriptRoot -ChildPath '..' -Resolve
 $bindings = @(Get-M365DSCIntuneTemplateBinding -ResourcePath (Join-Path -Path $repositoryRoot -ChildPath 'Modules/Microsoft365DSC/DscResources'))
 
 $registry = [ordered]@{}
-foreach ($binding in $bindings)
+foreach ($group in ($bindings | Group-Object -Property Resource))
 {
-    $registry[$binding.Resource] = $binding.TemplateId
+    $registry[$group.Name] = $group.Group.TemplateId
 }
 
 $json = ($registry | ConvertTo-Json -Depth 5) -replace "`r`n", "`n" -replace "`n", "`r`n"

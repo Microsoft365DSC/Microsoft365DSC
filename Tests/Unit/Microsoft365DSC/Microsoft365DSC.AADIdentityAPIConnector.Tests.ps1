@@ -48,6 +48,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     TargetUrl = 'FakeStringValue'
                     Id = 'FakeStringValue'
                     AuthenticationConfiguration = @{
+                        '@odata.type' = '#microsoft.graph.pkcs12Certificate'
                         certificateList = @(
                             @{
                                 Thumbprint = 'FakeStringValue'

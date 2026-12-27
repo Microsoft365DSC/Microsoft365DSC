@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
+class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Id of the Intune policy.')]
@@ -170,13 +170,13 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Device Features Policy for iOS with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Features Configuration Policy for iOS with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
 
                 $resolvedId = $getValue.Id
 
-                Write-Verbose -Message "An Intune Device Features Policy for iOS with id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+                Write-Verbose -Message "Found the Intune Device Features Configuration Policy for iOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             }
             else
             {
@@ -211,6 +211,7 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
                 Id                       = $getValue.Id
                 Description              = $getValue.Description
                 DisplayName              = $getValue.DisplayName
+                RoleScopeTagIds          = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Ensure                   = 'Present'
                 AirPrintDestinations     = $this.ConvertComplexObjectToHashtableArray($getValue.airPrintDestinations)
                 AssetTagTemplate         = $getValue.assetTagTemplate
@@ -227,17 +228,8 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
                 IosSingleSignOnExtension = $complexIosSingleSignonExtension
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $Results.Id
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $Results.Id
             }
             $results.Add('Assignments', $assignmentResult)
             return $this.AsResult($results)
@@ -276,69 +268,8 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
-            $createParameters = $boundParameters
-            $createParameters.Remove('Assignments') | Out-Null
-            $createParameters.Remove('Id') | Out-Null
-
-            #create params need some processing to get payload in correct format
-            $createParameters.Add('@odata.type', '#microsoft.graph.iosDeviceFeaturesConfiguration') #add odata type or payload will be rejected
-            if ($createParameters.WallpaperImage)
-            {
-                $createParameters['WallpaperImage'] = $createParameters.WallpaperImage[0] #needs the hashtable not embedded in array
-                $createParameters.WallpaperImage['value'] = [System.Convert]::FromBase64String($createParameters.WallpaperImage['value'])
-            }
-            if ($createParameters.HomeScreenPages)
-            {
-                foreach ($homeScreenPage in $createParameters.HomeScreenPages)
-                {
-                    foreach ($icon in $homeScreenPage.icons)
-                    {
-                        if ($icon.ContainsKey('pages'))
-                        {
-                            $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
-                            continue
-                        }
-                        $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
-                    }
-                }
-            }
-            if ($createParameters.HomeScreenDockIcons)
-            {
-                foreach ($homeScreenDockIcon in $createParameters.HomeScreenDockIcons)
-                {
-                    if ($homeScreenDockIcon.ContainsKey('pages'))
-                    {
-                        $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
-                        continue
-                    }
-                    $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
-                }
-            }
-            if ($createParameters.ContentFilterSettings)
-            {
-                $this.ConvertDataTypeFormat($createParameters.ContentFilterSettings)
-                $createParameters['ContentFilterSettings'] = $createParameters.ContentFilterSettings[0] #needs the hashtable not embedded in array
-            }
-            if ($createParameters.SingleSignOnSettings)
-            {
-                $createParameters['SingleSignOnSettings'] = $createParameters.SingleSignOnSettings[0] #needs the hashtable not embedded in array
-            }
-            if ($createParameters.IosSingleSignOnExtension)
-            {
-                $this.ConvertDataTypeFormat($createParameters.IosSingleSignOnExtension)
-                if ($null -ne $createParameters.IosSingleSignOnExtension.configurations)
-                {
-                    $this.ConvertStringToBooleans($createParameters.IosSingleSignOnExtension.configurations)
-                }
-                $createParameters['iosSingleSignOnExtension'] = $createParameters.IosSingleSignOnExtension[0] #needs the hashtable not embedded in array
-            }
-            #finished processing create parameters
-
-            $this.RemoveForeignSubtypeProperties($createParameters, @{
-                    '#microsoft.graph.iosHomeScreenFolder' = @('displayName', 'pages')
-                    '#microsoft.graph.iosHomeScreenApp'    = @('bundleID', 'displayName', 'isWebClip')
-                })
+            Write-Verbose -Message "Creating the Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
+            $createParameters = $this.GetPolicyParameters($boundParameters)
 
             #region resource generator code
             $policy = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
@@ -354,70 +285,9 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
 
-            $updateParameters = $boundParameters
-            $updateParameters.Remove('Assignments') | Out-Null
-            $updateParameters.Remove('Id') | Out-Null
-
-            #update params need some processing to get payload in correct format
-            $updateParameters.Add('@odata.type', '#microsoft.graph.iosDeviceFeaturesConfiguration') #add odata type or payload will be rejected
-            if ($updateParameters.WallpaperImage)
-            {
-                $updateParameters['WallpaperImage'] = $updateParameters.WallpaperImage[0] #needs the hashtable not embedded in array
-                $updateParameters.WallpaperImage['value'] = [System.Convert]::FromBase64String($updateParameters.WallpaperImage['value'])
-            }
-            if ($updateParameters.HomeScreenPages)
-            {
-                foreach ($homeScreenPage in $updateParameters.HomeScreenPages)
-                {
-                    foreach ($icon in $homeScreenPage.icons)
-                    {
-                        if ($icon.ContainsKey('pages'))
-                        {
-                            $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
-                            continue
-                        }
-                        $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
-                    }
-                }
-            }
-            if ($updateParameters.HomeScreenDockIcons)
-            {
-                foreach ($homeScreenDockIcon in $updateParameters.HomeScreenDockIcons)
-                {
-                    if ($homeScreenDockIcon.ContainsKey('pages'))
-                    {
-                        $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
-                        continue
-                    }
-                    $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
-                }
-            }
-            if ($updateParameters.ContentFilterSettings)
-            {
-                $this.ConvertDataTypeFormat($updateParameters.ContentFilterSettings)
-                $updateParameters['ContentFilterSettings'] = $updateParameters.ContentFilterSettings[0] #needs the hashtable not embedded in array
-            }
-            if ($updateParameters.SingleSignOnSettings)
-            {
-                $updateParameters['SingleSignOnSettings'] = $updateParameters.SingleSignOnSettings[0] #needs the hashtable not embedded in array
-            }
-            if ($updateParameters.IosSingleSignOnExtension)
-            {
-                $this.ConvertDataTypeFormat($updateParameters.IosSingleSignOnExtension)
-                if ($null -ne $updateParameters.IosSingleSignOnExtension.configurations)
-                {
-                    $this.ConvertStringToBooleans($updateParameters.IosSingleSignOnExtension.configurations)
-                }
-                $updateParameters['IosSingleSignOnExtension'] = $updateParameters.IosSingleSignOnExtension[0] #needs the hashtable not embedded in array
-            }
-            #finished processing update parameters
-
-            $this.RemoveForeignSubtypeProperties($updateParameters, @{
-                    '#microsoft.graph.iosHomeScreenFolder' = @('displayName', 'pages')
-                    '#microsoft.graph.iosHomeScreenApp'    = @('bundleID', 'displayName', 'isWebClip')
-                })
+            $updateParameters = $this.GetPolicyParameters($boundParameters)
 
             #region resource generator code
             Update-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $updateParameters `
@@ -433,7 +303,7 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion
@@ -445,281 +315,11 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.iosDeviceFeaturesConfiguration' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.airPrintDestinations)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AirPrintDestinations `
-                        -CIMInstanceName 'MSFT_airPrintDestination'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AirPrintDestinations = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AirPrintDestinations') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ContentFilterSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'websiteList'
-                            CimInstanceName = 'iosWebContentFilterBase'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'specificWebsitesOnly'
-                            CimInstanceName = 'iosWebContentFilterBase'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ContentFilterSettings `
-                        -CIMInstanceName 'MSFT_iosWebContentFilterSpecificWebsitesAccess' `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ContentFilterSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('contentFilterSettings') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.HomeScreenDockIcons)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'pages'
-                            CimInstanceName = 'MSFT_iosHomeScreenFolderPage'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'apps'
-                            CimInstanceName = 'iosHomeScreenApp'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.HomeScreenDockIcons `
-                        -CIMInstanceName 'MSFT_iosHomeScreenApp' `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.HomeScreenDockIcons = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('HomeScreenDockIcons') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.HomeScreenPages)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'icons'
-                            CimInstanceName = 'iosHomeScreenApp'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'pages'
-                            CimInstanceName = 'MSFT_iosHomeScreenFolderPage'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'apps'
-                            CimInstanceName = 'iosHomeScreenApp'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.HomeScreenPages `
-                        -CIMInstanceName 'MSFT_iosHomeScreenItem' `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.HomeScreenPages = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('HomeScreenPages') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.WallpaperImage)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WallpaperImage `
-                        -CIMInstanceName 'MSFT_mimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WallpaperImage = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WallpaperImage') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.IosSingleSignOnExtension)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'configurations'
-                            CimInstanceName = 'keyTypedValuePair'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IosSingleSignOnExtension `
-                        -CIMInstanceName 'MSFT_iosSingleSignOnExtension' `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IosSingleSignOnExtension = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IosSingleSignOnExtension') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.NotificationSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.NotificationSettings `
-                        -CIMInstanceName 'MSFT_iosNotificationSettings'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.NotificationSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('NotificationSettings') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.SingleSignOnSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'allowedAppsList'
-                            CimInstanceName = 'appListItem'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.SingleSignOnSettings `
-                        -CIMInstanceName 'MSFT_iosSingleSignOnSettings' `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.SingleSignOnSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('SingleSignOnSettings') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'AirPrintDestinations', 'ContentFilterSettings', 'HomeScreenDockIcons', 'HomeScreenPages', 'WallpaperImage', 'IosSingleSignOnExtension', 'NotificationSettings', 'SingleSignOnSettings') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.iosDeviceFeaturesConfiguration' `
+            -Filter $this.Filter
     }
 
     hidden [System.Object[]] ConvertComplexObjectToHashtableArray([System.Object] $InputObject)
@@ -846,6 +446,71 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCResourceBase
             }
         }
         return $Configurations
+    }
+
+    hidden [System.Collections.Hashtable] GetPolicyParameters([System.Collections.Hashtable] $Parameters)
+    {
+        $Parameters.Remove('Assignments')
+        $Parameters.Remove('Id')
+
+        $Parameters.Add('@odata.type', '#microsoft.graph.iosDeviceFeaturesConfiguration')
+        # The request needs single objects where the configuration contains arrays
+        if ($Parameters.WallpaperImage)
+        {
+            $Parameters['WallpaperImage'] = $Parameters.WallpaperImage[0]
+            $Parameters.WallpaperImage['value'] = [System.Convert]::FromBase64String($Parameters.WallpaperImage['value'])
+        }
+        if ($Parameters.HomeScreenPages)
+        {
+            foreach ($homeScreenPage in $Parameters.HomeScreenPages)
+            {
+                foreach ($icon in $homeScreenPage.icons)
+                {
+                    if ($icon.ContainsKey('pages'))
+                    {
+                        $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
+                        continue
+                    }
+                    $icon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
+                }
+            }
+        }
+        if ($Parameters.HomeScreenDockIcons)
+        {
+            foreach ($homeScreenDockIcon in $Parameters.HomeScreenDockIcons)
+            {
+                if ($homeScreenDockIcon.ContainsKey('pages'))
+                {
+                    $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenFolder')
+                    continue
+                }
+                $homeScreenDockIcon.Add('@odata.type', '#microsoft.graph.iosHomeScreenApp')
+            }
+        }
+        if ($Parameters.ContentFilterSettings)
+        {
+            $this.ConvertDataTypeFormat($Parameters.ContentFilterSettings)
+            $Parameters['ContentFilterSettings'] = $Parameters.ContentFilterSettings[0]
+        }
+        if ($Parameters.SingleSignOnSettings)
+        {
+            $Parameters['SingleSignOnSettings'] = $Parameters.SingleSignOnSettings[0]
+        }
+        if ($Parameters.IosSingleSignOnExtension)
+        {
+            $this.ConvertDataTypeFormat($Parameters.IosSingleSignOnExtension)
+            if ($null -ne $Parameters.IosSingleSignOnExtension.configurations)
+            {
+                $this.ConvertStringToBooleans($Parameters.IosSingleSignOnExtension.configurations)
+            }
+            $Parameters['IosSingleSignOnExtension'] = $Parameters.IosSingleSignOnExtension[0]
+        }
+        $this.RemoveForeignSubtypeProperties($Parameters, @{
+                '#microsoft.graph.iosHomeScreenFolder' = @('displayName', 'pages')
+                '#microsoft.graph.iosHomeScreenApp'    = @('bundleID', 'displayName', 'isWebClip')
+            })
+
+        return $Parameters
     }
 }
 

@@ -26,7 +26,7 @@ Configuration Example
     {
         O365ExternalConnection "O365ExternalConnection-Example"
         {
-            ActivitySettings      = MSFT_MicrosoftGraphActivitySettings{
+            ActivitySettings          = MSFT_MicrosoftGraphActivitySettings{
                 UrlToItemResolvers = @(
                     MSFT_MicrosoftGraphUrlToItemResolverBase{
                         ItemId       = "{employeeId}"
@@ -38,15 +38,16 @@ Configuration Example
                     }
                 )
             };
-            AuthorizedAppIds      = @("Contoso HR Connector");
-            ContentCategory       = "knowledgeBase";
-            Description           = "Indexes employee handbooks and policies from the Contoso HR system";
-            Ensure                = "Present";
-            Id                    = "contosohr";
-            Name                  = "Contoso HR";
-            ApplicationId         = $ApplicationId;
-            TenantId              = $TenantId;
-            CertificateThumbprint = $CertificateThumbprint;
+            AuthorizedAppIds          = @("Contoso HR Connector");
+            ContentCategory           = "knowledgeBase";
+            Description               = "Indexes employee handbooks and policies from the Contoso HR system";
+            EnabledContentExperiences = @("search");
+            Ensure                    = "Present";
+            Id                        = "contosohr";
+            Name                      = "Contoso HR";
+            ApplicationId             = $ApplicationId;
+            TenantId                  = $TenantId;
+            CertificateThumbprint     = $CertificateThumbprint;
         }
     }
 }

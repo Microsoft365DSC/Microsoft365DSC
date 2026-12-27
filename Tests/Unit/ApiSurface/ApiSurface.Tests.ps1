@@ -324,6 +324,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
     Describe 'Get-ModuleWorkload' {
         It 'maps <Module> to <Expected>' -TestCases @(
             @{ Module = 'MicrosoftTeams'; Expected = 'MicrosoftTeams' }
+            @{ Module = 'MicrosoftPlaces'; Expected = 'MicrosoftPlaces' }
             @{ Module = 'PnP.PowerShell'; Expected = 'PnP' }
             @{ Module = 'Microsoft.PowerApps.Administration.PowerShell'; Expected = 'PowerPlatforms' }
             @{ Module = 'Az.Resources'; Expected = 'Azure' }

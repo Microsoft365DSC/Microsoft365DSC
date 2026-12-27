@@ -54,7 +54,7 @@ class TeamsSipDevicesConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams SIP Devices Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams SIP Devices Configuration'
 
         try
         {
@@ -66,6 +66,7 @@ class TeamsSipDevicesConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsSipDevicesConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams SIP Devices Configuration'
             $result = @{
                 IsSingleInstance = 'Yes'
                 BulkSignIn       = $config.BulkSignIn
@@ -89,7 +90,7 @@ class TeamsSipDevicesConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams SIP Devices Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams SIP Devices Configuration'
 
         $null = $this.Connect('MicrosoftTeams')
 

@@ -76,7 +76,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             @{
                                 actionType = 'Notification'
                                 gracePeriodHours = 0
-                                notificationTemplateId = '00000000-0000-0000-0000-000000000000'
+                                notificationTemplateId = '00000000-0000-0000-0000-000000000001'
                                 notificationMessageCCList = @('00000000-0000-0000-0000-000000000000','00000000-0000-0000-0000-000000000000')
                             }
                         )

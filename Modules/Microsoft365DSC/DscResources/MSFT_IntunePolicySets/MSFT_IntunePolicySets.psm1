@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntunePolicySets : M365DSCResourceBase
+class IntunePolicySets : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Description of the PolicySet.')]
@@ -108,7 +108,7 @@ class IntunePolicySets : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Policy Sets with Id {$($this.Id)}"
+                Write-Verbose -Message "Could not find the Intune Policy Sets with Id {$($this.Id)}"
 
                 if (-not [string]::IsNullOrEmpty($this.DisplayName))
                 {
@@ -118,7 +118,7 @@ class IntunePolicySets : M365DSCResourceBase
 
                     if ($null -eq $getValue)
                     {
-                        Write-Verbose -Message "Could not find an Intune Policy Sets with DisplayName {$($this.DisplayName)}"
+                        Write-Verbose -Message "Could not find the Intune Policy Sets with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                     else
@@ -138,11 +138,11 @@ class IntunePolicySets : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Policy Sets with DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Could not find the Intune Policy Sets with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Policy Sets with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Policy Sets with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -160,14 +160,7 @@ class IntunePolicySets : M365DSCResourceBase
                 $results.GuidedDeploymentTags = @()
             }
 
-            $assignmentsValues = $getValue.Assignments
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
-            }
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock { $getValue.Assignments }
             $results.Add('Assignments', $assignmentResult)
 
             $itemsValues = $getValue.Items
@@ -210,6 +203,8 @@ class IntunePolicySets : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Policy Sets with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -220,7 +215,7 @@ class IntunePolicySets : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Policy Sets with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Policy Sets with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             # remove complex values
             $createParameters.Remove('Assignments') | Out-Null
@@ -255,7 +250,7 @@ class IntunePolicySets : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Policy Sets with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Policy Sets with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             # remove complex values
             $updateParameters.Remove('Assignments') | Out-Null
@@ -268,7 +263,7 @@ class IntunePolicySets : M365DSCResourceBase
 
             if ($null -ne ($itemamendments = $this.GetItemsAmendmentsObject($this.ResourceCache['itemResultCache'], $this.items)))
             {
-                Write-Verbose $($itemamendments | ConvertTo-Json -Depth 10) -Verbose
+                Write-Verbose -Message $($itemamendments | ConvertTo-Json -Depth 10) -Verbose
                 Update-MgBetaDeviceAppManagementMultiplePolicySet -PolicySetId $currentInstance.Id `
                     -BodyParameter $itemamendments
             }
@@ -283,7 +278,7 @@ class IntunePolicySets : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Policy Sets with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Policy Sets with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementPolicySet -PolicySetId $currentInstance.Id
             #endregion
@@ -295,115 +290,9 @@ class IntunePolicySets : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceAppManagementPolicySet -Filter $this.Filter -All -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                if ($Results.Items)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Items -CIMInstanceName DeviceManagementConfigurationPolicyItems
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Items = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Items') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'Items') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or
-                $_.Exception -like '* Unauthorized*' -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-MgBetaDeviceAppManagementPolicySet -Filter $this.Filter -All -ErrorAction Stop
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
@@ -455,120 +344,36 @@ class IntunePolicySets : M365DSCResourceBase
 
     hidden [System.String] GetPayloadIdFromItem([System.Object] $Item)
     {
-        $object = $null
-        switch ($Item.dataType)
+        # Cmdlet and name of its Id parameter for each item type
+        $payloadCommands = @{
+            '#microsoft.graph.windowsAutopilotDeploymentProfilePolicySetItem'              = @('Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile', 'WindowsAutopilotDeploymentProfileId')
+            '#microsoft.graph.deviceCompliancePolicyPolicySetItem'                         = @('Get-MgBetaDeviceManagementDeviceCompliancePolicy', 'DeviceCompliancePolicyId')
+            '#microsoft.graph.deviceConfigurationPolicySetItem'                            = @('Get-MgBetaDeviceManagementDeviceConfiguration', 'DeviceConfigurationId')
+            '#microsoft.graph.mobileAppPolicySetItem'                                      = @('Get-MgBetaDeviceAppManagementMobileApp', 'MobileAppId')
+            '#microsoft.graph.targetedManagedAppConfigurationPolicySetItem'                = @('Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration', 'TargetedManagedAppConfigurationId')
+            '#microsoft.graph.managedAppProtectionPolicySetItem'                           = @('Get-MgBetaDeviceAppManagementManagedAppPolicy', 'ManagedAppPolicyId')
+            '#microsoft.graph.windows10EnrollmentCompletionPageConfigurationPolicySetItem' = @('Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration', 'DeviceEnrollmentConfigurationId')
+        }
+        $command, $idParameterName = $payloadCommands[[System.String]$Item.dataType]
+        if ($null -eq $command)
         {
-            '#microsoft.graph.windowsAutopilotDeploymentProfilePolicySetItem'
+            return $null
+        }
+
+        $idParameter = @{
+            $idParameterName = $Item.payloadId
+        }
+        $object = & $command @idParameter -ErrorAction SilentlyContinue
+        if ($null -eq $object)
+        {
+            if ($null -eq $Item.displayName)
             {
-                $object = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -WindowsAutopilotDeploymentProfileId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
+                throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
             }
-            '#microsoft.graph.deviceCompliancePolicyPolicySetItem'
+            $object = & $command -Filter "displayName eq '$($Item.displayName -replace "'", "''")'" -All -ErrorAction SilentlyContinue
+            if ($null -eq $object)
             {
-                $object = Get-MgBetaDeviceManagementDeviceCompliancePolicy -DeviceCompliancePolicyId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceManagementDeviceCompliancePolicy -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.deviceConfigurationPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceManagementDeviceConfiguration -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.mobileAppPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceAppManagementMobileApp -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.targetedManagedAppConfigurationPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -TargetedManagedAppConfigurationId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.managedAppProtectionPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceAppManagementManagedAppPolicy -ManagedAppPolicyId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceAppManagementManagedAppPolicy -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
-            }
-            '#microsoft.graph.windows10EnrollmentCompletionPageConfigurationPolicySetItem'
-            {
-                $object = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration -DeviceEnrollmentConfigurationId $Item.payloadId -ErrorAction SilentlyContinue
-                if ($null -eq $object)
-                {
-                    if ($null -eq $Item.displayName)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and no displayName to fallback on"
-                    }
-                    $object = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration -Filter "displayName eq '$($Item.displayName)'" -All -ErrorAction SilentlyContinue
-                    if ($null -eq $object)
-                    {
-                        throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
-                    }
-                }
+                throw "Unable to find the item with payloadId $($Item.payloadId) and displayName $($Item.displayName)"
             }
         }
 

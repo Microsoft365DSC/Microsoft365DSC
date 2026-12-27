@@ -120,7 +120,7 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Sentinel Threat Intelligence Indicator configuration for $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -145,19 +145,33 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             if (-not [System.String]::IsNullOrEmpty($this.Id))
             {
                 Write-Verbose -Message "Retrieving indicator by id {$($this.Id)}"
-                $instance = $this.GetIndicator($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $this.Id)
+                $instance = Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                    -ResourceGroupName $this.ResourceGroupName `
+                    -WorkspaceName $this.WorkspaceName `
+                    -TenantId $tenantIdValue `
+                    -Path "threatIntelligence/main/indicators/$($this.Id)?api-version=2024-03-01" `
+                    -Operation "Reading the indicator {$($this.Id)}" `
+                    -Source $this.GetResourceName()
             }
             if ($null -eq $instance)
             {
                 Write-Verbose -Message "Retrieving indicator by DisplayName {$($this.DisplayName)}"
-                $instances = $this.GetIndicator($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $null)
+                $instances = (Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                    -ResourceGroupName $this.ResourceGroupName `
+                    -WorkspaceName $this.WorkspaceName `
+                    -TenantId $tenantIdValue `
+                    -Path 'threatIntelligence/main/indicators?api-version=2024-03-01' `
+                    -Operation "Reading the indicators of {$($this.WorkspaceName)}" `
+                    -Source $this.GetResourceName()).value
                 $instance = $instances | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName            = $instance.properties.displayName
                 SubscriptionId         = $this.SubscriptionId
@@ -197,7 +211,7 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Sentinel Threat Intelligence Indicator configuration for $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -245,20 +259,41 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new indicator {$($this.DisplayName)}"
-            $this.NewIndicator($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $instanceParameters)
+            Write-Verbose -Message "Creating the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path 'threatIntelligence/main/createIndicator?api-version=2024-03-01' `
+                -Operation 'Creating the indicator' `
+                -Source $this.GetResourceName() `
+                -Method 'POST' -Body $instanceParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating indicator {$($this.DisplayName)}"
-            $this.SetIndicator($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $currentInstance.Id, $instanceParameters)
+            Write-Verbose -Message "Updating the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "threatIntelligence/main/indicators/$($currentInstance.Id)?api-version=2024-03-01" `
+                -Operation "Updating the indicator {$($currentInstance.Id)}" `
+                -Source $this.GetResourceName() `
+                -Method 'PUT' -Body $instanceParameters
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing indicator {$($this.DisplayName)}"
-            $this.RemoveIndicator($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $currentInstance.Id)
+            Write-Verbose -Message "Removing the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "threatIntelligence/main/indicators/$($currentInstance.Id)?api-version=2024-03-01" `
+                -Operation "Removing the indicator {$($currentInstance.Id)}" `
+                -Source $this.GetResourceName() `
+                -Method 'DELETE'
         }
     }
 
@@ -317,7 +352,13 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
                 $resourceGroupNameValue = $workspace.ResourceGroupName
                 $workspaceNameValue = $workspace.Name
 
-                $indicators = $this.GetIndicator($subscriptionIdValue, $resourceGroupNameValue, $workspaceNameValue, $tenantIdValue, $null)
+                $indicators = (Invoke-M365DSCSentinelRequest -SubscriptionId $subscriptionIdValue `
+                    -ResourceGroupName $resourceGroupNameValue `
+                    -WorkspaceName $workspaceNameValue `
+                    -TenantId $tenantIdValue `
+                    -Path 'threatIntelligence/main/indicators?api-version=2024-03-01' `
+                    -Operation "Reading the indicators of {$workspaceNameValue}" `
+                    -Source $this.GetResourceName()).value
 
                 $j = 1
                 if ($indicators.Length -eq 0)
@@ -331,8 +372,7 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
 
                 foreach ($indicator in $indicators)
                 {
-                    $displayedKey = $indicator.properties.DisplayName
-                    Write-M365DSCHost -Message "        |---[$j/$($indicators.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($indicators.Count)] $($indicator.properties.DisplayName)" -DeferWrite
                     $params = @{
                         DisplayName       = $indicator.properties.displayName
                         Id                = $indicator.name
@@ -363,103 +403,6 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    hidden [System.Object] GetIndicator([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.String] $Id)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-            if (-not [System.String]::IsNullOrEmpty($Id))
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/indicators/$($Id)?api-version=2024-03-01"
-                $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
-                $result = ConvertFrom-Json $response.Content
-                return $result
-            }
-            else
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/indicators?api-version=2024-03-01"
-                $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
-                $result = ConvertFrom-Json $response.Content
-                return $result.value
-            }
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [void] RemoveIndicator([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.String] $Id)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-
-            $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/indicators/$($Id)?api-version=2024-03-01"
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [void] NewIndicator([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.Collections.Hashtable] $Body)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-
-            $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/createIndicator?api-version=2024-03-01"
-            $payload = ConvertTo-Json $Body -Depth 10 -Compress
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'POST' -Payload $payload
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [void] SetIndicator([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.String] $Id, [System.Collections.Hashtable] $Body)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-
-            $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/threatIntelligence/main/indicators/$($Id)?api-version=2024-03-01"
-            $payload = ConvertTo-Json $Body -Depth 10 -Compress
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
         }
     }
 }

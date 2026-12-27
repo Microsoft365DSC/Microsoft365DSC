@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
+class IntuneRoleAssignmentWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Ids of the app specific scopes when the assignment scopes are app specific. The scopes of an assignment determine the set of resources for which the principal has access.')]
@@ -84,7 +84,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Role Assignment Windows365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Role Assignment for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -109,7 +109,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Role Assignment Windows365 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Role Assignment for Windows 365 with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -121,7 +121,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Role Assignment Windows365 with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Role Assignment for Windows 365 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -130,7 +130,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Role Assignment Windows365 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Role Assignment for Windows 365 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             if ($getValue.DirectoryScopeIds -notcontains "0")
             {
@@ -208,7 +208,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
         {
             $this.LogError($_, 'Error retrieving data:')
 
-            return $this.AsResult($nullResult)
+            throw
         }
     }
 
@@ -220,7 +220,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Role Assignment Windows365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Role Assignment for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -255,7 +255,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
                     $batchRequests += @{
                         id     = $name
                         method = 'GET'
-                        url    = "/groups?`$filter=displayName eq '$($name -replace "'", "''")'&`$select=id,displayName"
+                        url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($name.Replace("'", "''")))'&`$select=id,displayName"
                     }
                 }
                 $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
@@ -285,7 +285,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
                     $batchRequests += @{
                         id     = $name
                         method = 'GET'
-                        url    = "/groups?`$filter=displayName eq '$($name -replace "'", "''")'&`$select=id,displayName"
+                        url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($name.Replace("'", "''")))'&`$select=id,displayName"
                     }
                 }
                 $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
@@ -308,7 +308,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Role Assignment Windows365 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Role Assignment for Windows 365 with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
@@ -319,7 +319,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Role Assignment Windows365 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Role Assignment for Windows 365 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -333,7 +333,7 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Role Assignment Windows365 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Role Assignment for Windows 365 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaRoleManagementCloudPcRoleAssignment -UnifiedRoleAssignmentMultipleId $currentInstance.Id
             #endregion
@@ -345,82 +345,22 @@ class IntuneRoleAssignmentWindows365 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-MgBetaRoleManagementCloudPcRoleAssignment `
+            -Filter $this.Filter `
+            -All `
+            -Top 50 `
+            -ErrorAction Stop
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaRoleManagementCloudPcRoleAssignment `
-                -Filter $this.Filter `
-                -All `
-                -Top 50 `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Count -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [System.String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [System.String]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id             = $config.Id
-                    DisplayName    = $config.DisplayName
-                    RoleDefinition = $config.RoleDefinitionId
-                    Ensure         = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id             = $Instance.Id
+            DisplayName    = $Instance.DisplayName
+            RoleDefinition = $Instance.RoleDefinitionId
+            Ensure         = 'Present'
         }
     }
 }

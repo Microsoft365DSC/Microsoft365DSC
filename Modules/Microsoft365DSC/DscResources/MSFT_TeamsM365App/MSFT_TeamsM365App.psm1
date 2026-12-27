@@ -68,7 +68,7 @@ class TeamsM365App : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Teams M365App $($this.Id)"
+        Write-Verbose -Message "Getting configuration of the Teams M365 App with Id {$($this.Id)}"
 
         try
         {
@@ -82,7 +82,9 @@ class TeamsM365App : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    Id = $this.Id
+                }
                 $instance = Get-M365TeamsApp -Id $this.Id -ErrorAction SilentlyContinue
             }
             else
@@ -92,6 +94,7 @@ class TeamsM365App : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams M365 App with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -115,7 +118,7 @@ class TeamsM365App : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Found an instance with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Teams M365 App with Id {$($this.Id)}"
             $results = @{
                 Id             = $instance.Id
                 IsBlocked      = [Boolean]$instance.IsBlocked
@@ -141,7 +144,7 @@ class TeamsM365App : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Teams M365App $($this.Id)"
+        Write-Verbose -Message "Setting configuration of the Teams M365 App with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -161,13 +164,19 @@ class TeamsM365App : M365DSCResourceBase
             {
                 if ($delta.SideIndicator -eq '<=')
                 {
-                    $userInfo = Get-MgUser -UserId $delta.InputObject -ErrorAction Stop
-                    $usersToRemove += $userInfo.Id
+                    $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $delta.InputObject
+                    if ($null -ne $userId)
+                    {
+                        $usersToRemove += $userId
+                    }
                 }
                 elseif ($delta.SideIndicator -eq '=>')
                 {
-                    $userInfo = Get-MgUser -UserId $delta.InputObject -ErrorAction Stop
-                    $usersToAdd += $userInfo.Id
+                    $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $delta.InputObject
+                    if ($null -ne $userId)
+                    {
+                        $usersToAdd += $userId
+                    }
                 }
             }
 
@@ -200,13 +209,19 @@ class TeamsM365App : M365DSCResourceBase
             {
                 if ($delta.SideIndicator -eq '<=')
                 {
-                    $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($delta.InputObject -replace "'", "''")'" -ErrorAction Stop
-                    $groupsToRemove += $groupInfo.Id
+                    $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $delta.InputObject
+                    if ($null -ne $groupId)
+                    {
+                        $groupsToRemove += $groupId
+                    }
                 }
                 elseif ($delta.SideIndicator -eq '=>')
                 {
-                    $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($delta.InputObject -replace "'", "''")'" -ErrorAction Stop
-                    $groupsToAdd += $groupInfo.Id
+                    $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $delta.InputObject
+                    if ($null -ne $groupId)
+                    {
+                        $groupsToAdd += $groupId
+                    }
                 }
             }
 
@@ -267,7 +282,7 @@ class TeamsM365App : M365DSCResourceBase
             }
             catch
             {
-                Write-Verbose $_
+                Write-Verbose -Message $_
                 $this.SkipExport($_)
             }
 
@@ -283,8 +298,7 @@ class TeamsM365App : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     Id = $config.Id
                 }

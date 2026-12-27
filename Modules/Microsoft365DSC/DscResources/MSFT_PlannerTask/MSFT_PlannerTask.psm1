@@ -118,29 +118,39 @@ class PlannerTask : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Planner Task {$($this.Title)}"
+        Write-Verbose -Message "Getting configuration of the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
 
         try
         {
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullReturn = $this.GetBoundParameters()
-            $nullReturn.Ensure = 'Absent'
-
-            $null = $this.Connect('MicrosoftGraph')
-
-            # If no Id were passed, automatically assume that this is a new task;
-            if ([System.String]::IsNullOrEmpty($this.Id))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
             {
-                return $this.AsResult($nullReturn)
+                $null = $this.Connect('MicrosoftGraph')
+
+                Confirm-M365DSCDependencies
+
+                $this.AddTelemetry('Get')
+
+                $nullReturn = $this.GetBoundParameters()
+                $nullReturn.Ensure = 'Absent'
+
+                # If no Id were passed, automatically assume that this is a new task;
+                if ([System.String]::IsNullOrEmpty($this.Id))
+                {
+                    return $this.AsResult($nullReturn)
+                }
+
+                $taskResponse = Get-MgPlannerTask -PlannerTaskId $this.Id
+                if ($null -eq $taskResponse)
+                {
+                    Write-Verbose -Message "Could not find the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
+                    return $this.AsResult($nullReturn)
+                }
+            }
+            else
+            {
+                $taskResponse = $this.ExportedInstance
             }
 
-            $taskResponse = Get-MgPlannerTask -PlannerTaskId $this.Id
             $taskDetailsResponse = Get-MgPlannerTaskDetail -PlannerTaskId $taskResponse.Id
 
             #region Assignments
@@ -149,7 +159,11 @@ class PlannerTask : M365DSCResourceBase
             {
                 foreach ($assignmentKey in $taskResponse.Assignments.Keys)
                 {
-                    $assignedUser = Get-MgUser -UserId $assignmentKey -ErrorAction SilentlyContinue
+                    if (-not $this.ResourceCache.ContainsKey("User_$assignmentKey"))
+                    {
+                        $this.ResourceCache["User_$assignmentKey"] = Get-MgUser -UserId $assignmentKey -ErrorAction SilentlyContinue
+                    }
+                    $assignedUser = $this.ResourceCache["User_$assignmentKey"]
                     if ($null -eq $assignedUser)
                     {
                         Write-Warning -Message "Skipping user with Id [$assignmentKey] because it could not be found."
@@ -214,48 +228,36 @@ class PlannerTask : M365DSCResourceBase
             }
             #endregion
 
-            if ($null -eq $taskResponse)
+            $StartDateTimeValue = $null
+            if ($null -ne $taskResponse.StartDateTime)
             {
-                return $this.AsResult($nullReturn)
+                $StartDateTimeValue = $taskResponse.StartDateTime
             }
-            else
+            $DueDateTimeValue = $null
+            if ($null -ne $taskResponse.DueDateTime)
             {
-                $NotesValue = ''
-                if (-not [System.String]::IsNullOrEmpty($taskResponse))
-                {
-                    $NotesValue = $taskDetailsResponse.Description
-                }
-
-                $StartDateTimeValue = $null
-                if ($null -ne $taskResponse.StartDateTime)
-                {
-                    $StartDateTimeValue = $taskResponse.StartDateTime
-                }
-                $DueDateTimeValue = $null
-                if ($null -ne $taskResponse.DueDateTime)
-                {
-                    $DueDateTimeValue = $taskResponse.DueDateTime
-                }
-                $results = @{
-                    PlanId               = $this.PlanId
-                    Title                = $this.Title
-                    Assignments          = $assignmentsValue
-                    Id                   = $taskResponse.Id
-                    Categories           = $categoriesValue
-                    Attachments          = $attachmentsValue
-                    Checklist            = $checklistValue
-                    BucketId             = $taskResponse.BucketId
-                    Priority             = $taskResponse.Priority
-                    ConversationThreadId = $taskResponse.ConversationThreadId
-                    PercentComplete      = $taskResponse.PercentComplete
-                    StartDateTime        = $StartDateTimeValue
-                    DueDateTime          = $DueDateTimeValue
-                    Description          = $NotesValue
-                    PreviewType          = $taskDetailsResponse.PreviewType
-                    Ensure               = 'Present'
-                }
-                return $this.AsResult($results)
+                $DueDateTimeValue = $taskResponse.DueDateTime
             }
+            Write-Verbose -Message "Found the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
+            $results = @{
+                PlanId               = $this.PlanId
+                Title                = $this.Title
+                Assignments          = $assignmentsValue
+                Id                   = $taskResponse.Id
+                Categories           = $categoriesValue
+                Attachments          = $attachmentsValue
+                Checklist            = $checklistValue
+                BucketId             = $taskResponse.BucketId
+                Priority             = $taskResponse.Priority
+                ConversationThreadId = $taskResponse.ConversationThreadId
+                PercentComplete      = $taskResponse.PercentComplete
+                StartDateTime        = $StartDateTimeValue
+                DueDateTime          = $DueDateTimeValue
+                Description          = $taskDetailsResponse.Description
+                PreviewType          = $taskDetailsResponse.PreviewType
+                Ensure               = 'Present'
+            }
+            return $this.AsResult($results)
         }
         catch
         {
@@ -273,7 +275,7 @@ class PlannerTask : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Planner Task {$($this.Title)}"
+        Write-Verbose -Message "Setting configuration of the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
 
         Confirm-M365DSCDependencies
 
@@ -288,11 +290,11 @@ class PlannerTask : M365DSCResourceBase
         $assignmentsValue = @{}
         foreach ($assignment in $setParams.Assignments)
         {
-            $user = Get-MgUser -UserId $assignment -ErrorAction SilentlyContinue
+            $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment
 
-            if ($null -ne $user)
+            if ($null -ne $userId)
             {
-                $assignmentsValue.Add($user.Id, @{
+                $assignmentsValue.Add($userId, @{
                         '@odata.type' = '#microsoft.graph.plannerAssignment'
                         orderHint     = ' !'
                     })
@@ -399,6 +401,7 @@ class PlannerTask : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
             $setParams.Remove('Id') | Out-Null
             $details = $setParams.Details
             $setParams.Remove('Details') | Out-Null
@@ -417,6 +420,7 @@ class PlannerTask : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
             $taskIdValue = $currentValues.Id
             if ([System.String]::IsNullOrEmpty($taskIdValue))
             {
@@ -463,6 +467,7 @@ class PlannerTask : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
             Write-Verbose -Message "Planner Task {$($this.Title)} exists, but is should not. `
             Removing it."
             Remove-MgPlannerTask -PlannerTaskId $setParams.Id
@@ -525,6 +530,7 @@ class PlannerTask : M365DSCResourceBase
                                 Title  = $task.Title
                             }
 
+                            $this.ExportedInstance = $task
                             $result = $this.GetForExport($params)
 
                             if ($null -ne $result)
@@ -616,220 +622,45 @@ class PlannerTask : M365DSCResourceBase
         }
     }
 
+    hidden [System.Collections.Hashtable] GetTaskCategories()
+    {
+        return @{
+            'Pink'        = 'category1'
+            'Red'         = 'category2'
+            'Yellow'      = 'category3'
+            'Green'       = 'category4'
+            'Blue'        = 'category5'
+            'Purple'      = 'category6'
+            'Bronze'      = 'category7'
+            'Lime'        = 'category8'
+            'Aqua'        = 'category9'
+            'Gray'        = 'category10'
+            'Silver'      = 'category11'
+            'Brown'       = 'category12'
+            'Cranberry'   = 'category13'
+            'Orange'      = 'category14'
+            'Peach'       = 'category15'
+            'Marigold'    = 'category16'
+            'Light green' = 'category17'
+            'Dark green'  = 'category18'
+            'Teal'        = 'category19'
+            'Light blue'  = 'category20'
+            'Dark blue'   = 'category21'
+            'Lavender'    = 'category22'
+            'Plum'        = 'category23'
+            'Light gray'  = 'category24'
+            'Dark gray'   = 'category25'
+        }
+    }
+
     hidden [System.String] GetTaskCategoryNameByColor([System.String] $ColorName)
     {
-        switch ($ColorName)
-        {
-            'Pink'
-            {
-                return 'category1'
-            }
-            'Red'
-            {
-                return 'category2'
-            }
-            'Yellow'
-            {
-                return 'category3'
-            }
-            'Green'
-            {
-                return 'category4'
-            }
-            'Blue'
-            {
-                return 'category5'
-            }
-            'Purple'
-            {
-                return 'category6'
-            }
-            'Bronze'
-            {
-                return 'category7'
-            }
-            'Lime'
-            {
-                return 'category8'
-            }
-            'Aqua'
-            {
-                return 'category9'
-            }
-            'Gray'
-            {
-                return 'category10'
-            }
-            'Silver'
-            {
-                return 'category11'
-            }
-            'Brown'
-            {
-                return 'category12'
-            }
-            'Cranberry'
-            {
-                return 'category13'
-            }
-            'Orange'
-            {
-                return 'category14'
-            }
-            'Peach'
-            {
-                return 'category15'
-            }
-            'Marigold'
-            {
-                return 'category16'
-            }
-            'Light green'
-            {
-                return 'category17'
-            }
-            'Dark green'
-            {
-                return 'category18'
-            }
-            'Teal'
-            {
-                return 'category19'
-            }
-            'Light blue'
-            {
-                return 'category20'
-            }
-            'Dark blue'
-            {
-                return 'category21'
-            }
-            'Lavender'
-            {
-                return 'category22'
-            }
-            'Plum'
-            {
-                return 'category23'
-            }
-            'Light gray'
-            {
-                return 'category24'
-            }
-            'Dark gray'
-            {
-                return 'category25'
-            }
-        }
-        return $null
+        return $this.GetTaskCategories()[$ColorName]
     }
 
     hidden [System.String] GetTaskColorNameByCategory([System.String] $CategoryName)
     {
-        switch ($CategoryName)
-        {
-            'category1'
-            {
-                return 'Pink'
-            }
-            'category2'
-            {
-                return 'Red'
-            }
-            'category3'
-            {
-                return 'Yellow'
-            }
-            'category4'
-            {
-                return 'Green'
-            }
-            'category5'
-            {
-                return 'Blue'
-            }
-            'category6'
-            {
-                return 'Purple'
-            }
-            'category7'
-            {
-                return 'Bronze'
-            }
-            'category8'
-            {
-                return 'Lime'
-            }
-            'category9'
-            {
-                return 'Aqua'
-            }
-            'category10'
-            {
-                return 'Gray'
-            }
-            'category11'
-            {
-                return 'Silver'
-            }
-            'category12'
-            {
-                return 'Brown'
-            }
-            'category13'
-            {
-                return 'Cranberry'
-            }
-            'category14'
-            {
-                return 'Orange'
-            }
-            'category15'
-            {
-                return 'Peach'
-            }
-            'category16'
-            {
-                return 'Marigold'
-            }
-            'category17'
-            {
-                return 'Light green'
-            }
-            'category18'
-            {
-                return 'Dark green'
-            }
-            'category19'
-            {
-                return 'Teal'
-            }
-            'category20'
-            {
-                return 'Light blue'
-            }
-            'category21'
-            {
-                return 'Dark blue'
-            }
-            'category22'
-            {
-                return 'Lavender'
-            }
-            'category23'
-            {
-                return 'Plum'
-            }
-            'category24'
-            {
-                return 'Light gray'
-            }
-            'category25'
-            {
-                return 'Dark gray'
-            }
-        }
-        return $null
+        return ($this.GetTaskCategories().GetEnumerator() | Where-Object -Property Value -EQ $CategoryName).Key
     }
 }
 

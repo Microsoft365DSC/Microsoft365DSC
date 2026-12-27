@@ -1,7 +1,7 @@
 <#
     Emitter blocks for the Intune Assignments property, following the shipped class-based
     resources (e.g. MSFT_IntuneWindowsUpdateForBusinessDriverUpdateProfileWindows10): read via
-    the assignment cmdlet + ConvertFrom-IntunePolicyAssignment, write via
+    Get-M365DSCIntuneAssignments, write via
     ConvertTo-IntunePolicyAssignment + Update-DeviceConfigurationPolicyAssignment.
 #>
 
@@ -29,35 +29,15 @@ function New-M365DSCAssignmentsGetBlock
     $cmdlets = $ResourceModel.Cmdlets
     $builder = [System.Text.StringBuilder]::new()
 
+    $sourceArgument = ' -Instance $getValue'
     if ($ResourceModel.AssignmentKind -eq 'MobileApp')
     {
-        $null = $builder.AppendLine('')
-        $null = $builder.AppendLine("$indent`$assignmentsValues = $($cmdlets.AssignmentCmdlet) -$($cmdlets.AssignmentKeyParameter) `$getValue.Id -ErrorAction SilentlyContinue")
-        $null = $builder.AppendLine("$indent`$assignmentResult = @()")
-        $null = $builder.AppendLine("${indent}if (`$null -ne `$assignmentsValues -and `$assignmentsValues.Count -gt 0)")
-        $null = $builder.AppendLine("$indent{")
-        $null = $builder.AppendLine("$indent    [array] `$assignmentsValues = `$assignmentsValues | Where-Object -FilterScript { `$_.source -eq 'direct' }")
-        $null = $builder.AppendLine("$indent    `$assignmentResult += ConvertFrom-IntuneMobileAppAssignment ``")
-        $null = $builder.AppendLine("$indent        -IncludeDeviceFilter `$true ``")
-        $null = $builder.AppendLine("$indent        -Assignments `$assignmentsValues")
-        $null = $builder.AppendLine("$indent}")
-        $null = $builder.Append("$indent`$result.Add('Assignments', `$assignmentResult)")
-
-        return $builder.ToString()
+        $sourceArgument = ' -MobileApp'
     }
 
     $null = $builder.AppendLine('')
-    $null = $builder.AppendLine("$indent`$assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance `$getValue")
-    $null = $builder.AppendLine("${indent}if (`$null -eq `$assignmentsValues)")
-    $null = $builder.AppendLine("$indent{")
-    $null = $builder.AppendLine("$indent    `$assignmentsValues = $($cmdlets.AssignmentCmdlet) -$($cmdlets.AssignmentKeyParameter) `$getValue.Id -ErrorAction SilentlyContinue")
-    $null = $builder.AppendLine("$indent}")
-    $null = $builder.AppendLine("$indent`$assignmentResult = @()")
-    $null = $builder.AppendLine("${indent}if (`$null -ne `$assignmentsValues -and `$assignmentsValues.Count -gt 0)")
-    $null = $builder.AppendLine("$indent{")
-    $null = $builder.AppendLine("$indent    `$assignmentResult += ConvertFrom-IntunePolicyAssignment ``")
-    $null = $builder.AppendLine("$indent        -IncludeDeviceFilter:`$true ``")
-    $null = $builder.AppendLine("$indent        -Assignments `$assignmentsValues")
+    $null = $builder.AppendLine("$indent`$assignmentResult = Get-M365DSCIntuneAssignments$sourceArgument -ScriptBlock {")
+    $null = $builder.AppendLine("$indent    $($cmdlets.AssignmentCmdlet) -$($cmdlets.AssignmentKeyParameter) `$getValue.Id -ErrorAction SilentlyContinue")
     $null = $builder.AppendLine("$indent}")
     $null = $builder.Append("$indent`$result.Add('Assignments', `$assignmentResult)")
 

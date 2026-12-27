@@ -53,7 +53,7 @@ class EXOResourceConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the EXO Resource Configuration'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Resource Configuration'
 
         try
         {
@@ -72,7 +72,7 @@ class EXOResourceConfiguration : M365DSCResourceBase
                 $ResourceConfiguration = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found ResourceConfiguration'
+            Write-Verbose -Message 'Found the Exchange Online Resource Configuration'
 
             $result = @{
                 IsSingleInstance       = 'Yes'
@@ -101,7 +101,7 @@ class EXOResourceConfiguration : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message 'Setting configuration of Resource Configuration'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Resource Configuration'
 
         $null = $this.Connect('ExchangeOnline')
 

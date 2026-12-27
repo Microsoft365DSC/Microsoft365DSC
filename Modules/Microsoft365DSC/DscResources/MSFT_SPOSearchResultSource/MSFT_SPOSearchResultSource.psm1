@@ -105,7 +105,7 @@ class SPOSearchResultSource : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Result Source instance $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Search Result Source with Name {$($this.Name)}"
 
         try
         {
@@ -130,7 +130,7 @@ class SPOSearchResultSource : M365DSCResourceBase
 
             if ($null -eq $source)
             {
-                Write-Verbose -Message "The specified Result Source {$($this.Name)} doesn't already exist."
+                Write-Verbose -Message "Could not find the SharePoint Online Search Result Source with Name {$($this.Name)}"
                 return $this.AsResult($nullReturn)
             }
 
@@ -144,6 +144,7 @@ class SPOSearchResultSource : M365DSCResourceBase
 
             $mapping = $this.ResourceCache['InfoMapping'] | Where-Object -FilterScript { $_.ProviderID -eq $source.ProviderId }
 
+            Write-Verbose -Message "Found the SharePoint Online Search Result Source with Name {$($this.Name)}"
             $returnValue = @{
                 Name            = $this.Name
                 Description     = [string] $source.Description
@@ -174,7 +175,7 @@ class SPOSearchResultSource : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Result Source instance $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Search Result Source with Name {$($this.Name)}"
 
         if ($this.UseAutoDiscover -eq $true)
         {

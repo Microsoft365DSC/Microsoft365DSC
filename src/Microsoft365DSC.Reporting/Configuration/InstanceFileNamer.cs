@@ -22,6 +22,7 @@ namespace Microsoft365DSC.Reporting.Configuration
             new("M365DSC", "General"),
             new("O365", "Office365"),
             new("OD", "OneDrive"),
+            new("Places", "Places"),
             new("Planner", "Planner"),
             new("PP", "PowerPlatform"),
             new("SC", "SecurityCompliance"),

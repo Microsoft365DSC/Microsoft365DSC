@@ -66,7 +66,7 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Role Assignment Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
 
         try
         {
@@ -84,7 +84,7 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
                 $RoleAssignmentPolicy = Get-RoleAssignmentPolicy -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $RoleAssignmentPolicy)
                 {
-                    Write-Verbose -Message "Role Assignment Policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -101,7 +101,7 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
                 Ensure      = 'Present'
             }
 
-            Write-Verbose -Message "Found Role Assignment Policy $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
             return $this.AsResult($result)
         }
         catch
@@ -120,7 +120,7 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Role Assignment Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
 
         $currentRoleAssignmentPolicyConfig = $this.Get().ToHashtable()
 
@@ -148,14 +148,14 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
         # CASE: Role Assignment Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentRoleAssignmentPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Role Assignment Policy '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
             # Create Role Assignment Policy
             New-RoleAssignmentPolicy @NewRoleAssignmentPolicyParams
         }
         # CASE: Role Assignment Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentRoleAssignmentPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Role Assignment Policy '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
             foreach ($roleAssignment in @(Get-ManagementRoleAssignment -RoleAssignee $this.Name -ErrorAction SilentlyContinue))
             {
                 Write-Verbose -Message "Removing Management Role Assignment {$($roleAssignment.Name)} from Role Assignment Policy {$($this.Name)}"

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
+class IntuneManagedInstallerPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Description of the Managed Installer Policy.')]
@@ -79,7 +79,7 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Managed Installer Policy for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Managed Installer Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -106,7 +106,7 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
             {
                 if (-not [string]::IsNullOrEmpty($this.Id))
                 {
-                    Write-Verbose -Message "Could not find an Intune Managed Installer Policy for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Managed Installer Policy for Windows 10 with Id {$($this.Id)}"
                 }
 
                 if (-not [string]::IsNullOrEmpty($this.DisplayName))
@@ -129,11 +129,11 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Managed Installer Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Could not find the Intune Managed Installer Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Managed Installer Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Managed Installer Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -146,11 +146,8 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
                 #endregion
             }
 
-            $assignmentsValues = Get-MgBetaDeviceManagementDeviceHealthScriptAssignment -DeviceHealthScriptId $resolvedId
-            $assignmentResult = @()
-            foreach ($assignment in $assignmentsValues)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignment
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceHealthScriptAssignment -DeviceHealthScriptId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -171,6 +168,8 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Managed Installer Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -207,7 +206,7 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Managed Installer Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Managed Installer Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
@@ -219,14 +218,21 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
             $createParameters.'@odata.type' = '#microsoft.graph.deviceHealthScript'
 
             #region resource generator code
-            $policy = New-MgBetaDeviceManagementDeviceHealthScript -BodyParameter $createParameters `
-                -ErrorAction SilentlyContinue
+            $policy = $null
+            try
+            {
+                $policy = New-MgBetaDeviceManagementDeviceHealthScript -BodyParameter $createParameters `
+                    -ErrorAction Stop
+            }
+            catch
+            {
+                Write-Warning -Message "Received an error while creating Intune Managed Installer Policy for Windows10. $($_.Exception.Message)"
+            }
 
             if ($null -eq $policy)
             {
-                Write-Warning -Message 'Received an error while creating Intune Managed Installer Policy for Windows10.'
                 Write-Verbose -Message 'Check if policy was created despite the error.'
-                $policy = Get-MgBetaDeviceManagementDeviceHealthScript -All -Filter "displayName eq '$($this.DisplayName)' and deviceHealthScriptType eq 'managedInstallerScript'" -ErrorAction SilentlyContinue
+                $policy = Get-MgBetaDeviceManagementDeviceHealthScript -All -Filter "displayName eq '$($this.DisplayName -replace "'", "''")' and deviceHealthScriptType eq 'managedInstallerScript'" -ErrorAction SilentlyContinue
 
                 if ($null -eq $policy)
                 {
@@ -255,7 +261,7 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Managed Installer Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Managed Installer Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
@@ -286,7 +292,7 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Managed Installer Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Managed Installer Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceHealthScript -DeviceHealthScriptId $currentInstance.Id
             #endregion
@@ -298,99 +304,13 @@ class IntuneManagedInstallerPolicyWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "deviceHealthScriptType eq 'managedInstallerScript'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceManagementDeviceHealthScript `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.DisplayName))
-                {
-                    $displayedKey = $config.DisplayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if (-not [string]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $mergedFilter = $this.GetMergedFilter("deviceHealthScriptType eq 'managedInstallerScript'")
+        return Get-MgBetaDeviceManagementDeviceHealthScript `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop
     }
 }
 

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneRoleDefinition : M365DSCResourceBase
+class IntuneRoleDefinition : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
@@ -83,7 +83,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Role Definition {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Role Definition with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -110,7 +110,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Role Definition with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Role Definition with Id {$($this.Id)}"
                     $displayNameFilter = "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
                     $getValue = Get-MgBetaDeviceManagementRoleDefinition -All -Filter $displayNameFilter -ErrorAction SilentlyContinue
                     if ($null -ne $getValue)
@@ -119,7 +119,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
                     }
                     else
                     {
-                        Write-Verbose -Message "No Intune Role Definition with displayname {$($this.DisplayName)} was found"
+                        Write-Verbose -Message "Could not find the Intune Role Definition with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                 }
@@ -129,6 +129,7 @@ class IntuneRoleDefinition : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Intune Role Definition with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id              = $getValue.Id
                 Description     = $getValue.Description
@@ -155,14 +156,13 @@ class IntuneRoleDefinition : M365DSCResourceBase
 
     [void] Set()
     {
-        $ScopeRoleTags = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
 
-        Write-Verbose -Message "Setting the Intune Role Definition {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Role Definition with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -178,99 +178,19 @@ class IntuneRoleDefinition : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating Role Definition {$($this.DisplayName)}"
-            $ScopeRoleTags = @()
-            foreach ($roleScopeTagId in $resolvedRoleScopeTagIds)
-            {
-                $Tag = Get-MgBetaDeviceManagementRoleScopeTag -RoleScopeTagId $roleScopeTagId -ErrorAction SilentlyContinue
-                if ($null -ne $Tag)
-                {
-                    $ScopeRoleTags += $Tag.Id
-                }
-            }
-
-            $resourceActions = @{
-                '@odata.type'             = 'microsoft.graph.resourceAction'
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('allowedResourceActions'))
-            {
-                $resourceActions.Add('allowedResourceActions', $this.allowedResourceActions)
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('notAllowedResourceActions'))
-            {
-                $resourceActions.Add('notAllowedResourceActions', $this.notAllowedResourceActions)
-            }
-
-            $rolepermission = @{
-                '@odata.type'   = 'microsoft.graph.rolePermission'
-                resourceActions = @($resourceActions)
-            }
-            $createParameters = @{
-                '@odata.type'   = '#microsoft.graph.roleDefinition'
-                displayName     = $this.DisplayName
-                description     = $this.Description
-                rolePermissions = @($rolepermission)
-            }
-
-            if ($ScopeRoleTags.Count -gt 0)
-            {
-                $createParameters.Add('roleScopeTagIds', $ScopeRoleTags)
-            }
-
-            $policy = New-MgBetaDeviceManagementRoleDefinition -BodyParameter $createParameters
+            Write-Verbose -Message "Creating the Intune Role Definition with DisplayName {$($this.DisplayName)}"
+            $null = New-MgBetaDeviceManagementRoleDefinition -BodyParameter $this.GetRoleDefinition($resolvedRoleScopeTagIds)
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Role Definition {$($this.DisplayName)}"
-            $ScopeRoleTags = @()
-            foreach ($roleScopeTagId in $resolvedRoleScopeTagIds)
-            {
-                $Tag = Get-MgBetaDeviceManagementRoleScopeTag -RoleScopeTagId $roleScopeTagId -ErrorAction SilentlyContinue
-                if ($null -ne $Tag)
-                {
-                    $ScopeRoleTags += $Tag.Id
-                }
-            }
-
-            $resourceActions = @{
-                '@odata.type'             = 'microsoft.graph.resourceAction'
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('allowedResourceActions'))
-            {
-                $resourceActions.Add('allowedResourceActions', $this.allowedResourceActions)
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('notAllowedResourceActions'))
-            {
-                $resourceActions.Add('notAllowedResourceActions', $this.notAllowedResourceActions)
-            }
-
-            $rolepermission = @{
-                '@odata.type'   = 'microsoft.graph.rolePermission'
-                resourceActions = @($resourceActions)
-            }
-            $updateParameters = @{
-                '@odata.type'   = '#microsoft.graph.roleDefinition'
-                displayName     = $this.DisplayName
-                description     = $this.Description
-                rolePermissions = @($rolepermission)
-            }
-
-            if ($ScopeRoleTags.Count -gt 0)
-            {
-                $updateParameters.Add('roleScopeTagIds', $ScopeRoleTags)
-            }
-
-            Update-MgBetaDeviceManagementRoleDefinition -BodyParameter $updateParameters `
+            Write-Verbose -Message "Updating the Intune Role Definition with DisplayName {$($this.DisplayName)}"
+            Update-MgBetaDeviceManagementRoleDefinition -BodyParameter $this.GetRoleDefinition($resolvedRoleScopeTagIds) `
                 -RoleDefinitionId $currentInstance.Id
 
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Role Definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Role Definition with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementRoleDefinition -RoleDefinitionId $currentInstance.Id
         }
     }
@@ -280,97 +200,57 @@ class IntuneRoleDefinition : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.deviceAndAppManagementRoleDefinition')")
+        $roleDefinitions = Get-MgBetaDeviceManagementRoleDefinition -Filter $mergedFilter -All -ErrorAction Stop
+        if (-not $roleDefinitions)
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $roleDefinitions = Get-MgBetaDeviceManagementRoleDefinition -All -ErrorAction Stop
         }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
+        return $roleDefinitions
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $baseFilter = "isof('microsoft.graph.deviceAndAppManagementRoleDefinition')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($baseFilter) and ($($this.Filter))"
-            }
-            [array]$getValue = Get-MgBetaDeviceManagementRoleDefinition -Filter $mergedFilter -All -ErrorAction Stop
-
-            if (-not $getValue)
-            {
-                [array]$getValue = Get-MgBetaDeviceManagementRoleDefinition -All -ErrorAction Stop
-            }
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
+    hidden [System.Collections.Hashtable] GetRoleDefinition([System.String[]] $ResolvedScopeTagIds)
+    {
+        $resourceAction = @{
+            '@odata.type' = 'microsoft.graph.resourceAction'
         }
-        catch
+        foreach ($actionType in @('allowedResourceActions', 'notAllowedResourceActions'))
         {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
+            if ($this.GetBoundParameters().ContainsKey($actionType))
             {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
+                $resourceAction.Add($actionType, $this.$actionType)
             }
         }
 
-        # Every code path must return in a method with a declared return type.
-        return ''
+        $roleDefinition = @{
+            '@odata.type'   = '#microsoft.graph.roleDefinition'
+            displayName     = $this.DisplayName
+            description     = $this.Description
+            rolePermissions = @(
+                @{
+                    '@odata.type'   = 'microsoft.graph.rolePermission'
+                    resourceActions = @($resourceAction)
+                }
+            )
+        }
+
+        $existingScopeTagIds = @()
+        foreach ($roleScopeTagId in $ResolvedScopeTagIds)
+        {
+            $scopeTag = Get-MgBetaDeviceManagementRoleScopeTag -RoleScopeTagId $roleScopeTagId -ErrorAction SilentlyContinue
+            if ($null -ne $scopeTag)
+            {
+                $existingScopeTagIds += $scopeTag.Id
+            }
+        }
+        if ($existingScopeTagIds.Count -gt 0)
+        {
+            $roleDefinition.Add('roleScopeTagIds', $existingScopeTagIds)
+        }
+
+        return $roleDefinition
     }
 }

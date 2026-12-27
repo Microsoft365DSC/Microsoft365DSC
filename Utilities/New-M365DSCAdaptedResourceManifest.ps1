@@ -23,10 +23,10 @@
     DscResource.Authoring is installed under the PowerShell 7 module path while the build also
     runs under Windows PowerShell, so the script re-runs itself under pwsh when needed.
 
-    dsc 3.3.0-preview.4 lists the bundled manifests and returns their schemas. Get, set and test through
-    path Microsoft365DSC.psd1 still fail inside the shipped adapter, which cannot load class
+    dsc 3.3.0 lists the bundled manifests and returns their schemas. Get and test through
+    path Microsoft365DSC.psd1 fail inside the shipped adapter, which cannot load class
     resources from a manifest without a RootModule and types nested classes after the file that
-    declares them. Both defects are tracked upstream.
+    declares them.
 
 .PARAMETER RepositoryRoot
     Root of the Microsoft365DSC repository. Defaults to the parent of this script's folder.
@@ -63,7 +63,7 @@ $ErrorActionPreference = 'Stop'
 
 # The first DscResource.Authoring release that maps qualified CLR types, emits $defs and
 # accepts -ModuleManifestPath.
-$minimumToolVersion = [System.Version] '0.3.0'
+$minimumToolVersion = [System.Version] '0.2.0'
 
 if ([System.String]::IsNullOrEmpty($RepositoryRoot))
 {

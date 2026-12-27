@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
+class IntuneDeviceCompliancePolicyMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the MacOS device compliance policy.')]
@@ -172,7 +172,7 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Compliance MacOS Policy {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Compliance Policy for macOS with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -209,7 +209,7 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
                 }
                 if ($null -eq $devicePolicy)
                 {
-                    Write-Verbose -Message "No MacOS Device Compliance Policy with displayName {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Compliance Policy for macOS with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -259,7 +259,7 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
                 $complexScheduledActionsForRule += $scheduledAction
             }
 
-            Write-Verbose -Message "Found MacOS Device Compliance Policy with displayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Device Compliance Policy for macOS with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName                                   = $devicePolicy.DisplayName
                 Id                                            = $devicePolicy.Id
@@ -291,18 +291,8 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
                 Ensure                                        = 'Present'
             }
 
-            $returnAssignments = @()
-            $graphAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $devicePolicy
-            if ($null -eq $graphAssignments)
-            {
-                $graphAssignments = Get-MgBetaDeviceManagementDeviceCompliancePolicyAssignment -DeviceCompliancePolicyId $devicePolicy.Id
-            }
-            if ($graphAssignments.Count -gt 0)
-            {
-                [array]$graphAssignments = $graphAssignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -Instance $devicePolicy -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceCompliancePolicyAssignment -DeviceCompliancePolicyId $devicePolicy.Id
             }
             $results.Add('Assignments', $returnAssignments)
 
@@ -323,6 +313,8 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Device Compliance Policy for macOS with DisplayName {$($this.DisplayName)}"
 
         Write-Verbose -Message "Intune Device Compliance MacOS Policy {$($this.DisplayName)}"
 
@@ -394,7 +386,7 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
             {
                 foreach ($group in $scheduledAction.NotificationMessageCCList)
                 {
-                    $groupObject = Get-MgGroup -All -Filter "displayName eq '$group'" -ErrorAction SilentlyContinue
+                    $groupObject = Get-MgGroup -All -Filter "displayName eq '$($group -replace "'", "''")'" -ErrorAction SilentlyContinue
                     if ($null -eq $groupObject)
                     {
                         throw "The referenced Intune Group with DisplayName {$group} was not found for NotificationMessageCCList"
@@ -423,7 +415,7 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentDeviceMacOsPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune Device Compliance MacOS Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Compliance Policy for macOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Remove('Id') | Out-Null
@@ -443,7 +435,7 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentDeviceMacOsPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Intune Device Compliance MacOS Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Compliance Policy for macOS with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Remove('Id') | Out-Null
@@ -467,7 +459,7 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentDeviceMacOsPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune Device Compliance MacOS Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Compliance Policy for macOS with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceCompliancePolicy -DeviceCompliancePolicyId $currentDeviceMacOsPolicy.Id
         }
     }
@@ -477,138 +469,19 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $strippedFilter = $null
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $strippedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $strippedFilter = $null
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $strippedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$configDeviceMacOsPolicies = Get-M365DSCExportCachedCollection -Collection 'deviceCompliancePolicies' `
-                -ODataType 'microsoft.graph.macOSCompliancePolicy' `
-                -Filter $strippedFilter
-            $configDeviceMacOsPolicies = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $configDeviceMacOsPolicies
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($configDeviceMacOsPolicies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($configDeviceMacOsPolicy in $configDeviceMacOsPolicies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($configDeviceMacOsPolicies.Count)] $($configDeviceMacOsPolicy.displayName)" -DeferWrite
-                $params = @{
-                    DisplayName = $configDeviceMacOsPolicy.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $configDeviceMacOsPolicy
-                $Results = $this.GetForExport($params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                if ($Results.ScheduledActionsForRule)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ScheduledActionsForRule `
-                        -CIMInstanceName MSFT_scheduledActionConfigurations
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.ScheduledActionsForRule = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScheduledActionsForRule') | Out-Null
-                    }
-                }
-
-                if ($Results.DeviceCompliancePolicyScript)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceCompliancePolicyScript `
-                        -CIMInstanceName 'MicrosoftGraphDeviceCompliancePolicyScript'
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceCompliancePolicyScript = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceCompliancePolicyScript') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'ScheduledActionsForRule', 'DeviceCompliancePolicyScript') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$configDeviceMacOsPolicies = Get-M365DSCExportCachedCollection -Collection 'deviceCompliancePolicies' `
+            -ODataType 'microsoft.graph.macOSCompliancePolicy' `
+            -Filter $strippedFilter
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $configDeviceMacOsPolicies
     }
 }
 

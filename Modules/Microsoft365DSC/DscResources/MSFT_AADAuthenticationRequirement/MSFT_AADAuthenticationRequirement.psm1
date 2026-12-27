@@ -59,7 +59,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Requirement for {$($this.UserPrincipalName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Requirement with UserPrincipalName {$($this.UserPrincipalName)}"
 
         try
         {
@@ -93,7 +93,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "An Azure AD Authentication Method Policy Requirement for a user with UPN {$($this.UserPrincipalName)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Requirement with UserPrincipalName {$($this.UserPrincipalName)}"
 
             $results = @{
                 PerUserMfaState   = $getValue.perUserMfaState
@@ -118,7 +118,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Requirement for {$($this.UserPrincipalName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Requirement with UserPrincipalName {$($this.UserPrincipalName)}"
 
         Confirm-M365DSCDependencies
 
@@ -184,7 +184,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
             }
             if ($requirementRequests.Count -gt 0)
             {
-                $requirementResponses = Invoke-M365DSCGraphBatchRequest -Requests $requirementRequests -ErrorAction SilentlyContinue
+                $requirementResponses = Invoke-M365DSCGraphBatchRequest -Requests $requirementRequests -SkipErrorCheck
                 foreach ($requirementResponse in $requirementResponses)
                 {
                     if ($requirementResponse.status -eq 200 -and $null -ne $requirementResponse.body)
@@ -212,13 +212,7 @@ class AADAuthenticationRequirement : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.DisplayName))
-                {
-                    $displayedKey = $config.DisplayName
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.UserPrincipalName)" -DeferWrite
                 $params = @{
                     UserPrincipalName = $config.UserPrincipalName
                 }

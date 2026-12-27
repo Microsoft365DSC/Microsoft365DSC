@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCResourceBase
+class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]
@@ -54,7 +54,7 @@ class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Device Enrollment Scope Configuration Mdm"
+        Write-Verbose -Message 'Getting configuration of the Intune Device Enrollment Scope Configuration MDM'
 
         try
         {
@@ -73,7 +73,7 @@ class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An Intune Device Enrollment Scope Configuration Mdm was found"
+            Write-Verbose -Message 'Found the Intune Device Enrollment Scope Configuration MDM'
 
             #region resource generator code
             $enumAppliesTo = $null
@@ -123,7 +123,7 @@ class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Device Enrollment Scope Configuration Mdm"
+        Write-Verbose -Message 'Setting configuration of the Intune Device Enrollment Scope Configuration MDM'
 
         if ($this.AppliesTo -eq 'Selected' -and $this.IncludedGroups.Count -eq 0)
         {
@@ -186,7 +186,7 @@ class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCResourceBase
             Write-Verbose -Message "Updating the IncludedGroups of the Intune Device Enrollment Scope Configuration Mdm"
             foreach ($diff in $diffs)
             {
-                $group = Get-MgGroup -All -Filter "displayName eq '$($diff.InputObject)'" -Property id
+                $group = Get-MgGroup -All -Filter "displayName eq '$($diff.InputObject -replace "'", "''")'" -Property id
                 if ($null -eq $group)
                 {
                     throw "Failed to find group '$($diff.InputObject)' in the tenant. Please make sure it exists."
@@ -214,72 +214,15 @@ class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-MgBetaPolicyMobileDeviceManagementPolicy -ExpandProperty 'IncludedGroups' -ErrorAction Stop
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaPolicyMobileDeviceManagementPolicy -ExpandProperty IncludedGroups -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [System.String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [System.String]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    IsSingleInstance = 'Yes'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            IsSingleInstance = 'Yes'
         }
     }
 

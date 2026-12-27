@@ -127,7 +127,7 @@ class SPOAccessControlSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of SharePoint Online Access Control Settings'
+        Write-Verbose -Message 'Getting configuration of the SharePoint Online Access Control Settings'
 
         try
         {
@@ -149,6 +149,7 @@ class SPOAccessControlSettings : M365DSCResourceBase
             $response = Invoke-PnPSPRestMethod -Method Get `
                 -Url "$((Get-MSCloudLoginConnectionProfile -Workload PnP).AdminUrl)/_api/SPO.Tenant?`$select=DelegateRestrictedAccessControlConfiguration,DelegateRestrictedContentDiscoveryConfiguration"
 
+            Write-Verbose -Message 'Found the SharePoint Online Access Control Settings'
             $result = @{
                 IsSingleInstance                                   = 'Yes'
                 AppOnlyBypassPeoplePickerPolicies                  = $SPOAccessControlSettings.AppOnlyBypassPeoplePickerPolicies
@@ -189,7 +190,7 @@ class SPOAccessControlSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of SharePoint Online Access Control Settings'
+        Write-Verbose -Message 'Setting configuration of the SharePoint Online Access Control Settings'
 
         Confirm-M365DSCDependencies
 
@@ -257,7 +258,7 @@ class SPOAccessControlSettings : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message.Contains("This operation can't be performed as the tenant doesn't have the required license"))
+            if ("$_".Contains("This operation can't be performed as the tenant doesn't have the required license"))
             {
                 Write-Warning -Message "The tenant doesn't have the required license to configure Restricted Access Control."
             }

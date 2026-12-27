@@ -147,7 +147,7 @@ class EXORemoteDomain : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Remote Domain for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Remote Domain with Identity {$($this.Identity)}"
 
         try
         {
@@ -165,7 +165,7 @@ class EXORemoteDomain : M365DSCResourceBase
                 $RemoteDomain = Get-RemoteDomain -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $RemoteDomain)
                 {
-                    Write-Verbose -Message "RemoteDomain configuration for $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Remote Domain with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -174,7 +174,7 @@ class EXORemoteDomain : M365DSCResourceBase
                 $RemoteDomain = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found RemoteDomain with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Exchange Online Remote Domain with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity                             = $RemoteDomain.Identity
@@ -224,7 +224,7 @@ class EXORemoteDomain : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
-        Write-Verbose -Message "Setting configuration of Remote Domain for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Remote Domain with Identity {$($this.Identity)}"
 
         $currentRemoteDomainConfig = $this.Get().ToHashtable()
 
@@ -235,7 +235,7 @@ class EXORemoteDomain : M365DSCResourceBase
         # CASE: Remote Domain doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentRemoteDomainConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Remote Domain '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Remote Domain with Identity {$($this.Identity)}"
             # Create remote domain
             $remoteDomainName = $this.Name
             if ([System.String]::IsNullOrEmpty($remoteDomainName))
@@ -261,13 +261,13 @@ class EXORemoteDomain : M365DSCResourceBase
         # CASE: Remote Domain exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentRemoteDomainConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Remote Domain '$($this.Identity)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Remote Domain with Identity {$($this.Identity)}"
             Remove-RemoteDomain -Identity $currentRemoteDomainConfig.Identity -Confirm:$false
         }
         # CASE: Remote Domain exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentRemoteDomainConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Remote Domain '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Remote Domain with Identity {$($this.Identity)}"
             Write-Verbose -Message "Setting RemoteDomain for $($this.Identity) with values: $(Convert-M365DscHashtableToString -Hashtable $RemoteDomainParams)"
             $RemoteDomainParams.Remove('DomainName') | Out-Null
             Set-RemoteDomain @RemoteDomainParams

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResourceBase
+class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The Autopilot Hybrid Azure AD join flow will continue even if it does not establish domain controller connectivity during OOBE.')]
@@ -136,7 +136,7 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -149,7 +149,7 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -158,40 +158,7 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
-
-            #region resource generator code
-            $complexEnrollmentStatusScreenSettings = [ordered]@{}
-            $complexEnrollmentStatusScreenSettings.Add('AllowDeviceUseBeforeProfileAndAppInstallComplete', $getValue.EnrollmentStatusScreenSettings.allowDeviceUseBeforeProfileAndAppInstallComplete)
-            $complexEnrollmentStatusScreenSettings.Add('AllowDeviceUseOnInstallFailure', $getValue.EnrollmentStatusScreenSettings.allowDeviceUseOnInstallFailure)
-            $complexEnrollmentStatusScreenSettings.Add('AllowLogCollectionOnInstallFailure', $getValue.EnrollmentStatusScreenSettings.allowLogCollectionOnInstallFailure)
-            $complexEnrollmentStatusScreenSettings.Add('BlockDeviceSetupRetryByUser', $getValue.EnrollmentStatusScreenSettings.blockDeviceSetupRetryByUser)
-            $complexEnrollmentStatusScreenSettings.Add('CustomErrorMessage', $getValue.EnrollmentStatusScreenSettings.customErrorMessage)
-            $complexEnrollmentStatusScreenSettings.Add('HideInstallationProgress', $getValue.EnrollmentStatusScreenSettings.hideInstallationProgress)
-            $complexEnrollmentStatusScreenSettings.Add('InstallProgressTimeoutInMinutes', $getValue.EnrollmentStatusScreenSettings.installProgressTimeoutInMinutes)
-            if ($complexEnrollmentStatusScreenSettings.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexEnrollmentStatusScreenSettings = $null
-            }
-
-            $complexOutOfBoxExperienceSetting = [ordered]@{}
-            if ($null -ne $getValue.OutOfBoxExperienceSetting.deviceUsageType)
-            {
-                $complexOutOfBoxExperienceSetting.Add('DeviceUsageType', $getValue.OutOfBoxExperienceSetting.deviceUsageType)
-            }
-            $complexOutOfBoxExperienceSetting.Add('EscapeLinkHidden', $getValue.OutOfBoxExperienceSetting.escapeLinkHidden)
-            $complexOutOfBoxExperienceSetting.Add('EulaHidden', $getValue.OutOfBoxExperienceSetting.eulaHidden)
-            $complexOutOfBoxExperienceSetting.Add('KeyboardSelectionPageSkipped', $getValue.OutOfBoxExperienceSetting.keyboardSelectionPageSkipped)
-            $complexOutOfBoxExperienceSetting.Add('PrivacySettingsHidden', $getValue.OutOfBoxExperienceSetting.privacySettingsHidden)
-            if ($null -ne $getValue.OutOfBoxExperienceSetting.userType)
-            {
-                $complexOutOfBoxExperienceSetting.Add('UserType', $getValue.OutOfBoxExperienceSetting.userType)
-            }
-            if ($complexOutOfBoxExperienceSetting.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexOutOfBoxExperienceSetting = $null
-            }
-            #endregion
+            Write-Verbose -Message "Found the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -201,23 +168,18 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
                 DeviceType                             = $getValue.DeviceType
                 DisplayName                            = $getValue.DisplayName
                 PreprovisioningAllowed                 = $getValue.PreprovisioningAllowed
-                EnrollmentStatusScreenSettings         = $complexEnrollmentStatusScreenSettings
+                EnrollmentStatusScreenSettings         = $this.GetComplexValue($getValue, 'EnrollmentStatusScreenSettings')
                 HardwareHashExtractionEnabled          = $getValue.HardwareHashExtractionEnabled
                 Locale                                 = $getValue.Locale
                 ManagementServiceAppId                 = $getValue.ManagementServiceAppId
-                OutOfBoxExperienceSetting              = $complexOutOfBoxExperienceSetting
+                OutOfBoxExperienceSetting              = $this.GetComplexValue($getValue, 'OutOfBoxExperienceSetting')
                 Id                                     = $getValue.Id
                 RoleScopeTagIds                        = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Ensure                                 = 'Present'
                 #endregion
             }
-            $rawAssignments = @()
-            $rawAssignments = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfileAssignment -WindowsAutopilotDeploymentProfileId $resolvedId -All
-            $assignmentResult = @()
-            if ($null -ne $rawAssignments -and $rawAssignments.Count -gt 0)
-            {
-                [array]$rawAssignments = $rawAssignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $rawAssignments -IncludeDeviceFilter $false
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfileAssignment -WindowsAutopilotDeploymentProfileId $resolvedId -All
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -239,6 +201,8 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -255,7 +219,7 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Remove('Id') | Out-Null
@@ -280,7 +244,7 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Remove('Id') | Out-Null
@@ -328,7 +292,7 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Windows Autopilot Deployment Profile Azure AD Hybrid Joined with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $currentAssignments = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfileAssignment -WindowsAutopilotDeploymentProfileId $currentInstance.Id -All
             foreach ($assignment in $currentAssignments)
             {
@@ -347,137 +311,10 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCResour
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "isof('microsoft.graph.activeDirectoryWindowsAutopilotDeploymentProfile')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($baseFilter) and ($($this.Filter))"
-            }
-            [array]$getValue = Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -Filter $mergedFilter -All -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.EnrollmentStatusScreenSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EnrollmentStatusScreenSettings `
-                        -CIMInstanceName 'MicrosoftGraphwindowsEnrollmentStatusScreenSettings'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EnrollmentStatusScreenSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnrollmentStatusScreenSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.OutOfBoxExperienceSetting)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.OutOfBoxExperienceSetting `
-                        -CIMInstanceName 'MicrosoftGraphoutOfBoxExperienceSetting'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.OutOfBoxExperienceSetting = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('OutOfBoxExperienceSetting') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('EnrollmentStatusScreenSettings', 'OutOfBoxExperienceSetting', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.activeDirectoryWindowsAutopilotDeploymentProfile')")
+        return Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -Filter $mergedFilter -All -ErrorAction Stop
     }
 }
 

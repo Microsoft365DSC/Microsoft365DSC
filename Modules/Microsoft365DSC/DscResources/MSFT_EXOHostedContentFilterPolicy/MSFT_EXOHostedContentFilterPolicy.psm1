@@ -266,7 +266,7 @@ class EXOHostedContentFilterPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of HostedContentFilterPolicy for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Hosted Content Filter Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -284,7 +284,7 @@ class EXOHostedContentFilterPolicy : M365DSCResourceBase
                 $HostedContentFilterPolicy = Get-HostedContentFilterPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $HostedContentFilterPolicy)
                 {
-                    Write-Verbose -Message "HostedContentFilterPolicy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Hosted Content Filter Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -317,7 +317,7 @@ class EXOHostedContentFilterPolicy : M365DSCResourceBase
                 $BlockedSenderDomainsValues = @()
             }
 
-            Write-Verbose -Message "Found HostedContentFilterPolicy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Hosted Content Filter Policy with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure                               = 'Present'
@@ -394,7 +394,7 @@ class EXOHostedContentFilterPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of HostedContentFilterPolicy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Hosted Content Filter Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -402,7 +402,7 @@ class EXOHostedContentFilterPolicy : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        Write-Verbose (Get-HostedContentFilterPolicy | Out-String)
+        Write-Verbose -Message (Get-HostedContentFilterPolicy | Out-String)
         $HostedContentFilterPolicy = Get-HostedContentFilterPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
         $HostedContentFilterPolicyParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 

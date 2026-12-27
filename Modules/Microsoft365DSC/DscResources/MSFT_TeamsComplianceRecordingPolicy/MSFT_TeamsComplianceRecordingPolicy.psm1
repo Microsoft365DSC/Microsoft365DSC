@@ -12,6 +12,10 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
     [MSFT_TeamsComplianceRecordingApplication[]] $ComplianceRecordingApplications
 
     [DscProperty()]
+    [System.ComponentModel.Description('References the Custom Banner text in the storage. The value is the Id of a TeamsCustomBannerText resource.')]
+    [System.String] $CustomBanner
+
+    [DscProperty()]
     [System.ComponentModel.Description('Enables administrators to provide explanatory text to accompany a Teams recording policy. For example, the Description might include information about the users the policy should be assigned to.')]
     [System.String] $Description
 
@@ -82,7 +86,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for TeamsComplianceRecordingPolicy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -106,6 +110,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -123,10 +128,11 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Found an instance with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
             $results = @{
                 Identity                                            = $instance.Identity
                 ComplianceRecordingApplications                     = $ComplexComplianceRecordingApplications
+                CustomBanner                                        = $instance.CustomBanner
                 Description                                         = $instance.Description
                 DisableComplianceRecordingAudioNotificationForCalls = $instance.DisableComplianceRecordingAudioNotificationForCalls
                 Enabled                                             = $instance.Enabled
@@ -152,6 +158,8 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -164,7 +172,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Compliance Recording Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Compliance Recording Policy with Identity {$($this.Identity)}"
             New-CsTeamsComplianceRecordingPolicy @policyParameters -ErrorAction Stop
 
             if ($manageApplications)
@@ -232,12 +240,7 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Identity
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                     Ensure   = 'Present'
@@ -246,36 +249,14 @@ class TeamsComplianceRecordingPolicy : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ComplianceRecordingApplications)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ComplianceRecordingApplications'
-                            CimInstanceName = 'TeamsComplianceRecordingApplication'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ComplianceRecordingApplications `
-                        -CIMInstanceName 'TeamsComplianceRecordingApplication' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ComplianceRecordingApplications = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ComplianceRecordingApplications') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ComplianceRecordingApplications')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

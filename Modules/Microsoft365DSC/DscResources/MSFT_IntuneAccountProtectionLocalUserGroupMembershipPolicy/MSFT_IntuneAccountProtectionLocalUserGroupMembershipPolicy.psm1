@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBase
+class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Identity of the account protection policy.')]
@@ -79,7 +79,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Account Protection Local User Group Membership Policy with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -105,7 +105,6 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "No Account Protection Local User Group Membership Policy with identity {$($this.Identity)} was found"
                     if (-not [String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -120,7 +119,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
 
                         if ($null -eq $policy)
                         {
-                            Write-Verbose -Message "No Account Protection Local User Group Membership Policy with displayName {$($this.DisplayName)} was found"
+                            Write-Verbose -Message "Could not find the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
                             return $this.AsResult($nullResult)
                         }
                     }
@@ -186,21 +185,12 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
                 }
             }
 
-            Write-Verbose -Message "Found Account Protection Local User Group Membership Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
             $returnHashtable.Add('Ensure', 'Present')
 
-            $returnAssignments = @()
-            $graphAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $policy
-            if ($null -eq $graphAssignments)
-            {
-                $graphAssignments = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $policy.Id
-            }
-            if ($graphAssignments.Count -gt 0)
-            {
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $policy.Id
             }
             $returnHashtable.Add('Assignments', $returnAssignments)
 
@@ -222,7 +212,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Account Protection Local User Group Membership Policy with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -279,7 +269,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Account Protection Local User Group Membership Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Identity') | Out-Null
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('DisplayName') | Out-Null
@@ -310,7 +300,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Account Protection Local User Group Membership Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
             $boundParameters.Remove('Identity') | Out-Null
             $boundParameters.Remove('DisplayName') | Out-Null
@@ -343,7 +333,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Account Protection Local User Group Membership Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }
@@ -353,127 +343,9 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCResourceBas
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-
-        try
-        {
-            # Local user group membership template, family endpointSecurityAccountProtection
-            $policyTemplateID = '22968f54-45fa-486c-848e-f8224aa69772_1'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$policies = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
-
-                $params = @{
-                    Identity    = $policy.Id
-                    DisplayName = $policy.Name
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport($params)
-
-                if ($Results.AccessGroup)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.AccessGroup) -CIMInstanceName MicrosoftGraphIntuneSettingsCatalogAccessGroup
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.AccessGroup = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AccessGroup') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName IntuneAccountProtectionLocalUserGroupMembershipPolicyAssignments
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('AccessGroup', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Unable to perform redirect as Location Header is not set in response*' -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return $this.GetSettingsCatalogPolicies('22968f54-45fa-486c-848e-f8224aa69772_1')
     }
 }
 

@@ -17,6 +17,10 @@ class AADTenantDetails : M365DSCResourceBase
     [System.String] $City
 
     [DscProperty()]
+    [System.ComponentModel.Description('Two-letter ISO 3166 country code indicating the default service usage location of an organization.')]
+    [System.String] $DefaultUsageLocation
+
+    [DscProperty()]
     [System.ComponentModel.Description('Email-addresses from the people who should receive Marketing Notifications')]
     [System.String[]] $MarketingNotificationEmails
 
@@ -101,7 +105,7 @@ class AADTenantDetails : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Tenant Details'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Tenant Details'
 
         try
         {
@@ -116,35 +120,20 @@ class AADTenantDetails : M365DSCResourceBase
 
             $aadTenantDetails = Get-MgBetaOrganization -ErrorAction Stop
 
-            Write-Verbose -Message 'Found existing AzureAD Tenant Details'
-
-            $complexPrivacyProfile = [ordered]@{}
-            $complexPrivacyProfile.Add('ContactEmail', $aadTenantDetails.PrivacyProfile.ContactEmail)
-            $complexPrivacyProfile.Add('StatementUrl', $aadTenantDetails.PrivacyProfile.StatementUrl)
-            if ($complexPrivacyProfile.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexPrivacyProfile = $null
-            }
+            Write-Verbose -Message 'Found the Entra ID Tenant Details'
 
             $quotaResponse = Get-MgBetaOrganization -OrganizationId $aadTenantDetails.Id -Property 'resourceQuotas' -ErrorAction Stop
-            $complexResourceQuotas = @()
-            foreach ($quota in $quotaResponse.ResourceQuotas)
-            {
-                $complexResourceQuotas += @{
-                    ResourceType  = $quota.ResourceType
-                    MaxPercentage = $quota.MaxPercentage
-                }
-            }
 
             $result = @{
                 IsSingleInstance                     = 'Yes'
                 BusinessPhones                       = $aadTenantDetails.BusinessPhones
                 City                                 = $aadTenantDetails.City
+                DefaultUsageLocation                 = $aadTenantDetails.DefaultUsageLocation
                 MarketingNotificationEmails          = $aadTenantDetails.MarketingNotificationEmails
                 PostalCode                           = $aadTenantDetails.PostalCode
                 PreferredLanguage                    = $aadTenantDetails.PreferredLanguage
-                PrivacyProfile                       = $complexPrivacyProfile
-                ResourceQuotas                       = $complexResourceQuotas
+                PrivacyProfile                       = $this.GetComplexValue($aadTenantDetails, 'PrivacyProfile')
+                ResourceQuotas                       = $this.GetComplexValue($quotaResponse, 'ResourceQuotas')
                 SecurityComplianceNotificationMails  = $aadTenantDetails.SecurityComplianceNotificationMails
                 SecurityComplianceNotificationPhones = $aadTenantDetails.SecurityComplianceNotificationPhones
                 State                                = $aadTenantDetails.State
@@ -169,7 +158,7 @@ class AADTenantDetails : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AzureAD Tenant Details'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Tenant Details'
 
         $null = $this.Connect('MicrosoftGraph')
 
@@ -190,16 +179,9 @@ class AADTenantDetails : M365DSCResourceBase
             $currentParameters.ResourceQuotas = Rename-M365DSCCimInstanceParameter -Properties $this.ResourceQuotas
         }
 
-        try
-        {
-            Write-Verbose -Message 'Calling Update-MGBetaOrganization with parameters:'
-            Write-Verbose -Message "$(Convert-M365DscHashtableToString -Hashtable $currentParameters)"
-            Update-MgBetaOrganization -OrganizationId (Get-MgBetaOrganization).Id -BodyParameter $currentParameters
-        }
-        catch
-        {
-            Write-Verbose -Message 'Cannot Set AzureAD Tenant Details'
-        }
+        Write-Verbose -Message 'Calling Update-MGBetaOrganization with parameters:'
+        Write-Verbose -Message "$(Convert-M365DscHashtableToString -Hashtable $currentParameters)"
+        Update-MgBetaOrganization -OrganizationId (Get-MgBetaOrganization).Id -BodyParameter $currentParameters
     }
 
     [bool] Test()
@@ -241,55 +223,13 @@ class AADTenantDetails : M365DSCResourceBase
             $Results = $this.GetForExport($Params)
             if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
             {
-                if ($null -ne $Results.PrivacyProfile)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'PrivacyProfile'
-                            CimInstanceName = 'privacyProfile'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PrivacyProfile `
-                        -CIMInstanceName 'privacyProfile' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PrivacyProfile = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PrivacyProfile') | Out-Null
-                    }
-                }
-
-                if ($Results.ResourceQuotas.Count -gt 0)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ResourceQuotas `
-                        -CIMInstanceName 'AADTenantDetailsResourceQuota'
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ResourceQuotas = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ResourceQuotas') | Out-Null
-                    }
-                }
-                else
-                {
-                    $Results.Remove('ResourceQuotas') | Out-Null
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('PrivacyProfile', 'ResourceQuotas')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
 
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class <ResourceName> : M365DSCResourceBase
+class <ResourceName> : M365DSCIntuneResourceBase
 {
 <PropertyBlock>
 
@@ -44,7 +44,7 @@ class <ResourceName> : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an <ResourceDescription> with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the <ResourceDescription> with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -57,7 +57,7 @@ class <ResourceName> : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an <ResourceDescription> with Name {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the <ResourceDescription> with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -68,7 +68,7 @@ class <ResourceName> : M365DSCResourceBase
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An <ResourceDescription> with Id {$resolvedId} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the <ResourceDescription> with Id {$resolvedId} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -80,8 +80,13 @@ class <ResourceName> : M365DSCResourceBase
                     -ErrorAction Stop
             }
 
+<#IF AllSettingDefinitionsFlag#>
+            $settingTemplates = Get-M365DSCSettingCatalogTemplate -TemplateId $getValue.TemplateReference.TemplateId
+            [array]$settingDefinitions = $settingTemplates.SettingDefinitions
+
+<#ENDIF AllSettingDefinitionsFlag#>
             $policySettings = @{}
-            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings<ContainsDeviceAndUserSettingsFlag>
+            $policySettings = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $policySettings<AllSettingDefinitionsFlag><ContainsDeviceAndUserSettingsFlag>
 
 <#IF SettingsConversionBlock#>
 <SettingsConversionBlock>
@@ -92,15 +97,8 @@ class <ResourceName> : M365DSCResourceBase
             }
             $result += $policySettings
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId -ErrorAction SilentlyContinue
-            }
-            $assignmentResult = @()
-            if ($null -ne $assignmentsValues -and $assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId -ErrorAction SilentlyContinue
             }
             $result.Add('Assignments', $assignmentResult)
 
@@ -122,7 +120,7 @@ class <ResourceName> : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the <ResourceDescription> with Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the <ResourceDescription> with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -147,7 +145,7 @@ class <ResourceName> : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating an <ResourceDescription> with Name {$($this.DisplayName)}"
+                Write-Verbose -Message "Creating the <ResourceDescription> with DisplayName {$($this.DisplayName)}"
                 $BoundParameters.Remove('Assignments') | Out-Null
 
                 $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -177,7 +175,7 @@ class <ResourceName> : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating the <ResourceDescription> with Id {$($currentInstance.Id)}"
+                Write-Verbose -Message "Updating the <ResourceDescription> with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
                 $BoundParameters.Remove('Assignments') | Out-Null
 
                 $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -205,7 +203,7 @@ class <ResourceName> : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing the <ResourceDescription> with Id {$($currentInstance.Id)}"
+                Write-Verbose -Message "Removing the <ResourceDescription> with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
                 Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             }
         }
@@ -227,108 +225,9 @@ class <ResourceName> : M365DSCResourceBase
         return $this.GetSettingsCatalogCompareParameters()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $policyTemplateID = '<TemplateReferenceId>'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array] $exportedInstances = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($config in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [System.String]::IsNullOrEmpty($config.Name))
-                {
-                    $displayedKey = $config.Name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
-
-                $Params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.Name
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-<#IF ExportComplexToStringBlock#>
-<ExportComplexToStringBlock>
-
-<#ENDIF ExportComplexToStringBlock#>
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @(<NoEscapeList>) `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiRedX
-
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return $this.GetSettingsCatalogPolicies('<TemplateReferenceId>')
     }
 }
 <#IF CimInstanceClassBlock#>

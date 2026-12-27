@@ -79,7 +79,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Billing Account Policy for Billing Account $($this.BillingAccount)"
+        Write-Verbose -Message "Getting configuration of the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
 
         try
         {
@@ -97,10 +97,12 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
 
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/policies/default?api-version=2024-04-01"
             $response = Invoke-AzRestMethod -Uri $uri -Method GET
-            $instance = (ConvertFrom-Json ($response.Content)).value
+            Assert-M365DSCAzureResponse -Response $response -Operation "Reading the billing account policy for {$($this.BillingAccount)}" -AllowNotFound
+            $instance = ConvertFrom-Json $response.Content
 
-            if ($null -eq $instance)
+            if ($null -eq $instance.properties)
             {
+                Write-Verbose -Message "Could not find the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -114,6 +116,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
             $results = @{
                 BillingAccount              = $this.BillingAccount
                 Name                        = $instance.name
@@ -142,7 +145,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Billing Account Policy for Billing Account $($this.BillingAccount)"
+        Write-Verbose -Message "Setting configuration of the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
 
         $null = $this.Connect('Azure')
 
@@ -166,10 +169,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
         Write-Verbose -Message "Updating billing account policy for {$($this.BillingAccount)} with payload:`r`n$($payload)"
         $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/policies/default?api-version=2024-04-01"
         $response = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
-        if (-not [System.String]::IsNullOrEmpty($response.Error))
-        {
-            throw "Error: $($response.Error)"
-        }
+        Assert-M365DSCAzureResponse -Response $response -Operation "Updating the billing account policy for {$($this.BillingAccount)}"
         Write-Verbose -Message "Response:`r`n$($response.Content)"
     }
 
@@ -193,12 +193,12 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
 
         try
         {
-            # Get all billing account
-            $accounts = Get-M365DSCAzureBillingAccount
+            # Only billing accounts with an Enterprise Agreement have this policy
+            $accounts = @((Get-M365DSCAzureBillingAccount).value | Where-Object -FilterScript { $_.properties.agreementType -eq 'EnterpriseAgreement' })
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
-            if ($accounts.Length -eq 0)
+            if ($accounts.Count -eq 0)
             {
                 Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
             }
@@ -206,10 +206,9 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             {
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
             }
-            foreach ($account in $accounts.value)
+            foreach ($account in $accounts)
             {
-                $displayedKey = $account.properties.displayName
-                Write-M365DSCHost -Message "    |---[$i/$($accounts.value.Length)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $($account.properties.displayName)" -DeferWrite
 
                 if ($null -ne $Global:M365DSCExportResourceInstancesCount)
                 {
@@ -222,24 +221,13 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
 
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.EnterpriseAgreementPolicies)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.EnterpriseAgreementPolicies -CIMInstanceName AzureBillingAccountPolicyEnterpriseAgreementPolicy
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.EnterpriseAgreementPolicies = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnterpriseAgreementPolicies') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('EnterpriseAgreementPolicies')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

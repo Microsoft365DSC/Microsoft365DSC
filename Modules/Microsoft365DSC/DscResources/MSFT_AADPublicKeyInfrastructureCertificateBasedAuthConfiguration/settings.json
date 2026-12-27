@@ -1,0 +1,123 @@
+{
+  "resourceName": "AADPublicKeyInfrastructureCertificateBasedAuthConfiguration",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "v1.0",
+    "entityType": "certificateBasedAuthPki",
+    "odataSubtype": null,
+    "cmdletNoun": "MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": true,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Status",
+      "reason": "ReadOnly",
+      "note": "The service reports the state of the latest upload or delete job."
+    },
+    {
+      "name": "StatusDetails",
+      "reason": "ReadOnly",
+      "note": "The service reports the details of the latest upload or delete job."
+    },
+    {
+      "name": "CertificateAuthoritiesDisplayName",
+      "reason": "ReadOnly",
+      "vendorPath": "certificateAuthorities.displayName",
+      "note": "The service sets the display name to the subject of Certificate."
+    },
+    {
+      "name": "CertificateAuthoritiesExpirationDateTime",
+      "reason": "ReadOnly",
+      "vendorPath": "certificateAuthorities.expirationDateTime",
+      "note": "The service reads the expiration date from Certificate."
+    },
+    {
+      "name": "CertificateAuthoritiesId",
+      "reason": "ReadOnly",
+      "vendorPath": "certificateAuthorities.id",
+      "note": "Service-assigned. Certificate authorities are matched by the thumbprint of Certificate."
+    },
+    {
+      "name": "CertificateAuthoritiesIssuer",
+      "reason": "NotConfigurable",
+      "vendorPath": "certificateAuthorities.issuer",
+      "note": "Describes the certificate that Certificate carries."
+    },
+    {
+      "name": "CertificateAuthoritiesIssuerSubjectKeyIdentifier",
+      "reason": "NotConfigurable",
+      "vendorPath": "certificateAuthorities.issuerSubjectKeyIdentifier",
+      "note": "Describes the certificate that Certificate carries."
+    },
+    {
+      "name": "CertificateAuthoritiesThumbprint",
+      "reason": "ReadOnly",
+      "vendorPath": "certificateAuthorities.thumbprint",
+      "note": "The service reads the thumbprint from Certificate. Certificate authorities are matched by this thumbprint."
+    }
+  ],
+  "description": "This resource configures a public key infrastructure (PKI) for Entra ID certificate-based authentication, together with its certificate authorities.",
+  "roles": {
+    "read": [
+      "Authentication Administrator"
+    ],
+    "update": [
+      "Authentication Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "PublicKeyInfrastructure.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "PublicKeyInfrastructure.ReadWrite.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "PublicKeyInfrastructure.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "PublicKeyInfrastructure.ReadWrite.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Identity.DirectoryManagement"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration",
+        "Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority",
+        "New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration",
+        "New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority",
+        "Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration",
+        "Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority",
+        "Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration",
+        "Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority"
+      ]
+    }
+  ]
+}

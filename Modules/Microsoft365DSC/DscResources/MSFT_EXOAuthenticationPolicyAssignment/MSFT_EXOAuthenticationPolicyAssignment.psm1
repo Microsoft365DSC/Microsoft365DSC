@@ -57,7 +57,7 @@ class EXOAuthenticationPolicyAssignment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Authentication Policy assignment for $($this.UserName)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Authentication Policy Assignment with UserName {$($this.UserName)}"
 
         try
         {
@@ -90,7 +90,7 @@ class EXOAuthenticationPolicyAssignment : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found user {$($this.UserName)} with Authentication Policy {$($user.AuthenticationPolicy)}"
+            Write-Verbose -Message "Found the Exchange Online Authentication Policy Assignment with UserName {$($this.UserName)}"
 
             $result = @{
                 UserName                 = $this.UserName
@@ -116,7 +116,7 @@ class EXOAuthenticationPolicyAssignment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Authentication Policy assignment for $($this.UserName)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Authentication Policy Assignment with UserName {$($this.UserName)}"
 
         $currentPolicyAssignment = $this.Get().ToHashtable()
 
@@ -135,7 +135,7 @@ class EXOAuthenticationPolicyAssignment : M365DSCResourceBase
         # CASE: Authentication Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicyAssignment.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing authentication policy assignment {$($this.AuthenticationPolicyName)} for {$($this.UserName)}."
+            Write-Verbose -Message "Removing the Exchange Online Authentication Policy Assignment with UserName {$($this.UserName)}"
             Set-User -Identity $this.UserName -AuthenticationPolicy $null -Confirm:$false | Out-Null
         }
     }

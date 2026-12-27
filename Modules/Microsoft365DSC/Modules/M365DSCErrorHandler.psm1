@@ -39,7 +39,19 @@ function Save-M365DSCPartialExport
     if (-not [System.String]::IsNullOrEmpty($env:TEMP))
     {
         $tempPath = Join-Path -Path $env:TEMP -ChildPath $FileName
-        [Microsoft365DSC.Cache.PartialExportWriter]::Append($tempPath, $Content)
+        try
+        {
+            [Microsoft365DSC.Cache.PartialExportWriter]::Append($tempPath, $Content)
+        }
+        catch
+        {
+            # Only show the warning once per failed partial export file
+            if ($Script:FailedPartialExportFileName -ne $FileName)
+            {
+                $Script:FailedPartialExportFileName = $FileName
+                Write-Warning -Message "Could not write to the partial export file {$tempPath}. The file is incomplete. $($_.Exception.Message)"
+            }
+        }
     }
 }
 
@@ -49,6 +61,9 @@ function Save-M365DSCPartialExport
 
 .PARAMETER FileName
     Specifies the name of the partial export file in the temp folder.
+
+.PARAMETER RemoveFile
+    Indicates that the partial export file is deleted.
 
 .FUNCTIONALITY
     Internal
@@ -60,13 +75,73 @@ function Close-M365DSCPartialExport
     (
         [Parameter(Mandatory = $true)]
         [System.String]
-        $FileName
+        $FileName,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $RemoveFile
     )
 
-    if (-not [System.String]::IsNullOrEmpty($env:TEMP))
+    if ([System.String]::IsNullOrEmpty($env:TEMP))
     {
-        [Microsoft365DSC.Cache.PartialExportWriter]::Release((Join-Path -Path $env:TEMP -ChildPath $FileName))
+        return
     }
+
+    $partialPath = Join-Path -Path $env:TEMP -ChildPath $FileName
+    [Microsoft365DSC.Cache.PartialExportWriter]::Release($partialPath)
+    if (-not (Test-Path -LiteralPath $partialPath))
+    {
+        return
+    }
+
+    if ($RemoveFile)
+    {
+        Remove-Item -LiteralPath $partialPath -Force
+    }
+    else
+    {
+        Write-M365DSCHost -Message "Partial Export file was saved at: $partialPath"
+    }
+}
+
+<#
+.SYNOPSIS
+    Returns the HTTP status code of an error record.
+
+.DESCRIPTION
+    Reads the status code from the response of the exception or from the exception itself.
+    The Graph cmdlets use the first form up to PowerShell 7.5 and the second form from 7.6.
+
+.PARAMETER ErrorRecord
+    The PowerShell ErrorRecord to inspect.
+
+.OUTPUTS
+    [System.Int32] The HTTP status code, or 0 when the error has none.
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCErrorStatusCode
+{
+    [CmdletBinding()]
+    [OutputType([System.Int32])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.ErrorRecord]
+        $ErrorRecord
+    )
+
+    foreach ($source in @($ErrorRecord.Exception.Response, $ErrorRecord.Exception))
+    {
+        $statusCode = $source.StatusCode -as [System.Int32]
+        if ($statusCode -gt 0)
+        {
+            return $statusCode
+        }
+    }
+
+    return 0
 }
 
 <#
@@ -102,18 +177,10 @@ function Test-M365DSCTransientError
     $message = $ErrorRecord.Exception.Message
     $transientStatusCodes = @(429, 500, 502, 503, 504)
 
-    $response = $null
-    if ($null -ne $ErrorRecord.Exception.PSObject.Properties['Response'])
+    $statusCode = Get-M365DSCErrorStatusCode -ErrorRecord $ErrorRecord
+    if ($statusCode -gt 0)
     {
-        $response = $ErrorRecord.Exception.Response
-    }
-    if ($null -ne $response -and $null -ne $response.PSObject.Properties['StatusCode'])
-    {
-        $statusCodeInt = [System.Int32]$response.StatusCode
-        if ($statusCodeInt -gt 0)
-        {
-            return ($statusCodeInt -in $transientStatusCodes)
-        }
+        return ($statusCode -in $transientStatusCodes)
     }
 
     # Status codes in the message count only where the message reports a status, e.g. 'Status: 503',
@@ -225,18 +292,10 @@ function Test-M365DSCNotFoundError
         return $false
     }
 
-    # Check for HTTP 404 status code on the response object
-    if ($null -ne $ErrorRecord.Exception.PSObject.Properties['Response'])
+    $statusCode = Get-M365DSCErrorStatusCode -ErrorRecord $ErrorRecord
+    if ($statusCode -notin @(0, 400))
     {
-        $response = $ErrorRecord.Exception.Response
-        if ($null -ne $response -and $null -ne $response.PSObject.Properties['StatusCode'])
-        {
-            $statusCodeInt = [System.Int32]$response.StatusCode
-            if ($statusCodeInt -gt 0)
-            {
-                return ($statusCodeInt -eq 404)
-            }
-        }
+        return ($statusCode -eq 404)
     }
 
     if ($ErrorRecord.Exception -is [System.Management.Automation.ParameterBindingException] -or
@@ -245,7 +304,12 @@ function Test-M365DSCNotFoundError
         return $false
     }
 
-    $message = $ErrorRecord.Exception.Message
+    $messages = @($ErrorRecord.Exception.Message)
+    if ($null -ne $ErrorRecord.ErrorDetails -and -not [System.String]::IsNullOrEmpty($ErrorRecord.ErrorDetails.Message))
+    {
+        # JSON error bodies (common in Graph/Intune)
+        $messages += $ErrorRecord.ErrorDetails.Message
+    }
 
     # Remote sessions return binding and validation errors as plain messages
     $otherErrorPatterns = @(
@@ -254,7 +318,7 @@ function Test-M365DSCNotFoundError
     )
     foreach ($pattern in $otherErrorPatterns)
     {
-        if ($message -like $pattern)
+        if ($messages -like $pattern)
         {
             return $false
         }
@@ -277,12 +341,13 @@ function Test-M365DSCNotFoundError
         '*Not Found*',
         '*Cannot find*'
     )
-
-    $messages = @($message)
-    if ($null -ne $ErrorRecord.ErrorDetails -and -not [System.String]::IsNullOrEmpty($ErrorRecord.ErrorDetails.Message))
+    if ($statusCode -eq 400)
     {
-        # JSON error bodies (common in Graph/Intune)
-        $messages += $ErrorRecord.ErrorDetails.Message
+        # Graph answers 400 for some missing objects and for every invalid request
+        $notFoundPatterns = @(
+            '*ResourceNotFound*',
+            '*does not exist*'
+        )
     }
 
     foreach ($currentMessage in $messages)
@@ -295,7 +360,7 @@ function Test-M365DSCNotFoundError
             }
         }
 
-        if ($currentMessage -match '\b404\b')
+        if ($statusCode -eq 0 -and $currentMessage -match '\b404\b')
         {
             return $true
         }
@@ -343,14 +408,9 @@ function Get-M365DSCExportSkipReason
     $messages = @($Message)
     if ($PSCmdlet.ParameterSetName -eq 'ErrorRecord')
     {
-        if ($null -ne $ErrorRecord.Exception.PSObject.Properties['Response'])
+        if ((Get-M365DSCErrorStatusCode -ErrorRecord $ErrorRecord) -in @(401, 403))
         {
-            $response = $ErrorRecord.Exception.Response
-            if ($null -ne $response -and $null -ne $response.PSObject.Properties['StatusCode'] -and
-                [System.Int32]$response.StatusCode -in @(401, 403))
-            {
-                return 'AccessDenied'
-            }
+            return 'AccessDenied'
         }
 
         $messages = @($ErrorRecord.Exception.Message)
@@ -416,16 +476,9 @@ function Test-M365DSCAccessError
         $ErrorRecord
     )
 
-    if ($null -ne $ErrorRecord.Exception.PSObject.Properties['Response'])
+    if ((Get-M365DSCErrorStatusCode -ErrorRecord $ErrorRecord) -in @(401, 403))
     {
-        $response = $ErrorRecord.Exception.Response
-        if ($null -ne $response -and $null -ne $response.PSObject.Properties['StatusCode'])
-        {
-            if ([System.Int32]$response.StatusCode -in @(401, 403))
-            {
-                return $true
-            }
-        }
+        return $true
     }
 
     $accessPatterns = @(
@@ -681,6 +734,7 @@ function Wait-M365DSCCondition
 
 Export-ModuleMember -Function @(
     'Close-M365DSCPartialExport',
+    'Get-M365DSCErrorStatusCode',
     'Get-M365DSCExportSkipReason',
     'Invoke-M365DSCCommand',
     'Save-M365DSCPartialExport',

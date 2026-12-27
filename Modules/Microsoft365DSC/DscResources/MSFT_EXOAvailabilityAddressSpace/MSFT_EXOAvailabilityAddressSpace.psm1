@@ -79,7 +79,7 @@ class EXOAvailabilityAddressSpace : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AvailabilityAddressSpace with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Availability Address Space with Identity {$($this.Identity)}"
 
         try
         {
@@ -101,7 +101,7 @@ class EXOAvailabilityAddressSpace : M365DSCResourceBase
                 }
                 if ($null -eq $AvailabilityAddressSpace)
                 {
-                    Write-Verbose -Message "AvailabilityAddressSpace $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Availability Address Space with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -116,7 +116,7 @@ class EXOAvailabilityAddressSpace : M365DSCResourceBase
                 $targetAutodiscoverEprValue = $AvailabilityAddressSpace.TargetAutodiscoverEpr.ToString()
             }
 
-            Write-Verbose -Message "Found AvailabilityAddressSpace $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Availability Address Space with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity              = $this.Identity
@@ -146,7 +146,7 @@ class EXOAvailabilityAddressSpace : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AvailabilityAddressSpace with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Availability Address Space with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

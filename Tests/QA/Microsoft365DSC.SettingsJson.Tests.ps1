@@ -105,6 +105,13 @@ Describe -Name 'Successfully validate all used permissions in Settings.json file
             )
         }
 
+        if ($settings.ResourceName -in @('O365AgentSettings', 'O365CopilotSettings'))
+        {
+            $allowedPermissions = @(
+                'CopilotPolicySettings.Read'
+            )
+        }
+
         if ($settings.ResourceName -eq 'IntuneDeviceConfigurationCustomPolicyWindows10')
         {
             $allowedPermissions = @(
@@ -127,7 +134,7 @@ Describe -Name 'Successfully validate all used permissions in Settings.json file
 Describe -Name 'Every resource records what it was generated from' {
     BeforeAll {
         $graphWorkloads = @('MicrosoftGraph', 'Intune')
-        $cmdletWorkloads = @('ExchangeOnline', 'SecurityComplianceCenter', 'MicrosoftTeams', 'PnP', 'PowerPlatforms')
+        $cmdletWorkloads = @('ExchangeOnline', 'SecurityComplianceCenter', 'MicrosoftPlaces', 'MicrosoftTeams', 'PnP', 'PowerPlatforms')
         $restWorkloads = @('Azure', 'AzureDevOPS', 'PowerPlatformREST', 'AdminAPI', 'DefenderForEndpoint', 'EngageHub', 'Fabric', 'Licensing', 'Tasks')
         $knownWorkloads = $graphWorkloads + $cmdletWorkloads + $restWorkloads
         $exclusionReasons = @('ReadOnly', 'NotConfigurable', 'Deprecated', 'OwnedByOtherResource', 'Deferred', 'Accepted')

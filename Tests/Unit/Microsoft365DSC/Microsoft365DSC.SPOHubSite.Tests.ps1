@@ -167,15 +167,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'When the site should be a hub site and is correctly configured' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Url                  = 'https://contoso.sharepoint.com/sites/Marketing'
-                    Title                = 'Marketing Hub'
-                    Description          = 'Hub for the Marketing division'
-                    LogoUrl              = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
-                    RequiresJoinApproval = $true
-                    AllowedToJoin        = @('admin@contoso.onmicrosoft.com', 'group@contoso.onmicrosoft.com')
-                    SiteDesignId         = 'f7eba920-9cca-4de8-b5aa-1da75a2a893c'
-                    Credential           = $Credential
-                    Ensure               = 'Present'
+                    Url                   = 'https://contoso.sharepoint.com/sites/Marketing'
+                    Title                 = 'Marketing Hub'
+                    Description           = 'Hub for the Marketing division'
+                    LogoUrl               = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
+                    RequiresJoinApproval  = $true
+                    AllowedToJoin         = @('admin@contoso.onmicrosoft.com', 'group@contoso.onmicrosoft.com')
+                    SiteDesignId          = 'f7eba920-9cca-4de8-b5aa-1da75a2a893c'
+                    EnablePermissionsSync = $true
+                    HideNameInNavigation  = $true
+                    ParentHubSiteUrl      = 'https://contoso.sharepoint.com/sites/Corporate'
+                    Credential            = $Credential
+                    Ensure                = 'Present'
                 }
 
                 Mock -CommandName Get-PnPTenantSite -MockWith {
@@ -187,7 +190,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-PnPHubSite -MockWith {
                     $returnVal = @{
-                        Permissions          = @(
+                        Permissions = @(
                             @{
                                 PrincipalName = 'i:0#.f|membership|admin@contoso.onmicrosoft.com'
                             },
@@ -195,13 +198,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 PrincipalName = 'c:0o.c|federateddirectoryclaimprovider|bfc75218-faac-4202-bf33-3a8ba2e2b4a7'
                             }
                         )
-                        LogoUrl              = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
-                        Title                = 'Marketing Hub'
-                        Description          = 'Hub for the Marketing division'
-                        RequiresJoinApproval = $true
-                        SiteDesignId         = 'f7eba920-9cca-4de8-b5aa-1da75a2a893c'
+                        LogoUrl               = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
+                        Title                 = 'Marketing Hub'
+                        Description           = 'Hub for the Marketing division'
+                        RequiresJoinApproval  = $true
+                        SiteDesignId          = 'f7eba920-9cca-4de8-b5aa-1da75a2a893c'
+                        EnablePermissionsSync = $true
+                        HideNameInNavigation  = $true
+                        ParentHubSiteId       = '96235e6a-985a-4cd9-9b63-a6655467f4b2'
                     }
                     return $returnVal
+                }
+
+                Mock -CommandName Get-PnPHubSite -ParameterFilter { $Identity -ne 'https://contoso.sharepoint.com/sites/Marketing' } -MockWith {
+                    return @{
+                        ID      = '96235e6a-985a-4cd9-9b63-a6655467f4b2'
+                        SiteUrl = 'https://contoso.sharepoint.com/sites/Corporate'
+                    }
                 }
 
                 Mock -CommandName Get-MgGroup -MockWith {
@@ -225,15 +238,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'When the site should be a hub site, but is incorrectly configured' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Url                  = 'https://contoso.sharepoint.com/sites/Marketing'
-                    Title                = 'Marketing Hub'
-                    Description          = 'Hub for the Marketing division'
-                    LogoUrl              = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
-                    RequiresJoinApproval = $true
-                    AllowedToJoin        = @('admin@contoso.onmicrosoft.com', 'group@contoso.onmicrosoft.com')
-                    SiteDesignId         = 'f7eba920-9cca-4de8-b5aa-1da75a2a893c'
-                    Credential           = $Credential
-                    Ensure               = 'Present'
+                    Url                   = 'https://contoso.sharepoint.com/sites/Marketing'
+                    Title                 = 'Marketing Hub'
+                    Description           = 'Hub for the Marketing division'
+                    LogoUrl               = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
+                    RequiresJoinApproval  = $true
+                    AllowedToJoin         = @('admin@contoso.onmicrosoft.com', 'group@contoso.onmicrosoft.com')
+                    SiteDesignId          = 'f7eba920-9cca-4de8-b5aa-1da75a2a893c'
+                    EnablePermissionsSync = $true
+                    HideNameInNavigation  = $true
+                    ParentHubSiteUrl      = 'https://contoso.sharepoint.com/sites/Corporate'
+                    Credential            = $Credential
+                    Ensure                = 'Present'
                 }
 
                 Mock -CommandName Get-PnPTenantSite -MockWith {
@@ -245,7 +261,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-PnPHubSite -MockWith {
                     $returnVal = @{
-                        Permissions          = @(
+                        Permissions = @(
                             @{
                                 PrincipalName = 'i:0#.f|membership|wrongadmin@contoso.onmicrosoft.com'
                             },
@@ -253,14 +269,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 PrincipalName = 'c:0o.c|federateddirectoryclaimprovider|bfc75218-faac-4202-bf33-3a8ba2e2b4a7'
                             }
                         )
-                        LogoUrl              = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
-                        Title                = 'Wrong Title'
-                        Description          = 'Wrong Description'
-                        RequiresJoinApproval = $false
-                        SiteDesignId         = 'e8eba920-9cca-4de8-b5aa-1da75a2a893c'
-                        SiteUrl              = 'https://contoso.hub.sharepoint.com'
+                        LogoUrl               = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
+                        Title                 = 'Wrong Title'
+                        Description           = 'Wrong Description'
+                        RequiresJoinApproval  = $false
+                        SiteDesignId          = 'e8eba920-9cca-4de8-b5aa-1da75a2a893c'
+                        SiteUrl               = 'https://contoso.hub.sharepoint.com'
+                        EnablePermissionsSync = $false
+                        HideNameInNavigation  = $false
+                        ParentHubSiteId       = [System.Guid]::Empty
                     }
                     return $returnVal
+                }
+
+                Mock -CommandName Get-PnPHubSite -ParameterFilter { $Identity -ne 'https://contoso.sharepoint.com/sites/Marketing' } -MockWith {
+                    return @{
+                        ID      = '96235e6a-985a-4cd9-9b63-a6655467f4b2'
+                        SiteUrl = 'https://contoso.sharepoint.com/sites/Corporate'
+                    }
                 }
 
                 Mock -CommandName Get-MGGroup -MockWith {
@@ -284,7 +310,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call mocks in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SPOHubSite' -Property $testParams).Set()
-                Should -Invoke Set-PnPHubSite -Exactly 1
+                Should -Invoke Set-PnPHubSite -Exactly 1 -ParameterFilter {
+                    $EnablePermissionsSync -eq $true -and
+                    $HideNameInNavigation -eq $true -and
+                    $ParentHubSiteId -eq '96235e6a-985a-4cd9-9b63-a6655467f4b2'
+                }
                 Should -Invoke Grant-PnPHubSiteRights -Exactly 2
                 Should -Invoke Revoke-PnPHubSiteRights -Exactly 2
             }
@@ -293,21 +323,31 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "When the site isn't a hub site but should be" -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Url                  = 'https://contoso.sharepoint.com/sites/Marketing'
-                    Title                = 'Marketing Hub'
-                    Description          = 'Hub for the Marketing division'
-                    LogoUrl              = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
-                    RequiresJoinApproval = $true
-                    AllowedToJoin        = @('admin@contoso.onmicrosoft.com', 'group@contoso.onmicrosoft.com', 'SecurityGroup')
-                    SiteDesignId         = 'f7eba920-9cca-4de8-b5aa-1da75a2a893c'
-                    Credential           = $Credential
-                    Ensure               = 'Present'
+                    Url                   = 'https://contoso.sharepoint.com/sites/Marketing'
+                    Title                 = 'Marketing Hub'
+                    Description           = 'Hub for the Marketing division'
+                    LogoUrl               = 'https://contoso.sharepoint.com/sites/Marketing/SiteAssets/hublogo.png'
+                    RequiresJoinApproval  = $true
+                    AllowedToJoin         = @('admin@contoso.onmicrosoft.com', 'group@contoso.onmicrosoft.com', 'SecurityGroup')
+                    SiteDesignId          = 'f7eba920-9cca-4de8-b5aa-1da75a2a893c'
+                    EnablePermissionsSync = $true
+                    HideNameInNavigation  = $true
+                    ParentHubSiteUrl      = 'https://contoso.sharepoint.com/sites/Corporate'
+                    Credential            = $Credential
+                    Ensure                = 'Present'
                 }
 
                 Mock -CommandName Get-PnPTenantSite -MockWith {
                     return @{
                         IsHubSite = $false
                         Url       = 'https://contoso.sharepoint.com'
+                    }
+                }
+
+                Mock -CommandName Get-PnPHubSite -ParameterFilter { $Identity -ne 'https://contoso.sharepoint.com/sites/Marketing' } -MockWith {
+                    return @{
+                        ID      = '96235e6a-985a-4cd9-9b63-a6655467f4b2'
+                        SiteUrl = 'https://contoso.sharepoint.com/sites/Corporate'
                     }
                 }
 
@@ -332,7 +372,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call mocks in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SPOHubSite' -Property $testParams).Set()
                 Should -Invoke Register-PnPHubSite -Exactly 1
-                Should -Invoke Set-PnPHubSite -Exactly 1
+                Should -Invoke Set-PnPHubSite -Exactly 1 -ParameterFilter {
+                    $EnablePermissionsSync -eq $true -and
+                    $ParentHubSiteId -eq '96235e6a-985a-4cd9-9b63-a6655467f4b2'
+                }
             }
         }
 

@@ -158,6 +158,26 @@ class EXODistributionGroup : M365DSCResourceBase
     [System.String[]] $EmailAddresses
 
     [DscProperty()]
+    [System.ComponentModel.Description('This parameter specifies a value for the ExtensionCustomAttribute1 property on the recipient. You can use this property to store custom information about the recipient, and to identify the recipient in filters. You can specify up to 1300 values separated by commas.')]
+    [System.String[]] $ExtensionCustomAttribute1
+
+    [DscProperty()]
+    [System.ComponentModel.Description('This parameter specifies a value for the ExtensionCustomAttribute2 property on the recipient. You can use this property to store custom information about the recipient, and to identify the recipient in filters. You can specify up to 1300 values separated by commas.')]
+    [System.String[]] $ExtensionCustomAttribute2
+
+    [DscProperty()]
+    [System.ComponentModel.Description('This parameter specifies a value for the ExtensionCustomAttribute3 property on the recipient. You can use this property to store custom information about the recipient, and to identify the recipient in filters. You can specify up to 1300 values separated by commas.')]
+    [System.String[]] $ExtensionCustomAttribute3
+
+    [DscProperty()]
+    [System.ComponentModel.Description('This parameter specifies a value for the ExtensionCustomAttribute4 property on the recipient. You can use this property to store custom information about the recipient, and to identify the recipient in filters. You can specify up to 1300 values separated by commas.')]
+    [System.String[]] $ExtensionCustomAttribute4
+
+    [DscProperty()]
+    [System.ComponentModel.Description('This parameter specifies a value for the ExtensionCustomAttribute5 property on the recipient. You can use this property to store custom information about the recipient, and to identify the recipient in filters. You can specify up to 1300 values separated by commas.')]
+    [System.String[]] $ExtensionCustomAttribute5
+
+    [DscProperty()]
     [System.ComponentModel.Description('The GrantSendOnBehalfTo parameter specifies who can send on behalf of this group. Although messages send on behalf of the group clearly show the sender in the From field (<Sender> on behalf of <Group>), replies to these messages are delivered to the group, not the sender.')]
     [System.String[]] $GrantSendOnBehalfTo
 
@@ -166,8 +186,28 @@ class EXODistributionGroup : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $HiddenFromAddressListsEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The MailTip parameter specifies the custom MailTip text for this recipient. The MailTip is shown to senders when they start drafting an email message to this recipient. HTML tags are automatically added to the text. Additional HTML tags aren''t supported, and the length of the MailTip can''t exceed 175 displayed characters.')]
+    [System.String] $MailTip
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The MailTipTranslations parameter specifies additional languages for the custom MailTip text that''s defined by the MailTip parameter. HTML tags are automatically added to the MailTip translation, additional HTML tags aren''t supported, and the length of the MailTip translation can''t exceed 175 displayed characters.')]
+    [System.String[]] $MailTipTranslations
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ReportToManagerEnabled parameter specifies whether delivery status notifications (also known as DSNs, non-delivery reports, NDRs, or bounce messages) are sent to the owner (first one listed if more than one) of the group (defined by the ManagedBy property). Valid values are: $true: Delivery status notifications are sent to the owner (first one listed if more than one) of the group. $false: Delivery status notifications aren''t sent to the owner (first one listed if more than one) of the group. This value is the default. The ReportToManagerEnabled and ReportToOriginatorEnabled parameters affect the return path for messages sent to the group. Some email servers reject messages that don''t have a return path. Therefore, you should set one parameter to $false and one to $true, but not both to $false or both to $true.')]
+    [System.Nullable[System.Boolean]] $ReportToManagerEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ReportToOriginatorEnabled parameter specifies whether delivery status notifications (also known as DSNs, non-delivery reports, NDRs, or bounce messages) are sent to senders who send messages to this group. Valid values are: $true: Delivery status notifications are sent to the message senders. This value is the default. $false: Delivery status notifications aren''t sent to the message senders. The ReportToManagerEnabled and ReportToOriginatorEnabled parameters affect the return path for messages sent to the group. Some email servers reject messages that don''t have a return path. Therefore, you should set one parameter to $false and one to $true, but not both to $false or both to $true.')]
+    [System.Nullable[System.Boolean]] $ReportToOriginatorEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('The SendOofMessageToOriginatorEnabled parameter specifies how to handle out of office (OOF) messages for members of the group.')]
     [System.Nullable[System.Boolean]] $SendOofMessageToOriginatorEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SimpleDisplayName parameter is used to display an alternative description of the object when only a limited set of characters is permitted. Valid characters are: a - z, A - Z, 0 - 9, space, " '' ( ) + , - . / : ?.')]
+    [System.String] $SimpleDisplayName
 
     [DscProperty()]
     [System.ComponentModel.Description('The SendModerationNotifications parameter specifies when moderation notification messages are sent. Valid values are: Always, Internal, Never.')]
@@ -240,7 +280,7 @@ class EXODistributionGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Distribution Group for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Distribution Group with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -269,7 +309,7 @@ class EXODistributionGroup : M365DSCResourceBase
 
                 if ($null -eq $distributionGroup)
                 {
-                    Write-Verbose -Message "Distribution Group $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Distribution Group with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -306,7 +346,7 @@ class EXODistributionGroup : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Found existing Distribution Group {$($this.Identity)}."
+            Write-Verbose -Message "Found the Exchange Online Distribution Group with Identity {$($this.Identity)}"
             $descriptionValue = $null
             if ($distributionGroup.Description.Length -gt 0)
             {
@@ -326,6 +366,15 @@ class EXODistributionGroup : M365DSCResourceBase
             $grantSendOnBehalfToValue = $this.GetDisplayNameSimplified($distributionGroup.GrantSendOnBehalfToWithDisplayNames)
             $managedByValue = $this.GetDisplayNameSimplified($distributionGroup.ManagedByWithDisplayName)
             $moderatedByValue = $this.GetDisplayNameSimplified($distributionGroup.ModeratedByWithDisplayNames)
+
+            $mailTipTranslationsValue = @()
+            foreach ($mailTipTranslation in $distributionGroup.MailTipTranslations)
+            {
+                if ($mailTipTranslation -notlike 'default:*')
+                {
+                    $mailTipTranslationsValue += Remove-M365DSCMailTipHtml -Value $mailTipTranslation
+                }
+            }
 
             $result = @{
                 Identity                               = $distributionGroup.Identity
@@ -367,9 +416,19 @@ class EXODistributionGroup : M365DSCResourceBase
                 CustomAttribute14                      = $distributionGroup.CustomAttribute14
                 CustomAttribute15                      = $distributionGroup.CustomAttribute15
                 EmailAddresses                         = [System.String[]]$distributionGroup.EmailAddresses
+                ExtensionCustomAttribute1              = $distributionGroup.ExtensionCustomAttribute1
+                ExtensionCustomAttribute2              = $distributionGroup.ExtensionCustomAttribute2
+                ExtensionCustomAttribute3              = $distributionGroup.ExtensionCustomAttribute3
+                ExtensionCustomAttribute4              = $distributionGroup.ExtensionCustomAttribute4
+                ExtensionCustomAttribute5              = $distributionGroup.ExtensionCustomAttribute5
                 GrantSendOnBehalfTo                    = $grantSendOnBehalfToValue
                 HiddenFromAddressListsEnabled          = [Boolean]$distributionGroup.HiddenFromAddressListsEnabled
+                MailTip                                = Remove-M365DSCMailTipHtml -Value $distributionGroup.MailTip
+                MailTipTranslations                    = $mailTipTranslationsValue
+                ReportToManagerEnabled                 = $distributionGroup.ReportToManagerEnabled
+                ReportToOriginatorEnabled              = $distributionGroup.ReportToOriginatorEnabled
                 SendOofMessageToOriginatorEnabled      = [Boolean]$distributionGroup.SendOofMessageToOriginatorEnabled
+                SimpleDisplayName                      = $distributionGroup.SimpleDisplayName
                 Type                                   = $groupTypeValue
                 Ensure                                 = 'Present'
             }
@@ -392,7 +451,7 @@ class EXODistributionGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Distribution Group for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Distribution Group with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
 
@@ -409,7 +468,7 @@ class EXODistributionGroup : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentDistributionGroup.Ensure -eq 'Absent')
         {
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters ([Hashtable]$boundParameters).Clone()
-            Write-Verbose -Message "The Distribution Group {$($this.Identity)} does not exist but it should. Creating it."
+            Write-Verbose -Message "Creating the Exchange Online Distribution Group with Identity {$($this.Identity)}"
             $createParameters.Remove('Identity') | Out-Null
             $createParameters.Remove('AcceptMessagesOnlyFrom') | Out-Null
             $createParameters.Remove('AcceptMessagesOnlyFromSendersOrMembers') | Out-Null
@@ -429,9 +488,19 @@ class EXODistributionGroup : M365DSCResourceBase
             $createParameters.Remove('CustomAttribute14') | Out-Null
             $createParameters.Remove('CustomAttribute15') | Out-Null
             $createParameters.Remove('EmailAddresses') | Out-Null
+            $createParameters.Remove('ExtensionCustomAttribute1') | Out-Null
+            $createParameters.Remove('ExtensionCustomAttribute2') | Out-Null
+            $createParameters.Remove('ExtensionCustomAttribute3') | Out-Null
+            $createParameters.Remove('ExtensionCustomAttribute4') | Out-Null
+            $createParameters.Remove('ExtensionCustomAttribute5') | Out-Null
             $createParameters.Remove('GrantSendOnBehalfTo') | Out-Null
             $createParameters.Remove('HiddenFromAddressListsEnabled') | Out-Null
+            $createParameters.Remove('MailTip') | Out-Null
+            $createParameters.Remove('MailTipTranslations') | Out-Null
+            $createParameters.Remove('ReportToManagerEnabled') | Out-Null
+            $createParameters.Remove('ReportToOriginatorEnabled') | Out-Null
             $createParameters.Remove('SendOofMessageToOriginatorEnabled') | Out-Null
+            $createParameters.Remove('SimpleDisplayName') | Out-Null
             $createParameters.Remove('BypassModerationFromSendersOrMembers') | Out-Null
             $newGroup = New-DistributionGroup @createParameters
             $null = Wait-M365DSCCondition -Description "Distribution Group {$($newGroup.Identity)}" -ConsecutiveCount 2 -ScriptBlock {
@@ -443,7 +512,7 @@ class EXODistributionGroup : M365DSCResourceBase
         # Distribution group exists but shouldn't
         elseif ($this.Ensure -eq 'Absent' -and $currentDistributionGroup.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "The Distribution Group {$($this.Identity)} exists but shouldn't. Removing it."
+            Write-Verbose -Message "Removing the Exchange Online Distribution Group with Identity {$($this.Identity)}"
             # Use the group identity value retrieved from Get(), in case we got the group using PrimarySmtpAddress
             Remove-DistributionGroup -Identity $currentDistributionGroup.Identity `
                 -BypassSecurityGroupManagerCheck `

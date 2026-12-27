@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCResourceBase
+class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
@@ -160,7 +160,7 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Windows Information Protection Policy for Windows10 Mdm Enrolled with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -184,7 +184,7 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Windows Information Protection Policy for Windows10 Mdm Enrolled with Id {$($this.Id)}"
+                Write-Verbose -Message "Could not find the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($this.Id)}"
 
                 if (-not [string]::IsNullOrEmpty($this.DisplayName))
                 {
@@ -206,191 +206,17 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
 
             if ([String]::IsNullOrEmpty($getValue.Id))
             {
-                Write-Verbose -Message "Could not find an Intune Windows Information Protection Policy for Windows10 Mdm Enrolled with DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Could not find the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Windows Information Protection Policy for Windows10 Mdm Enrolled with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
-            $complexDataRecoveryCertificate = [ordered]@{}
-            $complexDataRecoveryCertificate.Add('Certificate', $getValue.DataRecoveryCertificate.certificate)
-            $complexDataRecoveryCertificate.Add('Description', $getValue.DataRecoveryCertificate.description)
-            if ($null -ne $getValue.DataRecoveryCertificate.expirationDateTime)
+            $complexDataRecoveryCertificate = $this.GetComplexValue($getValue, 'DataRecoveryCertificate')
+            if ($null -ne $complexDataRecoveryCertificate.ExpirationDateTime)
             {
-                $complexDataRecoveryCertificate.Add('ExpirationDateTime', ([DateTimeOffset]$getValue.DataRecoveryCertificate.expirationDateTime).ToString('o'))
-            }
-            $complexDataRecoveryCertificate.Add('SubjectName', $getValue.DataRecoveryCertificate.subjectName)
-            if ($complexDataRecoveryCertificate.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDataRecoveryCertificate = $null
-            }
-
-            $complexEnterpriseInternalProxyServers = @()
-            foreach ($currentEnterpriseInternalProxyServers in $getValue.enterpriseInternalProxyServers)
-            {
-                $myEnterpriseInternalProxyServers = [ordered]@{}
-                $myEnterpriseInternalProxyServers.Add('DisplayName', $currentEnterpriseInternalProxyServers.displayName)
-                $myEnterpriseInternalProxyServers.Add('Resources', $currentEnterpriseInternalProxyServers.resources)
-                if ($myEnterpriseInternalProxyServers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseInternalProxyServers += $myEnterpriseInternalProxyServers
-                }
-            }
-
-            $complexEnterpriseIPRanges = @()
-            foreach ($currentEnterpriseIPRanges in $getValue.enterpriseIPRanges)
-            {
-                $myEnterpriseIPRanges = [ordered]@{}
-                $myEnterpriseIPRanges.Add('DisplayName', $currentEnterpriseIPRanges.displayName)
-                $complexRanges = @()
-                foreach ($currentRanges in $currentEnterpriseIPRanges.ranges)
-                {
-                    $myRanges = [ordered]@{}
-                    $myRanges.Add('CidrAddress', $currentRanges.cidrAddress)
-                    $myRanges.Add('LowerAddress', $currentRanges.lowerAddress)
-                    $myRanges.Add('UpperAddress', $currentRanges.upperAddress)
-                    if ($null -ne $currentRanges.'@odata.type')
-                    {
-                        $myRanges.Add('odataType', $currentRanges.'@odata.type')
-                    }
-                    if ($myRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexRanges += $myRanges
-                    }
-                }
-                $myEnterpriseIPRanges.Add('Ranges', $complexRanges)
-                if ($myEnterpriseIPRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseIPRanges += $myEnterpriseIPRanges
-                }
-            }
-
-            $complexEnterpriseNetworkDomainNames = @()
-            foreach ($currentEnterpriseNetworkDomainNames in $getValue.enterpriseNetworkDomainNames)
-            {
-                $myEnterpriseNetworkDomainNames = [ordered]@{}
-                $myEnterpriseNetworkDomainNames.Add('DisplayName', $currentEnterpriseNetworkDomainNames.displayName)
-                $myEnterpriseNetworkDomainNames.Add('Resources', $currentEnterpriseNetworkDomainNames.resources)
-                if ($myEnterpriseNetworkDomainNames.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseNetworkDomainNames += $myEnterpriseNetworkDomainNames
-                }
-            }
-
-            $complexEnterpriseProtectedDomainNames = @()
-            foreach ($currentEnterpriseProtectedDomainNames in $getValue.enterpriseProtectedDomainNames)
-            {
-                $myEnterpriseProtectedDomainNames = [ordered]@{}
-                $myEnterpriseProtectedDomainNames.Add('DisplayName', $currentEnterpriseProtectedDomainNames.displayName)
-                $myEnterpriseProtectedDomainNames.Add('Resources', $currentEnterpriseProtectedDomainNames.resources)
-                if ($myEnterpriseProtectedDomainNames.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseProtectedDomainNames += $myEnterpriseProtectedDomainNames
-                }
-            }
-
-            $complexEnterpriseProxiedDomains = @()
-            foreach ($currentEnterpriseProxiedDomains in $getValue.enterpriseProxiedDomains)
-            {
-                $myEnterpriseProxiedDomains = [ordered]@{}
-                $myEnterpriseProxiedDomains.Add('DisplayName', $currentEnterpriseProxiedDomains.displayName)
-                $complexProxiedDomains = @()
-                foreach ($currentProxiedDomains in $currentEnterpriseProxiedDomains.proxiedDomains)
-                {
-                    $myProxiedDomains = [ordered]@{}
-                    $myProxiedDomains.Add('IpAddressOrFQDN', $currentProxiedDomains.ipAddressOrFQDN)
-                    $myProxiedDomains.Add('Proxy', $currentProxiedDomains.proxy)
-                    if ($myProxiedDomains.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexProxiedDomains += $myProxiedDomains
-                    }
-                }
-                $myEnterpriseProxiedDomains.Add('ProxiedDomains', $complexProxiedDomains)
-                if ($myEnterpriseProxiedDomains.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseProxiedDomains += $myEnterpriseProxiedDomains
-                }
-            }
-
-            $complexEnterpriseProxyServers = @()
-            foreach ($currentEnterpriseProxyServers in $getValue.enterpriseProxyServers)
-            {
-                $myEnterpriseProxyServers = [ordered]@{}
-                $myEnterpriseProxyServers.Add('DisplayName', $currentEnterpriseProxyServers.displayName)
-                $myEnterpriseProxyServers.Add('Resources', $currentEnterpriseProxyServers.resources)
-                if ($myEnterpriseProxyServers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexEnterpriseProxyServers += $myEnterpriseProxyServers
-                }
-            }
-
-            $complexExemptApps = @()
-            foreach ($currentExemptApps in $getValue.exemptApps)
-            {
-                $myExemptApps = [ordered]@{}
-                $myExemptApps.Add('Denied', $currentExemptApps.denied)
-                $myExemptApps.Add('Description', $currentExemptApps.description)
-                $myExemptApps.Add('DisplayName', $currentExemptApps.displayName)
-                $myExemptApps.Add('ProductName', $currentExemptApps.productName)
-                $myExemptApps.Add('PublisherName', $currentExemptApps.publisherName)
-                $myExemptApps.Add('BinaryName', $currentExemptApps.binaryName)
-                $myExemptApps.Add('BinaryVersionHigh', $currentExemptApps.binaryVersionHigh)
-                $myExemptApps.Add('BinaryVersionLow', $currentExemptApps.binaryVersionLow)
-                if ($null -ne $currentExemptApps.'@odata.type')
-                {
-                    $myExemptApps.Add('odataType', $currentExemptApps.'@odata.type')
-                }
-                if ($myExemptApps.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExemptApps += $myExemptApps
-                }
-            }
-
-            $complexNeutralDomainResources = @()
-            foreach ($currentNeutralDomainResources in $getValue.neutralDomainResources)
-            {
-                $myNeutralDomainResources = [ordered]@{}
-                $myNeutralDomainResources.Add('DisplayName', $currentNeutralDomainResources.displayName)
-                $myNeutralDomainResources.Add('Resources', $currentNeutralDomainResources.resources)
-                if ($myNeutralDomainResources.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexNeutralDomainResources += $myNeutralDomainResources
-                }
-            }
-
-            $complexProtectedApps = @()
-            foreach ($currentProtectedApps in $getValue.protectedApps)
-            {
-                $myProtectedApps = [ordered]@{}
-                $myProtectedApps.Add('Denied', $currentProtectedApps.denied)
-                $myProtectedApps.Add('Description', $currentProtectedApps.description)
-                $myProtectedApps.Add('DisplayName', $currentProtectedApps.displayName)
-                $myProtectedApps.Add('ProductName', $currentProtectedApps.productName)
-                $myProtectedApps.Add('PublisherName', $currentProtectedApps.publisherName)
-                $myProtectedApps.Add('BinaryName', $currentProtectedApps.binaryName)
-                $myProtectedApps.Add('BinaryVersionHigh', $currentProtectedApps.binaryVersionHigh)
-                $myProtectedApps.Add('BinaryVersionLow', $currentProtectedApps.binaryVersionLow)
-                if ($null -ne $currentProtectedApps.'@odata.type')
-                {
-                    $myProtectedApps.Add('odataType', $currentProtectedApps.'@odata.type')
-                }
-                if ($myProtectedApps.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexProtectedApps += $myProtectedApps
-                }
-            }
-
-            $complexSmbAutoEncryptedFileExtensions = @()
-            foreach ($currentSmbAutoEncryptedFileExtensions in $getValue.smbAutoEncryptedFileExtensions)
-            {
-                $mySmbAutoEncryptedFileExtensions = [ordered]@{}
-                $mySmbAutoEncryptedFileExtensions.Add('DisplayName', $currentSmbAutoEncryptedFileExtensions.displayName)
-                $mySmbAutoEncryptedFileExtensions.Add('Resources', $currentSmbAutoEncryptedFileExtensions.resources)
-                if ($mySmbAutoEncryptedFileExtensions.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexSmbAutoEncryptedFileExtensions += $mySmbAutoEncryptedFileExtensions
-                }
+                $complexDataRecoveryCertificate.ExpirationDateTime = ([System.DateTimeOffset]$complexDataRecoveryCertificate.ExpirationDateTime).ToString('o')
             }
             #endregion
 
@@ -400,23 +226,23 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
                 DataRecoveryCertificate                = $complexDataRecoveryCertificate
                 EnforcementLevel                       = $getValue.EnforcementLevel
                 EnterpriseDomain                       = $getValue.EnterpriseDomain
-                EnterpriseInternalProxyServers         = $complexEnterpriseInternalProxyServers
-                EnterpriseIPRanges                     = $complexEnterpriseIPRanges
+                EnterpriseInternalProxyServers         = $this.GetComplexValue($getValue, 'EnterpriseInternalProxyServers')
+                EnterpriseIPRanges                     = $this.GetComplexValue($getValue, 'EnterpriseIPRanges')
                 EnterpriseIPRangesAreAuthoritative     = $getValue.EnterpriseIPRangesAreAuthoritative
-                EnterpriseNetworkDomainNames           = $complexEnterpriseNetworkDomainNames
-                EnterpriseProtectedDomainNames         = $complexEnterpriseProtectedDomainNames
-                EnterpriseProxiedDomains               = $complexEnterpriseProxiedDomains
-                EnterpriseProxyServers                 = $complexEnterpriseProxyServers
+                EnterpriseNetworkDomainNames           = $this.GetComplexValue($getValue, 'EnterpriseNetworkDomainNames')
+                EnterpriseProtectedDomainNames         = $this.GetComplexValue($getValue, 'EnterpriseProtectedDomainNames')
+                EnterpriseProxiedDomains               = $this.GetComplexValue($getValue, 'EnterpriseProxiedDomains')
+                EnterpriseProxyServers                 = $this.GetComplexValue($getValue, 'EnterpriseProxyServers')
                 EnterpriseProxyServersAreAuthoritative = $getValue.EnterpriseProxyServersAreAuthoritative
-                ExemptApps                             = $complexExemptApps
+                ExemptApps                             = $this.GetComplexValue($getValue, 'ExemptApps')
                 IconsVisible                           = $getValue.IconsVisible
                 IndexingEncryptedStoresOrItemsBlocked  = $getValue.IndexingEncryptedStoresOrItemsBlocked
-                NeutralDomainResources                 = $complexNeutralDomainResources
-                ProtectedApps                          = $complexProtectedApps
+                NeutralDomainResources                 = $this.GetComplexValue($getValue, 'NeutralDomainResources')
+                ProtectedApps                          = $this.GetComplexValue($getValue, 'ProtectedApps')
                 ProtectionUnderLockConfigRequired      = $getValue.ProtectionUnderLockConfigRequired
                 RevokeOnUnenrollDisabled               = $getValue.RevokeOnUnenrollDisabled
                 RightsManagementServicesTemplateId     = $getValue.RightsManagementServicesTemplateId
-                SmbAutoEncryptedFileExtensions         = $complexSmbAutoEncryptedFileExtensions
+                SmbAutoEncryptedFileExtensions         = $this.GetComplexValue($getValue, 'SmbAutoEncryptedFileExtensions')
                 Description                            = $getValue.Description
                 DisplayName                            = $getValue.DisplayName
                 Id                                     = $getValue.Id
@@ -426,8 +252,7 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
             }
             if ($getValue.assignments.Count -gt 0)
             {
-                [array]$assignmentsValues = $getValue.assignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $results.Add('Assignments', (ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $false))
+                $results.Add('Assignments', (ConvertFrom-IntunePolicyAssignment -Assignments $getValue.assignments -IncludeDeviceFilter $false))
             }
 
             return $this.AsResult($results)
@@ -447,6 +272,8 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -474,7 +301,7 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Windows Information Protection Policy for Windows10 Mdm Enrolled with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
@@ -494,7 +321,7 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Windows Information Protection Policy for Windows10 Mdm Enrolled with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -516,7 +343,7 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Windows Information Protection Policy for Windows10 Mdm Enrolled with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -MdmWindowsInformationProtectionPolicyId $currentInstance.Id
             #endregion
@@ -528,295 +355,17 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCReso
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.Filter
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $mergedFilter = $this.Filter
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -Filter $mergedFilter -All -ErrorAction Stop
-            $getValue = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $getValue
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                if ( $null -ne $Results.DataRecoveryCertificate)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DataRecoveryCertificate `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionDataRecoveryCertificate'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DataRecoveryCertificate = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DataRecoveryCertificate') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.EnterpriseInternalProxyServers)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EnterpriseInternalProxyServers `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionResourceCollection'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EnterpriseInternalProxyServers = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnterpriseInternalProxyServers') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.EnterpriseIPRanges)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'EnterpriseIPRanges'
-                            CimInstanceName = 'MicrosoftGraphWindowsInformationProtectionIPRangeCollection'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Ranges'
-                            CimInstanceName = 'MicrosoftGraphIpRange'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EnterpriseIPRanges `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionIPRangeCollection' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EnterpriseIPRanges = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnterpriseIPRanges') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.EnterpriseNetworkDomainNames)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EnterpriseNetworkDomainNames `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionResourceCollection'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EnterpriseNetworkDomainNames = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnterpriseNetworkDomainNames') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.EnterpriseProtectedDomainNames)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EnterpriseProtectedDomainNames `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionResourceCollection'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EnterpriseProtectedDomainNames = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnterpriseProtectedDomainNames') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.EnterpriseProxiedDomains)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'EnterpriseProxiedDomains'
-                            CimInstanceName = 'MicrosoftGraphWindowsInformationProtectionProxiedDomainCollection'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ProxiedDomains'
-                            CimInstanceName = 'MicrosoftGraphProxiedDomain'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EnterpriseProxiedDomains `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionProxiedDomainCollection' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EnterpriseProxiedDomains = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnterpriseProxiedDomains') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.EnterpriseProxyServers)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EnterpriseProxyServers `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionResourceCollection'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EnterpriseProxyServers = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EnterpriseProxyServers') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.ExemptApps)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExemptApps `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionApp'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExemptApps = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExemptApps') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.NeutralDomainResources)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.NeutralDomainResources `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionResourceCollection'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.NeutralDomainResources = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('NeutralDomainResources') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.ProtectedApps)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ProtectedApps `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionApp'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ProtectedApps = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ProtectedApps') | Out-Null
-                    }
-                }
-                if ( $null -ne $Results.SmbAutoEncryptedFileExtensions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.SmbAutoEncryptedFileExtensions `
-                        -CIMInstanceName 'MicrosoftGraphwindowsInformationProtectionResourceCollection'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.SmbAutoEncryptedFileExtensions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('SmbAutoEncryptedFileExtensions') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolledPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('DataRecoveryCertificate', 'EnterpriseInternalProxyServers', 'EnterpriseIPRanges',
-                    'EnterpriseNetworkDomainNames', 'EnterpriseProtectedDomainNames', 'EnterpriseProxiedDomains',
-                    'EnterpriseProxyServers', 'ExemptApps', 'NeutralDomainResources', 'ProtectedApps',
-                    'SmbAutoEncryptedFileExtensions', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -Filter $mergedFilter -All -ErrorAction Stop
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $getValue
     }
 }
 

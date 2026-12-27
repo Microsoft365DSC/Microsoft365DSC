@@ -62,7 +62,7 @@ class TeamsUpgradeConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for the Teams Upgrade Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams Upgrade Configuration'
 
         try
         {
@@ -76,6 +76,7 @@ class TeamsUpgradeConfiguration : M365DSCResourceBase
             #endregion
 
             $settings = Get-CsTeamsUpgradeConfiguration -ErrorAction Stop
+            Write-Verbose -Message 'Found the Teams Upgrade Configuration'
             $result = @{
                 IsSingleInstance         = 'Yes'
                 BlockLegacyAuthorization = $settings.BlockLegacyAuthorization
@@ -101,7 +102,7 @@ class TeamsUpgradeConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Teams Upgrade Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams Upgrade Configuration'
 
         Confirm-M365DSCDependencies
 

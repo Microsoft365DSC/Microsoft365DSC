@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneRoleScopeTag : M365DSCResourceBase
+class IntuneRoleScopeTag : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The display or friendly name of the Role Scope Tag.')]
@@ -71,7 +71,7 @@ class IntuneRoleScopeTag : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Role Scope Tag with Id {$($this.Id)} DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Role Scope Tag with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -95,7 +95,7 @@ class IntuneRoleScopeTag : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Role Scope Tag with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Role Scope Tag with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -108,7 +108,7 @@ class IntuneRoleScopeTag : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Role Scope Tag with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Role Scope Tag with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -118,7 +118,7 @@ class IntuneRoleScopeTag : M365DSCResourceBase
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Role Scope Tag with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Role Scope Tag with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -129,11 +129,8 @@ class IntuneRoleScopeTag : M365DSCResourceBase
                 #endregion
             }
 
-            $assignmentsValues = Get-MgBetaDeviceManagementRoleScopeTagAssignment -RoleScopeTagId $resolvedId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementRoleScopeTagAssignment -RoleScopeTagId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -167,7 +164,7 @@ class IntuneRoleScopeTag : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Role Scope Tag with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Role Scope Tag with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -189,7 +186,7 @@ class IntuneRoleScopeTag : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Role Scope Tag with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Role Scope Tag with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -213,7 +210,7 @@ class IntuneRoleScopeTag : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Role Scope Tag with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Role Scope Tag with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             Remove-MgBetaDeviceManagementRoleScopeTag -RoleScopeTagId $currentInstance.Id
@@ -226,90 +223,12 @@ class IntuneRoleScopeTag : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementRoleScopeTag `
-                -Filter $this.Filter `
-                -All `
-                -ErrorAction Stop | Where-Object { $_.IsBuiltIn -eq $false }
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-MgBetaDeviceManagementRoleScopeTag `
+            -Filter $this.Filter `
+            -All `
+            -ErrorAction Stop | Where-Object -Property IsBuiltIn -EQ $false
     }
 }
 

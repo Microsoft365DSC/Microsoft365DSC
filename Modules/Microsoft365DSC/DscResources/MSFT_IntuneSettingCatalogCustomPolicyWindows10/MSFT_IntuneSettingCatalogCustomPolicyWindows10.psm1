@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
+class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]
@@ -93,7 +93,7 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Setting Catalog Custom Policy for Windows10 with Id {$($this.Id)} and Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
         {
@@ -117,7 +117,7 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Setting Catalog Custom Policy for Windows10 with Id {$($this.Id)}"
+                Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($this.Id)}"
 
                 if (-not [string]::IsNullOrEmpty($this.Name))
                 {
@@ -146,11 +146,11 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
             #endregion
             if ([string]::IsNullOrEmpty($getValue.Id))
             {
-                Write-Verbose -Message "Could not find an Intune Setting Catalog Custom Policy for Windows10 with Name {$($this.Name)}"
+                Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for Windows 10 with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Setting Catalog Custom Policy for Windows10 with Id {$($resolvedId)} and Name {$($this.Name)} was found."
+            Write-Verbose -Message "Found the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($resolvedId)} and Name {$($this.Name)}"
 
             $complexSettings = @()
             foreach ($currentSettings in $getValue.settings)
@@ -191,13 +191,8 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
                 Ensure          = 'Present'
                 #endregion
             }
-            $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -219,6 +214,8 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Setting Catalog Custom Policy for Windows 10 with Name {$($this.Name)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -238,7 +235,7 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Setting Catalog Custom Policy for Windows10 with Name {$($this.Name)}"
+            Write-Verbose -Message "Creating the Intune Setting Catalog Custom Policy for Windows 10 with Name {$($this.Name)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
@@ -259,7 +256,7 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Setting Catalog Custom Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
@@ -291,7 +288,7 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Setting Catalog Custom Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             #endregion
@@ -306,184 +303,26 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('TemplateReference')
+            ExcludedProperties = @('TemplateReference', 'useTemplateDefault')
         }
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
+        $mergedFilter = $this.GetMergedFilter("platforms eq 'windows10' and technologies eq 'mdm' and templateReference/templateFamily eq 'none'")
+        return Get-MgBetaDeviceManagementConfigurationPolicy `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop
+    }
+
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id     = $Instance.Id
+            Name   = $Instance.Name
+            Ensure = 'Present'
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "platforms eq 'windows10' and technologies eq 'mdm' and templateReference/templateFamily eq 'none'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceManagementConfigurationPolicy `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.Name))
-                {
-                    $displayedKey = $config.Name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id     = $config.Id
-                    Name   = $config.Name
-                    Ensure = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.Settings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'SettingInstance'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationSettingInstance'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'SettingInstanceTemplateReference'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationSettingInstanceTemplateReference'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ChoiceSettingCollectionValue'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationChoiceSettingValue'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Children'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationSettingInstance'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'SettingValueTemplateReference'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationSettingValueTemplateReference'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ChoiceSettingValue'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationChoiceSettingValue'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'GroupSettingCollectionValue'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationGroupSettingValue'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'GroupSettingValue'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationGroupSettingValue'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'SimpleSettingCollectionValue'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'SimpleSettingValue'
-                            CimInstanceName = 'MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Settings `
-                        -CIMInstanceName 'MicrosoftGraphdeviceManagementConfigurationSetting' `
-                        -ComplexTypeMapping $complexMapping `
-                        -IsArray
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Settings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Settings') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Settings', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
     }
 
     hidden [System.Object] GetSettingValue([System.Object] $SettingValue, [System.String] $SettingValueType)
@@ -492,62 +331,10 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
         {
             '*ChoiceSettingInstance'
             {
-                $hash = [hashtable]@{}
-                if ($SettingValue.Keys -contains '@odata.type' -and -not([string]::IsNullOrEmpty($SettingValue.'@odata.type')))
-                {
-                    $hash['odataType'] = $SettingValue.'@odata.type'
-                }
-                if ($SettingValue.Keys -contains 'value' -and -not([string]::IsNullOrEmpty($SettingValue.value)))
+                $hash = $this.GetCommonSettingValue($SettingValue)
+                if ($SettingValue.Keys -contains 'value' -and -not [System.String]::IsNullOrEmpty($SettingValue.value))
                 {
                     $hash['Value'] = $SettingValue.value
-                }
-                if ($SettingValue.Keys -contains 'SettingValueTemplateReference')
-                {
-                    # MSFT_...SettingValueTemplateReference declares settingValueTemplateId, which is also
-                    # the name Graph returns on a value. SettingInstanceTemplateId is the instance-side
-                    # name and is not a member of that class, so the assignment threw.
-                    if (-not [string]::IsNullOrEmpty($SettingValue.SettingValueTemplateReference.SettingValueTemplateId))
-                    {
-                        $hash['SettingValueTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingValueTemplateReference] @{
-                            'settingValueTemplateId' = "$($SettingValue.SettingValueTemplateReference.SettingValueTemplateId)"
-                        }
-                    }
-                }
-                if (-not [String]::IsNullOrEmpty($SettingValue.children))
-                {
-                    $children = @()
-                    foreach ($child in $SettingValue.children)
-                    {
-                        $childHash = [hashtable]@{}
-                        if (-not([string]::IsNullOrEmpty($child.'@odata.type')))
-                        {
-                            $childHash['odataType'] = $child.'@odata.type'
-                        }
-                        if (-not([string]::IsNullOrEmpty($child.settingDefinitionId)))
-                        {
-                            $childHash['SettingDefinitionId'] = $child.settingDefinitionId
-                        }
-                        # A child is a setting INSTANCE, so Graph gives it a
-                        # settingInstanceTemplateReference/settingInstanceTemplateId pair. The value-side
-                        # name is not a member of MSFT_...SettingInstance, so writing it here threw on the
-                        # cast below the moment a child carried a template reference.
-                        if (-not [string]::IsNullOrEmpty($child.SettingInstanceTemplateReference.SettingInstanceTemplateId))
-                        {
-                            $childHash['SettingInstanceTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstanceTemplateReference] @{
-                                'SettingInstanceTemplateId' = "$($child.SettingInstanceTemplateReference.SettingInstanceTemplateId)"
-                            }
-                        }
-                        $valueName = $child.keys | Where-Object { @('ChoiceSettingCollectionValue', 'ChoiceSettingValue', 'GroupSettingCollectionValue', 'GroupSettingValue', 'SimpleSettingCollectionValue', 'SimpleSettingValue') -contains $_ }
-                        $rawValue = $child.$valueName
-                        $childSettingValue = $this.GetSettingValue($rawValue, $child.'@odata.type')
-                        # No per-value-name cast: every value property on the class below is already
-                        # declared with its own type, so the hashtable-to-class conversion coerces a
-                        # single instance or a collection to whatever that property expects.
-                        $childHash.Add($valueName, $childSettingValue)
-                        $complexChild = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] $childHash
-                        $children += $complexChild
-                    }
-                    $hash['Children'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance[]] $children
                 }
                 return ([MSFT_MicrosoftGraphDeviceManagementConfigurationChoiceSettingValue] $hash)
             }
@@ -562,11 +349,7 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
             }
             '*SimpleSettingInstance'
             {
-                $hash = [hashtable]@{}
-                if ($SettingValue.Keys -contains '@odata.type' -and -not([string]::IsNullOrEmpty($SettingValue.'@odata.type')))
-                {
-                    $hash['odataType'] = $SettingValue.'@odata.type'
-                }
+                $hash = $this.GetCommonSettingValue($SettingValue)
                 if ($SettingValue.Keys -contains 'value' -and $null -ne $SettingValue.value)
                 {
                     # Handle the case where the value is a string that only consists of whitespace characters
@@ -590,54 +373,6 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
                 {
                     $hash['ValueState'] = $SettingValue.ValueState
                 }
-                if ($SettingValue.Keys -contains 'SettingValueTemplateReference')
-                {
-                    # MSFT_...SettingValueTemplateReference declares settingValueTemplateId, which is also
-                    # the name Graph returns on a value. SettingInstanceTemplateId is the instance-side
-                    # name and is not a member of that class, so the assignment threw.
-                    if (-not [string]::IsNullOrEmpty($SettingValue.SettingValueTemplateReference.SettingValueTemplateId))
-                    {
-                        $hash['SettingValueTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingValueTemplateReference] @{
-                            'settingValueTemplateId' = "$($SettingValue.SettingValueTemplateReference.SettingValueTemplateId)"
-                        }
-                    }
-                }
-                if (-not [String]::IsNullOrEmpty($SettingValue.children))
-                {
-                    $children = @()
-                    foreach ($child in $SettingValue.children)
-                    {
-                        $childHash = [hashtable]@{}
-                        if (-not([string]::IsNullOrEmpty($child.'@odata.type')))
-                        {
-                            $childHash['odataType'] = $child.'@odata.type'
-                        }
-                        if (-not([string]::IsNullOrEmpty($child.settingDefinitionId)))
-                        {
-                            $childHash['SettingDefinitionId'] = $child.settingDefinitionId
-                        }
-                        # A child is a setting INSTANCE, so Graph gives it a
-                        # settingInstanceTemplateReference/settingInstanceTemplateId pair. The value-side
-                        # name is not a member of MSFT_...SettingInstance, so writing it here threw on the
-                        # cast below the moment a child carried a template reference.
-                        if (-not [string]::IsNullOrEmpty($child.SettingInstanceTemplateReference.SettingInstanceTemplateId))
-                        {
-                            $childHash['SettingInstanceTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstanceTemplateReference] @{
-                                'SettingInstanceTemplateId' = "$($child.SettingInstanceTemplateReference.SettingInstanceTemplateId)"
-                            }
-                        }
-                        $valueName = $child.keys | Where-Object { @('ChoiceSettingCollectionValue', 'ChoiceSettingValue', 'GroupSettingCollectionValue', 'GroupSettingValue', 'SimpleSettingCollectionValue', 'SimpleSettingValue') -contains $_ }
-                        $rawValue = $child.$valueName
-                        $childSettingValue = $this.GetSettingValue($rawValue, $child.'@odata.type')
-                        # No per-value-name cast: every value property on the class below is already
-                        # declared with its own type, so the hashtable-to-class conversion coerces a
-                        # single instance or a collection to whatever that property expects.
-                        $childHash.Add($valueName, $childSettingValue)
-                        $complexChild = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] $childHash
-                        $children += $complexChild
-                    }
-                    $hash['Children'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance[]] $children
-                }
                 return ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] $hash)
 
             }
@@ -652,62 +387,10 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
             }
             '*GroupSettingInstance'
             {
-                $hash = [hashtable]@{}
-                if ($SettingValue.Keys -contains '@odata.type' -and -not([string]::IsNullOrEmpty($SettingValue.'@odata.type')))
-                {
-                    $hash['odataType'] = $SettingValue.'@odata.type'
-                }
-                if ($SettingValue.Keys -contains 'value' -and -not([string]::IsNullOrEmpty($SettingValue.value)))
+                $hash = $this.GetCommonSettingValue($SettingValue)
+                if ($SettingValue.Keys -contains 'value' -and -not [System.String]::IsNullOrEmpty($SettingValue.value))
                 {
                     $hash['Value'] = $SettingValue.value
-                }
-                if ($SettingValue.Keys -contains 'SettingValueTemplateReference')
-                {
-                    # MSFT_...SettingValueTemplateReference declares settingValueTemplateId, which is also
-                    # the name Graph returns on a value. SettingInstanceTemplateId is the instance-side
-                    # name and is not a member of that class, so the assignment threw.
-                    if (-not [string]::IsNullOrEmpty($SettingValue.SettingValueTemplateReference.SettingValueTemplateId))
-                    {
-                        $hash['SettingValueTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingValueTemplateReference] @{
-                            'settingValueTemplateId' = "$($SettingValue.SettingValueTemplateReference.SettingValueTemplateId)"
-                        }
-                    }
-                }
-                if (-not [String]::IsNullOrEmpty($SettingValue.children))
-                {
-                    $children = @()
-                    foreach ($child in $SettingValue.children)
-                    {
-                        $childHash = [hashtable]@{}
-                        if (-not([string]::IsNullOrEmpty($child.'@odata.type')))
-                        {
-                            $childHash['odataType'] = $child.'@odata.type'
-                        }
-                        if (-not([string]::IsNullOrEmpty($child.settingDefinitionId)))
-                        {
-                            $childHash['SettingDefinitionId'] = $child.settingDefinitionId
-                        }
-                        # A child is a setting INSTANCE, so Graph gives it a
-                        # settingInstanceTemplateReference/settingInstanceTemplateId pair. The value-side
-                        # name is not a member of MSFT_...SettingInstance, so writing it here threw on the
-                        # cast below the moment a child carried a template reference.
-                        if (-not [string]::IsNullOrEmpty($child.SettingInstanceTemplateReference.SettingInstanceTemplateId))
-                        {
-                            $childHash['SettingInstanceTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstanceTemplateReference] @{
-                                'SettingInstanceTemplateId' = "$($child.SettingInstanceTemplateReference.SettingInstanceTemplateId)"
-                            }
-                        }
-                        $valueName = $child.keys | Where-Object { @('ChoiceSettingCollectionValue', 'ChoiceSettingValue', 'GroupSettingCollectionValue', 'GroupSettingValue', 'SimpleSettingCollectionValue', 'SimpleSettingValue') -contains $_ }
-                        $rawValue = $child.$valueName
-                        $childSettingValue = $this.GetSettingValue($rawValue, $child.'@odata.type')
-                        # No per-value-name cast: every value property on the class below is already
-                        # declared with its own type, so the hashtable-to-class conversion coerces a
-                        # single instance or a collection to whatever that property expects.
-                        $childHash.Add($valueName, $childSettingValue)
-                        $complexChild = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] $childHash
-                        $children += $complexChild
-                    }
-                    $hash['Children'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance[]] $children
                 }
                 return ([MSFT_MicrosoftGraphDeviceManagementConfigurationGroupSettingValue] $hash)
 
@@ -724,6 +407,58 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCResourceBase
         }
 
         return $null
+    }
+
+    # Returns the type, the template reference and the children, which all setting values have in common.
+    hidden [System.Collections.Hashtable] GetCommonSettingValue([System.Object] $SettingValue)
+    {
+        $hash = @{}
+        if ($SettingValue.Keys -contains '@odata.type' -and -not ([System.String]::IsNullOrEmpty($SettingValue.'@odata.type')))
+        {
+            $hash['odataType'] = $SettingValue.'@odata.type'
+        }
+        if ($SettingValue.Keys -contains 'SettingValueTemplateReference')
+        {
+            # A value has a SettingValueTemplateId, only a setting instance has a SettingInstanceTemplateId
+            if (-not [System.String]::IsNullOrEmpty($SettingValue.SettingValueTemplateReference.SettingValueTemplateId))
+            {
+                $hash['SettingValueTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingValueTemplateReference] @{
+                    'settingValueTemplateId' = "$($SettingValue.SettingValueTemplateReference.SettingValueTemplateId)"
+                }
+            }
+        }
+        if (-not [System.String]::IsNullOrEmpty($SettingValue.children))
+        {
+            $children = @()
+            foreach ($child in $SettingValue.children)
+            {
+                $childHash = @{}
+                if (-not ([System.String]::IsNullOrEmpty($child.'@odata.type')))
+                {
+                    $childHash['odataType'] = $child.'@odata.type'
+                }
+                if (-not ([System.String]::IsNullOrEmpty($child.settingDefinitionId)))
+                {
+                    $childHash['SettingDefinitionId'] = $child.settingDefinitionId
+                }
+                # A child is a setting instance, not a value
+                if (-not [System.String]::IsNullOrEmpty($child.SettingInstanceTemplateReference.SettingInstanceTemplateId))
+                {
+                    $childHash['SettingInstanceTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstanceTemplateReference] @{
+                        'SettingInstanceTemplateId' = "$($child.SettingInstanceTemplateReference.SettingInstanceTemplateId)"
+                    }
+                }
+                $valueName = $child.keys | Where-Object { @('ChoiceSettingCollectionValue', 'ChoiceSettingValue', 'GroupSettingCollectionValue', 'GroupSettingValue', 'SimpleSettingCollectionValue', 'SimpleSettingValue') -contains $_ }
+                $rawValue = $child.$valueName
+                $childSettingValue = $this.GetSettingValue($rawValue, $child.'@odata.type')
+                $childHash.Add($valueName, $childSettingValue)
+                $complexChild = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] $childHash
+                $children += $complexChild
+            }
+            $hash['Children'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance[]] $children
+        }
+
+        return $hash
     }
 }
 

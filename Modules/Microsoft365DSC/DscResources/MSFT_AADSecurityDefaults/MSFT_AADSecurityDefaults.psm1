@@ -65,7 +65,7 @@ class AADSecurityDefaults : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for Azure AD Security Defaults'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Security Defaults'
 
         try
         {
@@ -80,6 +80,7 @@ class AADSecurityDefaults : M365DSCResourceBase
 
             $defaults = Get-MgBetaPolicyIdentitySecurityDefaultEnforcementPolicy -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Entra ID Security Defaults'
             $result = @{
                 IsSingleInstance = 'Yes'
                 DisplayName      = $defaults.DisplayName
@@ -105,7 +106,7 @@ class AADSecurityDefaults : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for Azure AD Security Defaults'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Security Defaults'
         $CurrentValues = $this.Get().ToHashtable()
 
         Confirm-M365DSCDependencies

@@ -78,7 +78,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Azure AD Authentication Method Policy External with Id {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -104,7 +104,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -113,78 +113,17 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An Azure AD Authentication Method Policy External with displayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
 
-            #region resource generator code
-            $complexExcludeTargets = @()
-            foreach ($currentExcludeTargets in $getValue.excludeTargets)
-            {
-                $myExcludeTargets = [ordered]@{}
-                if ($currentExcludeTargets.id -ne 'all_users')
-                {
-                    $myExcludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentExcludeTargets.id
-                    if ($null -eq $myExcludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myExcludeTargets.Add('Id', $myExcludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myExcludeTargets.Add('Id', $currentExcludeTargets.id)
-                }
+            $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.excludeTargets
 
-                if ($null -ne $currentExcludeTargets.targetType)
-                {
-                    $myExcludeTargets.Add('TargetType', $currentExcludeTargets.targetType)
-                }
-
-                if ($myExcludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexExcludeTargets += $myExcludeTargets
-                }
-            }
-            #endregion
-
-            $complexincludeTargets = @()
-            foreach ($currentincludeTargets in $getValue.includeTargets)
-            {
-                $myincludeTargets = [ordered]@{}
-                if ($currentIncludeTargets.id -ne 'all_users')
-                {
-                    $myIncludeTargetsDisplayName = Get-M365DSCGroupDisplayNameById -GroupId $currentIncludeTargets.id
-                    if ($null -eq $myIncludeTargetsDisplayName)
-                    {
-                        continue
-                    }
-                    $myincludeTargets.Add('Id', $myIncludeTargetsDisplayName)
-                }
-                else
-                {
-                    $myIncludeTargets.Add('Id', $currentIncludeTargets.id)
-                }
-
-                if ($null -ne $currentincludeTargets.targetType)
-                {
-                    $myincludeTargets.Add('TargetType', $currentincludeTargets.targetType)
-                }
-
-                if ($myincludeTargets.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexincludeTargets += $myincludeTargets
-                }
-            }
-
-            $complexOpenIdConnectSetting = @{
-                clientId     = $getValue.OpenIdConnectSetting.ClientId
-                discoveryUrl = $getValue.OpenIdConnectSetting.DiscoveryUrl
-            }
+            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets
 
             $results = @{
                 #region resource generator code
                 ExcludeTargets       = $complexExcludeTargets
                 IncludeTargets       = $complexincludeTargets
-                OpenIdConnectSetting = $complexOpenIdConnectSetting
+                OpenIdConnectSetting = $this.GetComplexValue($getValue, 'OpenIdConnectSetting')
                 State                = $getValue.State
                 AppId                = $getValue.appId
                 DisplayName          = $getValue.displayName
@@ -210,7 +149,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Azure AD Authentication Method Policy External with Id {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -221,19 +160,21 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
 
         $params = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
-        Update-M365DSCAuthenticationTargets -Targets $params.ExcludeTargets
-        Update-M365DSCAuthenticationTargets -Targets $params.IncludeTargets
+        if ($this.Ensure -eq 'Present')
+        {
+            Update-M365DSCAuthenticationTargets -Settings $params
+        }
 
         $params.Add('@odata.type', '#microsoft.graph.externalAuthenticationMethodConfiguration')
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating the Azure AD Authentication Method Policy External with name {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
             $null = New-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -BodyParameter $params
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Authentication Method Policy External with name {$($currentInstance.displayName)}"
+            Write-Verbose -Message "Updating the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
             $getValue = (Get-MgBetaPolicyAuthenticationMethodPolicy).AuthenticationMethodConfigurations |
                 Where-Object -FilterScript { $_.displayName -eq $currentInstance.displayName }
 
@@ -244,7 +185,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Authentication Method Policy External with Id {$($currentInstance.displayName)}"
+            Write-Verbose -Message "Removing the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
             $getValue = (Get-MgBetaPolicyAuthenticationMethodPolicy).AuthenticationMethodConfigurations |
                 Where-Object -FilterScript { $_.displayName -eq $currentInstance.displayName }
             Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration -AuthenticationMethodConfigurationId $getValue.Id
@@ -294,9 +235,7 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.displayName
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
                 $params = @{
                     DisplayName = $config.displayName
                     Ensure      = 'Present'
@@ -304,57 +243,14 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.ExcludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExcludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyExternalExcludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ExcludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExcludeTargets') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.IncludeTargets)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludeTargets `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyExternalIncludeTarget'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludeTargets = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludeTargets') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.OpenIdConnectSetting)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.OpenIdConnectSetting `
-                        -CIMInstanceName 'AADAuthenticationMethodPolicyExternalOpenIdConnectSetting'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.OpenIdConnectSetting = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('OpenIdConnectSetting') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ExcludeTargets', 'IncludeTargets', 'OpenIdConnectSetting')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

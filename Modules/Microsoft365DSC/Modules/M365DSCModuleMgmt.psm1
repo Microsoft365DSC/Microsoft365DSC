@@ -628,6 +628,7 @@ function Confirm-M365DSCWorkloadModule
     {
         'ExchangeOnline' { 'ExchangeOnlineManagement' }
         'SecurityComplianceCenter' { 'ExchangeOnlineManagement' }
+        'MicrosoftPlaces' { 'MicrosoftPlaces' }
         'MicrosoftTeams' { 'MicrosoftTeams' }
         'PnP' { 'PnP.PowerShell' }
     }

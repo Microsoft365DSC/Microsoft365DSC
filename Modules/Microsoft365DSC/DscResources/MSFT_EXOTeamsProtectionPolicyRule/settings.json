@@ -1,0 +1,80 @@
+{
+  "resourceName": "EXOTeamsProtectionPolicyRule",
+  "generatedFrom": {
+    "workload": "ExchangeOnline",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "TeamsProtectionPolicyRule",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Enabled",
+      "reason": "NotConfigurable",
+      "note": "Microsoft reserves the parameter for internal use."
+    },
+    {
+      "name": "Name",
+      "reason": "NotConfigurable",
+      "note": "The tenant has one rule and Set-TeamsProtectionPolicyRule cannot rename it."
+    },
+    {
+      "name": "Organization",
+      "reason": "NotConfigurable",
+      "note": "Microsoft reserves the parameter for internal use."
+    },
+    {
+      "name": "TeamsProtectionPolicy",
+      "reason": "NotConfigurable",
+      "note": "The tenant has one Teams protection policy and the rule always belongs to it."
+    }
+  ],
+  "description": "This resource configures the exceptions of the Teams protection policy. Exchange Online cannot delete the rule after its creation.",
+  "roles": {
+    "read": [
+      "Security Reader"
+    ],
+    "update": [
+      "Security Administrator"
+    ]
+  },
+  "permissions": {
+    "Office 365 Exchange Online": {
+      "application": {
+        "read": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ],
+        "update": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "ExchangeOnlineManagement",
+      "cmdlets": [
+        "Get-TeamsProtectionPolicy",
+        "Get-TeamsProtectionPolicyRule",
+        "New-TeamsProtectionPolicy",
+        "New-TeamsProtectionPolicyRule",
+        "Set-TeamsProtectionPolicyRule"
+      ]
+    }
+  ]
+}

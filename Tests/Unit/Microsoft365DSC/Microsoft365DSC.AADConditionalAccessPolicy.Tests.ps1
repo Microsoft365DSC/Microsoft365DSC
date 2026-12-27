@@ -938,11 +938,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     Credential = $Credential
                 }
+
+                $Script:exportedPolicy = Get-MgBetaIdentityConditionalAccessPolicy
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessPolicy -MockWith {
+                    return @($Script:exportedPolicy, $Script:exportedPolicy)
+                }
             }
 
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADConditionalAccessPolicy' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-MgUser -Exactly 1
+                Should -Invoke -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -CommandName Get-MgDirectoryRoleTemplate -Exactly 1
+                Should -Invoke -CommandName Get-MgBetaIdentityConditionalAccessNamedLocation -Exactly 1
             }
         }
     }

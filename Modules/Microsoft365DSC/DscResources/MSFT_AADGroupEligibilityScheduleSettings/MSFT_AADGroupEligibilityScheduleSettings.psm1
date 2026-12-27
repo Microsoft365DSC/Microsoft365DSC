@@ -88,7 +88,7 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Group Eligibility Schedule Settings with Id {$($this.Id)} and GroupDisplayName {$($this.GroupDisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Group Eligibility Schedule Settings with Id {$($this.Id)}, GroupDisplayName {$($this.GroupDisplayName)} and PIMGroupRole {$($this.PIMGroupRole)}"
 
         try
         {
@@ -101,7 +101,11 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    Id               = $this.Id
+                    GroupDisplayName = $this.GroupDisplayName
+                    PIMGroupRole     = $this.PIMGroupRole
+                }
 
                 #get groupId
                 $groupFilter = "DisplayName eq '$($this.GroupDisplayName -replace "'", "''")'"
@@ -141,6 +145,7 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
             Write-Verbose -Message "An Azure AD Role Management Policy Rule with Id {$ruleId} and PolicyId {$policyId} was found"
             $rule = $this.GetRoleManagementPolicyRuleObject($getValue)
 
+            Write-Verbose -Message "Found the Entra ID Group Eligibility Schedule Settings with Id {$($this.Id)}, GroupDisplayName {$($this.GroupDisplayName)} and PIMGroupRole {$($this.PIMGroupRole)}"
             $results = @{
                 Id                        = $ruleId
                 GroupDisplayName          = $this.groupDisplayName
@@ -172,7 +177,7 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the AAD Group Eligibility Schedule Settings with Id {$($this.Id)} and GroupDisplayName {$($this.GroupDisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Group Eligibility Schedule Settings with Id {$($this.Id)}, GroupDisplayName {$($this.GroupDisplayName)} and PIMGroupRole {$($this.PIMGroupRole)}"
 
         Confirm-M365DSCDependencies
 
@@ -356,152 +361,14 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
                         $this.ExportedInstance = $rule
                         $Results = $this.GetForExport($Params)
 
-                        if ($null -ne $Results.ExpirationRule)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'expirationRule'
-                                    CimInstanceName = 'AADRoleManagementPolicyExpirationRule'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.ExpirationRule`
-                                -CIMInstanceName 'AADRoleManagementPolicyExpirationRule' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.ExpirationRule = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('ExpirationRule') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.NotificationRule)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'notificationRule'
-                                    CimInstanceName = 'AADRoleManagementPolicyNotificationRule'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.NotificationRule`
-                                -CIMInstanceName 'AADRoleManagementPolicyNotificationRule' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.NotificationRule = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('NotificationRule') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.EnablementRule)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'enablementRule'
-                                    CimInstanceName = 'AADRoleManagementPolicyEnablementRule'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.EnablementRule`
-                                -CIMInstanceName 'AADRoleManagementPolicyEnablementRule' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.EnablementRule = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('EnablementRule') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.AuthenticationContextRule)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'authenticationContextRule'
-                                    CimInstanceName = 'AADRoleManagementPolicyAuthenticationContextRule'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.AuthenticationContextRule`
-                                -CIMInstanceName 'AADRoleManagementPolicyAuthenticationContextRule' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.AuthenticationContextRule = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('AuthenticationContextRule') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.ApprovalRule)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'approvalRule'
-                                    CimInstanceName = 'AADRoleManagementPolicyApprovalRule'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'setting'
-                                    CimInstanceName = 'AADRoleManagementPolicyApprovalSettings'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'approvalStages'
-                                    CimInstanceName = 'AADRoleManagementPolicyApprovalStage'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'escalationApprovers'
-                                    CimInstanceName = 'AADRoleManagementPolicySubjectSet'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'primaryApprovers'
-                                    CimInstanceName = 'AADRoleManagementPolicySubjectSet'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.ApprovalRule`
-                                -CIMInstanceName 'AADRoleManagementPolicyApprovalRule' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.ApprovalRule = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('ApprovalRule') | Out-Null
-                            }
-                        }
+                        $complexProperties = $this.ConvertComplexProperties($Results)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('ExpirationRule', 'NotificationRule', 'EnablementRule', 'ApprovalRule', 'AuthenticationContextRule') `
+                            -NoEscape $complexProperties `
                             -RawResults $this.RawExportResults
 
                         [void]$dscContent.Append($currentDSCBlock)

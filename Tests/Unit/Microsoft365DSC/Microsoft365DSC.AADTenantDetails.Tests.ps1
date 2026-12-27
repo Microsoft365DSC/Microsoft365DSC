@@ -39,6 +39,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{
                     BusinessPhones                       = '+1 425 555 0100'
                     City                                 = 'Redmond'
+                    DefaultUsageLocation                 = 'US'
                     MarketingNotificationEmails          = 'exapmle@contoso.com'
                     PostalCode                           = '98052'
                     PreferredLanguage                    = 'en'
@@ -82,6 +83,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     MarketingNotificationEmails          = 'exapmle@contoso.com'
                     BusinessPhones                       = '+1 425 555 0100'
                     City                                 = 'Redmond'
+                    DefaultUsageLocation                 = 'US'
                     PostalCode                           = '98052'
                     PreferredLanguage                    = 'en'
                     PrivacyProfile                       = ([MSFT_privacyProfile] @{
@@ -98,6 +100,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         BusinessPhones                       = ''
                         City                                 = ''
+                        DefaultUsageLocation                 = 'US'
                         MarketingNotificationEmails          = ''
                         PostalCode                           = ''
                         PreferredLanguage                    = ''
@@ -123,6 +126,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SecurityComplianceNotificationMails  = ''
                     BusinessPhones                       = ''
                     City                                 = ''
+                    DefaultUsageLocation                 = 'US'
                     PostalCode                           = ''
                     PreferredLanguage                    = ''
                     State                                = ''
@@ -145,6 +149,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     MarketingNotificationEmails          = 'exapmle@contoso.com'
                     BusinessPhones                       = '+1 425 555 0100'
                     City                                 = 'Redmond'
+                    DefaultUsageLocation                 = 'US'
                     PostalCode                           = '98052'
                     PreferredLanguage                    = 'en'
                     PrivacyProfile                       = ([MSFT_privacyProfile] @{
@@ -183,6 +188,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     MarketingNotificationEmails          = 'NOTexapmle@contoso.com' #Drift
                     BusinessPhones                       = '+1 425 555 0199' #Drift
                     City                                 = 'Bellevue' #Drift
+                    DefaultUsageLocation                 = 'US'
                     PostalCode                           = '98004' #Drift
                     PreferredLanguage                    = 'fr' #Drift
                     PrivacyProfile                       = ([MSFT_privacyProfile] @{

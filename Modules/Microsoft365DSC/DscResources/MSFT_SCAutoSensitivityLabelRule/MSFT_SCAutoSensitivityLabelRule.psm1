@@ -39,6 +39,10 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     [System.String] $ContentExtensionMatchesWords
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ContentPropertyContainsWords parameter specifies a condition for the auto-labeling policy rule that''s based on a property match in content. The rule is applied to content that contains the specified property. This parameter accepts values in the format: Property1:Value1,Value2.')]
+    [System.String[]] $ContentPropertyContainsWords
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Disabled parameter specifies whether the auto-labeling policy rule is enabled or disabled.')]
     [System.Nullable[System.Boolean]] $Disabled
 
@@ -49,6 +53,14 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The DocumentIsUnsupported parameter specifies a condition for the auto-labeling policy rule that looks for files that can''t be scanned.')]
     [System.Nullable[System.Boolean]] $DocumentIsUnsupported
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DocumentNameMatchesWords parameter specifies a condition for the auto-labeling policy rule that looks for whole word matches in the name of message attachments.')]
+    [System.String[]] $DocumentNameMatchesWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DocumentSizeOver parameter specifies a condition for the auto-labeling policy rule that looks for messages where any attachment is greater than the specified size. You can use this condition in auto-labeling policy rules that are scoped only to Exchange.')]
+    [System.String] $DocumentSizeOver
 
     [DscProperty()]
     [System.ComponentModel.Description('The ExceptIfAccessScopeAccessScope parameter specifies an exception for the auto-labeling policy rule that''s based on the access scope of the content. The rule isn''t applied to content that matches the specified access scope. Valid values are: InOrganization, NotInOrganization, None')]
@@ -74,12 +86,24 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     [System.String[]] $ExceptIfContentExtensionMatchesWords
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfContentPropertyContainsWords parameter specifies an exception for the auto-labeling policy rule that''s based on a property match in content. The rule is not applied to content that contains the specified property. This parameter accepts values in the format: Property1:Value1,Value2.')]
+    [System.String[]] $ExceptIfContentPropertyContainsWords
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ExceptIfDocumentIsPasswordProtected parameter specifies an exception for the auto-labeling policy rule that looks for password protected files (because the contents of the file can''t be inspected). Password detection only works for Office documents and .zip files. ')]
     [System.Nullable[System.Boolean]] $ExceptIfDocumentIsPasswordProtected
 
     [DscProperty()]
     [System.ComponentModel.Description('The ExceptIfDocumentIsUnsupported parameter specifies an exception for the auto-labeling policy rule that looks for files that can''t be scanned.')]
     [System.Nullable[System.Boolean]] $ExceptIfDocumentIsUnsupported
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfDocumentNameMatchesWords parameter specifies an exception for the auto-labeling policy rule that looks for words or phrases in the name of message attachments.')]
+    [System.String[]] $ExceptIfDocumentNameMatchesWords
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfDocumentSizeOver parameter specifies an exception for the auto-labeling policy rule that looks for messages where any attachment is greater than the specified size. You can use this exception in auto-labeling policy rules that are scoped only to Exchange.')]
+    [System.String] $ExceptIfDocumentSizeOver
 
     [DscProperty()]
     [System.ComponentModel.Description('The ExceptIfFrom parameter specifies an exception for the auto-labeling policy rule that looks for messages from specific senders. You can use any value that uniquely identifies the sender.')]
@@ -240,7 +264,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of DLPCompliancePolicy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
 
         try
         {
@@ -256,7 +280,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
                 if ($null -eq $PolicyRule -or $PolicyRule.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "AutoSensitivityLabelRule $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Auto Sensitivity Label Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -265,7 +289,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
                 $PolicyRule = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing AutoSensitivityLabelRule $($this.Name)"
+            Write-Verbose -Message "Found the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
 
             if ($null -ne $PolicyRule.AnyOfRecipientAddressContainsWords -and $PolicyRule.AnyOfRecipientAddressContainsWords.Count -gt 0)
             {
@@ -294,18 +318,24 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
                 AnyOfRecipientAddressContainsWords           = $anyOfRecipientAddressContainsWordsValue
                 AnyOfRecipientAddressMatchesPatterns         = $anyOfRecipientAddressMatchesPatternsValue
                 Comment                                      = $PolicyRule.Comment
-                ContentContainsSensitiveInformation          = $this.ConvertToContainsSensitiveInformation($PolicyRule.ContentContainsSensitiveInformation)
+                ContentContainsSensitiveInformation          = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ContentContainsSensitiveInformation
                 ContentExtensionMatchesWords                 = $contentExtensionMatchesWordsValue
+                ContentPropertyContainsWords                 = $PolicyRule.ContentPropertyContainsWords
                 Disabled                                     = $PolicyRule.Disabled
                 DocumentIsPasswordProtected                  = $PolicyRule.DocumentIsPasswordProtected
                 DocumentIsUnsupported                        = $PolicyRule.DocumentIsUnsupported
+                DocumentNameMatchesWords                     = $PolicyRule.DocumentNameMatchesWords
+                DocumentSizeOver                             = $PolicyRule.DocumentSizeOver
                 ExceptIfAccessScope                          = $PolicyRule.ExceptIfAccessScope
                 ExceptIfAnyOfRecipientAddressContainsWords   = $PolicyRule.ExceptIfAnyOfRecipientAddressContainsWords
                 ExceptIfAnyOfRecipientAddressMatchesPatterns = $PolicyRule.ExceptIfAnyOfRecipientAddressMatchesPatterns
-                ExceptIfContentContainsSensitiveInformation  = $this.ConvertToContainsSensitiveInformation($PolicyRule.ExceptIfContentContainsSensitiveInformation)
+                ExceptIfContentContainsSensitiveInformation  = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ExceptIfContentContainsSensitiveInformation
                 ExceptIfContentExtensionMatchesWords         = $exceptIfContentExtensionMatchesWordsValue
+                ExceptIfContentPropertyContainsWords         = $PolicyRule.ExceptIfContentPropertyContainsWords
                 ExceptIfDocumentIsPasswordProtected          = $PolicyRule.ExceptIfDocumentIsPasswordProtected
                 ExceptIfDocumentIsUnsupported                = $PolicyRule.ExceptIfDocumentIsUnsupported
+                ExceptIfDocumentNameMatchesWords             = $PolicyRule.ExceptIfDocumentNameMatchesWords
+                ExceptIfDocumentSizeOver                     = $PolicyRule.ExceptIfDocumentSizeOver
                 ExceptIfFrom                                 = $PolicyRule.ExceptIfFrom
                 ExceptIfFromAddressContainsWords             = $PolicyRule.ExceptIfFromAddressContainsWords
                 ExceptIfFromAddressMatchesPatterns           = $PolicyRule.ExceptIfFromAddressMatchesPatterns
@@ -365,7 +395,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of DLPComplianceRule for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
 
         #region Telemetry
         $this.AddTelemetry('Set')
@@ -373,134 +403,70 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
         $CurrentRule = $this.Get().ToHashtable()
 
+        $ruleParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+        if ([System.String]::IsNullOrEmpty($ruleParameters.RuleErrorAction))
+        {
+            $ruleParameters.RuleErrorAction = $null
+        }
+
+        foreach ($propertyName in @('ContentContainsSensitiveInformation', 'ExceptIfContentContainsSensitiveInformation'))
+        {
+            if ($null -ne $ruleParameters[$propertyName])
+            {
+                $ruleParameters[$propertyName] = [SCAutoSensitivityLabelRule]::ConvertToSensitiveInformationParameter($ruleParameters[$propertyName])
+            }
+        }
+
+        foreach ($propertyName in @('HeaderMatchesPatterns', 'ExceptIfHeaderMatchesPatterns'))
+        {
+            if ($ruleParameters.ContainsKey($propertyName))
+            {
+                $ruleParameters[$propertyName] = [SCAutoSensitivityLabelRule]::NewHeaderPatternParameter($ruleParameters[$propertyName])
+            }
+        }
+
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} doesn't exists but need to. Creating Rule."
-            $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-            if ([System.String]::IsNullOrEmpty($CreationParams.RuleErrorAction))
-            {
-                $CreationParams.RuleErrorAction = $null
-            }
-            if ($null -ne $CreationParams.ContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $CreationParams.ContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $CreationParams.ContentContainsSensitiveInformation = $value
-            }
-
-            if ($null -ne $CreationParams.ExceptIfContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $CreationParams.ExceptIfContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $CreationParams.ExceptIfContentContainsSensitiveInformation = $value
-            }
-
+            Write-Verbose -Message "Creating the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
             Write-Verbose -Message 'Flipping the parent policy to Mode = TestWithoutNotification while we create the rule'
             $parentPolicy = Get-AutoSensitivityLabelPolicy -Identity $this.Policy
             $currentMode = $parentPolicy.Mode
             Set-AutoSensitivityLabelPolicy -Identity $this.Policy -Mode 'TestWithoutNotifications'
 
-            foreach ($key in @('HeaderMatchesPatterns', 'ExceptIfHeaderMatchesPatterns'))
-            {
-                if ($CreationParams.ContainsKey($key))
-                {
-                    $CreationParams.$key = [SCAutoSensitivityLabelRule]::NewHeaderPatternParameter($CreationParams.$key)
-                }
-            }
-
-            Write-Verbose -Message "Calling New-AutoSensitivityLabelRule with Values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
-            New-AutoSensitivityLabelRule @CreationParams
+            Write-Verbose -Message "Calling New-AutoSensitivityLabelRule with Values: $(Convert-M365DscHashtableToString -Hashtable $ruleParameters)"
+            New-AutoSensitivityLabelRule @ruleParameters
 
             Write-Verbose -Message "Flipping the parent policy back to Mode $currentMode while we create the rule"
             Set-AutoSensitivityLabelPolicy -Identity $this.Policy -Mode $currentMode
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Present')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} already exists and needs to. Updating Rule."
-            $UpdateParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-            if ([System.String]::IsNullOrEmpty($UpdateParams.RuleErrorAction))
+            Write-Verbose -Message "Updating the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
+            foreach ($key in @('DocumentSizeOver', 'ExceptIfDocumentSizeOver'))
             {
-                $UpdateParams.RuleErrorAction = $null
-            }
-
-            if ($null -ne $UpdateParams.ContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $UpdateParams.ContentContainsSensitiveInformation)
+                if ($ruleParameters.ContainsKey($key) -and [System.String]::IsNullOrEmpty($ruleParameters.$key))
                 {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
-                    }
+                    $ruleParameters.$key = $null
                 }
-                $UpdateParams.ContentContainsSensitiveInformation = $value
             }
 
-            if ($null -ne $UpdateParams.ExceptIfContentContainsSensitiveInformation)
-            {
-                $value = @()
-                foreach ($item in $UpdateParams.ExceptIfContentContainsSensitiveInformation)
-                {
-                    if ($null -ne $item.groups)
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
-                    }
-                    else
-                    {
-                        $value += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
-                    }
-                }
-                $UpdateParams.ExceptIfContentContainsSensitiveInformation = $value
-            }
-
-            $UpdateParams.Remove('Name') | Out-Null
-            $UpdateParams.Remove('Policy') | Out-Null
-            $UpdateParams.Add('Identity', $this.Name)
+            $ruleParameters.Remove('Name') | Out-Null
+            $ruleParameters.Remove('Policy') | Out-Null
+            $ruleParameters.Add('Identity', $this.Name)
 
             Write-Verbose -Message 'Flipping the parent policy to Mode = TestWithoutNotification while we editing the rule'
             $parentPolicy = Get-AutoSensitivityLabelPolicy -Identity $this.Policy
             $currentMode = $parentPolicy.Mode
             Set-AutoSensitivityLabelPolicy -Identity $this.Policy -Mode 'TestWithoutNotifications'
 
-            foreach ($key in @('HeaderMatchesPatterns', 'ExceptIfHeaderMatchesPatterns'))
-            {
-                if ($UpdateParams.ContainsKey($key))
-                {
-                    $UpdateParams.$key = [SCAutoSensitivityLabelRule]::NewHeaderPatternParameter($UpdateParams.$key)
-                }
-            }
-            Set-AutoSensitivityLabelRule @UpdateParams
+            Set-AutoSensitivityLabelRule @ruleParameters
 
             Write-Verbose -Message "Flipping the parent policy to Mode back to $currentMode while we create the rule"
             Set-AutoSensitivityLabelPolicy -Identity $this.Policy -Mode $currentMode
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentRule.Ensure -eq 'Present')
         {
-            Write-Verbose "Rule {$($CurrentRule.Name)} already exists but shouldn't. Deleting Rule."
+            Write-Verbose -Message "Removing the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
             Remove-AutoSensitivityLabelRule -Identity $CurrentRule.Name -Confirm:$false
         }
     }
@@ -514,6 +480,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     {
         return @{
             CompareRules = @(
+                @{ Type = 'Normalize'; Paths = @('DocumentSizeOver', 'ExceptIfDocumentSizeOver'); Using = 'FormatSize' }
                 @{ Type = 'CustomCompare'; Name = 'SCAutoSensitivityLabelRule' }
             )
         }
@@ -558,106 +525,14 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
                 $this.ExportedInstance = $rule
                 $Results = $this.GetForExport(@{ Name = $rule.name; Policy = $rule.ParentPolicyName; Workload = $rule.LogicalWorkload })
 
-                if ($null -ne $Results.ContentContainsSensitiveInformation)
-                {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'ContentContainsSensitiveInformation'
-                            CimInstanceName = 'SCDLPContainsSensitiveInformation'
-                        },
-                        @{
-                            Name            = 'Groups'
-                            CimInstanceName = 'SCDLPContainsSensitiveInformationGroup'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'SensitiveInformation'
-                            CimInstanceName = 'SCDLPSensitiveInformation'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'Labels'
-                            CimInstanceName = 'SCDLPLabel'
-                            IsArray         = $true
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ContentContainsSensitiveInformation `
-                        -CIMInstanceName 'SCDLPContainsSensitiveInformation' `
-                        -ComplexTypeMapping $complexTypeMapping
-                    if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.ContentContainsSensitiveInformation = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ContentContainsSensitiveInformation') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ExceptIfContentContainsSensitiveInformation)
-                {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'ExceptIfContentContainsSensitiveInformation'
-                            CimInstanceName = 'SCDLPContainsSensitiveInformation'
-                        },
-                        @{
-                            Name            = 'Groups'
-                            CimInstanceName = 'SCDLPContainsSensitiveInformationGroup'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'SensitiveInformation'
-                            CimInstanceName = 'SCDLPSensitiveInformation'
-                            IsArray         = $true
-                        },
-                        @{
-                            Name            = 'Labels'
-                            CimInstanceName = 'SCDLPLabel'
-                            IsArray         = $true
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ExceptIfContentContainsSensitiveInformation `
-                        -CIMInstanceName 'SCDLPContainsSensitiveInformation' `
-                        -ComplexTypeMapping $complexTypeMapping
-                    if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.ExceptIfContentContainsSensitiveInformation = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ExceptIfContentContainsSensitiveInformation') | Out-Null
-                    }
-                }
-
-                foreach ($key in @('HeaderMatchesPatterns', 'ExceptIfHeaderMatchesPatterns'))
-                {
-                    if ($null -ne $Results.$key -and $null -ne $Results.$key.Name)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.$key `
-                            -CIMInstanceName 'SCHeaderPattern'
-                        if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                        {
-                            $Results.$key = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove($key) | Out-Null
-                        }
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ContentContainsSensitiveInformation', 'ExceptIfContentContainsSensitiveInformation', 'HeaderMatchesPatterns', 'ExceptIfHeaderMatchesPatterns') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)
@@ -688,78 +563,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
         # Every code path must return in a method with a declared return type.
         return ''
-    }
-
-    hidden [System.Collections.Hashtable] ConvertToContainsSensitiveInformation([System.Object] $SensitiveInformation)
-    {
-        if ($null -eq $SensitiveInformation)
-        {
-            return $null
-        }
-
-        if ($null -ne $SensitiveInformation.groups)
-        {
-            $shapedGroups = @()
-            foreach ($group in $SensitiveInformation.groups)
-            {
-                $shapedGroup = @{}
-                foreach ($key in $group.Keys)
-                {
-                    $shapedGroup[$key] = $group[$key]
-                }
-
-                $shapedTypes = @()
-                foreach ($sensitiveType in $group.sensitivetypes)
-                {
-                    $shapedType = @{}
-                    foreach ($key in $sensitiveType.Keys)
-                    {
-                        if ($key -in @('confidencelevel', 'rulePackId'))
-                        {
-                            continue
-                        }
-                        $shapedType[$key] = $sensitiveType[$key]
-                    }
-                    $shapedTypes += $shapedType
-                }
-
-                $shapedGroup.Remove('sensitivetypes') | Out-Null
-                if ($shapedTypes.Count -gt 0)
-                {
-                    $shapedGroup.SensitiveInformation = [array]$shapedTypes
-                }
-                $shapedGroups += $shapedGroup
-            }
-
-            return @{
-                Groups   = [array]$shapedGroups
-                Operator = $SensitiveInformation.operator
-            }
-        }
-
-        $shapedInformation = @()
-        foreach ($item in $SensitiveInformation)
-        {
-            $shapedItem = @{}
-            foreach ($key in $item.Keys)
-            {
-                if ($key -in @('confidencelevel', 'rulePackId'))
-                {
-                    continue
-                }
-                $shapedItem[$key] = $item[$key]
-            }
-            $shapedInformation += $shapedItem
-        }
-
-        if ($shapedInformation.Count -eq 0)
-        {
-            return $null
-        }
-
-        return @{
-            SensitiveInformation = [array]$shapedInformation
-        }
     }
 
     hidden static [System.Collections.Hashtable] GetHeaderPattern([System.Object] $Patterns)
@@ -798,40 +601,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
         foreach ($item in $SensitiveInformationItems.SensitiveInformation)
         {
-            $result = [ordered]@{
-                name = $item.name
-            }
-
-            if ($null -ne $item.id)
-            {
-                $result.Add('id', $item.id)
-            }
-
-            if ($null -ne $item.maxconfidence)
-            {
-                $result.Add('maxconfidence', $item.maxconfidence)
-            }
-
-            if ($null -ne $item.minconfidence)
-            {
-                $result.Add('minconfidence', $item.minconfidence)
-            }
-
-            if ($null -ne $item.classifiertype)
-            {
-                $result.Add('classifiertype', $item.classifiertype)
-            }
-
-            if ($null -ne $item.mincount)
-            {
-                $result.Add('mincount', $item.mincount)
-            }
-
-            if ($null -ne $item.maxcount)
-            {
-                $result.Add('maxcount', $item.maxcount)
-            }
-            $returnValue += $result
+            $returnValue += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($item)
         }
         return $returnValue
     }
@@ -858,40 +628,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             $sits = @()
             foreach ($item in $group.SensitiveInformation)
             {
-                $sit = [ordered]@{
-                    name = $item.name
-                }
-
-                if ($null -ne $item.id)
-                {
-                    $sit.Add('id', $item.id)
-                }
-
-                if ($null -ne $item.maxconfidence)
-                {
-                    $sit.Add('maxconfidence', $item.maxconfidence)
-                }
-
-                if ($null -ne $item.minconfidence)
-                {
-                    $sit.Add('minconfidence', $item.minconfidence)
-                }
-
-                if ($null -ne $item.classifiertype)
-                {
-                    $sit.Add('classifiertype', $item.classifiertype)
-                }
-
-                if ($null -ne $item.mincount)
-                {
-                    $sit.Add('mincount', $item.mincount)
-                }
-
-                if ($null -ne $item.maxcount)
-                {
-                    $sit.Add('maxcount', $item.maxcount)
-                }
-                $sits += $sit
+                $sits += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($item)
             }
             if ($sits.Length -gt 0)
             {
@@ -924,6 +661,41 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         $result.Add('groups', $groups)
         $returnValue += $result
         return $returnValue
+    }
+
+    hidden static [System.Collections.Specialized.OrderedDictionary] GetSensitiveInformationType([System.Object] $Item)
+    {
+        $sensitiveInformationType = [ordered]@{
+            name = $Item.name
+        }
+        foreach ($propertyName in @('id', 'maxconfidence', 'minconfidence', 'classifiertype', 'mincount', 'maxcount'))
+        {
+            if ($null -ne $Item.$propertyName)
+            {
+                $sensitiveInformationType.Add($propertyName, $Item.$propertyName)
+            }
+        }
+
+        return $sensitiveInformationType
+    }
+
+    # Returns the sensitive information in the format of the rule cmdlets.
+    hidden static [System.Object[]] ConvertToSensitiveInformationParameter([System.Object[]] $SensitiveInformation)
+    {
+        $values = @()
+        foreach ($item in $SensitiveInformation)
+        {
+            if ($null -ne $item.groups)
+            {
+                $values += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformationGroups($item)
+            }
+            else
+            {
+                $values += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
+            }
+        }
+
+        return $values
     }
 }
 

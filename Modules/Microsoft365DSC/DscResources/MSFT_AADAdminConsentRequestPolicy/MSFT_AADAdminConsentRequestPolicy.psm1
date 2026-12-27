@@ -74,7 +74,7 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for Admin Consent Request Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Admin Consent Request Policy'
 
         try
         {
@@ -136,6 +136,7 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
                 $reviewersValue += $entry
             }
 
+            Write-Verbose -Message 'Found the Entra ID Admin Consent Request Policy'
             $results = @{
                 IsSingleInstance      = 'Yes'
                 IsEnabled             = $instance.IsEnabled
@@ -162,7 +163,7 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for Admin Consent Request Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Admin Consent Request Policy'
 
         $null = $this.Connect('MicrosoftGraph')
 
@@ -175,41 +176,36 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
         {
             if ($reviewer.ReviewerType -eq 'User')
             {
-                $userInfo = Get-MgUser -Filter "UserPrincipalName eq '$($reviewer.ReviewerId)'"
-                if ($null -eq $userInfo)
+                $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $reviewer.ReviewerId
+                if ($null -eq $userId)
                 {
-                    $message = "User with UPN $($reviewer.ReviewerId) specified in Reviewers not found"
-                    $this.LogError($_, $message)
                     continue
                 }
                 $entry = @{
-                    query     = "/users/$($userInfo.Id)"
+                    query     = "/users/$userId"
                     queryType = 'MicrosoftGraph'
                 }
                 $reviewerValues += $entry
             }
             elseif ($reviewer.ReviewerType -eq 'Group')
             {
-                $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($reviewer.ReviewerId -replace "'", "''")'"
-                if ($null -eq $groupInfo)
+                $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $reviewer.ReviewerId
+                if ($null -eq $groupId)
                 {
-                    $message = "Group with DisplayName $($reviewer.ReviewerId) specified in Reviewers not found"
-                    $this.LogError($_, $message)
                     continue
                 }
                 $entry = @{
-                    query     = "/groups/$($groupInfo.Id)/transitiveMembers/microsoft.graph.user"
+                    query     = "/groups/$groupId/transitiveMembers/microsoft.graph.user"
                     queryType = 'MicrosoftGraph'
                 }
                 $reviewerValues += $entry
             }
             elseif ($reviewer.ReviewerType -eq 'Role')
             {
-                $roleInfo = Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter "DisplayName eq '$($reviewer.ReviewerId -replace "'", "''")'"
+                $roleInfo = Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter "DisplayName eq '$($reviewer.ReviewerId -replace "'", "''")'" -ErrorAction Stop
                 if ($null -eq $roleInfo)
                 {
-                    $message = "Role with DisplayName $($reviewer.ReviewerId) specified in Reviewers not found"
-                    $this.LogError($_, $message)
+                    Write-Warning -Message "Could not find a role with display name {$($reviewer.ReviewerId)}."
                     continue
                 }
                 $entry = @{
@@ -270,36 +266,14 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
             }
 
             $Results = $this.GetForExport($Params)
-            if ($null -ne $Results.Reviewers)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'Reviewers'
-                        CimInstanceName = 'AADAdminConsentRequestPolicyReviewer'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.Reviewers `
-                    -CIMInstanceName 'AADAdminConsentRequestPolicyReviewer' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.Reviewers = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('Reviewers') | Out-Null
-                }
-            }
+            $complexProperties = $this.ConvertComplexProperties($Results)
 
             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                 -ConnectionMode $ConnectionMode `
                 -ModulePath $this.GetModulePath() `
                 -Results $Results `
                 -Credential $this.Credential `
-                -NoEscape @('Reviewers')
+                -NoEscape $complexProperties
             [void]$dscContent.Append($currentDSCBlock)
             Save-M365DSCPartialExport -Content $currentDSCBlock `
                 -FileName $Global:PartialExportFileName
@@ -312,6 +286,13 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            ExcludedProperties = @('QueryRoot')
         }
     }
 }

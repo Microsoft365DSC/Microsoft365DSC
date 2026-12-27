@@ -15,6 +15,40 @@ $Script:IsPowerShell76OrGreater = $PSVersionTable.PSVersion -ge [Version]'7.6'
 
 <#
 .SYNOPSIS
+    Determines whether a failed request means that the requested object does not exist.
+
+.DESCRIPTION
+    Graph answers 404 for a missing object. Some Intune collections answer 400 with the code
+    ResourceNotFound. A name passed as the id of a single object also returns 400.
+#>
+function Test-M365DSCGraphShimNotFound
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Object]
+        $StatusCode,
+
+        [Parameter()]
+        [System.String]
+        $Message,
+
+        [Parameter()]
+        [switch]
+        $SingleItem
+    )
+
+    if ($StatusCode -eq 400)
+    {
+        return ($SingleItem.IsPresent -or $Message -like '*ResourceNotFound*')
+    }
+    return ($StatusCode -eq 404)
+}
+
+<#
+.SYNOPSIS
     Centralized wrapper around Invoke-MgGraphRequest with retry logic.
 #>
 function Invoke-M365DSCGraphShimRequest
@@ -43,8 +77,16 @@ function Invoke-M365DSCGraphShimRequest
 
         [Parameter()]
         [Switch]
-        $PassThru
+        $PassThru,
+
+        [Parameter()]
+        [switch]
+        $SingleItem
     )
+
+    # SilentlyContinue also suppresses throw
+    $ignoreNotFound = $ErrorActionPreference -eq 'SilentlyContinue'
+    $ErrorActionPreference = 'Stop'
 
     $invokeParams = @{
         Method = $Method
@@ -68,10 +110,6 @@ function Invoke-M365DSCGraphShimRequest
     {
         $invokeParams['OutputType'] = $OutputType
     }
-    if ($ErrorActionPreference -eq 'SilentlyContinue')
-    {
-        $invokeParams['SkipHttpErrorCheck'] = $true
-    }
 
     $maxRetries = 5
     for ($attempt = 1; $attempt -le $maxRetries; $attempt++)
@@ -83,10 +121,6 @@ function Invoke-M365DSCGraphShimRequest
             {
                 $returnValue = $returnValue.value
             }
-            elseif ($null -ne $returnValue -and $returnValue.ContainsKey('error'))
-            {
-                $returnValue = $null
-            }
             return $returnValue
         }
         catch
@@ -96,7 +130,7 @@ function Invoke-M365DSCGraphShimRequest
             {
                 $statusCode = [int]$_.Exception.Response.StatusCode
             }
-            elseif ($_.Exception.Message -match '(\d{3})')
+            elseif ($_.Exception.Message -match '\b([45]\d{2})\b')
             {
                 $statusCode = [int]$Matches[1]
             }
@@ -115,6 +149,11 @@ function Invoke-M365DSCGraphShimRequest
             elseif ($statusCode -eq 400 -and $_.ErrorDetails.Message -match 'Header ''x-msft-approval-justification'' is required to request approval')
             {
                 throw [System.InvalidOperationException] 'Multi Admin Approval (MAA) is enabled for this resource type. Microsoft365DSC does not support running with MAA enabled. Please exclude the app registration from MAA or disable MAA for this resource type.'
+            }
+            elseif ($ignoreNotFound -and
+                (Test-M365DSCGraphShimNotFound -StatusCode $statusCode -Message "$($_.Exception.Message) $($_.ErrorDetails.Message)" -SingleItem:$SingleItem))
+            {
+                return $null
             }
             else
             {
@@ -166,8 +205,16 @@ function Invoke-M365DSCGraphShimRequestV76
 
         [Parameter()]
         [switch]
-        $All
+        $All,
+
+        [Parameter()]
+        [switch]
+        $SingleItem
     )
+
+    # SilentlyContinue also suppresses throw
+    $ignoreNotFound = $ErrorActionPreference -eq 'SilentlyContinue'
+    $ErrorActionPreference = 'Stop'
 
     if ($PSBoundParameters.ContainsKey('OutputType') -and -not [System.String]::IsNullOrEmpty($OutputType))
     {
@@ -215,11 +262,9 @@ function Invoke-M365DSCGraphShimRequestV76
     {
         $invokeParams['Headers'] = $Headers
     }
-    if ($ErrorActionPreference -eq 'SilentlyContinue')
+    if ($ignoreNotFound)
     {
-        $invokeParams['SkipForbidden'] = $true
         $invokeParams['SkipNotFound'] = $true
-        $invokeParams['ErrorAction'] = 'SilentlyContinue'
     }
 
     $pageSizeLimitPattern = "The limit of '(\d+)' for Top query has been exceeded"
@@ -243,12 +288,7 @@ function Invoke-M365DSCGraphShimRequestV76
 
     try
     {
-        $response = Invoke-MgxRequest @invokeParams -ErrorVariable mgxErrors
-        if ($All -and $mgxErrors.Count -gt 0 -and "$($mgxErrors[0])" -match $pageSizeLimitPattern)
-        {
-            $response = & $invokeWithPageSizeLimit ([System.Int32]$Matches[1])
-        }
-        return $response
+        return Invoke-MgxRequest @invokeParams
     }
     catch
     {
@@ -262,7 +302,7 @@ function Invoke-M365DSCGraphShimRequestV76
         {
             $statusCode = [int]$_.Exception.StatusCode
         }
-        elseif ($_.Exception.Message -match '(\d{3})')
+        elseif ($_.Exception.Message -match '\b([45]\d{2})\b')
         {
             $statusCode = [int]$Matches[1]
         }
@@ -270,6 +310,11 @@ function Invoke-M365DSCGraphShimRequestV76
         if ($statusCode -eq 400 -and $_.Exception.Message -match 'Header ''x-msft-approval-justification'' is required to request approval')
         {
             throw [System.InvalidOperationException] 'Multi Admin Approval (MAA) is enabled for this resource type. Microsoft365DSC does not support running with MAA enabled. Please exclude the app registration from MAA or disable MAA for this resource type.'
+        }
+        elseif ($ignoreNotFound -and
+            (Test-M365DSCGraphShimNotFound -StatusCode $statusCode -Message $_.Exception.Message -SingleItem:$SingleItem))
+        {
+            return $null
         }
         else
         {
@@ -585,6 +630,11 @@ function ConvertTo-M365DSCGraphShimBody
         $camelBody = @{}
         foreach ($entry in $body.GetEnumerator())
         {
+            # Graph does not accept null for the scope tags
+            if ($entry.Key -eq 'roleScopeTagIds' -and $null -eq $entry.Value)
+            {
+                continue
+            }
             $camelBody[(ConvertTo-M365DSCGraphShimPropertyName -Name $entry.Key)] = $entry.Value
         }
         $body = $camelBody
@@ -723,9 +773,9 @@ function Invoke-M365DSCGraphShimGetResource
 
         if ($Script:IsPowerShell76OrGreater)
         {
-            return Invoke-M365DSCGraphShimRequestV76 -Method GET -Uri $uri -Headers $requestHeaders -ErrorAction $ErrorActionPreference
+            return Invoke-M365DSCGraphShimRequestV76 -Method GET -Uri $uri -Headers $requestHeaders -SingleItem -ErrorAction $ErrorActionPreference
         }
-        return Invoke-M365DSCGraphShimRequest -Method GET -Uri $uri -Headers $requestHeaders -ErrorAction $ErrorActionPreference
+        return Invoke-M365DSCGraphShimRequest -Method GET -Uri $uri -Headers $requestHeaders -SingleItem -ErrorAction $ErrorActionPreference
     }
 
     # Collection retrieval
@@ -1451,6 +1501,150 @@ function Get-MgApplicationOwner
 
     if ($PSBoundParameters.ContainsKey('ApplicationId') -and [System.String]::IsNullOrEmpty($ApplicationId)) { Write-Error -Message "Cannot bind argument to parameter 'ApplicationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/applications/$($ApplicationId)/owners" -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaAdminPeopleNamePronunciation
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/people/namePronunciation" -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaAdminPeoplePhotoUpdateSetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/people/photoUpdateSettings" -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaAdminPeoplePronoun
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/people/pronouns" -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgBetaAdminReportSetting
@@ -12479,6 +12673,104 @@ function Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identityGovernance/privilegedAccess/group/eligibilitySchedules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertConfigurationId,
+
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('UnifiedRoleManagementAlertConfigurationId') -and [System.String]::IsNullOrEmpty($UnifiedRoleManagementAlertConfigurationId)) { Write-Error -Message "Cannot bind argument to parameter 'UnifiedRoleManagementAlertConfigurationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('UnifiedRoleManagementAlertConfigurationId') -and -not [System.String]::IsNullOrEmpty($UnifiedRoleManagementAlertConfigurationId)) { "/beta/identityGovernance/roleManagementAlerts/alertConfigurations/$($UnifiedRoleManagementAlertConfigurationId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identityGovernance/roleManagementAlerts/alertConfigurations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaIdentityProvider
 {
     [CmdletBinding()]
@@ -12665,6 +12957,199 @@ function Get-MgBetaIdentityUserFlowAttribute
     if ($PSBoundParameters.ContainsKey('IdentityUserFlowAttributeId') -and [System.String]::IsNullOrEmpty($IdentityUserFlowAttributeId)) { Write-Error -Message "Cannot bind argument to parameter 'IdentityUserFlowAttributeId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     $singleItemUri = if ($PSBoundParameters.ContainsKey('IdentityUserFlowAttributeId') -and -not [System.String]::IsNullOrEmpty($IdentityUserFlowAttributeId)) { "/beta/identity/userFlowAttributes/$($IdentityUserFlowAttributeId)" } else { $null }
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identity/userFlowAttributes" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and -not [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/cloudFirewallPolicies" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and -not [System.String]::IsNullOrEmpty($PolicyRuleId)) { "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules/$($PolicyRuleId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgBetaNetworkAccessConnectivityRemoteNetwork
@@ -13530,6 +14015,199 @@ function Get-MgBetaNetworkAccessSettingCrossTenantAccess
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/settings/crossTenantAccess" -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaNetworkAccessThreatIntelligencePolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('ThreatIntelligencePolicyId') -and [System.String]::IsNullOrEmpty($ThreatIntelligencePolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'ThreatIntelligencePolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('ThreatIntelligencePolicyId') -and -not [System.String]::IsNullOrEmpty($ThreatIntelligencePolicyId)) { "/beta/networkAccess/threatIntelligencePolicies/$($ThreatIntelligencePolicyId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/threatIntelligencePolicies" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaNetworkAccessThreatIntelligencePolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('ThreatIntelligencePolicyId') -and [System.String]::IsNullOrEmpty($ThreatIntelligencePolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'ThreatIntelligencePolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and -not [System.String]::IsNullOrEmpty($PolicyRuleId)) { "/beta/networkAccess/threatIntelligencePolicies/$($ThreatIntelligencePolicyId)/policyRules/$($PolicyRuleId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/threatIntelligencePolicies/$($ThreatIntelligencePolicyId)/policyRules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaOnPremisePublishingProfileConnectorGroup
 {
     [CmdletBinding()]
@@ -13934,6 +14612,570 @@ function Get-MgBetaOrganizationSettingPersonInsight
 
     if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/organization/$($OrganizationId)/settings/peopleInsights" -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaPlaceAsBuilding
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/beta/places/$($PlaceId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/places/microsoft.graph.building" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaPlaceAsDesk
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/beta/places/$($PlaceId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/places/microsoft.graph.desk" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaPlaceAsFloor
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/beta/places/$($PlaceId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/places/microsoft.graph.floor" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaPlaceAsRoom
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/beta/places/$($PlaceId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/places/microsoft.graph.room" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaPlaceAsSection
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/beta/places/$($PlaceId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/places/microsoft.graph.section" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaPlaceAsWorkspace
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PlaceId') -and -not [System.String]::IsNullOrEmpty($PlaceId)) { "/beta/places/$($PlaceId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/places/microsoft.graph.workspace" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgBetaPolicyAccessReviewPolicy
@@ -18433,6 +19675,199 @@ function Get-MgDirectoryCustomSecurityAttributeDefinition
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/directory/customSecurityAttributeDefinitions" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and -not [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityDetailId,
+
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('CertificateAuthorityDetailId') -and [System.String]::IsNullOrEmpty($CertificateAuthorityDetailId)) { Write-Error -Message "Cannot bind argument to parameter 'CertificateAuthorityDetailId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('CertificateAuthorityDetailId') -and -not [System.String]::IsNullOrEmpty($CertificateAuthorityDetailId)) { "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities/$($CertificateAuthorityDetailId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgDirectoryRole
 {
     [CmdletBinding()]
@@ -19194,6 +20629,105 @@ function Get-MgGroupPlannerPlanTask
     if ($PSBoundParameters.ContainsKey('GroupId') -and [System.String]::IsNullOrEmpty($GroupId)) { Write-Error -Message "Cannot bind argument to parameter 'GroupId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     if ($PSBoundParameters.ContainsKey('PlannerPlanId') -and [System.String]::IsNullOrEmpty($PlannerPlanId)) { Write-Error -Message "Cannot bind argument to parameter 'PlannerPlanId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/groups/$($GroupId)/planner/plans/$($PlannerPlanId)/tasks" -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationalBrandingLocalizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and -not [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/organization/$($OrganizationId)/branding/localizations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgPlannerPlanBucket
@@ -29058,6 +30592,147 @@ function New-MgBetaIdentityUserFlowAttribute
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/userFlowAttributes" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRules,
+
+        [Parameter()]
+        [System.Object]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules" -Method 'POST' -ExtraExcludeParams @('CloudFirewallPolicyId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaNetworkAccessConnectivityRemoteNetwork
 {
     [CmdletBinding()]
@@ -29529,6 +31204,147 @@ function New-MgBetaNetworkAccessForwardingPolicyRule
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/forwardingPolicies/$($ForwardingPolicyId)/policyRules" -Method 'POST' -ExtraExcludeParams @('ForwardingPolicyId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaNetworkAccessThreatIntelligencePolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRules,
+
+        [Parameter()]
+        [System.Object]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/threatIntelligencePolicies" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaNetworkAccessThreatIntelligencePolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ThreatIntelligencePolicyId') -and [System.String]::IsNullOrEmpty($ThreatIntelligencePolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ThreatIntelligencePolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/threatIntelligencePolicies/$($ThreatIntelligencePolicyId)/policyRules" -Method 'POST' -ExtraExcludeParams @('ThreatIntelligencePolicyId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaOnPremisePublishingProfileConnectorGroup
 {
     [CmdletBinding()]
@@ -29677,6 +31493,98 @@ function New-MgBetaOrganizationCertificateBasedAuthConfiguration
 
     if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/organization/$($OrganizationId)/certificateBasedAuthConfiguration" -Method 'POST' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaPlace
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $Address,
+
+        [Parameter()]
+        [System.Object]
+        $CheckIns,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $GeoCoordinates,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsWheelChairAccessible,
+
+        [Parameter()]
+        [System.String]
+        $Label,
+
+        [Parameter()]
+        [System.String]
+        $ParentId,
+
+        [Parameter()]
+        [System.String]
+        $Phone,
+
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.String[]]
+        $Tags,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/places" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
 function New-MgBetaPolicyActivityBasedTimeoutPolicy
@@ -32517,6 +34425,191 @@ function New-MgDirectoryAdministrativeUnitScopedRoleMember
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/administrativeUnits/$($AdministrativeUnitId)/scopedRoleMembers" -Method 'POST' -ExtraExcludeParams @('AdministrativeUnitId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $CertificateAuthorities,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Status,
+
+        [Parameter()]
+        [System.String]
+        $StatusDetails,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityType,
+
+        [Parameter()]
+        [System.String]
+        $CertificateInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CertificateRevocationListUrl,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DeltaCertificateRevocationListUrl,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.DateTime]
+        $ExpirationDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsIssuerHintEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Issuer,
+
+        [Parameter()]
+        [System.String]
+        $IssuerSubjectKeyIdentifier,
+
+        [Parameter()]
+        [System.String]
+        $Thumbprint,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities" -Method 'POST' -ExtraExcludeParams @('CertificateBasedAuthPkiId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgDirectoryRole
 {
     [CmdletBinding()]
@@ -33165,6 +35258,191 @@ function New-MgGroupOwnerByRef
 
     if ($PSBoundParameters.ContainsKey('GroupId') -and [System.String]::IsNullOrEmpty($GroupId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'GroupId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/groups/$($GroupId)/owners/`$ref" -Method 'POST' -ExtraExcludeParams @('GroupId') -ErrorAction $ErrorActionPreference
+}
+
+function New-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String[]]
+        $CdnList,
+
+        [Parameter()]
+        [System.Object]
+        $ContentCustomization,
+
+        [Parameter()]
+        [System.String]
+        $CustomAccountResetCredentialsUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountText,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomForgotMyPasswordText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomResetItNowText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseUrl,
+
+        [Parameter()]
+        [System.String]
+        $FaviconInputFile,
+
+        [Parameter()]
+        [System.String]
+        $FaviconRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $HeaderBackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LoginPageLayoutConfiguration,
+
+        [Parameter()]
+        [System.Object]
+        $LoginPageTextVisibilitySettings,
+
+        [Parameter()]
+        [System.String]
+        $SignInPageText,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $UsernameHintText,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations" -Method 'POST' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
 }
 
 function New-MgPlannerBucket
@@ -37411,9 +39689,7 @@ function Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackag
 
     if ($PSBoundParameters.ContainsKey('AccessPackageId') -and [System.String]::IsNullOrEmpty($AccessPackageId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AccessPackageId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('Id') -and [System.String]::IsNullOrEmpty($Id)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'Id' because it is an empty string." -ErrorAction $guardAction; return }
-    $uri = "/beta/identityGovernance/entitlementManagement/accessPackages/$($AccessPackageId)/incompatibleAccessPackages/`$ref"
-    if ($PSBoundParameters.ContainsKey('Id')) { $uri += '?@id=' + [System.Uri]::EscapeDataString($Id) }
-    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri $uri -ErrorAction $ErrorActionPreference
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/entitlementManagement/accessPackages/$($AccessPackageId)/incompatibleAccessPackages/$($Id)/`$ref" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef
@@ -37475,9 +39751,7 @@ function Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef
 
     if ($PSBoundParameters.ContainsKey('AccessPackageId') -and [System.String]::IsNullOrEmpty($AccessPackageId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AccessPackageId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('Id') -and [System.String]::IsNullOrEmpty($Id)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'Id' because it is an empty string." -ErrorAction $guardAction; return }
-    $uri = "/beta/identityGovernance/entitlementManagement/accessPackages/$($AccessPackageId)/incompatibleGroups/`$ref"
-    if ($PSBoundParameters.ContainsKey('Id')) { $uri += '?@id=' + [System.Uri]::EscapeDataString($Id) }
-    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri $uri -ErrorAction $ErrorActionPreference
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/entitlementManagement/accessPackages/$($AccessPackageId)/incompatibleGroups/$($Id)/`$ref" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaEntitlementManagementAccessPackageResourceRoleScope
@@ -38711,6 +40985,125 @@ function Remove-MgBetaIdentityUserFlowAttribute
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/userFlowAttributes/$($IdentityUserFlowAttributeId)" -ErrorAction $ErrorActionPreference
 }
 
+function Remove-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules/$($PolicyRuleId)" -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgBetaNetworkAccessConnectivityRemoteNetwork
 {
     [CmdletBinding()]
@@ -39068,6 +41461,125 @@ function Remove-MgBetaNetworkAccessForwardingPolicyRule
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/forwardingPolicies/$($ForwardingPolicyId)/policyRules/$($PolicyRuleId)" -ErrorAction $ErrorActionPreference
 }
 
+function Remove-MgBetaNetworkAccessThreatIntelligencePolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ThreatIntelligencePolicyId') -and [System.String]::IsNullOrEmpty($ThreatIntelligencePolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ThreatIntelligencePolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/threatIntelligencePolicies/$($ThreatIntelligencePolicyId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaNetworkAccessThreatIntelligencePolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ThreatIntelligencePolicyId') -and [System.String]::IsNullOrEmpty($ThreatIntelligencePolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ThreatIntelligencePolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/threatIntelligencePolicies/$($ThreatIntelligencePolicyId)/policyRules/$($PolicyRuleId)" -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgBetaOnPremisePublishingProfileConnectorGroup
 {
     [CmdletBinding()]
@@ -39190,6 +41702,63 @@ function Remove-MgBetaOrganizationCertificateBasedAuthConfiguration
     if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('CertificateBasedAuthConfigurationId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthConfigurationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthConfigurationId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/organization/$($OrganizationId)/certificateBasedAuthConfiguration/$($CertificateBasedAuthConfigurationId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaPlace
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/places/$($PlaceId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaPolicyActivityBasedTimeoutPolicy
@@ -40838,6 +43407,125 @@ function Remove-MgDirectoryAdministrativeUnitScopedRoleMember
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/administrativeUnits/$($AdministrativeUnitId)/scopedRoleMembers/$($ScopedRoleMembershipId)" -ErrorAction $ErrorActionPreference
 }
 
+function Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityDetailId,
+
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('CertificateAuthorityDetailId') -and [System.String]::IsNullOrEmpty($CertificateAuthorityDetailId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateAuthorityDetailId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities/$($CertificateAuthorityDetailId)" -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgGroup
 {
     [CmdletBinding()]
@@ -41078,6 +43766,68 @@ function Remove-MgGroupOwnerDirectoryObjectByRef
     if ($PSBoundParameters.ContainsKey('GroupId') -and [System.String]::IsNullOrEmpty($GroupId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'GroupId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('DirectoryObjectId') -and [System.String]::IsNullOrEmpty($DirectoryObjectId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'DirectoryObjectId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/groups/$($GroupId)/owners/$($DirectoryObjectId)/`$ref" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationalBrandingLocalizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgPlannerTask
@@ -42653,6 +45403,174 @@ function Update-MgApplicationFederatedIdentityCredential
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/applications/$($ApplicationId)/federatedIdentityCredentials/$($FederatedIdentityCredentialId)" -Method 'PATCH' -ExtraExcludeParams @('ApplicationId', 'FederatedIdentityCredentialId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaAdminPeopleNamePronunciation
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabledInOrganization,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/people/namePronunciation" -Method 'PATCH' -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaAdminPeoplePhotoUpdateSetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String[]]
+        $AllowedRoles,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/people/photoUpdateSettings" -Method 'PATCH' -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaAdminPeoplePronoun
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabledInOrganization,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/people/pronouns" -Method 'PATCH' -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaAdminReportSetting
 {
     [CmdletBinding()]
@@ -43077,6 +45995,75 @@ function Update-MgBetaApplication
 
     if ($PSBoundParameters.ContainsKey('ApplicationId') -and [System.String]::IsNullOrEmpty($ApplicationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ApplicationId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/applications/$($ApplicationId)" -Method 'PATCH' -ExtraExcludeParams @('ApplicationId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaCopilotAdminPolicySetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CopilotPolicySettingId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $PolicyId,
+
+        [Parameter()]
+        [System.String]
+        $Value,
+
+        [Parameter()]
+        [System.Object]
+        $ValueObject,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CopilotPolicySettingId') -and [System.String]::IsNullOrEmpty($CopilotPolicySettingId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CopilotPolicySettingId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/copilot/admin/policySettings/$($CopilotPolicySettingId)" -Method 'PATCH' -ExtraExcludeParams @('CopilotPolicySettingId') -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgBetaDeviceAppManagementAndroidManagedAppProtection
@@ -50887,6 +53874,87 @@ function Update-MgBetaIdentityGovernanceLifecycleWorkflowSetting
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/lifecycleWorkflows/settings" -Method 'PATCH' -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaIdentityGovernanceRoleManagementAlertConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleManagementAlertConfigurationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $AlertDefinition,
+
+        [Parameter()]
+        [System.String]
+        $AlertDefinitionId,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabled,
+
+        [Parameter()]
+        [System.String]
+        $ScopeId,
+
+        [Parameter()]
+        [System.String]
+        $ScopeType,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('UnifiedRoleManagementAlertConfigurationId') -and [System.String]::IsNullOrEmpty($UnifiedRoleManagementAlertConfigurationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'UnifiedRoleManagementAlertConfigurationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/roleManagementAlerts/alertConfigurations/$($UnifiedRoleManagementAlertConfigurationId)" -Method 'PATCH' -ExtraExcludeParams @('UnifiedRoleManagementAlertConfigurationId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaIdentityProvider
 {
     [CmdletBinding()]
@@ -51027,6 +54095,161 @@ function Update-MgBetaIdentityUserFlowAttribute
 
     if ($PSBoundParameters.ContainsKey('IdentityUserFlowAttributeId') -and [System.String]::IsNullOrEmpty($IdentityUserFlowAttributeId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'IdentityUserFlowAttributeId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/userFlowAttributes/$($IdentityUserFlowAttributeId)" -Method 'PATCH' -ExtraExcludeParams @('IdentityUserFlowAttributeId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaNetworkAccessCloudFirewallPolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRules,
+
+        [Parameter()]
+        [System.Object]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)" -Method 'PATCH' -ExtraExcludeParams @('CloudFirewallPolicyId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaNetworkAccessCloudFirewallPolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudFirewallPolicyId,
+
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudFirewallPolicyId') -and [System.String]::IsNullOrEmpty($CloudFirewallPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudFirewallPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/cloudFirewallPolicies/$($CloudFirewallPolicyId)/policyRules/$($PolicyRuleId)" -Method 'PATCH' -ExtraExcludeParams @('CloudFirewallPolicyId', 'PolicyRuleId') -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgBetaNetworkAccessFilteringPolicy
@@ -51483,6 +54706,161 @@ function Update-MgBetaNetworkAccessSettingCrossTenantAccess
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/settings/crossTenantAccess" -Method 'PATCH' -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaNetworkAccessThreatIntelligencePolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRules,
+
+        [Parameter()]
+        [System.Object]
+        $Settings,
+
+        [Parameter()]
+        [System.String]
+        $Version,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ThreatIntelligencePolicyId') -and [System.String]::IsNullOrEmpty($ThreatIntelligencePolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ThreatIntelligencePolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/threatIntelligencePolicies/$($ThreatIntelligencePolicyId)" -Method 'PATCH' -ExtraExcludeParams @('ThreatIntelligencePolicyId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaNetworkAccessThreatIntelligencePolicyRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $ThreatIntelligencePolicyId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ThreatIntelligencePolicyId') -and [System.String]::IsNullOrEmpty($ThreatIntelligencePolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ThreatIntelligencePolicyId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('PolicyRuleId') -and [System.String]::IsNullOrEmpty($PolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/threatIntelligencePolicies/$($ThreatIntelligencePolicyId)/policyRules/$($PolicyRuleId)" -Method 'PATCH' -ExtraExcludeParams @('ThreatIntelligencePolicyId', 'PolicyRuleId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaOnPremisePublishingProfileConnectorGroup
 {
     [CmdletBinding()]
@@ -51910,6 +55288,107 @@ function Update-MgBetaOrganizationSettingPersonInsight
 
     if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/organization/$($OrganizationId)/settings/peopleInsights" -Method 'PATCH' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaPlace
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PlaceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $Address,
+
+        [Parameter()]
+        [System.Object]
+        $CheckIns,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $GeoCoordinates,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsWheelChairAccessible,
+
+        [Parameter()]
+        [System.String]
+        $Label,
+
+        [Parameter()]
+        [System.String]
+        $ParentId,
+
+        [Parameter()]
+        [System.String]
+        $Phone,
+
+        [Parameter()]
+        [System.String]
+        $PlaceId1,
+
+        [Parameter()]
+        [System.String[]]
+        $Tags,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('PlaceId') -and [System.String]::IsNullOrEmpty($PlaceId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PlaceId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/places/$($PlaceId)" -Method 'PATCH' -ExtraExcludeParams @('PlaceId') -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgBetaPolicyAccessReviewPolicy
@@ -55063,6 +58542,205 @@ function Update-MgDirectoryAdministrativeUnit
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/administrativeUnits/$($AdministrativeUnitId)" -Method 'PATCH' -ExtraExcludeParams @('AdministrativeUnitId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $CertificateAuthorities,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Status,
+
+        [Parameter()]
+        [System.String]
+        $StatusDetails,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)" -Method 'PATCH' -ExtraExcludeParams @('CertificateBasedAuthPkiId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityDetailId,
+
+        [Parameter()]
+        [System.String]
+        $CertificateBasedAuthPkiId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificateAuthorityType,
+
+        [Parameter()]
+        [System.String]
+        $CertificateInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CertificateRevocationListUrl,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DeltaCertificateRevocationListUrl,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.DateTime]
+        $ExpirationDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsIssuerHintEnabled,
+
+        [Parameter()]
+        [System.String]
+        $Issuer,
+
+        [Parameter()]
+        [System.String]
+        $IssuerSubjectKeyIdentifier,
+
+        [Parameter()]
+        [System.String]
+        $Thumbprint,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CertificateBasedAuthPkiId') -and [System.String]::IsNullOrEmpty($CertificateBasedAuthPkiId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedAuthPkiId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('CertificateAuthorityDetailId') -and [System.String]::IsNullOrEmpty($CertificateAuthorityDetailId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateAuthorityDetailId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/directory/publicKeyInfrastructure/certificateBasedAuthConfigurations/$($CertificateBasedAuthPkiId)/certificateAuthorities/$($CertificateAuthorityDetailId)" -Method 'PATCH' -ExtraExcludeParams @('CertificateBasedAuthPkiId', 'CertificateAuthorityDetailId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgGroupLifecyclePolicy
 {
     [CmdletBinding()]
@@ -55138,6 +58816,196 @@ function Update-MgGroupLifecyclePolicy
 
     if ($PSBoundParameters.ContainsKey('GroupLifecyclePolicyId') -and [System.String]::IsNullOrEmpty($GroupLifecyclePolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'GroupLifecyclePolicyId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/groupLifecyclePolicies/$($GroupLifecyclePolicyId)" -Method 'PATCH' -ExtraExcludeParams @('GroupLifecyclePolicyId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgOrganizationBrandingLocalization
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationalBrandingLocalizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BackgroundImageRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $BannerLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String[]]
+        $CdnList,
+
+        [Parameter()]
+        [System.Object]
+        $ContentCustomization,
+
+        [Parameter()]
+        [System.String]
+        $CustomAccountResetCredentialsUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountText,
+
+        [Parameter()]
+        [System.String]
+        $CustomCannotAccessYourAccountUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssInputFile,
+
+        [Parameter()]
+        [System.String]
+        $CustomCssRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomForgotMyPasswordText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesText,
+
+        [Parameter()]
+        [System.String]
+        $CustomPrivacyAndCookiesUrl,
+
+        [Parameter()]
+        [System.String]
+        $CustomResetItNowText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseText,
+
+        [Parameter()]
+        [System.String]
+        $CustomTermsOfUseUrl,
+
+        [Parameter()]
+        [System.String]
+        $FaviconInputFile,
+
+        [Parameter()]
+        [System.String]
+        $FaviconRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $HeaderBackgroundColor,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $HeaderLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LoginPageLayoutConfiguration,
+
+        [Parameter()]
+        [System.Object]
+        $LoginPageTextVisibilitySettings,
+
+        [Parameter()]
+        [System.String]
+        $SignInPageText,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoDarkRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoInputFile,
+
+        [Parameter()]
+        [System.String]
+        $SquareLogoRelativeUrl,
+
+        [Parameter()]
+        [System.String]
+        $UsernameHintText,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('OrganizationalBrandingLocalizationId') -and [System.String]::IsNullOrEmpty($OrganizationalBrandingLocalizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationalBrandingLocalizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/organization/$($OrganizationId)/branding/localizations/$($OrganizationalBrandingLocalizationId)" -Method 'PATCH' -ExtraExcludeParams @('OrganizationId', 'OrganizationalBrandingLocalizationId') -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgPlannerPlan
@@ -56379,6 +60247,9 @@ Export-ModuleMember -Function @(
     'Get-MgApplication',
     'Get-MgApplicationFederatedIdentityCredential',
     'Get-MgApplicationOwner',
+    'Get-MgBetaAdminPeopleNamePronunciation',
+    'Get-MgBetaAdminPeoplePhotoUpdateSetting',
+    'Get-MgBetaAdminPeoplePronoun',
     'Get-MgBetaAdminReportSetting',
     'Get-MgBetaAgreement',
     'Get-MgBetaApplication',
@@ -56498,8 +60369,11 @@ Export-ModuleMember -Function @(
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowSetting',
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowTask',
     'Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule',
+    'Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration',
     'Get-MgBetaIdentityProvider',
     'Get-MgBetaIdentityUserFlowAttribute',
+    'Get-MgBetaNetworkAccessCloudFirewallPolicy',
+    'Get-MgBetaNetworkAccessCloudFirewallPolicyRule',
     'Get-MgBetaNetworkAccessConnectivityRemoteNetwork',
     'Get-MgBetaNetworkAccessFilteringPolicy',
     'Get-MgBetaNetworkAccessFilteringPolicyRule',
@@ -56510,11 +60384,19 @@ Export-ModuleMember -Function @(
     'Get-MgBetaNetworkAccessForwardingProfilePolicy',
     'Get-MgBetaNetworkAccessSettingConditionalAccess',
     'Get-MgBetaNetworkAccessSettingCrossTenantAccess',
+    'Get-MgBetaNetworkAccessThreatIntelligencePolicy',
+    'Get-MgBetaNetworkAccessThreatIntelligencePolicyRule',
     'Get-MgBetaOnPremisePublishingProfileConnectorGroup',
     'Get-MgBetaOrganization',
     'Get-MgBetaOrganizationCertificateBasedAuthConfiguration',
     'Get-MgBetaOrganizationSettingItemInsight',
     'Get-MgBetaOrganizationSettingPersonInsight',
+    'Get-MgBetaPlaceAsBuilding',
+    'Get-MgBetaPlaceAsDesk',
+    'Get-MgBetaPlaceAsFloor',
+    'Get-MgBetaPlaceAsRoom',
+    'Get-MgBetaPlaceAsSection',
+    'Get-MgBetaPlaceAsWorkspace',
     'Get-MgBetaPolicyAccessReviewPolicy',
     'Get-MgBetaPolicyActivityBasedTimeoutPolicy',
     'Get-MgBetaPolicyAdminConsentRequestPolicy',
@@ -56569,6 +60451,8 @@ Export-ModuleMember -Function @(
     'Get-MgDirectoryAdministrativeUnitMember',
     'Get-MgDirectoryAdministrativeUnitScopedRoleMember',
     'Get-MgDirectoryCustomSecurityAttributeDefinition',
+    'Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
+    'Get-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Get-MgDirectoryRole',
     'Get-MgDirectoryRoleTemplate',
     'Get-MgGroup',
@@ -56577,6 +60461,7 @@ Export-ModuleMember -Function @(
     'Get-MgGroupOwner',
     'Get-MgGroupPlannerPlan',
     'Get-MgGroupPlannerPlanTask',
+    'Get-MgOrganizationBrandingLocalization',
     'Get-MgPlannerPlanBucket',
     'Get-MgPlannerPlanDetail',
     'Get-MgPlannerTask',
@@ -56671,14 +60556,19 @@ Export-ModuleMember -Function @(
     'New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest',
     'New-MgBetaIdentityProvider',
     'New-MgBetaIdentityUserFlowAttribute',
+    'New-MgBetaNetworkAccessCloudFirewallPolicy',
+    'New-MgBetaNetworkAccessCloudFirewallPolicyRule',
     'New-MgBetaNetworkAccessConnectivityRemoteNetwork',
     'New-MgBetaNetworkAccessConnectivityRemoteNetworkDeviceLink',
     'New-MgBetaNetworkAccessFilteringPolicy',
     'New-MgBetaNetworkAccessFilteringPolicyRule',
     'New-MgBetaNetworkAccessFilteringProfile',
     'New-MgBetaNetworkAccessForwardingPolicyRule',
+    'New-MgBetaNetworkAccessThreatIntelligencePolicy',
+    'New-MgBetaNetworkAccessThreatIntelligencePolicyRule',
     'New-MgBetaOnPremisePublishingProfileConnectorGroup',
     'New-MgBetaOrganizationCertificateBasedAuthConfiguration',
+    'New-MgBetaPlace',
     'New-MgBetaPolicyActivityBasedTimeoutPolicy',
     'New-MgBetaPolicyAppManagementPolicy',
     'New-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration',
@@ -56709,11 +60599,14 @@ Export-ModuleMember -Function @(
     'New-MgDirectoryAdministrativeUnit',
     'New-MgDirectoryAdministrativeUnitMemberByRef',
     'New-MgDirectoryAdministrativeUnitScopedRoleMember',
+    'New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
+    'New-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'New-MgDirectoryRole',
     'New-MgGroup',
     'New-MgGroupLifecyclePolicy',
     'New-MgGroupMemberByRef',
     'New-MgGroupOwnerByRef',
+    'New-MgOrganizationBrandingLocalization',
     'New-MgPlannerBucket',
     'New-MgPlannerPlan',
     'New-MgPlannerTask',
@@ -56794,14 +60687,19 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaIdentityGovernanceLifecycleWorkflowCustomTaskExtension',
     'Remove-MgBetaIdentityProvider',
     'Remove-MgBetaIdentityUserFlowAttribute',
+    'Remove-MgBetaNetworkAccessCloudFirewallPolicy',
+    'Remove-MgBetaNetworkAccessCloudFirewallPolicyRule',
     'Remove-MgBetaNetworkAccessConnectivityRemoteNetwork',
     'Remove-MgBetaNetworkAccessConnectivityRemoteNetworkDeviceLink',
     'Remove-MgBetaNetworkAccessFilteringPolicy',
     'Remove-MgBetaNetworkAccessFilteringPolicyRule',
     'Remove-MgBetaNetworkAccessFilteringProfile',
     'Remove-MgBetaNetworkAccessForwardingPolicyRule',
+    'Remove-MgBetaNetworkAccessThreatIntelligencePolicy',
+    'Remove-MgBetaNetworkAccessThreatIntelligencePolicyRule',
     'Remove-MgBetaOnPremisePublishingProfileConnectorGroup',
     'Remove-MgBetaOrganizationCertificateBasedAuthConfiguration',
+    'Remove-MgBetaPlace',
     'Remove-MgBetaPolicyActivityBasedTimeoutPolicy',
     'Remove-MgBetaPolicyAppManagementPolicy',
     'Remove-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration',
@@ -56830,10 +60728,13 @@ Export-ModuleMember -Function @(
     'Remove-MgDirectoryAdministrativeUnit',
     'Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef',
     'Remove-MgDirectoryAdministrativeUnitScopedRoleMember',
+    'Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
+    'Remove-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Remove-MgGroup',
     'Remove-MgGroupLifecyclePolicy',
     'Remove-MgGroupMemberDirectoryObjectByRef',
     'Remove-MgGroupOwnerDirectoryObjectByRef',
+    'Remove-MgOrganizationBrandingLocalization',
     'Remove-MgPlannerTask',
     'Remove-MgUser',
     'Restore-MgBetaDirectoryDeletedItem',
@@ -56851,9 +60752,13 @@ Export-ModuleMember -Function @(
     'Update-MgAdminSharepointSetting',
     'Update-MgApplication',
     'Update-MgApplicationFederatedIdentityCredential',
+    'Update-MgBetaAdminPeopleNamePronunciation',
+    'Update-MgBetaAdminPeoplePhotoUpdateSetting',
+    'Update-MgBetaAdminPeoplePronoun',
     'Update-MgBetaAdminReportSetting',
     'Update-MgBetaAgreement',
     'Update-MgBetaApplication',
+    'Update-MgBetaCopilotAdminPolicySetting',
     'Update-MgBetaDeviceAppManagementAndroidManagedAppProtection',
     'Update-MgBetaDeviceAppManagementiOSManagedAppProtection',
     'Update-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy',
@@ -56913,18 +60818,24 @@ Export-ModuleMember -Function @(
     'Update-MgBetaIdentityCustomAuthenticationExtension',
     'Update-MgBetaIdentityGovernanceLifecycleWorkflowCustomTaskExtension',
     'Update-MgBetaIdentityGovernanceLifecycleWorkflowSetting',
+    'Update-MgBetaIdentityGovernanceRoleManagementAlertConfiguration',
     'Update-MgBetaIdentityProvider',
     'Update-MgBetaIdentityUserFlowAttribute',
+    'Update-MgBetaNetworkAccessCloudFirewallPolicy',
+    'Update-MgBetaNetworkAccessCloudFirewallPolicyRule',
     'Update-MgBetaNetworkAccessFilteringPolicy',
     'Update-MgBetaNetworkAccessFilteringPolicyRule',
     'Update-MgBetaNetworkAccessForwardingProfile',
     'Update-MgBetaNetworkAccessForwardingProfilePolicy',
     'Update-MgBetaNetworkAccessSettingConditionalAccess',
     'Update-MgBetaNetworkAccessSettingCrossTenantAccess',
+    'Update-MgBetaNetworkAccessThreatIntelligencePolicy',
+    'Update-MgBetaNetworkAccessThreatIntelligencePolicyRule',
     'Update-MgBetaOnPremisePublishingProfileConnectorGroup',
     'Update-MgBetaOrganization',
     'Update-MgBetaOrganizationSettingItemInsight',
     'Update-MgBetaOrganizationSettingPersonInsight',
+    'Update-MgBetaPlace',
     'Update-MgBetaPolicyAccessReviewPolicy',
     'Update-MgBetaPolicyActivityBasedTimeoutPolicy',
     'Update-MgBetaPolicyAppManagementPolicy',
@@ -56959,7 +60870,10 @@ Export-ModuleMember -Function @(
     'Update-MgBetaTeamChannelTab',
     'Update-MgBetaUserAuthenticationRequirement',
     'Update-MgDirectoryAdministrativeUnit',
+    'Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfiguration',
+    'Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Update-MgGroupLifecyclePolicy',
+    'Update-MgOrganizationBrandingLocalization',
     'Update-MgPlannerPlan',
     'Update-MgPlannerTask',
     'Update-MgPlannerTaskDetail',

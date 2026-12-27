@@ -61,7 +61,7 @@ class AADExternalIdentityPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of External Identity Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID External Identity Policy'
 
         try
         {
@@ -76,6 +76,7 @@ class AADExternalIdentityPolicy : M365DSCResourceBase
 
             $Policy = Get-MgBetaPolicyExternalIdentityPolicy -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Entra ID External Identity Policy'
             $result = @{
                 IsSingleInstance                  = 'Yes'
                 AllowDeletedIdentitiesDataRemoval = $Policy.allowDeletedIdentitiesDataRemoval
@@ -101,7 +102,7 @@ class AADExternalIdentityPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for External Identity Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID External Identity Policy'
 
         $null = $this.Connect('MicrosoftGraph')
 

@@ -79,6 +79,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Homepage                  = 'https://app1.contoso.com'
                     LoginUrl                  = 'https://app1.contoso.com/login'
                     LogoutUrl                 = 'https://app1.contoso.com/logout'
+                    Owners                    = @('Contoso Automation')
                     PreferredTokenSigningKeyThumbprint = 'B7E3A19C5D428F06A1C93E7B2054D8F6C3A1E97B'
                     PublisherName             = 'Contoso'
                     ReplyURLs                 = 'https://app1.contoso.com'
@@ -118,6 +119,21 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-MgBetaServicePrincipal -MockWith {
                     return $null
                 }
+
+                Mock -CommandName Get-MgBetaServicePrincipal -ParameterFilter { $Filter -eq "displayName eq 'Contoso Automation'" } -MockWith {
+                    return @{
+                        Id = '12345678-1234-1234-1234-123456789012'
+                    }
+                }
+
+                Mock -CommandName Get-MgUser -MockWith {
+                }
+
+                Mock -CommandName New-MgBetaServicePrincipalOwnerByRef -MockWith {
+                }
+
+                Mock -CommandName Start-Sleep -MockWith {
+                }
             }
 
             It 'Should return values from the get method' {
@@ -130,6 +146,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create the application from the set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADServicePrincipal' -Property $testParams).Set()
                 Should -Invoke -CommandName 'New-MgBetaServicePrincipal' -Exactly 1
+                Should -Invoke -CommandName 'New-MgBetaServicePrincipalOwnerByRef' -Exactly 1 -ParameterFilter {
+                    $BodyParameter.'@odata.id' -like '*directoryObjects/12345678-1234-1234-1234-123456789012'
+                }
             }
         }
 

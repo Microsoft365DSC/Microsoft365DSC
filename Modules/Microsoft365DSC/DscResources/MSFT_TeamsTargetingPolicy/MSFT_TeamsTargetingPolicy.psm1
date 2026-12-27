@@ -79,7 +79,7 @@ class TeamsTargetingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Teams Targeting Policy"
+        Write-Verbose -Message 'Getting configuration of the Teams Targeting Policy'
 
         try
         {
@@ -92,17 +92,18 @@ class TeamsTargetingPolicy : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
+            $nullResult = @{
+                IsSingleInstance = 'Yes'
+            }
 
             $instance = Get-CsTeamsTargetingPolicy -ErrorAction SilentlyContinue
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find an Teams Targeting Policy with Identity {Global}"
+                Write-Verbose -Message 'Could not find the Teams Targeting Policy'
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "A Teams Targeting Policy with Identity {Global} was found"
+            Write-Verbose -Message 'Found the Teams Targeting Policy'
             $results = @{
                 IsSingleInstance                   = 'Yes'
                 CustomTagsMode                     = $instance.CustomTagsMode
@@ -139,7 +140,7 @@ class TeamsTargetingPolicy : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-        Write-Verbose -Message "Updating the Teams Targeting Policy with Identity {Global}"
+        Write-Verbose -Message 'Setting configuration of the Teams Targeting Policy'
 
         $updateParameters = ([Hashtable]$boundParameters).Clone()
         $updateParameters.Remove('IsSingleInstance') | Out-Null
@@ -186,8 +187,7 @@ class TeamsTargetingPolicy : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     IsSingleInstance = 'Yes'
                 }

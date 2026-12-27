@@ -108,13 +108,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     DescriptionForAdmins = "FakeStringValue"
                     DescriptionForReviewers = "FakeStringValue"
                     DisplayName = "FakeStringValue"
-                    Id = "FakeStringValue"
                     ScopeValue = ([MSFT_MicrosoftGraphaccessReviewScope] @{
                         QueryRoot = "FakeStringValue"
                         odataType = "#microsoft.graph.accessReviewQueryScope"
                         Query = "FakeStringValue"
                         QueryType = "FakeStringValue"
                     })
+                    StageSettings = @(
+                        ([MSFT_MicrosoftGraphaccessReviewStageSettings] @{
+                            StageId        = '1'
+                            DurationInDays = 2
+                        })
+                    )
                     Ensure = 'Absent'
                     Credential = $Credential;
                 }
@@ -131,6 +136,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Remove the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADAccessReviewDefinition' -Property $testParams).Set()
                 Should -Invoke -CommandName Remove-MgBetaIdentityGovernanceAccessReviewDefinition -Exactly 1
+                Should -Invoke -CommandName New-MgBetaIdentityGovernanceAccessReviewDefinition -Exactly 0
+                Should -Invoke -CommandName Get-MgBetaIdentityGovernanceAccessReviewDefinition -Exactly 1 -ParameterFilter { $Filter -eq "DisplayName eq 'FakeStringValue'" -and $Top -eq 100 }
             }
         }
         Context -Name "The AADAccessReviewDefinition Exists and Values are already in the desired state" -Fixture {
@@ -169,8 +176,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                          Query = "FakeStringValue"
                          QueryType = "FakeStringValue"
                      })
+                    Reviewers = @(
+                        ([MSFT_AADAccessReviewDefinitionReviewer] @{
+                            DisplayName = 'Contoso Group'
+                            Type        = 'Owner'
+                        })
+                    )
                     Ensure = 'Present'
                     Credential = $Credential;
+                }
+
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    return @{
+                        id   = 'Contoso Group'
+                        body = @{
+                            value = @{
+                                id = '12345678-1234-1234-1234-123456789012'
+                            }
+                        }
+                    }
                 }
             }
 
@@ -184,7 +208,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADAccessReviewDefinition' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-MgBetaIdentityGovernanceAccessReviewDefinition -Exactly 1
+                Should -Invoke -CommandName Set-MgBetaIdentityGovernanceAccessReviewDefinition -Exactly 1 -ParameterFilter {
+                    $BodyParameter.reviewers.query -eq '/v1.0/groups/12345678-1234-1234-1234-123456789012/owners'
+                }
             }
         }
 

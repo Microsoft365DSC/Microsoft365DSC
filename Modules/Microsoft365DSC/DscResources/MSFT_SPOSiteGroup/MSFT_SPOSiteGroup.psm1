@@ -72,7 +72,7 @@ class SPOSiteGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting SPOSiteGroups for {$($this.Url)}"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
 
         try
         {
@@ -97,24 +97,13 @@ class SPOSiteGroup : M365DSCResourceBase
                     $Message = "The specified site collection doesn't exist."
                     $this.LogError($_, $Message)
                     throw $Message
-                    return $this.AsResult($nullReturn)
                 }
-                try
-                {
-                    $null = $this.Connect('PNP', $this.Url)
-                    $siteGroup = Get-PnPGroup -Identity $this.Identity `
-                        -ErrorAction Stop
-                }
-                catch
-                {
-                    if ($Error[0].Exception.Message -eq 'Group cannot be found.')
-                    {
-                        Write-Verbose -Message "Site group $($this.Identity) could not be found on site $($this.Url)"
 
-                    }
-                }
+                $null = $this.Connect('PNP', $this.Url)
+                $siteGroup = Invoke-M365DSCCommand -ScriptBlock { Get-PnPGroup -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $siteGroup)
                 {
+                    Write-Verbose -Message "Could not find the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -134,15 +123,16 @@ class SPOSiteGroup : M365DSCResourceBase
             {
                 if ($_.Exception -like '*Access denied*')
                 {
-                    Write-Warning -Message 'The specified account does not have access to the permissions list'
-                    return $this.AsResult($nullReturn)
+                    throw
                 }
+                Write-Verbose -Message "Could not read the permissions of the SharePoint Online Site Group with Identity {$($this.Identity)}: $($_.Exception.Message)"
             }
             $permissions = @()
             foreach ($entry in $sitePermissions.Name)
             {
                 $permissions += $entry.ToString()
             }
+            Write-Verbose -Message "Found the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
             $result = @{
                 Url              = $this.Url
                 Identity         = $siteGroup.Title
@@ -169,7 +159,7 @@ class SPOSiteGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting SPOSiteGroups for {$($this.Url)}"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
 
         Confirm-M365DSCDependencies
 
@@ -183,7 +173,7 @@ class SPOSiteGroup : M365DSCResourceBase
                 Title = $this.Identity
                 Owner = $this.Owner
             }
-            Write-Verbose -Message "Site group $($this.Identity) does not exist, creating it."
+            Write-Verbose -Message "Creating the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
             New-PnPGroup @SiteGroupSettings
             $IsNew = $true
         }
@@ -227,7 +217,7 @@ class SPOSiteGroup : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing SPOSiteGroup $($this.Identity)"
+            Write-Verbose -Message "Removing the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
             $SiteGroupSettings = @{
                 Identity = $this.Identity
             }

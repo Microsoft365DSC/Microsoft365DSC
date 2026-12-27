@@ -138,7 +138,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Meeting'
+        Write-Verbose -Message 'Getting configuration of the Teams Meeting Configuration'
 
         try
         {
@@ -153,16 +153,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsMeetingConfiguration -ErrorAction Stop
 
-            $publishedContexts = @()
-            foreach ($context in $config.PublishedEntraAuthenticationContexts)
-            {
-                $publishedContexts += @{
-                    Id                   = $context.Id
-                    PublishedName        = $context.PublishedName
-                    PublishedDescription = $context.PublishedDescription
-                }
-            }
-
+            Write-Verbose -Message 'Found the Teams Meeting Configuration'
             $result = @{
                 IsSingleInstance                        = 'Yes'
                 LogoURL                                = $config.LogoURL
@@ -184,7 +175,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                 DisableAppInteractionForAnonymousUsers = $config.DisableAppInteractionForAnonymousUsers
                 FeedbackSurveyForAnonymousUsers        = $config.FeedbackSurveyForAnonymousUsers
                 LimitPresenterRolePermissions          = $config.LimitPresenterRolePermissions
-                PublishedEntraAuthenticationContexts   = $publishedContexts
+                PublishedEntraAuthenticationContexts   = $this.GetComplexValue($config, 'PublishedEntraAuthenticationContexts')
                 ReportMeeting                          = $config.ReportMeeting
             }
 
@@ -206,7 +197,7 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Meetings'
+        Write-Verbose -Message 'Setting configuration of the Teams Meeting Configuration'
 
         Confirm-M365DSCDependencies
 
@@ -272,27 +263,14 @@ class TeamsMeetingConfiguration : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                if ($null -ne $Results.PublishedEntraAuthenticationContexts)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.PublishedEntraAuthenticationContexts `
-                        -CIMInstanceName 'TeamsPublishedEntraAuthenticationContext'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.PublishedEntraAuthenticationContexts = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('PublishedEntraAuthenticationContexts') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('PublishedEntraAuthenticationContexts')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

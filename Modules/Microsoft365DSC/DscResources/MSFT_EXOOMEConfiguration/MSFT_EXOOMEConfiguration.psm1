@@ -93,7 +93,7 @@ class EXOOMEConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting OME Configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online OME Configuration with Identity {$($this.Identity)}"
 
         try
         {
@@ -115,7 +115,7 @@ class EXOOMEConfiguration : M365DSCResourceBase
                 {
                     if (Test-M365DSCNotFoundError -ErrorRecord $errorRecord[0])
                     {
-                        Write-Verbose -Message "OMEConfiguration $($this.Identity) does not exist."
+                        Write-Verbose -Message "Could not find the Exchange Online OME Configuration with Identity {$($this.Identity)}"
                         return $this.AsResult($nullReturn)
                     }
 
@@ -124,7 +124,7 @@ class EXOOMEConfiguration : M365DSCResourceBase
 
                 if ($null -eq $OMEConfiguration)
                 {
-                    Write-Verbose -Message "OMEConfiguration $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online OME Configuration with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -133,7 +133,7 @@ class EXOOMEConfiguration : M365DSCResourceBase
                 $OMEConfiguration = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found OME Configuration $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online OME Configuration with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity                 = $this.Identity
@@ -173,7 +173,7 @@ class EXOOMEConfiguration : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message "Setting configuration of OME Configuration for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online OME Configuration with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 

@@ -63,31 +63,31 @@ function Get-SettingsCatalogSurface
         $templates = @{}
         foreach ($row in $rows)
         {
-            $id = [System.String] $row.id
+            $id = $row.id
             if ([System.String]::IsNullOrEmpty($id))
             {
                 continue
             }
 
             $templates[$id] = [ordered]@{
-                displayName    = [System.String] $row.displayName
-                displayVersion = [System.String] $row.displayVersion
-                platforms      = [System.String] $row.platforms
-                technologies   = [System.String] $row.technologies
-                lifecycleState = [System.String] $row.lifecycleState
+                displayName    = $row.displayName
+                displayVersion = $row.displayVersion
+                platforms      = $row.platforms
+                technologies   = $row.technologies
+                lifecycleState = $row.lifecycleState
             }
         }
 
         $resourcesByTemplate = @{}
         foreach ($item in $Binding)
         {
-            $id = [System.String] $item.TemplateId
+            $id = $item.TemplateId
             if (-not $resourcesByTemplate.ContainsKey($id))
             {
                 $resourcesByTemplate[$id] = [System.Collections.Generic.List[System.String]]::new()
             }
 
-            $resourcesByTemplate[$id].Add([System.String] $item.Resource)
+            $resourcesByTemplate[$id].Add($item.Resource)
         }
 
         $pinned = @{}
@@ -102,7 +102,7 @@ function Get-SettingsCatalogSurface
             $projection = Get-SettingsCatalogProjection -Generator $Generator -SettingTemplate @($definitions)
 
             $pinned[$id] = [ordered]@{
-                resources = @(Get-M365DSCOrderedName -Value ([System.String[]] @($resourcesByTemplate[$id])))
+                resources = @(Get-M365DSCOrderedName -Value @($resourcesByTemplate[$id]))
                 settings  = (ConvertTo-SettingsCatalogSetting -SettingTemplate @($definitions) -Projection $projection)
             }
         }
@@ -143,11 +143,11 @@ function Get-SettingsCatalogTemplateList
     do
     {
         $response = Invoke-MgGraphRequest -Method GET -Uri $uri -ErrorAction Stop
-        $rows.AddRange([System.Object[]] @($response.value))
-        $uri = [System.String] $response.'@odata.nextLink'
+        $rows.AddRange(@($response.value))
+        $uri = $response.'@odata.nextLink'
     } while (-not [System.String]::IsNullOrEmpty($uri))
 
-    return [System.Object[]] $rows
+    return $rows
 }
 
 <#
@@ -177,11 +177,11 @@ function Get-SettingsCatalogSettingTemplate
     do
     {
         $response = Invoke-MgGraphRequest -Method GET -Uri $uri -ErrorAction Stop
-        $rows.AddRange([System.Object[]] @($response.value))
-        $uri = [System.String] $response.'@odata.nextLink'
+        $rows.AddRange(@($response.value))
+        $uri = $response.'@odata.nextLink'
     } while (-not [System.String]::IsNullOrEmpty($uri))
 
-    return [System.Object[]] $rows
+    return $rows
 }
 
 <#
@@ -234,13 +234,13 @@ function Get-SettingsCatalogProjection
 
         foreach ($definition in $all)
         {
-            $id = [System.String] $definition.id
+            $id = $definition.id
             if ([System.String]::IsNullOrEmpty($id) -or $names.ContainsKey($id))
             {
                 continue
             }
 
-            $raw = [System.String] (Get-SettingsCatalogSettingName -SettingDefinition $definition -AllSettingDefinitions $all)
+            $raw = Get-SettingsCatalogSettingName -SettingDefinition $definition -AllSettingDefinitions $all
             if ([System.String]::IsNullOrEmpty($raw))
             {
                 continue
@@ -303,7 +303,7 @@ function Get-SettingsCatalogTreeName
             continue
         }
 
-        $name = [System.String] $node.Name
+        $name = $node.Name
         if (-not [System.String]::IsNullOrEmpty($name))
         {
             $names.Add($name)
@@ -312,7 +312,7 @@ function Get-SettingsCatalogTreeName
         $names.AddRange([System.String[]] @(Get-SettingsCatalogTreeName -Setting @($node.ChildSettings)))
     }
 
-    return [System.String[]] $names
+    return $names
 }
 
 <#
@@ -350,19 +350,19 @@ function ConvertTo-SettingsCatalogSetting
     {
         foreach ($definition in @($template.settingDefinitions))
         {
-            $id = [System.String] $definition.id
+            $id = $definition.id
             if ([System.String]::IsNullOrEmpty($id) -or $settings.ContainsKey($id))
             {
                 continue
             }
 
-            $name = [System.String] $Projection.Name[$id]
+            $name = $Projection.Name[$id]
 
             $settings[$id] = [ordered]@{
                 name    = $name
-                type    = [System.String] $definition.'@odata.type'
-                options = @(Get-M365DSCOrderedName -Value ([System.String[]] @($definition.options |
-                                ForEach-Object -Process { [System.String] $_.optionValue.value })))
+                type    = $definition.'@odata.type'
+                options = @(Get-M365DSCOrderedName -Value @($definition.options |
+                                ForEach-Object -Process { $_.optionValue.value }))
                 parent  = Get-SettingsCatalogSettingParent -Definition $definition
                 exposed = $Projection.Exposed.Contains($name)
             }
@@ -394,7 +394,7 @@ function Get-SettingsCatalogSettingParent
     )
 
     $parents = @(@($Definition.dependentOn) + @($Definition.options.dependentOn) |
-            ForEach-Object -Process { [System.String] $_.parentSettingId } |
+            ForEach-Object -Process { $_.parentSettingId } |
             Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
 
     if ($parents.Count -eq 0)
@@ -402,5 +402,5 @@ function Get-SettingsCatalogSettingParent
         return $null
     }
 
-    return @(Get-M365DSCOrderedName -Value ([System.String[]] $parents))[0]
+    return @(Get-M365DSCOrderedName -Value $parents)[0]
 }

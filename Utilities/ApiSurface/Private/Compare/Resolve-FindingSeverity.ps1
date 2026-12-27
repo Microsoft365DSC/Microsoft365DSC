@@ -118,7 +118,7 @@ function New-M365DSCApiSurfaceFinding
         id          = $id
         code        = $Code
         severity    = $resolvedSeverity
-        autoFixable = [System.Boolean] $resolvedAutoFixable
+        autoFixable = $resolvedAutoFixable
         resource    = $Resource
         workload    = $Workload
         property    = $Property
@@ -234,12 +234,12 @@ function Resolve-FindingExclusion
 
     foreach ($entry in @($Exclusion))
     {
-        if ($null -eq $entry -or [System.String] $entry.name -ne $Property)
+        if ($null -eq $entry -or $entry.name -ne $Property)
         {
             continue
         }
 
-        $reason = [System.String] $entry.reason
+        $reason = $entry.reason
         $result.Reason = $reason
 
         if ($reason -eq 'Deferred')

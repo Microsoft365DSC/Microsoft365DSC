@@ -156,6 +156,56 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name "The Microsoft 365 policy exists and the desired rule contains only some of the properties" -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Name        = 'Microsoft 365 traffic forwarding profile'
+                    PolicyRules = @(
+                        [MSFT_MicrosoftGraphNetworkAccessForwardingPolicyRule] @{
+                            Name         = 'Exchange Online'
+                            ActionValue  = 'bypass'
+                            RuleType     = 'fqdn'
+                            Destinations = @('outlook.office365.com')
+                        }
+                    )
+                    Credential  = $Credential
+                }
+
+                Mock -CommandName Get-MgBetaNetworkAccessForwardingPolicy -MockWith {
+                    return @{
+                        Id                    = 'FakePolicyId'
+                        Name                  = 'Microsoft 365 traffic forwarding profile'
+                        TrafficForwardingType = 'm365'
+                        PolicyRules           = @(
+                            @{
+                                Id           = 'FakeRuleId'
+                                Name         = 'Exchange Online'
+                                ruleType     = 'fqdn'
+                                action       = 'forward'
+                                ports        = @('80', '443')
+                                protocol     = 'tcp'
+                                destinations = @(
+                                    @{
+                                        value = 'outlook.office365.com'
+                                    }
+                                )
+                            }
+                        )
+                    }
+                }
+
+                Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                }
+            }
+
+            It 'Should update the rule from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'AADNetworkAccessForwardingPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-M365DSCGraphRequest -Exactly 1 -ParameterFilter {
+                    $Body.rules.Count -eq 1 -and $Body.rules[0].ruleId -eq 'FakeRuleId' -and $Body.rules[0].action -eq 'bypass'
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true

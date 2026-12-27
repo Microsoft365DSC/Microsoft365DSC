@@ -64,7 +64,7 @@ class AADOrganizationCertificateBasedAuthConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Organization Certificate Based Auth Configuration for OrganizationId {$($this.OrganizationId)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Organization Certificate Based Auth Configuration with OrganizationId {$($this.OrganizationId)}"
 
         try
         {
@@ -92,32 +92,16 @@ class AADOrganizationCertificateBasedAuthConfiguration : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Azure AD Organization Certificate Based Auth Configuration with Id {$Id}."
+                Write-Verbose -Message "Could not find the Entra ID Organization Certificate Based Auth Configuration with Id {$Id}"
                 return $this.AsResult($nullResult)
             }
 
             $Id = $getValue.Id
-            Write-Verbose -Message "An Azure AD Organization Certificate Based Auth Configuration with Id {$Id} was found"
-
-            #region resource generator code
-            $complexCertificateAuthorities = @()
-            foreach ($currentCertificateAuthorities in $getValue.certificateAuthorities)
-            {
-                $myCertificateAuthorities = [ordered]@{}
-                $myCertificateAuthorities.Add('Certificate', $currentCertificateAuthorities.certificate)
-                $myCertificateAuthorities.Add('CertificateRevocationListUrl', $currentCertificateAuthorities.certificateRevocationListUrl)
-                $myCertificateAuthorities.Add('DeltaCertificateRevocationListUrl', $currentCertificateAuthorities.deltaCertificateRevocationListUrl)
-                $myCertificateAuthorities.Add('IsRootAuthority', $currentCertificateAuthorities.isRootAuthority)
-                if ($myCertificateAuthorities.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCertificateAuthorities += $myCertificateAuthorities
-                }
-            }
-            #endregion
+            Write-Verbose -Message "Found the Entra ID Organization Certificate Based Auth Configuration with Id {$Id} and OrganizationId {$($this.OrganizationId)}"
 
             $results = @{
                 #region resource generator code
-                CertificateAuthorities = $complexCertificateAuthorities
+                CertificateAuthorities = $this.GetComplexValue($getValue, 'CertificateAuthorities')
                 OrganizationId         = $this.OrganizationId
                 Ensure                 = 'Present'
                 #endregion
@@ -140,6 +124,8 @@ class AADOrganizationCertificateBasedAuthConfiguration : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Organization Certificate Based Auth Configuration with OrganizationId {$($this.OrganizationId)}"
 
         Confirm-M365DSCDependencies
 
@@ -232,27 +218,14 @@ class AADOrganizationCertificateBasedAuthConfiguration : M365DSCResourceBase
                 }
 
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.CertificateAuthorities)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CertificateAuthorities `
-                        -CIMInstanceName 'MicrosoftGraphcertificateAuthority'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CertificateAuthorities = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CertificateAuthorities') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('CertificateAuthorities')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

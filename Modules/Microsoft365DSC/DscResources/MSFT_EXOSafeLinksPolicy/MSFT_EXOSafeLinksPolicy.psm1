@@ -109,7 +109,7 @@ class EXOSafeLinksPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SafeLinksPolicy for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Safe Links Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -127,7 +127,7 @@ class EXOSafeLinksPolicy : M365DSCResourceBase
                 $SafeLinksPolicy = Get-SafeLinksPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $SafeLinksPolicy)
                 {
-                    Write-Verbose -Message "SafeLinksPolicy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Safe Links Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -136,7 +136,7 @@ class EXOSafeLinksPolicy : M365DSCResourceBase
                 $SafeLinksPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found existing instance of SafeLinksPolicy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Safe Links Policy with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity                   = $SafeLinksPolicy.Identity
@@ -158,7 +158,6 @@ class EXOSafeLinksPolicy : M365DSCResourceBase
                 Ensure                     = 'Present'
             }
 
-            Write-Verbose -Message "Found SafeLinksPolicy $($this.Identity)"
             return $this.AsResult($result)
         }
         catch
@@ -177,7 +176,7 @@ class EXOSafeLinksPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SafeLinksPolicy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Safe Links Policy with Identity {$($this.Identity)}"
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

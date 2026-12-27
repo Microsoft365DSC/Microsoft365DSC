@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCResourceBase
+class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]
@@ -83,6 +83,7 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCResourceBase
             $uri = '/beta/deviceManagement/settings'
             $settings = Invoke-M365DSCGraphRequest -Method 'GET' -Uri $uri
 
+            Write-Verbose -Message 'Found the Intune Device Management Device Diagnostic Settings'
             $results = @{
                 IsSingleInstance           = 'Yes'
                 EnableLogCollection        = $settings.enableLogCollection
@@ -108,7 +109,7 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Intune Device Management Device Diagnostic Settings'
+        Write-Verbose -Message 'Setting configuration of the Intune Device Management Device Diagnostic Settings'
 
         $null = $this.Connect('MicrosoftGraph')
 
@@ -160,16 +161,8 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCResourceBase
         }
         catch
         {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
+            if (-not $this.SkipFailedExport($_))
             {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
                 throw
             }
         }

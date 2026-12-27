@@ -64,7 +64,7 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Power Platform DLP Policy Connector Configurations with PPTenantId {$($this.PPTenantId)} and PolicyName {$($this.PolicyName)}"
+        Write-Verbose -Message "Getting configuration of the Power Platform PowerApp Policy URL Patterns with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
 
         try
         {
@@ -100,6 +100,7 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
+                Write-Verbose -Message "Could not find the Power Platform PowerApp Policy URL Patterns with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -117,6 +118,7 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Power Platform PowerApp Policy URL Patterns with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
             $results = @{
                 PPTenantId = $this.PPTenantId
                 PolicyName = $this.PolicyName
@@ -143,7 +145,7 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Power Platform DLP Policy Connector Configurations with PPTenantId {$($this.PPTenantId)} and PolicyName {$($this.PolicyName)}"
+        Write-Verbose -Message "Setting configuration of the Power Platform PowerApp Policy URL Patterns with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
 
         $null = $this.Connect('PowerPlatformREST')
 
@@ -253,26 +255,13 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.RuleSet)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.RuleSet `
-                        -CIMInstanceName 'PPPowerAppPolicyUrlPatternsRule'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.RuleSet = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('RuleSet') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('RuleSet') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

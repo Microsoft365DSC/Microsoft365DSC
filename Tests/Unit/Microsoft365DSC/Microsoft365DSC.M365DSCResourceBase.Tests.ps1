@@ -658,6 +658,56 @@ Describe 'M365DSCResourceBase Ensure default' {
     }
 }
 
+Describe 'M365DSCResourceBase complex property export' {
+    BeforeAll {
+        $Script:PolicyConfig = New-M365DSCResourceInstance -ResourceName 'SCPolicyConfig' -Property @{
+            IsSingleInstance = 'Yes'
+            DLPAppGroups     = @(
+                @{
+                    Name = 'Browsers'
+                    Apps = @(
+                        @{
+                            ExecutableName = 'browser.exe'
+                            Name           = 'Browser'
+                        }
+                    )
+                }
+            )
+            SiteGroups       = @()
+        }
+    }
+
+    It 'Converts nested complex properties with the class names of their types' {
+        $results = $Script:PolicyConfig.ToHashtable()
+        $propertyNames = $Script:PolicyConfig.ConvertComplexProperties($results)
+
+        $propertyNames | Should -Contain 'DLPAppGroups'
+        $propertyNames | Should -Not -Contain 'IsSingleInstance'
+        $results.DLPAppGroups | Should -Match 'MSFT_PolicyConfigDLPAppGroups\{'
+        $results.DLPAppGroups | Should -Match 'MSFT_PolicyConfigDLPApp\{'
+        $results.IsSingleInstance | Should -Be 'Yes'
+    }
+
+    It 'Keeps an empty collection unless it is omitted' {
+        $results = $Script:PolicyConfig.ToHashtable()
+        $null = $Script:PolicyConfig.ConvertComplexProperties($results)
+        $results.ContainsKey('SiteGroups') | Should -BeTrue
+        $results.SiteGroups.Count | Should -Be 0
+
+        $results = $Script:PolicyConfig.ToHashtable()
+        $null = $Script:PolicyConfig.ConvertComplexProperties($results, @('UnallowedApp'))
+        $results.ContainsKey('SiteGroups') | Should -BeTrue
+
+        $results = $Script:PolicyConfig.ToHashtable()
+        $null = $Script:PolicyConfig.ConvertComplexProperties($results, @('SiteGroups'))
+        $results.ContainsKey('SiteGroups') | Should -BeFalse
+    }
+
+    It 'Accepts the missing results of an instance that failed to export' {
+        { $Script:PolicyConfig.ConvertComplexProperties($null) } | Should -Not -Throw
+    }
+}
+
 Describe 'M365DSCResourceBase property validation' {
     It 'Enforces ValidateRange through the factory and FromHashtable' {
         { New-M365DSCResourceInstance -ResourceName 'AADAttributeSet' -Property @{ MaxAttributesPerSet = 501 } } |
@@ -874,5 +924,55 @@ Describe 'M365DSCResourceBase SkipExport' {
         $instance.SkipExport('The current tenant is not registered for this feature.')
 
         $Global:M365DSCExportResourceSkipMessage | Should -Be 'The current tenant is not registered for this feature.'
+    }
+}
+
+Describe 'M365DSCIntuneResourceBase Export' {
+    BeforeAll {
+        Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith { return 'Credentials' }
+        Mock -CommandName Confirm-M365DSCDependencies -ModuleName '_Shared' -MockWith { }
+        Mock -CommandName Add-M365DSCTelemetryEvent -ModuleName '_Shared' -MockWith { }
+        Mock -CommandName New-M365DSCLogEntry -ModuleName '_Shared' -MockWith { }
+        Mock -CommandName Write-M365DSCHost -ModuleName '_Shared' -MockWith { }
+    }
+
+    BeforeEach {
+        $Global:M365DSCExportResourceSkipMessage = $null
+        $instance = New-M365DSCResourceInstance -ResourceName 'IntuneAntivirusPolicyLinux' -Property @{ DisplayName = 'Policy' }
+    }
+
+    AfterAll {
+        $Global:M365DSCExportResourceSkipMessage = $null
+    }
+
+    It 'Combines the filter of the user with the filter of the resource' {
+        $instance.GetMergedFilter("isof('type')") | Should -Be "isof('type')"
+
+        $instance.Filter = "name eq 'a' or name eq 'b'"
+        $instance.GetMergedFilter("isof('type')") | Should -Be "(name eq 'a' or name eq 'b') and (isof('type'))"
+    }
+
+    It 'Skips the export when the tenant is not registered for Intune' {
+        Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith { throw 'Request not applicable to target tenant.' }
+
+        $instance.Export() | Should -BeNullOrEmpty
+        $Global:M365DSCExportResourceSkipMessage | Should -Be 'Request not applicable to target tenant.'
+
+        Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {
+            $exception = [System.Exception]::new('Permission denied.')
+            $exception | Add-Member -NotePropertyName StatusCode -NotePropertyValue 401
+            throw $exception
+        }
+
+        $instance.Export() | Should -BeNullOrEmpty
+        $Global:M365DSCExportResourceSkipMessage | Should -Be 'Permission denied.'
+    }
+
+    It 'Throws every other error' {
+        Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith { throw 'Service unavailable. Request id 84013.' }
+
+        { $instance.Export() } | Should -Throw -ExpectedMessage 'Service unavailable. Request id 84013.'
+        $Global:M365DSCExportResourceSkipMessage | Should -BeNullOrEmpty
+        Should -Invoke -CommandName New-M365DSCLogEntry -ModuleName '_Shared' -Exactly 1
     }
 }

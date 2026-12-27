@@ -103,7 +103,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Entitlement Management Access Package Catalog Resource for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -131,9 +131,12 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                     $CatalogIdValue = $catalogInstance.DisplayName
                 }
 
-                $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                    -AccessPackageCatalogId $resolvedCatalogId `
-                    -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                if ([System.Guid]::TryParse($this.Id, [ref][System.Guid]::Empty))
+                {
+                    $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
+                        -AccessPackageCatalogId $resolvedCatalogId `
+                        -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                }
 
                 if ($null -eq $getValue)
                 {
@@ -171,11 +174,11 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "The access package resource with id {$($this.id)} was NOT found in catalog {$($resolvedCatalogId)}."
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Catalog Resource with Id {$($this.id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "The access package resource {$($this.DisplayName)} was found in catalog {$($resolvedCatalogId)}."
+            Write-Verbose -Message "Found the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
             $hashAttributes = @()
             foreach ($attribute in ([Array]$getValue.attributes))
             {
@@ -190,7 +193,8 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                             Id                      = $attribute.attributeSource.question.id
                             IsRequired              = $attribute.attributeSource.question.isRequired
                             SequencePosition        = $attribute.attributeSource.question.sequence
-                            IsSingleLine            = $attribute.attributeSource.question.isSingleLine
+                            IsSingleLine            = $attribute.attributeSource.question.isSingleLineQuestion
+                            RegexPattern            = $attribute.attributeSource.question.regexPattern
                             QuestionText            = Get-M365DSCDRGComplexTypeToHashtable -ComplexObject ($attribute.attributeSource.question.text)
                             AllowsMultipleSelection = $attribute.attributeSource.question.allowsMultipleSelection
                             Choices                 = Get-M365DSCDRGComplexTypeToHashtable -ComplexObject ([Array]$attribute.attributeSource.question.choices)
@@ -240,7 +244,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Entitlement Management Access Package Catalog Resource for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -262,6 +266,10 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             {
                 $resource.OriginId = $groupInfo.Id
             }
+            elseif ($this.Ensure -eq 'Present')
+            {
+                throw "Could not find a group with display name {$($this.OriginId)}."
+            }
         }
         if ($this.OriginSystem -eq 'AadApplication' -and `
                 -not [System.Guid]::TryParse($this.OriginId, [ref][System.Guid]::Empty))
@@ -271,6 +279,10 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             if ($null -ne $appInfo)
             {
                 $resource.OriginId = $appInfo.Id
+            }
+            elseif ($this.Ensure -eq 'Present')
+            {
+                throw "Could not find an application with display name {$($this.OriginId)}."
             }
         }
 
@@ -293,14 +305,15 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Assigning resource {$($this.DisplayName)} to catalog {$($resolvedCatalogId)}"
+            Write-Verbose -Message "Creating the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
 
             $resource.Remove('Id') | Out-Null
             $resource.Remove('CatalogId') | Out-Null
 
             $mapping = @{
-                odataType    = '@odata.type'
-                questionText = 'text'
+                odataType        = '@odata.type'
+                isSingleLine     = 'isSingleLineQuestion'
+                questionText     = 'text'
                 sequencePosition = 'sequence'
             }
             $resource = Rename-M365DSCCimInstanceParameter -Properties $resource `
@@ -320,7 +333,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating resource {$($this.DisplayName)} in catalog {$($resolvedCatalogId)}"
+            Write-Verbose -Message "Updating the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $resource = ([Hashtable]$updateParameters).Clone()
@@ -328,8 +341,9 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             $resource.Remove('CatalogId') | Out-Null
 
             $mapping = @{
-                odataType    = '@odata.type'
-                questionText = 'text'
+                odataType        = '@odata.type'
+                isSingleLine     = 'isSingleLineQuestion'
+                questionText     = 'text'
                 sequencePosition = 'sequence'
             }
             $resource = Rename-M365DSCCimInstanceParameter -Properties $resource `
@@ -347,7 +361,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing resource {$($this.DisplayName)} from catalog {$($resolvedCatalogId)}"
+            Write-Verbose -Message "Removing the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
             $resourceRequest = @{
                 catalogId             = $resolvedCatalogId
                 requestType           = 'AdminRemove'
@@ -397,12 +411,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
             foreach ($catalog in $catalogs)
             {
-                $displayedKey = $catalog.id
-                if (-not [String]::IsNullOrEmpty($catalog.displayName))
-                {
-                    $displayedKey = $catalog.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($catalogs.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($catalogs.Count)] $($catalog.displayName)" -DeferWrite
 
                 [array]$resources = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -AccessPackageCatalogId $catalog.Id -ErrorAction Stop
 
@@ -434,56 +443,14 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                     }
 
                     $Results = $this.GetForExport($Params)
-                    if ($null -ne $Results.Attributes)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'AttributeDestination'
-                                CimInstanceName = 'MicrosoftGraphaccesspackageresourceattributedestination'
-                            }
-                            @{
-                                Name            = 'AttributeSource'
-                                CimInstanceName = 'MicrosoftGraphaccesspackageresourceattributesource'
-                            }
-                            @{
-                                Name            = 'Question'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageResourceAttributeQuestion'
-                            }
-                            @{
-                                Name            = 'QuestionText'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedContent'
-                            }
-                            @{
-                                Name            = 'Choices'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageAnswerChoice'
-                            }
-                            @{
-                                Name            = 'LocalizedTexts'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedText'
-                            }
-                            @{
-                                Name            = 'DisplayValue'
-                                CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedContent'
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Attributes) `
-                            -CIMInstanceName MicrosoftGraphaccesspackageresourceattribute `
-                            -ComplexTypeMapping $complexMapping
-
-                        $Results.Attributes = $complexTypeStringResult
-
-                        if ([String]::IsNullOrEmpty($complexTypeStringResult))
-                        {
-                            $Results.Remove('Attributes') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('Attributes') `
+                        -NoEscape $complexProperties `
                         -RawResults $this.RawExportResults
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -502,7 +469,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like '*User is not authorized to perform the operation.*')
+            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*User is not authorized to perform the operation.*')
             {
                 Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component."
                 $this.SkipExport($_)
@@ -521,6 +488,9 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
     {
         return @{
             ExcludedProperties = @('AddedBy', 'AddedOn', 'IsPendingOnboarding')
+            CompareRules       = @(
+                @{ Type = 'IgnoreNested'; Paths = @('Attributes[].Id') }
+            )
             PostProcessing     = {
                 param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
                 if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs) -or

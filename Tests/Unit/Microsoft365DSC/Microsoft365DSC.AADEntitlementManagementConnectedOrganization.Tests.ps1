@@ -79,6 +79,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
                 return @{}
             }
+            Mock -CommandName Get-MgUser -MockWith {
+            }
 
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
@@ -159,12 +161,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             displayName      = 'IdentitySource_DisplayName'
                         })
                     )
-                    InternalSponsors = @('John.smith@contoso.com')
+                    InternalSponsors = @("Contoso's Sponsors")
                     State            = 'configured'
                     Ensure           = 'Present'
                     Credential       = $Credential
                 }
 
+                Mock -CommandName Get-MgGroup -MockWith {
+                    if ($Filter -eq "displayName eq 'Contoso''s Sponsors'")
+                    {
+                        return @{
+                            Id = '12345678-1234-1234-1234-345678901234'
+                        }
+                    }
+                }
                 Mock -CommandName Get-MgBetaEntitlementManagementConnectedOrganization -MockWith {
                     return $null
                 }

@@ -175,47 +175,73 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The site already exists' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Url                            = 'https://contoso.sharepoint.com/sites/TestSite'
-                    TimeZoneID                     = 10
-                    Owner                          = 'testuser@contoso.com'
-                    AllowSelfServiceUpgrade        = $True
-                    CommentsOnSitePagesDisabled    = $False
-                    DefaultLinkPermission          = 'None'
-                    DefaultSharingLinkType         = 'None'
-                    DisableAppViews                = 'NotDisabled'
-                    DisableCompanyWideSharingLinks = 'NotDisabled'
-                    DisableFlows                   = $False
-                    Ensure                         = 'Present'
-                    Credential                     = $Credential
-                    LocaleId                       = 1033
-                    StorageMaximumLevel            = 26214400
-                    StorageWarningLevel            = 25574400
-                    Title                          = 'CommNik'
-                    HubUrl                         = 'https://contoso.sharepoint.com/sites/hub'
-                    Template                       = 'STS#3'
+                    Url                                        = 'https://contoso.sharepoint.com/sites/TestSite'
+                    TimeZoneID                                 = 10
+                    Owner                                      = 'testuser@contoso.com'
+                    AllowSelfServiceUpgrade                    = $True
+                    CommentsOnSitePagesDisabled                = $False
+                    DefaultLinkPermission                      = 'None'
+                    DefaultSharingLinkType                     = 'None'
+                    DisableAppViews                            = 'NotDisabled'
+                    DisableCompanyWideSharingLinks             = 'NotDisabled'
+                    DisableFlows                               = $False
+                    Ensure                                     = 'Present'
+                    Credential                                 = $Credential
+                    LocaleId                                   = 1033
+                    StorageMaximumLevel                        = 26214400
+                    StorageWarningLevel                        = 25574400
+                    Title                                      = 'CommNik'
+                    HubUrl                                     = 'https://contoso.sharepoint.com/sites/hub'
+                    Template                                   = 'STS#3'
+                    ConditionalAccessPolicy                    = 'AllowLimitedAccess'
+                    AllowEditing                               = $false
+                    LimitedAccessFileType                      = 'OfficeOnlineFilesOnly'
+                    BlockDownloadLinksFileType                 = 'ServerRenderedFilesOnly'
+                    DefaultLinkToExistingAccess                = $true
+                    EnableAutoExpirationVersionTrim            = $false
+                    ExpireVersionsAfterDays                    = 60
+                    MajorVersionLimit                          = 200
+                    ExternalUserExpirationInDays               = 90
+                    OverrideTenantExternalUserExpirationPolicy = $true
+                    LockState                                  = 'Unlock'
+                    OverrideBlockUserInfoVisibility            = 'ApplyToAllUsers'
+                    SensitivityLabel                           = '182118e6-52d2-4a27-b1c0-cee834115628'
                 }
 
                 Mock -CommandName Get-PnPTenantSite -MockWith {
                     $site = @{
-                        Url                            = 'https://contoso.sharepoint.com/sites/TestSite'
-                        OwnerEmail                     = 'testuser@contoso.com'
-                        TimeZoneId                     = 10
-                        AllowSelfServiceUpgrade        = $True
-                        CommentsOnSitePagesDisabled    = $False
-                        DefaultLinkPermission          = 'None'
-                        DefaultSharingLinkType         = 'None'
-                        DisableAppViews                = 'NotDisabled'
-                        DisableCompanyWideSharingLinks = 'NotDisabled'
-                        DisableFlows                   = 'NotDisabled'
-                        DisableSharingForNonOwners     = $False
-                        LocaleId                       = 1033
-                        RestrictedToRegion             = 'Unknown'
-                        SocialBarOnSitePagesDisabled   = $False
-                        StorageQuota                   = 26214400
-                        StorageQuotaWarningLevel       = 25574400
-                        Title                          = 'CommNik'
-                        Template                       = 'STS#3'
-                        HubSiteId                      = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
+                        Url                                        = 'https://contoso.sharepoint.com/sites/TestSite'
+                        OwnerEmail                                 = 'testuser@contoso.com'
+                        TimeZoneId                                 = 10
+                        AllowSelfServiceUpgrade                    = $True
+                        CommentsOnSitePagesDisabled                = $False
+                        DefaultLinkPermission                      = 'None'
+                        DefaultSharingLinkType                     = 'None'
+                        DisableAppViews                            = 'NotDisabled'
+                        DisableCompanyWideSharingLinks             = 'NotDisabled'
+                        DisableFlows                               = 'NotDisabled'
+                        DisableSharingForNonOwners                 = $False
+                        LocaleId                                   = 1033
+                        RestrictedToRegion                         = 'Unknown'
+                        SocialBarOnSitePagesDisabled               = $False
+                        StorageQuota                               = 26214400
+                        StorageQuotaWarningLevel                   = 25574400
+                        Title                                      = 'CommNik'
+                        Template                                   = 'STS#3'
+                        ConditionalAccessPolicy                    = 'AllowLimitedAccess'
+                        AllowEditing                               = $false
+                        LimitedAccessFileType                      = 'OfficeOnlineFilesOnly'
+                        BlockDownloadLinksFileType                 = 'ServerRenderedFilesOnly'
+                        DefaultLinkToExistingAccess                = $true
+                        EnableAutoExpirationVersionTrim            = $false
+                        ExpireVersionsAfterDays                    = 60
+                        MajorVersionLimit                          = 200
+                        ExternalUserExpirationInDays               = 90
+                        OverrideTenantExternalUserExpirationPolicy = $true
+                        LockState                                  = 'Unlock'
+                        OverrideBlockUserInfoVisibility            = 'ApplyToAllUsers'
+                        SensitivityLabel                           = '182118e6-52d2-4a27-b1c0-cee834115628'
+                        HubSiteId                                  = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
                     } | Add-Member -MemberType ScriptMethod -Name Update -Value {
                     } -PassThru
 
@@ -225,13 +251,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-PnPHubSite -MockWith {
                     return @(
                         @{
-                            ID                   = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
-                            Title                = 'Hub Site'
-                            SiteId               = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
-                            SiteUrl              = 'https://contoso.sharepoint.com/sites/hub'
-                            LogoUrl              = 'https://contoso.sharepoint.com/images/logo.png'
-                            Description          = 'Contoso Hub Site'
-                            Permissions          = @(
+                            ID          = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
+                            Title       = 'Hub Site'
+                            SiteId      = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
+                            SiteUrl     = 'https://contoso.sharepoint.com/sites/hub'
+                            LogoUrl     = 'https://contoso.sharepoint.com/images/logo.png'
+                            Description = 'Contoso Hub Site'
+                            Permissions = @(
                                 @{
                                     DisplayName   = 'Contoso Admin'
                                     PrincipalName = 'i:0#.f|membership|admin@contoso.onmicrosoft.com'
@@ -279,65 +305,98 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The site already exists, with incorrect settings' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Url                            = 'https://contoso.sharepoint.com/sites/TestSite'
-                    TimeZoneID                     = 10
-                    Owner                          = 'testuser@contoso.com'
-                    AllowSelfServiceUpgrade        = $True
-                    CommentsOnSitePagesDisabled    = $False
-                    DefaultLinkPermission          = 'None'
-                    DefaultSharingLinkType         = 'None'
-                    DisableAppViews                = 'NotDisabled'
-                    DisableCompanyWideSharingLinks = 'NotDisabled'
-                    DisableFlows                   = $False
-                    Ensure                         = 'Present'
-                    Credential                     = $Credential
-                    LocaleId                       = 1033
-                    StorageMaximumLevel            = 26214400
-                    StorageWarningLevel            = 25574400
-                    Title                          = 'CommNik'
-                    HubUrl                         = 'https://contoso.sharepoint.com/sites/hub'
-                    Template                       = 'STS#3'
+                    Url                                        = 'https://contoso.sharepoint.com/sites/TestSite'
+                    TimeZoneID                                 = 10
+                    Owner                                      = 'testuser@contoso.com'
+                    AllowSelfServiceUpgrade                    = $True
+                    CommentsOnSitePagesDisabled                = $False
+                    DefaultLinkPermission                      = 'None'
+                    DefaultSharingLinkType                     = 'None'
+                    DisableAppViews                            = 'NotDisabled'
+                    DisableCompanyWideSharingLinks             = 'NotDisabled'
+                    DisableFlows                               = $False
+                    Ensure                                     = 'Present'
+                    Credential                                 = $Credential
+                    LocaleId                                   = 1033
+                    StorageMaximumLevel                        = 26214400
+                    StorageWarningLevel                        = 25574400
+                    Title                                      = 'CommNik'
+                    HubUrl                                     = 'https://contoso.sharepoint.com/sites/hub'
+                    Template                                   = 'STS#3'
+                    ConditionalAccessPolicy                    = 'AllowLimitedAccess'
+                    AllowEditing                               = $false
+                    LimitedAccessFileType                      = 'OfficeOnlineFilesOnly'
+                    BlockDownloadLinksFileType                 = 'ServerRenderedFilesOnly'
+                    DefaultLinkToExistingAccess                = $false
+                    EnableAutoExpirationVersionTrim            = $false
+                    ExpireVersionsAfterDays                    = 60
+                    MajorVersionLimit                          = 200
+                    ExternalUserExpirationInDays               = 90
+                    OverrideTenantExternalUserExpirationPolicy = $true
+                    LockState                                  = 'Unlock'
+                    OverrideBlockUserInfoVisibility            = 'ApplyToAllUsers'
+                    SensitivityLabel                           = ''
                 }
 
                 Mock -CommandName Get-PnPTenantSite -MockWith {
                     $site = @{
-                        Url                            = 'https://contoso.sharepoint.com/sites/TestSite'
-                        Owner                          = 'testuser@contoso.com'
-                        TimeZoneId                     = 10
-                        AllowSelfServiceUpgrade        = $True
-                        CommentsOnSitePagesDisabled    = $False
-                        DefaultLinkPermission          = 'None'
-                        DefaultSharingLinkType         = 'None'
-                        DisableAppViews                = 'NotDisabled'
-                        DisableCompanyWideSharingLinks = 'NotDisabled'
-                        DisableFlows                   = 'NotDisabled'
-                        DisableSharingForNonOwners     = $False
-                        DenyAddAndCustomizePages       = 'Enabled'
-                        RequestFilesLinkEnabled        = $False
-                        LCID                           = 1033
-                        RestrictedToRegion             = 'Unknown'
-                        SocialBarOnSitePagesDisabled   = $False
-                        StorageMaximumLevel            = 26214400
-                        StorageWarningLevel            = 25574400
-                        Title                          = 'CommNik'
-                        Template                       = 'SITEPAGEPUBLISHING#0'
-                        HubUrl                         = 'https://contoso.sharepoint.com/sites/hub'
+                        Url                                        = 'https://contoso.sharepoint.com/sites/TestSite'
+                        Owner                                      = 'testuser@contoso.com'
+                        TimeZoneId                                 = 10
+                        AllowSelfServiceUpgrade                    = $True
+                        CommentsOnSitePagesDisabled                = $False
+                        DefaultLinkPermission                      = 'None'
+                        DefaultSharingLinkType                     = 'None'
+                        DisableAppViews                            = 'NotDisabled'
+                        DisableCompanyWideSharingLinks             = 'NotDisabled'
+                        DisableFlows                               = 'NotDisabled'
+                        DisableSharingForNonOwners                 = $False
+                        DenyAddAndCustomizePages                   = 'Enabled'
+                        RequestFilesLinkEnabled                    = $False
+                        LCID                                       = 1033
+                        RestrictedToRegion                         = 'Unknown'
+                        SocialBarOnSitePagesDisabled               = $False
+                        StorageMaximumLevel                        = 26214400
+                        StorageWarningLevel                        = 25574400
+                        Title                                      = 'CommNik'
+                        Template                                   = 'SITEPAGEPUBLISHING#0'
+                        HubUrl                                     = 'https://contoso.sharepoint.com/sites/hub'
+                        ConditionalAccessPolicy                    = 'AuthenticationContext'
+                        AllowEditing                               = $true
+                        LimitedAccessFileType                      = 'WebPreviewableFiles'
+                        BlockDownloadLinksFileType                 = 'WebPreviewableFiles'
+                        DefaultLinkToExistingAccess                = $true
+                        InheritVersionPolicyFromTenant             = $true
+                        EnableAutoExpirationVersionTrim            = $false
+                        ExpireVersionsAfterDays                    = 0
+                        MajorVersionLimit                          = 0
+                        ExternalUserExpirationInDays               = 0
+                        OverrideTenantExternalUserExpirationPolicy = $false
+                        LockState                                  = 'Unlock'
+                        OverrideBlockUserInfoVisibility            = 'OrganizationDefault'
+                        SensitivityLabel                           = '182118e6-52d2-4a27-b1c0-cee834115628'
                     } | Add-Member -MemberType ScriptMethod -Name Update -Value {
                     } -PassThru
 
                     return $site
                 }
 
+                Mock -CommandName Invoke-PnPSPRestMethod -MockWith {
+                    return @{
+                        AuthenticationContextName = 'Require compliant device'
+                    }
+                }
+
                 Mock -CommandName Get-PnPHubSite -MockWith {
                     return @(
                         @{
-                            ID                   = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
-                            Title                = 'Hub Site'
-                            SiteId               = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
-                            SiteUrl              = 'https://contoso.sharepoint.com/sites/hub'
-                            LogoUrl              = 'https://contoso.sharepoint.com/images/logo.png'
-                            Description          = 'Contoso Hub Site'
-                            Permissions          = @(
+                            ID          = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
+                            Title       = 'Hub Site'
+                            SiteId      = 'fcc3c848-6d2f-4821-a56c-980eea7990c5'
+                            SiteUrl     = 'https://contoso.sharepoint.com/sites/hub'
+                            LogoUrl     = 'https://contoso.sharepoint.com/images/logo.png'
+                            Description = 'Contoso Hub Site'
+                            Permissions = @(
                                 @{
                                     DisplayName   = 'Contoso Admin'
                                     PrincipalName = 'i:0#.f|membership|admin@contoso.onmicrosoft.com'
@@ -366,6 +425,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result.Ensure | Should -Be 'Present'
                 $result.DenyAddAndCustomizePages | Should -Be $true
                 $result.RequestFilesLinkEnabled | Should -Be $false
+                $result.AuthenticationContextName | Should -Be 'Require compliant device'
+                $result.EnableAutoExpirationVersionTrim | Should -BeNullOrEmpty
+                $result.MajorVersionLimit | Should -BeNullOrEmpty
             }
 
             It 'Should return false from the Test method' {
@@ -374,6 +436,90 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-PnPTenantSite -Exactly 1 -ParameterFilter {
+                    $ConditionalAccessPolicy -eq 'AllowLimitedAccess' -and
+                    $AllowEditing -eq $false -and
+                    $LimitedAccessFileType -eq 'OfficeOnlineFilesOnly' -and
+                    $DefaultLinkToExistingAccess -eq $false -and
+                    $DefaultLinkToExistingAccessReset -eq $true -and
+                    $ExpireVersionsAfterDays -eq 60 -and
+                    $ApplyToNewDocumentLibraries -eq $true -and
+                    $RemoveLabel -eq $true
+                }
+            }
+
+            It 'Should not send the limited access settings for another policy' {
+                $fullAccessParams = @{} + $testParams
+                $fullAccessParams.ConditionalAccessPolicy = 'AllowFullAccess'
+                (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $fullAccessParams).Set()
+                Should -Invoke -CommandName Set-PnPTenantSite -Exactly 1 -ParameterFilter {
+                    $ConditionalAccessPolicy -eq 'AllowFullAccess' -and
+                    -not $PSBoundParameters.ContainsKey('AllowEditing') -and
+                    -not $PSBoundParameters.ContainsKey('LimitedAccessFileType')
+                }
+            }
+
+            It 'Should lock the site after the other settings' {
+                $lockedParams = @{} + $testParams
+                $lockedParams.LockState = 'ReadOnly'
+                (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $lockedParams).Set()
+                Should -Invoke -CommandName Set-PnPTenantSite -Exactly 2
+                Should -Invoke -CommandName Set-PnPTenantSite -Exactly 1 -ParameterFilter { $LockState -eq 'ReadOnly' }
+            }
+        }
+
+        Context -Name 'The site is locked' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Url        = 'https://contoso.sharepoint.com/sites/TestSite'
+                    TimeZoneID = 10
+                    Owner      = 'testuser@contoso.com'
+                    Title      = 'Contoso'
+                    LockState  = 'NoAccess'
+                    Credential = $Credential
+                    Ensure     = 'Present'
+                }
+
+                Mock -CommandName Get-PnPTenantSite -MockWith {
+                    return @{
+                        Url        = 'https://contoso.sharepoint.com/sites/TestSite'
+                        OwnerEmail = 'testuser@contoso.com'
+                        Title      = 'Contoso'
+                        LockState  = 'ReadOnly'
+                    }
+                }
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should only change the lock state in the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-PnPTenantSite -Exactly 1
+                Should -Invoke -CommandName Set-PnPTenantSite -Exactly 1 -ParameterFilter { $LockState -eq 'NoAccess' }
+            }
+
+            It 'Should only compare the lock state of a site without access' {
+                Mock -CommandName Get-PnPTenantSite -MockWith {
+                    return @{
+                        Url                        = 'https://contoso.sharepoint.com/sites/TestSite'
+                        OwnerEmail                 = ''
+                        Title                      = 'Contoso'
+                        LockState                  = 'NoAccess'
+                        BlockDownloadLinksFileType = 0
+                    }
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should unlock the site before the other settings' {
+                $unlockParams = @{} + $testParams
+                $unlockParams.LockState = 'Unlock'
+                (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $unlockParams).Set()
+                Should -Invoke -CommandName Set-PnPTenantSite -Exactly 2
+                Should -Invoke -CommandName Set-PnPTenantSite -Exactly 1 -ParameterFilter { $LockState -eq 'Unlock' }
             }
         }
 
@@ -572,6 +718,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should delete the site' {
                 $global:M365DscSiteCreated = $false
                 (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $testParams).Set()
+            }
+
+            It 'Should throw when the site cannot be deleted' {
+                Mock -CommandName Remove-PnPTenantSite -MockWith {
+                    throw 'The requested operation is not supported for site'
+                }
+                $testParams.Ensure = 'Absent'
+                { (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $testParams).Set() } | Should -Throw '*not supported*'
             }
         }
 

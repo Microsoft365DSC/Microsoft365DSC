@@ -138,7 +138,7 @@ class AADGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Group with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
 
         try
         {
@@ -201,7 +201,7 @@ class AADGroup : M365DSCResourceBase
                 $Group = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found existing AzureAD Group'
+            Write-Verbose -Message "Found the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
             $prefetched = $null
             $navigationCache = $this.ResourceCache['NavigationCache']
             if ($null -ne $navigationCache -and $navigationCache.ContainsKey($Group.Id))
@@ -299,20 +299,19 @@ class AADGroup : M365DSCResourceBase
                 }
             }
 
-            if ($null -eq $this.ResourceCache['DirectoryRoleDefinitions'])
-            {
-                $this.ResourceCache['DirectoryRoleDefinitions'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
-                $allRoleDefinitions = Get-MgBetaRoleManagementDirectoryRoleDefinition -All
-                foreach ($roleDefinition in $allRoleDefinitions)
-                {
-                    $this.ResourceCache['DirectoryRoleDefinitions'].Add($roleDefinition.Id, $roleDefinition.DisplayName)
-                }
-            }
-
             # AssignedToRole
             $AssignedToRoleValues = @()
             if ($Group.IsAssignableToRole -eq $true)
             {
+                if ($null -eq $this.ResourceCache['DirectoryRoleDefinitions'])
+                {
+                    $this.ResourceCache['DirectoryRoleDefinitions'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
+                    $allRoleDefinitions = Get-MgBetaRoleManagementDirectoryRoleDefinition -All
+                    foreach ($roleDefinition in $allRoleDefinitions)
+                    {
+                        $this.ResourceCache['DirectoryRoleDefinitions'].Add($roleDefinition.Id, $roleDefinition.DisplayName)
+                    }
+                }
                 $roleAssignments = Get-MgBetaRoleManagementDirectoryRoleAssignment -Filter "PrincipalId eq '$($Group.Id)'"
                 foreach ($assignment in $roleAssignments)
                 {
@@ -395,7 +394,7 @@ class AADGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD Groups'
+        Write-Verbose -Message "Setting configuration of the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
 
         Confirm-M365DSCDependencies
 
@@ -526,6 +525,7 @@ class AADGroup : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentGroup.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
             Write-Verbose -Message "Checking to see if an existing deleted group exists with DisplayName {$($this.DisplayName)}"
             $restoringExisting = $false
             [Array]$groups = Get-MgBetaDirectoryDeletedItemAsGroup -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'"
@@ -639,6 +639,7 @@ class AADGroup : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentGroup.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Group with DisplayName {$($this.DisplayName)} and MailNickname {$($this.MailNickname)}"
             try
             {
                 Remove-MgBetaGroup -GroupId $currentGroup.Id | Out-Null
@@ -1097,59 +1098,14 @@ class AADGroup : M365DSCResourceBase
                 $this.ExportedInstance = $group
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.AssignedLicenses)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AssignedLicenses'
-                            CimInstanceName = 'AADGroupLicense'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AssignedLicenses `
-                        -CIMInstanceName 'AADGroupLicense' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexProperties($Results, @('AssignedLicenses'))
 
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AssignedLicenses = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AssignedLicenses') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.WritebackConfiguration)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'WritebackConfiguration'
-                            CimInstanceName = 'MicrosoftGraphGroupWritebackConfiguration'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WritebackConfiguration `
-                        -CIMInstanceName 'MicrosoftGraphGroupWritebackConfiguration' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WritebackConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WritebackConfiguration') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('AssignedLicenses', 'WritebackConfiguration') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

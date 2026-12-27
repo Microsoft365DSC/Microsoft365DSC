@@ -57,7 +57,7 @@ class AADAccessReviewPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AAD Access Review Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Access Review Policy'
 
         try
         {
@@ -76,6 +76,7 @@ class AADAccessReviewPolicy : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
+            Write-Verbose -Message 'Found the Entra ID Access Review Policy'
             $results = @{
                 IsSingleInstance              = 'Yes'
                 IsGroupOwnerManagementEnabled = $instance.IsGroupOwnerManagementEnabled
@@ -98,7 +99,7 @@ class AADAccessReviewPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration for Access Review Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Access Review Policy'
 
         $null = $this.Connect('MicrosoftGraph')
 

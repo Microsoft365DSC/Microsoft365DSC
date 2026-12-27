@@ -84,7 +84,7 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Tenant Allow/Block List Items with Action {$($this.Action)} and Value {$($this.Value)}"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)} and ListType {$($this.ListType)}"
 
         try
         {
@@ -107,7 +107,7 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
                 $instance = Get-TenantAllowBlockListItems @getParams -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "No EXO Tenant Allow/Block List Item found for Action {$($this.Action)} and Value {$($this.Value)}"
+                    Write-Verbose -Message "Could not find the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -116,7 +116,7 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found an EXO Tenant Allow/Block List Item with Action {$($this.Action)}, Value {$($this.Value)}, and ListType {$($this.ListType)}"
+            Write-Verbose -Message "Found the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)} and ListType {$($this.ListType)}"
 
             $results = @{
                 Action         = $instance.Action
@@ -147,7 +147,7 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Tenant Allow/Block List Items with Action {$($this.Action)} and Value {$($this.Value)}"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)} and ListType {$($this.ListType)}"
 
         Confirm-M365DSCDependencies
 
@@ -162,6 +162,7 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)} and ListType {$($this.ListType)}"
             $createParameters = ([Hashtable]$boundParameters).Clone()
 
             $createParameters.Remove('Value') | Out-Null
@@ -181,7 +182,7 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.Value)}"
+            Write-Verbose -Message "Updating the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)} and ListType {$($this.ListType)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
             $updateParameters.Remove('Value') | Out-Null
@@ -192,7 +193,7 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.Value)}"
+            Write-Verbose -Message "Removing the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)} and ListType {$($this.ListType)}"
             Remove-TenantAllowBlockListItems -Entries $currentInstance.Value -ListType $currentInstance.ListType
         }
     }

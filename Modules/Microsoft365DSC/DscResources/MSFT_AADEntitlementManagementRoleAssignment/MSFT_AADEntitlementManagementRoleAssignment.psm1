@@ -77,7 +77,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Entitlement Management Role Assignment for Principal {$($this.Principal)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
         try
         {
@@ -112,16 +112,21 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                     if ($null -eq $this.ResourceCache['AllRoleDefinitions'])
                     {
                         [array]$this.ResourceCache['AllRoleDefinitions'] = Get-MgBetaRoleManagementEntitlementManagementRoleDefinition -All -Top 50
-                        $this.ResourceCache['AllRoleDefinitions'] += @{
-                            Id          = 'e65cf63f-9cc2-4b48-8871-cb667e9d90fb'
-                            DisplayName = 'Connected organization administrator'
-                        }
                     }
 
                     Write-Verbose -Message "Getting role assignment for Principal {$($this.Principal)}"
-                    $getValue = $this.ResourceCache['AllRoleAssignments'] | Where-Object {
-                        ($_.Principal.displayName -eq $this.Principal -or $_.Principal.userPrincipalName -eq $this.Principal -or $_.Principal.Id -eq $this.Principal) `
-                            -and ($_.RoleDefinitionId -eq $($this.ResourceCache['AllRoleDefinitions'] | Where-Object { $_.DisplayName -eq $this.RoleDefinition }).Id)
+                    $roleInfo = $this.ResourceCache['AllRoleDefinitions'] | Where-Object -Property DisplayName -EQ $this.RoleDefinition
+                    $roleAssignments = $this.ResourceCache['AllRoleAssignments'] | Where-Object -Property RoleDefinitionId -EQ $roleInfo.Id
+                    $getValue = $roleAssignments | Where-Object -FilterScript {
+                        $_.Principal.displayName -eq $this.Principal -or $_.Principal.userPrincipalName -eq $this.Principal -or $_.PrincipalId -eq $this.Principal
+                    }
+
+                    # Graph does not expand the principal of a group
+                    $groupAssignments = $roleAssignments | Where-Object -FilterScript { $null -eq $_.Principal.'@odata.type' }
+                    if ($null -eq $getValue -and $null -ne $groupAssignments)
+                    {
+                        $groups = Get-MgGroup -Filter "displayName eq '$($this.Principal -replace "'", "''")'" -All
+                        $getValue = $groupAssignments | Where-Object -FilterScript { $_.PrincipalId -in $groups.Id }
                     }
                 }
             }
@@ -132,7 +137,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message 'No existing assignments were found'
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -152,7 +157,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose -Message "Found existing role assignment with ID {$($getValue.id)}."
+            Write-Verbose -Message "Found the Entra ID Entitlement Management Role Assignment with Id {$($getValue.id)}, Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
             $results = @{
                 Id               = $getValue.Id
@@ -182,7 +187,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Entitlement Management Role Assignment for Principal {$($this.Principal)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
         Confirm-M365DSCDependencies
 
@@ -195,20 +200,20 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             @{
                 id     = 'user'
                 method = 'GET'
-                url    = "/users/$($this.Principal)?`$select=id,userPrincipalName,displayName"
+                url    = "/users/$([System.Uri]::EscapeDataString($this.Principal))?`$select=id,userPrincipalName,displayName"
             }
             @{
                 id     = 'group'
                 method = 'GET'
-                url    = "/groups?`$filter=displayName eq '$($this.Principal -replace "'", "''")'&`$select=id,displayName"
+                url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($this.Principal.Replace("'", "''")))'&`$select=id,displayName"
             }
             @{
                 id     = 'servicePrincipal'
                 method = 'GET'
-                url    = "/servicePrincipals?`$filter=displayName eq '$($this.Principal -replace "'", "''")'&`$select=id,displayName"
+                url    = "/servicePrincipals?`$filter=displayName eq '$([System.Uri]::EscapeDataString($this.Principal.Replace("'", "''")))'&`$select=id,displayName"
             }
         )
-        $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
+        $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheck
 
         $objectId = $null
         foreach ($response in $batchResponses)
@@ -247,15 +252,16 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $setParameters.Remove('Id') | Out-Null
-            Write-Verbose -Message "Creating a new Entitlement Management Role Assignment for Principal {$($this.Principal)} with Role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Creating the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
             New-MgBetaRoleManagementEntitlementManagementRoleAssignment -BodyParameter $setParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Entitlement Management Role Assignments cannot be updated.'
+            Write-Verbose -Message "Updating the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
             Remove-MgBetaRoleManagementEntitlementManagementRoleAssignment -UnifiedRoleAssignmentId $currentInstance.Id
         }
     }
@@ -310,18 +316,9 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 if ($null -eq $this.ResourceCache['AllRoleDefinitions'])
                 {
                     [array]$this.ResourceCache['AllRoleDefinitions'] = Get-MgBetaRoleManagementEntitlementManagementRoleDefinition -All -Top 50
-                    $this.ResourceCache['AllRoleDefinitions'] += @{
-                        Id          = 'e65cf63f-9cc2-4b48-8871-cb667e9d90fb'
-                        DisplayName = 'Connected organization administrator'
-                    }
                 }
 
-                $displayedKey = $config.id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.id)" -DeferWrite
                 $roleInfo = $this.ResourceCache['AllRoleDefinitions'] | Where-Object { $_.Id -eq $config.RoleDefinitionId }
                 switch ($config.Principal.'@odata.type')
                 {
@@ -365,7 +362,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like '*User is not authorized to perform the operation.*')
+            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*User is not authorized to perform the operation.*')
             {
                 Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component or the user has not been granted the proper permissions."
                 $this.SkipExport($_)

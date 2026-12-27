@@ -26,24 +26,30 @@ Configuration Example
     {
         AADAuthenticationMethodPolicySms "AADAuthenticationMethodPolicySms-Example"
         {
-            Ensure                = "Present";
-            ExcludeTargets        = @(
+            Ensure                  = "Present";
+            ExcludeTargets          = @(
                 MSFT_AADAuthenticationMethodPolicySmsExcludeTarget{
                     Id         = 'All Employees'
                     TargetType = 'group'
                 }
             );
-            Id                    = "Sms";
-            IncludeTargets        = @(
+            Id                      = "Sms";
+            IncludeTargets          = @(
                 MSFT_AADAuthenticationMethodPolicySmsIncludeTarget{
                     Id         = 'all_users'
                     TargetType = 'group'
                 }
             );
-            State                 = "enabled"; # Updated Property
-            ApplicationId         = $ApplicationId
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
+            TelecomProviderSettings = MSFT_MicrosoftGraphTelecomProviderSettings{
+                AppId                   = '7bd9e3b6-34c1-4a6d-9d2f-51b0b2f2a4c8'
+                IsEvaluationModeEnabled = $true
+                MigrationPercentage     = 5
+                Url                     = 'https://contoso-telephony.azurewebsites.net/api/SendOtp'
+            }
+            State                   = "enabled"; # Updated Property
+            ApplicationId           = $ApplicationId
+            TenantId                = $TenantId
+            CertificateThumbprint   = $CertificateThumbprint
         }
     }
 }

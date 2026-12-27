@@ -113,6 +113,10 @@ class AADApplication : M365DSCResourceBase
     [MSFT_AADApplicationRequestSignatureVerification] $RequestSignatureVerification
 
     [DscProperty()]
+    [System.ComponentModel.Description('Specifies parental control settings for an application.')]
+    [MSFT_MicrosoftGraphParentalControlSettings] $ParentalControlSettings
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specifies whether this application is a public client (such as an installed application running on a mobile device). Default is false.')]
     [System.Nullable[System.Boolean]] $PublicClient
 
@@ -152,6 +156,10 @@ class AADApplication : M365DSCResourceBase
     [System.ComponentModel.Description('Specifies the Microsoft accounts that are supported for the current application. The possible values are: AzureADMyOrg (default), AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount, and PersonalMicrosoftAccount')]
     [ValidateSet('AzureADandPersonalMicrosoftAccount', 'AzureADMultipleOrgs', 'AzureADMyOrg', 'PersonalMicrosoftAccount')]
     [System.String] $SignInAudience
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies restrictions on the supported account types where signInAudience is AzureADMultipleOrgs.')]
+    [MSFT_MicrosoftGraphSignInAudienceRestrictions] $SignInAudienceRestrictions
 
     [DscProperty()]
     [System.ComponentModel.Description('Custom strings that can be used to categorize and identify the application. Not nullable. Strings added here also appear in the tags property of any associated service principals.Supports $filter (eq, not, ge, le, startsWith) and $search.')]
@@ -214,7 +222,7 @@ class AADApplication : M365DSCResourceBase
 
     AADApplication() : base()
     {
-        $this.ResourceCache['PropertiesToRetrieve'] = 'appRoles, defaultRedirectUri, info, identifierUris, displayName, description, groupMembershipClaims, optionalClaims, web, api, id, appId, spa, applicationTemplateId, serviceManagementReference, signInAudience, authenticationBehaviors, isFallbackPublicClient, publicClient, keyCredentials, passwordCredentials, requiredResourceAccess, isDeviceOnlyAuthSupported, isDisabled, nativeAuthenticationApisEnabled, notes, samlMetadataUrl, tags, tokenEncryptionKeyId, servicePrincipalLockConfiguration, requestSignatureVerification'
+        $this.ResourceCache['PropertiesToRetrieve'] = 'appRoles, defaultRedirectUri, info, identifierUris, displayName, description, groupMembershipClaims, optionalClaims, web, api, id, appId, spa, applicationTemplateId, serviceManagementReference, signInAudience, authenticationBehaviors, isFallbackPublicClient, publicClient, keyCredentials, passwordCredentials, requiredResourceAccess, isDeviceOnlyAuthSupported, isDisabled, nativeAuthenticationApisEnabled, notes, samlMetadataUrl, tags, tokenEncryptionKeyId, servicePrincipalLockConfiguration, requestSignatureVerification, parentalControlSettings, signInAudienceRestrictions'
     }
 
     [AADApplication] Get()
@@ -228,7 +236,7 @@ class AADApplication : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure AD Application '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Application with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -282,66 +290,31 @@ class AADApplication : M365DSCResourceBase
             {
                 $AADApp = $this.ExportedInstance
             }
-            Write-Verbose -Message 'An instance of Azure AD App was retrieved.'
+            Write-Verbose -Message "Found the Entra ID Application with DisplayName {$($this.DisplayName)}"
 
             $AADAppKeyCredentials = $AADApp.KeyCredentials
 
             $complexAuthenticationBehaviors = @{
                 BlockAzureADGraphAccess    = 'Null'
+                CoopEnforcement            = 'Null'
+                ExtendRefreshTokenLifetime = 'Null'
                 RemoveUnverifiedEmailClaim = 'Null'
             }
             if ($null -ne $AADApp.authenticationBehaviors.blockAzureADGraphAccess)
             {
                 $complexAuthenticationBehaviors.BlockAzureADGraphAccess = $AADApp.authenticationBehaviors.blockAzureADGraphAccess.ToString()
             }
+            if ($null -ne $AADApp.authenticationBehaviors.coopEnforcement)
+            {
+                $complexAuthenticationBehaviors.CoopEnforcement = $AADApp.authenticationBehaviors.coopEnforcement.ToString()
+            }
+            if ($null -ne $AADApp.authenticationBehaviors.extendRefreshTokenLifetime)
+            {
+                $complexAuthenticationBehaviors.ExtendRefreshTokenLifetime = $AADApp.authenticationBehaviors.extendRefreshTokenLifetime.ToString()
+            }
             if ($null -ne $AADApp.authenticationBehaviors.removeUnverifiedEmailClaim)
             {
                 $complexAuthenticationBehaviors.RemoveUnverifiedEmailClaim = $AADApp.authenticationBehaviors.removeUnverifiedEmailClaim.ToString()
-            }
-
-            $complexOptionalClaims = [ordered]@{}
-            $complexAccessToken = @()
-            foreach ($currentAccessToken in $AADApp.optionalClaims.accessToken)
-            {
-                $myAccessToken = [ordered]@{}
-                $myAccessToken.Add('Essential', $currentAccessToken.essential)
-                $myAccessToken.Add('Name', $currentAccessToken.name)
-                $myAccessToken.Add('Source', $currentAccessToken.source)
-                if ($myAccessToken.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexAccessToken += $myAccessToken
-                }
-            }
-            $complexOptionalClaims.Add('AccessToken', $complexAccessToken)
-            $complexIdToken = @()
-            foreach ($currentIdToken in $AADApp.optionalClaims.idToken)
-            {
-                $myIdToken = [ordered]@{}
-                $myIdToken.Add('Essential', $currentIdToken.essential)
-                $myIdToken.Add('Name', $currentIdToken.name)
-                $myIdToken.Add('Source', $currentIdToken.source)
-                if ($myIdToken.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexIdToken += $myIdToken
-                }
-            }
-            $complexOptionalClaims.Add('IdToken', $complexIdToken)
-            $complexSaml2Token = @()
-            foreach ($currentSaml2Token in $AADApp.optionalClaims.saml2Token)
-            {
-                $mySaml2Token = [ordered]@{}
-                $mySaml2Token.Add('Essential', $currentSaml2Token.essential)
-                $mySaml2Token.Add('Name', $currentSaml2Token.name)
-                $mySaml2Token.Add('Source', $currentSaml2Token.source)
-                if ($mySaml2Token.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexSaml2Token += $mySaml2Token
-                }
-            }
-            $complexOptionalClaims.Add('Saml2Token', $complexSaml2Token)
-            if ($complexOptionalClaims.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexOptionalClaims = $null
             }
 
             $complexApi = [ordered]@{}
@@ -518,45 +491,43 @@ class AADApplication : M365DSCResourceBase
 
             #region OnPremisesPublishing & TokenLifetimePolicies
             $onPremisesPublishingValue = [ordered]@{}
-            $oppInfo = $null
-
-            try
+            $batchRequests = @(
+                @{
+                    id     = 'onPremisesPublishing'
+                    method = 'GET'
+                    url    = "/applications/$($AADApp.Id)/onPremisesPublishing"
+                }
+                @{
+                    id     = 'tokenLifetimePolicies'
+                    method = 'GET'
+                    url    = "/applications/$($AADApp.Id)/tokenLifetimePolicies"
+                }
+            )
+            $batchResponses = $null
+            $navigationCache = $this.ResourceCache['NavigationCache']
+            if ($null -ne $navigationCache -and $navigationCache.ContainsKey([System.String]$AADApp.Id))
             {
-                $batchRequests = @(
-                    @{
-                        id     = 'onPremisesPublishing'
-                        method = 'GET'
-                        url    = "/applications/$($AADApp.Id)/onPremisesPublishing"
-                    }
-                    @{
-                        id     = 'tokenLifetimePolicies'
-                        method = 'GET'
-                        url    = "/applications/$($AADApp.Id)/tokenLifetimePolicies"
-                    }
-                )
-                $batchResponses = $null
-                $navigationCache = $this.ResourceCache['NavigationCache']
-                if ($null -ne $navigationCache -and $navigationCache.ContainsKey([System.String]$AADApp.Id))
-                {
-                    $batchResponses = $navigationCache[[System.String]$AADApp.Id]
-                }
-                if ($null -eq $batchResponses)
-                {
-                    $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-                }
+                $batchResponses = $navigationCache[[System.String]$AADApp.Id]
+            }
+            if ($null -eq $batchResponses)
+            {
+                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheckForUrl '*/onPremisesPublishing'
+            }
 
-                $oppInfo = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'onPremisesPublishing' }).body.value
-                $lifetimePolicy = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'tokenLifetimePolicies' }).body.value | Select-Object -First 1
+            $oppInfo = ($batchResponses | Where-Object -Property id -EQ 'onPremisesPublishing').body.value
+            $lifetimePolicy = ($batchResponses | Where-Object -Property id -EQ 'tokenLifetimePolicies').body.value | Select-Object -First 1
 
-                if (-not [System.String]::IsNullOrEmpty($AADApp.Info.LogoUrl))
+            if (-not [System.String]::IsNullOrEmpty($AADApp.Info.LogoUrl))
+            {
+                try
                 {
                     $logoResponse = Invoke-WebRequest -Uri $AADApp.Info.LogoUrl -Method Get -UseBasicParsing -TimeoutSec 10 -ErrorAction SilentlyContinue
                     $logoResponse = [System.Convert]::ToBase64String($logoResponse.Content)
                 }
-            }
-            catch
-            {
-                Write-Verbose -Message "On-premises publishing is not enabled for App {$($AADApp.DisplayName)}"
+                catch
+                {
+                    Write-Verbose -Message "Could not read the logo of App {$($AADApp.DisplayName)}"
+                }
             }
 
             if ($null -ne $oppInfo)
@@ -631,45 +602,11 @@ class AADApplication : M365DSCResourceBase
                 $TagsValue = $AADApp.Tags
             }
 
-            $complexInfoValue = $null
-            if ($null -ne $AADApp.Info)
-            {
-                $complexInfoValue = @{
-                    MarketingUrl        = $AADApp.Info.MarketingUrl
-                    PrivacyStatementUrl = $AADApp.Info.PrivacyStatementUrl
-                    SupportUrl          = $AADApp.Info.SupportUrl
-                    TermsOfServiceUrl   = $AADApp.Info.TermsOfServiceUrl
-                }
-            }
-
             $spaValue = $null
             if ($null -ne $AADApp.Spa -and $AADApp.Spa.RedirectUris.Length -gt 0)
             {
                 $spaValue = @{
                     RedirectUris = $AADApp.Spa.RedirectUris
-                }
-            }
-
-            $complexServicePrincipalLockConfiguration = $null
-            if ($null -ne $AADApp.servicePrincipalLockConfiguration)
-            {
-                $complexServicePrincipalLockConfiguration = @{
-                    AllProperties              = $AADApp.servicePrincipalLockConfiguration.allProperties
-                    CredentialsWithUsageSign   = $AADApp.servicePrincipalLockConfiguration.credentialsWithUsageSign
-                    CredentialsWithUsageVerify = $AADApp.servicePrincipalLockConfiguration.credentialsWithUsageVerify
-                    EnforcementScope           = $AADApp.servicePrincipalLockConfiguration.enforcementScope
-                    IdentifierUris             = $AADApp.servicePrincipalLockConfiguration.identifierUris
-                    IsEnabled                  = $AADApp.servicePrincipalLockConfiguration.isEnabled
-                    TokenEncryptionKeyId       = $AADApp.servicePrincipalLockConfiguration.tokenEncryptionKeyId
-                }
-            }
-
-            $complexRequestSignatureVerification = $null
-            if ($null -ne $AADApp.requestSignatureVerification)
-            {
-                $complexRequestSignatureVerification = @{
-                    AllowedWeakAlgorithms   = $AADApp.requestSignatureVerification.allowedWeakAlgorithms
-                    IsSignedRequestRequired = $AADApp.requestSignatureVerification.isSignedRequestRequired
                 }
             }
 
@@ -687,7 +624,7 @@ class AADApplication : M365DSCResourceBase
                 GroupMembershipClaims             = $AADApp.GroupMembershipClaims
                 Homepage                          = $AADApp.web.HomepageUrl
                 IdentifierUris                    = $IdentifierUrisValue
-                Info                              = $complexInfoValue
+                Info                              = $this.GetComplexValue($AADApp, 'Info')
                 IsDeviceOnlyAuthSupported         = $AADApp.IsDeviceOnlyAuthSupported
                 IsDisabled                        = $AADApp.IsDisabled
                 IsFallbackPublicClient            = $IsFallbackPublicClientValue
@@ -699,18 +636,20 @@ class AADApplication : M365DSCResourceBase
                 Notes                             = $AADApp.Notes
                 ObjectId                          = $AADApp.Id
                 OnPremisesPublishing              = $onPremisesPublishingValue
-                OptionalClaims                    = $complexOptionalClaims
+                OptionalClaims                    = $this.GetComplexValue($AADApp, 'OptionalClaims')
                 Owners                            = $OwnersValues
+                ParentalControlSettings           = $this.GetComplexValue($AADApp, 'ParentalControlSettings')
                 PasswordCredentials               = $complexPasswordCredentials
                 RequiredResourceAccess            = $permissionsObj
                 PublicClient                      = $isPublicClient
                 PublicClientRedirectUris          = $PublicClientRedirectUrisValue
                 ReplyURLs                         = $AADApp.web.RedirectUris
-                RequestSignatureVerification      = $complexRequestSignatureVerification
+                RequestSignatureVerification      = $this.GetComplexValue($AADApp, 'RequestSignatureVerification')
                 SamlMetadataUrl                   = $AADApp.SamlMetadataUrl
                 ServiceManagementReference        = $AADApp.ServiceManagementReference
-                ServicePrincipalLockConfiguration = $complexServicePrincipalLockConfiguration
+                ServicePrincipalLockConfiguration = $this.GetComplexValue($AADApp, 'ServicePrincipalLockConfiguration')
                 SignInAudience                    = $AADApp.SignInAudience
+                SignInAudienceRestrictions        = $this.GetComplexValue($AADApp, 'SignInAudienceRestrictions')
                 Spa                               = $spaValue
                 Tags                              = $TagsValue
                 TokenEncryptionKeyId              = $AADApp.TokenEncryptionKeyId
@@ -739,7 +678,7 @@ class AADApplication : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure AD Application '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Application with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -916,12 +855,12 @@ class AADApplication : M365DSCResourceBase
 
         if ($currentParameters.ContainsKey('Api'))
         {
-            Write-Verbose "Found existing API parameter. Updating with $(Convert-M365DscHashtableToString -Hashtable $apiValue)"
+            Write-Verbose -Message "Found existing API parameter. Updating with $(Convert-M365DscHashtableToString -Hashtable $apiValue)"
             $currentParameters.Api = $apiValue
         }
         else
         {
-            Write-Verbose "Adding API parameter with $(Convert-M365DscHashtableToString -Hashtable $apiValue)"
+            Write-Verbose -Message "Adding API parameter with $(Convert-M365DscHashtableToString -Hashtable $apiValue)"
             $currentParameters.Add('Api', $apiValue)
         }
 
@@ -971,16 +910,17 @@ class AADApplication : M365DSCResourceBase
         $skipToUpdate = $false
         if ($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Application with DisplayName {$($this.DisplayName)}"
             # Before attempting to create a new instance, let's first check to see if there is already an existing instance that is soft deleted
             if (-not [System.String]::IsNullOrEmpty($this.AppId))
             {
-                Write-Verbose "Trying to retrieve existing deleted Applications from soft delete by Id {$($this.AppId)}."
+                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by Id {$($this.AppId)}."
                 [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "AppId eq '$($this.AppId)'" -ErrorAction Stop
             }
 
             if ($null -eq $deletedApp)
             {
-                Write-Verbose "Trying to retrieve existing deleted Applications from soft delete by DisplayName {$($this.DisplayName)}."
+                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by DisplayName {$($this.DisplayName)}."
                 [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction Stop
             }
 
@@ -1151,7 +1091,7 @@ class AADApplication : M365DSCResourceBase
         # App exists but should not
         elseif ($this.Ensure -eq 'Absent' -and $currentAADApp.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AzureAD Application {$($this.DisplayName)} by ObjectID {$($currentAADApp.ObjectID)}"
+            Write-Verbose -Message "Removing the Entra ID Application with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaApplication -ApplicationId $currentAADApp.ObjectID
         }
 
@@ -1327,15 +1267,18 @@ class AADApplication : M365DSCResourceBase
             Write-Verbose -Message "Current App Id: $($currentAADApp.AppId)"
 
             $IAuthenticationBehaviors = @{}
-            if ($this.AuthenticationBehaviors.BlockAzureADGraphAccess -ne $currentAADApp.AuthenticationBehaviors.BlockAzureADGraphAccess)
+            foreach ($behavior in @('blockAzureADGraphAccess', 'coopEnforcement', 'extendRefreshTokenLifetime', 'removeUnverifiedEmailClaim'))
             {
-                $blockAzureADGraphAccessValue = if ($this.AuthenticationBehaviors.BlockAzureADGraphAccess -eq "Null") { $null } else { $this.AuthenticationBehaviors.BlockAzureADGraphAccess }
-                $IAuthenticationBehaviors.Add('blockAzureADGraphAccess', $blockAzureADGraphAccessValue)
-            }
-            if ($this.AuthenticationBehaviors.RemoveUnverifiedEmailClaim -ne $currentAADApp.AuthenticationBehaviors.RemoveUnverifiedEmailClaim)
-            {
-                $removeUnverifiedEmailClaimValue = if ($this.AuthenticationBehaviors.RemoveUnverifiedEmailClaim -eq "Null") { $null } else { $this.AuthenticationBehaviors.RemoveUnverifiedEmailClaim }
-                $IAuthenticationBehaviors.Add('removeUnverifiedEmailClaim', $removeUnverifiedEmailClaimValue)
+                $desiredBehavior = $this.AuthenticationBehaviors.$behavior
+                if (-not [System.String]::IsNullOrEmpty($desiredBehavior) -and $desiredBehavior -ne $currentAADApp.AuthenticationBehaviors.$behavior)
+                {
+                    $behaviorValue = $null
+                    if ($desiredBehavior -ne 'Null')
+                    {
+                        $behaviorValue = [System.Boolean]::Parse($desiredBehavior)
+                    }
+                    $IAuthenticationBehaviors.Add($behavior, $behaviorValue)
+                }
             }
 
             if ($IAuthenticationBehaviors.Keys.Count -gt 0)
@@ -1343,7 +1286,7 @@ class AADApplication : M365DSCResourceBase
                  Write-Verbose -Message "Updating AuthenticationBehaviors for Azure AD Application {$($currentAADApp.DisplayName)} with values:`r`n$($IAuthenticationBehaviors | Out-String)"
                 Update-MgBetaApplication -ApplicationId $currentAADApp.ObjectId -BodyParameter @{
                     authenticationBehaviors = $IAuthenticationBehaviors
-                } -ErrorAction SilentlyContinue
+                } | Out-Null
             }
         }
 
@@ -1534,272 +1477,18 @@ class AADApplication : M365DSCResourceBase
                     $Results = $this.GetForExport($Params)
                     if ($Results.Ensure -eq 'Present')
                     {
-                        if ($Results.RequiredResourceAccess.Count -gt 0)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'RequiredResourceAccess'
-                                    CimInstanceName = 'MSFT_AADApplicationPermission'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.RequiredResourceAccess `
-                                -CIMInstanceName 'MSFT_AADApplicationPermission' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.RequiredResourceAccess = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('RequiredResourceAccess') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.Api)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'Api'
-                                    CimInstanceName = 'MicrosoftGraphApiApplication'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'PreAuthorizedApplications'
-                                    CimInstanceName = 'MicrosoftGraphPreAuthorizedApplication'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'Oauth2PermissionScopes'
-                                    CimInstanceName = 'MSFT_MicrosoftGraphApiOauth2PermissionScopes'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.Api `
-                                -CIMInstanceName 'MicrosoftGraphapiApplication' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.Api = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('Api') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.AuthenticationBehaviors -and $Results.AuthenticationBehaviors.Length -gt 0)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.AuthenticationBehaviors `
-                                -CIMInstanceName 'MicrosoftGraphauthenticationBehaviors'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.AuthenticationBehaviors = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('AuthenticationBehaviors') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.Info)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.Info `
-                                -CIMInstanceName 'MicrosoftGraphInformationalUrl'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.Info = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('Info') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.Spa -and $Results.Spa.Length -gt 0)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.Spa `
-                                -CIMInstanceName 'AADApplicationSpa'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.Spa = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('Spa') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.OnPremisesPublishing.singleSignOnSettings)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'singleSignOnSettings'
-                                    CimInstanceName = 'AADApplicationOnPremisesPublishingSingleSignOnSetting'
-                                    IsRequired      = $False
-                                },
-                                @{
-                                    Name            = 'onPremisesApplicationSegments'
-                                    CimInstanceName = 'AADApplicationOnPremisesPublishingSegment'
-                                    IsRequired      = $False
-                                },
-                                @{
-                                    Name            = 'kerberosSignOnSettings'
-                                    CimInstanceName = 'AADApplicationOnPremisesPublishingSingleSignOnSettingKerberos'
-                                    IsRequired      = $False
-                                },
-                                @{
-                                    Name            = 'corsConfigurations'
-                                    CimInstanceName = 'AADApplicationOnPremisesPublishingSegmentCORS'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.OnPremisesPublishing `
-                                -CIMInstanceName 'AADApplicationOnPremisesPublishing' `
-                                -ComplexTypeMapping $complexMapping
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.OnPremisesPublishing = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('OnPremisesPublishing') | Out-Null
-                            }
-                        }
-                        else
+                        if ($null -eq $Results.OnPremisesPublishing.singleSignOnSettings)
                         {
                             $Results.Remove('OnPremisesPublishing') | Out-Null
                         }
-
-                        if ($null -ne $Results.OptionalClaims)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'OptionalClaims'
-                                    CimInstanceName = 'MicrosoftGraphOptionalClaims'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'AccessToken'
-                                    CimInstanceName = 'MicrosoftGraphOptionalClaim'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'IdToken'
-                                    CimInstanceName = 'MicrosoftGraphOptionalClaim'
-                                    IsRequired      = $False
-                                }
-                                @{
-                                    Name            = 'Saml2Token'
-                                    CimInstanceName = 'MicrosoftGraphOptionalClaim'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.OptionalClaims `
-                                -CIMInstanceName 'MicrosoftGraphoptionalClaims' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.OptionalClaims = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('OptionalClaims') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.KeyCredentials)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.KeyCredentials `
-                                -CIMInstanceName 'MicrosoftGraphkeyCredential'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.KeyCredentials = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('KeyCredentials') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.PasswordCredentials)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.PasswordCredentials `
-                                -CIMInstanceName 'MicrosoftGraphpasswordCredential'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.PasswordCredentials = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('PasswordCredentials') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.AppRoles)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.AppRoles `
-                                -CIMInstanceName 'MicrosoftGraphAppRole' `
-                                -IsArray
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.AppRoles = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('AppRoles') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.ServicePrincipalLockConfiguration)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.ServicePrincipalLockConfiguration `
-                                -CIMInstanceName 'AADApplicationServicePrincipalLockConfiguration'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.ServicePrincipalLockConfiguration = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('ServicePrincipalLockConfiguration') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.RequestSignatureVerification)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.RequestSignatureVerification `
-                                -CIMInstanceName 'AADApplicationRequestSignatureVerification'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.RequestSignatureVerification = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('RequestSignatureVerification') | Out-Null
-                            }
-                        }
+                        $complexProperties = $this.ConvertComplexProperties($Results, @('KeyCredentials', 'PasswordCredentials'))
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('Api', 'Info', 'RequiredResourceAccess', 'OptionalClaims', 'OnPremisesPublishing', 'AuthenticationBehaviors', 'KeyCredentials', 'PasswordCredentials', 'AppRoles', 'Spa', 'ServicePrincipalLockConfiguration', 'RequestSignatureVerification') `
+                            -NoEscape $complexProperties `
                             -RawResults $this.RawExportResults
 
                         [void]$dscContent.Append($currentDSCBlock)
@@ -1905,11 +1594,14 @@ class AADApplication : M365DSCResourceBase
         {
             $instance = $Instances[$index]
             $applicationKey = [System.String]$instance.Id
-            $requests.Add(@{
-                    id     = "$applicationKey|onPremisesPublishing"
-                    method = 'GET'
-                    url    = "/applications/$applicationKey/onPremisesPublishing"
-                })
+            if (-not $this.ResourceCache['IsPublishingRefused'])
+            {
+                $requests.Add(@{
+                        id     = "$applicationKey|onPremisesPublishing"
+                        method = 'GET'
+                        url    = "/applications/$applicationKey/onPremisesPublishing"
+                    })
+            }
             $requests.Add(@{
                     id     = "$applicationKey|tokenLifetimePolicies"
                     method = 'GET'
@@ -1941,7 +1633,7 @@ class AADApplication : M365DSCResourceBase
         $responses = $null
         try
         {
-            $responses = Invoke-M365DSCGraphBatchRequest -Requests $requests.ToArray()
+            $responses = Invoke-M365DSCGraphBatchRequest -Requests $requests.ToArray() -SkipErrorCheck
         }
         catch
         {
@@ -1949,16 +1641,29 @@ class AADApplication : M365DSCResourceBase
             return
         }
 
-        $cache = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
+        $responsesById = @{}
         foreach ($response in $responses)
         {
-            $responseId = [System.String]$response.id
-            $separator = $responseId.LastIndexOf('|')
-            if ($separator -lt 0)
+            $responsesById[[System.String]$response.id] = $response
+        }
+
+        $cache = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
+        $failedApplicationKeys = @()
+        foreach ($request in $requests)
+        {
+            $applicationKey, $propertyName = $request.id.Split('|')
+            $response = $responsesById[$request.id]
+            $isPublishingRefused = $propertyName -eq 'onPremisesPublishing' -and $response.status -eq 403
+            if ($isPublishingRefused -and -not $this.ResourceCache['IsPublishingRefused'])
             {
-                continue
+                Write-Warning -Message "The OnPremisesPublishing settings of the applications are not exported. $($response.body.error.message)"
+                $this.ResourceCache['IsPublishingRefused'] = $true
             }
-            $applicationKey = $responseId.Substring(0, $separator)
+            if ($null -eq $response -or ($response.status -ge 400 -and $response.status -ne 404 -and -not $isPublishingRefused))
+            {
+                $failedApplicationKeys += $applicationKey
+            }
+
             $entry = $null
             if (-not $cache.TryGetValue($applicationKey, [ref] $entry))
             {
@@ -1966,10 +1671,16 @@ class AADApplication : M365DSCResourceBase
                 $cache[$applicationKey] = $entry
             }
             $entry.Add(@{
-                    id     = $responseId.Substring($separator + 1)
+                    id     = $propertyName
                     status = $response.status
                     body   = $response.body
                 })
+        }
+
+        # Get() reads these applications again and reports the error
+        foreach ($applicationKey in $failedApplicationKeys)
+        {
+            $null = $cache.Remove($applicationKey)
         }
         $this.ResourceCache['NavigationCache'] = $cache
     }
@@ -2055,12 +1766,12 @@ class AADApplication : M365DSCResourceBase
                 $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests.ToArray()
                 if (-not $resolvedOwnServicePrincipal)
                 {
-                    $appServicePrincipal = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'AppServicePrincipal' }).body.value
+                    $appServicePrincipal = ($batchResponses | Where-Object -Property id -EQ 'AppServicePrincipal').body.value | Select-Object -First 1
                 }
 
                 foreach ($pendingApiId in $pendingApiIds)
                 {
-                    $sourceApi = ($batchResponses | Where-Object -FilterScript { $_.id -eq "SourceAPI|$pendingApiId" }).body.value
+                    $sourceApi = ($batchResponses | Where-Object -Property id -EQ "SourceAPI|$pendingApiId").body.value
                     if ([System.String]::IsNullOrEmpty($sourceApi))
                     {
                         Write-Warning -Message "Could not find the Service Principal for API with AppId {$pendingApiId}. Using ResourceAppId as the identifier in the exported configuration."
@@ -2197,11 +1908,6 @@ class AADApplication : M365DSCResourceBase
             $i++
         }
 
-        if ($permissionResults.Count -eq 0)
-        {
-            return $null
-        }
-
         return $permissionResults
     }
 }
@@ -2238,6 +1944,16 @@ class MSFT_MicrosoftGraphauthenticationBehaviors
     [System.ComponentModel.Description('If false, allows the app to have extended access to Azure AD Graph until June 30, 2025 when Azure AD Graph is fully retired. For more information on Azure AD retirement updates, see June 2024 update on Azure AD Graph API retirement. Use ''Null'' to ensure the value is not configured.')]
     [ValidateSet('True', 'False', 'Null')]
     [System.String] $BlockAzureADGraphAccess
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Indicates whether Cross-Origin-Opener-Policy (COOP) headers are enforced on browser-based authentication responses for the application. Set to true to enable enforcement, false to temporarily suppress enforcement, or null to use the service default. Use ''Null'' to ensure the value is not configured.')]
+    [ValidateSet('True', 'False', 'Null')]
+    [System.String] $CoopEnforcement
+
+    [DscProperty()]
+    [System.ComponentModel.Description('If true, the maximum refresh token lifetime is unlimited. Every new refresh token issued from an older refresh token receives a fresh 90-day lifetime. If false, the maximum refresh token lifetime is 7 days. After 7 days from the issuance of the first refresh token, refresh tokens can no longer extend their lifetime through re-issuance because the original request timestamp is preserved. If this flag is not set, the default behavior depends on the type: For applications, the maximum lifetime of refresh tokens is unlimited. For Agent Identities, the maximum lifetime of refresh tokens is limited to 7 days. Use ''Null'' to ensure the value is not configured.')]
+    [ValidateSet('True', 'False', 'Null')]
+    [System.String] $ExtendRefreshTokenLifetime
 
     [DscProperty()]
     [System.ComponentModel.Description('If true, removes the email claim from tokens sent to an application when the email address''s domain can''t be verified. Use ''Null'' to ensure the value is not configured.')]
@@ -2454,6 +2170,34 @@ class MSFT_AADApplicationRequestSignatureVerification
     [System.ComponentModel.Description('Specifies which weak algorithms are allowed. The possible value is: rsaSha1.')]
     [ValidateSet('rsaSha1')]
     [System.String] $AllowedWeakAlgorithms
+}
+
+class MSFT_MicrosoftGraphParentalControlSettings
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the two-letter ISO country codes. Access to the application will be blocked for minors from the countries specified in this list.')]
+    [System.String[]] $CountriesBlockedForMinors
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the legal age group rule that applies to users of the app.')]
+    [ValidateSet('Allow', 'RequireConsentForPrivacyServices', 'RequireConsentForMinors', 'RequireConsentForKids', 'BlockMinors')]
+    [System.String] $LegalAgeGroupRule
+}
+
+class MSFT_MicrosoftGraphSignInAudienceRestrictions
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('The list of Entra tenant IDs where the application can be used as either a client application or a resource application (API). Applies only to the allowedTenantsAudience type.')]
+    [System.String[]] $AllowedTenantIds
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Whether the tenant where the application is registered is allowed. Currently, only true is supported.')]
+    [System.Nullable[System.Boolean]] $IsHomeTenantAllowed
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The type of the entity.')]
+    [ValidateSet('#microsoft.graph.allowedTenantsAudience', '#microsoft.graph.unrestrictedAudience')]
+    [System.String] $odataType
 }
 
 class MSFT_AADApplicationSpa

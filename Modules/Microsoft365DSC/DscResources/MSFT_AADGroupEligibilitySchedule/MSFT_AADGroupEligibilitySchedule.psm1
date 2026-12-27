@@ -90,7 +90,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Azure AD Group {$($this.GroupDisplayName)} Eligibility Schedule"
+        Write-Verbose -Message "Getting configuration of the Entra ID Group Eligibility Schedule with Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
         try
         {
@@ -126,7 +126,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                         -ErrorAction SilentlyContinue
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Group Eligibility Schedule with Id {$($this.Id)}. Attempting to find an Azure AD Group Eligibility Schedule for group {$($this.GroupDisplayName)} and principal {$($this.Principal)}."
+                    Write-Verbose -Message "Could not find the Entra ID Group Eligibility Schedule with Principal {$($this.Principal)} and GroupDisplayName {$($this.GroupDisplayName)}"
                     $schedules = Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule `
                         -All `
                         -Filter "GroupId eq '$($currentGroupId)'" `
@@ -138,7 +138,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Group Eligibility Schedule with {$($this.GroupDisplayName)}."
+                    Write-Verbose -Message "Could not find the Entra ID Group Eligibility Schedule with GroupDisplayName {$($this.GroupDisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -146,7 +146,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             {
                 $getValue = $this.ExportedInstance
             }
-            Write-Verbose -Message "An Azure AD Group Eligibility Schedule with Id {$($getValue.Id)} and DisplayName {$($this.GroupDisplayName)} was found"
+            Write-Verbose -Message "Found the Entra ID Group Eligibility Schedule with Id {$($getValue.Id)}, Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
             #region resource generator code
             $complexScheduleInfo = [ordered]@{}
@@ -250,7 +250,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose "PrincipalValue = $PrincipalValue"
+            Write-Verbose -Message "PrincipalValue = $PrincipalValue"
             $results = @{
                 #region resource generator code
                 AccessId         = $getValue.accessId
@@ -276,14 +276,13 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
 
     [void] Set()
     {
-        $PrincipalId = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Azure AD Group Eligibility Schedule for group {$($this.GroupId)} and DisplayName {$($this.GroupDisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Group Eligibility Schedule with Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -310,76 +309,17 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             Write-Warning -Message "The group eligibility schedule for principal {$($this.Principal)} in group {$($this.GroupDisplayName)} has a duration without a start date. It is created again each time it ends and the tenant no longer lists it. Set ScheduleInfo.StartDateTime to keep it ended."
         }
 
-        $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Group Eligibility Schedule for Group {$($this.GroupDisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Group Eligibility Schedule with Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
-            $createParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
-            $createParameters.Remove('Id') | Out-Null
-            $createParameters.Remove('PrincipalType') | Out-Null
-            $createParameters.Remove('Principal') | Out-Null
-            $createParameters.Remove('GroupDisplayName') | Out-Null
-            $createParameters.Add('Action', 'adminAssign')
-
-            $GroupFilter = "DisplayName eq '" + $this.GroupDisplayName + "'"
-            $groupIdValue = (Get-MgGroup -Filter $GroupFilter).Id
-            $createParameters.GroupId = $groupIdValue
-            if ([string]::IsNullOrEmpty($groupIdValue))
+            $createParameters = $this.GetRequestParameters('adminAssign')
+            if ([System.String]::IsNullOrEmpty($createParameters.GroupId))
             {
                 throw "Failed to lookup group $($this.GroupDisplayName)"
             }
-            if ($this.ScheduleInfo.Expiration.Type -eq 'noExpiration')
-            {
-                $p = Get-MgBetaPolicyRoleManagementPolicyAssignment -Filter $("scopeId eq '{0}' and scopeType eq 'Group' and RoleDefinitionId eq '{1}'" -f $groupIdValue, $this.accessid)
-                $unifiedRoleManagementPolicyId = $p.PolicyId
-                $unifiedRoleManagementPolicyRuleId = 'Expiration_Admin_Eligibility'
-                $isExpirationRequired = (Get-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $unifiedRoleManagementPolicyId -UnifiedRoleManagementPolicyRuleId $unifiedRoleManagementPolicyRuleId).isExpirationRequired
-                if ($isExpirationRequired)
-                {
-                    $params = @{
-                        '@odata.type'        = '#microsoft.graph.unifiedRoleManagementPolicyExpirationRule'
-                        id                   = 'Expiration_Admin_Eligibility'
-                        isExpirationRequired = $false
-                        target               = @{
-                            caller              = 'Admin'
-                            operations          = @('All')
-                            level               = 'Eligibility'
-                            inheritableSettings = @()
-                            enforcedSettings    = @()
-                        }
-                    }
-                    Update-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $unifiedRoleManagementPolicyId -UnifiedRoleManagementPolicyRuleId $unifiedRoleManagementPolicyRuleId -BodyParameter $params
-                }
-            }
-            elseif ($this.ScheduleInfo.Expiration.Type -match '^after')
-            {
-                $p = Get-MgBetaPolicyRoleManagementPolicyAssignment -Filter $("scopeId eq '{0}' and scopeType eq 'Group' and RoleDefinitionId eq '{1}'" -f $groupIdValue, $this.accessid)
-                $unifiedRoleManagementPolicyId = $p.PolicyId
-                $unifiedRoleManagementPolicyRuleId = 'Expiration_Admin_Eligibility'
-                $isExpirationRequired = (Get-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $unifiedRoleManagementPolicyId -UnifiedRoleManagementPolicyRuleId $unifiedRoleManagementPolicyRuleId).isExpirationRequired
-                if (-not $isExpirationRequired)
-                {
-                    $params = @{
-                        '@odata.type'        = '#microsoft.graph.unifiedRoleManagementPolicyExpirationRule'
-                        id                   = 'Expiration_Admin_Eligibility'
-                        isExpirationRequired = $true
-                        maximumDuration      = 'P365D'
-                        target               = @{
-                            caller              = 'Admin'
-                            operations          = @('All')
-                            level               = 'Eligibility'
-                            inheritableSettings = @()
-                            enforcedSettings    = @()
-                        }
-                    }
-                    Update-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $unifiedRoleManagementPolicyId -UnifiedRoleManagementPolicyRuleId $unifiedRoleManagementPolicyRuleId -BodyParameter $params
-                }
-            }
-
-            $PrincipalId = $this.GetPrincipalInstance().Id
-            $createParameters.Add('PrincipalId', $PrincipalId)
+            $this.UpdateExpirationRule($createParameters.GroupId)
+            $createParameters.PrincipalId = $this.GetPrincipalInstance().Id
 
             #region resource generator code
             Write-Verbose -Message "Creating the Azure AD Group Eligibility Schedule with parameters:`r`n$(ConvertTo-Json $createParameters -Depth 10)"
@@ -388,7 +328,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Group Eligibility Schedule with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Group Eligibility Schedule with Id {$($currentInstance.Id)}, Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
             $scheduledStart = $currentInstance.ScheduleInfo.StartDateTime
             $scheduledEnd = $currentInstance.ScheduleInfo.Expiration.EndDateTime
@@ -400,77 +340,9 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             {
                 $Action = 'adminUpdate'
             }
-            $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
-
-            $updateParameters.Remove('Id') | Out-Null
-            $updateParameters.Remove('PrincipalType') | Out-Null
-            $updateParameters.Remove('Principal') | Out-Null
-            $updateParameters.Remove('GroupDisplayName') | Out-Null
-            $updateParameters.Add('Action', $Action)
-
-            $GroupFilter = "DisplayName eq '" + $this.GroupDisplayName + "'"
-            $groupIdValue = (Get-MgGroup -Filter $GroupFilter).Id
-            if ($this.ScheduleInfo.Expiration.Type -eq 'noExpiration')
-            {
-                $p = Get-MgBetaPolicyRoleManagementPolicyAssignment -Filter $("scopeId eq '{0}' and scopeType eq 'Group' and RoleDefinitionId eq '{1}'" -f $groupIdValue, $this.accessid)
-                $unifiedRoleManagementPolicyId = $p.PolicyId
-                $unifiedRoleManagementPolicyRuleId = 'Expiration_Admin_Eligibility'
-                $isExpirationRequired = (Get-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $unifiedRoleManagementPolicyId -UnifiedRoleManagementPolicyRuleId $unifiedRoleManagementPolicyRuleId).isExpirationRequired
-                if ($isExpirationRequired)
-                {
-                    $params = @{
-                        '@odata.type'        = '#microsoft.graph.unifiedRoleManagementPolicyExpirationRule'
-                        id                   = 'Expiration_Admin_Eligibility'
-                        isExpirationRequired = $false
-                        target               = @{
-                            caller              = 'Admin'
-                            operations          = @(
-                                'All'
-                            )
-                            level               = 'Eligibility'
-                            inheritableSettings = @(
-                            )
-                            enforcedSettings    = @(
-                            )
-                        }
-                    }
-                    Write-Verbose -Message "Updating the expiration policy for the group {$($this.GroupDisplayName)} with:`r`n$(ConvertTo-Json $params -Depth 10)"
-                    Update-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $unifiedRoleManagementPolicyId -UnifiedRoleManagementPolicyRuleId $unifiedRoleManagementPolicyRuleId -BodyParameter $params
-                }
-            }
-            elseif ($this.ScheduleInfo.Expiration.Type -match '^after')
-            {
-                $p = Get-MgBetaPolicyRoleManagementPolicyAssignment -Filter $("scopeId eq '{0}' and scopeType eq 'Group' and RoleDefinitionId eq '{1}'" -f $groupIdValue, $this.accessid)
-                $unifiedRoleManagementPolicyId = $p.PolicyId
-                $unifiedRoleManagementPolicyRuleId = 'Expiration_Admin_Eligibility'
-                $isExpirationRequired = (Get-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $unifiedRoleManagementPolicyId -UnifiedRoleManagementPolicyRuleId $unifiedRoleManagementPolicyRuleId).isExpirationRequired
-                if (-not $isExpirationRequired)
-                {
-                    $params = @{
-                        '@odata.type'        = '#microsoft.graph.unifiedRoleManagementPolicyExpirationRule'
-                        id                   = 'Expiration_Admin_Eligibility'
-                        isExpirationRequired = $true
-                        maximumDuration      = 'P365D'
-                        target               = @{
-                            caller              = 'Admin'
-                            operations          = @(
-                                'All'
-                            )
-                            level               = 'Eligibility'
-                            inheritableSettings = @(
-                            )
-                            enforcedSettings    = @(
-                            )
-                        }
-                    }
-                    Write-Verbose -Message "Updating the expiration policy for the group {$($this.GroupDisplayName)}"
-                    Update-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $unifiedRoleManagementPolicyId -UnifiedRoleManagementPolicyRuleId $unifiedRoleManagementPolicyRuleId -BodyParameter $params
-                }
-            }
-            $updateParameters.groupId = $groupIdValue
-            $PrincipalId = $this.GetPrincipalInstance().Id
-
-            $updateParameters.Add('PrincipalId', $PrincipalId)
+            $updateParameters = $this.GetRequestParameters($Action)
+            $this.UpdateExpirationRule($updateParameters.GroupId)
+            $updateParameters.PrincipalId = $this.GetPrincipalInstance().Id
 
             #region resource generator code
             New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -BodyParameter $updateParameters
@@ -478,21 +350,10 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Group Eligibility Schedule with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Group Eligibility Schedule with Id {$($currentInstance.Id)}, Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
-            $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
-
-            $updateParameters.Remove('Id') | Out-Null
-            $updateParameters.Remove('PrincipalType') | Out-Null
-            $updateParameters.Remove('Principal') | Out-Null
-            $updateParameters.Remove('GroupDisplayName') | Out-Null
-            $updateParameters.Add('Action', 'adminRemove')
-
-            $GroupFilter = "DisplayName eq '" + $this.GroupDisplayName + "'"
-            $groupIdValue = (Get-MgGroup -Filter $GroupFilter).Id
-            $updateParameters.groupId = $groupIdValue
-            $PrincipalId = $this.GetPrincipalInstance().Id
-            $updateParameters.Add('PrincipalId', $PrincipalId)
+            $updateParameters = $this.GetRequestParameters('adminRemove')
+            $updateParameters.PrincipalId = $this.GetPrincipalInstance().Id
 
             #region resource generator code
             New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -BodyParameter $updateParameters
@@ -563,15 +424,15 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                 $null = $pimGroupIds.Add($pimGroup.Id)
             }
 
-            Write-Verbose 'Calling Get-MgGroup with Export Parameters'
+            Write-Verbose -Message 'Calling Get-MgGroup with Export Parameters'
             [array] $this.ResourceCache['exportedGroups'] = Get-MgGroup @ExportParameters
-            Write-Verbose "Got $($this.ResourceCache['exportedGroups'].Length) total unfiltered groups"
-            Write-Verbose 'Filtering all groups to PIM enabled'
+            Write-Verbose -Message "Got $($this.ResourceCache['exportedGroups'].Length) total unfiltered groups"
+            Write-Verbose -Message 'Filtering all groups to PIM enabled'
             $this.ResourceCache['exportedGroups'] = $this.ResourceCache['exportedGroups'] | Where-Object -FilterScript {
                 $pimGroupIds.Contains($_.Id) -and `
                     -not ($_.MailEnabled -and ($null -eq $_.GroupTypes -or $_.GroupTypes.Length -eq 0))
             }
-            Write-Verbose "Got $($this.ResourceCache['exportedGroups'].Length) PIM enabled groups"
+            Write-Verbose -Message "Got $($this.ResourceCache['exportedGroups'].Length) PIM enabled groups"
 
             $j = 1
             if ($this.ResourceCache['exportedGroups'].Length -eq 0)
@@ -599,16 +460,16 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                 }
             }
 
-            Write-Verbose 'Invoking Batch request'
+            Write-Verbose -Message 'Invoking Batch request'
             $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
 
             foreach ($group in $this.ResourceCache['exportedGroups'])
             {
-                Write-Verbose "Processing Group $($group.DisplayName), Id $($group.id)"
+                Write-Verbose -Message "Processing Group $($group.DisplayName), Id $($group.id)"
                 Write-M365DSCHost -Message "    |---[$j/$($this.ResourceCache['exportedGroups'].Length)] $($group.DisplayName)" -DeferWrite
                 #region resource generator code
                 $getValue = ($batchResponses | Where-Object { $_.id -eq $group.Id }).body.value
-                Write-Verbose "GetValue set for schedule Id $($getValue.Id)"
+                Write-Verbose -Message "GetValue set for schedule Id $($getValue.Id)"
 
                 $this.ResourceCache['CurrentGroup'] = $group
 
@@ -622,11 +483,11 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                 {
                     Write-M365DSCHost -Message "`r`n" -DeferWrite
                 }
-                Write-Verbose "Got $($getValue.count) schedules on group $($group.DisplayName)"
+                Write-Verbose -Message "Got $($getValue.count) schedules on group $($group.DisplayName)"
                 foreach ($config in $getValue)
                 {
-                    Write-Verbose "AccessId = $($config.accessId)"
-                    Write-Verbose "Id = $($config.Id)"
+                    Write-Verbose -Message "AccessId = $($config.accessId)"
+                    Write-Verbose -Message "Id = $($config.Id)"
                     if ($null -ne $Global:M365DSCExportResourceInstancesCount)
                     {
                         $Global:M365DSCExportResourceInstancesCount++
@@ -634,11 +495,11 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                     Write-M365DSCHost -Message "        |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
 
                     # Find the Principal Type
-                    Write-Verbose "Looking up ObjectId $($config.PrincipalId)"
+                    Write-Verbose -Message "Looking up ObjectId $($config.PrincipalId)"
                     $PrincipalInfo = Get-MgBetaDirectoryObjectById -Ids $config.PrincipalId -ErrorAction SilentlyContinue
                     $principalTypeValue = $PrincipalInfo['@odata.type'].Split('.')[2]
 
-                    Write-Verbose "Got PrincipalType $principalTypeValue back for ObjectID"
+                    Write-Verbose -Message "Got PrincipalType $principalTypeValue back for ObjectID"
                     $PrincipalValue = if ($principalTypeValue -eq 'user' )
                     {
                         $PrincipalInfo['userPrincipalName']
@@ -647,7 +508,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                     {
                         $PrincipalInfo['displayName']
                     }
-                    Write-Verbose "PrincipalValue for object is $PrincipalValue"
+                    Write-Verbose -Message "PrincipalValue for object is $PrincipalValue"
 
                     $params = @{
                         Id               = $config.Id
@@ -661,56 +522,14 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                     $this.ExportedInstance = $config
                     $Results = $this.GetForExport($Params)
 
-                    if ($null -ne $Results.ScheduleInfo)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'ScheduleInfo'
-                                CimInstanceName = 'MicrosoftGraphRequestSchedule'
-                                IsRequired      = $True
-                            }
-                            @{
-                                Name            = 'Expiration'
-                                CimInstanceName = 'MicrosoftGraphExpirationPattern'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'Recurrence'
-                                CimInstanceName = 'MicrosoftGraphPrivilegedAccessPatternedRecurrence'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'Pattern'
-                                CimInstanceName = 'MicrosoftGraphPrivilegedAccessRecurrencePattern'
-                                IsRequired      = $False
-                            }
-                            @{
-                                Name            = 'Range'
-                                CimInstanceName = 'MicrosoftGraphRecurrenceRange'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.ScheduleInfo `
-                            -CIMInstanceName 'MicrosoftGraphrequestSchedule' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.ScheduleInfo = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('ScheduleInfo') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('ScheduleInfo') `
+                        -NoEscape $complexProperties `
                         -RawResults $this.RawExportResults
 
                     [void]$dscContent.Append($currentDSCBlock)
@@ -746,7 +565,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
     {
         if ($this.PrincipalType -ne 'group')
         {
-            $user = Get-MgUser -Filter "UserPrincipalName eq '$($this.Principal)'" -ErrorAction SilentlyContinue
+            $user = Get-MgUser -Filter "UserPrincipalName eq '$($this.Principal -replace "'", "''")'" -ErrorAction SilentlyContinue
             if ($null -ne $user -or $this.PrincipalType -eq 'user')
             {
                 return $user
@@ -754,6 +573,58 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         }
 
         return Get-MgGroup -Filter "DisplayName eq '$($this.Principal -replace "'", "''")'" -ErrorAction SilentlyContinue
+    }
+
+    hidden [System.Collections.Hashtable] GetRequestParameters([System.String] $Action)
+    {
+        $parameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+        $parameters = Rename-M365DSCCimInstanceParameter -Properties $parameters
+        $parameters.Remove('Id')
+        $parameters.Remove('PrincipalType')
+        $parameters.Remove('Principal')
+        $parameters.Remove('GroupDisplayName')
+        $parameters.Add('Action', $Action)
+        $parameters.GroupId = (Get-MgGroup -Filter "DisplayName eq '$($this.GroupDisplayName)'").Id
+
+        return $parameters
+    }
+
+    hidden [void] UpdateExpirationRule([System.String] $GroupIdentity)
+    {
+        $expirationType = $this.ScheduleInfo.Expiration.Type
+        $expirationRequired = $expirationType -match '^after'
+        if ($expirationType -ne 'noExpiration' -and -not $expirationRequired)
+        {
+            return
+        }
+
+        $ruleId = 'Expiration_Admin_Eligibility'
+        $policyId = (Get-MgBetaPolicyRoleManagementPolicyAssignment -Filter "scopeId eq '$GroupIdentity' and scopeType eq 'Group' and RoleDefinitionId eq '$($this.AccessId)'").PolicyId
+        $isExpirationRequired = (Get-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $policyId -UnifiedRoleManagementPolicyRuleId $ruleId).isExpirationRequired
+        if ([System.Boolean]$isExpirationRequired -eq $expirationRequired)
+        {
+            return
+        }
+
+        $params = @{
+            '@odata.type'        = '#microsoft.graph.unifiedRoleManagementPolicyExpirationRule'
+            id                   = $ruleId
+            isExpirationRequired = $expirationRequired
+            target               = @{
+                caller              = 'Admin'
+                operations          = @('All')
+                level               = 'Eligibility'
+                inheritableSettings = @()
+                enforcedSettings    = @()
+            }
+        }
+        if ($expirationRequired)
+        {
+            $params.maximumDuration = 'P365D'
+        }
+
+        Write-Verbose -Message "Updating the expiration policy for the group {$($this.GroupDisplayName)} with:`r`n$(ConvertTo-Json $params -Depth 10)"
+        Update-MgBetaPolicyRoleManagementPolicyRule -UnifiedRoleManagementPolicyId $policyId -UnifiedRoleManagementPolicyRuleId $ruleId -BodyParameter $params
     }
 }
 

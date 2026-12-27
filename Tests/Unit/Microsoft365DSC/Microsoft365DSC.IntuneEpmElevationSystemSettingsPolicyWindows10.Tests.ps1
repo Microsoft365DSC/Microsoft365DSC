@@ -80,7 +80,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @()
             }
 
-            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -MockWith {
+            Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {
                 return Get-MgBetaDeviceManagementConfigurationPolicy
             }
 

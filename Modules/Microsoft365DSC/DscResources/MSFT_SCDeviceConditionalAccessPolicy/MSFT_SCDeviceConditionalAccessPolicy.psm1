@@ -61,7 +61,7 @@ class SCDeviceConditionalAccessPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Device Conditional Access Policy for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Purview Device Conditional Access Policy with Name {$($this.Name)}"
 
         try
         {
@@ -79,7 +79,7 @@ class SCDeviceConditionalAccessPolicy : M365DSCResourceBase
 
                 if ($null -eq $PolicyObject)
                 {
-                    Write-Verbose -Message "Device Conditional Access Policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Device Conditional Access Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -88,7 +88,7 @@ class SCDeviceConditionalAccessPolicy : M365DSCResourceBase
                 $PolicyObject = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing Device Conditional Access Policy $($this.Name)"
+            Write-Verbose -Message "Found the Purview Device Conditional Access Policy with Name {$($this.Name)}"
             $result = @{
                 Ensure  = 'Present'
                 Name    = $PolicyObject.Name
@@ -114,7 +114,7 @@ class SCDeviceConditionalAccessPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Device Conditional Access Policy for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Purview Device Conditional Access Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -124,20 +124,23 @@ class SCDeviceConditionalAccessPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Purview Device Conditional Access Policy with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             New-DeviceConditionalAccessPolicy @CreationParams
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Purview Device Conditional Access Policy with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $CreationParams.Remove('Name')
             $CreationParams.Add('Identity', $this.Name)
 
-            Write-Verbose "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
+            Write-Verbose -Message "Updating Policy with values: $(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
             Set-DeviceConditionalAccessPolicy @CreationParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentPolicy.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Purview Device Conditional Access Policy with Name {$($this.Name)}"
             # If the Policy exists and it shouldn't, simply remove it;
             Remove-DeviceConditionalAccessPolicy -Identity $this.Name -Confirm:$false
         }

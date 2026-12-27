@@ -13,6 +13,7 @@
                 @{ Name = 'Ensure'; CIMType = 'String'; Option = 'Write' }
                 @{ Name = 'Credential'; CIMType = 'PSCredential'; Option = 'Write' }
                 @{ Name = 'Items'; CIMType = 'MSFT_TestItem[]'; Option = 'Write' }
+                @{ Name = 'Rules'; CIMType = 'MSFT_TestRule[]'; Option = 'Write' }
                 @{ Name = 'Plain'; CIMType = 'MSFT_TestNoKeyItem[]'; Option = 'Write' }
                 @{ Name = 'Assignments'; CIMType = 'MSFT_IntuneTestPolicyAssignments[]'; Option = 'Write' }
                 @{ Name = 'Id'; CIMType = 'String'; Option = 'Write' }
@@ -34,6 +35,15 @@
                 @{ Name = 'Target'; CIMType = 'MSFT_TestTarget'; Option = 'Write' }
                 @{ Name = 'Targets'; CIMType = 'MSFT_TestTarget[]'; Option = 'Write' }
                 @{ Name = 'KeyedTargets'; CIMType = 'MSFT_TestKeyedTarget[]'; Option = 'Write' }
+                @{ Name = 'Rules'; CIMType = 'MSFT_TestRule[]'; Option = 'Write' }
+            )
+        }
+        @{
+            ClassName  = 'MSFT_TestRule'
+            Parameters = @(
+                @{ Name = 'Name'; CIMType = 'String'; Option = 'Required' }
+                @{ Name = 'Values'; CIMType = 'String[]'; Option = 'Required' }
+                @{ Name = 'Target'; CIMType = 'MSFT_TestTarget'; Option = 'Required' }
             )
         }
         @{
@@ -942,6 +952,87 @@ Describe 'ResourceComparer.Compare complex properties' {
         (Invoke-ResourceCompare -Desired $desired -Current $desired).TestResult | Should -BeTrue
     }
 
+    It 'Reports a drift in the mandatory <Label> of a paired <Level> element' -ForEach @(
+        @{ Label = 'array'; Level = 'top-level'; Values = @('b'); TargetType = 'user'; Property = 'Rules[0].Values' }
+        @{ Label = 'complex value'; Level = 'top-level'; Values = @('a'); TargetType = 'group'; Property = 'Rules[0].Target.TargetType' }
+        @{ Label = 'array'; Level = 'nested'; Values = @('b'); TargetType = 'user'; Property = 'Nesting.Rules[0].Values' }
+        @{ Label = 'complex value'; Level = 'nested'; Values = @('a'); TargetType = 'group'; Property = 'Nesting.Rules[0].Target.TargetType' }
+    ) {
+        $desired = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('a'); Target = @{ TargetType = 'user' } }) }
+        $current = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = $Values; Target = @{ TargetType = $TargetType } }) }
+        if ($Level -eq 'nested')
+        {
+            $desired = @{ Identity = 'a'; Nesting = @{ Rules = $desired.Rules } }
+            $current = @{ Identity = 'a'; Nesting = @{ Rules = $current.Rules } }
+        }
+
+        $result = Invoke-ResourceCompare -Desired $desired -Current $current
+
+        $result.TestResult | Should -BeFalse
+        $result.DriftInfo.Count | Should -Be 1
+        $result.DriftInfo[0].PropertyName | Should -Be $Property
+    }
+
+    It 'Reports a <Label> that is missing in the current nested value' -ForEach @(
+        @{ Label = 'string'; Value = 'group' }
+        @{ Label = 'switch that is on'; Value = $true }
+        @{ Label = 'array'; Value = @('a') }
+        @{ Label = 'complex value'; Value = @{ TargetType = 'group' } }
+    ) {
+        $desired = @{ Identity = 'a'; Nesting = @{ Name = 'one'; Extra = $Value } }
+        $current = @{ Identity = 'a'; Nesting = @{ Name = 'one' } }
+
+        $result = Invoke-ResourceCompare -Desired $desired -Current $current
+
+        $result.TestResult | Should -BeFalse
+        $result.DriftInfo.Count | Should -Be 1
+        $result.DriftInfo[0].PropertyName | Should -Be 'Nesting.Extra'
+    }
+
+    It 'Accepts a current nested value without odataType' {
+        $desired = @{ Identity = 'a'; Nesting = @{ Name = 'one'; odataType = '#microsoft.graph.appleAppListItem' } }
+        $current = @{ Identity = 'a'; Nesting = @{ Name = 'one' } }
+
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+    }
+
+    It 'Reports a different current odataType' {
+        $desired = @{ Identity = 'a'; Nesting = @{ Name = 'one'; odataType = '#microsoft.graph.singleUser' } }
+        $current = @{ Identity = 'a'; Nesting = @{ Name = 'one'; odataType = '#microsoft.graph.groupMembers' } }
+
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeFalse
+    }
+
+    It 'Accepts a missing current nested value for <Label>' -ForEach @(
+        @{ Label = 'null'; Value = $null }
+        @{ Label = 'an empty string'; Value = '' }
+        @{ Label = 'a switch that is off'; Value = $false }
+        @{ Label = 'an empty array'; Value = @() }
+        @{ Label = 'a complex value without values'; Value = @{ TargetType = ''; IsOn = $false } }
+    ) {
+        $desired = @{ Identity = 'a'; Nesting = @{ Name = 'one'; Extra = $Value } }
+        $current = @{ Identity = 'a'; Nesting = @{ Name = 'one' } }
+
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+    }
+
+    It 'Matches elements in any order when their keys do not tell them apart' {
+        $desired = @{ Identity = 'a'; Nesting = @{ KeyedTargets = @(@{ Id = '1'; Value = 'a' }, @{ Id = '1'; Value = 'b' }) } }
+        $current = @{ Identity = 'a'; Nesting = @{ KeyedTargets = @(@{ Id = '1'; Value = 'c' }, @{ Id = '1'; Value = 'a' }) } }
+        Get-DriftNames -Result (Invoke-ResourceCompare -Desired $desired -Current $current) | Should -Be @('Nesting.KeyedTargets[1].Value')
+        $current.Nesting.KeyedTargets[0].Value = 'b'
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+        $desired.Nesting.KeyedTargets = @(@{ Id = '1' }, @{ Id = '1'; Value = 'b' })
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+
+        $desired = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('a') }, @{ Name = 'one'; Values = @('b') }) }
+        $current = @{ Identity = 'a'; Rules = @(@{ Name = 'one'; Values = @('b') }, @{ Name = 'one'; Values = @('a') }) }
+
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
+        $current.Rules[1].Values = @('c')
+        (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeFalse
+    }
+
     It 'Reports the simple array drift text and delta' {
         $desired = @{ Identity = 'a'; Tags = @('x', 'y') }
         $current = @{ Identity = 'a'; Tags = @('x', 'z') }
@@ -1005,14 +1096,29 @@ Describe 'ResourceComparer.Compare Intune policy assignments' {
         (Invoke-ResourceCompare -Desired $desired -Current $current).TestResult | Should -BeTrue
     }
 
-    It 'Reports a filter drift with the desired filter type under CurrentValue' -Tag 'CurrentBehaviour' {
+    It 'Reports a drift of the filter, the type and the intent' {
         $desired = @{ Identity = 'a'; Assignments = @((New-Assignment -GroupId 'g1' -GroupDisplayName 'Group 1' -FilterType 'include' -FilterId 'f1')) }
         $current = @{ Identity = 'a'; Assignments = @((New-Assignment -GroupId 'g1' -GroupDisplayName 'Group 1' -FilterType 'exclude' -FilterId 'f1')) }
         $result = Invoke-ResourceCompare -Desired $desired -Current $current
 
         Get-DriftNames -Result $result | Should -Be @('Assignments[0].Filters')
-        $result.DriftInfo[0]['CurrentValue'] | Should -Be 'include'
-        $result.DriftInfo[0]['DesiredValue'] | Should -Be 'exclude'
+        $result.DriftInfo[0]['CurrentValue'] | Should -Be 'exclude'
+        $result.DriftInfo[0]['DesiredValue'] | Should -Be 'include'
+
+        $current.Assignments[0].dataType = '#microsoft.graph.exclusionGroupAssignmentTarget'
+        $result = Invoke-ResourceCompare -Desired $desired -Current $current
+        Get-DriftNames -Result $result | Should -Be @('Assignments[0].dataType')
+        $result.DriftInfo[0]['CurrentValue'] | Should -Be '#microsoft.graph.exclusionGroupAssignmentTarget'
+
+        $desired.Assignments[0].intent = 'required'
+        $current.Assignments[0].intent = 'available'
+        $result = Invoke-ResourceCompare -Desired $desired -Current $current
+        Get-DriftNames -Result $result | Should -Be @('Assignments[0].intent')
+        $result.DriftInfo[0]['CurrentValue'] | Should -Be 'available'
+
+        $desired.Assignments = @(@{ dataType = '#microsoft.graph.groupAssignmentTarget'; groupId = 'g2' })
+        $current.Assignments = @(@{ dataType = '#microsoft.graph.groupAssignmentTarget'; groupId = 'g1' })
+        Get-DriftNames -Result (Invoke-ResourceCompare -Desired $desired -Current $current) | Should -Be @('Assignments[0].groupId')
     }
 }
 
@@ -1234,8 +1340,8 @@ Describe 'ComplexObjectComparer.Compare drift shapes' {
         $result.Item1[0]['DeltaValue'] | Should -Be '<= b; => c'
     }
 
-    It 'Skips source keys that the target does not have and ignores extra target keys' {
-        (Invoke-ComplexCompare -Source @{ A = 1; B = 2 } -Target @{ A = 1 }).Item2 | Should -BeTrue
+    It 'Reports source keys that the target does not have and ignores extra target keys' {
+        (Invoke-ComplexCompare -Source @{ A = 1; B = 2 } -Target @{ A = 1 }).Item2 | Should -BeFalse
         (Invoke-ComplexCompare -Source @{ A = 1 } -Target @{ A = 1; C = 3 }).Item2 | Should -BeTrue
     }
 

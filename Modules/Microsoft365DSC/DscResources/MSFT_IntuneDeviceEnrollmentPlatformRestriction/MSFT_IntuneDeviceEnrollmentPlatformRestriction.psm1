@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
+class IntuneDeviceEnrollmentPlatformRestriction : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Id of the device enrollment platform restriction.')]
@@ -124,7 +124,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Enrollment Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -161,7 +161,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
 
                 if ($null -eq $config)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Enrollment Platform Restriction with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Enrollment Platform Restriction with Id {$($this.Id)}"
                     $config = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" `
                         -ErrorAction SilentlyContinue | Where-Object -FilterScript {
                             $_.'@odata.type' -in @('#microsoft.graph.deviceEnrollmentPlatformRestrictionConfiguration', '#microsoft.graph.deviceEnrollmentPlatformRestrictionsConfiguration') -and
@@ -170,7 +170,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
 
                     if ($null -eq $config)
                     {
-                        Write-Verbose -Message "Could not find an Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
+                        Write-Verbose -Message "Could not find the Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                 }
@@ -180,7 +180,7 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
                 $config = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Intune Device Enrollment Platform Restriction with Name {$($config.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id                                = $config.Id
                 DisplayName                       = $config.DisplayName
@@ -198,17 +198,8 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
                 $results.Remove('WindowsMobileRestriction') | Out-Null
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $config
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceEnrollmentConfigurationAssignment -DeviceEnrollmentConfigurationId $config.Id
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $config -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceEnrollmentConfigurationAssignment -DeviceEnrollmentConfigurationId $config.Id
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -251,54 +242,20 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
         }
 
         $boundParameters.Remove('Id') | Out-Null
-        $PriorityPresent = $false
-        if ($boundParameters.Keys.Contains('Priority'))
-        {
-            $PriorityPresent = $true
-            $boundParameters.Remove('Priority') | Out-Null
-        }
+        $boundParameters.Remove('Priority') | Out-Null
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-            $createParameters = $boundParameters
-            $createParameters.Remove('Assignments') | Out-Null
-
-            if ($createParameters.Keys.Contains('WindowsMobileRestriction'))
+            $createParameters = $this.GetPolicyParameters($boundParameters)
+            if ($this.DeviceEnrollmentConfigurationType -eq 'platformRestrictions')
             {
-                if ($this.WindowsMobileRestriction.platformBlocked -eq $false)
-                {
-                    Write-Verbose -Message 'Windows Mobile platform is deprecated and cannot be unblocked, reverting back to blocked'
-                    $this.WindowsMobileRestriction.platformBlocked = $true
-                }
-            }
-
-            $keys = (([Hashtable]$createParameters).Clone()).Keys
-            foreach ($key in $keys)
-            {
-                if ($null -ne $createParameters.$key -and $key -like '*Restriction')
-                {
-                    if ($this.DeviceEnrollmentConfigurationType -eq 'singlePlatformRestriction')
-                    {
-                        $keyName = 'platformRestriction'
-                        $createParameters.Add('platformType', ($key.Replace('Restriction', '')))
-                        $createParameters.Add($keyName, $createParameters.$key)
-                        $createParameters.Remove($key)
-                    }
-                }
-            }
-
-            $policyType = '#microsoft.graph.deviceEnrollmentPlatformRestrictionConfiguration'
-            if ($this.DeviceEnrollmentConfigurationType -eq 'platformRestrictions' )
-            {
-                $policyType = '#microsoft.graph.deviceEnrollmentPlatformRestrictionsConfiguration'
                 $createParameters.Add('deviceEnrollmentConfigurationType', 'limit')
             }
-            $createParameters.Add('@odata.type', $policyType)
 
             $policy = New-MgBetaDeviceManagementDeviceEnrollmentConfiguration `
-                -BodyParameter ([hashtable]$createParameters)
+                -BodyParameter $createParameters
 
             # Assignments from DefaultPolicy are not editable and will raise an alert
             if ($policy.Id -notlike '*_DefaultPlatformRestrictions')
@@ -310,56 +267,19 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
                     -Repository 'deviceManagement/deviceEnrollmentConfigurations' `
                     -RootIdentifier 'enrollmentConfigurationAssignments'
 
-                if ($PriorityPresent -and $this.Priority -ne $policy.Priority)
-                {
-                    $Uri = '/beta/deviceManagement/deviceEnrollmentConfigurations/{0}/setPriority' -f $policy.Id
-                    $Body = @{
-                        priority = $this.Priority
-                    }
-                    Invoke-M365DSCGraphRequest -Method POST -Uri $Uri -Body $Body
-                }
+                $this.UpdatePriority($policy.Id, $policy.Priority)
             }
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-            $updateParameters = $boundParameters
-            $updateParameters.Remove('Assignments') | Out-Null
-
-            if ($updateParameters.Keys.Contains('WindowsMobileRestriction'))
-            {
-                if ($this.WindowsMobileRestriction.platformBlocked -eq $false)
-                {
-                    Write-Verbose -Message 'Windows Mobile platform is deprecated and cannot be unblocked, reverting back to blocked'
-                    $this.WindowsMobileRestriction.platformBlocked = $true
-                }
-            }
-
-            $keys = (([Hashtable]$updateParameters).Clone()).Keys
-            foreach ($key in $keys)
-            {
-                if ($null -ne $updateParameters.$key -and $key -like '*Restriction')
-                {
-                    if ($this.DeviceEnrollmentConfigurationType -eq 'singlePlatformRestriction')
-                    {
-                        $keyName = 'platformRestriction'
-                        $updateParameters.Add($keyName, $updateParameters.$key)
-                        $updateParameters.Remove($key)
-                    }
-                }
-            }
-
-            $policyType = '#microsoft.graph.deviceEnrollmentPlatformRestrictionConfiguration'
-            if ($this.DeviceEnrollmentConfigurationType -eq 'platformRestrictions' )
-            {
-                $policyType = '#microsoft.graph.deviceEnrollmentPlatformRestrictionsConfiguration'
-            }
-            $updateParameters.Add('@odata.type', $policyType)
+            $updateParameters = $this.GetPolicyParameters($boundParameters)
+            $updateParameters.Remove('platformType')
 
             Update-MgBetaDeviceManagementDeviceEnrollmentConfiguration `
                 -DeviceEnrollmentConfigurationId $currentInstance.Id `
-                -BodyParameter ([hashtable]$updateParameters)
+                -BodyParameter $updateParameters
 
             # Assignments from DefaultPolicy are not editable and will raise an alert
             if ($currentInstance.Id -notlike '*_DefaultPlatformRestrictions')
@@ -374,19 +294,12 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
                         -RootIdentifier 'enrollmentConfigurationAssignments'
                 }
 
-                if ($PriorityPresent -and $this.Priority -ne $currentInstance.Priority)
-                {
-                    $Uri = '/beta/deviceManagement/deviceEnrollmentConfigurations/{0}/setPriority' -f $currentInstance.Id
-                    $Body = @{
-                        priority = $this.Priority
-                    }
-                    Invoke-M365DSCGraphRequest -Method POST -Uri $Uri -Body $Body
-                }
+                $this.UpdatePriority($currentInstance.Id, $currentInstance.Priority)
             }
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Enrollment Platform Restriction with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Enrollment Platform Restriction with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceEnrollmentConfiguration -DeviceEnrollmentConfigurationId $currentInstance.Id
         }
     }
@@ -396,231 +309,11 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$configs = Get-M365DSCExportCachedCollection -Collection 'deviceEnrollmentConfigurations' `
-                -ODataType @('microsoft.graph.deviceEnrollmentPlatformRestrictionsConfiguration', 'microsoft.graph.deviceEnrollmentPlatformRestrictionConfiguration') `
-                -Filter $this.Filter
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($configs.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $configs)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($configs.Count)] $($config.displayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.id
-                    DisplayName = $config.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.IosRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.IosRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.IosRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IosRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.WindowsRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.WindowsRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.WindowsRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.WindowsHomeSkuRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.WindowsHomeSkuRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.WindowsHomeSkuRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsHomeSkuRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.WindowsMobileRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.WindowsMobileRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.WindowsMobileRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsMobileRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.AndroidRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.AndroidRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.AndroidRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AndroidRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.AndroidForWorkRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.AndroidForWorkRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.AndroidForWorkRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AndroidForWorkRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.MacRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.MacRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.MacRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MacRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.MacOSRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.MacOSRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.MacOSRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MacOSRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.TvosRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.TvosRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.TvosRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('TvosRestriction') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.VisionOSRestriction)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ($Results.VisionOSRestriction) -CIMInstanceName DeviceEnrollmentPlatformRestriction
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.VisionOSRestriction = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('VisionOSRestriction') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'IosRestriction', 'WindowsRestriction', 'WindowsHomeSkuRestriction',
-                    'WindowsMobileRestriction', 'AndroidRestriction', 'AndroidForWorkRestriction',
-                    'MacRestriction', 'MacOSRestriction', 'TvosRestriction', 'VisionOSRestriction') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceEnrollmentConfigurations' `
+            -ODataType @('microsoft.graph.deviceEnrollmentPlatformRestrictionsConfiguration', 'microsoft.graph.deviceEnrollmentPlatformRestrictionConfiguration') `
+            -Filter $this.Filter
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
@@ -714,6 +407,50 @@ class IntuneDeviceEnrollmentPlatformRestriction : M365DSCResourceBase
         }
 
         return $results
+    }
+
+    hidden [System.Collections.Hashtable] GetPolicyParameters([System.Collections.Hashtable] $Parameters)
+    {
+        $Parameters.Remove('Assignments')
+
+        if ($Parameters.ContainsKey('WindowsMobileRestriction') -and $Parameters.WindowsMobileRestriction.platformBlocked -eq $false)
+        {
+            Write-Verbose -Message 'Windows Mobile platform is deprecated and cannot be unblocked, reverting back to blocked'
+            $Parameters.WindowsMobileRestriction.platformBlocked = $true
+        }
+
+        $policyType = '#microsoft.graph.deviceEnrollmentPlatformRestrictionConfiguration'
+        if ($this.DeviceEnrollmentConfigurationType -eq 'platformRestrictions')
+        {
+            $policyType = '#microsoft.graph.deviceEnrollmentPlatformRestrictionsConfiguration'
+        }
+        $Parameters.Add('@odata.type', $policyType)
+
+        if ($this.DeviceEnrollmentConfigurationType -eq 'singlePlatformRestriction')
+        {
+            foreach ($key in $Parameters.Clone().Keys)
+            {
+                if ($null -ne $Parameters.$key -and $key -like '*Restriction')
+                {
+                    $Parameters.Add('platformType', $key.Replace('Restriction', ''))
+                    $Parameters.Add('platformRestriction', $Parameters.$key)
+                    $Parameters.Remove($key)
+                }
+            }
+        }
+
+        return $Parameters
+    }
+
+    hidden [void] UpdatePriority([System.String] $PolicyId, [System.Object] $CurrentPriority)
+    {
+        if ($this.GetBoundParameters().ContainsKey('Priority') -and $this.Priority -ne $CurrentPriority)
+        {
+            $body = @{
+                priority = $this.Priority
+            }
+            Invoke-M365DSCGraphRequest -Method POST -Uri "/beta/deviceManagement/deviceEnrollmentConfigurations/$PolicyId/setPriority" -Body $body
+        }
     }
 }
 

@@ -374,7 +374,7 @@ function Export-M365DSCDiagnosticData
     )
     Write-Host 'Exporting logging information' -ForegroundColor Yellow
 
-    if ($IsWindows -and -not (Test-M365DSCCurrentUserIsAdministrator))
+    if (($PSVersionTable.PSEdition -ne 'Core' -or $IsWindows) -and -not (Test-M365DSCCurrentUserIsAdministrator))
     {
         throw 'You need to run this cmdlet with Administrator privileges!'
     }

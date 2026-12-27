@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceCompliancePolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The id of the Windows 10 device compliance policy.')]
@@ -229,7 +229,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Compliance Windows 10 Policy {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -255,57 +255,13 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
                 }
                 if ($null -eq $devicePolicy)
                 {
-                    Write-Verbose -Message "No Windows 10 Device Compliance Policy with displayName {$($this.DisplayName)} was found"
+                    Write-Verbose -Message "Could not find the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
             else
             {
                 $devicePolicy = $this.ExportedInstance
-            }
-
-            $complexValidOperatingSystemBuildRanges = @()
-            foreach ($currentValidOperatingSystemBuildRanges in $devicePolicy.validOperatingSystemBuildRanges)
-            {
-                $myValidOperatingSystemBuildRanges = [ordered]@{}
-                if ($null -ne $currentValidOperatingSystemBuildRanges.lowestVersion)
-                {
-                    $myValidOperatingSystemBuildRanges.Add('LowestVersion', $currentValidOperatingSystemBuildRanges.lowestVersion)
-                }
-                if ($null -ne $currentValidOperatingSystemBuildRanges.highestVersion)
-                {
-                    $myValidOperatingSystemBuildRanges.Add('HighestVersion', $currentValidOperatingSystemBuildRanges.highestVersion)
-                }
-                if ($null -ne $currentValidOperatingSystemBuildRanges.description)
-                {
-                    $myValidOperatingSystemBuildRanges.Add('Description', $currentValidOperatingSystemBuildRanges.description)
-                }
-                if ($myValidOperatingSystemBuildRanges.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexValidOperatingSystemBuildRanges += $myValidOperatingSystemBuildRanges
-                }
-            }
-
-            $complexWslDistributions = @()
-            foreach ($currentWslDistribution in $devicePolicy.wslDistributions)
-            {
-                $myWslDistribution = [ordered]@{}
-                if ($null -ne $currentWslDistribution.distribution)
-                {
-                    $myWslDistribution.Add('Distribution', $currentWslDistribution.distribution)
-                }
-                if ($null -ne $currentWslDistribution.minimumOSVersion)
-                {
-                    $myWslDistribution.Add('MinimumOSVersion', $currentWslDistribution.minimumOSVersion)
-                }
-                if ($null -ne $currentWslDistribution.maximumOSVersion)
-                {
-                    $myWslDistribution.Add('MaximumOSVersion', $currentWslDistribution.maximumOSVersion)
-                }
-                if ($myWslDistribution.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexWslDistributions += $myWslDistribution
-                }
             }
 
             $complexDeviceCompliancePolicyScript = [ordered]@{}
@@ -352,7 +308,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
                 $complexScheduledActionsForRule += $scheduledAction
             }
 
-            Write-Verbose -Message "Found Windows 10 Device Compliance Policy with displayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $results = @{
                 Id                                          = $devicePolicy.Id
                 DisplayName                                 = $devicePolicy.DisplayName
@@ -394,23 +350,13 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
                 TpmRequired                                 = $devicePolicy.tpmRequired
                 ScheduledActionsForRule                     = $complexScheduledActionsForRule
                 DeviceCompliancePolicyScript                = $complexDeviceCompliancePolicyScript
-                ValidOperatingSystemBuildRanges             = $complexValidOperatingSystemBuildRanges
-                WslDistributions                            = $complexWslDistributions
+                ValidOperatingSystemBuildRanges             = $this.GetComplexValue($devicePolicy, 'ValidOperatingSystemBuildRanges')
+                WslDistributions                            = $this.GetComplexValue($devicePolicy, 'WslDistributions')
                 Ensure                                      = 'Present'
             }
 
-            $returnAssignments = @()
-            $graphAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $devicePolicy
-            if ($null -eq $graphAssignments)
-            {
-                $graphAssignments = Get-MgBetaDeviceManagementDeviceCompliancePolicyAssignment -DeviceCompliancePolicyId $devicePolicy.Id
-            }
-            if ($graphAssignments.Count -gt 0)
-            {
-                [array]$graphAssignments = $graphAssignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -Instance $devicePolicy -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceCompliancePolicyAssignment -DeviceCompliancePolicyId $devicePolicy.Id
             }
             $results.Add('Assignments', $returnAssignments)
 
@@ -489,7 +435,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
             {
                 foreach ($group in $scheduledAction.NotificationMessageCCList)
                 {
-                    $groupObject = Get-MgGroup -All -Filter "displayName eq '$group'" -ErrorAction SilentlyContinue
+                    $groupObject = Get-MgGroup -All -Filter "displayName eq '$($group -replace "'", "''")'" -ErrorAction SilentlyContinue
                     if ($null -eq $groupObject)
                     {
                         throw "The referenced Intune Group with DisplayName {$group} was not found for NotificationMessageCCList"
@@ -527,7 +473,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentDeviceWindows10Policy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune Device Compliance Windows 10 Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.windows10CompliancePolicy')
@@ -544,7 +490,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentDeviceWindows10Policy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Intune Device Compliance Windows 10 Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Add('@odata.type', '#microsoft.graph.windows10CompliancePolicy')
@@ -565,7 +511,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentDeviceWindows10Policy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune Device Compliance Windows 10 Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Device Compliance Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementDeviceCompliancePolicy -DeviceCompliancePolicyId $currentDeviceWindows10Policy.Id
         }
     }
@@ -575,176 +521,19 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $strippedFilter = $null
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $strippedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $strippedFilter = $null
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $strippedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$configDeviceWindowsPolicies = Get-M365DSCExportCachedCollection -Collection 'deviceCompliancePolicies' `
-                -ODataType 'microsoft.graph.windows10CompliancePolicy' `
-                -Filter $strippedFilter
-            $configDeviceWindowsPolicies = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $configDeviceWindowsPolicies
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($configDeviceWindowsPolicies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($configDeviceWindowsPolicy in $configDeviceWindowsPolicies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($configDeviceWindowsPolicies.Count)] $($configDeviceWindowsPolicy.displayName)" -DeferWrite
-                $params = @{
-                    DisplayName = $configDeviceWindowsPolicy.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $configDeviceWindowsPolicy
-                $Results = $this.GetForExport($params)
-
-                if ($null -ne $Results.ValidOperatingSystemBuildRanges)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ValidOperatingSystemBuildRanges `
-                        -CIMInstanceName 'MicrosoftGraphOperatingSystemVersionRange' `
-                        -IsArray
-                    if (-not [string]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ValidOperatingSystemBuildRanges = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ValidOperatingSystemBuildRanges') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.WslDistributions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WslDistributions `
-                        -CIMInstanceName 'MicrosoftGraphWslDistributionConfiguration' `
-                        -IsArray
-                    if (-not [string]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WslDistributions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WslDistributions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DeviceCompliancePolicyScript)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceCompliancePolicyScript `
-                        -CIMInstanceName 'MicrosoftGraphDeviceCompliancePolicyScript'
-                    if (-not [string]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceCompliancePolicyScript = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceCompliancePolicyScript') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ScheduledActionsForRule)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ScheduledActionsForRule `
-                        -CIMInstanceName 'MicrosoftGraphDeviceComplianceScheduledActionsForRuleConfiguration' `
-                        -IsArray
-                    if (-not [string]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ScheduledActionsForRule = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScheduledActionsForRule') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Assignments'
-                            CimInstanceName = 'MSFT_DeviceManagementConfigurationPolicyAssignments'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName 'MSFT_DeviceManagementConfigurationPolicyAssignments' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('ValidOperatingSystemBuildRanges', 'WslDistributions', 'DeviceCompliancePolicyScript', 'ScheduledActionsForRule', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$configDeviceWindowsPolicies = Get-M365DSCExportCachedCollection -Collection 'deviceCompliancePolicies' `
+            -ODataType 'microsoft.graph.windows10CompliancePolicy' `
+            -Filter $strippedFilter
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $configDeviceWindowsPolicies
     }
 }
 

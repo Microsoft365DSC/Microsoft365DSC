@@ -374,6 +374,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     RoleDefinitionDisplayName                        = "Owner"
                     ScopeId                                          = "subscriptions/00000000-0000-0000-0000-000000000000"
                     ActiveAssigneeNotificationAdditionalRecipient    = @("foo@test.com")
+                    ActivationAuthContextId                          = "c1"
+                    ApprovaltoActivate                               = $false
+                    ExpireEligibleAssignment                         = "P90D"
+                    PermanentActiveAssignmentisExpirationRequired    = $false
                     SubscriptionId                                   = "00000000-0000-0000-0000-000000000000"
                     Credential                                       = $Credential;
                 }
@@ -384,6 +388,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Script:capturedPayload | Should -Not -BeNullOrEmpty
                 # Verify the email is serialized as a JSON array ["foo@test.com"], not a plain string
                 $Script:capturedPayload | Should -Match '"notificationRecipients":\s*\[\s*"foo@test\.com"\s*\]'
+
+                $rules = ($Script:capturedPayload | ConvertFrom-Json).properties.rules
+                ($rules | Where-Object -Property id -EQ 'Approval_EndUser_Assignment').setting.isApprovalRequired | Should -Be $false
+                $eligibilityRule = $rules | Where-Object -Property id -EQ 'Expiration_Admin_Eligibility'
+                $eligibilityRule.maximumDuration | Should -Be 'P90D'
+                $eligibilityRule.isExpirationRequired | Should -Be $true
+                ($rules | Where-Object -Property id -EQ 'Expiration_Admin_Assignment').isExpirationRequired | Should -Be $false
+                $authContextRule = $rules | Where-Object -Property id -EQ 'AuthenticationContext_EndUser_Assignment'
+                $authContextRule.claimValue | Should -Be 'c1'
+                $authContextRule.isEnabled | Should -Be $false
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleSettings' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleSettings' -Property $testParams).Get() } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
             }
         }
 

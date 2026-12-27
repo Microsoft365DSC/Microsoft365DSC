@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
+class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Primary key identifier of the Android Managed Store Account Enterprise Setting.')]
@@ -92,7 +92,7 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Management Android Google Play Enrollment with Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
 
         try
         {
@@ -115,7 +115,7 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
 
                 if (-not $specificSetting)
                 {
-                    Write-Verbose "No Android Managed Store Account Enterprise Setting found with Id $($this.Id)."
+                    Write-Verbose -Message "Could not find the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -134,6 +134,7 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
             $result = @{
                 Id                                              = $specificSetting.id
                 BindStatus                                      = $specificSetting.bindStatus
@@ -166,6 +167,8 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
+
         Write-Verbose -Message "WARNING: This resource is currently read-only. This means you can use it to monitor for drifts, but it can't automate any configuration changes. The APIs associated with the binding process are owned by Google."
     }
 
@@ -174,73 +177,17 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-MgBetaDeviceManagementAndroidManagedStoreAccountEnterpriseSetting `
+            -ErrorAction Stop
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $getValue = Get-MgBetaDeviceManagementAndroidManagedStoreAccountEnterpriseSetting `
-                -ErrorAction Stop
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-
-                $params = @{
-                    Id     = $config.Id
-                    Ensure = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id     = $Instance.Id
+            Ensure = 'Present'
         }
     }
 }

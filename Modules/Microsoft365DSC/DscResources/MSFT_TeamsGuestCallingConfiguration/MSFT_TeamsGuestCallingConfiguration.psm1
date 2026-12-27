@@ -53,7 +53,7 @@ class TeamsGuestCallingConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Guest Calling'
+        Write-Verbose -Message 'Getting configuration of the Teams Guest Calling Configuration'
 
         try
         {
@@ -68,6 +68,7 @@ class TeamsGuestCallingConfiguration : M365DSCResourceBase
 
             $config = Get-CsTeamsGuestCallingConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Guest Calling Configuration'
             $result = @{
                 AllowPrivateCalling = $config.AllowPrivateCalling
                 IsSingleInstance    = 'Yes'
@@ -90,7 +91,7 @@ class TeamsGuestCallingConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Guest Calling'
+        Write-Verbose -Message 'Setting configuration of the Teams Guest Calling Configuration'
 
         Confirm-M365DSCDependencies
 

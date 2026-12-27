@@ -69,7 +69,7 @@ class EXOAddressBookPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Address Book Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Address Book Policy with Name {$($this.Name)}"
 
         try
         {
@@ -88,7 +88,7 @@ class EXOAddressBookPolicy : M365DSCResourceBase
 
                 if ($null -eq $AddressBookPolicy)
                 {
-                    Write-Verbose -Message "Address Book Policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Address Book Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -97,7 +97,7 @@ class EXOAddressBookPolicy : M365DSCResourceBase
                 $AddressBookPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Address Book Policy $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Address Book Policy with Name {$($this.Name)}"
             $result = @{
                 Name               = $AddressBookPolicy.Name
                 AddressLists       = [System.String[]]$AddressBookPolicy.AddressLists
@@ -125,7 +125,7 @@ class EXOAddressBookPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Address Book Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Address Book Policy with Name {$($this.Name)}"
 
         $currentAddressBookPolicyConfig = $this.Get().ToHashtable()
 
@@ -156,7 +156,7 @@ class EXOAddressBookPolicy : M365DSCResourceBase
         # CASE: Address Book Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentAddressBookPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Address Book Policy '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Address Book Policy with Name {$($this.Name)}"
             # Create Address Book Policy
             New-AddressBookPolicy @NewAddressBookPolicyParams
 
@@ -164,13 +164,13 @@ class EXOAddressBookPolicy : M365DSCResourceBase
         # CASE: Address Book Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentAddressBookPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Address Book Policy '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Address Book Policy with Name {$($this.Name)}"
             Remove-AddressBookPolicy -Identity $this.Name -Confirm:$false
         }
         # CASE: Address Book Policy exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentAddressBookPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Address Book Policy '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Address Book Policy with Name {$($this.Name)}"
             Write-Verbose -Message "Setting Address Book Policy $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetAddressBookPolicyParams)"
             Set-AddressBookPolicy @SetAddressBookPolicyParams
         }

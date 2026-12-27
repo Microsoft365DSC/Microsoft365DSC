@@ -21,6 +21,27 @@
     ]
   },
   "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [],
+        "update": []
+      },
+      "application": {
+        "read": [
+          {
+            "name": "User.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ]
+      }
+    },
     "Office 365 Exchange Online": {
       "application": {
         "read": [

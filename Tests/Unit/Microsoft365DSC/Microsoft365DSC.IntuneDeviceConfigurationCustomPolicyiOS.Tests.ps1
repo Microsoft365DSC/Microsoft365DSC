@@ -30,6 +30,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return 'Credentials'
             }
 
+            Invoke-Command -ScriptBlock $Global:DscHelper.InitializeRoleScopeTagCache
+
             Mock -CommandName Update-MgBetaDeviceManagementDeviceConfiguration -MockWith {
             }
 
@@ -50,6 +52,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Payload         = 'PHJvb3Q+PC9yb290Pg=='
                     PayloadFileName = 'simple.xml'
                     PayloadName     = 'Test IntuneDeviceConfigurationCustomPolicyiOS'
+                    RoleScopeTagIds = @('0')
                     '@odata.type'   = '#microsoft.graph.iosCustomConfiguration'
                 }
             }
@@ -135,6 +138,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Payload         = 'PHJvb3Q+PC9yb290Pg=='
                     PayloadFileName = 'simple.xml'
                     PayloadName     = 'Test IntuneDeviceConfigurationCustomPolicyiOS'
+                    RoleScopeTagIds = @('0')
                     Ensure          = 'Present'
                     Credential      = $Credential
                 }

@@ -266,7 +266,7 @@ class EXOGroupSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Office 365 Group Settings for $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Group Settings with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -294,7 +294,7 @@ class EXOGroupSettings : M365DSCResourceBase
 
                 if ($null -eq $group)
                 {
-                    Write-Verbose -Message "The specified group {$($this.DisplayName)} doesn't exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Group Settings with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -369,6 +369,7 @@ class EXOGroupSettings : M365DSCResourceBase
                 $RejectMessagesFromSendersOrMembersValue = @()
             }
 
+            Write-Verbose -Message "Found the Exchange Online Group Settings with DisplayName {$($this.DisplayName)}"
             $result = @{
                 DisplayName                            = $this.DisplayName
                 Id                                     = $group.Id
@@ -442,7 +443,7 @@ class EXOGroupSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Office 365 group Settings for $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Group Settings with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 

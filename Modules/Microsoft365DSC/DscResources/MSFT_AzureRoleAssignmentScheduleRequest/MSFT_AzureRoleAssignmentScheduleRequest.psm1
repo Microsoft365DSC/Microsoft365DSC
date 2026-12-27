@@ -95,7 +95,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Role Assignment Schedule Request"
+        Write-Verbose -Message "Getting configuration of the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         try
         {
@@ -243,7 +243,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                             }
                             if ($requests.Count -eq 0)
                             {
-                                Write-Verbose -Message "No schedules found for custom role definition"
+                                Write-Verbose -Message "Could not find the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
                                 return $this.AsResult($nullResult)
                             }
                         }
@@ -295,6 +295,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                 $principalTypeValue = $schedule.PrincipalType
             }
 
+            Write-Verbose -Message "Found the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $results = @{
                 Principal        = $PrincipalValue
                 PrincipalType    = $principalTypeValue
@@ -324,6 +325,8 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         Confirm-M365DSCDependencies
 
@@ -399,21 +402,21 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
         {
             $instanceParams.Add('RequestType', 'AdminAssign')
             $instanceParams.Add('Justification', 'AdminAssign by Microsoft365DSC')
-            Write-Verbose -Message "Creating a Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Creating the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             New-AzRoleAssignmentScheduleRequest @instanceParams
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             $instanceParams.Add('RequestType', 'AdminUpdate')
             $instanceParams.Add('Justification', 'AdminUpdate by Microsoft365DSC')
-            Write-Verbose -Message "Updating the Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Updating the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             New-AzRoleAssignmentScheduleRequest @instanceParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             $instanceParams.Add('RequestType', 'AdminRemove')
             $instanceParams.Add('Justification', 'AdminRemove by Microsoft365DSC')
-            Write-Verbose -Message "Removing the Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Removing the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             New-AzRoleAssignmentScheduleRequest @instanceParams
         }
     }
@@ -482,9 +485,10 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                     }
                 }
 
-                $response = Invoke-AzRestMethod -Path "$SubScope/resourcegroups?api-version=2021-04-01" -Method GET -ErrorAction SilentlyContinue
-                while ($null -ne $response -and $response.StatusCode -eq 200)
+                $response = Invoke-AzRestMethod -Path "$SubScope/resourcegroups?api-version=2021-04-01" -Method GET
+                while ($null -ne $response)
                 {
+                    Assert-M365DSCAzureResponse -Response $response -Operation "Reading the resource groups of subscription {$($Subscription.Id)}"
                     $page = ConvertFrom-Json -InputObject $response.Content
                     foreach ($ResourceGroup in $page.value)
                     {
@@ -501,7 +505,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                     $response = $null
                     if (-not [System.String]::IsNullOrEmpty($page.nextLink))
                     {
-                        $response = Invoke-AzRestMethod -Uri $page.nextLink -Method GET -ErrorAction SilentlyContinue
+                        $response = Invoke-AzRestMethod -Uri $page.nextLink -Method GET
                     }
                 }
             }
@@ -535,8 +539,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $request.Name
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($request.Name)" -DeferWrite
 
                 # Find the Principal Type
                 $requestPrincipalType = $request.PrincipalType
@@ -602,55 +605,13 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                 $this.ExportedInstance = $request
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ScheduleInfo)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ScheduleInfo'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestSchedule'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'expiration'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestScheduleExpiration'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'recurrence'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestScheduleRecurrence'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'pattern'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestScheduleRecurrencePattern'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'range'
-                            CimInstanceName = 'MSFT_AzureRoleAssignmentScheduleRequestScheduleRecurrenceRange'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ScheduleInfo `
-                        -CIMInstanceName 'MSFT_AzureRoleAssignmentScheduleRequestSchedule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-Not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ScheduleInfo = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScheduleInfo') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ScheduleInfo')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -662,8 +623,8 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like '*The tenant needs an AAD Premium*' -or `
-                    $_.ErrorDetails.Message -like '*[AadPremiumLicenseRequired]*')
+            $errorMessage = "$($_.Exception.Message) $($_.ErrorDetails.Message)"
+            if ($errorMessage -like '*The tenant needs an AAD Premium*' -or $errorMessage -like '*AadPremiumLicenseRequired*')
             {
                 Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component."
                 $this.SkipExport($_)
@@ -681,7 +642,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('Justification', 'SubscriptionId')
+            ExcludedProperties = @('Justification', 'recurrence', 'SubscriptionId')
             CompareRules       = @(
                 @{ Type = 'IgnoreWhenPast'; Path = 'ScheduleInfo.StartDateTime' }
             )

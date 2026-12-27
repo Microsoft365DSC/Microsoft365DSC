@@ -41,7 +41,6 @@ Configuration Example
             IsWheelChairAccessible = $True;
             Label                  = "Hood";
             MTREnabled             = $False;
-            ParentType             = "None";
             Phone                  = "555-555-5555";
             PostalCode             = "98052";
             State                  = "WA";

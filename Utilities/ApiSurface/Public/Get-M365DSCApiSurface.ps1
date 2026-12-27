@@ -81,10 +81,10 @@ function Get-M365DSCApiSurface
     (
         [Parameter()]
         [ValidateSet('MicrosoftGraph', 'Intune', 'ExchangeOnline', 'SecurityComplianceCenter',
-            'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure')]
+            'MicrosoftPlaces', 'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure')]
         [System.String[]]
         $Workload = @('MicrosoftGraph', 'Intune', 'ExchangeOnline', 'SecurityComplianceCenter',
-            'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure'),
+            'MicrosoftPlaces', 'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure'),
 
         [Parameter()]
         [switch]
@@ -240,8 +240,8 @@ function Get-M365DSCApiSurface
         $overrides = $graphCmdlets.Overrides
     }
 
-    $graphCmdletNames = [System.String[]] @($cmdlets.Keys)
-    $workloadModules = @('MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure', 'ExchangeOnline', 'SecurityComplianceCenter') |
+    $graphCmdletNames = @($cmdlets.Keys)
+    $workloadModules = @('MicrosoftPlaces', 'MicrosoftTeams', 'PnP', 'PowerPlatforms', 'Azure', 'ExchangeOnline', 'SecurityComplianceCenter') |
         Where-Object -FilterScript { $_ -in $Workload }
 
     $missingCmdlets = @()
@@ -289,7 +289,7 @@ function Get-M365DSCApiSurface
                 -GraphCmdletName $graphCmdletNames `
                 -ModuleVersion $dependency.PinnedVersion `
                 -ConnectedModule $connected `
-                -IncludeModule ([System.String[]] $connectTimeModules)
+                -IncludeModule $connectTimeModules
 
             $missingCmdlets = @($connectedCmdlets.MissingCmdlets)
 
@@ -373,9 +373,9 @@ function Get-M365DSCApiSurface
             tenantConnected   = ($connected.Count -gt 0)
             tenantError       = $tenantError
             workloads         = @(Get-M365DSCOrderedName -Value $Workload)
-            skippedWorkloads  = @(Get-M365DSCOrderedName -Value ([System.String[]] $skippedWorkloads))
-            skippedModules    = @(Get-M365DSCOrderedName -Value ([System.String[]] $skippedModules))
-            missingCmdlets    = @(Get-M365DSCOrderedName -Value ([System.String[]] $missingCmdlets))
+            skippedWorkloads  = @(Get-M365DSCOrderedName -Value $skippedWorkloads)
+            skippedModules    = @(Get-M365DSCOrderedName -Value $skippedModules)
+            missingCmdlets    = @(Get-M365DSCOrderedName -Value $missingCmdlets)
             graphTypeCoverage = $typeCoverage
         }
         dependencies    = $dependency.Dependencies

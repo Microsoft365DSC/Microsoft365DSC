@@ -73,7 +73,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD VerifiedId Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Verified ID Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
         try
         {
@@ -96,7 +96,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             else
             {
                 $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-                $response = $this.InvokeVerifiedIdWebRequest($uri, 'GET')
+                $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
                 $instances = $response.value
             }
             if ($null -eq $instances)
@@ -104,12 +104,13 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
-            $instance = $this.GetVerifiedIdAuthorityObject(($instances | Where-Object -FilterScript { $_.didModel.linkedDomainUrls[0] -eq $this.LinkedDomainUrl }))
+            $instance = Get-M365DSCVerifiedIdAuthorityValue -Authority ($instances | Where-Object -FilterScript { $_.didModel.linkedDomainUrls[0] -eq $this.LinkedDomainUrl })
             if ($null -eq $instance)
             {
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Entra ID Verified ID Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
             $results = @{
                 Id               = $instance.Id
                 Name             = $instance.Name
@@ -137,6 +138,8 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Entra ID Verified ID Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -149,7 +152,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an VerifiedId Authority with Name {$($this.Name)} and Id $($currentInstance.Id)"
+            Write-Verbose -Message "Creating the Entra ID Verified ID Authority with LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
             $body = @{
                 name             = $this.Name
@@ -165,24 +168,24 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             Write-Verbose -Message "Creating VerifiedId Authority with body $($body | ConvertTo-Json -Depth 5)"
 
             $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-            $null = $this.InvokeVerifiedIdWebRequest($uri, 'POST', $body)
+            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'POST' -Body $body
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating an VerifiedId Authority with Name {$($this.Name)} and Id $($currentInstance.Id)"
+            Write-Verbose -Message "Updating the Entra ID Verified ID Authority with Id {$($currentInstance.Id)} and LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
             Write-Warning -Message 'You can only update Name of the VerifiedId Authority, if you want to update other properties, please delete and recreate the VerifiedId Authority.'
             $body = @{
                 name = $this.Name
             }
-            $null = $this.InvokeVerifiedIdWebRequest($uri, 'PATCH', $body)
+            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'PATCH' -Body $body
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing VerifiedId Authority with Name {$($this.Name)} and Id $($currentInstance.Id)"
+            Write-Verbose -Message "Removing the Entra ID Verified ID Authority with Id {$($currentInstance.Id)} and LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
             $uri = 'https://verifiedid.did.msidentity.com/beta/verifiableCredentials/authorities/' + $currentInstance.Id
-            $null = $this.InvokeVerifiedIdWebRequest($uri, 'DELETE')
+            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'DELETE'
         }
     }
 
@@ -211,7 +214,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
             $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-            $response = $this.InvokeVerifiedIdWebRequest($uri, 'GET')
+            $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
             [array] $this.ResourceCache['exportedInstances'] = $response.value
 
             foreach ($authority in $this.ResourceCache['exportedInstances'])
@@ -229,36 +232,14 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
                 if ($Results.Ensure -eq 'Present')
                 {
 
-                    if ($null -ne $Results.KeyVaultMetadata)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'KeyVaultMetadata'
-                                CimInstanceName = 'AADVerifiedIdAuthorityKeyVaultMetadata'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.KeyVaultMetadata `
-                            -CIMInstanceName 'AADVerifiedIdAuthorityKeyVaultMetadata' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.KeyVaultMetadata = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('KeyVaultMetadata') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('KeyVaultMetadata')
+                        -NoEscape $complexProperties
 
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -275,65 +256,6 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetVerifiedIdAuthorityObject([System.Object] $Authority)
-    {
-        if ($null -eq $Authority)
-        {
-            return $null
-        }
-
-        Write-Verbose -Message "Retrieving values for authority {$($Authority.didModel.linkedDomainUrls[0])}"
-        $did = ($Authority.didModel.did -split ':')[1]
-        $values = @{
-            Id              = $Authority.Id
-            Name            = $Authority.Name
-            LinkedDomainUrl = $Authority.didModel.linkedDomainUrls[0]
-            DidMethod       = $did
-        }
-        if ($null -ne $Authority.KeyVaultMetadata)
-        {
-            $keyVaultMetadataValue = @{
-                SubscriptionId = $Authority.KeyVaultMetadata.SubscriptionId
-                ResourceGroup  = $Authority.KeyVaultMetadata.ResourceGroup
-                ResourceName   = $Authority.KeyVaultMetadata.ResourceName
-                ResourceUrl    = $Authority.KeyVaultMetadata.ResourceUrl
-            }
-
-            $values.Add('KeyVaultMetadata', $keyVaultMetadataValue)
-        }
-        return $values
-    }
-
-    hidden [System.Object] InvokeVerifiedIdWebRequest([System.String] $Uri, [System.String] $Method)
-    {
-        return $this.InvokeVerifiedIdWebRequest($Uri, $Method, $null)
-    }
-
-    hidden [System.Object] InvokeVerifiedIdWebRequest([System.String] $Uri, [System.String] $Method, [System.Collections.Hashtable] $Body)
-    {
-        $headers = @{
-            Authorization  = (Get-MSCloudLoginConnectionProfile -Workload AdminAPI).AccessToken
-            'Content-Type' = 'application/json'
-        }
-
-        if ($Method -eq 'PATCH' -or $Method -eq 'POST')
-        {
-            $BodyJson = $Body | ConvertTo-Json
-            $response = Invoke-WebRequest -Method $Method -Uri $Uri -Headers $headers -Body $BodyJson -UseBasicParsing
-        }
-        else
-        {
-            $response = Invoke-WebRequest -Method $Method -Uri $Uri -Headers $headers -UseBasicParsing
-        }
-
-        if ($Method -eq 'DELETE')
-        {
-            return $null
-        }
-        $result = ConvertFrom-Json $response.Content
-        return $result
     }
 }
 

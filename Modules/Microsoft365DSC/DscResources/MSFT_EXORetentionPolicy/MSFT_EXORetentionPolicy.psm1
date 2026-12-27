@@ -75,7 +75,7 @@ class EXORetentionPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Retention Policy configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Retention Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -93,7 +93,7 @@ class EXORetentionPolicy : M365DSCResourceBase
                 $instance = Get-RetentionPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Retention Policy $($this.Identity) not found"
+                    Write-Verbose -Message "Could not find the Exchange Online Retention Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -102,7 +102,7 @@ class EXORetentionPolicy : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Retention Policy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Retention Policy with Identity {$($this.Identity)}"
 
             $results = @{
                 Ensure                      = 'Present'
@@ -131,7 +131,7 @@ class EXORetentionPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Retention Policy configuration for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Retention Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -144,18 +144,21 @@ class EXORetentionPolicy : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Exchange Online Retention Policy with Identity {$($this.Identity)}"
             $setParameters.Remove('Identity')
             New-RetentionPolicy @SetParameters
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online Retention Policy with Identity {$($this.Identity)}"
             Set-RetentionPolicy @SetParameters -Force
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Remove-RetentionPolicy -Identity $this.Identity -Force
+            Write-Verbose -Message "Removing the Exchange Online Retention Policy with Identity {$($this.Identity)}"
+            Remove-RetentionPolicy -Identity $this.Identity -Force -Confirm:$false
         }
     }
 
@@ -195,8 +198,7 @@ class EXORetentionPolicy : M365DSCResourceBase
             }
             foreach ($config in $retentionPolicies)
             {
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($retentionPolicies.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($retentionPolicies.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity
                 }

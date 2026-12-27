@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsManagedGooglePlayApp : M365DSCResourceBase
+class IntuneMobileAppsManagedGooglePlayApp : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The admin provided or imported title of the app.')]
@@ -75,7 +75,7 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Mobile Apps Managed Google Play App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Managed Google Play App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -96,12 +96,12 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Mobile Apps Managed Google Play App with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Managed Google Play App with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -115,18 +115,18 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Mobile Apps Managed Google Play App with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Managed Google Play App with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
 
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'assignments'
             }
             else
             {
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'assignments'
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Mobile Apps Managed Google Play App with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Mobile Apps Managed Google Play App with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -137,12 +137,8 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCResourceBase
                 Ensure          = 'Present'
                 #endregion
             }
-            $assignmentsValues = Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                [array]$assignmentsValues = $assignmentsValues | Where-Object -Property source -EQ 'direct'
-                $assignmentResult += ConvertFrom-IntuneMobileAppAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -182,7 +178,7 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Mobile Apps Managed Google Play App with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Mobile Apps Managed Google Play App with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
@@ -264,7 +260,7 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Mobile Apps Managed Google Play App with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Mobile Apps Managed Google Play App with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementMobileApp -MobileAppId $currentInstance.Id
             #endregion
@@ -276,110 +272,22 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.androidManagedStoreApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop | Where-Object -Property isSystemApp -EQ $false
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "isof('microsoft.graph.androidManagedStoreApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceAppManagementMobileApp `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop | Where-Object -Property isSystemApp -EQ $false
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    PackageId   = $config.packageId
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AssignmentSettings'
-                            CIMInstanceName = 'DeviceManagementManagedGooglePlayMobileAppAssignmentSettings'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName DeviceManagementManagedGooglePlayMobileAppAssignment `
-                        -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id          = $Instance.Id
+            DisplayName = $Instance.DisplayName
+            PackageId   = $Instance.packageId
+            Ensure      = 'Present'
         }
     }
 

@@ -27,8 +27,9 @@ Configuration Example
         AADAuthenticationMethodPolicyX509 "AADAuthenticationMethodPolicyX509-Example"
         {
             AuthenticationModeConfiguration = MSFT_MicrosoftGraphx509CertificateAuthenticationModeConfiguration{
-                X509CertificateAuthenticationDefaultMode = 'x509CertificateSingleFactor'
-                Rules                                    = @()
+                X509CertificateAuthenticationDefaultMode    = 'x509CertificateSingleFactor'
+                X509CertificateDefaultRequiredAffinityLevel = 'low'
+                Rules                                       = @()
             };
             CertificateAuthorityScopes      = @(
                 MSFT_MicrosoftGraphx509CertificateAuthorityScope{

@@ -61,7 +61,7 @@ class SPOUserProfileProperty : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting SPO Profile Properties for user {$($this.UserName)}"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online User Profile Property with UserName {$($this.UserName)}"
 
         try
         {
@@ -91,7 +91,6 @@ class SPOUserProfileProperty : M365DSCResourceBase
             $currentProperties.Remove('DirectReports') | Out-Null
             $currentProperties.Remove('DisplayName') | Out-Null
             $currentProperties.Remove('Email') | Out-Null
-            $currentProperties.Remove('DirectReports') | Out-Null
             $currentProperties.Remove('ExtendedManagers') | Out-Null
             $currentProperties.Remove('ExtendedReports') | Out-Null
             $currentProperties.Remove('IsFollowed') | Out-Null
@@ -112,6 +111,7 @@ class SPOUserProfileProperty : M365DSCResourceBase
                 $propertiesValue += $convertedProperty
             }
 
+            Write-Verbose -Message "Found the SharePoint Online User Profile Property with UserName {$($this.UserName)}"
             $result = @{
                 UserName   = $this.UserName
                 Properties = $propertiesValue
@@ -136,26 +136,37 @@ class SPOUserProfileProperty : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Profile Properties for user {$($this.UserName)}"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online User Profile Property with UserName {$($this.UserName)}"
 
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
 
         $currentProperties = $this.Get().ToHashtable()
+        $currentPropertyMap = @{}
+        if ($null -ne $currentProperties.Properties)
+        {
+            foreach ($currentProperty in $currentProperties.Properties)
+            {
+                if (-not [System.String]::IsNullOrEmpty($currentProperty.Key))
+                {
+                    $currentPropertyMap[$currentProperty.Key] = $currentProperty.Value
+                }
+            }
+        }
 
         foreach ($property in $this.Properties)
         {
-            if ($currentProperties.Properties[$property.Key] -ne $property.Value)
+            if (-not $currentPropertyMap.ContainsKey($property.Key) -or $currentPropertyMap[$property.Key] -ne $property.Value)
             {
-                Write-Verbose "Setting Profile Property {$($property.Key)} as {$($property.Value)}"
+                Write-Verbose -Message "Setting Profile Property {$($property.Key)} as {$($property.Value)}"
                 try
                 {
                     Set-PnPUserProfileProperty -Account $this.UserName -PropertyName $property.Key -Value $property.Value -ErrorAction Stop
                 }
                 catch
                 {
-                    Write-Warning "Cannot update property {$($property.Key)}. This value of that key cannot be modified."
+                    Write-Warning -Message "Cannot update property {$($property.Key)}. This value of that key cannot be modified."
                 }
             }
         }
@@ -207,36 +218,14 @@ class SPOUserProfileProperty : M365DSCResourceBase
                             $Global:M365DSCExportResourceInstancesCount++
                         }
 
-                        if ($null -ne $Results.Properties)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'Properties'
-                                    CimInstanceName = 'MSFT_SPOUserProfilePropertyInstance'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.Properties `
-                                -CIMInstanceName 'MSFT_SPOUserProfilePropertyInstance' `
-                                -ComplexTypeMapping $complexMapping
-
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.Properties = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('Properties') | Out-Null
-                            }
-                        }
+                        $complexProperties = $this.ConvertComplexProperties($Results)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('Properties')
+                            -NoEscape $complexProperties
                         [void]$dscContent.Append($currentDSCBlock)
                         Save-M365DSCPartialExport -Content $currentDSCBlock `
                             -FileName $Global:PartialExportFileName

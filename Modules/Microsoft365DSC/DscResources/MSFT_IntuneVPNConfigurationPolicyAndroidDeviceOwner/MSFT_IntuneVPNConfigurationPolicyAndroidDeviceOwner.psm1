@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
+class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Id of the Intune policy.')]
@@ -141,7 +141,7 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune VPN Policy for Android Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune VPN Configuration Policy for Android Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -171,7 +171,7 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune VPN Policy for Android Device Owner with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune VPN Configuration Policy for Android Device Owner with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -182,71 +182,7 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
 
             $resolvedId = $getValue.Id
 
-            Write-Verbose -Message "An Intune VPN Policy for Android Device Owner with id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
-
-            $complexServers = @()
-            foreach ($currentservers in $getValue.servers)
-            {
-                $myservers = [ordered]@{}
-                $myservers.Add('address', $currentservers.address)
-                $myservers.Add('description', $currentservers.description)
-                $myservers.Add('isDefaultServer', $currentservers.isDefaultServer)
-                if ($myservers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexServers += $myservers
-                }
-            }
-
-            $complexProxyServers = @()
-            foreach ($currentservers in $getValue.proxyServer)
-            {
-                $myservers = [ordered]@{}
-                $myservers.Add('automaticConfigurationScriptUrl', $currentservers.automaticConfigurationScriptUrl)
-                $myservers.Add('address', $currentservers.address)
-                $myservers.Add('port', $currentservers.port)
-                if ($myservers.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexProxyServers += $myservers
-                }
-            }
-
-            $complexCustomData = @()
-            foreach ($value in $getValue.customData)
-            {
-                $myCustomdata = [ordered]@{}
-                $myCustomdata.Add('key', $value.key)
-                $myCustomdata.Add('value', $value.value)
-                if ($myCustomdata.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCustomData += $myCustomdata
-                }
-            }
-
-            $complexCustomKeyValueData = @()
-            foreach ($value in $getValue.customKeyValueData)
-            {
-                $myCVdata = [ordered]@{}
-                $myCVdata.Add('name', $value.name)
-                $myCVdata.Add('value', $value.value)
-                if ($myCVdata.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexCustomKeyValueData += $myCVdata
-                }
-            }
-
-            $complexTargetedMobileApps = @()
-            foreach ($value in $getValue.targetedMobileApps)
-            {
-                $myTMAdata = [ordered]@{}
-                $myTMAdata.Add('name', $value.name)
-                $myTMAdata.Add('publisher', $value.publisher)
-                $myTMAdata.Add('appStoreUrl', $value.appStoreUrl)
-                $myTMAdata.Add('appId', $value.appId)
-                if ($myTMAdata.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexTargetedMobileApps += $myTMAdata
-                }
-            }
+            Write-Verbose -Message "Found the Intune VPN Configuration Policy for Android Device Owner with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -258,32 +194,23 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
                 connectionName        = $getValue.connectionName
                 role                  = $getValue.role
                 realm                 = $getValue.realm
-                servers               = $complexServers
+                servers               = $this.GetComplexValue($getValue, 'servers')
                 connectionType        = $getValue.connectionType
-                proxyServer           = $complexProxyServers
+                proxyServer           = $this.GetComplexValue($getValue, 'proxyServer')
                 targetedPackageIds    = $getValue.targetedPackageIds
-                targetedMobileApps    = $complexTargetedMobileApps
+                targetedMobileApps    = $this.GetComplexValue($getValue, 'targetedMobileApps')
                 alwaysOn              = $getValue.alwaysOn
                 alwaysOnLockdown      = $getValue.alwaysOnLockdown
                 lockdownExclusionList = $getValue.lockdownExclusionList
                 microsoftTunnelSiteId = $getValue.microsoftTunnelSiteId
                 proxyExclusionList    = $getValue.proxyExclusionList
-                customData            = $complexCustomData
-                customKeyValueData    = $complexCustomKeyValueData
+                customData            = $this.GetComplexValue($getValue, 'customData')
+                customKeyValueData    = $this.GetComplexValue($getValue, 'customKeyValueData')
                 Ensure                = 'Present'
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $Results.Id
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $Results.Id
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -305,7 +232,7 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune VPN Policy for Android Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune VPN Configuration Policy for Android Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -332,7 +259,7 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune VPN Configuration Policy for Android Device Owner with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Remove('Id') | Out-Null
@@ -352,7 +279,7 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune VPN Configuration Policy for Android Device Owner with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
@@ -373,7 +300,7 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune VPN Configuration Policy for Android Device Owner with DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion
@@ -385,177 +312,16 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.androidDeviceOwnerVpnConfiguration' `
+            -Filter $this.Filter
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.androidDeviceOwnerVpnConfiguration' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.servers)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.servers `
-                        -CIMInstanceName 'MicrosoftGraphvpnServer' #MSFT_MicrosoftGraphVpnServer
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.servers = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('servers') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.proxyServer)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.proxyServer `
-                        -CIMInstanceName 'MSFT_MicrosoftvpnProxyServer'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.proxyServer = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('proxyServer') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.customData)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.customData `
-                        -CIMInstanceName 'MSFT_CustomData'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.customData = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('customData') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.customKeyValueData)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.customKeyValueData `
-                        -CIMInstanceName 'MSFT_customKeyValueData'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.customKeyValueData = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('customKeyValueData') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.targetedMobileApps)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.targetedMobileApps `
-                        -CIMInstanceName 'MSFT_targetedMobileApps'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.targetedMobileApps = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('targetedMobileApps') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('servers', 'proxyServer', 'customData', 'customKeyValueData', 'targetedMobileApps', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+    hidden [System.String[]] GetOmittedEmptyProperties()
+    {
+        return @('proxyServer')
     }
 }
 

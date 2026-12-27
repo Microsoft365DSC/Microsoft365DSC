@@ -91,7 +91,7 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the AAD Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)}, PrincipalType {$($this.PrincipalType)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         try
         {
@@ -187,7 +187,7 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
                             $requests = Get-MgBetaRoleManagementDirectoryRoleAssignmentSchedule -Filter "principalId eq '$($PrincipalInstance.Id)' and roleDefinition/TemplateId eq '$($roleDefinitionId)' and directoryScopeId eq '$($this.DirectoryScopeId)'" -ErrorAction SilentlyContinue
                             if ($requests.Count -eq 0)
                             {
-                                Write-Verbose -Message "No schedules found for custom role definition"
+                                Write-Verbose -Message "Could not find the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
                                 return $this.AsResult($nullResult)
                             }
                         }
@@ -224,7 +224,7 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
             }
             if ($null -ne $schedule.ScheduleInfo.Recurrence)
             {
-                if ($this.TestRecurrenceIsConfigured($schedule.ScheduleInfo.Recurrence))
+                if (Test-M365DSCRecurrenceIsConfigured -Recurrence $schedule.ScheduleInfo.Recurrence)
                 {
                     $recurrenceValue = [ordered]@{
                         pattern = [ordered]@{
@@ -259,6 +259,7 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
                 $principalTypeValue = $principalObject['@odata.type'].Split('.')[2]
             }
 
+            Write-Verbose -Message "Found the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $results = @{
                 Principal        = $PrincipalValue
                 PrincipalType    = $principalTypeValue
@@ -288,6 +289,8 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         Confirm-M365DSCDependencies
 
@@ -397,21 +400,21 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
         $ParametersOps.Remove('PrincipalType') | Out-Null
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Creating the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $ParametersOps.Remove('Id') | Out-Null
             $ParametersOps.Action = 'AdminAssign'
             New-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -BodyParameter $ParametersOps
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Updating the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $ParametersOps.Remove('Id') | Out-Null
             $ParametersOps.Action = 'AdminUpdate'
             New-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -BodyParameter $ParametersOps
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Role Assignment Schedule Request for principal {$($this.Principal)} and role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Removing the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
             $ParametersOps.Remove('Id') | Out-Null
             $ParametersOps.Action = 'AdminRemove'
             New-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -BodyParameter $ParametersOps
@@ -491,8 +494,7 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $request.Id
-                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($request.Id)" -DeferWrite
 
                 # Find the Principal Type
                 $principalTypeValue = 'User'
@@ -541,55 +543,14 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
                 $this.ExportedInstance = $request
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ScheduleInfo)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ScheduleInfo'
-                            CimInstanceName = 'MSFT_AADRoleAssignmentScheduleRequestSchedule'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'expiration'
-                            CimInstanceName = 'MSFT_AADRoleAssignmentScheduleRequestScheduleExpiration'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'recurrence'
-                            CimInstanceName = 'MSFT_AADRoleAssignmentScheduleRequestScheduleRecurrence'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'pattern'
-                            CimInstanceName = 'MSFT_AADRoleAssignmentScheduleRequestScheduleRecurrencePattern'
-                            IsRequired      = $False
-                        },
-                        @{
-                            Name            = 'range'
-                            CimInstanceName = 'MSFT_AADRoleAssignmentScheduleRequestScheduleRecurrenceRange'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ScheduleInfo `
-                        -CIMInstanceName 'MSFT_AADRoleAssignmentScheduleRequestSchedule' `
-                        -ComplexTypeMapping $complexMapping
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
-                    if (-Not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ScheduleInfo = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScheduleInfo') | Out-Null
-                    }
-                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ScheduleInfo')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -601,8 +562,8 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like '*The tenant needs an AAD Premium*' -or `
-                    $_.ErrorDetails.Message -like '*[AadPremiumLicenseRequired]*')
+            $errorMessage = "$($_.Exception.Message) $($_.ErrorDetails.Message)"
+            if ($errorMessage -like '*The tenant needs an AAD Premium*' -or $errorMessage -like '*AadPremiumLicenseRequired*')
             {
                 Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component."
                 $this.SkipExport($_)
@@ -664,27 +625,6 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
         }
 
         return $null
-    }
-
-    hidden [System.Boolean] TestRecurrenceIsConfigured([System.Object] $RecurrenceSettings)
-    {
-        if ($null -eq $RecurrenceSettings.Pattern.DayOfMonth -and `
-            $null -eq $RecurrenceSettings.Pattern.DayOfWeek -and `
-            $null -eq $RecurrenceSettings.Pattern.FirstDayOfWeek -and `
-            $null -eq $RecurrenceSettings.Pattern.Index -and `
-            $null -eq $RecurrenceSettings.Pattern.Interval -and `
-            $null -eq $RecurrenceSettings.Pattern.Month -and `
-            $null -eq $RecurrenceSettings.Pattern.Type -and `
-            $null -eq $RecurrenceSettings.Range.EndDate -and `
-            $null -eq $RecurrenceSettings.Range.NumberOfOccurrences -and `
-            $null -eq $RecurrenceSettings.Range.RecurrenceTimeZone -and `
-            $null -eq $RecurrenceSettings.Range.StartDate -and `
-            $null -eq $RecurrenceSettings.Range.Type)
-        {
-            return $false
-        }
-
-        return $true
     }
 }
 

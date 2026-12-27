@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDiagnosticSettings : M365DSCResourceBase
+class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Diagnostic setting name.')]
@@ -80,7 +80,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune Diagnostic Settings for Name $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Intune Diagnostic Settings with Name {$($this.Name)}"
 
         try
         {
@@ -98,6 +98,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
                 $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings?api-version=2017-04-01-preview" `
                     -Method Get `
                     -ErrorAction Stop
+                Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the Intune diagnostic settings'
                 $instances = (ConvertFrom-Json $response.Content).value
                 $instance = $instances | Where-Object -FilterScript { $_.name -eq $this.Name }
             }
@@ -108,6 +109,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Intune Diagnostic Settings with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -120,6 +122,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Intune Diagnostic Settings with Name {$($this.Name)}"
             $results = @{
                 Name                        = $instance.Name
                 StorageAccountId            = $instance.properties.storageAccountId
@@ -148,7 +151,7 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune Diagnostic Settings for Name $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Intune Diagnostic Settings with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -181,11 +184,11 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
         }
         if (-not [System.String]::IsNullOrEmpty($this.ServiceBusRuleId))
         {
-            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
+            $instanceParams.properties.Add('serviceBusRuleId', $this.ServiceBusRuleId)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubName))
         {
-            $instanceParams.properties.Add('workspaceId', $this.WorkspaceId)
+            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubAuthorizationRuleId))
         {
@@ -204,16 +207,18 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
             {
                 Write-Verbose -Message "Updating diagnostic setting {$($this.Name)}"
             }
-            $null = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
+            $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method PUT `
                 -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the diagnostic setting {$($this.Name)}"
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing diagnostic setting {$($this.Name)}"
-            $null = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
+            Write-Verbose -Message "Removing the Intune Diagnostic Settings with Name {$($this.Name)}"
+            $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the diagnostic setting {$($this.Name)}"
         }
     }
 
@@ -222,83 +227,24 @@ class IntuneDiagnosticSettings : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'Azure'
+    }
 
-        $ConnectionMode = $this.Connect('Azure')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings?api-version=2017-04-01-preview" `
+            -Method Get `
+            -ErrorAction Stop
+        Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the Intune diagnostic settings'
+        return (ConvertFrom-Json $response.Content).value
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.intune/diagnosticsettings?api-version=2017-04-01-preview" `
-                -Method Get `
-                -ErrorAction Stop
-            [array] $exportedInstances = (ConvertFrom-Json $response.Content).value
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Name
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Name = $config.Name
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Categories)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Categories -CIMInstanceName AzureDiagnosticSettingsCategory
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Categories = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Categories') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Categories')
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Name = $Instance.Name
         }
     }
 }

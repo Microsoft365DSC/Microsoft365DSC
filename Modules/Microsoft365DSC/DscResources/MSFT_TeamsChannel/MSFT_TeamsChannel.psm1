@@ -73,7 +73,7 @@ class TeamsChannel : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Teams channel $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Teams Channel with DisplayName {$($this.DisplayName)} and TeamName {$($this.TeamName)}"
 
         try
         {
@@ -101,6 +101,7 @@ class TeamsChannel : M365DSCResourceBase
 
                 if ($null -eq $team)
                 {
+                    Write-Verbose -Message "Could not find the Teams Channel with DisplayName {$($this.DisplayName)} and TeamName {$($this.TeamName)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -130,6 +131,7 @@ class TeamsChannel : M365DSCResourceBase
                 $team = $this.ResourceCache['currentTeam']
             }
 
+            Write-Verbose -Message "Found the Teams Channel with DisplayName {$($this.DisplayName)} and TeamName {$($this.TeamName)}"
             $results = @{
                 DisplayName = $channel.DisplayName
                 TeamName    = $team.DisplayName
@@ -160,7 +162,7 @@ class TeamsChannel : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Teams channel $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Teams Channel with DisplayName {$($this.DisplayName)} and TeamName {$($this.TeamName)}"
 
         Confirm-M365DSCDependencies
 

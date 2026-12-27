@@ -62,7 +62,7 @@ class SPOTenantCdnEnabled : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of SPO Tenant Cdn Enabled'
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Tenant CDN Enabled with CdnType {$($this.CdnType)}"
 
         try
         {
@@ -79,6 +79,7 @@ class SPOTenantCdnEnabled : M365DSCResourceBase
             $cdnEnabled = Get-PnPTenantCdnEnabled -CdnType $this.CdnType `
                 -ErrorAction Stop
 
+            Write-Verbose -Message "Found the SharePoint Online Tenant CDN Enabled with CdnType {$($this.CdnType)}"
             $result = @{
                 Ensure  = 'Present'
                 CdnType = $this.CdnType
@@ -102,7 +103,7 @@ class SPOTenantCdnEnabled : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of SPO Cdn enabled'
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Tenant CDN Enabled with CdnType {$($this.CdnType)}"
 
         Confirm-M365DSCDependencies
 

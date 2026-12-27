@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAlertRuleWindows365 : M365DSCResourceBase
+class IntuneAlertRuleWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The rule template of the alert event. The possible values are: cloudPcProvisionScenario, cloudPcImageUploadScenario, cloudPcOnPremiseNetworkConnectionCheckScenario, cloudPcInGracePeriodScenario, cloudPcFrontlineInsufficientLicensesScenario, cloudPcInaccessibleScenario, cloudPcFrontlineConcurrencyScenario, cloudPcUserSettingsPersistenceScenario, cloudPcDeprovisionFailedScenario.')]
@@ -77,7 +77,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
+        Write-Verbose -Message "Getting configuration of the Intune Alert Rule for Windows 365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
 
         try
         {
@@ -103,7 +103,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}."
+                    Write-Verbose -Message "Could not find the Intune Alert Rule for Windows 365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -112,19 +112,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "An Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)} was found."
-
-            $complexConditions = @()
-            foreach ($condition in $getValue.Conditions)
-            {
-                $complexConditions += [ordered]@{
-                    Aggregation       = $condition.aggregation
-                    ConditionCategory = $condition.conditionCategory
-                    Operator          = $condition.operator
-                    RelationshipType  = $condition.relationshipType
-                    ThresholdValue    = $condition.thresholdValue
-                }
-            }
+            Write-Verbose -Message "Found the Intune Alert Rule for Windows 365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
 
             $complexNotificationChannels = @()
             foreach ($channel in $getValue.NotificationChannels)
@@ -143,7 +131,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
             $results = @{
                 #region resource generator code
                 AlertRuleTemplate    = $getValue.AlertRuleTemplate
-                Conditions           = $complexConditions
+                Conditions           = $this.GetComplexValue($getValue, 'Conditions')
                 Enabled              = $getValue.Enabled
                 NotificationChannels = $complexNotificationChannels
                 Severity             = $getValue.Severity
@@ -170,7 +158,7 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Alert Rule for Windows365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
+        Write-Verbose -Message "Setting configuration of the Intune Alert Rule for Windows 365 with AlertRuleTemplate {$($this.AlertRuleTemplate)}"
 
         Confirm-M365DSCDependencies
 
@@ -227,113 +215,19 @@ class IntuneAlertRuleWindows365 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-MgBetaDeviceManagementMonitoringAlertRule `
+            -Filter $this.Filter `
+            -All `
+            -ErrorAction Stop
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementMonitoringAlertRule `
-                -Filter $this.Filter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.alertRuleTemplate
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    AlertRuleTemplate = $config.alertRuleTemplate
-                    Ensure            = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Conditions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Conditions `
-                        -CIMInstanceName 'IntuneAlertRuleCondition'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Conditions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Conditions') | Out-Null
-                    }
-                }
-                if ($Results.NotificationChannels)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'NotificationChannels'
-                            CimInstanceName = 'IntuneAlertRuleNotificationChannel'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'NotificationReceivers'
-                            CimInstanceName = 'IntuneAlertRuleNotificationChannelReceiver'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.NotificationChannels `
-                        -CIMInstanceName 'IntuneAlertRuleNotificationChannel' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.NotificationChannels = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('NotificationChannels') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Conditions', 'NotificationChannels')
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            AlertRuleTemplate = $Instance.alertRuleTemplate
+            Ensure            = 'Present'
         }
     }
 }

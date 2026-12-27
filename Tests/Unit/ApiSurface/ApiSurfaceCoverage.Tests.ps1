@@ -261,8 +261,9 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
     Describe 'Find-CoverageGap filters' {
         BeforeAll {
             $script:ignore = [pscustomobject]@{
-                modules  = @([pscustomobject]@{ module = 'Reports'; reason = 'Telemetry.' })
-                uriRoots = @([pscustomobject]@{ uriRoot = '/communications'; reason = 'Live call state.' })
+                modules     = @([pscustomobject]@{ module = 'Reports'; reason = 'Telemetry.' })
+                uriRoots    = @([pscustomobject]@{ uriRoot = '/communications'; reason = 'Live call state.' })
+                uriSegments = @([pscustomobject]@{ uriSegment = 'uploadSessions'; reason = 'Transient transfers.' })
             }
         }
 
@@ -292,7 +293,10 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
         }
 
         It 'Removes a noun whose module the ignore list names' {
-            $inventory = [ordered]@{ UserRegistrationDetail = New-InventoryEntry -Module @('Reports') }
+            $inventory = [ordered]@{
+                UserRegistrationDetail = New-InventoryEntry -Module @('Reports')
+                ReportSettings         = New-InventoryEntry -Module @('Beta.Reports')
+            }
 
             $kept = @(Find-CoverageGap -Inventory $inventory -Claim (New-Claim) -Ignore $script:ignore)
 
@@ -305,6 +309,17 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
             $kept = @(Find-CoverageGap -Inventory $inventory -Claim (New-Claim) -Ignore $script:ignore)
 
             $kept | Should -HaveCount 0
+        }
+
+        It 'Removes a noun whose route contains an ignored segment anywhere' {
+            $inventory = [ordered]@{
+                CatalogResourceUploadSession = New-InventoryEntry -Uri @('/identityGovernance/catalogs/{accessPackageCatalog-id}/resources/{accessPackageResource-id}/uploadSessions')
+                CatalogResource              = New-InventoryEntry -Uri @('/identityGovernance/catalogs/{accessPackageCatalog-id}/resources')
+            }
+
+            $kept = @(Find-CoverageGap -Inventory $inventory -Claim (New-Claim) -Ignore $script:ignore)
+
+            @($kept | ForEach-Object -Process { $_.noun }) | Should -Be @('CatalogResource')
         }
 
         It 'Ranks by score descending and by noun within one score' {

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
+class IntuneCloudProvisioningPolicyWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Indicates the Windows Autopatch settings for Cloud PCs using this provisioning policy. The settings take effect when the tenant enrolls in Autopatch and the managedType of the microsoftManagedDesktop property is set as starterManaged.')]
@@ -130,7 +130,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Cloud Provisioning Policy for Windows365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Cloud Provisioning Policy for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -158,7 +158,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Cloud Provisioning Policy for Windows365 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Cloud Provisioning Policy for Windows 365 with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -171,7 +171,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Cloud Provisioning Policy for Windows365 with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Cloud Provisioning Policy for Windows 365 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -180,7 +180,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Cloud Provisioning Policy for Windows365 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Cloud Provisioning Policy for Windows 365 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             $complexAutopatch = @{}
@@ -193,66 +193,16 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
                 $complexAutopatch = $null
             }
 
-            $complexAutopilotConfiguration = @{}
-            $complexAutopilotConfiguration.Add('ApplicationTimeoutInMinutes', $getValue.AutopilotConfiguration.applicationTimeoutInMinutes)
-            $complexAutopilotConfiguration.Add('DevicePreparationProfileId', $getValue.AutopilotConfiguration.devicePreparationProfileId)
-            $complexAutopilotConfiguration.Add('OnFailureDeviceAccessDenied', $getValue.AutopilotConfiguration.onFailureDeviceAccessDenied)
-            if ($complexAutopilotConfiguration.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexAutopilotConfiguration = $null
-            }
-
-            $complexDomainJoinConfigurations = @()
-            foreach ($currentDomainJoinConfigurations in $getValue.domainJoinConfigurations)
-            {
-                $myDomainJoinConfigurations = @{}
-                if ($null -ne $currentDomainJoinConfigurations.domainJoinType)
-                {
-                    $myDomainJoinConfigurations.Add('DomainJoinType', $currentDomainJoinConfigurations.domainJoinType)
-                }
-                $myDomainJoinConfigurations.Add('OnPremisesConnectionId', $currentDomainJoinConfigurations.onPremisesConnectionId)
-                if ($null -ne $currentDomainJoinConfigurations.regionGroup)
-                {
-                    $myDomainJoinConfigurations.Add('RegionGroup', $currentDomainJoinConfigurations.regionGroup)
-                }
-                $myDomainJoinConfigurations.Add('RegionName', $currentDomainJoinConfigurations.regionName)
-                if ($null -ne $currentDomainJoinConfigurations.type)
-                {
-                    $myDomainJoinConfigurations.Add('Type', $currentDomainJoinConfigurations.type)
-                }
-                if ($null -ne $currentDomainJoinConfigurations.geographicLocationType)
-                {
-                    $myDomainJoinConfigurations.Add('GeographicLocationType', $currentDomainJoinConfigurations.geographicLocationType)
-                }
-                if ($myDomainJoinConfigurations.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexDomainJoinConfigurations += $myDomainJoinConfigurations
-                }
-            }
-
-            $complexWindowsSetting = @{}
-            $complexWindowsSetting.Add('Locale', $getValue.WindowsSetting.locale)
-            if ($complexWindowsSetting.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexWindowsSetting = $null
-            }
-
-            $complexWindowsSettings = @{}
-            $complexWindowsSettings.Add('Language', $getValue.WindowsSettings.language)
-            if ($complexWindowsSettings.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexWindowsSettings = $null
-            }
             #endregion
 
             $results = @{
                 #region resource generator code
                 Autopatch                = $complexAutopatch
-                AutopilotConfiguration   = $complexAutopilotConfiguration
+                AutopilotConfiguration   = $this.GetComplexValue($getValue, 'AutopilotConfiguration')
                 CloudPcNamingTemplate    = $getValue.CloudPcNamingTemplate
                 Description              = $getValue.Description
                 DisplayName              = $getValue.DisplayName
-                DomainJoinConfigurations = $complexDomainJoinConfigurations
+                DomainJoinConfigurations = $this.GetComplexValue($getValue, 'DomainJoinConfigurations')
                 EnableSingleSignOn       = $getValue.EnableSingleSignOn
                 ImageDisplayName         = $getValue.ImageDisplayName
                 ImageId                  = $getValue.ImageId
@@ -261,18 +211,13 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
                 ProvisioningType         = $getValue.ProvisioningType
                 ScopeIds                 = $getValue.ScopeIds
                 UserExperienceType       = $getValue.UserExperienceType
-                WindowsSetting           = $complexWindowsSetting
-                WindowsSettings          = $complexWindowsSettings
+                WindowsSetting           = $this.GetComplexValue($getValue, 'WindowsSetting')
+                WindowsSettings          = $this.GetComplexValue($getValue, 'WindowsSettings')
                 Id                       = $getValue.Id
                 Ensure                   = 'Present'
                 #endregion
             }
-            $assignmentsValues = $getValue.Assignments
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
-            }
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock { $getValue.Assignments }
             $results.Add('Assignments', $assignmentResult)
 
             return $this.AsResult([System.Collections.Hashtable] $results)
@@ -293,7 +238,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Cloud Provisioning Policy for Windows365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Cloud Provisioning Policy for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         if (-not $this.GetBoundParameters().ContainsKey('Credential') -and -not [System.String]::IsNullOrEmpty($this.Autopatch.AutopatchGroupId))
         {
@@ -320,7 +265,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Cloud Provisioning Policy for Windows365 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Cloud Provisioning Policy for Windows 365 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -341,7 +286,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Cloud Provisioning Policy for Windows365 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Cloud Provisioning Policy for Windows 365 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
             $updateParameters.Remove('ProvisioningType') | Out-Null
@@ -366,7 +311,7 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Cloud Provisioning Policy for Windows365 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Cloud Provisioning Policy for Windows 365 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             # Remove all assignments before deleting the policy
             Update-DeviceConfigurationPolicyAssignment `
@@ -383,167 +328,14 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementVirtualEndpointProvisioningPolicy `
-                -Filter $this.Filter `
-                -ExpandProperty 'assignments' `
-                -All `
-                -NoPageSize `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.Autopatch)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Autopatch `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcProvisioningPolicyAutopatch'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Autopatch = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Autopatch') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.AutopilotConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AutopilotConfiguration `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcAutopilotConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AutopilotConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AutopilotConfiguration') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DomainJoinConfigurations)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DomainJoinConfigurations `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcDomainJoinConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DomainJoinConfigurations = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DomainJoinConfigurations') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.WindowsSetting)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WindowsSetting `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcWindowsSetting'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WindowsSetting = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsSetting') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.WindowsSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WindowsSettings `
-                        -CIMInstanceName 'MicrosoftGraphCloudPcWindowsSettings'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WindowsSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsSettings') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'Autopatch', 'AutopilotConfiguration', 'DomainJoinConfigurations', 'WindowsSetting', 'WindowsSettings') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-MgBetaDeviceManagementVirtualEndpointProvisioningPolicy `
+            -Filter $this.Filter `
+            -ExpandProperty 'assignments' `
+            -All `
+            -NoPageSize `
+            -ErrorAction Stop
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

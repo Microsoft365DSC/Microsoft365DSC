@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
+class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Does not notify the user a script is being executed')]
@@ -100,7 +100,7 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Platform Script for MacOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Platform Script for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -128,7 +128,7 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Device Configuration Platform Script MacOS with Id {$($this.Id)}"
+                Write-Verbose -Message "Could not find the Intune Device Configuration Platform Script for macOS with Id {$($this.Id)}"
 
                 if (-not [string]::IsNullOrEmpty($this.DisplayName))
                 {
@@ -146,11 +146,11 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Device Configuration Platform Script MacOS with DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Could not find the Intune Device Configuration Platform Script for macOS with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Configuration Platform Script MacOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Device Configuration Platform Script for macOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
@@ -168,15 +168,7 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
                 #endregion
             }
             # Get-MgBetaDeviceManagementDeviceShellScriptAssignment returns a 'No OData route exists that match template...' error
-            #$assignmentsValues = Get-MgBetaDeviceManagementDeviceShellScriptAssignment -DeviceShellScriptId $Id
-            $AssignmentsValues = $getValue.Assignments
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
-            }
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock { $getValue.Assignments }
             $results.Add('Assignments', $assignmentResult)
 
             return $this.AsResult($results)
@@ -196,6 +188,8 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Platform Script for macOS with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -217,7 +211,7 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Configuration Platform Script MacOS with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Platform Script for macOS with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
@@ -239,7 +233,7 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Configuration Platform Script MacOS with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Platform Script for macOS with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
@@ -263,7 +257,7 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Configuration Platform Script MacOS with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Platform Script for macOS with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceShellScript -DeviceShellScriptId $currentInstance.Id
             #endregion
@@ -275,93 +269,12 @@ class IntuneDeviceConfigurationPlatformScriptMacOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementDeviceShellScript `
-                -Filter $this.Filter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-MgBetaDeviceManagementDeviceShellScript `
+            -Filter $this.Filter `
+            -All `
+            -ErrorAction Stop
     }
 }
 

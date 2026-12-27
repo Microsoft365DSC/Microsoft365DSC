@@ -93,7 +93,7 @@ class EXOHostedOutboundSpamFilterRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of HostedOutboundSpamFilterRule for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Hosted Outbound Spam Filter Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -110,7 +110,7 @@ class EXOHostedOutboundSpamFilterRule : M365DSCResourceBase
                 $HostedOutboundSpamFilterRule = Get-HostedOutboundSpamFilterRule -Identity $this.Identity -ErrorAction SilentlyContinue
                 if (-not $HostedOutboundSpamFilterRule)
                 {
-                    Write-Verbose -Message "HostedOutboundSpamFilterRule $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Hosted Outbound Spam Filter Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -119,7 +119,7 @@ class EXOHostedOutboundSpamFilterRule : M365DSCResourceBase
                 $HostedOutboundSpamFilterRule = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found HostedOutboundSpamFilterRule $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Hosted Outbound Spam Filter Rule with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure                         = 'Present'
@@ -164,7 +164,7 @@ class EXOHostedOutboundSpamFilterRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of HostedOutboundSpamFilterRule for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Hosted Outbound Spam Filter Rule with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -179,7 +179,7 @@ class EXOHostedOutboundSpamFilterRule : M365DSCResourceBase
             $createParameters = $boundParameters
             [EXOHostedOutboundSpamFilterRule]::WaitForHostedOutboundSpamFilterPolicy($this.Identity, $this.HostedOutboundSpamFilterPolicy)
 
-            Write-Verbose -Message "Creating new HostedOutboundSpamFilterRule {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Exchange Online Hosted Outbound Spam Filter Rule with Identity {$($this.Identity)}"
             $createParameters.Add('Name', $this.Identity)
             $createParameters.Remove('Identity') | Out-Null
             New-HostedOutboundSpamFilterRule @createParameters
@@ -195,7 +195,7 @@ class EXOHostedOutboundSpamFilterRule : M365DSCResourceBase
             {
                 $updateParameters.Remove('HostedOutboundSpamFilterPolicy') | Out-Null
             }
-            Write-Verbose -Message "Updating HostedOutboundSpamFilterRule {$($this.Identity)}"
+            Write-Verbose -Message "Updating the Exchange Online Hosted Outbound Spam Filter Rule with Identity {$($this.Identity)}"
             Set-HostedOutboundSpamFilterRule @updateParameters
             if ($null -ne $this.Enabled -and $this.Enabled -ne $CurrentValues.Enabled)
             {
@@ -211,7 +211,7 @@ class EXOHostedOutboundSpamFilterRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing HostedOutboundSpamFilterRule {$($this.Identity)}."
+            Write-Verbose -Message "Removing the Exchange Online Hosted Outbound Spam Filter Rule with Identity {$($this.Identity)}"
             Remove-HostedOutboundSpamFilterRule -Identity $this.Identity -Confirm:$false
         }
     }

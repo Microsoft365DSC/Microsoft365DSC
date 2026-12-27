@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneWindowsBackupForOrganizationConfiguration : M365DSCResourceBase
+class IntuneWindowsBackupForOrganizationConfiguration : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]
@@ -58,7 +58,7 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration for the Intune Windows Backup For Organization Configuration'
+        Write-Verbose -Message 'Getting configuration of the Intune Windows Backup for Organization Configuration'
 
         try
         {
@@ -80,7 +80,7 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCResourceBase
                 throw 'Could not find the Intune Windows Backup For Organization Configuration.'
             }
             $this.ResourceCache['IntuneWindowsBackupForOrganizationConfigurationId'] = $getValue.Id
-            Write-Verbose -Message 'An Intune Windows Backup For Organization Configuration was found'
+            Write-Verbose -Message 'Found the Intune Windows Backup for Organization Configuration'
 
             $results = @{
                 #region resource generator code
@@ -109,7 +109,7 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCResourceBase
 
         $null = $this.Connect('MicrosoftGraph')
 
-        Write-Verbose -Message 'Setting configuration of the Intune Windows Backup For Organization Configuration'
+        Write-Verbose -Message 'Setting configuration of the Intune Windows Backup for Organization Configuration'
 
         Confirm-M365DSCDependencies
 
@@ -133,71 +133,16 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-M365DSCExportCachedCollection -Collection 'deviceEnrollmentConfigurations' `
+            -ODataType 'microsoft.graph.windowsRestoreDeviceEnrollmentConfiguration'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceEnrollmentConfigurations' `
-                -ODataType 'microsoft.graph.windowsRestoreDeviceEnrollmentConfiguration'
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $Params = @{
-                    IsSingleInstance = 'Yes'
-                }
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            IsSingleInstance = 'Yes'
         }
     }
 }

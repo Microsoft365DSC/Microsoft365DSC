@@ -166,7 +166,7 @@ namespace Microsoft365DSC.Compare
                         : string.Empty;
 
                     List<string> primaryKeyNames = schema.TryGetClass(cimName, out ClassDefinition elementDef)
-                        ? elementDef.Mandatory.Names
+                        ? PrimaryKeyPairing.KeysFor(elementDef, desiredArray, currentArray)
                         : [];
                     bool isIntunePolicyAssignment = IsIntunePolicyAssignmentType(cimName);
 
@@ -181,7 +181,11 @@ namespace Microsoft365DSC.Compare
 
                     if (primaryKeyNames.Count > 0)
                     {
-                        var (pairs, extras) = PrimaryKeyPairing.Pair(desiredArray, currentArray, primaryKeyNames);
+                        var (pairs, extras) = PrimaryKeyPairing.Pair(
+                            desiredArray,
+                            currentArray,
+                            primaryKeyNames,
+                            (desiredItem, currentItem, idx) => ComplexObjectComparer.AreEqual(desiredItem, currentItem, $"{key}[{idx}]", nestedExcludedSet, schema, cimName));
                         HashSet<string> skippedKeys = PrimaryKeyPairing.SkippedKeys(primaryKeyNames, includedSet, isIntunePolicyAssignment);
 
                         foreach (var (desiredItem, currentItem, idx) in pairs)

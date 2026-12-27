@@ -46,12 +46,17 @@
             RequiredVersion = '2.42.0'
         },
         @{
+            ModuleName      = 'MicrosoftPlaces'
+            RequiredVersion = '2.1.19'
+            PowerShellCore  = $true
+        },
+        @{
             ModuleName      = 'MicrosoftTeams'
             RequiredVersion = '8.1.0'
         },
         @{
             ModuleName      = "MSCloudLoginAssistant"
-            RequiredVersion = "1.2.12"
+            RequiredVersion = "1.2.13"
         },
         @{
             ModuleName      = 'PnP.PowerShell'

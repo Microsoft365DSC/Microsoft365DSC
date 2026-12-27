@@ -63,7 +63,7 @@ function Get-GraphTypeSurface
         }
     }
 
-    $seedKeys = Get-M365DSCOrderedName -Value ([System.String[]] @($seeds | Select-Object -Unique))
+    $seedKeys = Get-M365DSCOrderedName -Value @($seeds | Select-Object -Unique)
 
     $schemas = @{}
     $indexes = @{}
@@ -113,7 +113,7 @@ function Get-GraphTypeSurface
         $properties = [System.Collections.Hashtable]::new([System.StringComparer]::Ordinal)
         foreach ($entry in $definition.Properties)
         {
-            $name = [System.String] $entry.Node.Name
+            $name = $entry.Node.Name
             if ($properties.ContainsKey($name))
             {
                 continue
@@ -127,7 +127,7 @@ function Get-GraphTypeSurface
             $properties[$name] = New-GraphPropertySurface -Generator $Generator `
                 -Index $index `
                 -ApiVersion $apiVersion `
-                -TypeReference ([System.String] $entry.Node.Type) `
+                -TypeReference $entry.Node.Type `
                 -IsReadOnly $access.IsReadOnly `
                 -IsImmutable $access.IsImmutable `
                 -IsNavigation $false `
@@ -136,7 +136,7 @@ function Get-GraphTypeSurface
 
         foreach ($entry in $definition.NavigationProperties)
         {
-            $name = [System.String] $entry.Node.Name
+            $name = $entry.Node.Name
             if ($properties.ContainsKey($name))
             {
                 continue
@@ -151,7 +151,7 @@ function Get-GraphTypeSurface
             $properties[$name] = New-GraphPropertySurface -Generator $Generator `
                 -Index $index `
                 -ApiVersion $apiVersion `
-                -TypeReference ([System.String] $entry.Node.Type) `
+                -TypeReference $entry.Node.Type `
                 -IsReadOnly $false `
                 -IsImmutable $false `
                 -IsNavigation $true `
@@ -188,7 +188,7 @@ function Get-GraphTypeSurface
 
     return @{
         Types   = ConvertTo-M365DSCOrderedMap -Map $types
-        Missing = Get-M365DSCOrderedName -Value ([System.String[]] $missing)
+        Missing = Get-M365DSCOrderedName -Value $missing
         Seeds   = $seedKeys
     }
 }
@@ -352,8 +352,8 @@ function New-GraphPropertySurface
 
         if ($target.Kind -eq 'EnumType')
         {
-            $entry['enum'] = Get-M365DSCOrderedName -Value ([System.String[]] @(@($target.Node.Member) | ForEach-Object -Process { [System.String] $_.Name }))
-            $entry['isFlags'] = ([System.String] $target.Node.IsFlags) -eq 'true'
+            $entry['enum'] = Get-M365DSCOrderedName -Value @(@($target.Node.Member) | ForEach-Object -Process { $_.Name })
+            $entry['isFlags'] = $target.Node.IsFlags -eq 'true'
         }
         else
         {

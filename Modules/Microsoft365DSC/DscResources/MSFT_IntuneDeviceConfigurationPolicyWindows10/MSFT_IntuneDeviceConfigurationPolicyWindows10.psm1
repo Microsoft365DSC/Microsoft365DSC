@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Indicates whether or not to Block the user from adding email accounts to the device that are not associated with a Microsoft account.')]
@@ -1290,7 +1290,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Policy for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Policy for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -1303,7 +1303,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -1312,93 +1312,10 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Configuration Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Device Configuration Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
-            $complexDefenderDetectedMalwareActions = [ordered]@{}
-            if ($null -ne $getValue.defenderDetectedMalwareActions.highSeverity)
-            {
-                $complexDefenderDetectedMalwareActions.Add('HighSeverity', $getValue.defenderDetectedMalwareActions.highSeverity)
-            }
-            if ($null -ne $getValue.defenderDetectedMalwareActions.lowSeverity)
-            {
-                $complexDefenderDetectedMalwareActions.Add('LowSeverity', $getValue.defenderDetectedMalwareActions.lowSeverity)
-            }
-            if ($null -ne $getValue.defenderDetectedMalwareActions.moderateSeverity)
-            {
-                $complexDefenderDetectedMalwareActions.Add('ModerateSeverity', $getValue.defenderDetectedMalwareActions.moderateSeverity)
-            }
-            if ($null -ne $getValue.defenderDetectedMalwareActions.severeSeverity)
-            {
-                $complexDefenderDetectedMalwareActions.Add('SevereSeverity', $getValue.defenderDetectedMalwareActions.severeSeverity)
-            }
-            if ($complexDefenderDetectedMalwareActions.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDefenderDetectedMalwareActions = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleDeviceMode = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('DeviceMode', $getValue.DeviceManagementApplicabilityRuleDeviceMode.DeviceMode)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('Name', $getValue.DeviceManagementApplicabilityRuleDeviceMode.Name)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleDeviceMode.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleDeviceMode.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleDeviceMode = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsEdition = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSEdition.Name)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('OsEditionTypes', [string[]]$getValue.DeviceManagementApplicabilityRuleOSEdition.OsEditionTypes)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSEdition.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsEdition.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsEdition = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsVersion = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MaxOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MaxOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MinOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MinOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSVersion.Name)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSVersion.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsVersion.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsVersion = $null
-            }
-
-            $complexEdgeHomeButtonConfiguration = [ordered]@{}
-            $complexEdgeHomeButtonConfiguration.Add('HomeButtonCustomURL', $getValue.edgeHomeButtonConfiguration.homeButtonCustomURL)
-            if ($null -ne $getValue.edgeHomeButtonConfiguration.'@odata.type')
-            {
-                $complexEdgeHomeButtonConfiguration.Add('odataType', $getValue.edgeHomeButtonConfiguration.'@odata.type')
-            }
-            if ($complexEdgeHomeButtonConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexEdgeHomeButtonConfiguration = $null
-            }
-
-            $complexEdgeSearchEngine = [ordered]@{}
-            if ($null -ne $getValue.edgeSearchEngine.edgeSearchEngineType)
-            {
-                $complexEdgeSearchEngine.Add('EdgeSearchEngineType', $getValue.edgeSearchEngine.edgeSearchEngineType)
-            }
-            $complexEdgeSearchEngine.Add('EdgeSearchEngineOpenSearchXmlUrl', $getValue.edgeSearchEngine.edgeSearchEngineOpenSearchXmlUrl)
-            if ($null -ne $getValue.edgeSearchEngine.'@odata.type')
-            {
-                $complexEdgeSearchEngine.Add('odataType', $getValue.edgeSearchEngine.'@odata.type')
-            }
-            if ($complexEdgeSearchEngine.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexEdgeSearchEngine = $null
-            }
-
-            $complexNetworkProxyServer = [ordered]@{}
-            $complexNetworkProxyServer.Add('Address', $getValue.networkProxyServer.address)
-            $complexNetworkProxyServer.Add('Exceptions', $getValue.networkProxyServer.exceptions)
-            $complexNetworkProxyServer.Add('UseForLocalAddresses', $getValue.networkProxyServer.useForLocalAddresses)
-            if ($complexNetworkProxyServer.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexNetworkProxyServer = $null
-            }
+            $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
             $complexWindows10AppsForceUpdateSchedule = [ordered]@{}
             if ($null -ne $getValue.windows10AppsForceUpdateSchedule.recurrence)
@@ -1467,7 +1384,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 DefenderCloudExtendedTimeout                          = $getValue.defenderCloudExtendedTimeout
                 DefenderCloudExtendedTimeoutInSeconds                 = $getValue.defenderCloudExtendedTimeoutInSeconds
                 DefenderDaysBeforeDeletingQuarantinedMalware          = $getValue.defenderDaysBeforeDeletingQuarantinedMalware
-                DefenderDetectedMalwareActions                        = $complexDefenderDetectedMalwareActions
+                DefenderDetectedMalwareActions                        = $this.GetComplexValue($getValue, 'DefenderDetectedMalwareActions')
                 DefenderDisableCatchupFullScan                        = $getValue.defenderDisableCatchupFullScan
                 DefenderDisableCatchupQuickScan                       = $getValue.defenderDisableCatchupQuickScan
                 DefenderFileExtensionsToExclude                       = $getValue.defenderFileExtensionsToExclude
@@ -1497,9 +1414,9 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 DefenderSubmitSamplesConsentType                      = $getValue.defenderSubmitSamplesConsentType
                 DefenderSystemScanSchedule                            = $getValue.defenderSystemScanSchedule
                 DeveloperUnlockSetting                                = $getValue.developerUnlockSetting
-                DeviceManagementApplicabilityRuleDeviceMode           = $complexDeviceManagementApplicabilityRuleDeviceMode
-                DeviceManagementApplicabilityRuleOsEdition            = $complexDeviceManagementApplicabilityRuleOsEdition
-                DeviceManagementApplicabilityRuleOsVersion            = $complexDeviceManagementApplicabilityRuleOsVersion
+                DeviceManagementApplicabilityRuleDeviceMode           = $applicabilityRules.DeviceMode
+                DeviceManagementApplicabilityRuleOsEdition            = $applicabilityRules.OsEdition
+                DeviceManagementApplicabilityRuleOsVersion            = $applicabilityRules.OsVersion
                 DeviceManagementBlockFactoryResetOnMobile             = $getValue.deviceManagementBlockFactoryResetOnMobile
                 DeviceManagementBlockManualUnenroll                   = $getValue.deviceManagementBlockManualUnenroll
                 DiagnosticsDataSubmissionMode                         = $getValue.diagnosticsDataSubmissionMode
@@ -1537,7 +1454,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 EdgeFavoritesBarVisibility                            = $getValue.edgeFavoritesBarVisibility
                 EdgeFavoritesListLocation                             = $getValue.edgeFavoritesListLocation
                 EdgeFirstRunUrl                                       = $getValue.edgeFirstRunUrl
-                EdgeHomeButtonConfiguration                           = $complexEdgeHomeButtonConfiguration
+                EdgeHomeButtonConfiguration                           = $this.GetComplexValue($getValue, 'EdgeHomeButtonConfiguration')
                 EdgeHomeButtonConfigurationEnabled                    = $getValue.edgeHomeButtonConfigurationEnabled
                 EdgeHomepageUrls                                      = $getValue.edgeHomepageUrls
                 EdgeKioskModeRestriction                              = $getValue.edgeKioskModeRestriction
@@ -1547,7 +1464,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 EdgePreventCertificateErrorOverride                   = $getValue.edgePreventCertificateErrorOverride
                 EdgeRequiredExtensionPackageFamilyNames               = $getValue.edgeRequiredExtensionPackageFamilyNames
                 EdgeRequireSmartScreen                                = $getValue.edgeRequireSmartScreen
-                EdgeSearchEngine                                      = $complexEdgeSearchEngine
+                EdgeSearchEngine                                      = $this.GetComplexValue($getValue, 'EdgeSearchEngine')
                 EdgeSendIntranetTrafficToInternetExplorer             = $getValue.edgeSendIntranetTrafficToInternetExplorer
                 EdgeShowMessageWhenOpeningInternetExplorerSites       = $getValue.edgeShowMessageWhenOpeningInternetExplorerSites
                 EdgeSyncFavoritesWithInternetExplorer                 = $getValue.edgeSyncFavoritesWithInternetExplorer
@@ -1588,7 +1505,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 NetworkProxyApplySettingsDeviceWide                   = $getValue.networkProxyApplySettingsDeviceWide
                 NetworkProxyAutomaticConfigurationUrl                 = $getValue.networkProxyAutomaticConfigurationUrl
                 NetworkProxyDisableAutoDetect                         = $getValue.networkProxyDisableAutoDetect
-                NetworkProxyServer                                    = $complexNetworkProxyServer
+                NetworkProxyServer                                    = $this.GetComplexValue($getValue, 'NetworkProxyServer')
                 NfcBlocked                                            = $getValue.nfcBlocked
                 OneDriveDisableFileSync                               = $getValue.oneDriveDisableFileSync
                 PasswordBlockSimple                                   = $getValue.passwordBlockSimple
@@ -1725,16 +1642,8 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
                 #endregion
             }
 
-            $rawAssignments = @()
-            $rawAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $rawAssignments)
-            {
-                $rawAssignments = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId -All
-            }
-            $assignmentResult = @()
-            if ($null -ne $rawAssignments -and $rawAssignments.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $rawAssignments
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId -All
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -1756,6 +1665,8 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -1773,7 +1684,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Configuration Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
 
@@ -1800,7 +1711,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Configuration Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
 
@@ -1848,7 +1759,7 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Configuration Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion
@@ -1860,220 +1771,11 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.windows10GeneralConfiguration' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.DefenderDetectedMalwareActions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DefenderDetectedMalwareActions `
-                        -CIMInstanceName 'MicrosoftGraphdefenderDetectedMalwareActions'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DefenderDetectedMalwareActions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DefenderDetectedMalwareActions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleDeviceMode)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleDeviceMode `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleDeviceMode'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleDeviceMode = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleDeviceMode') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleOsEdition)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleOsEdition `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleOsEdition'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsEdition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsEdition') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.DeviceManagementApplicabilityRuleOsVersion)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DeviceManagementApplicabilityRuleOsVersion `
-                        -CIMInstanceName 'DeviceManagementApplicabilityRuleOsVersion'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsVersion = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsVersion') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.EdgeHomeButtonConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EdgeHomeButtonConfiguration `
-                        -CIMInstanceName 'MicrosoftGraphedgeHomeButtonConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EdgeHomeButtonConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EdgeHomeButtonConfiguration') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.EdgeSearchEngine)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EdgeSearchEngine `
-                        -CIMInstanceName 'MicrosoftGraphedgeSearchEngineBase'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EdgeSearchEngine = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EdgeSearchEngine') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.NetworkProxyServer)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.NetworkProxyServer `
-                        -CIMInstanceName 'MicrosoftGraphwindows10NetworkProxyServer'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.NetworkProxyServer = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('NetworkProxyServer') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Windows10AppsForceUpdateSchedule)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Windows10AppsForceUpdateSchedule `
-                        -CIMInstanceName 'MicrosoftGraphwindows10AppsForceUpdateSchedule'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Windows10AppsForceUpdateSchedule = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Windows10AppsForceUpdateSchedule') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('DefenderDetectedMalwareActions', 'DeviceManagementApplicabilityRuleDeviceMode',
-                    'DeviceManagementApplicabilityRuleOsEdition', 'DeviceManagementApplicabilityRuleOsVersion',
-                    'EdgeHomeButtonConfiguration', 'EdgeSearchEngine', 'NetworkProxyServer',
-                    'Windows10AppsForceUpdateSchedule', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.windows10GeneralConfiguration' `
+            -Filter $this.Filter
     }
 }
 

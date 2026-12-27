@@ -120,17 +120,16 @@ function New-M365DSCSettingsCatalogModuleFile
             $_.IsComplex -and -not (Test-M365DSCAssignmentProperty -Property $_)
         })
 
-    $noEscapeNames = @()
-    foreach ($complexSetting in $complexSettings)
-    {
-        $noEscapeNames += $complexSetting.Name
-    }
-    $noEscapeNames += 'Assignments'
-
     $containsDeviceAndUserSettingsFlag = ''
     if ($ResourceModel.SettingsCatalog.ContainsDeviceAndUserSettings)
     {
         $containsDeviceAndUserSettingsFlag = ' -ContainsDeviceAndUserSettings'
+    }
+
+    $allSettingDefinitionsFlag = ''
+    if ($ResourceModel.SettingsCatalog.RequiresAllSettingDefinitions)
+    {
+        $allSettingDefinitionsFlag = ' -AllSettingDefinitions $settingDefinitions'
     }
 
     $tokens = @{
@@ -141,10 +140,9 @@ function New-M365DSCSettingsCatalogModuleFile
         Platforms                   = $ResourceModel.SettingsCatalog.Platforms
         Technologies                = $ResourceModel.SettingsCatalog.Technologies
         ContainsDeviceAndUserSettingsFlag = $containsDeviceAndUserSettingsFlag
+        AllSettingDefinitionsFlag   = $allSettingDefinitionsFlag
         SettingsConversionBlock     = New-M365DSCSettingsConversionBlock -ComplexSettings $complexSettings
         ResultHashtableBlock        = New-M365DSCSettingsResultBlock -ComplexSettings $complexSettings
-        ExportComplexToStringBlock  = New-M365DSCExportComplexToStringBlock -ResourceModel ([PSCustomObject]@{ SchemaProperties = $complexSettings })
-        NoEscapeList                = "'" + ($noEscapeNames -join "', '") + "'"
         CimInstanceClassBlock       = ($cimClassBlocks -join "`r`n`r`n")
     }
 
@@ -214,25 +212,17 @@ function New-M365DSCSettingsConversionBlock
         else
         {
             # Single instance (e.g. the DeviceSettings/UserSettings wrappers of a split template).
-            $null = $builder.AppendLine("$indent`$complex$name = [ordered]@{}")
-
             foreach ($member in $setting.Members)
             {
-                if ($member.IsComplex)
+                if ($member.IsComplex -and -not $member.IsArray)
                 {
                     Write-Warning -Message "Nested complex setting '$($member.Name)' inside '$name' is converted as-is; review the generated Get() conversion."
                 }
-
-                $null = $builder.AppendLine("${indent}if (`$null -ne `$policySettings.$($setting.GraphName).$($member.GraphName))")
-                $null = $builder.AppendLine("$indent{")
-                $null = $builder.AppendLine("$indent    `$complex$name.Add('$($member.Name)', `$policySettings.$($setting.GraphName).$($member.GraphName))")
-                $null = $builder.AppendLine("$indent}")
             }
 
-            $null = $builder.AppendLine("${indent}if (`$complex$name.Values.Where({ `$null -ne `$_ }).Count -eq 0)")
-            $null = $builder.AppendLine("$indent{")
-            $null = $builder.AppendLine("$indent    `$complex$name = `$null")
-            $null = $builder.AppendLine("$indent}")
+            $null = $builder.AppendLine("$indent`$complex$name = `$this.ConvertSettingsCatalogObject(`$policySettings, '$name')")
+            $null = $builder.AppendLine('')
+            continue
         }
 
         $null = $builder.AppendLine("$indent`$policySettings.Remove('$($setting.GraphName)') | Out-Null")
@@ -325,6 +315,10 @@ function Get-M365DSCSettingsCatalogUnitTestToken
         RoleScopeTagIds = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
         settings        = @()
     }
+    if ($ResourceModel.SettingsCatalog.RequiresAllSettingDefinitions)
+    {
+        $policyObject.TemplateReference = [ordered]@{ TemplateId = $ResourceModel.SettingsCatalog.TemplateId }
+    }
 
     $getMockBody = "                return $(ConvertTo-M365DSCPSLiteral -Value $policyObject -IndentCount 16)"
 
@@ -341,11 +335,18 @@ function Get-M365DSCSettingsCatalogUnitTestToken
     $null = $mockBuilder.AppendLine("$indent    return $(ConvertTo-M365DSCPSLiteral -Value $policySettings -IndentCount 16)")
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
+    if ($ResourceModel.SettingsCatalog.RequiresAllSettingDefinitions)
+    {
+        $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-M365DSCSettingCatalogTemplate -MockWith {")
+        $null = $mockBuilder.AppendLine("$indent    return @()")
+        $null = $mockBuilder.AppendLine("$indent}")
+        $null = $mockBuilder.AppendLine('')
+    }
     $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-IntuneSettingCatalogPolicySetting -MockWith {")
     $null = $mockBuilder.AppendLine("$indent    return @()")
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
-    $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -MockWith {")
+    $null = $mockBuilder.AppendLine("${indent}Mock -CommandName Get-M365DSCExportCachedConfigurationPolicies -ModuleName '_Shared' -MockWith {")
     $null = $mockBuilder.AppendLine("$indent    return $($ResourceModel.Cmdlets.GetCmdlet)")
     $null = $mockBuilder.AppendLine("$indent}")
     $null = $mockBuilder.AppendLine('')
@@ -366,6 +367,7 @@ function Get-M365DSCSettingsCatalogUnitTestToken
         MockRemoveCmdlet    = $true
         GetMockBody         = $getMockBody
         AdditionalMockBlock = $mockBuilder.ToString()
+        ExportMockModule    = " -ModuleName '_Shared'"
         TestParamsBlock     = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel
         DriftParamsBlock    = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel -Drift
         KeysOnlyParamsBlock = New-M365DSCTestParamsBlock -ResourceModel $ResourceModel -KeysOnly

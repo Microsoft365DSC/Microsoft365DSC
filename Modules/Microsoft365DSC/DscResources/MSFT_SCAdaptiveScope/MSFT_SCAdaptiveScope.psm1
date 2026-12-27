@@ -86,7 +86,7 @@ class SCAdaptiveScope : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SC Adaptive Scope {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Purview Adaptive Scope with Name {$($this.Name)}"
 
         try
         {
@@ -106,7 +106,7 @@ class SCAdaptiveScope : M365DSCResourceBase
 
                 if ($null -eq $instance -or $instance.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "No SC Adaptive Scope with Name {$($this.Name)} was found"
+                    Write-Verbose -Message "Could not find the Purview Adaptive Scope with Name {$($this.Name)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -115,7 +115,7 @@ class SCAdaptiveScope : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found SC Adaptive Scope with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Purview Adaptive Scope with Name {$($this.Name)}"
 
             $filterConditionsValue = $null
             if (-not [System.String]::IsNullOrEmpty($instance.FilterConditions))
@@ -186,7 +186,7 @@ class SCAdaptiveScope : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SC Adaptive Scope {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Purview Adaptive Scope with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -223,13 +223,13 @@ class SCAdaptiveScope : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new SC Adaptive Scope {$($this.Name)}"
+                Write-Verbose -Message "Creating the Purview Adaptive Scope with Name {$($this.Name)}"
 
                 New-AdaptiveScope @boundParameters -ErrorAction Stop | Out-Null
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating SC Adaptive Scope {$($this.Name)}"
+                Write-Verbose -Message "Updating the Purview Adaptive Scope with Name {$($this.Name)}"
 
                 if ($this.LocationType -ne $currentInstance.LocationType)
                 {
@@ -251,7 +251,7 @@ class SCAdaptiveScope : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing SC Adaptive Scope {$($this.Name)}"
+                Write-Verbose -Message "Removing the Purview Adaptive Scope with Name {$($this.Name)}"
 
                 Remove-AdaptiveScope -Identity $this.Name -Confirm:$false -ErrorAction Stop | Out-Null
             }

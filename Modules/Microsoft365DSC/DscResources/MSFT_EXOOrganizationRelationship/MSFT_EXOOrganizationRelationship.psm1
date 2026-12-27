@@ -137,7 +137,7 @@ class EXOOrganizationRelationship : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Organization Relationship configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Organization Relationship with Name {$($this.Name)}"
 
         try
         {
@@ -155,7 +155,7 @@ class EXOOrganizationRelationship : M365DSCResourceBase
                 $OrganizationRelationship = Get-OrganizationRelationship -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $OrganizationRelationship)
                 {
-                    Write-Verbose -Message "Organization Relationship configuration for $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Organization Relationship with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -164,7 +164,7 @@ class EXOOrganizationRelationship : M365DSCResourceBase
                 $OrganizationRelationship = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Organization Relationship with Name $($OrganizationRelationship.Name) found"
+            Write-Verbose -Message "Found the Exchange Online Organization Relationship with Name {$($this.Name)}"
 
             $result = @{
                 ArchiveAccessEnabled       = $OrganizationRelationship.ArchiveAccessEnabled
@@ -241,7 +241,7 @@ class EXOOrganizationRelationship : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Organization Relationship configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Organization Relationship with Name {$($this.Name)}"
 
         $currentOrgRelationshipConfig = $this.Get().ToHashtable()
 
@@ -251,7 +251,7 @@ class EXOOrganizationRelationship : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $NewOrganizationRelationshipParams = @{
+        $organizationRelationshipParams = @{
             ArchiveAccessEnabled       = $this.ArchiveAccessEnabled
             DeliveryReportEnabled      = $this.DeliveryReportEnabled
             DomainNames                = $this.DomainNames
@@ -265,7 +265,6 @@ class EXOOrganizationRelationship : M365DSCResourceBase
             MailTipsAccessEnabled      = $this.MailTipsAccessEnabled
             MailTipsAccessLevel        = $this.MailTipsAccessLevel
             MailTipsAccessScope        = $this.MailTipsAccessScope
-            Name                       = $this.Name
             OauthApplicationId         = $this.OauthApplicationId
             OrganizationContact        = $this.OrganizationContact
             PhotosEnabled              = $this.PhotosEnabled
@@ -276,54 +275,29 @@ class EXOOrganizationRelationship : M365DSCResourceBase
             Confirm                    = $false
         }
         # Removes empty properties from Splat to prevent function throwing errors if parameter is null or empty
-        Remove-NullEntriesFromHashtable -Hash $NewOrganizationRelationshipParams
-
-        $SetOrganizationRelationshipParams = @{
-            ArchiveAccessEnabled       = $this.ArchiveAccessEnabled
-            DeliveryReportEnabled      = $this.DeliveryReportEnabled
-            DomainNames                = $this.DomainNames
-            Enabled                    = $this.Enabled
-            FreeBusyAccessEnabled      = $this.FreeBusyAccessEnabled
-            FreeBusyAccessLevel        = $this.FreeBusyAccessLevel
-            FreeBusyAccessScope        = $this.FreeBusyAccessScope
-            MailboxMoveEnabled         = $this.MailboxMoveEnabled
-            MailboxMoveCapability      = $this.MailboxMoveCapability
-            MailboxMovePublishedScopes = $this.MailboxMovePublishedScopes
-            MailTipsAccessEnabled      = $this.MailTipsAccessEnabled
-            MailTipsAccessLevel        = $this.MailTipsAccessLevel
-            MailTipsAccessScope        = $this.MailTipsAccessScope
-            Identity                   = $this.Name
-            OauthApplicationId         = $this.OauthApplicationId
-            OrganizationContact        = $this.OrganizationContact
-            PhotosEnabled              = $this.PhotosEnabled
-            TargetApplicationUri       = $this.TargetApplicationUri
-            TargetAutodiscoverEpr      = $this.TargetAutodiscoverEpr
-            TargetOwaURL               = $this.TargetOwaURL
-            TargetSharingEpr           = $this.TargetSharingEpr
-            Confirm                    = $false
-        }
-        # Removes empty properties from Splat to prevent function throwing errors if parameter is null or empty
-        Remove-NullEntriesFromHashtable -Hash $SetOrganizationRelationshipParams
+        Remove-NullEntriesFromHashtable -Hash $organizationRelationshipParams
 
         # CASE: Organization Relationship doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentOrgRelationshipConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Organization Relationship '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Organization Relationship with Name {$($this.Name)}"
             # Create Organization Relationship
-            New-OrganizationRelationship @NewOrganizationRelationshipParams
+            $organizationRelationshipParams.Add('Name', $this.Name)
+            New-OrganizationRelationship @organizationRelationshipParams
         }
         # CASE: Organization Relationship exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentOrgRelationshipConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Organization Relationship '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Organization Relationship with Name {$($this.Name)}"
             Remove-OrganizationRelationship -Identity $this.Name -Confirm:$false
         }
         # CASE: Organization Relationship exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentOrgRelationshipConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Organization Relationship '$($this.Name)' already exists, but needs updating."
-            Write-Verbose -Message "Setting Organization Relationship  $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetOrganizationRelationshipParams)"
-            Set-OrganizationRelationship @SetOrganizationRelationshipParams
+            Write-Verbose -Message "Updating the Exchange Online Organization Relationship with Name {$($this.Name)}"
+            $organizationRelationshipParams.Add('Identity', $this.Name)
+            Write-Verbose -Message "Setting Organization Relationship  $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $organizationRelationshipParams)"
+            Set-OrganizationRelationship @organizationRelationshipParams
         }
     }
 

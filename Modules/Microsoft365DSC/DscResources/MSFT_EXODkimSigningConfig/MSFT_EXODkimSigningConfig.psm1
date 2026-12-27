@@ -76,7 +76,7 @@ class EXODkimSigningConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of DkimSigningConfig for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
 
         try
         {
@@ -95,7 +95,7 @@ class EXODkimSigningConfig : M365DSCResourceBase
 
                 if ($null -eq $DkimSigningConfig -or "System.Object" -eq $DkimSigningConfig.ToString())
                 {
-                    Write-Verbose -Message "DkimSigningConfig $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -104,7 +104,7 @@ class EXODkimSigningConfig : M365DSCResourceBase
                 $DkimSigningConfig = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found DkimSigningConfig $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure                 = 'Present'
@@ -134,7 +134,7 @@ class EXODkimSigningConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of DkimSigningConfig for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -148,11 +148,12 @@ class EXODkimSigningConfig : M365DSCResourceBase
             $createParameters = $boundParameters
             $createParameters.Add('DomainName', $this.Identity) | Out-Null
             $createParameters.Remove('Identity') | Out-Null
-            Write-Verbose -Message "Creating DkimSigningConfig $($this.Identity)."
+            Write-Verbose -Message "Creating the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
             New-DkimSigningConfig @createParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $DkimSigningConfig.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('KeySize') | Out-Null
             Write-Verbose -Message "Setting DkimSigningConfig $($this.Identity) with values: $(Convert-M365DscHashtableToString -Hashtable $updateParameters)"
@@ -161,7 +162,7 @@ class EXODkimSigningConfig : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Absent' -and $DkimSigningConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Disabling DkimSigningConfig $($this.Identity) "
+            Write-Verbose -Message "Removing the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
             Set-DkimSigningConfig -Identity $this.Identity -Enabled $false -Confirm:$false
         }
     }

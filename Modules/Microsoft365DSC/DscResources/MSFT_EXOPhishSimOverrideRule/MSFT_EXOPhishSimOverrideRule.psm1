@@ -68,7 +68,7 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of the Phishing Simulation Override Rule'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Phish Sim Override Rule'
 
         try
         {
@@ -87,7 +87,7 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
                 $this.ResourceCache['Rule'] = $instance
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message 'Phishing Simulation Override Rule not found'
+                    Write-Verbose -Message 'Could not find the Exchange Online Phish Sim Override Rule'
                     return $this.AsResult($nullResult)
                 }
             }
@@ -96,7 +96,7 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Phishing Simulation Override Rule {$($instance.Identity)}"
+            Write-Verbose -Message 'Found the Exchange Online Phish Sim Override Rule'
 
             $results = @{
                 IsSingleInstance = 'Yes'
@@ -124,7 +124,7 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of the Phishing Simulation Override Rule'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Phish Sim Override Rule'
 
         Confirm-M365DSCDependencies
 
@@ -158,11 +158,12 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
                 $newParameters.Comment = $this.Comment
             }
 
-            Write-Verbose -Message 'Creating the Phishing Simulation Override Rule'
+            Write-Verbose -Message 'Creating the Exchange Online Phish Sim Override Rule'
             $null = [EXOPhishSimOverrideRule]::InvokeExchangeCommand('New-ExoPhishSimOverrideRule', $newParameters)
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Updating the Exchange Online Phish Sim Override Rule'
             $setParameters = @{
                 Identity = $rule.Identity
             }
@@ -174,12 +175,12 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
 
             if ($boundParameters.ContainsKey('Domains'))
             {
-                [EXOPhishSimOverrideRule]::AddDeltaParameters($setParameters, 'Domains', $this.Domains, $currentInstance.Domains)
+                Add-M365DSCDeltaParameter -Parameters $setParameters -Name 'Domains' -Desired $this.Domains -Current $currentInstance.Domains
             }
 
             if ($boundParameters.ContainsKey('SenderIpRanges'))
             {
-                [EXOPhishSimOverrideRule]::AddDeltaParameters($setParameters, 'SenderIpRanges', $this.SenderIpRanges, $currentInstance.SenderIpRanges)
+                Add-M365DSCDeltaParameter -Parameters $setParameters -Name 'SenderIpRanges' -Desired $this.SenderIpRanges -Current $currentInstance.SenderIpRanges
             }
 
             if ($setParameters.Count -gt 1)
@@ -190,7 +191,7 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Phishing Simulation Override Rule {$($rule.Identity)}"
+            Write-Verbose -Message 'Removing the Exchange Online Phish Sim Override Rule'
             $null = [EXOPhishSimOverrideRule]::InvokeExchangeCommand('Remove-ExoPhishSimOverrideRule', @{ Identity = $rule.Identity; Confirm = $false })
         }
     }
@@ -266,19 +267,5 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
     {
         $instances = [EXOPhishSimOverrideRule]::InvokeExchangeCommand($CommandName, @{})
         return $instances | Where-Object -Property Mode -NE 'PendingDeletion' | Select-Object -First 1
-    }
-
-    hidden static [void] AddDeltaParameters([System.Collections.Hashtable] $Parameters, [System.String] $Name, [System.String[]] $Desired, [System.String[]] $Current)
-    {
-        $toAdd = @($Desired | Where-Object -FilterScript { $_ -notin $Current })
-        $toRemove = @($Current | Where-Object -FilterScript { $_ -notin $Desired })
-        if ($toAdd.Count -gt 0)
-        {
-            $Parameters["Add$Name"] = $toAdd
-        }
-        if ($toRemove.Count -gt 0)
-        {
-            $Parameters["Remove$Name"] = $toRemove
-        }
     }
 }

@@ -95,7 +95,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Administrative Unit '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -128,7 +128,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Administrative Unit with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -143,7 +143,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Administrative Unit with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Entra ID Administrative Unit with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
                 Description                  = $getValue.Description
@@ -293,7 +293,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Administrative Unit '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -322,54 +322,21 @@ class AADAdministrativeUnit : M365DSCResourceBase
                 foreach ($member in $createParameters.Members)
                 {
                     Write-Verbose -Message "AU {$($this.DisplayName)} member Type '$($member.Type)' Identity '$($member.Identity)'"
-                    if ($member.Type -eq 'User')
-                    {
-                        [array]$memberIdentity = Get-MgUser -Filter "UserPrincipalName eq '$($member.Identity -replace "'", "''")'" -ErrorAction Stop
-                        if ($memberIdentity)
-                        {
-                            $memberSpecification += $memberIdentity.Id
-                        }
-                        else
-                        {
-                            throw "AU {$($this.DisplayName)}: User {$($member.Identity)} does not exist"
-                        }
-                    }
-                    elseif ($member.Type -eq 'Group')
-                    {
-                        [array]$memberIdentity = Get-MgGroup -Filter "DisplayName eq '$($member.Identity -replace "'", "''")'" -ErrorAction Stop
-                        if ($memberIdentity)
-                        {
-                            if ($memberIdentity.Count -gt 1)
-                            {
-                                throw "AU {$($this.DisplayName)}: Group displayname {$($member.Identity)} is not unique"
-                            }
-                            $memberSpecification += $memberIdentity.Id
-                        }
-                        else
-                        {
-                            throw "AU {$($this.DisplayName)}: Group {$($member.Identity)} does not exist"
-                        }
-                    }
-                    elseif ($member.Type -eq 'Device')
-                    {
-                        [array]$memberIdentity = Get-MgDevice -Filter "DisplayName eq '$($member.Identity -replace "'", "''")'" -ErrorAction Stop
-                        if ($memberIdentity)
-                        {
-                            if ($memberIdentity.Count -gt 1)
-                            {
-                                throw "AU {$($this.DisplayName)}: Device displayname {$($member.Identity)} is not unique"
-                            }
-                            $memberSpecification += $memberIdentity.Id
-                        }
-                        else
-                        {
-                            throw "AU {$($this.DisplayName)}: Device {$($member.Identity)} does not exist"
-                        }
-                    }
-                    else
+                    if ($member.Type -notin @('User', 'Group', 'Device'))
                     {
                         throw "AU {$($this.DisplayName)}: Member {$($member.Identity)} has invalid type {$($member.Type)}"
                     }
+
+                    $memberIdentity = $this.GetDirectoryObject($member.Type, $member.Identity)
+                    if ($null -eq $memberIdentity)
+                    {
+                        throw "AU {$($this.DisplayName)}: $($member.Type) {$($member.Identity)} does not exist"
+                    }
+                    if ($member.Type -ne 'User' -and $memberIdentity.Count -gt 1)
+                    {
+                        throw "AU {$($this.DisplayName)}: $($member.Type) displayname {$($member.Identity)} is not unique"
+                    }
+                    $memberSpecification += $memberIdentity.Id
                 }
                 # Members are added to the AU *after* it has been created
             }
@@ -406,37 +373,20 @@ class AADAdministrativeUnit : M365DSCResourceBase
                     {
                         throw "AU {$($this.DisplayName)}: RoleName {$($roleMember.RoleName)} does not exist"
                     }
-                    if ($roleMember.RoleMemberInfo.Type -eq 'User')
+                    $roleMemberInfo = $roleMember.RoleMemberInfo
+                    if ($roleMemberInfo.Type -notin @('User', 'Group', 'ServicePrincipal'))
                     {
-                        [System.Array]$roleMemberIdentity = Get-MgUser -Filter "UserPrincipalName eq '$($roleMember.RoleMemberInfo.Identity -replace "'", "''")'" -ErrorAction Stop
-                        if ($null -eq $roleMemberIdentity)
-                        {
-                            throw "AU {$($this.DisplayName)}:  Scoped Role User {$($roleMember.RoleMemberInfo.Identity)} for role {$($roleMember.RoleName)} does not exist"
-                        }
+                        throw "AU {$($this.DisplayName)}: Invalid ScopedRoleMember.RoleMemberInfo.Type {$($roleMemberInfo.Type)}"
                     }
-                    elseif ($roleMember.RoleMemberInfo.Type -eq 'Group')
+
+                    $roleMemberIdentity = $this.GetDirectoryObject($roleMemberInfo.Type, $roleMemberInfo.Identity)
+                    if ($null -eq $roleMemberIdentity)
                     {
-                        [System.Array]$roleMemberIdentity = Get-MgGroup -Filter "displayName eq '$($roleMember.RoleMemberInfo.Identity -replace "'", "''")'" -ErrorAction Stop
-                        if ($null -eq $roleMemberIdentity)
-                        {
-                            throw "AU {$($this.DisplayName)}: Scoped Role Group {$($roleMember.RoleMemberInfo.Identity)} for role {$($roleMember.RoleName)} does not exist"
-                        }
-                        elseif ($roleMemberIdentity.IsAssignableToRole -eq $false)
-                        {
-                            throw "AU {$($this.DisplayName)}: Scoped Role Group {$($roleMember.RoleMemberInfo.Identity)} for role {$($roleMember.RoleName)} is not role-enabled"
-                        }
+                        throw "AU {$($this.DisplayName)}: Scoped Role $($roleMemberInfo.Type) {$($roleMemberInfo.Identity)} for role {$($roleMember.RoleName)} does not exist"
                     }
-                    elseif ($roleMember.RoleMemberInfo.Type -eq 'ServicePrincipal')
+                    if ($roleMemberInfo.Type -eq 'Group' -and $roleMemberIdentity.IsAssignableToRole -eq $false)
                     {
-                        [System.Array]$roleMemberIdentity = Get-MgServicePrincipal -Filter "displayName eq '$($roleMember.RoleMemberInfo.Identity -replace "'", "''")'" -ErrorAction Stop
-                        if ($null -eq $roleMemberIdentity)
-                        {
-                            throw "AU {$($this.DisplayName)}: Scoped Role ServicePrincipal {$($roleMember.RoleMemberInfo.Identity)} for role {$($roleMember.RoleName)} does not exist"
-                        }
-                    }
-                    else
-                    {
-                        throw "AU {$($this.DisplayName)}: Invalid ScopedRoleMember.RoleMemberInfo.Type {$($roleMember.RoleMemberInfo.Type)}"
+                        throw "AU {$($this.DisplayName)}: Scoped Role Group {$($roleMemberInfo.Identity)} for role {$($roleMember.RoleName)} is not role-enabled"
                     }
                     if ($roleMemberIdentity.Count -gt 1)
                     {
@@ -456,7 +406,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Administrative Unit with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             Write-Verbose -Message "Creating new Administrative Unit with: $(Convert-M365DscHashtableToString -Hashtable $createParameters)"
@@ -488,7 +438,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Administrative Unit with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Administrative Unit with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $updateParameters
@@ -521,26 +471,12 @@ class AADAdministrativeUnit : M365DSCResourceBase
                     $membersDiff = Compare-Object -ReferenceObject $currentMembers -DifferenceObject $desiredMembers
                     foreach ($diff in $membersDiff)
                     {
-                        if ($diff.InputObject.Type -eq 'User')
+                        if ($diff.InputObject.Type -notin @('User', 'Group', 'Device'))
                         {
-                            [array]$memberObject = Get-MgUser -Filter "UserPrincipalName eq '$($diff.InputObject.Identity -replace "'", "''")'"
-                            #$memberType = 'users'
-                        }
-                        elseif ($diff.InputObject.Type -eq 'Group')
-                        {
-                            [array]$memberObject = Get-MgGroup -Filter "DisplayName eq '$($diff.InputObject.Identity -replace "'", "''")'"
-                            #$memberType = 'groups'
-                        }
-                        elseif ($diff.InputObject.Type -eq 'Device')
-                        {
-                            [array]$memberObject = Get-MgDevice -Filter "DisplayName eq '$($diff.InputObject.Identity -replace "'", "''")'"
-                            #memberType = 'devices'
-                        }
-                        else
-                        {
-                            # a *new* member has been specified with invalid type
                             throw "AU {$($this.DisplayName)}: Member {$($diff.InputObject.Identity)} has invalid type {$($diff.InputObject.Type)}"
                         }
+
+                        $memberObject = $this.GetDirectoryObject($diff.InputObject.Type, $diff.InputObject.Identity)
                         if ($null -eq $memberObject)
                         {
                             throw "AU member {$($diff.InputObject.Identity)} does not exist as a $($diff.InputObject.Type)"
@@ -609,33 +545,18 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
                 foreach ($diff in $scopedRoleMembersDiff)
                 {
-                    if ($diff.Type -eq 'User')
-                    {
-                        [array]$memberObject = Get-MgUser -Filter "UserPrincipalName eq '$($diff.Identity -replace "'", "''")'"
-                        #$memberType = 'users'
-                    }
-                    elseif ($diff.Type -eq 'Group')
-                    {
-                        [array]$memberObject = Get-MgGroup -Filter "DisplayName eq '$($diff.Identity -replace "'", "''")'"
-                        #$membertype = 'groups'
-                    }
-                    elseif ($diff.Type -eq 'ServicePrincipal')
-                    {
-                        [array]$memberObject = Get-MgServicePrincipal -Filter "DisplayName eq '$($diff.Identity -replace "'", "''")'"
-                        #$memberType = "servicePrincipals"
-                    }
-                    else
+                    if ($diff.Type -notin @('User', 'Group', 'ServicePrincipal'))
                     {
                         if ($diff.RoleName)
                         {
                             throw "AU {$($this.DisplayName)} scoped role {$($diff.RoleName)} member {$($diff.Identity)} has invalid type $($diff.Type)"
                         }
-                        else
-                        {
-                            Write-Verbose -Message 'Compare ScopedRoleMembers - skip processing blank RoleName'
-                            continue   # don't process,
-                        }
+
+                        Write-Verbose -Message 'Compare ScopedRoleMembers - skip processing blank RoleName'
+                        continue
                     }
+
+                    $memberObject = $this.GetDirectoryObject($diff.Type, $diff.Identity)
                     if ($null -eq $memberObject)
                     {
                         throw "AU scoped role member {$($diff.Identity)} does not exist as a $($diff.Type)"
@@ -679,7 +600,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AU {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
             # If switching to Beta in future, must use *-MgBetaAdministrativeUnit cmdlets instead of *-MgBetaDirectoryAdministrativeUnit
             # See https://github.com/microsoft/Microsoft365DSC/pull/6145
             Remove-MgDirectoryAdministrativeUnit -AdministrativeUnitId $currentInstance.Id
@@ -774,12 +695,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     DisplayName = $config.DisplayName
                     Id          = $config.Id
@@ -788,42 +704,14 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.ScopedRoleMembers)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'RoleMemberInfo'
-                            CimInstanceName = 'MicrosoftGraphMember'
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.ScopedRoleMembers) `
-                        -CIMInstanceName MicrosoftGraphScopedRoleMembership -ComplexTypeMapping $complexMapping
-
-                    $Results.ScopedRoleMembers = $complexTypeStringResult
-
-                    if ([String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.Remove('ScopedRoleMembers') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Members)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Members) `
-                        -CIMInstanceName MicrosoftGraphMember
-                    $Results.Members = $complexTypeStringResult
-
-                    if ([String]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.Remove('Members') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, @('Members'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Members', 'ScopedRoleMembers') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)
@@ -847,6 +735,33 @@ class AADAdministrativeUnit : M365DSCResourceBase
         return @{
             ExcludedProperties = @('Visibility')
         }
+    }
+
+    hidden [System.Object[]] GetDirectoryObject([System.String] $Type, [System.String] $Identity)
+    {
+        $escapedIdentity = $Identity -replace "'", "''"
+        $nameFilter = "DisplayName eq '$escapedIdentity'"
+        switch ($Type)
+        {
+            'User'
+            {
+                return Get-MgUser -Filter "UserPrincipalName eq '$escapedIdentity'" -ErrorAction Stop
+            }
+            'Group'
+            {
+                return Get-MgGroup -Filter $nameFilter -ErrorAction Stop
+            }
+            'Device'
+            {
+                return Get-MgDevice -Filter $nameFilter -ErrorAction Stop
+            }
+            'ServicePrincipal'
+            {
+                return Get-MgServicePrincipal -Filter $nameFilter -ErrorAction Stop
+            }
+        }
+
+        return $null
     }
 }
 

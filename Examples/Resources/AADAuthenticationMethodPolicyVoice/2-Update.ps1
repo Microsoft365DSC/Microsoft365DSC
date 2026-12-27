@@ -26,26 +26,32 @@ Configuration Example
     {
         AADAuthenticationMethodPolicyVoice "AADAuthenticationMethodPolicyVoice-Example"
         {
-            CallerIdNumber        = "+14255550100";
-            Ensure                = "Present";
-            ExcludeTargets        = @(
+            CallerIdNumber          = "+14255550100";
+            Ensure                  = "Present";
+            ExcludeTargets          = @(
                 MSFT_AADAuthenticationMethodPolicyVoiceExcludeTarget{
                     Id         = 'All Employees'
                     TargetType = 'group'
                 }
             );
-            Id                    = "Voice";
-            IncludeTargets        = @(
+            Id                      = "Voice";
+            IncludeTargets          = @(
                 MSFT_AADAuthenticationMethodPolicyVoiceIncludeTarget{
                     Id         = 'all_users'
                     TargetType = 'group'
                 }
             );
-            IsOfficePhoneAllowed  = $true;
-            State                 = "enabled"; # Updated Property
-            ApplicationId         = $ApplicationId
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
+            IsOfficePhoneAllowed    = $true;
+            TelecomProviderSettings = MSFT_MicrosoftGraphTelecomProviderSettings{
+                AppId                   = '7bd9e3b6-34c1-4a6d-9d2f-51b0b2f2a4c8'
+                IsEvaluationModeEnabled = $true
+                MigrationPercentage     = 5
+                Url                     = 'https://contoso-telephony.azurewebsites.net/api/SendOtp'
+            }
+            State                   = "enabled"; # Updated Property
+            ApplicationId           = $ApplicationId
+            TenantId                = $TenantId
+            CertificateThumbprint   = $CertificateThumbprint
         }
     }
 }

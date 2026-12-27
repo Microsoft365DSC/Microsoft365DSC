@@ -30,6 +30,7 @@ Configuration Example
             Description           = "Manages address lists for the messaging team" # Updated Property
             Members               = @("Exchange Administrator")
             Roles                 = @("Address Lists")
+            ManagedBy             = @("Organization Management")
             Ensure                = "Present"
             ApplicationId         = $ApplicationId
             TenantId              = $TenantId

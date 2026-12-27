@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Returns the path of the per-user telemetry settings file used outside Windows.
+    Returns the path of the per-user telemetry settings file.
 
 .FUNCTIONALITY
     Internal, Hidden
@@ -24,8 +24,8 @@ function Get-M365DSCTelemetrySettingsFilePath
 
 .DESCRIPTION
     On Windows, reads the machine environment variable. On other platforms, where machine
-    environment variables cannot be stored, reads the process environment variable and falls back
-    to the per-user telemetry settings file.
+    environment variables cannot be stored, reads the process environment variable. When the
+    variable is not set, reads the per-user telemetry settings file.
 
 .PARAMETER Name
     Specifies the name of the setting, such as M365DSCTelemetryEnabled.
@@ -47,12 +47,13 @@ function Get-M365DSCTelemetrySetting
         $Name
     )
 
-    if ($IsWindows)
+    $target = [System.EnvironmentVariableTarget]::Process
+    if ($PSEdition -eq 'Desktop' -or $IsWindows)
     {
-        return [System.Environment]::GetEnvironmentVariable($Name, [System.EnvironmentVariableTarget]::Machine)
+        $target = [System.EnvironmentVariableTarget]::Machine
     }
 
-    $value = [System.Environment]::GetEnvironmentVariable($Name, [System.EnvironmentVariableTarget]::Process)
+    $value = [System.Environment]::GetEnvironmentVariable($Name, $target)
     if (-not [System.String]::IsNullOrEmpty($value))
     {
         return $value
@@ -66,11 +67,7 @@ function Get-M365DSCTelemetrySetting
 
     try
     {
-        $settings = [System.IO.File]::ReadAllText($settingsFilePath) | ConvertFrom-Json -AsHashtable
-        if ($null -ne $settings -and $settings.ContainsKey($Name))
-        {
-            return [System.String]$settings[$Name]
-        }
+        return ([System.IO.File]::ReadAllText($settingsFilePath) | ConvertFrom-Json).$Name
     }
     catch
     {
@@ -114,7 +111,7 @@ function Set-M365DSCTelemetrySetting
         $Value
     )
 
-    if ($IsWindows)
+    if ($PSEdition -eq 'Desktop' -or $IsWindows)
     {
         try
         {
@@ -157,6 +154,7 @@ function Set-M365DSCTelemetrySetting
 $Script:TelemetryEnabled = Get-M365DSCTelemetrySetting -Name 'M365DSCTelemetryEnabled'
 
 $Script:M365DSCCurrentRolesResolved = $false
+$Script:M365DSCCurrentRolesTenant = ''
 $Script:M365DSCCurrentRoles = @()
 
 # Telemetry workload names, keyed by resource name prefix.
@@ -171,6 +169,7 @@ $Script:M365DSCTelemetryWorkloadNames = [ordered]@{
     'Intune'   = 'Intune'
     'O365'     = 'Office 365 Admin'
     'OD'       = 'OneDrive for Business'
+    'Places'   = 'Microsoft Places'
     'Planner'  = 'Planner'
     'PP'       = 'Power Platform'
     'SC'       = 'Security and Compliance Center'
@@ -377,19 +376,26 @@ function Add-M365DSCTelemetryEvent
                 if ($null -eq $telemetryParameters -or $telemetryParameters.Count -eq 0)
                 {
                     $null = New-M365DSCConnection -Workload 'MicrosoftGraph' -InboundParameters $Data.PSBoundParameters
+                    $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
                 }
 
                 if ($null -ne $dataNew.ConnectionMode -and `
                     ($dataNew.ConnectionMode.StartsWith('Credential') -or $dataNew.ConnectionMode.StartsWith('ServicePrincipal')))
                 {
-                    if (-not $Script:M365DSCCurrentRolesResolved)
+                    $currentTenant = $telemetryParameters.TenantId
+                    if ([System.String]::IsNullOrEmpty($currentTenant) -and $null -ne $telemetryParameters.Credential)
+                    {
+                        $currentTenant = $telemetryParameters.Credential.UserName.Split('@')[1]
+                    }
+
+                    if (-not $Script:M365DSCCurrentRolesResolved -or $Script:M365DSCCurrentRolesTenant -ne $currentTenant)
                     {
                         $Script:M365DSCCurrentRoles = @()
                         $Script:M365DSCCurrentRolesResolved = $true
+                        $Script:M365DSCCurrentRolesTenant = $currentTenant
 
                         try
                         {
-                            $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
                             Connect-M365Tenant -Workload 'MicrosoftGraph' @telemetryParameters -ErrorAction Stop
 
                             if ($dataNew.ConnectionMode.StartsWith('Credential'))
@@ -692,6 +698,7 @@ function Get-M365DSCTelemetryContext
 
     return @{
         CurrentRolesResolved    = $Script:M365DSCCurrentRolesResolved
+        CurrentRolesTenant      = $Script:M365DSCCurrentRolesTenant
         CurrentRoles            = $Script:M365DSCCurrentRoles
         OSInfo                  = $Script:M365DSCOSInfo
         CurrentPrincipalIsAdmin = $Script:M365DSCCurrentPrincipalIsAdmin
@@ -716,6 +723,7 @@ function Set-M365DSCTelemetryContext
     )
 
     $Script:M365DSCCurrentRolesResolved = [System.Boolean]$Context.CurrentRolesResolved
+    $Script:M365DSCCurrentRolesTenant = $Context.CurrentRolesTenant
     $Script:M365DSCCurrentRoles = @($Context.CurrentRoles)
     $Script:M365DSCOSInfo = $Context.OSInfo
     $Script:M365DSCCurrentPrincipalIsAdmin = $Context.CurrentPrincipalIsAdmin

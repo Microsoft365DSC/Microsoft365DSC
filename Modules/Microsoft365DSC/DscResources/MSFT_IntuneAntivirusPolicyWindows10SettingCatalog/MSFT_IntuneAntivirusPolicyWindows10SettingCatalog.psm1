@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
+class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Display name of the endpoint protection policy for Windows 10.')]
@@ -445,7 +445,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Antivirus Policy for Windows10 Setting Catalog with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -473,8 +473,6 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "Could not find an Intune Antivirus Policy for Windows10 Setting Catalog with Id {$($this.Identity)}"
-
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $policy = Get-MgBetaDeviceManagementConfigurationPolicy `
@@ -494,7 +492,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
 
                 if ($null -eq $policy)
                 {
-                    Write-Verbose -Message "Could not find an Intune Antivirus Policy for Windows10 Setting Catalog with Name {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -503,7 +501,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
                 $policy = $this.ExportedInstance
             }
             $resolvedId = $policy.Id
-            Write-Verbose -Message "An Intune Antivirus Policy for Windows10 Setting Catalog with Id {$($resolvedId)} and Name {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Antivirus Policy for Windows 10 Setting Catalog with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #Retrieve policy specific settings
             if ($null -eq $settings)
@@ -552,17 +550,8 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
             }
             $returnHashtable += $policySettings
 
-            $returnAssignments = @()
-            $graphAssignments = Get-M365DSCIntuneExpandedAssignments -Instance $policy
-            if ($null -eq $graphAssignments)
-            {
-                $graphAssignments = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            if ($graphAssignments.Count -gt 0)
-            {
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $returnHashtable.Add('Assignments', $returnAssignments)
 
@@ -586,7 +575,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy for Windows10 Setting Catalog with Id {$($this.Identity)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -634,7 +623,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Endpoint Protection Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Identity') | Out-Null
             $boundParameters.Remove('Assignments') | Out-Null
 
@@ -664,7 +653,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing Endpoint Protection Policy {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
             $boundParameters.Remove('Identity') | Out-Null
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Remove('TemplateId') | Out-Null
@@ -694,7 +683,7 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Endpoint Protection Policy {$($currentPolicy.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentPolicy.Identity
         }
     }
@@ -704,128 +693,38 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
+        $policyTemplateIds = @(
+            'd948ff9b-99cb-4ee0-8012-1fbc09685377_1',
+            'e3f74c5a-a6de-411d-aef6-eb15628f3a0a_1',
+            '45fea5e9-280d-4da1-9792-fb5736da0ca9_1',
+            '804339ad-1553-4478-a742-138fb5807418_1'
+        )
+        $templateFilter = "templateReference/templateId eq '$($policyTemplateIds -join "' or templateReference/templateId eq '")'"
+        $mergedFilter = $this.GetMergedFilter("($templateFilter) and templateReference/templateFamily eq 'endpointSecurityAntivirus'")
+        return Get-MgBetaDeviceManagementConfigurationPolicy `
+            -Filter $mergedFilter `
+            -All `
+            -ExpandProperty 'assignments' `
+            -ErrorAction Stop
+    }
+
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Identity    = $Instance.Id
+            DisplayName = $Instance.Name
+            TemplateId  = $Instance.TemplateReference.TemplateId
+            Ensure      = 'Present'
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-
-        try
-        {
-            $templateFamily = 'endpointSecurityAntivirus'
-            $templateReferences = 'd948ff9b-99cb-4ee0-8012-1fbc09685377_1', 'e3f74c5a-a6de-411d-aef6-eb15628f3a0a_1', '45fea5e9-280d-4da1-9792-fb5736da0ca9_1', '804339ad-1553-4478-a742-138fb5807418_1'
-            $baseFilter = foreach ($templateReference in $templateReferences)
-            {
-                "templateReference/templateId eq '$templateReference'"
-            }
-            $baseFilter = $baseFilter -join ' or '
-            $baseFilter = "($baseFilter) and templateReference/templateFamily eq '$templateFamily'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$policies = Get-MgBetaDeviceManagementConfigurationPolicy `
-                -Filter $mergedFilter `
-                -All `
-                -ExpandProperty 'assignments' `
-                -ErrorAction Stop
-
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
-
-                $params = @{
-                    Identity    = $policy.Id
-                    DisplayName = $policy.Name
-                    TemplateId  = $policy.TemplateReference.TemplateId
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport($params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
     {
-        return @{
-            CompareRules = @(
-                @{ Type = 'CheckAllSchemaProperties' }
-                @{ Type = 'Rename'; From = 'TamperProtection'; To = 'ControlledConfiguration' }
-            )
-        }
+        $compareParameters = $this.GetSettingsCatalogCompareParameters()
+        $compareParameters.CompareRules += @{ Type = 'Rename'; From = 'TamperProtection'; To = 'ControlledConfiguration' }
+        return $compareParameters
     }
 }
 

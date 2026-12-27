@@ -85,7 +85,7 @@ class EXOSharedMailbox : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Office 365 Shared Mailbox $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -100,32 +100,29 @@ class EXOSharedMailbox : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                try
+                if (-not [System.String]::IsNullOrEmpty($this.Identity))
                 {
-                    if (-not [System.String]::IsNullOrEmpty($this.Identity))
-                    {
-                        $mailbox = Get-Mailbox -Identity $this.Identity `
+                    $mailbox = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-Mailbox -Identity $this.Identity `
                             -RecipientTypeDetails 'SharedMailbox' `
                             -ResultSize Unlimited `
-                            -ErrorAction SilentlyContinue
-                    }
-
-                    if ($null -eq $mailbox)
-                    {
-                        $mailbox = Get-Mailbox -Identity $this.DisplayName `
-                            -RecipientTypeDetails 'SharedMailbox' `
-                            -ResultSize Unlimited `
-                            -ErrorAction SilentlyContinue
-                    }
-                }
-                catch
-                {
-                    Write-Verbose -Message "Could not retrieve AAD roledefinition by Id: {$Id}"
+                            -ErrorAction Stop
+                    } -SuppressNotFoundError
                 }
 
                 if ($null -eq $mailbox)
                 {
-                    Write-Verbose -Message "The specified Shared Mailbox doesn't already exist."
+                    $mailbox = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-Mailbox -Identity $this.DisplayName `
+                            -RecipientTypeDetails 'SharedMailbox' `
+                            -ResultSize Unlimited `
+                            -ErrorAction Stop
+                    } -SuppressNotFoundError
+                }
+
+                if ($null -eq $mailbox)
+                {
+                    Write-Verbose -Message "Could not find the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -158,7 +155,7 @@ class EXOSharedMailbox : M365DSCResourceBase
                 Ensure                            = 'Present'
             }
 
-            Write-Verbose -Message "Found an existing instance of Shared Mailbox '$($this.DisplayName)'"
+            Write-Verbose -Message "Found the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
             return $this.AsResult($result)
         }
         catch
@@ -177,7 +174,7 @@ class EXOSharedMailbox : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Office 365 Shared Mailbox $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -197,7 +194,7 @@ class EXOSharedMailbox : M365DSCResourceBase
         # CASE: Mailbox doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentMailbox.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Shared Mailbox '$($this.DisplayName)' does not exist but it should. Creating it."
+            Write-Verbose -Message "Creating the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
 
             $NewMailBoxParameters = @{
                 Name               = $this.DisplayName
@@ -248,13 +245,13 @@ class EXOSharedMailbox : M365DSCResourceBase
         # CASE: Mailbox exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentMailbox.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Shared Mailbox '$($this.DisplayName)' exists but it shouldn't. Deleting it."
+            Write-Verbose -Message "Removing the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
             Remove-Mailbox -Identity $this.DisplayName -Confirm:$false
         }
         # CASE: Mailbox exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentMailbox.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Shared Mailbox '$($this.DisplayName)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
 
             if ($this.GetBoundParameters().ContainsKey("PrimarySMTPAddress"))
             {

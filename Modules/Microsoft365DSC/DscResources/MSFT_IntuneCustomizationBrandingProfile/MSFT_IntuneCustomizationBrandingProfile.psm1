@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneCustomizationBrandingProfile : M365DSCResourceBase
+class IntuneCustomizationBrandingProfile : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Collection of blocked actions on the company portal as per platform and device ownership types.')]
@@ -165,7 +165,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Customization Branding Profile with Id {$($this.Id)} and ProfileName {$($this.ProfileName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Customization Branding Profile with Id {$($this.Id)} and ProfileName {$($this.ProfileName)}"
 
         try
         {
@@ -191,7 +191,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Customization Branding Profile with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Customization Branding Profile with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -203,7 +203,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Customization Branding Profile with ProfileName {$($this.ProfileName)}."
+                    Write-Verbose -Message "Could not find the Intune Customization Branding Profile with ProfileName {$($this.ProfileName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -212,7 +212,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Customization Branding Profile with Id {$($resolvedId)} and ProfileName {$($this.ProfileName)} was found"
+            Write-Verbose -Message "Found the Intune Customization Branding Profile with Id {$($resolvedId)} and ProfileName {$($this.ProfileName)}"
 
             $batchRequests = @(
                 @{
@@ -275,15 +275,6 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 $complexLightBackgroundLogo = $null
             }
 
-            $complexThemeColor = [ordered]@{}
-            $complexThemeColor.Add('B', $getValue.ThemeColor.b)
-            $complexThemeColor.Add('G', $getValue.ThemeColor.g)
-            $complexThemeColor.Add('R', $getValue.ThemeColor.r)
-            if ($complexThemeColor.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexThemeColor = $null
-            }
-
             $complexThemeColorLogo = [ordered]@{}
             $complexThemeColorLogo.Add('Type', $themeColorLogoResponse.type)
             $complexThemeColorLogo.Add('Value', $themeColorLogoResponse.value)
@@ -323,17 +314,14 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
                 ShowDisplayNameNextToLogo      = $getValue.ShowDisplayNameNextToLogo
                 ShowLogo                       = $getValue.ShowLogo
                 ShowOfficeWebApps              = $getValue.ShowOfficeWebApps
-                ThemeColor                     = $complexThemeColor
+                ThemeColor                     = $this.GetComplexValue($getValue, 'ThemeColor')
                 ThemeColorLogo                 = $complexThemeColorLogo
                 Id                             = $getValue.Id
                 Ensure                         = 'Present'
                 #endregion
             }
-            $assignmentsValues = Get-MgBetaDeviceManagementIntuneBrandingProfileAssignment -IntuneBrandingProfileId $resolvedId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceManagementIntuneBrandingProfileAssignment -IntuneBrandingProfileId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -343,7 +331,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
         {
             $this.LogError($_, 'Error retrieving data:')
 
-            return $this.AsResult($nullResult)
+            throw
         }
     }
 
@@ -384,7 +372,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Customization Branding Profile with ProfileName {$($this.ProfileName)}"
+            Write-Verbose -Message "Creating the Intune Customization Branding Profile with ProfileName {$($this.ProfileName)}"
             $boundParameters.Remove("Assignments") | Out-Null
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
@@ -412,7 +400,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Customization Branding Profile with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Customization Branding Profile with Id {$($currentInstance.Id)} and ProfileName {$($this.ProfileName)}"
             $boundParameters.Remove("Assignments") | Out-Null
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
@@ -435,7 +423,7 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Customization Branding Profile with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Customization Branding Profile with Id {$($currentInstance.Id)} and ProfileName {$($this.ProfileName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementIntuneBrandingProfile -IntuneBrandingProfileId $currentInstance.Id
             #endregion
@@ -447,167 +435,21 @@ class IntuneCustomizationBrandingProfile : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return Get-MgBetaDeviceManagementIntuneBrandingProfile `
+            -Filter $this.Filter `
+            -All `
+            -ErrorAction Stop
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementIntuneBrandingProfile `
-                -Filter $this.Filter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [System.String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [System.String]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    ProfileName = $config.ProfileName
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.CompanyPortalBlockedActions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CompanyPortalBlockedActions `
-                        -CIMInstanceName 'MicrosoftGraphcompanyPortalBlockedAction'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CompanyPortalBlockedActions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CompanyPortalBlockedActions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.LandingPageCustomizedImage)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LandingPageCustomizedImage `
-                        -CIMInstanceName 'MicrosoftGraphMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LandingPageCustomizedImage = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LandingPageCustomizedImage') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.LightBackgroundLogo)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LightBackgroundLogo `
-                        -CIMInstanceName 'MicrosoftGraphMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LightBackgroundLogo = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LightBackgroundLogo') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ThemeColor)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ThemeColor `
-                        -CIMInstanceName 'MicrosoftGraphRgbColor'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ThemeColor = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ThemeColor') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.ThemeColorLogo)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ThemeColorLogo `
-                        -CIMInstanceName 'MicrosoftGraphMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ThemeColorLogo = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ThemeColorLogo') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'CompanyPortalBlockedActions', 'LandingPageCustomizedImage', 'LightBackgroundLogo', 'ThemeColor', 'ThemeColorLogo') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id          = $Instance.Id
+            ProfileName = $Instance.ProfileName
+            DisplayName = $Instance.DisplayName
+            Ensure      = 'Present'
         }
     }
 }

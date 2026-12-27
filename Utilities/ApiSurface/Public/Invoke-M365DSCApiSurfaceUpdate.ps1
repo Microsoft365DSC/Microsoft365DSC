@@ -118,7 +118,7 @@ function Invoke-M365DSCApiSurfaceUpdate
         throw "'$DriftPath' does not exist. Run Invoke-M365DSCApiSurfaceCheck first."
     }
 
-    $requested = [System.String[]] @($FindingId)
+    $requested = @($FindingId)
     if (-not [System.String]::IsNullOrEmpty($FromIssue))
     {
         if (-not (Test-Path -Path $FromIssue))
@@ -126,10 +126,10 @@ function Invoke-M365DSCApiSurfaceUpdate
             throw "'$FromIssue' does not exist."
         }
 
-        $requested += [System.String[]] @(Get-DriftIssueTicked -Body ([System.IO.File]::ReadAllText($FromIssue)))
+        $requested += @(Get-DriftIssueTicked -Body ([System.IO.File]::ReadAllText($FromIssue)))
     }
 
-    $requested = [System.String[]] @(Get-M365DSCOrderedName -Value $requested)
+    $requested = @(Get-M365DSCOrderedName -Value $requested)
     if ($requested.Count -eq 0)
     {
         throw 'No finding was named. Pass -FindingId, or -FromIssue with at least one ticked box.'
@@ -187,8 +187,8 @@ function Invoke-M365DSCApiSurfaceUpdate
     $committed = $false
     if ($PSCmdlet.ShouldProcess($BranchName, "Commit $($applied.Count) finding(s)"))
     {
-        $staged = [System.String[]] @($applied.Path |
-                Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty([System.String] $_) } |
+        $staged = @($applied.Path |
+                Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) } |
                 Select-Object -Unique)
 
         $null = Invoke-RepositoryCommand -RepositoryRoot $RepositoryRoot -Argument (@('add', '--') + $staged)
@@ -252,7 +252,7 @@ function Select-DriftFinding
     $wanted = [System.Collections.Generic.HashSet[System.String]]::new($Id, [System.StringComparer]::Ordinal)
     $findings = @((Get-Content -Path $DriftPath -Raw | ConvertFrom-Json).findings)
 
-    return @($findings | Where-Object -FilterScript { $wanted.Contains([System.String] $_.id) })
+    return @($findings | Where-Object -FilterScript { $wanted.Contains($_.id) })
 }
 
 <#
@@ -291,14 +291,14 @@ function Test-AppliedResource
     $applied = @($Result | Where-Object -FilterScript { $_.Applied })
     if ($applied.Count -eq 0)
     {
-        return [System.String[]] @()
+        return @()
     }
 
     & (Join-Path -Path $RepositoryRoot -ChildPath 'Utilities/Build-Microsoft365DSC.ps1') -SkipSchemaCache | Out-Null
 
     $rolledBack = [System.Collections.Generic.List[System.String]]::new()
 
-    foreach ($resource in (Get-M365DSCOrderedName -Value ([System.String[]] @($applied.Resource | Select-Object -Unique))))
+    foreach ($resource in (Get-M365DSCOrderedName -Value @($applied.Resource | Select-Object -Unique)))
     {
         $testPath = Join-Path -Path $RepositoryRoot -ChildPath "Tests/Unit/Microsoft365DSC/Microsoft365DSC.$resource.Tests.ps1"
         if (-not (Test-Path -Path $testPath))
@@ -324,7 +324,7 @@ function Test-AppliedResource
         }
     }
 
-    return [System.String[]] $rolledBack
+    return $rolledBack
 }
 
 <#
@@ -425,7 +425,7 @@ function Invoke-RepositoryCommand
         throw "git $($Argument -join ' ') failed with $LASTEXITCODE. $($output -join ' ')"
     }
 
-    return [System.String[]] @($output | ForEach-Object -Process { [System.String] $_ })
+    return @($output | ForEach-Object -Process { [System.String] $_ })
 }
 
 <#

@@ -16,6 +16,10 @@ class EXOQuarantinePolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $ESNEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The IncludeMessagesFromBlockedSenderAddress parameter specifies whether to send quarantine notifications for quarantined messages from blocked sender addresses. Valid values are: $true: Recipients get quarantine notifications for affected messages from blocked senders. $false: Recipients don''t get quarantine notifications for affected messages from blocked senders. This value is the default.')]
+    [System.Nullable[System.Boolean]] $IncludeMessagesFromBlockedSenderAddress
+
+    [DscProperty()]
     [System.ComponentModel.Description('The MultiLanguageCustomDisclaimer parameter specifies the custom disclaimer text to use near the bottom of quarantine notifications.')]
     [System.String[]] $MultiLanguageCustomDisclaimer
 
@@ -102,7 +106,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of QuarantinePolicy for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -127,7 +131,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
                 }
                 if ($null -eq $QuarantinePolicy)
                 {
-                    Write-Verbose -Message "QuarantinePolicy $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -136,7 +140,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
                 $QuarantinePolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found QuarantinePolicy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Found the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
 
             if ($QuarantinePolicy.QuarantinePolicyType -eq 'GlobalQuarantineTag')
             {
@@ -238,15 +242,16 @@ class EXOQuarantinePolicy : M365DSCResourceBase
                     [int]$EndUserQuarantinePermissionsValueDecimal = [System.Convert]::ToByte($EndUserQuarantinePermissionsBinary, 2)
                 }
                 $result = @{
-                    Identity                          = $this.Identity
-                    QuarantinePolicyType              = $QuarantinePolicy.QuarantinePolicyType
-                    EndUserQuarantinePermissionsValue = $EndUserQuarantinePermissionsValueDecimal
-                    ESNEnabled                        = $QuarantinePolicy.ESNEnabled
-                    MultiLanguageCustomDisclaimer     = $QuarantinePolicy.MultiLanguageCustomDisclaimer
-                    MultiLanguageSenderName           = $QuarantinePolicy.MultiLanguageSenderName
-                    MultiLanguageSetting              = $QuarantinePolicy.MultiLanguageSetting
-                    OrganizationBrandingEnabled       = $QuarantinePolicy.OrganizationBrandingEnabled
-                    Ensure                            = 'Present'
+                    Identity                                = $this.Identity
+                    QuarantinePolicyType                    = $QuarantinePolicy.QuarantinePolicyType
+                    EndUserQuarantinePermissionsValue       = $EndUserQuarantinePermissionsValueDecimal
+                    ESNEnabled                              = $QuarantinePolicy.ESNEnabled
+                    IncludeMessagesFromBlockedSenderAddress = $QuarantinePolicy.IncludeMessagesFromBlockedSenderAddress
+                    MultiLanguageCustomDisclaimer           = $QuarantinePolicy.MultiLanguageCustomDisclaimer
+                    MultiLanguageSenderName                 = $QuarantinePolicy.MultiLanguageSenderName
+                    MultiLanguageSetting                    = $QuarantinePolicy.MultiLanguageSetting
+                    OrganizationBrandingEnabled             = $QuarantinePolicy.OrganizationBrandingEnabled
+                    Ensure                                  = 'Present'
                 }
             }
 
@@ -268,7 +273,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of QuarantinePolicy for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

@@ -298,7 +298,7 @@ Coverage is two lists rather than one. `COV-NO-RESOURCE` names a Graph cmdlet no
 that no resource covers. `COV-NO-SUBTYPE` names a concrete OData subtype of an entity type a
 resource already models, which the noun list can never show: one noun serves every subtype of a
 polymorphic entity. Both are delta scoped against `coverage.json`, the standing roadmap that
-`-UpdateBaseline` rewrites, and both read `coverage-ignore.json`, where `modules` and `uriRoots`
+`-UpdateBaseline` rewrites, and both read `coverage-ignore.json`, where `modules`, `uriRoots` and `uriSegments`
 retire a noun and `odataSubtypes` retires a subtype.
 
 Everything below that first section sits in a collapsed block and is informational: what needs a

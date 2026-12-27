@@ -43,7 +43,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-M365DSCAPIEndpoint -MockWith {
+            Mock -ModuleName M365DSCAzureHelper -CommandName Get-M365DSCAPIEndpoint -MockWith {
                 return @{
                     AzureManagement = 'https://management.azure.com'
                 }
@@ -60,8 +60,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AlertDetailsOverride  = ([MSFT_SentinelAlertRuleAlertDetailsOverride] @{
-                        alertDescriptionFormat = 'This is an example of the alert content'
-                        alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                        alertDescriptionFormat  = 'This is an example of the alert content'
+                        alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                        alertSeverityColumnName = 'Severity'
                     })
                     CustomDetails         = @(
                         ([MSFT_SentinelAlertRuleCustomDetails] @{
@@ -99,7 +100,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
                         StatusCode = 200
                         Content    = '{}'
@@ -115,7 +116,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'PUT' } -Exactly 1
+                Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'PUT' } -Exactly 1
+
+                $testParams.Kind = 'Scheduled'
+                $testParams.Tactics = @('InitialAccess')
+                $testParams.Techniques = @('T1078')
+                $testParams.Remove('EventGroupingSettings')
+                $testParams.Remove('IncidentConfiguration')
+                (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set()
+                Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PUT' -and $Payload -like '*InitialAccess*' -and $Payload -like '*T1078*' -and
+                    $Payload -notlike '*eventGroupingSettings*' -and $Payload -notlike '*incidentConfiguration*'
+                }
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
             }
         }
 
@@ -123,8 +140,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AlertDetailsOverride  = ([MSFT_SentinelAlertRuleAlertDetailsOverride] @{
-                        alertDescriptionFormat = 'This is an example of the alert content'
-                        alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                        alertDescriptionFormat  = 'This is an example of the alert content'
+                        alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                        alertSeverityColumnName = 'Severity'
                     })
                     CustomDetails         = @(
                         ([MSFT_SentinelAlertRuleCustomDetails] @{
@@ -162,7 +180,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     $rule = @{
                         Kind = 'NRT'
                         name = '12345-12345-12345-12345-12345'
@@ -176,8 +194,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName           = "TestDSC1";
                             Enabled               = $True;
                             AlertDetailsOverride  = @{
-                                alertDescriptionFormat = 'This is an example of the alert content'
-                                alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                                alertDescriptionFormat  = 'This is an example of the alert content'
+                                alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                                alertSeverityColumnName = 'Severity'
                             }
                             CustomDetails         = @(
                                 @{
@@ -222,7 +241,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'DELETE' } -Exactly 1
+                Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'DELETE' } -Exactly 1
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Get() } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
             }
         }
 
@@ -230,8 +259,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AlertDetailsOverride  = ([MSFT_SentinelAlertRuleAlertDetailsOverride] @{
-                        alertDescriptionFormat = 'This is an example of the alert content'
-                        alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                        alertDescriptionFormat  = 'This is an example of the alert content'
+                        alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                        alertSeverityColumnName = 'Severity'
                     })
                     CustomDetails         = @(
                         ([MSFT_SentinelAlertRuleCustomDetails] @{
@@ -269,7 +299,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     $rule = @{
                         Kind = 'NRT'
                         name = '12345-12345-12345-12345-12345'
@@ -283,8 +313,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName           = "TestDSC1";
                             Enabled               = $True;
                             AlertDetailsOverride  = @{
-                                alertDescriptionFormat = 'This is an example of the alert content'
-                                alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                                alertDescriptionFormat  = 'This is an example of the alert content'
+                                alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                                alertSeverityColumnName = 'Severity'
                             }
                             CustomDetails         =
                                 [PSCustomObject]@{
@@ -329,8 +360,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     AlertDetailsOverride  = ([MSFT_SentinelAlertRuleAlertDetailsOverride] @{
-                        alertDescriptionFormat = 'This is an example of the alert content'
-                        alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                        alertDescriptionFormat  = 'This is an example of the alert content'
+                        alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                        alertSeverityColumnName = 'Severity'
                     })
                     CustomDetails         = @(
                         ([MSFT_SentinelAlertRuleCustomDetails] @{
@@ -338,7 +370,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DetailValue = 'TenantId'
                         })
                     )
-                    Description           = "Test";
                     DisplayName           = "TestDSC1";
                     Enabled               = $False; #Drift
                     Ensure                = "Present";
@@ -357,9 +388,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         createIncident = $True
                     })
                     Kind                  = "NRT";
-                    Query                 = "ThreatIntelIndicators";
                     ResourceGroupName     = "TBDSentinel";
-                    Severity              = "Medium";
                     SubscriptionId        = "42136a41-5030-4140-aba0-7e6211115d3a";
                     SuppressionDuration   = "PT5H";
                     Tactics               = @();
@@ -368,7 +397,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     $rule = @{
                         Kind = 'NRT'
                         name = '12345-12345-12345-12345-12345'
@@ -382,8 +411,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName           = "TestDSC1";
                             Enabled               = $True;
                             AlertDetailsOverride  = @{
-                                alertDescriptionFormat = 'This is an example of the alert content'
-                                alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                                alertDescriptionFormat  = 'This is an example of the alert content'
+                                alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                                alertSeverityColumnName = 'Severity'
                             }
                             CustomDetails         = @(
                                 @{
@@ -430,7 +460,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SentinelAlertRule' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -eq 'PUT' } -Exactly 1
+                Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+                    $rule = (ConvertFrom-Json "$Payload").properties
+                    $Method -eq 'PUT' -and $rule.enabled -eq $false -and $rule.description -eq 'Test' -and
+                    $rule.query -eq 'ThreatIntelIndicators' -and $rule.severity -eq 'Medium'
+                }
             }
         }
 
@@ -442,7 +476,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential  = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
                     $rule = @{
                         Kind = 'NRT'
                         name = '12345-12345-12345-12345-12345'
@@ -456,8 +490,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName           = "TestDSC1";
                             Enabled               = $True;
                             AlertDetailsOverride  = @{
-                                alertDescriptionFormat = 'This is an example of the alert content'
-                                alertDisplayNameFormat = 'Alert from {{{TimeGenerated}} '
+                                alertDescriptionFormat  = 'This is an example of the alert content'
+                                alertDisplayNameFormat  = 'Alert from {{{TimeGenerated}} '
+                                alertSeverityColumnName = 'Severity'
                             }
                             CustomDetails         = @(
                                 @{

@@ -53,6 +53,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BookingsMailboxDomain             = 'bookings.contoso.com'
                     DefaultClientLanguage             = 1033
                     EmptyStateEnabled                 = $true
+                    ExternalContentSettingsAllowed    = @('LoadWhenSafe', 'BlockAll')
                     HideClassicOutlookToggleOut       = $true
                     LinkedInEnabled                   = $true
                     MonthlyUpdatesEnabled             = $true
@@ -117,6 +118,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BookingsMailboxDomain             = 'bookings.contoso.com'
                     DefaultClientLanguage             = 1033
                     EmptyStateEnabled                 = $true
+                    ExternalContentSettingsAllowed    = @('LoadWhenSafe', 'BlockAll')
                     HideClassicOutlookToggleOut       = $true
                     LinkedInEnabled                   = $true
                     MonthlyUpdatesEnabled             = $true

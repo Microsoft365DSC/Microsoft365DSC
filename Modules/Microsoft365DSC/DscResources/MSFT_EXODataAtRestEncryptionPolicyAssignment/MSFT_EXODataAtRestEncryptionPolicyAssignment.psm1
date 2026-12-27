@@ -55,7 +55,7 @@ class EXODataAtRestEncryptionPolicyAssignment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for DataAtRestEncryptionPolicyAssignment with DataEncryptionPolicy $($this.DataEncryptionPolicy)"
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Data at Rest Encryption Policy Assignment'
 
         try
         {
@@ -76,6 +76,7 @@ class EXODataAtRestEncryptionPolicyAssignment : M365DSCResourceBase
 
             Write-Verbose -Message "The tenant uses the DataEncryptionPolicy {$($instance.Name)}"
 
+            Write-Verbose -Message 'Found the Exchange Online Data at Rest Encryption Policy Assignment'
             $results = @{
                 DataEncryptionPolicy = [System.String]$instance.Name
                 IsSingleInstance     = 'Yes'
@@ -98,7 +99,7 @@ class EXODataAtRestEncryptionPolicyAssignment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for DataAtRestEncryptionPolicyAssignment with DataEncryptionPolicy $($this.DataEncryptionPolicy)"
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Data at Rest Encryption Policy Assignment'
 
         $null = $this.Connect('ExchangeOnline')
 

@@ -29,6 +29,11 @@ class O365ExternalConnection : M365DSCResourceBase
     [System.String] $ContentCategory
 
     [DscProperty()]
+    [System.ComponentModel.Description('The list of content experiences the connection will participate in. The possible values are: search, compliance.')]
+    [ValidateSet('search', 'compliance')]
+    [System.String[]] $EnabledContentExperiences
+
+    [DscProperty()]
     [System.ComponentModel.Description('Present ensures the instance exists, absent ensures it is removed.')]
     [ValidateSet('Absent', 'Present')]
     [System.String] $Ensure
@@ -78,7 +83,7 @@ class O365ExternalConnection : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for O365ExternalConnection with Name {$($this.Name)} and Id {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Microsoft 365 External Connection with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
         {
@@ -109,6 +114,7 @@ class O365ExternalConnection : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Microsoft 365 External Connection with Id {$($this.Id)} and Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -157,14 +163,22 @@ class O365ExternalConnection : M365DSCResourceBase
                 }
             }
 
+            $enabledContentExperiencesValue = @()
+            if (-not [System.String]::IsNullOrEmpty($instance.EnabledContentExperiences))
+            {
+                $enabledContentExperiencesValue = $instance.EnabledContentExperiences -split ',\s*'
+            }
+
+            Write-Verbose -Message "Found the Microsoft 365 External Connection with Name {$($this.Name)}"
             $results = @{
-                Name             = $instance.Name
-                Id               = $instance.id
-                Description      = $instance.Description
-                AuthorizedAppIds = $AuthorizedAppIdsValue
-                ActivitySettings = $activitySettingsValue
-                ContentCategory  = $instance.ContentCategory
-                Ensure           = 'Present'
+                Name                      = $instance.Name
+                Id                        = $instance.id
+                Description               = $instance.Description
+                AuthorizedAppIds          = $AuthorizedAppIdsValue
+                ActivitySettings          = $activitySettingsValue
+                ContentCategory           = $instance.ContentCategory
+                EnabledContentExperiences = $enabledContentExperiencesValue
+                Ensure                    = 'Present'
             }
             return $this.AsResult($results)
         }
@@ -184,7 +198,7 @@ class O365ExternalConnection : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for O365ExternalConnection with Name {$($this.Name)} and Id {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Microsoft 365 External Connection with Id {$($this.Id)} and Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -222,6 +236,10 @@ class O365ExternalConnection : M365DSCResourceBase
         {
             $body.Add('contentCategory', $this.ContentCategory)
         }
+        if ($this.EnabledContentExperiences.Length -gt 0)
+        {
+            $body.Add('enabledContentExperiences', ($this.EnabledContentExperiences -join ','))
+        }
         if ($null -ne $this.ActivitySettings)
         {
             $resolversBody = @()
@@ -254,20 +272,20 @@ class O365ExternalConnection : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new external connection {$($this.Name)}"
+            Write-Verbose -Message "Creating the Microsoft 365 External Connection with Name {$($this.Name)}"
             New-MgBetaExternalConnection -BodyParameter $body
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating new external connection {$($this.Name)}"
+            Write-Verbose -Message "Updating the Microsoft 365 External Connection with Name {$($this.Name)}"
             $body.Remove('Id') | Out-Null
             Update-MgBetaExternalConnection -ExternalConnectionId $currentInstance.Id -BodyParameter $body
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing external connection {$($this.Name)}"
+            Write-Verbose -Message "Removing the Microsoft 365 External Connection with Name {$($this.Name)}"
             Remove-MgBetaExternalConnection -ExternalConnectionId $currentInstance.Id
         }
     }
@@ -310,8 +328,7 @@ class O365ExternalConnection : M365DSCResourceBase
                 {
                     $Global:M365DSCExportResourceInstancesCount++
                 }
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Id)" -DeferWrite
                 $params = @{
                     Name = $config.Name
                     Id   = $config.Id
@@ -320,46 +337,14 @@ class O365ExternalConnection : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ActivitySettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ActivitySettings'
-                            CimInstanceName = 'MicrosoftGraphActivitySettings'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'UrlToItemResolvers'
-                            CimInstanceName = 'MicrosoftGraphUrlToItemResolverBase'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'UrlMatchInfo'
-                            CimInstanceName = 'MicrosoftGraphUrlMatchInfo'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ActivitySettings `
-                        -CIMInstanceName 'MicrosoftGraphActivitySettings' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ActivitySettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ActivitySettings') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ActivitySettings')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

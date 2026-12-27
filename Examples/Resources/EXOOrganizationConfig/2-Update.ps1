@@ -34,6 +34,7 @@ Configuration Example
             AsyncSendEnabled                                          = $true
             AuditDisabled                                             = $false
             AutodiscoverPartialDirSync                                = $false
+            AutoEnableArchiveMailbox                                  = $true
             BlockMoveMessagesForGroupFolders                          = $false
             BookingsAddressEntryRestricted                            = $true
             BookingsAuthEnabled                                       = $true
@@ -62,6 +63,7 @@ Configuration Example
             ConnectorsEnabledForTeams                                 = $true
             ConnectorsEnabledForYammer                                = $true
             CustomerLockboxEnabled                                    = $false
+            DefaultFolderPermissionRestricted                         = $false
             DefaultGroupAccessType                                    = "Private"
             DefaultMinutesToReduceLongEventsBy                        = 10
             DefaultMinutesToReduceShortEventsBy                       = 5
@@ -77,6 +79,8 @@ Configuration Example
             DistributionGroupNameBlockedWordsList                     = @("CEO", "Payroll", "Confidential")
             DistributionGroupNamingPolicy                             = ""
             DLPViaDcsEnabled                                          = $false
+            DLPWaitOnSendEnabled                                      = $true
+            DLPWaitOnSendTimeout                                      = 60
             ElcProcessingDisabled                                     = $false
             EnableOutlookEvents                                       = $true
             EndUserDLUpgradeFlowsDisabled                             = $false
@@ -95,6 +99,7 @@ Configuration Example
             FindTimeLockPollForAttendeesEnabled                       = $false
             FindTimeOnlineMeetingOptionDisabled                       = $false
             FocusedInboxOn                                            = $true
+            HybridRSVPEnabled                                         = $true
             IPListBlocked                                             = @("203.0.113.0/24")
             IsGroupFoldersAndRulesEnabled                             = $true
             IsGroupMemberAllowedToEditContent                         = $true
@@ -108,7 +113,10 @@ Configuration Example
             MaskClientIpInReceivedHeadersEnabled                      = $false
             MatchSenderOrganizerProperties                            = $false
             MessageHighlightsEnabled                                  = $true
+            MessageRecallAlertRecipientsEnabled                       = $true
+            MessageRecallAlertRecipientsReadMessagesOnlyEnabled       = $true
             MessageRecallEnabled                                      = $true
+            MessageRecallMaxRecallableAge                             = "30.00:00:00"
             MessageRemindersEnabled                                   = $true
             MobileAppEducationEnabled                                 = $true
             OAuth2ClientProfileEnabled                                = $true
@@ -117,11 +125,13 @@ Configuration Example
             OutlookMobileGCCRestrictionsEnabled                       = $false
             OutlookPayEnabled                                         = $true
             OutlookTextPredictionDisabled                             = $false
+            PostponeRoamingSignaturesUntilLater                       = $false
             PublicComputersDetectionEnabled                           = $false
             PublicFoldersEnabled                                      = "Local"
             PublicFolderShowClientControl                             = $false
             ReadTrackingEnabled                                       = $false
             RecallReadMessagesEnabled                                 = $false
+            RecipientDelimiters                                       = $true
             SendFromAliasEnabled                                      = $true
             SharedDomainEmailAddressFlowEnabled                       = $false
             ShortenEventScopeDefault                                  = "EndEarly"

@@ -72,7 +72,7 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AAD Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -86,30 +86,18 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
 
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
-                try
+                $Policy = $null
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    if (-not [System.String]::IsNullOrEMpty($this.Id))
-                    {
-                        $Policy = Get-MgBetaPolicyTokenLifetimePolicy -TokenLifetimePolicyId $this.Id -ErrorAction SilentlyContinue
-                    }
-                }
-                catch
-                {
-                    Write-Verbose -Message "Could not retrieve AzureAD Token Lifetime Policy by ID {$($this.Id)}"
+                    $Policy = Get-MgBetaPolicyTokenLifetimePolicy -TokenLifetimePolicyId $this.Id -ErrorAction SilentlyContinue
                 }
                 if ($null -eq $Policy)
                 {
-                    try
-                    {
-                        $Policy = Get-MgBetaPolicyTokenLifetimePolicy -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    }
-                    catch
-                    {
-                        $this.LogError($_, 'Error retrieving data:')
-                    }
+                    $Policy = Get-MgBetaPolicyTokenLifetimePolicy -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
                 }
                 if ($null -eq $Policy)
                 {
+                    Write-Verbose -Message "Could not find the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -118,7 +106,7 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
                 $Policy = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing AzureAD Policy {$($Policy.DisplayName)}"
+            Write-Verbose -Message "Found the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
             $Result = @{
                 Id                    = $Policy.Id
                 Definition            = $Policy.Definition
@@ -145,7 +133,7 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD Policy'
+        Write-Verbose -Message "Setting configuration of the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -157,7 +145,7 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
         # Policy should exist but it doesn't
         if ($this.Ensure -eq 'Present' -and $currentAADPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new AzureAD Token Lifetime Policy {$($this.Displayname))}"
+            Write-Verbose -Message "Creating the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message "Parameters: $($currentParameters | Out-String)}"
             $currentParameters.Remove('Id') | Out-Null
             New-MgBetaPolicyTokenLifetimePolicy -BodyParameter $currentParameters
@@ -165,14 +153,14 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
         # Policy should exist and will be configured to desire state
         elseif ($this.Ensure -eq 'Present' -and $CurrentAADPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing AzureAD Policy {$($this.Displayname))}"
+            Write-Verbose -Message "Updating the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
             $currentParameters.Remove('Id') | Out-Null
             Update-MgBetaPolicyTokenLifetimePolicy -TokenLifetimePolicyId $currentAADPolicy.ID -BodyParameter $currentParameters
         }
         # Policy exist but should not
         elseif ($this.Ensure -eq 'Absent' -and $CurrentAADPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AzureAD Policy {$($this.Displayname))}"
+            Write-Verbose -Message "Removing the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaPolicyTokenLifetimePolicy -TokenLifetimePolicyId $currentAADPolicy.ID
         }
     }

@@ -49,6 +49,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Start-Sleep -MockWith {
             }
 
+            Mock -ModuleName M365DSCUtil -CommandName Start-Sleep -MockWith {
+            }
+
             Mock -CommandName Set-RetentionCompliancePolicy -MockWith {
             }
 
@@ -344,6 +347,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         Name               = 'TestPolicy'
                         Comment            = 'Old comment'
+                        ExchangeLocation   = @(@{ Name = 'All' })
                         SharePointLocation = @(@{ Name = 'https://contoso.sharepoint.com/sites/demo' })
                     }
                 }
@@ -353,9 +357,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $exported = (New-M365DSCResourceInstance -ResourceName 'SCRetentionCompliancePolicy' -Property @{ Name = 'TestPolicy'; Credential = $Credential }).Get().ToHashtable()
                 $exported.AdaptiveScopeLocation | Should -BeNullOrEmpty
                 $exported.Comment = 'New comment'
+                $exported.Remove('ExchangeLocation')
 
                 { (New-M365DSCResourceInstance -ResourceName 'SCRetentionCompliancePolicy' -Property $exported).Set() } | Should -Not -Throw
-                Should -Invoke -CommandName 'Set-RetentionCompliancePolicy' -Exactly 1
+                Should -Invoke -CommandName 'Set-RetentionCompliancePolicy' -Exactly 1 -ParameterFilter {
+                    -not $PSBoundParameters.ContainsKey('RemoveExchangeLocation')
+                }
             }
         }
 

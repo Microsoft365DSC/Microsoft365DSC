@@ -156,15 +156,15 @@ function Connect-TenantWorkload
             }
 
             $application = $ApplicationId
-            if (-not [System.String]::IsNullOrEmpty([System.String] $override['ApplicationId']))
+            if (-not [System.String]::IsNullOrEmpty($override['ApplicationId']))
             {
-                $application = [System.String] $override['ApplicationId']
+                $application = $override['ApplicationId']
             }
 
             $thumbprint = $CertificateThumbprint
-            if (-not [System.String]::IsNullOrEmpty([System.String] $override['CertificateThumbprint']))
+            if (-not [System.String]::IsNullOrEmpty($override['CertificateThumbprint']))
             {
-                $thumbprint = [System.String] $override['CertificateThumbprint']
+                $thumbprint = $override['CertificateThumbprint']
             }
 
             $parameters = New-ConnectionParameter -Credential $Credential `
@@ -264,15 +264,15 @@ function Connect-TenantGraph
         }
 
         $application = $ApplicationId
-        if (-not [System.String]::IsNullOrEmpty([System.String] $override['ApplicationId']))
+        if (-not [System.String]::IsNullOrEmpty($override['ApplicationId']))
         {
-            $application = [System.String] $override['ApplicationId']
+            $application = $override['ApplicationId']
         }
 
         $thumbprint = $CertificateThumbprint
-        if (-not [System.String]::IsNullOrEmpty([System.String] $override['CertificateThumbprint']))
+        if (-not [System.String]::IsNullOrEmpty($override['CertificateThumbprint']))
         {
-            $thumbprint = [System.String] $override['CertificateThumbprint']
+            $thumbprint = $override['CertificateThumbprint']
         }
 
         $parameters = New-ConnectionParameter -Credential $Credential `

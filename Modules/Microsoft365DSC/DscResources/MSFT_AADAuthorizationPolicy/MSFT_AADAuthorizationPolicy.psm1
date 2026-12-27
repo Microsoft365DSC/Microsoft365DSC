@@ -108,7 +108,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Authorization Policy'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Authorization Policy'
 
         try
         {
@@ -123,15 +123,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
 
             $Policy = Get-MgBetaPolicyAuthorizationPolicy -ErrorAction Stop
 
-            $complexDefaultUserRolePermissions = @{
-                AllowedToCreateAgentIdentityBlueprints   = $Policy.DefaultUserRolePermissions.AllowedToCreateAgentIdentityBlueprints
-                AllowedToCreateApps                      = $Policy.DefaultUserRolePermissions.AllowedToCreateApps
-                AllowedToCreateSecurityGroups            = $Policy.DefaultUserRolePermissions.AllowedToCreateSecurityGroups
-                AllowedToCreateTenants                   = $Policy.DefaultUserRolePermissions.AllowedToCreateTenants
-                AllowedToReadBitlockerKeysForOwnedDevice = $Policy.DefaultUserRolePermissions.AllowedToReadBitlockerKeysForOwnedDevice
-                AllowedToReadOtherUsers                  = $Policy.DefaultUserRolePermissions.AllowedToReadOtherUsers
-            }
-
+            Write-Verbose -Message 'Found the Entra ID Authorization Policy'
             $result = @{
                 IsSingleInstance                                  = 'Yes'
                 DisplayName                                       = $Policy.DisplayName
@@ -142,7 +134,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
                 AllowInvitesFrom                                  = $Policy.AllowInvitesFrom
                 AllowUserConsentForRiskyApps                      = $Policy.AllowUserConsentForRiskyApps
                 BlockMsolPowerShell                               = $Policy.BlockMsolPowerShell
-                DefaultUserRolePermissions                        = $complexDefaultUserRolePermissions
+                DefaultUserRolePermissions                        = $this.GetComplexValue($Policy, 'DefaultUserRolePermissions')
                 EnabledPreviewFeatures                            = $Policy.EnabledPreviewFeatures
                 PermissionGrantPolicyIdsAssignedToDefaultUserRole = $Policy.PermissionGrantPolicyIdsAssignedToDefaultUserRole
                 GuestUserRole                                     = $this.GetGuestUserRoleNameFromId($Policy.GuestUserRoleId)
@@ -167,7 +159,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AzureAD Authorization Policy'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Authorization Policy'
 
         Confirm-M365DSCDependencies
 
@@ -250,28 +242,14 @@ class AADAuthorizationPolicy : M365DSCResourceBase
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
                 Write-M365DSCHost -Message "    |---[1/1] $($results.DisplayName)" -DeferWrite
 
-                if ($null -ne $Results.DefaultUserRolePermissions)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DefaultUserRolePermissions `
-                        -CIMInstanceName 'MSFT_DefaultUserRolePermissions'
-
-                    if ([System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Remove('DefaultUserRolePermissions') | Out-Null
-                    }
-                    else
-                    {
-                        $Results.DefaultUserRolePermissions = $complexTypeStringResult
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $results `
                     -Credential $this.Credential `
-                    -NoEscape @('DefaultUserRolePermissions')
+                    -NoEscape $complexProperties
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName
 
@@ -321,11 +299,11 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             if ($guestUserRoleIdTable.$key -eq $GuestUserRoleId)
             {
                 $roleName = $key
-                Write-Verbose "`tRoleName matching GuestUserRoleId is $roleName"
+                Write-Verbose -Message "`tRoleName matching GuestUserRoleId is $roleName"
                 break
             }
         }
-        Write-Verbose "return $roleName"
+        Write-Verbose -Message "return $roleName"
         return $roleName
     }
 }

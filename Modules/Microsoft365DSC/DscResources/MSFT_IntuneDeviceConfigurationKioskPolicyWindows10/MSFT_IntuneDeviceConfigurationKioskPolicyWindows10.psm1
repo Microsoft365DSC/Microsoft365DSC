@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Enable public browsing kiosk mode for the Microsoft Edge browser. The Default is false.')]
@@ -127,7 +127,7 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Kiosk Policy for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Kiosk Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -151,7 +151,7 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Kiosk Policy for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Kiosk Policy for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -164,7 +164,7 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Configuration Kiosk Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Device Configuration Kiosk Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -173,160 +173,9 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Configuration Kiosk Policy for Windows10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Intune Device Configuration Kiosk Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
-            $complexKioskProfiles = @()
-            foreach ($currentkioskProfiles in $getValue.kioskProfiles)
-            {
-                $mykioskProfiles = [ordered]@{}
-                $complexAppConfiguration = [ordered]@{}
-                $complexAppConfiguration.Add('AllowAccessToDownloadsFolder', $currentkioskProfiles.appConfiguration.allowAccessToDownloadsFolder)
-                $complexApps = @()
-                foreach ($currentApps in $currentkioskProfiles.appConfiguration.apps)
-                {
-                    $myApps = [ordered]@{}
-                    if ($null -ne $currentApps.appType)
-                    {
-                        $myApps.Add('AppType', $currentApps.appType)
-                    }
-                    $myApps.Add('AutoLaunch', $currentApps.autoLaunch)
-                    $myApps.Add('Name', $currentApps.name)
-                    if ($null -ne $currentApps.startLayoutTileSize)
-                    {
-                        $myApps.Add('StartLayoutTileSize', $currentApps.startLayoutTileSize)
-                    }
-                    $myApps.Add('DesktopApplicationId', $currentApps.desktopApplicationId)
-                    $myApps.Add('DesktopApplicationLinkPath', $currentApps.desktopApplicationLinkPath)
-                    $myApps.Add('Path', $currentApps.path)
-                    $myApps.Add('AppId', $currentApps.appId)
-                    $myApps.Add('AppUserModelId', $currentApps.appUserModelId)
-                    $myApps.Add('ContainedAppId', $currentApps.containedAppId)
-                    $myApps.Add('ClassicAppPath', $currentApps.classicAppPath)
-                    $myApps.Add('EdgeKiosk', $currentApps.edgeKiosk)
-                    $myApps.Add('EdgeKioskIdleTimeoutMinutes', $currentApps.edgeKioskIdleTimeoutMinutes)
-                    if ($null -ne $currentApps.edgeKioskType)
-                    {
-                        $myApps.Add('EdgeKioskType', $currentApps.edgeKioskType)
-                    }
-                    $myApps.Add('EdgeNoFirstRun', $currentApps.edgeNoFirstRun)
-                    if ($null -ne $currentApps.'@odata.type')
-                    {
-                        $myApps.Add('odataType', $currentApps.'@odata.type')
-                    }
-                    if ($myApps.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexApps += $myApps
-                    }
-                }
-                $complexAppConfiguration.Add('Apps', $complexApps)
-                $complexAppConfiguration.Add('DisallowDesktopApps', $currentkioskProfiles.appConfiguration.disallowDesktopApps)
-                $complexAppConfiguration.Add('ShowTaskBar', $currentkioskProfiles.appConfiguration.showTaskBar)
-                $complexAppConfiguration.Add('StartMenuLayoutXml', $currentkioskProfiles.appConfiguration.startMenuLayoutXml)
-                $complexUwpApp = [ordered]@{}
-                $complexUwpApp.Add('AppId', $currentkioskProfiles.appConfiguration.uwpApp.appId)
-                $complexUwpApp.Add('AppUserModelId', $currentkioskProfiles.appConfiguration.uwpApp.appUserModelId)
-                $complexUwpApp.Add('ContainedAppId', $currentkioskProfiles.appConfiguration.uwpApp.containedAppId)
-                if ($null -ne $currentkioskProfiles.appConfiguration.uwpApp.appType)
-                {
-                    $complexUwpApp.Add('AppType', $currentkioskProfiles.appConfiguration.uwpApp.appType)
-                }
-                $complexUwpApp.Add('AutoLaunch', $currentkioskProfiles.appConfiguration.uwpApp.autoLaunch)
-                $complexUwpApp.Add('Name', $currentkioskProfiles.appConfiguration.uwpApp.name)
-                if ($null -ne $currentkioskProfiles.appConfiguration.uwpApp.startLayoutTileSize)
-                {
-                    $complexUwpApp.Add('StartLayoutTileSize', $currentkioskProfiles.appConfiguration.uwpApp.startLayoutTileSize)
-                }
-                $complexUwpApp.Add('DesktopApplicationId', $currentkioskProfiles.appConfiguration.uwpApp.desktopApplicationId)
-                $complexUwpApp.Add('DesktopApplicationLinkPath', $currentkioskProfiles.appConfiguration.uwpApp.desktopApplicationLinkPath)
-                $complexUwpApp.Add('Path', $currentkioskProfiles.appConfiguration.uwpApp.path)
-                $complexUwpApp.Add('ClassicAppPath', $currentkioskProfiles.appConfiguration.uwpApp.classicAppPath)
-                $complexUwpApp.Add('EdgeKiosk', $currentkioskProfiles.appConfiguration.uwpApp.edgeKiosk)
-                $complexUwpApp.Add('EdgeKioskIdleTimeoutMinutes', $currentkioskProfiles.appConfiguration.uwpApp.edgeKioskIdleTimeoutMinutes)
-                if ($null -ne $currentkioskProfiles.appConfiguration.uwpApp.edgeKioskType)
-                {
-                    $complexUwpApp.Add('EdgeKioskType', $currentkioskProfiles.appConfiguration.uwpApp.edgeKioskType)
-                }
-                $complexUwpApp.Add('EdgeNoFirstRun', $currentkioskProfiles.appConfiguration.uwpApp.edgeNoFirstRun)
-                if ($null -ne $currentkioskProfiles.appConfiguration.uwpApp.'@odata.type')
-                {
-                    $complexUwpApp.Add('odataType', $currentkioskProfiles.appConfiguration.uwpApp.'@odata.type')
-                }
-                if ($complexUwpApp.values.Where({ $null -ne $_ }).Count -eq 0)
-                {
-                    $complexUwpApp = $null
-                }
-                $complexAppConfiguration.Add('UwpApp', $complexUwpApp)
-                $complexWin32App = [ordered]@{}
-                $complexWin32App.Add('ClassicAppPath', $currentkioskProfiles.appConfiguration.win32App.classicAppPath)
-                $complexWin32App.Add('EdgeKiosk', $currentkioskProfiles.appConfiguration.win32App.edgeKiosk)
-                $complexWin32App.Add('EdgeKioskIdleTimeoutMinutes', $currentkioskProfiles.appConfiguration.win32App.edgeKioskIdleTimeoutMinutes)
-                if ($null -ne $currentkioskProfiles.appConfiguration.win32App.edgeKioskType)
-                {
-                    $complexWin32App.Add('EdgeKioskType', $currentkioskProfiles.appConfiguration.win32App.edgeKioskType)
-                }
-                $complexWin32App.Add('EdgeNoFirstRun', $currentkioskProfiles.appConfiguration.win32App.edgeNoFirstRun)
-                if ($null -ne $currentkioskProfiles.appConfiguration.win32App.appType)
-                {
-                    $complexWin32App.Add('AppType', $currentkioskProfiles.appConfiguration.win32App.appType)
-                }
-                $complexWin32App.Add('AutoLaunch', $currentkioskProfiles.appConfiguration.win32App.autoLaunch)
-                $complexWin32App.Add('Name', $currentkioskProfiles.appConfiguration.win32App.name)
-                if ($null -ne $currentkioskProfiles.appConfiguration.win32App.startLayoutTileSize)
-                {
-                    $complexWin32App.Add('StartLayoutTileSize', $currentkioskProfiles.appConfiguration.win32App.startLayoutTileSize)
-                }
-                $complexWin32App.Add('DesktopApplicationId', $currentkioskProfiles.appConfiguration.win32App.desktopApplicationId)
-                $complexWin32App.Add('DesktopApplicationLinkPath', $currentkioskProfiles.appConfiguration.win32App.desktopApplicationLinkPath)
-                $complexWin32App.Add('Path', $currentkioskProfiles.appConfiguration.win32App.path)
-                $complexWin32App.Add('AppId', $currentkioskProfiles.appConfiguration.win32App.appId)
-                $complexWin32App.Add('AppUserModelId', $currentkioskProfiles.appConfiguration.win32App.appUserModelId)
-                $complexWin32App.Add('ContainedAppId', $currentkioskProfiles.appConfiguration.win32App.containedAppId)
-                if ($null -ne $currentkioskProfiles.appConfiguration.win32App.'@odata.type')
-                {
-                    $complexWin32App.Add('odataType', $currentkioskProfiles.appConfiguration.win32App.'@odata.type')
-                }
-                if ($complexWin32App.values.Where({ $null -ne $_ }).Count -eq 0)
-                {
-                    $complexWin32App = $null
-                }
-                $complexAppConfiguration.Add('Win32App', $complexWin32App)
-                if ($null -ne $currentkioskProfiles.appConfiguration.'@odata.type')
-                {
-                    $complexAppConfiguration.Add('odataType', $currentkioskProfiles.appConfiguration.'@odata.type')
-                }
-                if ($complexAppConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
-                {
-                    $complexAppConfiguration = $null
-                }
-                $mykioskProfiles.Add('AppConfiguration', $complexAppConfiguration)
-                $mykioskProfiles.Add('ProfileName', $currentkioskProfiles.profileName)
-                $complexUserAccountsConfiguration = @()
-                foreach ($currentUserAccountsConfiguration in $currentkioskProfiles.userAccountsConfiguration)
-                {
-                    $myUserAccountsConfiguration = [ordered]@{}
-                    $myUserAccountsConfiguration.Add('GroupName', $currentUserAccountsConfiguration.groupName)
-                    $myUserAccountsConfiguration.Add('DisplayName', $currentUserAccountsConfiguration.displayName)
-                    $myUserAccountsConfiguration.Add('GroupId', $currentUserAccountsConfiguration.groupId)
-                    $myUserAccountsConfiguration.Add('UserId', $currentUserAccountsConfiguration.userId)
-                    $myUserAccountsConfiguration.Add('UserPrincipalName', $currentUserAccountsConfiguration.userPrincipalName)
-                    $myUserAccountsConfiguration.Add('UserName', $currentUserAccountsConfiguration.userName)
-                    if ($null -ne $currentUserAccountsConfiguration.'@odata.type')
-                    {
-                        $myUserAccountsConfiguration.Add('odataType', $currentUserAccountsConfiguration.'@odata.type')
-                    }
-                    if ($myUserAccountsConfiguration.values.Where({ $null -ne $_ }).Count -gt 0)
-                    {
-                        $complexUserAccountsConfiguration += $myUserAccountsConfiguration
-                    }
-                }
-                $mykioskProfiles.Add('UserAccountsConfiguration', $complexUserAccountsConfiguration)
-                if ($mykioskProfiles.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexKioskProfiles += $mykioskProfiles
-                }
-            }
-
             $complexWindowsKioskForceUpdateSchedule = [ordered]@{}
             $complexWindowsKioskForceUpdateSchedule.Add('DayofMonth', $getValue.windowsKioskForceUpdateSchedule.dayofMonth)
             if ($null -ne $getValue.windowsKioskForceUpdateSchedule.dayofWeek)
@@ -347,33 +196,7 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
                 $complexWindowsKioskForceUpdateSchedule = $null
             }
 
-            $complexDeviceManagementApplicabilityRuleDeviceMode = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('DeviceMode', $getValue.DeviceManagementApplicabilityRuleDeviceMode.DeviceMode)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('Name', $getValue.DeviceManagementApplicabilityRuleDeviceMode.Name)
-            $complexDeviceManagementApplicabilityRuleDeviceMode.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleDeviceMode.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleDeviceMode.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleDeviceMode = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsEdition = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSEdition.Name)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('OsEditionTypes', [string[]]$getValue.DeviceManagementApplicabilityRuleOSEdition.OsEditionTypes)
-            $complexDeviceManagementApplicabilityRuleOsEdition.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSEdition.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsEdition.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsEdition = $null
-            }
-
-            $complexDeviceManagementApplicabilityRuleOsVersion = [ordered]@{}
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MaxOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MaxOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('MinOSVersion', $getValue.DeviceManagementApplicabilityRuleOSVersion.MinOSVersion)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('Name', $getValue.DeviceManagementApplicabilityRuleOSVersion.Name)
-            $complexDeviceManagementApplicabilityRuleOsVersion.Add('RuleType', $getValue.DeviceManagementApplicabilityRuleOSVersion.RuleType)
-            if ($complexDeviceManagementApplicabilityRuleOsVersion.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexDeviceManagementApplicabilityRuleOsVersion = $null
-            }
+            $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
             #endregion
 
             $results = @{
@@ -386,12 +209,12 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
                 KioskBrowserEnableHomeButton                = $getValue.kioskBrowserEnableHomeButton
                 KioskBrowserEnableNavigationButtons         = $getValue.kioskBrowserEnableNavigationButtons
                 KioskBrowserRestartOnIdleTimeInMinutes      = $getValue.kioskBrowserRestartOnIdleTimeInMinutes
-                KioskProfiles                               = $complexKioskProfiles
+                KioskProfiles                               = $this.GetComplexValue($getValue, 'KioskProfiles')
                 WindowsKioskForceUpdateSchedule             = $complexWindowsKioskForceUpdateSchedule
                 Description                                 = $getValue.Description
-                DeviceManagementApplicabilityRuleDeviceMode = $complexDeviceManagementApplicabilityRuleDeviceMode
-                DeviceManagementApplicabilityRuleOsEdition  = $complexDeviceManagementApplicabilityRuleOsEdition
-                DeviceManagementApplicabilityRuleOsVersion  = $complexDeviceManagementApplicabilityRuleOsVersion
+                DeviceManagementApplicabilityRuleDeviceMode = $applicabilityRules.DeviceMode
+                DeviceManagementApplicabilityRuleOsEdition  = $applicabilityRules.OsEdition
+                DeviceManagementApplicabilityRuleOsVersion  = $applicabilityRules.OsVersion
                 DisplayName                                 = $getValue.DisplayName
                 Id                                          = $getValue.Id
                 RoleScopeTagIds                             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
@@ -399,17 +222,8 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
                 #endregion
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($assignmentsValues)
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -430,6 +244,8 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Kiosk Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -481,7 +297,7 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Configuration Kiosk Policy for Windows10 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Device Configuration Kiosk Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -502,7 +318,7 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Configuration Kiosk Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Configuration Kiosk Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -525,7 +341,7 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Device Configuration Kiosk Policy for Windows10 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Configuration Kiosk Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id
             #endregion
@@ -537,203 +353,11 @@ class IntuneDeviceConfigurationKioskPolicyWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.windowsKioskConfiguration' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.KioskProfiles)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'KioskProfiles'
-                            CimInstanceName = 'MicrosoftGraphWindowsKioskProfile'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'AppConfiguration'
-                            CimInstanceName = 'MicrosoftGraphWindowsKioskAppConfiguration'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Apps'
-                            CimInstanceName = 'MicrosoftGraphWindowsKioskAppBase'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'UwpApp'
-                            CimInstanceName = 'MicrosoftGraphWindowsKioskUWPApp'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Win32App'
-                            CimInstanceName = 'MicrosoftGraphWindowsKioskWin32App'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'UserAccountsConfiguration'
-                            CimInstanceName = 'MicrosoftGraphWindowsKioskUser'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.KioskProfiles `
-                        -CIMInstanceName 'MicrosoftGraphwindowsKioskProfile' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.KioskProfiles = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('KioskProfiles') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.WindowsKioskForceUpdateSchedule)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.WindowsKioskForceUpdateSchedule `
-                        -CIMInstanceName 'MicrosoftGraphwindowsKioskForceUpdateSchedule'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.WindowsKioskForceUpdateSchedule = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('WindowsKioskForceUpdateSchedule') | Out-Null
-                    }
-                }
-                if ($Results.DeviceManagementApplicabilityRuleDeviceMode)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleDeviceMode -CIMInstanceName DeviceManagementApplicabilityRuleDeviceMode
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleDeviceMode = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleDeviceMode') | Out-Null
-                    }
-                }
-                if ($Results.DeviceManagementApplicabilityRuleOsEdition)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleOsEdition -CIMInstanceName DeviceManagementApplicabilityRuleOsEdition
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsEdition = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsEdition') | Out-Null
-                    }
-                }
-                if ($Results.DeviceManagementApplicabilityRuleOsVersion)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.DeviceManagementApplicabilityRuleOsVersion -CIMInstanceName DeviceManagementApplicabilityRuleOsVersion
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.DeviceManagementApplicabilityRuleOsVersion = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DeviceManagementApplicabilityRuleOsVersion') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('KioskProfiles', 'WindowsKioskForceUpdateSchedule', 'Assignments', 'DeviceManagementApplicabilityRuleDeviceMode', 'DeviceManagementApplicabilityRuleOsEdition', 'DeviceManagementApplicabilityRuleOsVersion') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.windowsKioskConfiguration' `
+            -Filter $this.Filter
     }
 }
 

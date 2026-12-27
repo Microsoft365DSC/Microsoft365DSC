@@ -145,7 +145,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     IsSingleInstance                             = 'Yes'
                     AdminCenterReportDisplayConcealedNames       = $True;
+                    InstallationOptionsUpdateChannel             = 'monthlyEnterprise'
                     M365WebEnableUsersToOpenFilesFrom3PStorage   = $True
+                    PlannerAllowCalendarSharing                  = $true
                     VivaInsightsWebExperience                    = $true
                     VivaInsightsDigestEmail                      = $true
                     VivaInsightsOutlookAddInAndInlineSuggestions = $true
@@ -185,6 +187,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should update values from the SET method' {
                 (New-M365DSCResourceInstance -ResourceName 'O365OrgSettings' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-M365DSCGraphRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PATCH' -and $Uri -like '*installationOptions*'
+                }
+                Should -Invoke -CommandName Invoke-RestMethod -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PATCH' -and $Body -like '*allowCalendarSharing*' -and $Body -notlike '*allowPlannerCopilot*'
+                }
             }
         }
 

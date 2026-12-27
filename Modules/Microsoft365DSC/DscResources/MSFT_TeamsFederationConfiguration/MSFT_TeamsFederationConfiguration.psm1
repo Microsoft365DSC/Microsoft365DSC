@@ -107,7 +107,7 @@ class TeamsFederationConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Federation'
+        Write-Verbose -Message 'Getting configuration of the Teams Federation Configuration'
 
         try
         {
@@ -144,6 +144,7 @@ class TeamsFederationConfiguration : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message 'Found the Teams Federation Configuration'
             $result = @{
                 AllowedDomains                                      = $AllowedDomainsValues
                 BlockedDomains                                      = $BlockedDomainsValues
@@ -180,7 +181,7 @@ class TeamsFederationConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Federation'
+        Write-Verbose -Message 'Setting configuration of the Teams Federation Configuration'
 
         Confirm-M365DSCDependencies
 

@@ -26,14 +26,16 @@ Configuration Example
     {
         EXOAcceptedDomain 'EXOAcceptedDomain-Example'
         {
-            Identity              = $TenantId
-            DomainType            = "Authoritative"
-            MatchSubDomains       = $false
-            OutboundOnly          = $false
-            Ensure                = "Present"
-            ApplicationId         = $ApplicationId
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
+            Identity                  = $TenantId
+            DomainType                = "Authoritative"
+            MatchSubDomains           = $false
+            OutboundOnly              = $false
+            SendingFromDomainDisabled = $false
+            SendingToDomainDisabled   = $false
+            Ensure                    = "Present"
+            ApplicationId             = $ApplicationId
+            TenantId                  = $TenantId
+            CertificateThumbprint     = $CertificateThumbprint
         }
     }
 }

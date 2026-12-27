@@ -88,7 +88,7 @@ class AADRoleDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure AD Role Definition with DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -120,6 +120,7 @@ class AADRoleDefinition : M365DSCResourceBase
                 }
                 if ($null -eq $AADRoleDefinition)
                 {
+                    Write-Verbose -Message "Could not find the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -128,6 +129,7 @@ class AADRoleDefinition : M365DSCResourceBase
                 $AADRoleDefinition = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
             $result = @{
                 Id              = $AADRoleDefinition.Id
                 DisplayName     = $AADRoleDefinition.DisplayName
@@ -157,7 +159,7 @@ class AADRoleDefinition : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Azure AD role definition'
+        Write-Verbose -Message "Setting configuration of the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -183,6 +185,7 @@ class AADRoleDefinition : M365DSCResourceBase
         # Role definition should exist but it doesn't
         if ($this.Ensure -eq 'Present' -and $currentAADRoleDef.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message "Creating New AzureAD role defition {$($this.DisplayName)} with parameters:"
             Write-Verbose -Message (Convert-M365DscHashtableToString -Hashtable $currentParameters)
             $currentParameters.Remove('Id') | Out-Null
@@ -191,14 +194,14 @@ class AADRoleDefinition : M365DSCResourceBase
         # Role definition should exist and will be configured to desired state
         if ($this.Ensure -eq 'Present' -and $currentAADRoleDef.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating existing AzureAD role definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
             $currentParameters.Remove('Id') | Out-Null
             Update-MgBetaRoleManagementDirectoryRoleDefinition -UnifiedRoleDefinitionId $currentAADRoleDef.Id -BodyParameter $currentParameters
         }
         # Role definition exists but should not
         elseif ($this.Ensure -eq 'Absent' -and $currentAADRoleDef.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AzureAD role definition {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaRoleManagementDirectoryRoleDefinition -UnifiedRoleDefinitionId $currentAADRoleDef.Id
         }
     }

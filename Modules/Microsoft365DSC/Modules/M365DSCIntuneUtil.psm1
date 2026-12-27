@@ -3,11 +3,12 @@
     Loads the Intune RoleScopeTag cache from Graph.
 
 .DESCRIPTION
-    Reads every role scope tag of the tenant once and hands them to the cache the resolve functions
-    read from. A tenant that does not grant the permission to read them is recorded as such, so the
-    rest of the run passes role scope tags through untouched instead of repeating a call that has
-    already failed. A transient error, such as throttling or a server error, leaves the cache unread
-    and the next call reads the tags again.
+    Reads every role scope tag of the connected tenant once and hands them to the cache the resolve
+    functions read from. The tags are read again when the connection changes to another tenant.
+    A tenant that does not grant the permission to read them is recorded as such, so the rest of the
+    run passes role scope tags through untouched instead of repeating a call that has already failed.
+    A transient error, such as throttling or a server error, leaves the cache unread and the next
+    call reads the tags again.
 
 .PARAMETER Force
     Reloads the tags even when they have already been read.
@@ -26,13 +27,15 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
 
     Initialize-M365DSCDllLoader -ErrorAction Stop
 
-    if ($Force)
+    $tenantId = [System.String](Get-M365DSCIntuneConnectedTenantId)
+    if ([Microsoft365DSC.Intune.RoleScopeTagCache]::IsPopulated)
     {
+        if (-not $Force -and [Microsoft365DSC.Intune.RoleScopeTagCache]::TenantId -eq $tenantId)
+        {
+            return
+        }
+
         [Microsoft365DSC.Intune.RoleScopeTagCache]::Reset()
-    }
-    elseif ([Microsoft365DSC.Intune.RoleScopeTagCache]::IsPopulated)
-    {
-        return
     }
 
     Write-Verbose -Message 'Refreshing Intune RoleScopeTag cache from Graph'
@@ -49,7 +52,7 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
             return
         }
 
-        [Microsoft365DSC.Intune.RoleScopeTagCache]::MarkUnavailable()
+        [Microsoft365DSC.Intune.RoleScopeTagCache]::MarkUnavailable($tenantId)
         Write-Warning -Message "Unable to read the Intune role scope tags. $($_.Exception.Message) They are reported and written as their raw ids for the rest of this run."
         return
     }
@@ -57,7 +60,8 @@ function Initialize-M365DSCIntuneRoleScopeTagCache
     [Microsoft365DSC.Intune.RoleScopeTagCache]::Populate(
         [System.Object[]]@($tags),
         [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.Id },
-        [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.DisplayName })
+        [System.Func[System.Object, System.String]] { param($tag) [System.String]$tag.DisplayName },
+        $tenantId)
 }
 
 <#
@@ -213,7 +217,13 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
 
         $resolvedName = $null
         $found = [Microsoft365DSC.Intune.RoleScopeTagCache]::TryGetName($id, [ref]$resolvedName)
-        if (-not $found -and -not $reloaded)
+        $isKnownAsMissing = $false
+        if (-not $found -and $Global:M365DSCExportInProgress)
+        {
+            $unknownTagKey = "$(Get-M365DSCIntuneConnectedTenantId)|$id"
+            $isKnownAsMissing = $Script:UnknownRoleScopeTags.ContainsKey($unknownTagKey)
+        }
+        if (-not $found -and -not $reloaded -and -not $isKnownAsMissing)
         {
             Initialize-M365DSCIntuneRoleScopeTagCache -Force
             $reloaded = $true
@@ -227,6 +237,10 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
 
         if (-not $found)
         {
+            if ($Global:M365DSCExportInProgress)
+            {
+                $Script:UnknownRoleScopeTags[$unknownTagKey] = $true
+            }
             Write-Warning -Message "RoleScopeTag with Id {$id} not found in the directory. It may have been deleted or renamed."
             $resolvedName = $id
         }
@@ -242,8 +256,9 @@ function Resolve-M365DSCIntuneRoleScopeTagNames
     Loads the Intune assignment filters into the module cache.
 
 .DESCRIPTION
-    Reads the assignment filters once and caches their id and display name. A tenant without filters is
-    cached as an empty list. A failed read leaves the cache unset and the next call reads again.
+    Reads the assignment filters of the connected tenant once and caches their id and display name.
+    A tenant without filters is cached as an empty list. A failed read leaves the cache unset and the
+    next call reads again.
 
 .PARAMETER Reload
     Reads the filters again even when they are cached. Read errors then propagate.
@@ -258,11 +273,13 @@ function Initialize-M365DSCIntuneAssignmentFilterCache
         $Reload
     )
 
-    if (-not $Reload -and $null -ne $Script:IntuneAssignmentFilters)
+    $tenantId = [System.String](Get-M365DSCIntuneConnectedTenantId)
+    if (-not $Reload -and $null -ne $Script:IntuneAssignmentFilters -and $Script:IntuneAssignmentFiltersTenantId -eq $tenantId)
     {
         return
     }
 
+    $Script:IntuneAssignmentFilters = $null
     try
     {
         $filters = @()
@@ -274,6 +291,7 @@ function Initialize-M365DSCIntuneAssignmentFilterCache
             }
         }
         $Script:IntuneAssignmentFilters = $filters
+        $Script:IntuneAssignmentFiltersTenantId = $tenantId
     }
     catch
     {
@@ -465,7 +483,7 @@ function Assert-M365DSCIntuneExclusionGroupResolved
 
 <#
 .SYNOPSIS
-    Returns the tenant id of the Microsoft Graph connection for log entries.
+    Returns the tenant id of the Microsoft Graph connection.
 
 .OUTPUTS
     System.String. $null when there is no connection profile.
@@ -910,7 +928,7 @@ function ConvertTo-IntuneMobileAppAssignment
     This function is used to optimize retrieval of configuration policies during DSC operations.
 
 .PARAMETER TemplateId
-    Specifies the templateId of the configuration policy to retrieve.
+    Specifies the templateIds of the configuration policies to retrieve.
 
 .PARAMETER Filter
     Specifies an optional OData filter string to apply when querying configuration policies.
@@ -923,7 +941,7 @@ function Get-M365DSCExportCachedConfigurationPolicies
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [System.String]
+        [System.String[]]
         $TemplateId,
 
         [Parameter(Mandatory = $false)]
@@ -933,17 +951,26 @@ function Get-M365DSCExportCachedConfigurationPolicies
 
     Initialize-M365DSCDllLoader -ErrorAction Stop
 
-    $templateFilter = "templateReference/templateId eq '$TemplateId'"
+    $templateFilter = "templateReference/templateId eq '$($TemplateId -join "' or templateReference/templateId eq '")'"
     if ([System.String]::IsNullOrEmpty($Filter))
     {
         $Filter = $templateFilter
     }
 
-    # Fetch from cache when the filter is the templateId filter of this template
+    # Fetch from cache when the filter is the templateId filter of these templates
     if ($Filter -eq $templateFilter -and [Microsoft365DSC.Intune.ConfigurationPolicyCache]::IsPopulated)
     {
-        $cacheValue = [Microsoft365DSC.Intune.ConfigurationPolicyCache]::GetByTemplateId($TemplateId)
-        if ($null -eq $cacheValue)
+        $cacheValue = @()
+        foreach ($id in $TemplateId)
+        {
+            $policies = [Microsoft365DSC.Intune.ConfigurationPolicyCache]::GetByTemplateId($id)
+            if ($null -ne $policies)
+            {
+                $cacheValue += $policies
+            }
+        }
+
+        if ($cacheValue.Count -eq 0)
         {
             # A missing entry means the template has no policies
             return ,@()
@@ -1011,6 +1038,131 @@ function Get-M365DSCIntuneExpandedAssignments
     }
 
     return , [System.Object[]]@($property.Value | Where-Object -FilterScript { $null -ne $_ })
+}
+
+<#
+.SYNOPSIS
+    Returns the applicability rules of an Intune device configuration policy.
+
+.DESCRIPTION
+    Reads the device mode, edition and version rule of the policy. A rule without any value is returned as $null.
+
+.PARAMETER Policy
+    Specifies the policy returned by Microsoft Graph.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> Get-M365DSCIntuneApplicabilityRules -Policy $policy
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCIntuneApplicabilityRules
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $Policy
+    )
+
+    $ruleProperties = @{
+        DeviceMode = @('DeviceMode', 'Name', 'RuleType')
+        OsEdition  = @('Name', 'OsEditionTypes', 'RuleType')
+        OsVersion  = @('MaxOSVersion', 'MinOSVersion', 'Name', 'RuleType')
+    }
+
+    $rules = @{}
+    foreach ($ruleName in $ruleProperties.Keys)
+    {
+        $currentRule = $Policy."DeviceManagementApplicabilityRule$ruleName"
+        $rule = [ordered]@{}
+        foreach ($propertyName in $ruleProperties[$ruleName])
+        {
+            $rule.Add($propertyName, $currentRule.$propertyName)
+        }
+
+        if ($rule.Values.Where({ $null -ne $_ }).Count -eq 0)
+        {
+            $rule = $null
+        }
+        $rules.Add($ruleName, $rule)
+    }
+
+    return $rules
+}
+
+<#
+.SYNOPSIS
+    Returns the assignments of an Intune policy or app as DSC-friendly hashtables.
+
+.DESCRIPTION
+    Uses the assignments expanded on the instance when there are any. Otherwise, the assignments are requested with the
+    script block. Only direct assignments are returned.
+
+.PARAMETER ScriptBlock
+    Specifies the command that requests the assignments from Microsoft Graph.
+
+.PARAMETER Instance
+    Specifies the policy that can contain expanded assignments.
+
+.PARAMETER MobileApp
+    Indicates that the assignments belong to a mobile app.
+
+.OUTPUTS
+    System.Collections.Hashtable[]
+
+.EXAMPLE
+    PS> Get-M365DSCIntuneAssignments -Instance $policy -ScriptBlock { Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $policy.Id }
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCIntuneAssignments
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.ScriptBlock]
+        $ScriptBlock,
+
+        [Parameter()]
+        [System.Object]
+        $Instance,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $MobileApp
+    )
+
+    $assignments = Get-M365DSCIntuneExpandedAssignments -Instance $Instance
+    if ($null -eq $assignments)
+    {
+        $assignments = & $ScriptBlock
+    }
+
+    if ($MobileApp)
+    {
+        $assignments = @($assignments | Where-Object -Property source -EQ 'direct')
+    }
+
+    if ($assignments.Count -eq 0)
+    {
+        return , @()
+    }
+
+    if ($MobileApp)
+    {
+        return , (ConvertFrom-IntuneMobileAppAssignment -Assignments $assignments)
+    }
+
+    return , (ConvertFrom-IntunePolicyAssignment -Assignments $assignments)
 }
 
 <#
@@ -1804,6 +1956,156 @@ function Get-M365DSCSettingCatalogTemplate
 
 <#
 .SYNOPSIS
+    Returns the templateId of the baseline version a policy is created or updated with.
+
+.DESCRIPTION
+    Uses the requested version. Without one, an existing policy keeps its version and a new policy
+    gets the default version.
+
+.PARAMETER BaselineTemplates
+    Specifies the supported versions, with the templateId as key and the version as value.
+
+.PARAMETER DefaultVersion
+    Specifies the version of a new policy.
+
+.PARAMETER BaselineVersion
+    Specifies the version from the configuration.
+
+.PARAMETER CurrentInstance
+    Specifies the current values of the policy.
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCIntuneBaselineTemplateId
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.IDictionary]
+        $BaselineTemplates,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $DefaultVersion,
+
+        [Parameter()]
+        [System.String]
+        $BaselineVersion,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $CurrentInstance
+    )
+
+    $version = $BaselineVersion
+    if ([System.String]::IsNullOrEmpty($version) -and $CurrentInstance.Ensure -eq 'Present')
+    {
+        $version = $CurrentInstance.BaselineVersion
+        if ([System.String]::IsNullOrEmpty($version))
+        {
+            throw "The policy '$($CurrentInstance.DisplayName)' uses a baseline version that is not supported. " +
+                "Specify BaselineVersion to move it to one of these versions: $($BaselineTemplates.Values -join ', ')."
+        }
+    }
+
+    if ([System.String]::IsNullOrEmpty($version))
+    {
+        $version = $DefaultVersion
+    }
+
+    return $BaselineTemplates.Keys | Where-Object -FilterScript { $BaselineTemplates[$_] -eq $version }
+}
+
+<#
+.SYNOPSIS
+    Checks that the settings of a configuration exist in a baseline version.
+
+.DESCRIPTION
+    Throws when the configuration specifies a version where the property is not supported in.
+    Otherwise it writes a warning, because the version then comes from the policy or from the default.
+
+.PARAMETER Settings
+    Specifies the settings, with the property name as key.
+
+.PARAMETER TemplateId
+    Specifies the templateId of the baseline version.
+
+.PARAMETER BaselineVersion
+    Specifies the version from the configuration.
+
+.PARAMETER Scope
+    Specifies whether the settings belong to the device or to the user part of the baseline.
+#>
+function Confirm-M365DSCIntuneBaselineSetting
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Collections.IDictionary]
+        $Settings,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $TemplateId,
+
+        [Parameter()]
+        [System.String]
+        $BaselineVersion,
+
+        [Parameter()]
+        [ValidateSet('All', 'Device', 'User')]
+        [System.String]
+        $Scope = 'All'
+    )
+
+    if ($null -eq $Settings -or $Settings.Count -eq 0)
+    {
+        return
+    }
+
+    Initialize-M365DSCDllLoader -ErrorAction Stop
+
+    $definitions = [System.Collections.Generic.List[System.Object]]::new()
+    foreach ($template in (Get-M365DSCSettingCatalogTemplate -TemplateId $TemplateId))
+    {
+        # The root setting decides the scope, a user setting can have children of the device scope
+        $isUserTemplate = $template.SettingInstanceTemplate.SettingDefinitionId -like 'user_*'
+        if ($Scope -eq 'All' -or ($Scope -eq 'User') -eq $isUserTemplate)
+        {
+            $definitions.AddRange([System.Object[]] $template.SettingDefinitions)
+        }
+    }
+
+    $settingNames = @()
+    foreach ($definition in $definitions)
+    {
+        $name = [Microsoft365DSC.Intune.SettingsCatalogHelper]::GetSettingName($definition, $definitions)
+        $settingNames += $name
+        # A group of settings with the name of its parent is exposed without the parent prefix
+        $settingNames += $name -replace '^(.+)_\1$', '$1'
+    }
+
+    $unknown = @($Settings.Keys | Where-Object -FilterScript { $_ -notin $settingNames } | Sort-Object)
+    if ($unknown.Count -eq 0)
+    {
+        return
+    }
+
+    $message = "The baseline version of the policy does not have these settings: $($unknown -join ', ')."
+    if (-not [System.String]::IsNullOrEmpty($BaselineVersion))
+    {
+        throw $message
+    }
+    Write-Warning -Message "$message They are ignored."
+}
+
+<#
+.SYNOPSIS
     Exports Intune setting catalog settings into DSC hashtable format.
 
 .DESCRIPTION
@@ -1856,7 +2158,8 @@ function Export-IntuneSettingCatalogPolicySettings
 
 .DESCRIPTION
     Builds a policy update payload and sends it to the Intune configuration policy endpoint.
-    Optional template and creation source values are included only when supplied.
+    Optional template and creation source values are included only when supplied. The policy keeps
+    its description and its role scope tags when they are $null.
 
 .PARAMETER DeviceConfigurationPolicyId
     Specifies the identifier of the configuration policy to update.
@@ -1903,7 +2206,8 @@ function Update-IntuneDeviceConfigurationPolicy
         $Name,
 
         [Parameter()]
-        [System.String]
+        [AllowNull()]
+        [System.Object]
         $Description,
 
         [Parameter()]
@@ -1935,6 +2239,19 @@ function Update-IntuneDeviceConfigurationPolicy
     try
     {
         $Uri = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/configurationPolicies/$DeviceConfigurationPolicyId"
+
+        if ($null -eq $Description -or $null -eq $RoleScopeTagIds)
+        {
+            $currentPolicy = Invoke-MgGraphRequest -Method GET -Uri "$Uri`?`$select=description,roleScopeTagIds" -ErrorAction Stop
+            if ($null -eq $Description)
+            {
+                $Description = $currentPolicy.description
+            }
+            if ($null -eq $RoleScopeTagIds)
+            {
+                $RoleScopeTagIds = $currentPolicy.roleScopeTagIds
+            }
+        }
 
         $policy = @{
             'name'            = $Name
@@ -1969,6 +2286,8 @@ function Update-IntuneDeviceConfigurationPolicy
         throw
     }
 }
+
+$Script:UnknownRoleScopeTags = @{}
 
 # Matches the startswith/endswith/contains filter functions that Graph does not support server-side
 $Script:M365DSCComplexFilterFunctionsRegex = "(?i)(?:startswith|endswith|contains)\(([^,]*?),\s*'((?:[^']|'')*)'\)"
@@ -2387,8 +2706,71 @@ function Clear-M365DSCIntuneAssignmentFilterCache
     $Script:IntuneAssignmentFilters = $null
 }
 
+<#
+.SYNOPSIS
+    Throws when a store app uses a property that its platform does not support.
+
+.PARAMETER Parameters
+    Specifies the bound parameters of the resource.
+
+.PARAMETER AndroidProperties
+    Specifies the operating system properties that only exist for Android.
+
+.PARAMETER IosProperties
+    Specifies the operating system properties that only exist for iOS.
+
+.EXAMPLE
+    PS> Assert-M365DSCIntuneStoreAppParameter -Parameters $boundParameters -AndroidProperties @('V4_0') -IosProperties @('V8_0')
+
+.FUNCTIONALITY
+    Internal
+#>
+function Assert-M365DSCIntuneStoreAppParameter
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Parameters,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $AndroidProperties,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $IosProperties
+    )
+
+    foreach ($propertyName in @('ApplicableDeviceType', 'BundleId'))
+    {
+        if ($Parameters.ContainsKey($propertyName) -and $Parameters.TargetPlatform -ne 'iOS')
+        {
+            throw "$propertyName is only applicable for iOS Store Apps."
+        }
+    }
+
+    if ($Parameters.ContainsKey('MinimumSupportedOperatingSystem'))
+    {
+        foreach ($property in $Parameters.MinimumSupportedOperatingSystem.PSObject.Properties | Where-Object -Property Value -NE $null)
+        {
+            if ($property.Name -in $AndroidProperties -and $Parameters.TargetPlatform -ne 'Android')
+            {
+                throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for Android Store Apps."
+            }
+            if ($property.Name -in $IosProperties -and $Parameters.TargetPlatform -ne 'iOS')
+            {
+                throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for iOS Store Apps."
+            }
+        }
+    }
+}
+
 Export-ModuleMember -Function @(
+    'Assert-M365DSCIntuneStoreAppParameter',
     'Clear-M365DSCIntuneAssignmentFilterCache',
+    'Confirm-M365DSCIntuneBaselineSetting',
     'ConvertFrom-IntuneMobileAppAssignment',
     'ConvertFrom-IntunePolicyAssignment',
     'ConvertTo-IntuneMobileAppAssignment',
@@ -2399,6 +2781,9 @@ Export-ModuleMember -Function @(
     'Get-IntuneSettingCatalogPolicySetting',
     'Get-M365DSCExportCachedConfigurationPolicies',
     'Get-M365DSCSettingCatalogTemplate',
+    'Get-M365DSCIntuneApplicabilityRules',
+    'Get-M365DSCIntuneAssignments',
+    'Get-M365DSCIntuneBaselineTemplateId',
     'Get-M365DSCIntuneDeviceConfigurationSettings',
     'Get-M365DSCIntuneExpandedAssignments',
     'Get-M365DSCIntuneGroup',

@@ -151,7 +151,7 @@ class TeamsTeam : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Team $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Teams Team with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -175,7 +175,7 @@ class TeamsTeam : M365DSCResourceBase
                     $team = Get-Team -GroupId $this.GroupID
                     if ($null -eq $team)
                     {
-                        Write-Verbose -Message "Teams with GroupId $($this.GroupID) doesn't exist"
+                        Write-Verbose -Message "Could not find the Teams Team with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullReturn)
                     }
                 }
@@ -187,7 +187,7 @@ class TeamsTeam : M365DSCResourceBase
                     $team = Get-Team -DisplayName $this.DisplayName | Where-Object { $_.DisplayName -eq $this.DisplayName }
                     if ($null -eq $team)
                     {
-                        Write-Verbose -Message "Teams with displayname $($this.DisplayName) doesn't exist"
+                        Write-Verbose -Message "Could not find the Teams Team with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullReturn)
                     }
                     if ($team.Length -gt 1)
@@ -209,7 +209,7 @@ class TeamsTeam : M365DSCResourceBase
                 $Owners = @()
             }
 
-            Write-Verbose -Message "Found Team $($team.DisplayName)."
+            Write-Verbose -Message "Found the Teams Team with DisplayName {$($this.DisplayName)}"
 
             $result = @{
                 DisplayName                       = $team.DisplayName
@@ -257,7 +257,7 @@ class TeamsTeam : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Team $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Teams Team with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 

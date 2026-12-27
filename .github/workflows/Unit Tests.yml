@@ -15,7 +15,8 @@ jobs:
   quality-test:
     runs-on: windows-latest
 
-    permissions: write-all
+    permissions:
+      contents: read
 
     # Only when run from the main repo
     if: github.repository == 'Microsoft365DSC/Microsoft365DSC'
@@ -43,15 +44,27 @@ jobs:
               Import-Module './Tests/TestHarness.psm1' -Force;
               $results = Invoke-QualityChecksHarness
           }
-          if ($results.FailedCount -gt 0)
+          if ($results.Result -ne 'Passed')
           {
-              throw "{$($results.FailedCount)} Quality Check(s) Failed"
+              throw "{$($results.FailedCount)} Quality Check(s) and {$($results.FailedContainersCount)} test file(s) Failed"
+          }
+
+      - name: Run Resource Generator Tests
+        shell: pwsh
+        run: |
+          Import-Module -Name Pester -RequiredVersion 6.2.0
+          $results = Invoke-Pester -Path './ResourceGenerator/Tests' -PassThru
+          if ($results.Result -ne 'Passed')
+          {
+              throw "{$($results.FailedCount)} Resource Generator Test(s) and {$($results.FailedContainersCount)} test file(s) Failed"
           }
 
   unit-test:
     runs-on: windows-latest
 
-    permissions: write-all
+    permissions:
+      contents: read
+      pull-requests: read
 
     # Only when run from the main repo
     if: github.repository == 'Microsoft365DSC/Microsoft365DSC'
@@ -120,9 +133,9 @@ jobs:
           }
           "measured=$($measured.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-          if ($results.FailedCount -gt 0)
+          if ($results.Result -ne 'Passed')
           {
-              throw "{$($results.FailedCount)} Unit Test(s) Failed"
+              throw "{$($results.FailedCount)} Unit Test(s) and {$($results.FailedContainersCount)} test file(s) Failed"
           }
 
       - name: Upload Shard Coverage Data

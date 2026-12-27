@@ -89,6 +89,14 @@ class EXOTransportConfig : M365DSCResourceBase
     [System.String] $MaxRecipientEnvelopeLimit
 
     [DscProperty()]
+    [System.ComponentModel.Description('The MessageExpiration parameter specifies the message expiration timeout interval for the organization. To specify a value, enter it as a time span: dd.hh:mm:ss where dd = days, hh = hours, mm = minutes, and ss = seconds. The default value is 1.00:00:00 or 1 day. A valid value is from 12 hours (0.12:00:00) to 24 hours (1.00:00:00). Queued messages typically expire after 24 hours, resulting in an NDR for failed delivery. If you change this value, the NDR is sent at the new applicable time.')]
+    [System.String] $MessageExpiration
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The PreventDuplicateJournalingEnabled parameter prevents duplicate journaling reports that can occur when messages are processed by both on-premises and cloud journaling agents. Valid values are: $true: Ensure that journaling messages aren''t duplicated in hybrid environments. $false: Journaling messages might be duplicated in hybrid environments. This value is the default.')]
+    [System.Nullable[System.Boolean]] $PreventDuplicateJournalingEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('Reply all storm block duration hours.')]
     [System.Nullable[System.Int32]] $ReplyAllStormBlockDurationHours
 
@@ -153,7 +161,7 @@ class EXOTransportConfig : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting EXOTransportConfig'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online Transport Config'
 
         try
         {
@@ -172,6 +180,7 @@ class EXOTransportConfig : M365DSCResourceBase
                 $TransportConfigSettings = $this.ExportedInstance
             }
 
+            Write-Verbose -Message 'Found the Exchange Online Transport Config'
             $results = @{
                 IsSingleInstance                        = 'Yes'
                 AddressBookPolicyRoutingEnabled         = $TransportConfigSettings.AddressBookPolicyRoutingEnabled
@@ -194,6 +203,8 @@ class EXOTransportConfig : M365DSCResourceBase
                 JournalMessageExpirationDays            = $TransportConfigSettings.JournalMessageExpirationDays
                 JournalingReportNdrTo                   = $TransportConfigSettings.JournalingReportNdrTo
                 MaxRecipientEnvelopeLimit               = $TransportConfigSettings.MaxRecipientEnvelopeLimit
+                MessageExpiration                       = $TransportConfigSettings.MessageExpiration
+                PreventDuplicateJournalingEnabled       = $TransportConfigSettings.PreventDuplicateJournalingEnabled
                 ReplyAllStormBlockDurationHours         = $TransportConfigSettings.ReplyAllStormBlockDurationHours
                 ReplyAllStormDetectionMinimumRecipients = $TransportConfigSettings.ReplyAllStormDetectionMinimumRecipients
                 ReplyAllStormDetectionMinimumReplies    = $TransportConfigSettings.ReplyAllStormDetectionMinimumReplies
@@ -220,7 +231,7 @@ class EXOTransportConfig : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting EXOTransportConfig'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online Transport Config'
 
         Confirm-M365DSCDependencies
 
@@ -243,6 +254,15 @@ class EXOTransportConfig : M365DSCResourceBase
     [bool] Test()
     {
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            CompareRules = @(
+                @{ Type = 'Tolerance'; Properties = @('MessageExpiration'); Within = '00:00:00' }
+            )
+        }
     }
 
     [string] Export()

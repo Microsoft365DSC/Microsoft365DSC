@@ -44,10 +44,10 @@ function Compare-Shim
     $exported = [System.Collections.Generic.HashSet[System.String]]::new(
         [System.String[]] @(Get-SurfaceMemberName -Container $Current.shim), [System.StringComparer]::OrdinalIgnoreCase)
 
-    $findings.AddRange([System.Object[]] @(Find-MissingShimCmdlet -Origin $Origin -Exported $exported -Exclusion $Exclusion))
-    $findings.AddRange([System.Object[]] @(Find-StaleShimWrapper -Current $Current -Exported $exported))
+    $findings.AddRange(@(Find-MissingShimCmdlet -Origin $Origin -Exported $exported -Exclusion $Exclusion))
+    $findings.AddRange(@(Find-StaleShimWrapper -Current $Current -Exported $exported))
 
-    return [System.Object[]] $findings
+    return $findings
 }
 
 <#
@@ -93,7 +93,7 @@ function Find-MissingShimCmdlet
     )
 
     $ignored = [System.Collections.Generic.HashSet[System.String]]::new(
-        [System.String[]] @($Exclusion.nonShimCmdlets | ForEach-Object -Process { [System.String] $_.cmdlet }),
+        [System.String[]] @($Exclusion.nonShimCmdlets | ForEach-Object -Process { $_.cmdlet }),
         [System.StringComparer]::OrdinalIgnoreCase)
 
     $callers = [System.Collections.Specialized.OrderedDictionary]::new([System.StringComparer]::Ordinal)
@@ -102,8 +102,8 @@ function Find-MissingShimCmdlet
     {
         foreach ($command in $row.Commands)
         {
-            $name = [System.String] $command.Name
-            if (([System.String] $command.Module) -notlike 'Microsoft.Graph*')
+            $name = $command.Name
+            if ($command.Module -notlike 'Microsoft.Graph*')
             {
                 continue
             }
@@ -118,15 +118,15 @@ function Find-MissingShimCmdlet
                 $callers[$name] = [System.Collections.Generic.List[System.String]]::new()
             }
 
-            $callers[$name].Add([System.String] $row.Resource)
+            $callers[$name].Add($row.Resource)
         }
     }
 
     $findings = [System.Collections.Generic.List[System.Object]]::new()
 
-    foreach ($name in (Get-M365DSCOrderedName -Value ([System.String[]] @($callers.Keys))))
+    foreach ($name in (Get-M365DSCOrderedName -Value @($callers.Keys)))
     {
-        $resources = Get-M365DSCOrderedName -Value ([System.String[]] @($callers[$name] | Select-Object -Unique))
+        $resources = Get-M365DSCOrderedName -Value @($callers[$name] | Select-Object -Unique)
 
         $findings.Add((New-M365DSCApiSurfaceFinding -Code 'SHIM-MISSING' `
                     -Subject $name `
@@ -136,7 +136,7 @@ function Find-MissingShimCmdlet
                     })))
     }
 
-    return [System.Object[]] $findings
+    return $findings
 }
 
 <#
@@ -174,7 +174,7 @@ function Find-StaleShimWrapper
 
     $findings = [System.Collections.Generic.List[System.Object]]::new()
 
-    foreach ($name in (Get-M365DSCOrderedName -Value ([System.String[]] @($Exported))))
+    foreach ($name in (Get-M365DSCOrderedName -Value @($Exported)))
     {
         $wrapper = Get-SurfaceMember -Container $Current.shim -Name $name
         $sdk = Get-SurfaceMember -Container $Current.cmdlets -Name $name
@@ -198,10 +198,10 @@ function Find-StaleShimWrapper
         $known = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
         foreach ($variant in $variants)
         {
-            $null = $known.Add("$($variant.method) $(ConvertTo-ShimRouteKey -Uri ([System.String] $variant.uri))")
+            $null = $known.Add("$($variant.method) $(ConvertTo-ShimRouteKey -Uri $variant.uri)")
         }
 
-        foreach ($route in @([System.String] $wrapper.uri, [System.String] $wrapper.itemUri))
+        foreach ($route in @($wrapper.uri, $wrapper.itemUri))
         {
             if ([System.String]::IsNullOrEmpty($route))
             {
@@ -216,7 +216,7 @@ function Find-StaleShimWrapper
 
             $findings.Add((New-M365DSCApiSurfaceFinding -Code 'SHIM-STALE' `
                         -Subject $name `
-                        -From ([ordered]@{ method = [System.String] $wrapper.method; uri = $route }) `
+                        -From ([ordered]@{ method = $wrapper.method; uri = $route }) `
                         -To ([ordered]@{ variants = @($variants | ForEach-Object -Process { "$($_.method) $($_.uri)" }) }) `
                         -Evidence ([ordered]@{ source = "shim:$name"; reason = 'route' })))
         }
@@ -232,12 +232,12 @@ function Find-StaleShimWrapper
             $findings.Add((New-M365DSCApiSurfaceFinding -Code 'SHIM-STALE' `
                         -Subject $name `
                         -Property 'parameters' `
-                        -To ([ordered]@{ added = @(Get-M365DSCOrderedName -Value ([System.String[]] $absent)) }) `
+                        -To ([ordered]@{ added = @(Get-M365DSCOrderedName -Value $absent) }) `
                         -Evidence ([ordered]@{ source = "shim:$name"; reason = 'parameters' })))
         }
     }
 
-    return [System.Object[]] $findings
+    return $findings
 }
 
 <#

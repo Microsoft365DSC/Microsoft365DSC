@@ -119,6 +119,11 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $ExplicitLogonEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ExternalContentSettingsAllowed parameter specifies the external content visibility options that are available to users in Outlook on the web and the new Outlook for Windows at Settings > Mail > Junk email > External content visibility. Valid values are: LoadWhenSafe: Users can select Show when safe. BlockAll: Users can select Always block. LoadAll: Users can select Always allow. The default value is blank ($null). When no values are specified, users can select only Show when safe and Always block.')]
+    [ValidateSet('LoadWhenSafe', 'BlockAll', 'LoadAll')]
+    [System.String[]] $ExternalContentSettingsAllowed
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ExternalImageProxyEnabled parameter specifies whether to load all external images through the Outlook external image proxy.')]
     [System.Nullable[System.Boolean]] $ExternalImageProxyEnabled
 
@@ -487,7 +492,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting OWA Mailbox Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
 
         try
         {
@@ -505,7 +510,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
                 $OwaMailboxPolicy = Get-OwaMailboxPolicy -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $OwaMailboxPolicy)
                 {
-                    Write-Verbose -Message "OWA Mailbox Policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -514,7 +519,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
                 $OwaMailboxPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "OWA Mailbox Policy with Name $($OwaMailboxPolicy.Name) found"
+            Write-Verbose -Message "Found the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
 
             $result = @{
                 Name                                                 = $OwaMailboxPolicy.Name
@@ -545,6 +550,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
                 DisplayPhotosEnabled                                 = $OwaMailboxPolicy.DisplayPhotosEnabled
                 EmptyStateEnabled                                    = $OwaMailboxPolicy.EmptyStateEnabled
                 ExplicitLogonEnabled                                 = $OwaMailboxPolicy.ExplicitLogonEnabled
+                ExternalContentSettingsAllowed                       = $OwaMailboxPolicy.ExternalContentSettingsAllowed
                 ExternalImageProxyEnabled                            = $OwaMailboxPolicy.ExternalImageProxyEnabled
                 ExternalSPMySiteHostURL                              = $OwaMailboxPolicy.ExternalSPMySiteHostURL
                 FeedbackEnabled                                      = $OwaMailboxPolicy.FeedbackEnabled
@@ -645,7 +651,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting OWA Mailbox Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
 
         $currentOwaMailboxPolicyConfig = $this.Get().ToHashtable()
 
@@ -668,7 +674,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
         # CASE: OWA Mailbox Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentOwaMailboxPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "OWA Mailbox Policy '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
             # Create OWA Mailbox Policy
             New-OwaMailboxPolicy @NewOwaMailboxPolicyParams
 
@@ -697,13 +703,13 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
         # CASE: OWA Mailbox Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentOwaMailboxPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "OWA Mailbox Policy '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
             Remove-OwaMailboxPolicy -Identity $this.Name -Confirm:$false
         }
         # CASE: OWA Mailbox Policy exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentOwaMailboxPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "OWA Mailbox Policy '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
             Write-Verbose -Message "Setting OWA Mailbox Policy $($this.Name) with values: $(Convert-M365DscHashtableToString -Hashtable $SetOwaMailboxPolicyParams)"
             Set-OwaMailboxPolicy @SetOwaMailboxPolicyParams
         }

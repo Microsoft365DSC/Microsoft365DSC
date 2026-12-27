@@ -53,7 +53,7 @@ class TeamsApplicationMeetingConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams Application Meeting Configuration'
+        Write-Verbose -Message 'Getting configuration of the Teams Application Meeting Configuration'
 
         try
         {
@@ -65,6 +65,7 @@ class TeamsApplicationMeetingConfiguration : M365DSCResourceBase
 
             $config = Get-CsApplicationMeetingConfiguration -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Application Meeting Configuration'
             $result = @{
                 IsSingleInstance             = 'Yes'
                 AllowRemoveParticipantAppIds = [System.String[]] $config.AllowRemoveParticipantAppIds
@@ -88,7 +89,7 @@ class TeamsApplicationMeetingConfiguration : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams Application Meeting Configuration'
+        Write-Verbose -Message 'Setting configuration of the Teams Application Meeting Configuration'
 
         $null = $this.Connect('MicrosoftTeams')
 

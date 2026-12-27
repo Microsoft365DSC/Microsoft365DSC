@@ -57,6 +57,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
           }
         ],
         "read": [
@@ -65,6 +68,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
           }
         ]
       },
@@ -75,6 +81,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
           }
         ],
         "read": [
@@ -83,6 +92,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
           }
         ]
       }

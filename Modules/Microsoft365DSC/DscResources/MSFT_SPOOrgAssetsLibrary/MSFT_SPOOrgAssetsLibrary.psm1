@@ -69,7 +69,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of SPO Org Assets Library'
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
 
         try
         {
@@ -138,7 +138,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
                 $orgAsset = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found existing SharePoint Org Site Assets for $($this.LibraryUrl)"
+            Write-Verbose -Message "Found the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
             if ($null -ne $orgAsset.ThumbnailUrl.DecodedUrl)
             {
                 $orgthumbnailUrl = "https://$tenantName.sharepoint.com/$($orgAsset.LibraryUrl.decodedurl.Substring(0,$orgAsset.LibraryUrl.decodedurl.LastIndexOf('/')))/$($orgAsset.ThumbnailUrl.decodedurl)"
@@ -169,7 +169,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of SharePoint Org Site Assets'
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
 
         Confirm-M365DSCDependencies
 
@@ -205,7 +205,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentOrgSiteAsset.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Removing existing Org Asset Library'
+            Write-Verbose -Message "Updating the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
             ## No set so remove / add
             Remove-PnPOrgAssetsLibrary -LibraryUrl $currentOrgSiteAsset.LibraryUrl
             ### add slight delay fails if you immediately try to add
@@ -216,7 +216,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentOrgSiteAsset.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Adding Org Asset Library $($currentParameters.LibraryUrl)"
+            Write-Verbose -Message "Creating the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
             try
             {
                 Add-PnPOrgAssetsLibrary @currentParameters -ErrorAction Stop
@@ -232,7 +232,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentOrgSiteAsset.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Removing existing Org Asset Library'
+            Write-Verbose -Message "Removing the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
             Remove-PnPOrgAssetsLibrary -LibraryUrl $currentOrgSiteAsset.LibraryUrl
 
             $originUrl = [System.Uri]::UnescapeDataString(([System.Uri]$currentOrgSiteAsset.LibraryUrl).AbsolutePath).Trim('/')

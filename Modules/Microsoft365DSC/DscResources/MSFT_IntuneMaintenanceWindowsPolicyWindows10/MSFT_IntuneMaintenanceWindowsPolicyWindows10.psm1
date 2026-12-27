@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
+class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune policy.')]
@@ -135,7 +135,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Maintenance Windows Policy for Windows10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Maintenance Windows Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -163,7 +163,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Maintenance Windows Policy for Windows10 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Maintenance Windows Policy for Windows 10 with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -176,7 +176,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Maintenance Windows Policy for Windows10 with Name {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune Maintenance Windows Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -187,7 +187,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
             }
 
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Maintenance Windows Policy for Windows10 with Id {$resolvedId} and Name {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Maintenance Windows Policy for Windows 10 with Id {$resolvedId} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -211,15 +211,8 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
             }
             $result += $policySettings
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId -ErrorAction SilentlyContinue
-            }
-            $assignmentResult = @()
-            if ($null -ne $assignmentsValues -and $assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $result.Add('Assignments', $assignmentResult)
 
@@ -241,7 +234,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Maintenance Windows Policy for Windows10 with Name {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Maintenance Windows Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -266,7 +259,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating an Intune Maintenance Windows Policy for Windows10 with Name {$($this.DisplayName)}"
+                Write-Verbose -Message "Creating the Intune Maintenance Windows Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
                 $BoundParameters.Remove('Assignments') | Out-Null
 
                 $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -296,7 +289,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating the Intune Maintenance Windows Policy for Windows10 with Id {$($currentInstance.Id)}"
+                Write-Verbose -Message "Updating the Intune Maintenance Windows Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
                 $BoundParameters.Remove('Assignments') | Out-Null
 
                 $settings = Get-IntuneSettingCatalogPolicySetting `
@@ -324,7 +317,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing the Intune Maintenance Windows Policy for Windows10 with Id {$($currentInstance.Id)}"
+                Write-Verbose -Message "Removing the Intune Maintenance Windows Policy for Windows 10 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
                 Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             }
         }
@@ -346,104 +339,9 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCResourceBase
         return $this.GetSettingsCatalogCompareParameters()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $policyTemplateID = '376dba80-ed56-46a7-9975-a655e95ff24c_1'
-            $baseFilter = "templateReference/templateId eq '$policyTemplateID'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array] $exportedInstances = Get-M365DSCExportCachedConfigurationPolicies `
-                -TemplateId $policyTemplateID `
-                -Filter $mergedFilter
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($config in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [System.String]::IsNullOrEmpty($config.Name))
-                {
-                    $displayedKey = $config.Name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
-
-                $Params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.Name
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiRedX
-
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return $this.GetSettingsCatalogPolicies('376dba80-ed56-46a7-9975-a655e95ff24c_1')
     }
 }
 

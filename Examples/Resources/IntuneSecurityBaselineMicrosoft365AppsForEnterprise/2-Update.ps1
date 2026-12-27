@@ -29,6 +29,7 @@ Configuration Example
             DisplayName           = 'Microsoft 365 Apps Baseline'
             Description           = "Hardens macro, ActiveX, legacy file handling and Outlook object model access across Microsoft 365 Apps on managed Windows devices" # Updated Property
             RoleScopeTagIds       = @("0")
+            BaselineVersion       = "2512"
             DeviceSettings        = MSFT_MicrosoftGraphIntuneSettingsCatalogDeviceSettings_IntuneSecurityBaselineMicrosoft365AppsForEnterprise{
                 Pol_SecGuide_A001_Block_Flash        = 1
                 Pol_SecGuide_Block_Flash             = "Block all Flash activation"

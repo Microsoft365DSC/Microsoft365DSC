@@ -62,7 +62,7 @@ class SPOHomeSite : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting current home site collection settings for $($this.Url)"
+        Write-Verbose -Message 'Getting configuration of the SharePoint Online Home Site'
 
         try
         {
@@ -89,6 +89,7 @@ class SPOHomeSite : M365DSCResourceBase
                 $homeSiteUrl = $this.ExportedInstance
             }
 
+            Write-Verbose -Message 'Found the SharePoint Online Home Site'
             $result = @{
                 IsSingleInstance = $this.IsSingleInstance
                 Url              = $homeSiteUrl
@@ -115,7 +116,7 @@ class SPOHomeSite : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
-        Write-Verbose -Message "Setting configuration for home site '$($this.Url)'"
+        Write-Verbose -Message 'Setting configuration of the SharePoint Online Home Site'
 
         $currentValues = $this.Get().ToHashtable()
 
@@ -139,6 +140,7 @@ class SPOHomeSite : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Removing the SharePoint Online Home Site'
             # Remove home site
             Remove-PnPHomeSite -Force
         }

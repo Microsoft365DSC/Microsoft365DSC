@@ -221,7 +221,7 @@ class TeamsMessagingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of Teams Messaging Policy'
+        Write-Verbose -Message "Getting configuration of the Teams Messaging Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -246,6 +246,7 @@ class TeamsMessagingPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
+                Write-Verbose -Message "Could not find the Teams Messaging Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
             else
@@ -265,6 +266,7 @@ class TeamsMessagingPolicy : M365DSCResourceBase
                 {
                     $useB2BInvitesToAddExternalUsersValue = 'Disabled'
                 }
+                Write-Verbose -Message "Found the Teams Messaging Policy with Identity {$($this.Identity)}"
                 $result = @{
                     Identity                                      = $currentPolicy
                     AllowChatWithGroup                            = $policy.AllowChatWithGroup
@@ -328,7 +330,7 @@ class TeamsMessagingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of Teams Messaging Policy'
+        Write-Verbose -Message "Setting configuration of the Teams Messaging Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

@@ -13,6 +13,12 @@
     A GroupCollection setting whose instance name is the generic
     'MSFT_MicrosoftGraphIntuneSettingsCatalog' is a transparent container: its children are
     promoted to the current level, matching the old behavior.
+
+.PARAMETER TemplateSetting
+    Specifies the parsed setting.
+
+.PARAMETER ParentName
+    Specifies the name of the property the setting depends on.
 #>
 function ConvertTo-M365DSCSettingsCatalogPropertyModel
 {
@@ -22,7 +28,11 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
     (
         [Parameter(Mandatory = $true)]
         [System.Object]
-        $TemplateSetting
+        $TemplateSetting,
+
+        [Parameter()]
+        [System.String]
+        $ParentName
     )
 
     $baseInstanceName = 'MSFT_MicrosoftGraphIntuneSettingsCatalog'
@@ -40,14 +50,13 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
         return $models
     }
 
-    $description = $TemplateSetting.Description
-    if ([System.String]::IsNullOrEmpty($description))
+    $description = ("$($TemplateSetting.DisplayName)" -replace '[\u2013\u2014]', '-' -replace '\s+', ' ').Trim().TrimEnd('.')
+    if (-not [System.String]::IsNullOrEmpty($ParentName))
     {
-        $description = $TemplateSetting.DisplayName
+        $description = "$description - Depends on $ParentName".TrimStart(' ', '-')
     }
     if (-not [System.String]::IsNullOrEmpty($description))
     {
-        $description = ($description -replace '[\u2013\u2014]', '-' -replace '\s+', ' ').Trim().TrimEnd('.')
         if ($null -ne $TemplateSetting.Options -and $TemplateSetting.Options.Count -gt 0)
         {
             $optionTexts = @($TemplateSetting.Options | ForEach-Object { "$($_.Id): $($_.Name -replace '"', "'")" })
@@ -55,11 +64,11 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
         }
         $description += '.'
         if ($null -ne $TemplateSetting.ValueRestriction -and
-            -not [System.String]::IsNullOrEmpty($TemplateSetting.ValueRestriction.Description) -and
-            $description -notmatch 'must be between')
+            -not [System.String]::IsNullOrEmpty($TemplateSetting.ValueRestriction.Description))
         {
             $description += ' ' + $TemplateSetting.ValueRestriction.Description
         }
+        $description = $description -replace '[\u2018-\u201B]', "'" -replace '[\u201C-\u201F]', '"' -replace '\u2022', '-' -replace '\u2026', '...' -replace '[\u00AE\u200B]'
     }
 
     $name = Get-StringFirstCharacterToUpper -Value $TemplateSetting.Name
@@ -143,7 +152,7 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
         {
             $model.ValidationAttribute = "[ValidateRange($($restriction.Min), $($restriction.Max))]"
             $restrictedFakeValue = [System.Int32] $restriction.Min
-            $restrictedDriftValue = [System.Int32] $restriction.Max
+            $restrictedDriftValue = [System.Int32] [System.Math]::Min($restriction.Max, [System.Int32]::MaxValue)
         }
     }
 
@@ -171,7 +180,7 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
     $models = @($model)
     foreach ($childSetting in $TemplateSetting.ChildSettings)
     {
-        $models += ConvertTo-M365DSCSettingsCatalogPropertyModel -TemplateSetting $childSetting
+        $models += ConvertTo-M365DSCSettingsCatalogPropertyModel -TemplateSetting $childSetting -ParentName $name
     }
 
     return $models

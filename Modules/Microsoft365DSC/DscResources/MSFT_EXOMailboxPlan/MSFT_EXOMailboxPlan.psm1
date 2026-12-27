@@ -89,7 +89,7 @@ class EXOMailboxPlan : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of MailboxPlan for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Plan with Identity {$($this.Identity)}"
 
         try
         {
@@ -111,7 +111,7 @@ class EXOMailboxPlan : M365DSCResourceBase
                 {
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
-                        Write-Verbose -Message "Couldn't find MailboxPlan by Identity {$($this.Identity)}. Trying by DisplayName."
+                        Write-Verbose -Message "Could not find the Exchange Online Mailbox Plan with Identity {$($this.Identity)}"
                         $MailboxPlan = Get-MailboxPlan -Identity $this.DisplayName
                     }
                     else
@@ -130,7 +130,7 @@ class EXOMailboxPlan : M365DSCResourceBase
                 $MailboxPlan = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found MailboxPlan $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Mailbox Plan with Identity {$($this.Identity)}"
 
             $result = @{
                 Ensure                   = 'Present'
@@ -164,7 +164,7 @@ class EXOMailboxPlan : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of MailboxPlan for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Plan with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

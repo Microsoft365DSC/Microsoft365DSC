@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAppConfigurationPolicy : M365DSCResourceBase
+class IntuneAppConfigurationPolicy : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Key of the entity. Read-Only.')]
@@ -119,21 +119,14 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
 
                 if ($null -eq $configPolicy)
                 {
-                    Write-Verbose -Message "Could not find an Intune App Configuration Policy with Id {$($this.Id)}, searching by DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Intune App Configuration Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-                    try
-                    {
-                        $configPolicy = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ExpandProperty 'Apps' `
-                            -ErrorAction Stop
-                    }
-                    catch
-                    {
-                        $configPolicy = $null
-                    }
+                    $configPolicy = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -All -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ExpandProperty 'Apps' `
+                        -ErrorAction Stop
 
                     if ($null -eq $configPolicy)
                     {
-                        Write-Verbose -Message "No App Configuration Policy with DisplayName {$($this.DisplayName)} was found"
+                        Write-Verbose -Message "Could not find the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
                         return $this.AsResult($nullResult)
                     }
                     if (([array]$configPolicy).Count -gt 1)
@@ -147,7 +140,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
                 $configPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found App Configuration Policy with Id {$($configPolicy.Id)} and DisplayName {$($configPolicy.DisplayName)}"
+            Write-Verbose -Message "Found the Intune App Configuration Policy with Id {$($configPolicy.Id)} and DisplayName {$($this.DisplayName)}"
             #get the full app details and replace what was retrieved using Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration
             if ($null -ne $configPolicy.Apps)
             {
@@ -197,14 +190,8 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
                 Apps                        = $complexAppsArray
             }
 
-            $returnAssignments = @()
-            $graphAssignments = Get-MgBetaDeviceAppManagementTargetedManagedAppConfigurationAssignment -TargetedManagedAppConfigurationId $configPolicy.Id
-            if ($graphAssignments.Count -gt 0)
-            {
-                [array]$graphAssignments = $graphAssignments | Where-Object -FilterScript { $_.source -eq 'direct' }
-                $returnAssignments += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments ($graphAssignments)
+            $returnAssignments = Get-M365DSCIntuneAssignments -ScriptBlock {
+                Get-MgBetaDeviceAppManagementTargetedManagedAppConfigurationAssignment -TargetedManagedAppConfigurationId $configPolicy.Id
             }
             $returnHashtable.Add('Assignments', $returnAssignments)
 
@@ -227,7 +214,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune App Configuration Policy {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -243,7 +230,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentconfigPolicy.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Intune App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
             $creationParams = @{
                 displayName     = $this.DisplayName
                 description     = $this.Description
@@ -310,7 +297,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentconfigPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Intune App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
 
             $updateParams = @{
                 displayName     = $this.DisplayName
@@ -379,7 +366,7 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentconfigPolicy.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Intune App Configuration Policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -TargetedManagedAppConfigurationId $currentconfigPolicy.Id
         }
     }
@@ -389,157 +376,17 @@ class IntuneAppConfigurationPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.Filter
+        if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
+            $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $mergedFilter = $this.Filter
-            if (-not [string]::IsNullOrEmpty($this.Filter))
-            {
-                $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-                $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
-            }
-            [array]$configPolicies = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -All -ExpandProperty 'Apps' -Filter $mergedFilter -ErrorAction Stop
-            $configPolicies = Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $configPolicies
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($configPolicies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($configPolicy in $configPolicies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($configPolicies.Count)] $($configPolicy.displayName)" -DeferWrite
-                $params = @{
-                    Id          = $configPolicy.Id
-                    DisplayName = $configPolicy.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $configPolicy
-                $Results = $this.GetForExport($params)
-
-                if ($Results.CustomSettings.Count -gt 0)
-                {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'CustomSettings'
-                            CimInstanceName = 'IntuneAppConfigurationPolicyCustomSetting'
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CustomSettings `
-                        -CIMInstanceName IntuneAppConfigurationPolicyCustomSetting `
-                        -ComplexTypeMapping $complexTypeMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.CustomSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CustomSettings') | Out-Null
-                    }
-                }
-
-                if ($Results.Apps)
-                {
-                    $complexTypeMapping = @(
-                        @{
-                            Name            = 'Apps'
-                            CimInstanceName = 'managedMobileApp'
-                        }
-                        @{
-                            Name            = 'mobileAppIdentifier'
-                            CimInstanceName = 'AppIdentifier'
-                            isRequired      = $true
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Apps `
-                        -CIMInstanceName managedMobileApp `
-                        -ComplexTypeMapping $complexTypeMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Apps = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Apps') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject ([Array]$Results.Assignments) -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('CustomSettings', 'Assignments', 'Apps') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ($_.Exception -like '*401*' -or $_.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                    $_.Exception -like '*Request not applicable to target tenant*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-                $this.SkipExport($_)
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        [array]$configPolicies = Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration -All -ExpandProperty 'Apps' -Filter $mergedFilter -ErrorAction Stop
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $configPolicies
     }
 
     hidden [System.Object[]] ConvertToCustomSettings([MSFT_IntuneAppConfigurationPolicyCustomSetting[]] $Settings)

@@ -75,7 +75,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Power Platform Tenant Isolation Settings Configuration'
+        Write-Verbose -Message 'Getting configuration of the Power Platform Tenant Isolation Settings'
 
         try
         {
@@ -134,6 +134,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message 'Found the Power Platform Tenant Isolation Settings'
             $result = @{
                 IsSingleInstance = 'Yes'
                 Enabled          = ($tenantIsolationPolicy.properties.isDisabled -eq $false)
@@ -158,7 +159,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Power Platform Tenant Isolation Settings configuration'
+        Write-Verbose -Message 'Setting configuration of the Power Platform Tenant Isolation Settings'
 
         if ($this.GetBoundParameters().ContainsKey('Rules') -and `
             ($this.GetBoundParameters().ContainsKey('RulesToInclude') -or `
@@ -180,82 +181,28 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
         $tenantinfo = (Get-MgContext).TenantId
 
+        $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
+            "/providers/PowerPlatform.Governance/v1/tenants/$($tenantinfo)/tenantIsolationPolicy"
+        $currentPolicy = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$($uri)?api-version=2016-11-01" -Method 'GET'
+
         $tenantIsolationPolicy = @{
             properties = @{
                 tenantId       = $tenantinfo
-                isDisabled     = $false
-                allowedTenants = @()
+                isDisabled     = $currentPolicy.properties.isDisabled
+                allowedTenants = @($currentPolicy.properties.allowedTenants | Where-Object -FilterScript { $null -ne $_ })
             }
         }
-
-        $tenantIsolationPolicy.Properties.isDisabled = -not $this.Enabled
+        if ($this.GetBoundParameters().ContainsKey('Enabled'))
+        {
+            $tenantIsolationPolicy.properties.isDisabled = -not $this.Enabled
+        }
 
         [Array]$existingAllowedRules = $tenantIsolationPolicy.Properties.allowedTenants
 
         if ($this.GetBoundParameters().ContainsKey('Rules'))
         {
-            Write-Verbose 'Processing parameter Rules'
-            foreach ($rule in $this.Rules)
-            {
-                # Check if Rules exist
-                $ruleTenantId = $this.GetM365TenantId($rule.TenantName)
-
-                $direction = @{
-                    inbound  = $false
-                    outbound = $false
-                }
-
-                $existingRule = $existingAllowedRules | Where-Object -FilterScript { $_.tenantId -eq $ruleTenantId }
-                if ($null -eq $existingRule)
-                {
-                    Write-Verbose "Rule for $($rule.TenantName) does not exist. Adding with direction $($rule.Direction)"
-                    switch ($rule.Direction)
-                    {
-                        'Inbound'
-                        {
-                            $direction.inbound = $true
-                        }
-                        'Outbound'
-                        {
-                            $direction.outbound = $true
-                        }
-                        'Both'
-                        {
-                            $direction.inbound = $true
-                            $direction.outbound = $true
-                        }
-                    }
-
-                    $newRule = @{
-                        tenantId  = $ruleTenantId
-                        direction = $direction
-                    }
-
-                    $existingAllowedRules += $newRule
-                }
-                else
-                {
-                    Write-Verbose "Rule for $($rule.TenantName) exists. Setting specified direction."
-                    switch ($rule.Direction)
-                    {
-                        'Inbound'
-                        {
-                            $existingRule.Direction.inbound = $true
-                            $existingRule.Direction.outbound = $false
-                        }
-                        'Outbound'
-                        {
-                            $existingRule.Direction.inbound = $false
-                            $existingRule.Direction.outbound = $true
-                        }
-                        'Both'
-                        {
-                            $existingRule.Direction.inbound = $true
-                            $existingRule.Direction.outbound = $true
-                        }
-                    }
-                }
-            }
+            Write-Verbose -Message 'Processing parameter Rules'
+            $existingAllowedRules = $this.MergeRules($existingAllowedRules, $this.Rules, @{})
 
             # Resolved up front rather than inside the Where-Object below because $this does not resolve
             # inside a scriptblock nested in a class method.
@@ -271,108 +218,43 @@ class PPTenantIsolationSettings : M365DSCResourceBase
                 # Check if rules are not in the specified list
                 if ($existingRule.tenantId -notin $desiredTenantIds)
                 {
-                    Write-Verbose "Rule for tenant id $($existingRule.tenantId) does not exist in the Rules parameter. Deleting rule."
+                    Write-Verbose -Message "Rule for tenant id $($existingRule.tenantId) does not exist in the Rules parameter. Deleting rule."
                     $removeRules += $existingRule.tenantId
                 }
             }
-            [Array]$newRules = $existingAllowedRules | Where-Object -FilterScript { $_.tenantId -notin $removeRules }
+            $newRules = @($existingAllowedRules | Where-Object -FilterScript { $_.tenantId -notin $removeRules })
             $tenantIsolationPolicy.Properties.allowedTenants = $newRules
         }
 
         if ($this.GetBoundParameters().ContainsKey('RulesToInclude'))
         {
-            Write-Verbose 'Processing parameter RulesToInclude'
-            foreach ($rule in $this.RulesToInclude)
-            {
-                Write-Verbose "Checking rule for TenantName $($rule.TenantName) with direction $($rule.Direction)"
-                $ruleTenantId = $this.GetM365TenantId($rule.TenantName)
-                Write-Verbose -Message "Found TenantName {$($rule.TenantName)}"
-
-                $direction = @{
-                    inbound  = $false
-                    outbound = $false
-                }
-
-                $existingRule = $existingAllowedRules | Where-Object -FilterScript { $_.tenantId -eq $ruleTenantId }
-                if ($null -eq $existingRule)
-                {
-                    Write-Verbose "Rule does not exist. Adding with direction $($rule.Direction)"
-                    # Rule does not exist, add rule
-                    switch ($rule.Direction)
-                    {
-                        'Inbound'
-                        {
-                            $direction.inbound = $true
-                        }
-                        'Outbound'
-                        {
-                            $direction.outbound = $true
-                        }
-                        'Both'
-                        {
-                            $direction.inbound = $true
-                            $direction.outbound = $true
-                        }
-                    }
-
-                    $newRule = @{
-                        tenantId          = $ruleTenantId
-                        tenantDisplayName = ''
-                        direction         = $direction
-                    }
-
-                    $existingAllowedRules += $newRule
-                }
-                else
-                {
-                    Write-Verbose 'Rule exists. Setting specified direction.'
-                    switch ($rule.Direction)
-                    {
-                        'Inbound'
-                        {
-                            $existingRule.Direction.inbound = $true
-                            $existingRule.Direction.outbound = $false
-                        }
-                        'Outbound'
-                        {
-                            $existingRule.Direction.inbound = $false
-                            $existingRule.Direction.outbound = $true
-                        }
-                        'Both'
-                        {
-                            $existingRule.Direction.inbound = $true
-                            $existingRule.Direction.outbound = $true
-                        }
-                    }
-                }
-            }
+            Write-Verbose -Message 'Processing parameter RulesToInclude'
+            $existingAllowedRules = $this.MergeRules($existingAllowedRules, $this.RulesToInclude, @{ tenantDisplayName = '' })
             $tenantIsolationPolicy.Properties.allowedTenants = $existingAllowedRules
         }
 
         if ($this.GetBoundParameters().ContainsKey('RulesToExclude'))
         {
-            Write-Verbose 'Processing parameter RulesToExclude'
+            Write-Verbose -Message 'Processing parameter RulesToExclude'
+            $removeRules = @()
             foreach ($rule in $this.RulesToExclude)
             {
-                Write-Verbose "Checking rule for TenantName $($rule.TenantName) RulesToExclude"
+                Write-Verbose -Message "Checking rule for TenantName $($rule.TenantName) RulesToExclude"
                 $ruleTenantId = $this.GetM365TenantId($rule.TenantName)
                 Write-Verbose -Message "Found TenantName {$($rule.TenantName)}"
 
-                $removeRules = @()
                 if ($null -ne ($existingAllowedRules | Where-Object -FilterScript { $_.tenantId -eq $ruleTenantId }))
                 {
-                    Write-Verbose "Rule for $($rule.TenantName) is currently configured in the rules. Deleting rule."
+                    Write-Verbose -Message "Rule for $($rule.TenantName) is currently configured in the rules. Deleting rule."
                     $removeRules += $ruleTenantId
                 }
             }
 
-            [Array]$newRules = $existingAllowedRules | Where-Object -FilterScript { $_.tenantId -notin $removeRules }
+            $newRules = @($existingAllowedRules | Where-Object -FilterScript { $_.tenantId -notin $removeRules })
             $tenantIsolationPolicy.Properties.allowedTenants = $newRules
         }
-        $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
-            "/providers/PowerPlatform.Governance/v1/tenants/$($tenantinfo)/tenantIsolationPolicy?api-version=2020-06-01"
         Write-Verbose -Message "Updating with payload:`r`n$(ConvertTo-Json $tenantIsolationPolicy -Depth 20)"
-        Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'PUT' -Body $tenantIsolationPolicy
+        Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$($uri)?api-version=2020-06-01" -Method 'PUT' -Body $tenantIsolationPolicy
     }
 
     [bool] Test()
@@ -410,35 +292,13 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
             if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
             {
-                if ($null -ne $Results.Rules)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Rules'
-                            CimInstanceName = 'MSFT_PPTenantRule'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Rules `
-                        -CIMInstanceName 'MSFT_PPTenantRule' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Rules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Rules') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Rules')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
 
@@ -504,6 +364,39 @@ class PPTenantIsolationSettings : M365DSCResourceBase
         $resolvedTenantId = $jsonResult.token_endpoint.Split('/')[3]
         $cache[$TenantName] = $resolvedTenantId
         return $resolvedTenantId
+    }
+
+    # Returns the existing rules with the directions of the given rules. AdditionalValues are only part of new rules.
+    hidden [System.Object[]] MergeRules([System.Object[]] $ExistingRules, [System.Object[]] $Rules, [System.Collections.Hashtable] $AdditionalValues)
+    {
+        $result = $ExistingRules
+        foreach ($rule in $Rules)
+        {
+            $ruleTenantId = $this.GetM365TenantId($rule.TenantName)
+            $inbound = $rule.Direction -in @('Inbound', 'Both')
+            $outbound = $rule.Direction -in @('Outbound', 'Both')
+
+            $existingRule = $result | Where-Object -Property tenantId -EQ $ruleTenantId
+            if ($null -eq $existingRule)
+            {
+                Write-Verbose -Message "Rule for $($rule.TenantName) does not exist. Adding with direction $($rule.Direction)"
+                $result += @{
+                    tenantId  = $ruleTenantId
+                    direction = @{
+                        inbound  = $inbound
+                        outbound = $outbound
+                    }
+                } + $AdditionalValues
+            }
+            else
+            {
+                Write-Verbose -Message "Rule for $($rule.TenantName) exists. Setting specified direction."
+                $existingRule.Direction.inbound = $inbound
+                $existingRule.Direction.outbound = $outbound
+            }
+        }
+
+        return $result
     }
 }
 

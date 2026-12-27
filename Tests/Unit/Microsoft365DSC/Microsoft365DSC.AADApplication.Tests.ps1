@@ -50,6 +50,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
             }
 
+            Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+            }
+
             Mock -CommandName Get-MgBetaPolicyTokenLifetimePolicy -MockWith {
             }
 
@@ -336,6 +339,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                     AuthenticationBehaviors           = [MSFT_MicrosoftGraphauthenticationBehaviors] @{
                              blockAzureADGraphAccess       = 'false'
+                             coopEnforcement               = 'true'
+                             extendRefreshTokenLifetime    = 'false'
                              removeUnverifiedEmailClaim    = 'true'
                      }
                     Api                               = [MSFT_MicrosoftGraphapiApplication] @{
@@ -360,6 +365,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         AllProperties    = $true
                         EnforcementScope = 'everywhere'
                     }
+                    ParentalControlSettings           = [MSFT_MicrosoftGraphParentalControlSettings] @{
+                        CountriesBlockedForMinors = @('CH')
+                        LegalAgeGroupRule         = 'BlockMinors'
+                    }
+                    SignInAudienceRestrictions        = [MSFT_MicrosoftGraphSignInAudienceRestrictions] @{
+                        AllowedTenantIds = @('72f988bf-86f1-41af-91ab-2d7cd011db47')
+                        odataType        = '#microsoft.graph.allowedTenantsAudience'
+                    }
                     RequestSignatureVerification      = [MSFT_AADApplicationRequestSignatureVerification] @{
                         IsSignedRequestRequired = $true
                         AllowedWeakAlgorithms   = 'rsaSha1'
@@ -382,6 +395,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             identifierUris             = $null
                             tokenEncryptionKeyId       = $null
                             enforcementScope           = 'everywhere'
+                        }
+                        parentalControlSettings           = @{
+                            countriesBlockedForMinors = @('CH')
+                            legalAgeGroupRule         = 'BlockMinors'
+                        }
+                        signInAudienceRestrictions        = @{
+                            '@odata.type'       = '#microsoft.graph.allowedTenantsAudience'
+                            allowedTenantIds    = @('72f988bf-86f1-41af-91ab-2d7cd011db47')
+                            isHomeTenantAllowed = $true
                         }
                         requestSignatureVerification      = @{
                             isSignedRequestRequired = $true
@@ -486,6 +508,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         PublicClient                      = $false
                         AuthenticationBehaviors           = @{
                             blockAzureADGraphAccess       = 'false'
+                            coopEnforcement               = 'true'
+                            extendRefreshTokenLifetime    = 'false'
                             removeUnverifiedEmailClaim    = 'true'
                         }
                     }
@@ -544,6 +568,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         AllProperties    = $true
                         EnforcementScope = 'everywhere'
                     }
+                    ParentalControlSettings           = [MSFT_MicrosoftGraphParentalControlSettings] @{
+                        CountriesBlockedForMinors = @('CH')
+                        LegalAgeGroupRule         = 'BlockMinors'
+                    }
+                    SignInAudienceRestrictions        = [MSFT_MicrosoftGraphSignInAudienceRestrictions] @{
+                        AllowedTenantIds = @('72f988bf-86f1-41af-91ab-2d7cd011db47')
+                        odataType        = '#microsoft.graph.allowedTenantsAudience'
+                    }
                     RequestSignatureVerification      = [MSFT_AADApplicationRequestSignatureVerification] @{
                         IsSignedRequestRequired = $true
                         AllowedWeakAlgorithms   = 'rsaSha1'
@@ -569,6 +601,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             isEnabled        = $true
                             allProperties    = $true
                             enforcementScope = 'foreignTenantOnly'
+                        }
+                        parentalControlSettings           = @{
+                            countriesBlockedForMinors = @('CH')
+                            legalAgeGroupRule         = 'Allow'
+                        }
+                        signInAudienceRestrictions        = @{
+                            '@odata.type'       = '#microsoft.graph.unrestrictedAudience'
+                            allowedTenantIds    = @('72f988bf-86f1-41af-91ab-2d7cd011db47')
+                            isHomeTenantAllowed = $true
                         }
                         requestSignatureVerification      = @{
                             isSignedRequestRequired = $false
@@ -624,6 +665,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName 'Update-MgBetaApplication' -ParameterFilter {
                     $BodyParameter.servicePrincipalLockConfiguration.enforcementScope -eq 'everywhere' -and
                     $BodyParameter.requestSignatureVerification.isSignedRequestRequired -eq $true -and
+                    $BodyParameter.parentalControlSettings.legalAgeGroupRule -eq 'BlockMinors' -and
+                    $BodyParameter.signInAudienceRestrictions.'@odata.type' -eq '#microsoft.graph.allowedTenantsAudience' -and
                     $BodyParameter.web.implicitGrantSettings.enableIdTokenIssuance -eq $false -and
                     $BodyParameter.web.implicitGrantSettings.enableAccessTokenIssuance -eq $true -and
                     $BodyParameter.api.PreAuthorizedApplications.permissionIds -contains '6a5b2c1d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
@@ -697,6 +740,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ReplyURLs                 = 'https://app.contoso.com'
                     AuthenticationBehaviors   = [MSFT_MicrosoftGraphauthenticationBehaviors] @{
                             blockAzureADGraphAccess       = 'false'
+                            coopEnforcement               = 'true'
+                            extendRefreshTokenLifetime    = 'false'
                             removeUnverifiedEmailClaim    = 'true'
                     }
                     IsDeviceOnlyAuthSupported = $false
@@ -834,7 +879,37 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADApplication' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
             }
-        }
+
+            It 'Should write one warning and only read the failed application again when the policies are refused' {
+                Mock -CommandName Write-Warning -MockWith {
+                }
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    $responses = foreach ($request in $Requests)
+                    {
+                        $responseStatus = 200
+                        if ($request.url -like '*/onPremisesPublishing' -or $request.url -like '*22222222*/tokenLifetimePolicies')
+                        {
+                            $responseStatus = 403
+                        }
+                        @{ id = $request.id; status = $responseStatus; body = @{ value = @() } }
+                    }
+                    if (-not $SkipErrorCheck)
+                    {
+                        throw 'Insufficient privileges to complete the operation.'
+                    }
+                    return $responses
+                }
+                $applications = @(
+                    @{ Id = '11111111-1111-1111-1111-111111111111' }
+                    @{ Id = '22222222-2222-2222-2222-222222222222' }
+                )
+
+                $instance = New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $testParams
+                $instance.PrefetchNavigationWindow($applications, 0, 250)
+
+                Should -Invoke -CommandName Write-Warning -Exactly 1
+                $instance.ResourceCache['NavigationCache'].Keys | Should -Be '11111111-1111-1111-1111-111111111111'
+            }        }
     }
 }
 

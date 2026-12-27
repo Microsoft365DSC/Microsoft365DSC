@@ -84,7 +84,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Azure Diagnostic Settings Custom Security Attribute for Name $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
 
         try
         {
@@ -101,6 +101,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
 
                 $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings?api-version=2017-04-01-preview" `
                     -Method Get
+                Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the diagnostic settings of custom security attributes' -AllowNotFound
                 $instances = (ConvertFrom-Json $response.Content).value
                 $instance = $instances | Where-Object -FilterScript { $_.name -eq $this.Name }
             }
@@ -111,6 +112,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -123,6 +125,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
             $results = @{
                 Name                        = $instance.Name
                 StorageAccountId            = $instance.properties.storageAccountId
@@ -152,7 +155,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Azure Diagnostic Settings Custom Security Attribute for Name $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -185,11 +188,11 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
         }
         if (-not [System.String]::IsNullOrEmpty($this.ServiceBusRuleId))
         {
-            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
+            $instanceParams.properties.Add('serviceBusRuleId', $this.ServiceBusRuleId)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubName))
         {
-            $instanceParams.properties.Add('workspaceId', $this.WorkspaceId)
+            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubAuthorizationRuleId))
         {
@@ -211,14 +214,16 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
             $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method PUT `
                 -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the diagnostic setting {$($this.Name)}"
             Write-Verbose -Message "RESPONSE: $($response.Content)"
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing diagnostic setting {$($this.Name)}"
+            Write-Verbose -Message "Removing the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
             $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings/$($this.Name)?api-version=2017-04-01-preview" `
                 -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the diagnostic setting {$($this.Name)}"
         }
     }
 
@@ -244,6 +249,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
         {
             $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings?api-version=2017-04-01-preview" `
                 -Method Get
+            Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the diagnostic settings of custom security attributes'
             [array] $exportedInstances = (ConvertFrom-Json $response.Content).value
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -262,8 +268,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Name
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Name           = $config.Name
                     SubscriptionId = $this.SubscriptionId
@@ -272,25 +277,14 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($Results.Categories)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Categories -CIMInstanceName AzureDiagnosticSettingsCustomSecurityAttributeCategory
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Categories = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Categories') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Categories')
+                    -NoEscape $complexProperties
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

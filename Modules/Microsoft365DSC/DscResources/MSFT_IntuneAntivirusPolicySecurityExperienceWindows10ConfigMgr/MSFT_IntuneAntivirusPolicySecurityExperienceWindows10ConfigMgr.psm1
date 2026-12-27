@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourceBase
+class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]
@@ -160,7 +160,7 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -187,7 +187,7 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -200,7 +200,7 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Antivirus Policy Security Experience for Windows10 Config Mgr with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -209,7 +209,7 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             # Retrieve policy specific settings
             if ($null -eq $settings)
@@ -241,15 +241,8 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
             }
             $results += $policySettings
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -271,7 +264,7 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -292,45 +285,40 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
         $platforms = 'windows10'
         $technologies = 'configManager'
 
-        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
+        [System.Array] $settings = @()
+        if ($this.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Creating an Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Name {$($this.DisplayName)}"
             $boundParameters.Remove('Assignments') | Out-Null
-
-            [array]$settings = Get-IntuneSettingCatalogPolicySetting `
+            $settings = Get-IntuneSettingCatalogPolicySetting `
                 -DSCParams ([System.Collections.Hashtable]$boundParameters) `
                 -TemplateId $templateReferenceId
 
-            if ($this.GetBoundParameters().ContainsKey('DisableNotifications'))
+            $settingDefinitionIds = [ordered]@{
+                DisableNotifications = 'device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications'
+                TamperProtection     = 'vendor_msft_defender_configuration_tamperprotection'
+            }
+            foreach ($definition in $settingDefinitionIds.GetEnumerator())
             {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications_$($this.DisableNotifications)"
+                if ($this.GetBoundParameters().ContainsKey($definition.Key))
+                {
+                    $settings += @{
+                        '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
+                        settingInstance = @{
+                            '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+                            choiceSettingValue  = @{
+                                children = @()
+                                value    = "$($definition.Value)_$($this.($definition.Key))"
+                            }
+                            settingDefinitionId = $definition.Value
                         }
-                        settingDefinitionId = 'device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications'
                     }
                 }
             }
+        }
 
-            if ($this.GetBoundParameters().ContainsKey('TamperProtection'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "vendor_msft_defender_configuration_tamperprotection_$($this.TamperProtection)"
-                        }
-                        settingDefinitionId = 'vendor_msft_defender_configuration_tamperprotection'
-                    }
-                }
-            }
-
+        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
+        {
+            Write-Verbose -Message "Creating the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
             $createParameters = @{
                 name           = $this.DisplayName
                 description    = $this.Description
@@ -356,43 +344,7 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Id {$($currentInstance.Id)}"
-            $boundParameters.Remove('Assignments') | Out-Null
-
-            [array]$settings = Get-IntuneSettingCatalogPolicySetting `
-                -DSCParams ([System.Collections.Hashtable]$boundParameters) `
-                -TemplateId $templateReferenceId
-
-            if ($this.GetBoundParameters().ContainsKey('DisableNotifications'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications_$($this.DisableNotifications)"
-                        }
-                        settingDefinitionId = 'device_vendor_msft_policy_config_windowsdefendersecuritycenter_disablenotifications'
-                    }
-                }
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('TamperProtection'))
-            {
-                $settings += @{
-                    '@odata.type'   = '#microsoft.graph.deviceManagementConfigurationSetting'
-                    settingInstance = @{
-                        '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
-                        choiceSettingValue  = @{
-                            children = @()
-                            value    = "vendor_msft_defender_configuration_tamperprotection_$($this.TamperProtection)"
-                        }
-                        settingDefinitionId = 'vendor_msft_defender_configuration_tamperprotection'
-                    }
-                }
-            }
-
+            Write-Verbose -Message "Updating the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             Update-IntuneDeviceConfigurationPolicy `
                 -DeviceConfigurationPolicyId $currentInstance.Id `
                 -Name $this.DisplayName `
@@ -417,7 +369,7 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Antivirus Policy Security Experience for Windows10 Config Mgr with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
             #endregion
@@ -429,101 +381,14 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCResourc
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "creationSource eq 'WindowsSecurity' and technologies eq 'configManager'"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceManagementConfigurationPolicy `
-                -Filter $mergedFilter `
-                -All `
-                -ExpandProperty 'assignments' `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.Name
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementConfigurationPolicyAssignments
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $mergedFilter = $this.GetMergedFilter("creationSource eq 'WindowsSecurity' and technologies eq 'configManager'")
+        return Get-MgBetaDeviceManagementConfigurationPolicy `
+            -Filter $mergedFilter `
+            -All `
+            -ExpandProperty 'assignments' `
+            -ErrorAction Stop
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

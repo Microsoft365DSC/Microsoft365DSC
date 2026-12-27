@@ -162,6 +162,10 @@ foreach ($file in $resourceFiles)
     {
         $resourceCmdlets += 'Invoke-MgGraphRequest'
     }
+    if ($content -like '*Get-M365DSCRecipientAddress*')
+    {
+        $resourceCmdlets += 'Get-Recipient'
+    }
     if ($content -like '*Get-M365DSCGroupDisplayNameById*')
     {
         $resourceCmdlets += 'Get-MgGroup'
@@ -186,6 +190,14 @@ foreach ($file in $resourceFiles)
                 return ($Item -is [System.Management.Automation.Language.CommandAst])
             }, $true
         ) | ForEach-Object -Process { $_.GetCommandName() })
+
+    # Resources can invoke a cmdlet through a variable, the name is then only present as text.
+    $resourceCmdlets += @($ast.FindAll(
+            {
+                param($Item)
+                return ($Item -is [System.Management.Automation.Language.StringConstantExpressionAst])
+            }, $true
+        ) | ForEach-Object -Process { $_.Value })
 
     $resourceCmdlets = @($resourceCmdlets | Where-Object -FilterScript {
             -not [System.String]::IsNullOrEmpty($_) -and

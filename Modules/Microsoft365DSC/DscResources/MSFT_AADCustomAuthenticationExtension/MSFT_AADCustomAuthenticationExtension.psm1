@@ -96,7 +96,7 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AzureAD Custom Authentication Extension for {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Custom Authentication Extension with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -125,6 +125,7 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
                 }
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Entra ID Custom Authentication Extension with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -133,7 +134,7 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose 'Instance found for the resource. Calculating result....'
+            Write-Verbose -Message "Found the Entra ID Custom Authentication Extension with DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 DisplayName = $instance.DisplayName
@@ -211,7 +212,7 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Custom Authentication Extension for {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Custom Authentication Extension with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -266,13 +267,14 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
 
             $params.Remove('Id') | Out-Null
             $type = $params['@odata.type']
-            Write-Verbose -Message "Creating new Custom authentication extension with display name {$($this.DisplayName)} and type {$type}"
+            Write-Verbose -Message "Creating the Entra ID Custom Authentication Extension with DisplayName {$($this.DisplayName)}"
             New-MgBetaIdentityCustomAuthenticationExtension -BodyParameter $params
         }
 
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Custom Authentication Extension with DisplayName {$($this.DisplayName)}"
             $params.Remove('Id') | Out-Null
 
             $params.Add('claimsForTokenConfiguration', @())
@@ -290,7 +292,7 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing custom authentication extension {$($this.DisplayName)}."
+            Write-Verbose -Message "Removing the Entra ID Custom Authentication Extension with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaIdentityCustomAuthenticationExtension -CustomAuthenticationExtensionId $currentInstance.Id
         }
     }
@@ -338,8 +340,7 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     Id          = $config.Id
                     DisplayName = $config.DisplayName
@@ -347,26 +348,14 @@ class AADCustomAuthenticationExtension : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results)
-                {
-                    $endpointConfigurationCimString = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EndpointConfiguration `
-                        -CIMInstanceName 'MSFT_AADCustomAuthenticationExtensionEndPointConfiguration'
-
-                    $ClaimsForTokenConfigurationCimString = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ClaimsForTokenConfiguration `
-                        -CIMInstanceName 'MSFT_AADCustomAuthenticationExtensionClaimForTokenConfiguration'
-
-                    $Results.EndPointConfiguration = $endpointConfigurationCimString
-                    $Results.ClaimsForTokenConfiguration = $ClaimsForTokenConfigurationCimString
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('EndPointConfiguration', 'ClaimsForTokenConfiguration')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
 

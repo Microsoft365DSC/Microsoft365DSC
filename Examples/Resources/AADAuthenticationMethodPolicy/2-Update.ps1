@@ -28,15 +28,16 @@ Configuration Example
         {
             RegistrationEnforcement          = MSFT_MicrosoftGraphregistrationEnforcement{
                 AuthenticationMethodsRegistrationCampaign = MSFT_MicrosoftGraphAuthenticationMethodsRegistrationCampaign{
-                    SnoozeDurationInDays = (Get-Random -Minimum 1 -Maximum 14)
-                    IncludeTargets       = @(
+                    EnforceRegistrationAfterAllowedSnoozes = $true
+                    SnoozeDurationInDays                   = (Get-Random -Minimum 1 -Maximum 14)
+                    IncludeTargets                         = @(
                         MSFT_MicrosoftGraphAuthenticationMethodsRegistrationCampaignIncludeTarget{
                             TargetedAuthenticationMethod = 'microsoftAuthenticator'
                             TargetType                   = 'group'
                             Id                           = 'all_users'
                         }
                     )
-                    State                = 'default'
+                    State                                  = 'default'
                 }
             };
             ReportSuspiciousActivitySettings = MSFT_MicrosoftGraphreportSuspiciousActivitySettings{

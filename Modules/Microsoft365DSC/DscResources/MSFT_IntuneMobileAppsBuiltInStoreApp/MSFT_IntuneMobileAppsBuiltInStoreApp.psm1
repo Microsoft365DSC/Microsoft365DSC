@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
+class IntuneMobileAppsBuiltInStoreApp : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
@@ -142,7 +142,7 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Mobile Apps Built In Store App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Built In Store App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -163,12 +163,12 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories' -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Mobile Apps Built In Store App with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Built In Store App with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -180,89 +180,33 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Mobile Apps Built In Store App with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Built In Store App with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
 
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'categories', 'assignments'
             }
             else
             {
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories'
+                    -ExpandProperty 'categories', 'assignments'
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Mobile Apps Built In Store App with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
-
-            #region resource generator code
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-            $complexApplicableDeviceType = [ordered]@{}
-            $complexApplicableDeviceType.Add('IPad', $getValue.applicableDeviceType.iPad)
-            $complexApplicableDeviceType.Add('IPhoneAndIPod', $getValue.applicableDeviceType.iPhoneAndIPod)
-            if ($complexApplicableDeviceType.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexApplicableDeviceType = $null
-            }
-
-            $complexMinimumSupportedOperatingSystem = [ordered]@{}
-            $complexMinimumSupportedOperatingSystem.Add('V4_0', $getValue.minimumSupportedOperatingSystem.v4_0)
-            $complexMinimumSupportedOperatingSystem.Add('V4_0_3', $getValue.minimumSupportedOperatingSystem.v4_0_3)
-            $complexMinimumSupportedOperatingSystem.Add('V4_1', $getValue.minimumSupportedOperatingSystem.v4_1)
-            $complexMinimumSupportedOperatingSystem.Add('V4_2', $getValue.minimumSupportedOperatingSystem.v4_2)
-            $complexMinimumSupportedOperatingSystem.Add('V4_3', $getValue.minimumSupportedOperatingSystem.v4_3)
-            $complexMinimumSupportedOperatingSystem.Add('V4_4', $getValue.minimumSupportedOperatingSystem.v4_4)
-            $complexMinimumSupportedOperatingSystem.Add('V5_0', $getValue.minimumSupportedOperatingSystem.v5_0)
-            $complexMinimumSupportedOperatingSystem.Add('V5_1', $getValue.minimumSupportedOperatingSystem.v5_1)
-            $complexMinimumSupportedOperatingSystem.Add('V6_0', $getValue.minimumSupportedOperatingSystem.v6_0)
-            $complexMinimumSupportedOperatingSystem.Add('V7_0', $getValue.minimumSupportedOperatingSystem.v7_0)
-            $complexMinimumSupportedOperatingSystem.Add('V7_1', $getValue.minimumSupportedOperatingSystem.v7_1)
-            $complexMinimumSupportedOperatingSystem.Add('V8_0', $getValue.minimumSupportedOperatingSystem.v8_0)
-            $complexMinimumSupportedOperatingSystem.Add('V8_1', $getValue.minimumSupportedOperatingSystem.v8_1)
-            $complexMinimumSupportedOperatingSystem.Add('V9_0', $getValue.minimumSupportedOperatingSystem.v9_0)
-            $complexMinimumSupportedOperatingSystem.Add('V10_0', $getValue.minimumSupportedOperatingSystem.v10_0)
-            $complexMinimumSupportedOperatingSystem.Add('V11_0', $getValue.minimumSupportedOperatingSystem.v11_0)
-            $complexMinimumSupportedOperatingSystem.Add('V12_0', $getValue.minimumSupportedOperatingSystem.v12_0)
-            $complexMinimumSupportedOperatingSystem.Add('V13_0', $getValue.minimumSupportedOperatingSystem.v13_0)
-            $complexMinimumSupportedOperatingSystem.Add('V14_0', $getValue.minimumSupportedOperatingSystem.v14_0)
-            $complexMinimumSupportedOperatingSystem.Add('V15_0', $getValue.minimumSupportedOperatingSystem.v15_0)
-            $complexMinimumSupportedOperatingSystem.Add('V16_0', $getValue.minimumSupportedOperatingSystem.v16_0)
-            $complexMinimumSupportedOperatingSystem.Add('V17_0', $getValue.minimumSupportedOperatingSystem.v17_0)
-            $complexMinimumSupportedOperatingSystem.Add('V18_0', $getValue.minimumSupportedOperatingSystem.v18_0)
-            $complexMinimumSupportedOperatingSystem.Add('V26_0', $getValue.minimumSupportedOperatingSystem.v26_0)
-            $complexMinimumSupportedOperatingSystem.Add('V27_0', $getValue.minimumSupportedOperatingSystem.v27_0)
-            if ($complexMinimumSupportedOperatingSystem.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMinimumSupportedOperatingSystem = $null
-            }
-            #endregion
+            Write-Verbose -Message "Found the Intune Mobile Apps Built In Store App with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
-                ApplicableDeviceType            = $complexApplicableDeviceType
+                ApplicableDeviceType            = $this.GetComplexValue($getValue, 'ApplicableDeviceType')
                 AppStoreUrl                     = $getValue.appStoreUrl
                 BundleId                        = $getValue.bundleId
-                Categories                      = $complexCategories
+                Categories                      = $this.GetComplexValue($getValue, 'Categories')
                 Description                     = $getValue.Description
                 Developer                       = $getValue.Developer
                 DisplayName                     = $getValue.DisplayName
                 InformationUrl                  = $getValue.InformationUrl
                 IsFeatured                      = $getValue.IsFeatured
-                LargeIcon                       = $complexLargeIcon
-                MinimumSupportedOperatingSystem = $complexMinimumSupportedOperatingSystem
+                LargeIcon                       = $this.GetComplexValue($getValue, 'LargeIcon')
+                MinimumSupportedOperatingSystem = $this.GetComplexValue($getValue, 'MinimumSupportedOperatingSystem')
                 Notes                           = $getValue.Notes
                 Owner                           = $getValue.Owner
                 PackageId                       = $getValue.packageId
@@ -274,12 +218,8 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
                 Ensure                          = 'Present'
                 #endregion
             }
-            $assignmentsValues = Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                [array]$assignmentsValues = $assignmentsValues | Where-Object -Property source -EQ 'direct'
-                $assignmentResult += ConvertFrom-IntuneMobileAppAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             foreach ($assignment in $assignmentResult)
             {
@@ -314,7 +254,9 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Built In Store App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-        $this.ValidateBoundParameters()
+        Assert-M365DSCIntuneStoreAppParameter -Parameters $this.GetBoundParameters() `
+            -AndroidProperties $this.ResourceCache['androidExclusive'] `
+            -IosProperties $this.ResourceCache['iOSExclusive']
 
         Confirm-M365DSCDependencies
 
@@ -352,7 +294,7 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Mobile Apps Built In Store App with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Mobile Apps Built In Store App with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -379,7 +321,7 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Mobile Apps Built In Store App with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Mobile Apps Built In Store App with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('AppStoreUrl') | Out-Null
             $updateParameters.Remove('Assignments') | Out-Null
@@ -408,7 +350,7 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Mobile Apps Built In Store App with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Mobile Apps Built In Store App with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementMobileApp -MobileAppId $currentInstance.Id
             #endregion
@@ -417,174 +359,29 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
 
     [bool] Test()
     {
-        $this.ValidateBoundParameters()
+        Assert-M365DSCIntuneStoreAppParameter -Parameters $this.GetBoundParameters() `
+            -AndroidProperties $this.ResourceCache['androidExclusive'] `
+            -IosProperties $this.ResourceCache['iOSExclusive']
 
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.managedIOSStoreApp') or isof('microsoft.graph.managedAndroidStoreApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "isof('microsoft.graph.managedIOSStoreApp') or isof('microsoft.graph.managedAndroidStoreApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceAppManagementMobileApp `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id             = $config.Id
-                    DisplayName    = $config.DisplayName
-                    TargetPlatform = $config.'@odata.type'.Replace('#microsoft.graph.managed', '').Replace('StoreApp', '')
-                    Ensure         = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.ApplicableDeviceType)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ApplicableDeviceType `
-                        -CIMInstanceName 'MicrosoftGraphiosDeviceType'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ApplicableDeviceType = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ApplicableDeviceType') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Categories)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Categories `
-                        -CIMInstanceName 'DeviceManagementMobileAppCategory'
-
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Categories = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Categories') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.MinimumSupportedOperatingSystem)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.MinimumSupportedOperatingSystem `
-                        -CIMInstanceName 'MicrosoftGraphMinimumOperatingSystem'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.MinimumSupportedOperatingSystem = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MinimumSupportedOperatingSystem') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.LargeIcon)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LargeIcon `
-                        -CIMInstanceName 'DeviceManagementMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LargeIcon = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LargeIcon') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AssignmentSettings'
-                            CIMInstanceName = 'DeviceManagementBuiltInStoreAppAssignmentSettings'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName DeviceManagementBuiltInStoreAppAssignment `
-                        -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'ApplicableDeviceType', 'Categories', 'LargeIcon', 'MinimumSupportedOperatingSystem') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id             = $Instance.Id
+            DisplayName    = $Instance.DisplayName
+            TargetPlatform = $Instance.'@odata.type'.Replace('#microsoft.graph.managed', '').Replace('StoreApp', '')
+            Ensure         = 'Present'
         }
     }
 
@@ -592,35 +389,6 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCResourceBase
     {
         return @{
             ExcludedProperties = @('AppStoreUrl', 'TargetPlatform')
-        }
-    }
-
-    hidden [void] ValidateBoundParameters()
-    {
-        $boundParameters = $this.GetBoundParameters()
-        if ($boundParameters.ContainsKey('ApplicableDeviceType') -and $boundParameters.TargetPlatform -ne 'iOS')
-        {
-            throw 'ApplicableDeviceType is only applicable for iOS Store Apps.'
-        }
-
-        if ($boundParameters.ContainsKey('BundleId') -and $boundParameters.TargetPlatform -ne 'iOS')
-        {
-            throw 'BundleId is only applicable for iOS Store Apps.'
-        }
-
-        if ($boundParameters.ContainsKey('MinimumSupportedOperatingSystem'))
-        {
-            foreach ($property in $boundParameters.MinimumSupportedOperatingSystem.PSObject.Properties | Where-Object -Property Value -NE $null)
-            {
-                if ($property.Name -in $this.ResourceCache['androidExclusive'] -and $this.TargetPlatform -ne 'Android')
-                {
-                    throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for Android Store Apps."
-                }
-                if ($property.Name -in $this.ResourceCache['iOSExclusive'] -and $this.TargetPlatform -ne 'IOS')
-                {
-                    throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for iOS Store Apps."
-                }
-            }
         }
     }
 }

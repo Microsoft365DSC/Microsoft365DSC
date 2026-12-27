@@ -57,7 +57,7 @@ class TeamsTenantBlockedCallingNumbers : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the Teams Tenant Blocked Calling Numbers'
+        Write-Verbose -Message 'Getting configuration of the Teams Tenant Blocked Calling Numbers'
 
         try
         {
@@ -69,6 +69,7 @@ class TeamsTenantBlockedCallingNumbers : M365DSCResourceBase
 
             $config = Get-CsTenantBlockedCallingNumbers -ErrorAction Stop
 
+            Write-Verbose -Message 'Found the Teams Tenant Blocked Calling Numbers'
             $result = @{
                 IsSingleInstance = 'Yes'
                 Enabled          = $config.Enabled
@@ -93,7 +94,7 @@ class TeamsTenantBlockedCallingNumbers : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Updating the Teams Tenant Blocked Calling Numbers'
+        Write-Verbose -Message 'Setting configuration of the Teams Tenant Blocked Calling Numbers'
 
         $null = $this.Connect('MicrosoftTeams')
 

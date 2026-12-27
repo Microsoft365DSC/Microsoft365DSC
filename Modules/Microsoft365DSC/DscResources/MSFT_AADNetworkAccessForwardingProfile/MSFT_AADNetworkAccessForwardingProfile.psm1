@@ -67,7 +67,7 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the AAD Network Access Forwarding Policy with Id {$($this.Id)} and Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Network Access Forwarding Profile with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
         {
@@ -79,7 +79,9 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    Name = $this.Name
+                }
 
                 $getValue = $null
                 #region resource generator code
@@ -90,7 +92,7 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Network Access Forwarding Profile with  Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Network Access Forwarding Profile with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.Name))
                     {
@@ -107,11 +109,11 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Azure AD Network Access Forwarding Profile with  name {$($this.Name)}."
+                Write-Verbose -Message "Could not find the Entra ID Network Access Forwarding Profile with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "An Azure AD Network Access Forwarding Profile with  {$($resolvedId)} and  {$($this.Name)} was found"
+            Write-Verbose -Message "Found the Entra ID Network Access Forwarding Profile with Name {$($this.Name)}"
 
             $forwardingProfilePolicies = Get-MgBetaNetworkAccessForwardingProfilePolicy -ForwardingProfileId $getValue.Id -ErrorAction SilentlyContinue
 
@@ -170,7 +172,7 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
 
         if ($null -ne $currentInstance)
         {
-            Write-Verbose -Message "Updating the Azure AD Network Access Forwarding Profile with  {$($currentInstance.Id)}"
+            Write-Verbose -Message "Setting configuration of the Entra ID Network Access Forwarding Profile with Name {$($this.Name)}"
 
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -243,12 +245,7 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
                 {
                     $Global:M365DSCExportResourceInstancesCount++
                 }
-                $displayedKey = $config.Id
-                if (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Id   = $config.Id
                     Name = $config.Name
@@ -257,36 +254,14 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.Policies)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Policies'
-                            CimInstanceName = 'MicrosoftGraphNetworkaccessPolicyLink'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Policies `
-                        -CIMInstanceName 'MicrosoftGraphNetworkaccessPolicyLink' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Policies = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Policies') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Policies') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)

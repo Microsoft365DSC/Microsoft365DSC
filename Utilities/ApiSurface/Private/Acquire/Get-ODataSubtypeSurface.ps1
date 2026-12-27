@@ -67,8 +67,8 @@ function Get-ODataSubtypeSurface
 
         foreach ($subtype in @($row.ODataSubtype | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) }))
         {
-            $null = $claimed.Add([System.String] $subtype)
-            $owner["$apiVersion|$subtype"] = [System.String] $row.Resource
+            $null = $claimed.Add($subtype)
+            $owner["$apiVersion|$subtype"] = $row.Resource
         }
     }
 
@@ -99,13 +99,13 @@ function Get-ODataSubtypeSurface
                     entityType = $entityType
                     subtype    = $subtype.Name
                     isAbstract = $subtype.IsAbstract
-                    resource   = [System.String] $owner["$apiVersion|$($subtype.Name)"]
+                    resource   = $owner["$apiVersion|$($subtype.Name)"]
                     covered    = $claimed.Contains($subtype.Name)
                 })
         }
     }
 
-    return [System.Object[]] @($rows)
+    return @($rows)
 }
 
 <#
@@ -141,21 +141,21 @@ function Get-ODataDescendant
     {
         foreach ($typeNode in @($schemaNode.EntityType))
         {
-            if ($null -eq $typeNode -or [System.String]::IsNullOrEmpty([System.String] $typeNode.BaseType))
+            if ($null -eq $typeNode -or [System.String]::IsNullOrEmpty($typeNode.BaseType))
             {
                 continue
             }
 
             # A base type reference carries the namespace alias, which the bare names drop.
-            $baseName = [System.String] $typeNode.BaseType -replace '^.*\.', ''
+            $baseName = $typeNode.BaseType -replace '^.*\.', ''
             if (-not $byBase.ContainsKey($baseName))
             {
                 $byBase[$baseName] = [System.Collections.Generic.List[System.Object]]::new()
             }
 
             $byBase[$baseName].Add([PSCustomObject]@{
-                    Name       = [System.String] $typeNode.Name
-                    IsAbstract = ([System.String] $typeNode.Abstract) -eq 'true'
+                    Name       = $typeNode.Name
+                    IsAbstract = $typeNode.Abstract -eq 'true'
                 })
         }
     }
@@ -182,7 +182,7 @@ function Get-ODataDescendant
         }
     }
 
-    return [System.Object[]] @($result)
+    return @($result)
 }
 
 <#

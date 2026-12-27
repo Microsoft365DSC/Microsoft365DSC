@@ -49,6 +49,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     DisplayName                             = 'FakeStringValue'
                     Description                             = 'FakeStringValue'
                     Id                                      = 'ab915bca-1234-4b11-8acb-719a771139bc'
+                    RoleScopeTagIds                         = @('0')
                     '@odata.type'              = '#microsoft.graph.iosDeviceFeaturesConfiguration'
                     wallpaperDisplayLocation   = 'notConfigured'
                     airPrintDestinations      = @(
@@ -377,6 +378,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Description              = 'FakeStringValue'
                     DisplayName              = 'FakeStringValue'
                     Id                       = 'ab915bca-1234-4b11-8acb-719a771139bc'
+                    RoleScopeTagIds          = @('0')
                     TenantId                 = $OrganizationName;
                     WallpaperDisplayLocation = 'notConfigured';
                     AirPrintDestinations = @(

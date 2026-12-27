@@ -86,7 +86,7 @@ class EXOMessageClassification : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Message Classification Configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Message Classification with Identity {$($this.Identity)}"
 
         try
         {
@@ -112,6 +112,7 @@ class EXOMessageClassification : M365DSCResourceBase
                     }
                     if ($null -eq $MessageClassification)
                     {
+                        Write-Verbose -Message "Could not find the Exchange Online Message Classification with Identity {$($this.Identity)}"
                         return $this.AsResult($nullReturn)
                     }
                 }
@@ -134,7 +135,7 @@ class EXOMessageClassification : M365DSCResourceBase
                 Ensure                      = 'Present'
             }
 
-            Write-Verbose -Message "Found Message Classification policy $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Message Classification with Identity {$($this.Identity)}"
             return $this.AsResult($result)
         }
         catch
@@ -159,7 +160,7 @@ class EXOMessageClassification : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message "Setting configuration of Message Classification for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Message Classification with Identity {$($this.Identity)}"
 
         $MessageClassification = Get-MessageClassification -Identity $this.Identity -ErrorAction SilentlyContinue
         $messageClassificationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()

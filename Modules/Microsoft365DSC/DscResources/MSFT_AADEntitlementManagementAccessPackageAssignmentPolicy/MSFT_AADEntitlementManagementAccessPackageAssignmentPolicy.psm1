@@ -111,7 +111,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure AD Entitlement Management Access Package Assignment Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Access Package Assignment Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -138,7 +138,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "The access package assignment policy with id {$($this.id)} was not found"
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Assignment Policy with Id {$($this.id)}"
                 $getValue = Get-MgBetaEntitlementManagementAccessPackageAssignmentPolicy `
                     -Filter "displayName eq '$($this.DisplayName -replace "'", "''")'" `
                     -ExpandProperty "customExtensionHandlers(`$expand=customExtension)" `
@@ -147,11 +147,11 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "The access package assignment policy with displayName {$($this.DisplayName)} was not found"
+                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found access package assignment policy with id {$($getValue.Id)} and DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Found the Entra ID Entitlement Management Access Package Assignment Policy with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)}"
 
             #region Format AccessReviewSettings
             $formattedAccessReviewSettings = Get-M365DSCDRGComplexTypeToHashtable -ComplexObject $getValue.AccessReviewSettings
@@ -373,7 +373,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AzureAD Entitlement Management Access Package Assignment Policy for DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -390,89 +390,26 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         $commonParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $commonParameters = Rename-M365DSCCimInstanceParameter -Properties $commonParameters -KeyMapping $keyToRename
 
-        if ($null -ne $commonParameters.AccessReviewSettings -and $null -ne $commonParameters.AccessReviewSettings.Reviewers)
+        if ($null -ne $commonParameters.AccessReviewSettings.Reviewers)
         {
-            for ($i = 0; $i -lt $commonParameters.AccessReviewSettings.Reviewers.Length; $i++)
+            $commonParameters.AccessReviewSettings.Reviewers = $this.ResolveUserSets($commonParameters.AccessReviewSettings.Reviewers)
+        }
+
+        foreach ($approvalStage in $commonParameters.RequestApprovalSettings.ApprovalStages)
+        {
+            if ($null -ne $approvalStage.PrimaryApprovers)
             {
-                $reviewer = $commonParameters.AccessReviewSettings.Reviewers[$i]
-                $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($reviewer.Id.Split('@')[0])')" -ErrorAction SilentlyContinue
-                if ($null -ne $user)
-                {
-                    $commonParameters.AccessReviewSettings.Reviewers[$i].Id = $user.Id
-                }
+                $approvalStage.PrimaryApprovers = $this.ResolveUserSets($approvalStage.PrimaryApprovers)
+            }
+            if ($null -ne $approvalStage.EscalationApprovers)
+            {
+                $approvalStage.EscalationApprovers = $this.ResolveUserSets($approvalStage.EscalationApprovers)
             }
         }
 
-        if ($null -ne $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers)
+        if ($null -ne $commonParameters.RequestorSettings.AllowedRequestors)
         {
-            for ($i = 0; $i -lt $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers.Length; $i++)
-            {
-                $primaryApprover = $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers[$i]
-                if ($null -ne $primaryApprover.id)
-                {
-                    $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($primaryApprover.Id.Split('@')[0])')" -ErrorAction SilentlyContinue
-                    if ($null -ne $user)
-                    {
-                        $commonParameters.RequestApprovalSettings.ApprovalStages.PrimaryApprovers[$i].Id = $user.Id
-                    }
-                }
-            }
-        }
-
-        if ($null -ne $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers)
-        {
-            for ($i = 0; $i -lt $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers.Length; $i++)
-            {
-                $escalationApprover = $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers[$i]
-                if ($null -ne $escalationApprover.id)
-                {
-                    $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($escalationApprover.Id.Split('@')[0])')" -ErrorAction SilentlyContinue
-                    if ($null -ne $user)
-                    {
-                        $commonParameters.RequestApprovalSettings.ApprovalStages.EscalationApprovers[$i].Id = $user.Id
-                    }
-                }
-            }
-        }
-
-        if ($null -ne $commonParameters.RequestorSettings -and $null -ne $commonParameters.RequestorSettings.AllowedRequestors)
-        {
-            for ($i = 0; $i -lt $commonParameters.RequestorSettings.AllowedRequestors.Length; $i++)
-            {
-                $requestor = $commonParameters.RequestorSettings.AllowedRequestors[$i]
-                $odataType = $requestor.'@odata.type'
-
-                if ($odataType -eq '#microsoft.graph.singleUser')
-                {
-                    # Handle single user - convert UPN to GUID
-                    if ($requestor.Id -like '*@*')
-                    {
-                        $user = Get-MgUser -Filter "startswith(UserPrincipalName, '$($requestor.Id.Split('@')[0])')" -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
-                        {
-                            $commonParameters.RequestorSettings.AllowedRequestors[$i].Id = $user.Id
-                        }
-                    }
-                    # If already a GUID, leave as-is
-                }
-                elseif ($odataType -eq '#microsoft.graph.groupMembers')
-                {
-                    # Handle group members - convert DisplayName to GUID if needed
-                    $isGUID = [System.Guid]::TryParse($requestor.Id, [ref][System.Guid]::Empty)
-
-                    if (-not $isGUID)
-                    {
-                        # Try to resolve by DisplayName
-                        $group = Get-MgGroup -Filter "displayName eq '$($requestor.Id.Replace("'", "''"))'" -ErrorAction SilentlyContinue
-                        if ($null -ne $group)
-                        {
-                            $commonParameters.RequestorSettings.AllowedRequestors[$i].Id = $group.Id
-                        }
-                    }
-                    # If already a GUID, leave as-is
-                }
-                # For other types (requestorManager, etc.), leave ID as-is
-            }
+            $commonParameters.RequestorSettings.AllowedRequestors = $this.ResolveUserSets($commonParameters.RequestorSettings.AllowedRequestors)
         }
 
         if ($null -ne $commonParameters.CustomExtensionHandlers -and $commonParameters.CustomExtensionHandlers.Count -gt 0 )
@@ -527,7 +464,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a new access package assignment policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $commonParameters
             $createParameters.Remove('Id') | Out-Null
@@ -537,7 +474,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the access package assignment policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Updating the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $commonParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -548,9 +485,43 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the access package assignment policy {$($this.DisplayName)}"
+            Write-Verbose -Message "Removing the Entra ID Entitlement Management Access Package Assignment Policy with DisplayName {$($this.DisplayName)}"
             Remove-MgBetaEntitlementManagementAccessPackageAssignmentPolicy -AccessPackageAssignmentPolicyId $currentInstance.Id
         }
+    }
+
+    hidden [System.Object[]] ResolveUserSets([System.Object[]] $UserSets)
+    {
+        $resolvedUserSets = @()
+        foreach ($userSet in $UserSets)
+        {
+            $isName = -not [System.String]::IsNullOrEmpty($userSet.Id) -and -not [System.Guid]::TryParse($userSet.Id, [ref][System.Guid]::Empty)
+            if ($isName -and $userSet.'@odata.type' -in @('#microsoft.graph.singleUser', '#microsoft.graph.groupMembers'))
+            {
+                if ($userSet.'@odata.type' -eq '#microsoft.graph.singleUser')
+                {
+                    $userSetId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $userSet.Id
+                }
+                else
+                {
+                    $userSetId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $userSet.Id
+                }
+
+                if ($null -eq $userSetId)
+                {
+                    continue
+                }
+                $userSet.Id = $userSetId
+            }
+            $resolvedUserSets += $userSet
+        }
+
+        if ($resolvedUserSets.Count -eq 0 -and $UserSets.Count -gt 0 -and $this.Ensure -eq 'Present')
+        {
+            throw "None of the users and groups {$($UserSets.Id -join ', ')} exist."
+        }
+
+        return $resolvedUserSets
     }
 
     [bool] Test()
@@ -596,12 +567,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.id
-                if (-not [System.String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
                 $params = @{
                     id          = $config.id
                     DisplayName = $config.displayName
@@ -610,182 +576,14 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
 
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.AccessReviewSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Reviewers'
-                            CimInstanceName = 'MicrosoftGraphuserset'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AccessReviewSettings `
-                        -CIMInstanceName MicrosoftGraphassignmentreviewsettings `
-                        -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.AccessReviewSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AccessReviewSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Questions)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'QuestionText'
-                            CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedContent'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Choices'
-                            CimInstanceName = 'MicrosoftGraphaccessPackageAnswerChoice'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'DisplayValue'
-                            CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedContent'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'localizedTexts'
-                            CimInstanceName = 'MicrosoftGraphaccessPackageLocalizedText'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Questions `
-                        -CIMInstanceName MicrosoftGraphaccesspackagequestion `
-                        -ComplexTypeMapping $complexMapping
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Questions = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Questions') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.RequestApprovalSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ApprovalStages'
-                            CimInstanceName = 'MicrosoftGraphapprovalstage1'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'PrimaryApprovers'
-                            CimInstanceName = 'MicrosoftGraphuserset'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'EscalationApprovers'
-                            CimInstanceName = 'MicrosoftGraphuserset'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.RequestApprovalSettings `
-                        -CIMInstanceName MicrosoftGraphapprovalsettings `
-                        -ComplexTypeMapping $complexMapping
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.RequestApprovalSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('RequestApprovalSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.RequestorSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AllowedRequestors'
-                            CimInstanceName = 'MicrosoftGraphuserset'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.RequestorSettings `
-                        -CIMInstanceName MicrosoftGraphrequestorsettings `
-                        -ComplexTypeMapping $complexMapping
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.RequestorSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('RequestorSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.CustomExtensionHandlers )
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CustomExtensionHandlers `
-                        -CIMInstanceName MicrosoftGraphcustomextensionhandler `
-                        -ComplexTypeMapping $complexMapping
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.CustomExtensionHandlers = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CustomExtensionHandlers') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.AccessPackageNotificationSettings)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AccessPackageNotificationSettings `
-                        -CIMInstanceName MicrosoftGraphaccessPackageNotificationSettings
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.AccessPackageNotificationSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AccessPackageNotificationSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.VerifiableCredentialSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'CredentialTypes'
-                            CimInstanceName = 'MicrosoftGraphverifiableCredentialType'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.VerifiableCredentialSettings `
-                        -CIMInstanceName MicrosoftGraphverifiableCredentialSettings `
-                        -ComplexTypeMapping $complexMapping
-
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.VerifiableCredentialSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('VerifiableCredentialSettings') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results, @('CustomExtensionHandlers'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('AccessReviewSettings', 'Questions', 'RequestApprovalSettings', 'RequestorSettings', 'CustomExtensionHandlers', 'AccessPackageNotificationSettings', 'VerifiableCredentialSettings') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
 
                 [void]$dscContent.Append($currentDSCBlock)
@@ -798,7 +596,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like '*User is not authorized to perform the operation.*')
+            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*User is not authorized to perform the operation.*')
             {
                 Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component."
                 $this.SkipExport($_)
@@ -817,6 +615,7 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
     {
         return @{
             CompareRules = @(
+                @{ Type = 'IgnoreNested'; Paths = @('CustomExtensionHandlers[].Id') }
                 @{ Type = 'SameInstant'; Path = 'AccessReviewSettings.StartDateTime' }
                 @{ Type = 'IgnoreWhenPast'; Path = 'AccessReviewSettings.StartDateTime' }
             )

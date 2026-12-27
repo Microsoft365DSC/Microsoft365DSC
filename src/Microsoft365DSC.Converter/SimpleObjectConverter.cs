@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 
@@ -41,20 +42,12 @@ namespace Microsoft365DSC.Converter
                     key = "odataType";
                 }
 
-                // Escape special characters
-                var newString = stringValue
-                    .Replace("`", "``")
-                    .Replace("$", "`$");
-
-                newString = Utilities.Utilities.UpdateSpecialCharacters(newString);
-                newString = newString.Replace("\"", "`\"");
-
-                _ = returnValue.Append($"{space}{key} = \"{newString}\"\r\n");
+                _ = returnValue.Append($"{space}{key} = \"{EscapeString(stringValue)}\"\r\n");
             }
             // DateTime type
             else if (valueType == typeof(DateTime))
             {
-                _ = returnValue.Append($"{space}{key} = \"{value}\"\r\n");
+                _ = returnValue.Append($"{space}{key} = \"{FormatInvariant(value)}\"\r\n");
             }
             // Array/Collection types
             else if (value is IEnumerable enumerable and not string)
@@ -80,19 +73,15 @@ namespace Microsoft365DSC.Converter
 
                     if (itemType == typeof(string))
                     {
-                        var itemString = ((string)item)
-                            .Replace("`", "``")
-                            .Replace("$", "`$")
-                            .Replace("\"", "`\"");
-                        _ = returnValue.Append($"{whitespace}\"{itemString}\"{newline}");
+                        _ = returnValue.Append($"{whitespace}\"{EscapeString((string)item)}\"{newline}");
                     }
                     else if (itemType == typeof(DateTime))
                     {
-                        _ = returnValue.Append($"{whitespace}\"{item}\"{newline}");
+                        _ = returnValue.Append($"{whitespace}\"{FormatInvariant(item)}\"{newline}");
                     }
                     else
                     {
-                        _ = returnValue.Append($"{whitespace}{item}{newline}");
+                        _ = returnValue.Append($"{whitespace}{FormatInvariant(item)}{newline}");
                     }
                 }
 
@@ -108,10 +97,31 @@ namespace Microsoft365DSC.Converter
             // Default case for other types
             else
             {
-                _ = returnValue.Append($"{space}{key} = {value}\r\n");
+                _ = returnValue.Append($"{space}{key} = {FormatInvariant(value)}\r\n");
             }
 
             return returnValue.ToString();
+        }
+
+        /// <summary>
+        /// Escapes the characters with a special meaning in a double-quoted PowerShell string.
+        /// </summary>
+        private static string EscapeString(string value)
+        {
+            string escapedValue = value
+                .Replace("`", "``")
+                .Replace("$", "`$")
+                .Replace("\"", "`\"");
+
+            return Utilities.Utilities.UpdateSpecialCharacters(escapedValue);
+        }
+
+        /// <summary>
+        /// Formats numbers and dates independent of the regional settings of the computer.
+        /// </summary>
+        private static string FormatInvariant(object value)
+        {
+            return Convert.ToString(value, CultureInfo.InvariantCulture);
         }
     }
 }

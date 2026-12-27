@@ -78,7 +78,7 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of SC App Retention Compliance Rule {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Purview App Retention Compliance Rule with Name {$($this.Name)}"
 
         try
         {
@@ -98,7 +98,7 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
 
                 if ($null -eq $instance -or $instance.Mode -eq 'PendingDeletion')
                 {
-                    Write-Verbose -Message "No SC App Retention Compliance Rule with Name {$($this.Name)} was found"
+                    Write-Verbose -Message "Could not find the Purview App Retention Compliance Rule with Name {$($this.Name)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -107,7 +107,7 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found SC App Retention Compliance Rule with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Purview App Retention Compliance Rule with Name {$($this.Name)}"
 
             $policyName = $instance.Policy
             $policyObject = Get-AppRetentionCompliancePolicy -Identity $instance.Policy -ErrorAction SilentlyContinue
@@ -151,7 +151,7 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of SC App Retention Compliance Rule {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Purview App Retention Compliance Rule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -167,13 +167,13 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new SC App Retention Compliance Rule {$($this.Name)}"
+                Write-Verbose -Message "Creating the Purview App Retention Compliance Rule with Name {$($this.Name)}"
 
-                [SCAppRetentionComplianceRule]::InvokeWithDeploymentRetry('New-AppRetentionComplianceRule', $boundParameters)
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { New-AppRetentionComplianceRule @boundParameters -ErrorAction Stop }
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating SC App Retention Compliance Rule {$($this.Name)}"
+                Write-Verbose -Message "Updating the Purview App Retention Compliance Rule with Name {$($this.Name)}"
 
                 if ($this.Policy -ne $currentInstance.Policy)
                 {
@@ -185,13 +185,14 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
                 $updateParameters.Remove('Policy') | Out-Null
                 $updateParameters.Identity = $this.Name
 
-                [SCAppRetentionComplianceRule]::InvokeWithDeploymentRetry('Set-AppRetentionComplianceRule', $updateParameters)
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { Set-AppRetentionComplianceRule @updateParameters -ErrorAction Stop }
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing SC App Retention Compliance Rule {$($this.Name)}"
+                Write-Verbose -Message "Removing the Purview App Retention Compliance Rule with Name {$($this.Name)}"
 
-                [SCAppRetentionComplianceRule]::InvokeWithDeploymentRetry('Remove-AppRetentionComplianceRule', @{ Identity = $this.Name; Confirm = $false })
+                $identity = $this.Name
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-AppRetentionComplianceRule -Identity $identity -Confirm:$false -ErrorAction Stop }
             }
         }
         catch
@@ -275,35 +276,6 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    # Runs a rule cmdlet, waiting while changes to the policy are still being deployed.
-    hidden static [void] InvokeWithDeploymentRetry([System.String] $CommandName, [System.Collections.Hashtable] $Parameters)
-    {
-        for ($attempt = 1; $attempt -le 10; $attempt++)
-        {
-            try
-            {
-                & $CommandName @Parameters -ErrorAction Stop | Out-Null
-                return
-            }
-            catch
-            {
-                if ($_.Exception.Message -like '*failed to be deployed*')
-                {
-                    Write-Warning -Message "{$CommandName} succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                    return
-                }
-
-                if ($attempt -eq 10 -or $_.Exception.Message -notlike '*are being deployed. Once deployed, additional actions can be performed*')
-                {
-                    throw
-                }
-
-                Write-Verbose -Message "Changes to the policy are still being deployed. Retrying {$CommandName} in 30 seconds (attempt $attempt of 10)."
-                Start-Sleep -Seconds 30
-            }
         }
     }
 }

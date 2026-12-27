@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
+class IntuneVPNConfigurationPolicyMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune policy.')]
@@ -179,7 +179,7 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune V P N Configuration Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune VPN Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -218,11 +218,11 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Intune V P N Configuration Policy for macOS with Id {$($this.Id)} was found"
+                Write-Verbose -Message "Could not find the Intune VPN Configuration Policy for macOS with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Intune V P N Configuration Policy for macOS with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Intune VPN Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $complexCustomData = @()
             foreach ($currentCustomData in $getValue.customData)
@@ -267,30 +267,6 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
                 }
             }
 
-            $complexProxyServer = [ordered]@{}
-            $complexProxyServer.Add('Address', $getValue.proxyServer.address)
-            $complexProxyServer.Add('AutomaticallyDetectProxySettings', $getValue.proxyServer.automaticallyDetectProxySettings)
-            $complexProxyServer.Add('AutomaticConfigurationScriptUrl', $getValue.proxyServer.automaticConfigurationScriptUrl)
-            $complexProxyServer.Add('BypassProxyServerForLocalAddress', $getValue.proxyServer.bypassProxyServerForLocalAddress)
-            if ($null -ne $getValue.proxyServer.'@odata.type')
-            {
-                $complexProxyServer.Add('ODataType', $getValue.proxyServer.'@odata.type')
-            }
-            $complexProxyServer.Add('Port', $getValue.proxyServer.port)
-            if ($complexProxyServer.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexProxyServer = $null
-            }
-
-            $complexServer = [ordered]@{}
-            $complexServer.Add('Address', $getValue.server.address)
-            $complexServer.Add('Description', $getValue.server.description)
-            $complexServer.Add('IsDefaultServer', $getValue.server.isDefaultServer)
-            if ($complexServer.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexServer = $null
-            }
-
             $result = @{
                 AssociatedDomains              = $getValue.associatedDomains
                 AuthenticationMethod           = $getValue.authenticationMethod
@@ -315,26 +291,17 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
                 OnDemandRules                  = [Array]$complexOnDemandRules
                 OptInToDeviceIdSharing         = $getValue.optInToDeviceIdSharing
                 ProviderType                   = $getValue.providerType
-                ProxyServer                    = $complexProxyServer
+                ProxyServer                    = $this.GetComplexValue($getValue, 'ProxyServer')
                 Realm                          = $getValue.realm
                 Role                           = $getValue.role
                 RoleScopeTagIds                = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 SafariDomains                  = $getValue.safariDomains
-                Server                         = $complexServer
+                Server                         = $this.GetComplexValue($getValue, 'Server')
                 Ensure                         = 'Present'
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id -ErrorAction SilentlyContinue
-            }
-            $assignmentResult = @()
-            if ($null -ne $assignmentsValues -and $assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments $assignmentsValues
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id
             }
             $result.Add('Assignments', $assignmentResult)
 
@@ -356,7 +323,7 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune V P N Configuration Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Intune VPN Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -382,7 +349,7 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Intune V P N Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Creating the Intune VPN Configuration Policy for macOS with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
                 $createdInstance = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
@@ -398,7 +365,7 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Intune V P N Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Updating the Intune VPN Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                 $updateParameters = $boundParameters
                 Update-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
@@ -417,7 +384,7 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Intune V P N Configuration Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Removing the Intune VPN Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id | Out-Null
             }
         }
@@ -434,165 +401,11 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $exportedInstances = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.macOSVpnConfiguration' `
-                -Filter $this.Filter
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.DisplayName)" -DeferWrite
-
-                $Params = @{
-                    Id          = $exportedInstance.Id
-                    DisplayName = $exportedInstance.DisplayName
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName 'MSFT_DeviceManagementConfigurationPolicyAssignments'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.CustomData)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CustomData `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphKeyValue'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CustomData = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CustomData') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.CustomKeyValueData)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CustomKeyValueData `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphKeyValuePair2'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CustomKeyValueData = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CustomKeyValueData') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.OnDemandRules)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.OnDemandRules `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphVpnOnDemandRule'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.OnDemandRules = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('OnDemandRules') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ProxyServer)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ProxyServer `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphVpnProxyServer'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ProxyServer = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ProxyServer') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.Server)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Server `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphVpnServer1'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Server = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Server') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'CustomData', 'CustomKeyValueData', 'OnDemandRules', 'ProxyServer', 'Server')
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.macOSVpnConfiguration' `
+            -Filter $this.Filter
     }
 }
 

@@ -588,7 +588,7 @@ class TeamsMeetingPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Meeting Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams Meeting Policy with Identity {$($this.Identity)}"
 
         try
         {
@@ -613,10 +613,10 @@ class TeamsMeetingPolicy : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
-                Write-Verbose -Message "Could not find Teams Meeting Policy {$($this.Identity)}"
+                Write-Verbose -Message "Could not find the Teams Meeting Policy with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
-            Write-Verbose -Message "Found Teams Meeting Policy {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams Meeting Policy with Identity {$($this.Identity)}"
             $result = @{
                 Identity                                     = $this.Identity
                 Description                                  = $policy.Description
@@ -757,7 +757,7 @@ class TeamsMeetingPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Teams Meeting Policy'
+        Write-Verbose -Message "Setting configuration of the Teams Meeting Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -786,7 +786,7 @@ class TeamsMeetingPolicy : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating a Teams Meeting Policy with Identity {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Teams Meeting Policy with Identity {$($this.Identity)}"
 
             # The AllowAnonymousUsersToDialOut is temporarly disabled. Therefore
             # we can't create or update a policy with it and it needs to be removed;
@@ -818,7 +818,7 @@ class TeamsMeetingPolicy : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing existing Teams Meeting Policy {$($this.Identity)}"
+            Write-Verbose -Message "Removing the Teams Meeting Policy with Identity {$($this.Identity)}"
             Remove-CsTeamsMeetingPolicy -Identity $this.Identity -Confirm:$false
         }
     }

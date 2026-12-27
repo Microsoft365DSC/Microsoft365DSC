@@ -104,7 +104,7 @@ class SentinelWatchlist : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Sentinel Watchlist with Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Sentinel Watchlist with Name {$($this.Name)}"
 
         try
         {
@@ -141,7 +141,18 @@ class SentinelWatchlist : M365DSCResourceBase
             }
             else
             {
-                $watchLists = $this.GetWatchlists($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue)
+                $watchLists = (Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                    -ResourceGroupName $this.ResourceGroupName `
+                    -WorkspaceName $this.WorkspaceName `
+                    -TenantId $tenantIdValue `
+                    -Path 'watchlists?api-version=2022-06-01-preview' `
+                    -Operation "Reading the watchlists of {$($this.WorkspaceName)}" `
+                    -Source $this.GetResourceName()).value
+                $aliasValue = $this.Alias
+                if ([System.String]::IsNullOrEmpty($aliasValue))
+                {
+                    $aliasValue = $this.Name
+                }
 
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
@@ -150,21 +161,21 @@ class SentinelWatchlist : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
-                    $instance = $watchLists | Where-Object -FilterScript { $_.name -eq $this.Name }
+                    $instance = $watchLists | Where-Object -Property name -EQ $aliasValue
                 }
             }
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Watchlist {$($this.Name)} was not found"
+                Write-Verbose -Message "Could not find the Sentinel Watchlist with Name {$($this.Name)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found watchlist {$($this.Name)}"
+            Write-Verbose -Message "Found the Sentinel Watchlist with Name {$($this.Name)}"
             $results = @{
                 SubscriptionId      = $this.SubscriptionId
                 ResourceGroupName   = $this.ResourceGroupName
                 WorkspaceName       = $this.WorkspaceName
-                Name                = $instance.Name
+                Name                = $this.Name
                 Id                  = $instance.properties.watchlistId
                 DisplayName         = $instance.properties.displayName
                 SourceType          = $instance.properties.sourceType
@@ -195,7 +206,7 @@ class SentinelWatchlist : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Sentinel Watchlist with Name {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Sentinel Watchlist with Name {$($this.Name)}"
 
         $null = $this.Connect('Azure')
 
@@ -239,13 +250,27 @@ class SentinelWatchlist : M365DSCResourceBase
         if ($this.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Configuring watchlist {$($this.Name)}"
-            $this.SetWatchlist($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $aliasValue, $body, $tenantIdValue)
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "watchlists/$($aliasValue)?api-version=2022-06-01-preview" `
+                -Operation "Saving the watchlist {$aliasValue}" `
+                -Source $this.GetResourceName() `
+                -Method 'PUT' -Body $body
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Removing watchlist {$($this.Name)}"
-            $this.RemoveWatchlist($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $aliasValue, $tenantIdValue)
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "watchlists/$($aliasValue)?api-version=2022-06-01-preview" `
+                -Operation "Removing the watchlist {$aliasValue}" `
+                -Source $this.GetResourceName() `
+                -Method 'DELETE'
         }
     }
 
@@ -301,7 +326,13 @@ class SentinelWatchlist : M365DSCResourceBase
                 $resourceGroupNameValue = $workspace.ResourceGroupName
                 $workspaceNameValue = $workspace.Name
 
-                $currentWatchLists = $this.GetWatchlists($subscriptionIdValue, $resourceGroupNameValue, $workspaceNameValue, $tenantIdValue)
+                $currentWatchLists = (Invoke-M365DSCSentinelRequest -SubscriptionId $subscriptionIdValue `
+                    -ResourceGroupName $resourceGroupNameValue `
+                    -WorkspaceName $workspaceNameValue `
+                    -TenantId $tenantIdValue `
+                    -Path 'watchlists?api-version=2022-06-01-preview' `
+                    -Operation "Reading the watchlists of {$workspaceNameValue}" `
+                    -Source $this.GetResourceName()).value
 
                 $j = 1
                 if ($currentWatchLists.Length -eq 0)
@@ -321,8 +352,7 @@ class SentinelWatchlist : M365DSCResourceBase
                         $Global:M365DSCExportResourceInstancesCount++
                     }
 
-                    $displayedKey = $watchList.Name
-                    Write-M365DSCHost -Message "        |---[$j/$($currentWatchLists.Length)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($currentWatchLists.Length)] $($watchList.Name)" -DeferWrite
                     $params = @{
                         SubscriptionId    = $subscriptionIdValue
                         ResourceGroupName = $resourceGroupNameValue
@@ -354,78 +384,6 @@ class SentinelWatchlist : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    hidden [System.Object[]] GetWatchlists([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-            $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/watchlists?api-version=2022-06-01-preview"
-            $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
-            $result = ConvertFrom-Json $response.Content
-            return $result.value
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [void] RemoveWatchlist([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $WatchListAlias, [System.String] $TenantId)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-            $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/watchlists/$($WatchListAlias)?api-version=2022-06-01-preview"
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [void] SetWatchlist([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $WatchListAlias, [System.Collections.Hashtable] $Body, [System.String] $TenantId)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-            $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/watchlists/$($WatchListAlias)?api-version=2022-06-01-preview"
-            $payload = ConvertTo-Json $Body -Depth 10 -Compress
-
-            Write-Verbose -Message "Calling Url: {$($uri)}"
-            Write-Verbose -Message "Payload: {$payload}"
-            $response = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
-            if ($response.StatusCode -ne 200 -and $response.StatusCode -ne 201)
-            {
-                Write-Verbose -Message $($response | Out-String)
-                $content = ConvertFrom-Json $response.Content
-                throw $content.error.message
-            }
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
         }
     }
 }

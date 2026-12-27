@@ -77,7 +77,7 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Billing Accounts Role Assignment for Billing Account $($this.BillingAccount) and Principal Name $($this.PrincipalName)"
+        Write-Verbose -Message "Getting configuration of the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
 
         try
         {
@@ -114,9 +114,11 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
             $results = @{
                 BillingAccount    = $this.BillingAccount
                 PrincipalName     = $this.PrincipalName
@@ -145,7 +147,7 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Billing Accounts Role Assignment for Billing Account {$($this.BillingAccount)} and Principal Name {$($this.PrincipalName)}"
+        Write-Verbose -Message "Setting configuration of the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
 
         Confirm-M365DSCDependencies
 
@@ -166,14 +168,14 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Adding new role assignment for user {$($this.PrincipalName)} for role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Creating the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
             New-M365DSCAzureBillingAccountsRoleAssignment -BillingAccountId $account.Name `
                 -Body $instanceParams
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating role assignment for user {$($this.PrincipalName)} for role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Updating the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
             New-M365DSCAzureBillingAccountsRoleAssignment -BillingAccountId $account.Name `
                 -Body $instanceParams
         }
@@ -184,7 +186,7 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
             $instance = $instances.value | Where-Object -FilterScript { $_.properties.principalId -eq $PrincipalIdValue }
             $AssignmentId = $instance.Id.Split('/')
             $AssignmentId = $AssignmentId[$AssignmentId.Length - 1]
-            Write-Verbose -Message "Removing role assignment for user {$($this.PrincipalName)} for role {$($this.RoleDefinition)}"
+            Write-Verbose -Message "Removing the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
             Remove-M365DSCAzureBillingAccountsRoleAssignment -BillingAccountId $account.Name `
                 -AssignmentId $AssignmentId
         }

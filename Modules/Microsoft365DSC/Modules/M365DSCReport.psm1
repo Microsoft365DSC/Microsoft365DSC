@@ -181,6 +181,7 @@ $Script:WorkloadMapping = [ordered]@{
     'M365DSC'  = @{ WorkloadName = 'Microsoft365DSC';        IconName = $null }
     'O365'     = @{ WorkloadName = 'Office 365';             IconName = 'Office365.jpg' }
     'OD'       = @{ WorkloadName = 'OneDrive';               IconName = 'OneDrive.jpg' }
+    'Places'   = @{ WorkloadName = 'Microsoft Places';       IconName = 'MicrosoftPlaces.png' }
     'Planner'  = @{ WorkloadName = 'Planner';                IconName = 'Planner.png' }
     'PP'       = @{ WorkloadName = 'Power Platform';         IconName = 'PowerApps.jpg' }
     'SC'       = @{ WorkloadName = 'Security & Compliance';  IconName = 'SecurityAndCompliance.png' }
@@ -1301,7 +1302,8 @@ function Get-M365DSCCIMInstanceKey
     Specifies the destination report file path.
 
 .PARAMETER DriftOnly
-    Indicates that only drifted properties should be included.
+    Indicates that only drifted properties should be included. A blueprint assessment also includes the
+    resources that are missing in the tenant.
 
 .PARAMETER IsBlueprintAssessment
     Indicates that report generation is running as a blueprint assessment.
@@ -1692,10 +1694,12 @@ function New-M365DSCDeltaReport
         $reportSB = [System.Text.StringBuilder]::new()
         $ReportTitle = 'Microsoft365DSC - Delta Report'
         $headerTitle = 'Delta Report'
+        $sourceName = 'Source'
         if ($IsBlueprintAssessment)
         {
             $ReportTitle = 'Microsoft365DSC - Blueprint Assessment Report'
             $headerTitle = 'Blueprint Assessment Report'
+            $sourceName = 'Tenant'
         }
         [void]$reportSB.AppendLine('<!DOCTYPE html>')
         [void]$reportSB.AppendLine("<html><head><meta charset='utf-8'><title>$ReportTitle</title>")
@@ -1763,8 +1767,9 @@ function New-M365DSCDeltaReport
         }
         $resourcesInDrift = $combinedResourcesInDrift.Values
 
-        if ($resourcesInDrift.Count -eq 0 -and ($DriftOnly -or `
-                ($resourcesMissingInSource.Count -eq 0 -and $resourcesMissingInDestination.Count -eq 0)))
+        $showMissingInSource = $resourcesMissingInSource.Count -gt 0 -and ($IsBlueprintAssessment -or -not $DriftOnly)
+        $showMissingInDestination = $resourcesMissingInDestination.Count -gt 0 -and -not $DriftOnly
+        if ($resourcesInDrift.Count -eq 0 -and -not $showMissingInSource -and -not $showMissingInDestination)
         {
             [void]$reportSB.AppendLine('<p class="no-discrepancies"><strong>No discrepancies have been found!</strong></p>')
         }
@@ -1775,7 +1780,7 @@ function New-M365DSCDeltaReport
             [void]$reportSB.AppendLine('<ul>')
             if ($resourcesMissingInSource.Count -gt 0)
             {
-                [void]$reportSB.AppendLine("<li><a href='#Source'>Resources Missing in the Source</a>")
+                [void]$reportSB.AppendLine("<li><a href='#Source'>Resources Missing in the $sourceName</a>")
                 [void]$reportSB.AppendLine(" <strong>(</strong>$($resourcesMissingInSource.Count)<strong>)</strong></li>")
             }
             if ($resourcesMissingInDestination.Count -gt 0)
@@ -1791,10 +1796,10 @@ function New-M365DSCDeltaReport
             [void]$reportSB.AppendLine('</ul></div>')
         }
 
-        if ($resourcesMissingInSource.Count -gt 0 -and -not $DriftOnly)
+        if ($showMissingInSource)
         {
             [void]$reportSB.AppendLine('<br /><hr /><br />')
-            [void]$reportSB.AppendLine("<a id='Source'></a><h2>Resources missing in the source</h2>")
+            [void]$reportSB.AppendLine("<a id='Source'></a><h2>Resources missing in the $($sourceName.ToLower())</h2>")
 
             $workloadSection = New-M365DSCWorkloadSection -Resources $resourcesMissingInSource -ResourceRenderer {
                 param($resource)
@@ -1822,7 +1827,7 @@ function New-M365DSCDeltaReport
             [void]$reportSB.Append($workloadSection)
         }
 
-        if ($resourcesMissingInDestination.Count -gt 0 -and -not $DriftOnly)
+        if ($showMissingInDestination)
         {
             [void]$reportSB.AppendLine('<br /><hr /><br />')
             [void]$reportSB.AppendLine("<a id='Destination'></a><h2>Resources missing in the destination</h2>")

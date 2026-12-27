@@ -32,6 +32,18 @@ class SPOHubSite : M365DSCResourceBase
     [System.String] $SiteDesignId
 
     [DscProperty()]
+    [System.ComponentModel.Description('Whether to enable permission sync to the associated sites.')]
+    [System.Nullable[System.Boolean]] $EnablePermissionsSync
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Hides the name of the hub site in the navigation.')]
+    [System.Nullable[System.Boolean]] $HideNameInNavigation
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The URL of the parent hub site. Use an empty string to remove the association.')]
+    [System.String] $ParentHubSiteUrl
+
+    [DscProperty()]
     [System.ComponentModel.Description('Present ensures the site collection is registered as hub site, absent ensures it is unregistered')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -81,7 +93,7 @@ class SPOHubSite : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for hub site collection $($this.Url)"
+        Write-Verbose -Message "Getting configuration of the SharePoint Online Hub Site with Url {$($this.Url)}"
 
         try
         {
@@ -102,7 +114,7 @@ class SPOHubSite : M365DSCResourceBase
                 $site = Get-PnPTenantSite -Identity $this.Url -ErrorAction SilentlyContinue
                 if ($null -eq $site)
                 {
-                    Write-Verbose -Message "The specified Site Collection doesn't already exist."
+                    Write-Verbose -Message "Could not find the SharePoint Online Hub Site with Url {$($this.Url)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -153,15 +165,29 @@ class SPOHubSite : M365DSCResourceBase
                 $configuredLogo = ([System.Uri]$hubSite.LogoUrl).AbsolutePath
             }
 
+            $parentHubSiteUrlValue = ''
+            if ($null -ne $hubSite.ParentHubSiteId -and $hubSite.ParentHubSiteId -ne [System.Guid]::Empty)
+            {
+                if ($null -eq $this.ResourceCache['PnPHubSites'])
+                {
+                    $this.ResourceCache['PnPHubSites'] = Get-PnPHubSite
+                }
+                $parentHubSiteUrlValue = ($this.ResourceCache['PnPHubSites'] | Where-Object -Property ID -EQ $hubSite.ParentHubSiteId).SiteUrl
+            }
+
+            Write-Verbose -Message "Found the SharePoint Online Hub Site with Url {$($this.Url)}"
             $result = @{
-                Url                  = $this.Url
-                Title                = $hubSite.Title
-                Description          = $hubSite.Description
-                LogoUrl              = $configuredLogo
-                RequiresJoinApproval = $hubSite.RequiresJoinApproval
-                AllowedToJoin        = $principals
-                SiteDesignId         = $hubSite.SiteDesignId
-                Ensure               = 'Present'
+                Url                   = $this.Url
+                Title                 = $hubSite.Title
+                Description           = $hubSite.Description
+                LogoUrl               = $configuredLogo
+                RequiresJoinApproval  = $hubSite.RequiresJoinApproval
+                AllowedToJoin         = $principals
+                SiteDesignId          = $hubSite.SiteDesignId
+                EnablePermissionsSync = $hubSite.EnablePermissionsSync
+                HideNameInNavigation  = $hubSite.HideNameInNavigation
+                ParentHubSiteUrl      = $parentHubSiteUrlValue
+                Ensure                = 'Present'
             }
             return $this.AsResult($result)
         }
@@ -181,7 +207,7 @@ class SPOHubSite : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for hub site collection $($this.Url)"
+        Write-Verbose -Message "Setting configuration of the SharePoint Online Hub Site with Url {$($this.Url)}"
 
         Confirm-M365DSCDependencies
 
@@ -204,9 +230,20 @@ class SPOHubSite : M365DSCResourceBase
         }
 
         $currentValues = $this.Get().ToHashtable()
+        $boundParameters = $this.GetBoundParameters()
+        $propertyNames = @(
+            'Title'
+            'Description'
+            'LogoUrl'
+            'RequiresJoinApproval'
+            'SiteDesignId'
+            'EnablePermissionsSync'
+            'HideNameInNavigation'
+        )
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the SharePoint Online Hub Site with Url {$($this.Url)}"
             Write-Verbose -Message 'Configuring site collection as Hub Site'
             Register-PnPHubSite -Site $site.Url | Out-Null
 
@@ -214,29 +251,17 @@ class SPOHubSite : M365DSCResourceBase
                 Identity = $site.Url
             }
 
-            if ($this.GetBoundParameters().ContainsKey('Title') -eq $true)
+            foreach ($propertyName in $propertyNames)
             {
-                $params.Title = $this.Title
+                if ($boundParameters.ContainsKey($propertyName))
+                {
+                    $params.$propertyName = $this.$propertyName
+                }
             }
 
-            if ($this.GetBoundParameters().ContainsKey('Description') -eq $true)
+            if (-not [System.String]::IsNullOrEmpty($this.ParentHubSiteUrl))
             {
-                $params.Description = $this.Description
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('LogoUrl') -eq $true)
-            {
-                $params.LogoUrl = $this.LogoUrl
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('RequiresJoinApproval') -eq $true)
-            {
-                $params.RequiresJoinApproval = $this.RequiresJoinApproval
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('SiteDesignId') -eq $true)
-            {
-                $params.SiteDesignId = $this.SiteDesignId
+                $params.ParentHubSiteId = (Get-PnPHubSite -Identity $this.ParentHubSiteUrl -ErrorAction Stop).ID
             }
 
             if ($params.Count -ne 1)
@@ -248,63 +273,34 @@ class SPOHubSite : M365DSCResourceBase
             if ($this.GetBoundParameters().ContainsKey('AllowedToJoin') -eq $true)
             {
                 $groups = Get-MgGroup -All
-                $regex = "^[a-zA-Z0-9.!£#$%&'^_`{}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
-
-                Write-Verbose -Message 'Validating AllowedToJoin principals'
-                foreach ($principal in $this.AllowedToJoin)
-                {
-                    Write-Verbose -Message "Processing $principal"
-                    if ($principal -notmatch $regex)
-                    {
-                        $group = $groups | Where-Object -FilterScript {
-                            $_.DisplayName -eq $principal
-                        }
-
-                        if ($group.Count -ne 1)
-                        {
-                            throw "Error for principal $principal. Number of occurences: $($group.Count)"
-                        }
-                    }
-                }
+                $this.AssertPrincipals($groups)
                 Grant-PnPHubSiteRights -Identity $site.Url `
                     -Principals $this.AllowedToJoin | Out-Null
             }
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message 'Updating Hub Site settings'
+            Write-Verbose -Message "Updating the SharePoint Online Hub Site with Url {$($this.Url)}"
             $params = @{
                 Identity = $site.Url
             }
 
-            if ($this.GetBoundParameters().ContainsKey('Title') -eq $true -and
-                $currentValues.Title -ne $this.Title)
+            foreach ($propertyName in $propertyNames)
             {
-                $params.Title = $this.Title
+                if ($boundParameters.ContainsKey($propertyName) -and $currentValues.$propertyName -ne $this.$propertyName)
+                {
+                    $params.$propertyName = $this.$propertyName
+                }
             }
 
-            if ($this.GetBoundParameters().ContainsKey('Description') -eq $true -and
-                $currentValues.Description -ne $this.Description)
+            if ($this.GetBoundParameters().ContainsKey('ParentHubSiteUrl') -eq $true -and
+                $currentValues.ParentHubSiteUrl -ne $this.ParentHubSiteUrl)
             {
-                $params.Description = $this.Description
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('LogoUrl') -eq $true -and
-                $currentValues.LogoUrl -ne $this.LogoUrl)
-            {
-                $params.LogoUrl = $this.LogoUrl
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('RequiresJoinApproval') -eq $true -and
-                $currentValues.RequiresJoinApproval -ne $this.RequiresJoinApproval)
-            {
-                $params.RequiresJoinApproval = $this.RequiresJoinApproval
-            }
-
-            if ($this.GetBoundParameters().ContainsKey('SiteDesignId') -eq $true -and
-                $currentValues.SiteDesignId -ne $this.SiteDesignId)
-            {
-                $params.SiteDesignId = $this.SiteDesignId
+                $params.ParentHubSiteId = [System.Guid]::Empty
+                if (-not [System.String]::IsNullOrEmpty($this.ParentHubSiteUrl))
+                {
+                    $params.ParentHubSiteId = (Get-PnPHubSite -Identity $this.ParentHubSiteUrl -ErrorAction Stop).ID
+                }
             }
 
             if ($params.Count -ne 1)
@@ -327,29 +323,13 @@ class SPOHubSite : M365DSCResourceBase
                 if ($null -ne $differences)
                 {
                     $groups = Get-MgGroup -All
-                    $regex = "^[a-zA-Z0-9.!£#$%&'^_`{}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
 
                     Write-Verbose -Message 'Updating Hub Site permissions'
                     foreach ($item in $differences)
                     {
                         if ($item.SideIndicator -eq '<=')
                         {
-                            Write-Verbose -Message 'Validating AllowedToJoin principals'
-                            foreach ($principal in $this.AllowedToJoin)
-                            {
-                                Write-Verbose -Message "Processing $principal"
-                                if ($principal -notmatch $regex)
-                                {
-                                    $group = $groups | Where-Object -FilterScript {
-                                        $_.DisplayName -eq $principal
-                                    }
-
-                                    if ($group.Count -ne 1)
-                                    {
-                                        throw "Error for principal $principal. Number of occurences: $($group.Count)"
-                                    }
-                                }
-                            }
+                            $this.AssertPrincipals($groups)
                             Grant-PnPHubSiteRights -Identity $site.Url `
                                 -Principals $item.InputObject | Out-Null
                         }
@@ -436,6 +416,10 @@ class SPOHubSite : M365DSCResourceBase
 
                 $this.ExportedInstance = $hub
                 $Results = $this.GetForExport($Params)
+                if ([System.String]::IsNullOrEmpty($Results.ParentHubSiteUrl))
+                {
+                    $Results.Remove('ParentHubSiteUrl') | Out-Null
+                }
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
@@ -462,6 +446,27 @@ class SPOHubSite : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    # Throws if a group in AllowedToJoin does not exist or is not unique.
+    hidden [void] AssertPrincipals([System.Object[]] $Groups)
+    {
+        $regex = "^[a-zA-Z0-9.!£#$%&'^_`{}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
+
+        Write-Verbose -Message 'Validating AllowedToJoin principals'
+        foreach ($principal in $this.AllowedToJoin)
+        {
+            Write-Verbose -Message "Processing $principal"
+            if ($principal -notmatch $regex)
+            {
+                $group = $Groups | Where-Object -Property DisplayName -EQ $principal
+
+                if ($group.Count -ne 1)
+                {
+                    throw "Error for principal $principal. Number of occurences: $($group.Count)"
+                }
+            }
         }
     }
 }

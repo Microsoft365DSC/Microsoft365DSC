@@ -156,15 +156,14 @@ function Get-M365DSCFakeValue
             $drifted = $false
             foreach ($member in $PropertyModel.Members)
             {
-                $memberValue = Get-M365DSCFakeValue -PropertyModel $member
+                $memberValue = $member.FakeValue
 
                 # Drift exactly one scalar leaf so the drift stays observable and minimal.
                 if ($Drift -and -not $drifted -and -not $member.IsComplex)
                 {
-                    $driftCandidate = Get-M365DSCFakeValue -PropertyModel $member -Drift
-                    if ($null -ne $driftCandidate)
+                    if ($null -ne $member.DriftValue)
                     {
-                        $memberValue = $driftCandidate
+                        $memberValue = $member.DriftValue
                         $drifted = $true
                     }
                 }

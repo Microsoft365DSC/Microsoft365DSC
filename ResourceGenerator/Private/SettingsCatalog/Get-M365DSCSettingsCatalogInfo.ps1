@@ -97,28 +97,14 @@ function Get-M365DSCSettingsCatalogInfo
         $properties = @($properties | Where-Object -FilterScript { $_.Name -notin @('Platforms', 'Technologies') })
     }
 
-    # Duplicate names can surface when several setting templates expose the same child; keep the first.
-    $seenNames = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    $uniqueProperties = @()
-    foreach ($property in $properties)
-    {
-        if ($seenNames.Add($property.Name))
-        {
-            $uniqueProperties += $property
-        }
-        else
-        {
-            Write-Warning -Message "Duplicate settings catalog property '$($property.Name)' skipped; review the template."
-        }
-    }
-
     return @{
         TemplateId                    = $TemplateId
         DisplayName                   = $template.DisplayName
         Platforms                     = [System.String] $template.Platforms
         Technologies                  = [System.String] $template.Technologies
-        ContainsDeviceAndUserSettings = $containsDeviceAndUserSettings
-        Properties                    = $uniqueProperties
+        ContainsDeviceAndUserSettings = $buckets.Count -gt 1
+        RequiresAllSettingDefinitions = Test-M365DSCAllSettingDefinitionsRequired -Buckets $buckets
+        Properties                    = $properties
     }
 }
 
@@ -207,6 +193,48 @@ function Get-M365DSCSettingsCatalogTemplateBucket
 
 <#
 .SYNOPSIS
+    Tests whether the name of a setting depends on the other settings of the policy template.
+
+.DESCRIPTION
+    A policy only returns the definitions of the settings it contains. When two setting templates
+    share a setting name, the prefix that tells them apart is missing in a policy with only one
+    of them, unless all definitions of the policy template are passed to the export.
+
+.PARAMETER Buckets
+    Specifies the buckets from Get-M365DSCSettingsCatalogTemplateBucket.
+#>
+function Test-M365DSCAllSettingDefinitionsRequired
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param
+    (
+        [Parameter()]
+        [System.Array]
+        $Buckets = @()
+    )
+
+    foreach ($bucket in $Buckets)
+    {
+        foreach ($template in $bucket.Templates)
+        {
+            foreach ($definition in $template.SettingDefinitions)
+            {
+                $nameInPolicy = Get-SettingsCatalogSettingName -SettingDefinition $definition -AllSettingDefinitions $template.SettingDefinitions
+                $nameInTemplate = Get-SettingsCatalogSettingName -SettingDefinition $definition -AllSettingDefinitions $bucket.Definitions
+                if ($nameInPolicy -ne $nameInTemplate)
+                {
+                    return $true
+                }
+            }
+        }
+    }
+
+    return $false
+}
+
+<#
+.SYNOPSIS
     Parses one group of setting templates into property models.
 #>
 function Get-M365DSCSettingsCatalogGroupPropertyModel
@@ -242,5 +270,20 @@ function Get-M365DSCSettingsCatalogGroupPropertyModel
         $models += ConvertTo-M365DSCSettingsCatalogPropertyModel -TemplateSetting $templateSetting
     }
 
-    return $models
+    # A setting that depends on several settings is returned once for each of them.
+    $seenNames = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $uniqueModels = @()
+    foreach ($model in $models)
+    {
+        if ($seenNames.Add($model.Name))
+        {
+            $uniqueModels += $model
+        }
+        else
+        {
+            Write-Warning -Message "Duplicate settings catalog property '$($model.Name)' skipped; review the template."
+        }
+    }
+
+    return $uniqueModels
 }

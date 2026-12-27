@@ -41,6 +41,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         name = "1e5b9e50-a1ea-581e-fb3a-xxxxxxxxx:6487d5cf-0a7b-42e6-9549-xxxxxxx_2019-05-31"
                         properties = @{
                             displayName = "MyBillingAccount"
+                            agreementType = "EnterpriseAgreement"
                         }
                     }
                 }
@@ -49,20 +50,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Invoke-AzRestMethod -MockWith {
                 return @{
                     Content = ConvertTo-Json @{
-                        value = @(
-                            @{
-                                name = "default"
-                                id   = "12345-12345-12345-12345-12345"
-                                properties = @{
-                                    enterpriseAgreementPolicies = @{
-                                        authenticationType = "OrganizationalAccountOnly"
-                                    }
-                                    marketplacePurchases = "AllAllowed"
-                                    reservationPurchases = "Allowed"
-                                    savingsPlanPurchases = "NotAllowed"
-                                }
+                        name = "default"
+                        id   = "12345-12345-12345-12345-12345"
+                        properties = @{
+                            enterpriseAgreementPolicies = @{
+                                authenticationType = "OrganizationalAccountOnly"
                             }
-                        )
+                            marketplacePurchases = "AllAllowed"
+                            reservationPurchases = "Allowed"
+                            savingsPlanPurchases = "NotAllowed"
+                        }
                     } -Depth 10 -Compress
                 }
             }
@@ -124,6 +121,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AzureBillingAccountPolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1
+
+                Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
+                    return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AzureBillingAccountPolicy' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AzureBillingAccountPolicy' -Property $testParams).Get() } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
             }
         }
 

@@ -39,6 +39,7 @@ function New-M365DSCClassModuleFile
     $tokens = @{
         ResourceName               = $ResourceModel.ResourceName
         ResourceDescription        = $ResourceModel.ResourceDescription
+        BaseClassName              = 'M365DSCResourceBase'
         PrimaryKey                 = $ResourceModel.PrimaryKey
         Workload                   = Get-M365DSCConnectionWorkload -Workload $ResourceModel.Workload
         HasEnsure                  = -not $ResourceModel.IsSingleInstance
@@ -53,13 +54,18 @@ function New-M365DSCClassModuleFile
         RemoveInvocationBlock      = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'Remove'
         ExportGetAllBlock          = New-M365DSCExportGetAllBlock -ResourceModel $ResourceModel
         ExportParameterBlock       = New-M365DSCExportParameterBlock -ResourceModel $ResourceModel
-        ExportComplexToStringBlock = New-M365DSCExportComplexToStringBlock -ResourceModel $ResourceModel
+        ExportComplexToStringBlock = ''
         ExportedInstanceLabel      = $ResourceModel.PrimaryKey
         ExportedInstanceCondition  = "-not `$this.ExportedInstance -or `$this.ExportedInstance.$($ResourceModel.PrimaryKey) -ne `$this.$($ResourceModel.PrimaryKey)"
         AssignmentsGetBlock        = New-M365DSCAssignmentsGetBlock -ResourceModel $ResourceModel
         CompareParametersBlock     = New-M365DSCCompareParametersBlock -ResourceModel $ResourceModel
         NoEscapeArgument           = ''
         CimInstanceClassBlock      = ($cimClassBlocks -join "`r`n`r`n")
+    }
+
+    if ($ResourceModel.ResourceName -like 'Intune*')
+    {
+        $tokens.BaseClassName = 'M365DSCIntuneResourceBase'
     }
 
     if ($null -ne $ResourceModel.AlternativeKey)
@@ -88,11 +94,11 @@ function New-M365DSCClassModuleFile
         $tokens.ExportedInstanceCondition = "-not `$this.ExportedInstance -or `$this.ExportedInstance.Identity.Replace('$($cmdlets.IdentityPrefix)', '') -ne `$this.Identity"
     }
 
-    $complexPropertyNames = @($ResourceModel.SchemaProperties | Where-Object { $_.IsComplex }).Name
-    if ($complexPropertyNames.Count -gt 0)
+    $complexProperties = @($ResourceModel.SchemaProperties | Where-Object -Property IsComplex)
+    if ($complexProperties.Count -gt 0)
     {
-        $quotedNames = "'" + ($complexPropertyNames -join "', '") + "'"
-        $tokens.NoEscapeArgument = " ```r`n                    -NoEscape @($quotedNames)"
+        $tokens.ExportComplexToStringBlock = "                `$complexProperties = `$this.ConvertComplexProperties(`$Results)`r`n"
+        $tokens.NoEscapeArgument = " ```r`n                    -NoEscape `$complexProperties"
     }
 
     $templatePath = Join-Path -Path $PSScriptRoot -ChildPath '..\..\Templates\ClassResource.Template.psm1'
@@ -213,12 +219,14 @@ function New-M365DSCGetInstanceBlock
     if ($ResourceModel.IsSingleInstance)
     {
         $singletonArguments = ''
+        $errorAction = 'SilentlyContinue'
         if (-not [System.String]::IsNullOrEmpty($cmdlets.SingletonId))
         {
             $singletonArguments = ' ' + (Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters)
+            $errorAction = 'Stop'
         }
 
-        return "$indent`$$VariableName = $getCmdlet$singletonArguments -ErrorAction SilentlyContinue"
+        return "$indent`$$VariableName = $getCmdlet$singletonArguments -ErrorAction $errorAction"
     }
 
     $keyArguments = Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters
@@ -785,47 +793,6 @@ function New-M365DSCExportParameterBlock
     {
         $padding = ' ' * ($longestName - $entryName.Length)
         $null = $builder.AppendLine("$indent$entryName$padding = $($entries[$entryName])")
-    }
-
-    return $builder.ToString().TrimEnd()
-}
-
-<#
-.SYNOPSIS
-    Renders the complex-property to string conversions inside the Export() loop.
-#>
-function New-M365DSCExportComplexToStringBlock
-{
-    [CmdletBinding()]
-    [OutputType([System.String])]
-    param
-    (
-        [Parameter(Mandatory = $true)]
-        [System.Object]
-        $ResourceModel
-    )
-
-    $indent = ' ' * 16
-    $builder = [System.Text.StringBuilder]::new()
-
-    foreach ($property in ($ResourceModel.SchemaProperties | Where-Object { $_.IsComplex }))
-    {
-        $name = $property.Name
-        $null = $builder.AppendLine("${indent}if (`$null -ne `$Results.$name)")
-        $null = $builder.AppendLine("$indent{")
-        $null = $builder.AppendLine("$indent    `$complexTypeStringResult = Get-M365DSCDRGComplexTypeToString ``")
-        $null = $builder.AppendLine("$indent        -ComplexObject `$Results.$name ``")
-        $null = $builder.AppendLine("$indent        -CIMInstanceName '$($property.CimClassName)'")
-        $null = $builder.AppendLine("$indent    if (-not [System.String]::IsNullOrWhiteSpace(`$complexTypeStringResult))")
-        $null = $builder.AppendLine("$indent    {")
-        $null = $builder.AppendLine("$indent        `$Results.$name = `$complexTypeStringResult")
-        $null = $builder.AppendLine("$indent    }")
-        $null = $builder.AppendLine("$indent    else")
-        $null = $builder.AppendLine("$indent    {")
-        $null = $builder.AppendLine("$indent        `$Results.Remove('$name') | Out-Null")
-        $null = $builder.AppendLine("$indent    }")
-        $null = $builder.AppendLine("$indent}")
-        $null = $builder.AppendLine('')
     }
 
     return $builder.ToString().TrimEnd()

@@ -89,7 +89,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Teams Online Schedule {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Teams Online Schedule with Name {$($this.Name)}"
 
         try
         {
@@ -113,11 +113,11 @@ class TeamsOnlineSchedule : M365DSCResourceBase
 
             if ($null -eq $schedule)
             {
-                Write-Verbose -Message "No Teams Online Schedule with Name {$($this.Name)} was found"
+                Write-Verbose -Message "Could not find the Teams Online Schedule with Name {$($this.Name)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams Online Schedule with Name {$($this.Name)}"
+            Write-Verbose -Message "Found the Teams Online Schedule with Name {$($this.Name)}"
 
             $result = @{
                 Name   = $schedule.Name
@@ -174,7 +174,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Teams Online Schedule {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Teams Online Schedule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
 
@@ -187,7 +187,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Teams Online Schedule {$($this.Name)}"
+                Write-Verbose -Message "Creating the Teams Online Schedule with Name {$($this.Name)}"
 
                 $createParameters = @{
                     Name = $this.Name
@@ -226,7 +226,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Teams Online Schedule {$($this.Name)}"
+                Write-Verbose -Message "Updating the Teams Online Schedule with Name {$($this.Name)}"
 
                 if ($boundParameters.ContainsKey('Type') -and $this.Type -ne $currentInstance.Type)
                 {
@@ -276,7 +276,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Teams Online Schedule {$($this.Name)}"
+                Write-Verbose -Message "Removing the Teams Online Schedule with Name {$($this.Name)}"
 
                 $schedule = [TeamsOnlineSchedule]::GetScheduleInstance($this.Name)
                 Remove-CsOnlineSchedule -Id $schedule.Id | Out-Null

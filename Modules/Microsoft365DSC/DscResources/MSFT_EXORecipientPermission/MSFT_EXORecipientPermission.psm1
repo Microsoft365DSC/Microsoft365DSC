@@ -61,7 +61,7 @@ class EXORecipientPermission : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Office 365 Recipient permission $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Recipient Permission with Identity {$($this.Identity)} and Trustee {$($this.Trustee)}"
 
         try
         {
@@ -81,7 +81,7 @@ class EXORecipientPermission : M365DSCResourceBase
 
                 if ($null -eq $recipientPermission)
                 {
-                    Write-Verbose -Message "The specified Recipient Permission doesn't exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Recipient Permission with Identity {$($this.Identity)} and Trustee {$($this.Trustee)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -90,7 +90,7 @@ class EXORecipientPermission : M365DSCResourceBase
                 $recipientPermission = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Recipient Permission for Identity {$($this.Identity)}, Trustee {$($this.Trustee)} and AccessRights {$($this.AccessRights)}"
+            Write-Verbose -Message "Found the Exchange Online Recipient Permission with Identity {$($this.Identity)} and Trustee {$($this.Trustee)}"
 
             [Array]$trusteeValues = $recipientPermission.Trustee
 
@@ -120,7 +120,7 @@ class EXORecipientPermission : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Mail Contact configuration for $Name"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Recipient Permission with Identity {$($this.Identity)} and Trustee {$($this.Trustee)}"
 
         $currentState = $this.Get().ToHashtable()
 
@@ -134,19 +134,19 @@ class EXORecipientPermission : M365DSCResourceBase
         # Receipient Permission doesn't exist but it should
         if ($this.Ensure -eq 'Present' -and $currentState.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "The Recipient Permission for '$($this.Trustee)' with Access Rights '$($this.AccessRights -join ', ')' on mailbox '$($this.Identity)' does not exist but it should. Adding it."
+            Write-Verbose -Message "Creating the Exchange Online Recipient Permission with Identity {$($this.Identity)} and Trustee {$($this.Trustee)}"
             Add-RecipientPermission @parameters -Confirm:$false
         }
         # Receipient Permission exists but shouldn't
         elseif ($this.Ensure -eq 'Absent' -and $currentState.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Recipient Permission for '$($this.Trustee)' with Access Rights '$($currentState.AccessRights -join ', ')' on mailbox '$($this.Identity)' exists but shouldn't. Removing it."
+            Write-Verbose -Message "Removing the Exchange Online Recipient Permission with Identity {$($this.Identity)} and Trustee {$($this.Trustee)}"
             $parameters.AccessRights = $currentState.AccessRights
             Remove-RecipientPermission @parameters -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $currentState.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Recipient Permission for '$($this.Trustee)' with Access Rights '$($this.AccessRights -join ', ')' on mailbox '$($this.Identity)' exists."
+            Write-Verbose -Message "Updating the Exchange Online Recipient Permission with Identity {$($this.Identity)} and Trustee {$($this.Trustee)}"
             Remove-RecipientPermission @parameters -Confirm:$false
             Add-RecipientPermission @parameters -Confirm:$false
         }

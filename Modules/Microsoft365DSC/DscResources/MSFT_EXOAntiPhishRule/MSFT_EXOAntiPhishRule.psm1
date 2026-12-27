@@ -93,7 +93,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of AntiPhishRule for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Anti Phish Rule with Identity {$($this.Identity)}"
 
         try
         {
@@ -111,7 +111,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
                 $AntiPhishRule = Get-AntiPhishRule -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $AntiPhishRule)
                 {
-                    Write-Verbose -Message "AntiPhishRule $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Anti Phish Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -120,7 +120,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
                 $AntiPhishRule = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found AntiPhishRule $($this.Identity)"
+            Write-Verbose -Message "Found the Exchange Online Anti Phish Rule with Identity {$($this.Identity)}"
             $result = @{
                 Identity                  = $this.Identity
                 AntiPhishPolicy           = $AntiPhishRule.AntiPhishPolicy
@@ -160,7 +160,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of AntiPhishRule for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Anti Phish Rule with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -180,7 +180,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
 
             [EXOAntiPhishRule]::WaitForAntiPhishPolicy($this.Identity, $this.AntiPhishPolicy)
 
-            Write-Verbose -Message "Creating AntiPhishRule {$($this.Identity)}"
+            Write-Verbose -Message "Creating the Exchange Online Anti Phish Rule with Identity {$($this.Identity)}"
             New-AntiPhishRule @createParameters
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
@@ -199,7 +199,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
                 $updateParameters.Remove('AntiPhishPolicy') | Out-Null
             }
 
-            Write-Verbose -Message "Updating AntiPhishRule {$($this.Identity)}."
+            Write-Verbose -Message "Updating the Exchange Online Anti Phish Rule with Identity {$($this.Identity)}"
             Set-AntiPhishRule @updateParameters
 
             if ($null -ne $this.Enabled -and $this.Enabled -ne $CurrentValues.Enabled)
@@ -216,7 +216,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
         }
         if ($this.Ensure -eq 'Absent' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing AntiPhishRule [$($this.Identity)]"
+            Write-Verbose -Message "Removing the Exchange Online Anti Phish Rule with Identity {$($this.Identity)}"
             Remove-AntiPhishRule -Identity $this.Identity -Confirm:$false
         }
     }

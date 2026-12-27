@@ -38,6 +38,11 @@ class EXOOutboundConnector : M365DSCResourceBase
     [System.String[]] $SmartHosts
 
     [DscProperty()]
+    [System.ComponentModel.Description('The SmtpDaneMode parameter provides admin control over outbound SMTP DNS-based Authentication of Named Entities (DANE) validation for email sent over the outbound connector. Organizations can choose how strictly to enforce SMTP DANE when sending mail to external domains. The default value is Opportunistic.')]
+    [ValidateSet('Opportunistic', 'Mandatory', 'None')]
+    [System.String] $SmtpDaneMode
+
+    [DscProperty()]
     [System.ComponentModel.Description('The TlsDomain parameter specifies the domain name that the Outbound connector uses to verify the FQDN of the target certificate when establishing a TLS secured connection. This parameter is only used if the TlsSettings parameter is set to DomainValidation. Valid input for the TlsDomain parameter is an SMTP domain. You can use a wildcard character to specify all subdomains of a specified domain, as shown in the following example: *.contoso.com. However, you can''t embed a wildcard character, as shown in the following example: domain.*.contoso.com')]
     [System.String] $TlsDomain
 
@@ -49,6 +54,11 @@ class EXOOutboundConnector : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The IsTransportRuleScoped parameter specifies whether the Outbound connector is associated with a transport rule (also known as a mail flow rule).')]
     [System.Nullable[System.Boolean]] $IsTransportRuleScoped
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The MtaStsMode parameter provides admin control over outbound MTA Strict Transport Security (MTA-STS) validation for email sent over the outbound connector. Organizations can choose how strictly to enforce MTA-STS when sending mail to external domains. The default value is Opportunistic.')]
+    [ValidateSet('Opportunistic', 'None')]
+    [System.String] $MtaStsMode
 
     [DscProperty()]
     [System.ComponentModel.Description('The RouteAllMessagesViaOnPremises parameter specifies that all messages serviced by this connector are first routed through the on-premises messaging system (Centralized mailrouting).')]
@@ -120,7 +130,7 @@ class EXOOutboundConnector : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of OutBoundConnector for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
 
         try
         {
@@ -138,7 +148,7 @@ class EXOOutboundConnector : M365DSCResourceBase
                 $OutBoundConnector = Get-OutBoundConnector -Identity $this.Identity -IncludeTestModeConnectors:$true -ErrorAction SilentlyContinue
                 if ($null -eq $OutBoundConnector)
                 {
-                    Write-Verbose -Message "OutBoundConnector $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -147,7 +157,7 @@ class EXOOutboundConnector : M365DSCResourceBase
                 $OutBoundConnector = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "OutBoundConnector with Identity $($OutBoundConnector.Identity) found"
+            Write-Verbose -Message "Found the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
 
             $ConnectorSourceValue = $OutBoundConnector.ConnectorSource
             if ($ConnectorSourceValue -eq 'AdminUI' -or `
@@ -165,10 +175,12 @@ class EXOOutboundConnector : M365DSCResourceBase
                 ConnectorType                 = $OutBoundConnector.ConnectorType
                 Enabled                       = $OutBoundConnector.Enabled
                 IsTransportRuleScoped         = $OutBoundConnector.IsTransportRuleScoped
+                MtaStsMode                    = $OutBoundConnector.MtaStsMode
                 RecipientDomains              = $OutBoundConnector.RecipientDomains
                 RouteAllMessagesViaOnPremises = $OutBoundConnector.RouteAllMessagesViaOnPremises
                 SenderRewritingEnabled        = $OutBoundConnector.SenderRewritingEnabled
                 SmartHosts                    = $OutBoundConnector.SmartHosts
+                SmtpDaneMode                  = $OutBoundConnector.SmtpDaneMode
                 TestMode                      = $OutBoundConnector.TestMode
                 TlsDomain                     = $OutBoundConnector.TlsDomain
                 TlsSettings                   = $OutBoundConnector.TlsSettings
@@ -199,7 +211,7 @@ class EXOOutboundConnector : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message "Setting configuration of OutBoundConnector for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')
 

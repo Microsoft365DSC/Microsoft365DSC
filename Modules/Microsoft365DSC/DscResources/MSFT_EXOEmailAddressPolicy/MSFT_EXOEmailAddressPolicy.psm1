@@ -70,7 +70,7 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Email Address Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Email Address Policy with Name {$($this.Name)}"
 
         try
         {
@@ -88,7 +88,7 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
                 $EmailAddressPolicy = Get-EmailAddressPolicy -Identity $this.Name -ErrorAction SilentlyContinue
                 if ($null -eq $EmailAddressPolicy)
                 {
-                    Write-Verbose -Message "Email Address Policy $($this.Name) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online Email Address Policy with Name {$($this.Name)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -97,7 +97,7 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
                 $EmailAddressPolicy = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "Found Email Address Policy $($this.Name)"
+            Write-Verbose -Message "Found the Exchange Online Email Address Policy with Name {$($this.Name)}"
 
             $result = @{
                 Name                              = $EmailAddressPolicy.Name
@@ -126,7 +126,7 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting Email Address Policy configuration for $($this.Name)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Email Address Policy with Name {$($this.Name)}"
 
         $currentEmailAddressPolicyConfig = $this.Get().ToHashtable()
 
@@ -166,7 +166,7 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
         # CASE: Email Address Policy doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentEmailAddressPolicyConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Email Address Policy '$($this.Name)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online Email Address Policy with Name {$($this.Name)}"
             # Create Email Address Policy
             New-EmailAddressPolicy @NewEmailAddressPolicyParams
 
@@ -174,13 +174,13 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
         # CASE: Email Address Policy exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentEmailAddressPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Email Address Policy '$($this.Name)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online Email Address Policy with Name {$($this.Name)}"
             Remove-EmailAddressPolicy -Identity $this.Name -Confirm:$false
         }
         # CASE: Email Address Policy exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentEmailAddressPolicyConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Email Address Policy '$($this.Name)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online Email Address Policy with Name {$($this.Name)}"
 
             $managedByFilterChanged = $this.GetBoundParameters().ContainsKey('ManagedByFilter') -and [System.String]$this.ManagedByFilter -ne [System.String]$currentEmailAddressPolicyConfig.ManagedByFilter
             if ($managedByFilterChanged -and $this.Name -ne 'Default Policy')

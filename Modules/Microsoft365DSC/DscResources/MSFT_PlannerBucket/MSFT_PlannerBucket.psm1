@@ -67,42 +67,48 @@ class PlannerBucket : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Planner Bucket {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
 
         try
         {
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $null = $this.Connect('MicrosoftGraph')
-
-            $nullReturn = $this.GetBoundParameters()
-            $nullReturn.Ensure = 'Absent'
-
-            if (-not [System.String]::IsNullOrEmpty($this.Id))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
             {
-                [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Id -eq $this.Id }
+                $null = $this.Connect('MicrosoftGraph')
+
+                Confirm-M365DSCDependencies
+
+                $this.AddTelemetry('Get')
+
+                $nullReturn = $this.GetBoundParameters()
+                $nullReturn.Ensure = 'Absent'
+
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
+                {
+                    [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Id -eq $this.Id }
+                }
+                else
+                {
+                    [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Name -eq $this.Name }
+
+                    if ($bucket.Length -gt 1)
+                    {
+                        throw ("Multiple Buckets with Name {$($this.Name)} were found for Plan with ID {$($this.PlanID)}." + `
+                                ' Please use the Id property to identify the exact bucket.')
+                    }
+                }
+
+                if ($null -eq $bucket)
+                {
+                    Write-Verbose -Message "Could not find the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
+                    return $this.AsResult($nullReturn)
+                }
             }
             else
             {
-                [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Name -eq $this.Name }
-
-                if ($bucket.Length -gt 1)
-                {
-                    throw ("Multiple Buckets with Name {$($this.Name)} were found for Plan with ID {$($this.PlanID)}." + `
-                            ' Please use the Id property to identify the exact bucket.')
-                }
+                [Array]$bucket = $this.ExportedInstance
             }
 
-            if ($null -eq $bucket)
-            {
-                return $this.AsResult($nullReturn)
-            }
-
+            Write-Verbose -Message "Found the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             $results = @{
                 Name   = $this.Name
                 PlanId = $this.PlanId
@@ -128,7 +134,7 @@ class PlannerBucket : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Planner Bucket {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
 
         Confirm-M365DSCDependencies
 
@@ -139,11 +145,12 @@ class PlannerBucket : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Planner Bucket {$($this.Name)} doesn't already exist. Creating it."
+            Write-Verbose -Message "Creating the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             New-MgPlannerBucket -Name $this.Name -PlanId $this.PlanId | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             Write-Verbose -Message ("Planner Bucket {$Bucket} already exists, but is not in the " + `
                     'Desired State. Updating it.')
             $SetParams.Remove('PlanId') | Out-Null
@@ -151,7 +158,7 @@ class PlannerBucket : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "This resource doesn't allow for removal of Planner Bucket."
+            Write-Verbose -Message "Removing the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             # TODO - Implement when available in the MSGraph PowerShell SDK
         }
     }
@@ -207,6 +214,7 @@ class PlannerBucket : M365DSCResourceBase
                                 PlanId = $plan.Id
                                 Id     = $bucket.Id
                             }
+                            $this.ExportedInstance = $bucket
                             $results = $this.GetForExport($params)
                             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                                 -ConnectionMode $ConnectionMode `

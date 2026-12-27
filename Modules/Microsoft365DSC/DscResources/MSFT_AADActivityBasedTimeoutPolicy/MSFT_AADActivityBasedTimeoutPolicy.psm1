@@ -71,7 +71,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Activity Based Timeout Policy '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -101,7 +101,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
+                    Write-Verbose -Message "Could not find the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -109,7 +109,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
             {
                 $getValue = $this.ExportedInstance
             }
-            Write-Verbose -Message "An Azure AD Activity Based Timeout Policy with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)} was found."
+            Write-Verbose -Message "Found the Entra ID Activity Based Timeout Policy with Id {$($getValue.Id)} and DisplayName {$($this.DisplayName)}"
 
             #Azure portal timeout
             $timeout = $getValue.Definition | ConvertFrom-Json
@@ -144,7 +144,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Activity Based Timeout Policy '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -153,112 +153,51 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
 
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-        $AzurePortalTimeOutexist = $false
-        $DefaultTimeOutexistst = $false
-        if ($boundParameters.ContainsKey('AzurePortalTimeOut') `
-                -and $null -ne $boundParameters.AzurePortalTimeOut `
-                -and -not [System.String]::IsNullOrEmpty($boundParameters.AzurePortalTimeOut))
+        $applicationPolicies = @()
+        if (-not [System.String]::IsNullOrEmpty($boundParameters.AzurePortalTimeOut))
         {
-            $AzurePortalTimeOutexist = $true
+            $applicationPolicies += @{
+                ApplicationId         = 'c44b4083-3bb0-49c1-b47d-974e53cbdf3c'
+                WebSessionIdleTimeout = "$($this.AzurePortalTimeOut)"
+            }
         }
-        if ($boundParameters.ContainsKey('DefaultTimeOut') `
-                -and $null -ne $boundParameters.DefaultTimeOut `
-                -and -not [System.String]::IsNullOrEmpty($boundParameters.DefaultTimeOut))
+        if (-not [System.String]::IsNullOrEmpty($boundParameters.DefaultTimeOut))
         {
-            $DefaultTimeOutexistst = $true
+            $applicationPolicies += @{
+                ApplicationId         = 'default'
+                WebSessionIdleTimeout = "$($this.DefaultTimeOut)"
+            }
         }
-        $ApplicationPolicies = @()
+        if ($this.Ensure -eq 'Present' -and $applicationPolicies.Count -eq 0)
+        {
+            throw 'At least one of the parameters AzurePortalTimeOut or DefaultTimeOut must be specified'
+        }
+
+        $policy = @{
+            ActivityBasedTimeoutPolicy = @{
+                Version             = 1
+                ApplicationPolicies = $applicationPolicies
+            }
+        }
+        $params = @{
+            definition            = @(ConvertTo-Json $policy -Depth 10 -Compress)
+            displayName           = $this.DisplayName
+            isOrganizationDefault = $true
+        }
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
-            if ($AzurePortalTimeOutexist)
-            {
-                $ApplicationPolicies += @{
-                    ApplicationId         = 'c44b4083-3bb0-49c1-b47d-974e53cbdf3c'
-                    WebSessionIdleTimeout = "$($this.AzurePortalTimeOut)"
-                }
-            }
-            if ($DefaultTimeOutexistst)
-            {
-                $ApplicationPolicies += @{
-                    ApplicationId         = 'default'
-                    WebSessionIdleTimeout = "$($this.DefaultTimeOut)"
-                }
-            }
-            if ($null -eq $ApplicationPolicies)
-            {
-                throw 'At least one of the parameters AzurePortalTimeOut or DefaultTimeOut must be specified'
-            }
-            elseif ($AzurePortalTimeOutexist -or $DefaultTimeOutexistst)
-            {
-                $policy = @{
-                    ActivityBasedTimeoutPolicy = @{
-                        Version             = 1
-                        ApplicationPolicies = @(
-                            $ApplicationPolicies
-                        )
-                    }
-                }
-
-                $json = $policy | ConvertTo-Json -Depth 10 -Compress
-                $params = @{
-                    definition            = @(
-                        "$json"
-                    )
-                    displayName           = $this.DisplayName
-                    isOrganizationDefault = $true
-                }
-
-                New-MgBetaPolicyActivityBasedTimeoutPolicy -BodyParameter $params
-            }
+            Write-Verbose -Message "Creating the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
+            New-MgBetaPolicyActivityBasedTimeoutPolicy -BodyParameter $params
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating an Azure AD Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
-            if ($AzurePortalTimeOutexist)
-            {
-                $ApplicationPolicies += @{
-                    ApplicationId         = 'c44b4083-3bb0-49c1-b47d-974e53cbdf3c'
-                    WebSessionIdleTimeout = "$($this.AzurePortalTimeOut)"
-                }
-            }
-            if ($DefaultTimeOutexistst)
-            {
-                $ApplicationPolicies += @{
-                    ApplicationId         = 'default'
-                    WebSessionIdleTimeout = "$($this.DefaultTimeOut)"
-                }
-            }
-            if ($null -eq $ApplicationPolicies)
-            {
-                throw 'At least one of the parameters AzurePortalTimeOut or DefaultTimeOut must be specified'
-            }
-            elseif ($AzurePortalTimeOutexist -or $DefaultTimeOutexistst)
-            {
-                $policy = @{
-                    ActivityBasedTimeoutPolicy = @{
-                        Version             = 1
-                        ApplicationPolicies = @(
-                            $ApplicationPolicies
-                        )
-                    }
-                }
-
-                $json = $policy | ConvertTo-Json -Depth 10 -Compress
-                $params = @{
-                    definition            = @(
-                        "$json"
-                    )
-                    displayName           = $this.DisplayName
-                    isOrganizationDefault = $true
-                }
-
-                Update-MgBetaPolicyActivityBasedTimeoutPolicy -ActivityBasedTimeoutPolicyId $currentInstance.Id -BodyParameter $params
-            }
+            Write-Verbose -Message "Updating the Entra ID Activity Based Timeout Policy with DisplayName {$($this.DisplayName)}"
+            Update-MgBetaPolicyActivityBasedTimeoutPolicy -ActivityBasedTimeoutPolicyId $currentInstance.Id -BodyParameter $params
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Activity Based Timeout Policy with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Activity Based Timeout Policy with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             Remove-MgBetaPolicyActivityBasedTimeoutPolicy -ActivityBasedTimeoutPolicyId $currentInstance.Id
         }
     }
@@ -306,12 +245,7 @@ class AADActivityBasedTimeoutPolicy : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
                 $params = @{
                     DisplayName = $config.displayName
                     Ensure      = 'Present'

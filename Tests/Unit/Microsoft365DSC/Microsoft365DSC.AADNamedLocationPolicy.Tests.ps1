@@ -272,9 +272,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            It 'Should return values from the get method' {
-                $result = (New-M365DSCResourceInstance -ResourceName 'AADNamedLocationPolicy' -Property $testParams).Get().ToHashtable()
-                $result.Ensure | Should -Be 'Absent'
+            It 'Should throw from the get method' {
+                { (New-M365DSCResourceInstance -ResourceName 'AADNamedLocationPolicy' -Property $testParams).Get() } | Should -Throw "More than one instance of a Named Location Policy with name {Company Network} was found. Please provide the ID parameter."
                 Should -Invoke -CommandName 'Get-MgBetaIdentityConditionalAccessNamedLocation' -Exactly 1
             }
 

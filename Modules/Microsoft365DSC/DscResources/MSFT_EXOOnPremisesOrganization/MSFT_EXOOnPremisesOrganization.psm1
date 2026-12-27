@@ -81,7 +81,7 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting On-premises Organization configuration for $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
 
         try
         {
@@ -99,7 +99,7 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
                 $OnPremisesOrganization = Get-OnPremisesOrganization -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $OnPremisesOrganization)
                 {
-                    Write-Verbose -Message "On-premises Organization $($this.Identity) does not exist."
+                    Write-Verbose -Message "Could not find the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -108,7 +108,7 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
                 $OnPremisesOrganization = $this.ExportedInstance
             }
 
-            Write-Verbose -Message "On-premises Organization with Identity $($OnPremisesOrganization.Identity) found"
+            Write-Verbose -Message "Found the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
 
             $result = @{
                 Identity                 = $OnPremisesOrganization.Identity
@@ -140,7 +140,7 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting On-premises Organization configuration for $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
 
         $currentOnPremisesOrganizationConfig = $this.Get().ToHashtable()
 
@@ -180,7 +180,7 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
         # CASE: On-premises Organization doesn't exist but should;
         if ($this.Ensure -eq 'Present' -and $currentOnPremisesOrganizationConfig.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "On-premises Organization '$($this.Identity)' does not exist but it should. Create and configure it."
+            Write-Verbose -Message "Creating the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
             # Create On-premises Organization
             New-OnPremisesOrganization @NewOnPremisesOrganizationParams
 
@@ -188,13 +188,13 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
         # CASE: On-premises Organization exists but it shouldn't;
         elseif ($this.Ensure -eq 'Absent' -and $currentOnPremisesOrganizationConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "On-premises Organization '$($this.Identity)' exists but it shouldn't. Remove it."
+            Write-Verbose -Message "Removing the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
             Remove-OnPremisesOrganization -Identity $this.Identity -Confirm:$false
         }
         # CASE: On-premises Organization exists and it should, but has different values than the desired ones
         elseif ($this.Ensure -eq 'Present' -and $currentOnPremisesOrganizationConfig.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "On-premises Organization '$($this.Identity)' already exists, but needs updating."
+            Write-Verbose -Message "Updating the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
             Write-Verbose -Message "Setting On-premises Organization $($this.Identity) with values: $(Convert-M365DscHashtableToString -Hashtable $SetOnPremisesOrganizationParams)"
             Set-OnPremisesOrganization @SetOnPremisesOrganizationParams
         }

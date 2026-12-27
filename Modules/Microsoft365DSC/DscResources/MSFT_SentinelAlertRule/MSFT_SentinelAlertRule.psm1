@@ -170,7 +170,7 @@ class SentinelAlertRule : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting Sentinel Alert Rule configuration for $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -194,15 +194,28 @@ class SentinelAlertRule : M365DSCResourceBase
 
             if (-not [System.String]::IsNullOrEmpty($this.Id))
             {
-                $instance = $this.GetAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $this.Id)
+                $instance = Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                    -ResourceGroupName $this.ResourceGroupName `
+                    -WorkspaceName $this.WorkspaceName `
+                    -TenantId $tenantIdValue `
+                    -Path "alertrules/$($this.Id)?api-version=2023-12-01-preview" `
+                    -Operation "Reading the alert rule {$($this.Id)}" `
+                    -Source $this.GetResourceName()
             }
             if ($null -eq $instance)
             {
-                $instances = $this.GetAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $null)
+                $instances = (Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                    -ResourceGroupName $this.ResourceGroupName `
+                    -WorkspaceName $this.WorkspaceName `
+                    -TenantId $tenantIdValue `
+                    -Path 'alertrules?api-version=2023-12-01-preview' `
+                    -Operation "Reading the alert rules of {$($this.WorkspaceName)}" `
+                    -Source $this.GetResourceName()).value
                 $instance = $instances | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
             }
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -258,9 +271,11 @@ class SentinelAlertRule : M365DSCResourceBase
             {
                 $info = $instance.properties.alertDetailsOverride
                 $AlertDetailsOverrideValue = @{
-                    alertDisplayNameFormat = $info.alertDisplayNameFormat
-                    alertDescriptionFormat = $info.alertDescriptionFormat
-                    alertDynamicProperties = @()
+                    alertDisplayNameFormat  = $info.alertDisplayNameFormat
+                    alertDescriptionFormat  = $info.alertDescriptionFormat
+                    alertSeverityColumnName = $info.alertSeverityColumnName
+                    alertTacticsColumnName  = $info.alertTacticsColumnName
+                    alertDynamicProperties  = @()
                 }
 
                 foreach ($propertyEntry in $info.alertDynamicProperties)
@@ -290,6 +305,7 @@ class SentinelAlertRule : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
             $results = @{
                 ProductFilter             = $instance.properties.ProductFilter
                 Enabled                   = $instance.properties.Enabled
@@ -335,14 +351,13 @@ class SentinelAlertRule : M365DSCResourceBase
 
     [void] Set()
     {
-        $AlertSeverity = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
 
-        Write-Verbose -Message "Setting Sentinel Alert Rule configuration for $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -356,211 +371,177 @@ class SentinelAlertRule : M365DSCResourceBase
             $tenantIdValue = $this.Credential.UserName.Split('@')[1]
         }
 
+        # Full rule needs to be replaced
+        $desired = $currentInstance.Clone()
+        foreach ($name in $this.GetBoundParameters().Keys)
+        {
+            $desired[$name] = $this.$name
+        }
+
         $instance = @{}
-        if ($this.Kind -eq 'Fusion')
+        if ($desired.Kind -eq 'Fusion')
         {
             $instance = @{
-                kind       = $this.Kind
+                kind       = $desired.Kind
                 properties = @{
-                    alertRuleTemplateName = $this.AlertRuleTemplateName
-                    enabled               = $this.Enabled
+                    alertRuleTemplateName = $desired.AlertRuleTemplateName
+                    enabled               = $desired.Enabled
                 }
             }
         }
-        elseif ($this.Kind -eq 'MicrosoftSecurityIncidentCreation')
+        elseif ($desired.Kind -eq 'MicrosoftSecurityIncidentCreation')
         {
             $instance = @{
-                kind       = $this.Kind
+                kind       = $desired.Kind
                 properties = @{
-                    displayName               = $this.DisplayName
-                    description               = $this.Description
-                    productFilter             = $this.ProductFilter
-                    displayNamesExcludeFilter = $this.DisplayNamesExcludeFilter
-                    displayNamesFilter        = $this.DisplayNamesFilter
-                    enabled                   = $this.Enabled
-                    severitiesFilter          = $AlertSeverity
+                    displayName               = $desired.DisplayName
+                    description               = $desired.Description
+                    productFilter             = $desired.ProductFilter
+                    displayNamesExcludeFilter = $desired.DisplayNamesExcludeFilter
+                    displayNamesFilter        = $desired.DisplayNamesFilter
+                    enabled                   = $desired.Enabled
+                    severitiesFilter          = $desired.SeveritiesFilter
                 }
             }
         }
-        elseif ($this.Kind -eq 'Scheduled')
+        elseif ($desired.Kind -in @('Scheduled', 'NRT'))
         {
-            $instance = @{
-                kind       = $this.Kind
-                properties = @{
-                    displayName               = $this.DisplayName
-                    enabled                   = $this.Enabled
-                    description               = $this.Description
-                    query                     = $this.Query
-                    queryFrequency            = $this.QueryFrequency
-                    queryPeriod               = $this.QueryPeriod
-                    severity                  = $this.Severity
-                    suppressionDuration       = $this.SuppressionDuration
-                    suppressionEnabled        = $this.SuppressionEnabled
-                    triggerOperator           = $this.TriggerOperator
-                    triggerThreshold          = $this.TriggerThreshold
-                    eventGroupingSettings     = @{
-                        aggregationKind = $this.EventGroupingSettings.aggregationKind
-                    }
-                    customDetails             = @{}
-                    alertDetailsOverride      = @{
-                        alertDisplayNameFormat = $this.AlertDetailsOverride.alertDisplayNameFormat
-                        alertDescriptionFormat = $this.AlertDetailsOverride.alertDescriptionFormat
-                        alertDynamicProperties = @()
-                    }
-                    entityMappings            = @()
-                    incidentConfiguration     = @{
-                        createIncident        = $this.IncidentConfiguration.createIncident
-                        groupingConfiguration = @{
-                            enabled              = $this.IncidentConfiguration.groupingConfiguration.enabled
-                            reopenClosedIncident = $this.IncidentConfiguration.groupingConfiguration.reopenClosedIncident
-                            lookbackDuration     = $this.IncidentConfiguration.groupingConfiguration.lookbackDuration
-                            matchingMethod       = $this.IncidentConfiguration.groupingConfiguration.matchingMethod
-                            groupByEntities      = $this.IncidentConfiguration.groupingConfiguration.groupByEntities
-                            groupByAlertDetails  = $this.IncidentConfiguration.groupingConfiguration.groupByAlertDetails
-                            groupByCustomDetails = $this.IncidentConfiguration.groupingConfiguration.groupByCustomDetails
-                        }
-                    }
-                    productFilter             = $this.ProductFilter
-                    displayNamesExcludeFilter = $this.DisplayNamesExcludeFilter
-                    displayNamesFilter        = $this.DisplayNamesFilter
-                    severitiesFilter          = $AlertSeverity
+            $properties = @{
+                displayName          = $desired.DisplayName
+                enabled              = $desired.Enabled
+                description          = $desired.Description
+                query                = $desired.Query
+                severity             = $desired.Severity
+                suppressionDuration  = $desired.SuppressionDuration
+                suppressionEnabled   = $desired.SuppressionEnabled
+                customDetails        = @{}
+                alertDetailsOverride = @{
+                    alertDisplayNameFormat  = $desired.AlertDetailsOverride.alertDisplayNameFormat
+                    alertDescriptionFormat  = $desired.AlertDetailsOverride.alertDescriptionFormat
+                    alertSeverityColumnName = $desired.AlertDetailsOverride.alertSeverityColumnName
+                    alertTacticsColumnName  = $desired.AlertDetailsOverride.alertTacticsColumnName
+                    alertDynamicProperties  = @()
+                }
+                techniques           = $desired.Techniques
+                subTechniques        = $desired.SubTechniques
+                tactics              = $desired.Tactics
+            }
+
+            if ($desired.Kind -eq 'Scheduled')
+            {
+                $properties += @{
+                    queryFrequency            = $desired.QueryFrequency
+                    queryPeriod               = $desired.QueryPeriod
+                    triggerOperator           = $desired.TriggerOperator
+                    triggerThreshold          = $desired.TriggerThreshold
+                    productFilter             = $desired.ProductFilter
+                    displayNamesExcludeFilter = $desired.DisplayNamesExcludeFilter
+                    displayNamesFilter        = $desired.DisplayNamesFilter
+                    severitiesFilter          = $desired.SeveritiesFilter
                 }
             }
 
-            if ($null -eq $this.EntityMappings -or $this.EntityMappings.Length -eq 0)
+            if ($null -ne $desired.EventGroupingSettings)
             {
-                $instance.properties.Remove('entityMappings') | Out-Null
+                $properties.eventGroupingSettings = @{
+                    aggregationKind = $desired.EventGroupingSettings.aggregationKind
+                }
             }
-            else
+
+            if ($null -ne $desired.IncidentConfiguration)
             {
-                foreach ($entity in $this.EntityMappings)
+                $groupingConfiguration = $desired.IncidentConfiguration.groupingConfiguration
+                $properties.incidentConfiguration = @{
+                    createIncident        = $desired.IncidentConfiguration.createIncident
+                    groupingConfiguration = @{
+                        enabled              = $groupingConfiguration.enabled
+                        reopenClosedIncident = $groupingConfiguration.reopenClosedIncident
+                        lookbackDuration     = $groupingConfiguration.lookbackDuration
+                        matchingMethod       = $groupingConfiguration.matchingMethod
+                        groupByEntities      = $groupingConfiguration.groupByEntities
+                        groupByAlertDetails  = $groupingConfiguration.groupByAlertDetails
+                        groupByCustomDetails = $groupingConfiguration.groupByCustomDetails
+                    }
+                }
+            }
+
+            if ($desired.EntityMappings.Length -gt 0)
+            {
+                $properties.entityMappings = @()
+                foreach ($entity in $desired.EntityMappings)
                 {
-                    $entry = @{
-                        entityType    = $entity.entityType
-                        fieldMappings = @()
-                    }
-
+                    $fieldMappings = @()
                     foreach ($field in $entity.fieldMappings)
                     {
-                        $entry.fieldMappings += @{
+                        $fieldMappings += @{
                             identifier = $field.identifier
                             columnName = $field.columnName
                         }
                     }
-
-                    $instance.properties.entityMappings += $entry
-                }
-            }
-
-            foreach ($detail in $this.CustomDetails)
-            {
-                $instance.properties.customDetails.Add($detail.DetailKey, $detail.DetailValue)
-            }
-
-            foreach ($dynamicProp in $this.AlertDetailsOverride.alertDynamicProperties)
-            {
-                $instance.properties.alertDetailsOverride.alertDynamicProperties += @{
-                    alertProperty = $dynamicProp.alertProperty
-                    value         = $dynamicProp.alertPropertyValue
-                }
-            }
-        }
-        elseif ($this.Kind -eq 'NRT')
-        {
-            $instance = @{
-                kind       = $this.Kind
-                properties = @{
-                    displayName           = $this.DisplayName
-                    enabled               = $this.Enabled
-                    description           = $this.Description
-                    query                 = $this.Query
-                    severity              = $this.Severity
-                    suppressionDuration   = $this.SuppressionDuration
-                    suppressionEnabled    = $this.SuppressionEnabled
-                    eventGroupingSettings = @{
-                        aggregationKind = $this.EventGroupingSettings.aggregationKind
-                    }
-                    alertDetailsOverride  = @{
-                        alertDisplayNameFormat = $this.AlertDetailsOverride.alertDisplayNameFormat
-                        alertDescriptionFormat = $this.AlertDetailsOverride.alertDescriptionFormat
-                        alertDynamicProperties = @()
-                    }
-                    entityMappings        = @()
-                    customDetails         = @{}
-                    incidentConfiguration = @{
-                        createIncident        = $this.IncidentConfiguration.createIncident
-                        groupingConfiguration = @{
-                            enabled              = $this.IncidentConfiguration.groupingConfiguration.enabled
-                            reopenClosedIncident = $this.IncidentConfiguration.groupingConfiguration.reopenClosedIncident
-                            lookbackDuration     = $this.IncidentConfiguration.groupingConfiguration.lookbackDuration
-                            matchingMethod       = $this.IncidentConfiguration.groupingConfiguration.matchingMethod
-                            groupByEntities      = $this.IncidentConfiguration.groupingConfiguration.groupByEntities
-                            groupByAlertDetails  = $this.IncidentConfiguration.groupingConfiguration.groupByAlertDetails
-                            groupByCustomDetails = $this.IncidentConfiguration.groupingConfiguration.groupByCustomDetails
-                        }
-                    }
-                    techniques            = $this.Techniques
-                    subTechniques         = $this.SubTechniques
-                    tactics               = $this.Tactics
-                }
-            }
-
-            if ($null -eq $this.EntityMappings -or $this.EntityMappings.Length -eq 0)
-            {
-                $instance.properties.Remove('entityMappings') | Out-Null
-            }
-            else
-            {
-                foreach ($entity in $this.EntityMappings)
-                {
-                    $entry = @{
+                    $properties.entityMappings += @{
                         entityType    = $entity.entityType
-                        fieldMappings = @()
+                        fieldMappings = $fieldMappings
                     }
-
-                    foreach ($field in $entity.fieldMappings)
-                    {
-                        $entry.fieldMappings += @{
-                            identifier = $field.identifier
-                            columnName = $field.columnName
-                        }
-                    }
-
-                    $instance.properties.entityMappings += $entry
                 }
             }
 
-            foreach ($detail in $this.CustomDetails)
+            foreach ($detail in $desired.CustomDetails)
             {
-                $instance.properties.customDetails.Add($detail.DetailKey, $detail.DetailValue)
+                $properties.customDetails.Add($detail.DetailKey, $detail.DetailValue)
             }
 
-            foreach ($dynamicProp in $this.AlertDetailsOverride.alertDynamicProperties)
+            foreach ($dynamicProperty in $desired.AlertDetailsOverride.alertDynamicProperties)
             {
-                $instance.properties.alertDetailsOverride.alertDynamicProperties += @{
-                    alertProperty = $dynamicProp.alertProperty
-                    value         = $dynamicProp.alertPropertyValue
+                $properties.alertDetailsOverride.alertDynamicProperties += @{
+                    alertProperty = $dynamicProperty.alertProperty
+                    value         = $dynamicProperty.alertPropertyValue
                 }
+            }
+
+            $instance = @{
+                kind       = $desired.Kind
+                properties = $properties
             }
         }
 
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new Alert Rule {$($this.DisplayName)}"
-            $this.NewAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $instance, $null)
+            Write-Verbose -Message "Creating the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "alertrules/$(New-Guid)?api-version=2024-04-01-preview" `
+                -Operation "Saving the alert rule {$($this.DisplayName)}" `
+                -Source $this.GetResourceName() `
+                -Method 'PUT' -Body $instance
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating Alert Rule {$($this.DisplayName)}"
-            $this.NewAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $instance, $currentInstance.Id)
+            Write-Verbose -Message "Updating the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "alertrules/$($currentInstance.Id)?api-version=2024-04-01-preview" `
+                -Operation "Saving the alert rule {$($this.DisplayName)}" `
+                -Source $this.GetResourceName() `
+                -Method 'PUT' -Body $instance
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing Alert Rule {$($this.DisplayName)}"
-            $this.RemoveAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $currentInstance.Id)
+            Write-Verbose -Message "Removing the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "alertRules/$($currentInstance.Id)?api-version=2024-04-01-preview" `
+                -Operation "Removing the alert rule {$($currentInstance.Id)}" `
+                -Source $this.GetResourceName() `
+                -Method 'DELETE'
         }
     }
 
@@ -619,7 +600,13 @@ class SentinelAlertRule : M365DSCResourceBase
                 $resourceGroupNameValue = $workspace.ResourceGroupName
                 $workspaceNameValue = $workspace.Name
 
-                $rules = $this.GetAlertRule($subscriptionIdValue, $resourceGroupNameValue, $workspaceNameValue, $tenantIdValue, $null)
+                $rules = (Invoke-M365DSCSentinelRequest -SubscriptionId $subscriptionIdValue `
+                    -ResourceGroupName $resourceGroupNameValue `
+                    -WorkspaceName $workspaceNameValue `
+                    -TenantId $tenantIdValue `
+                    -Path 'alertrules?api-version=2023-12-01-preview' `
+                    -Operation "Reading the alert rules of {$workspaceNameValue}" `
+                    -Source $this.GetResourceName()).value
 
                 $j = 1
                 if ($rules.Length -eq 0)
@@ -633,8 +620,7 @@ class SentinelAlertRule : M365DSCResourceBase
 
                 foreach ($rule in $rules)
                 {
-                    $displayedKey = $rule.properties.DisplayName
-                    Write-M365DSCHost -Message "        |---[$j/$($rules.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($rules.Count)] $($rule.properties.DisplayName)" -DeferWrite
                     $params = @{
                         DisplayName       = $rule.properties.displayName
                         Id                = $rule.name
@@ -646,147 +632,14 @@ class SentinelAlertRule : M365DSCResourceBase
 
                     $Results = $this.GetForExport($Params)
 
-                    if ( $null -ne $Results.EventGroupingSettings)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'EventGroupingSettings'
-                                CimInstanceName = 'SentinelAlertRuleEventGroupingSettings'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.EventGroupingSettings `
-                            -CIMInstanceName 'SentinelAlertRuleEventGroupingSettings' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.EventGroupingSettings = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('EventGroupingSettings') | Out-Null
-                        }
-                    }
-
-                    if ($null -ne $Results.CustomDetails)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'CustomDetails'
-                                CimInstanceName = 'SentinelAlertRuleCustomDetails'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.CustomDetails `
-                            -CIMInstanceName 'SentinelAlertRuleCustomDetails' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.CustomDetails = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('CustomDetails') | Out-Null
-                        }
-                    }
-
-                    if ( $null -ne $Results.EntityMappings)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'EntityMappings'
-                                CimInstanceName = 'SentinelAlertRuleEntityMapping'
-                                IsRequired      = $False
-                            },
-                            @{
-                                Name            = 'fieldMappings'
-                                CimInstanceName = 'SentinelAlertRuleEntityMappingFieldMapping'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.EntityMappings `
-                            -CIMInstanceName 'SentinelAlertRuleEntityMapping' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.EntityMappings = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('EntityMappings') | Out-Null
-                        }
-                    }
-
-                    if ($null -ne $Results.AlertDetailsOverride)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'AlertDetailsOverride'
-                                CimInstanceName = 'SentinelAlertRuleAlertDetailsOverride'
-                                IsRequired      = $False
-                            },
-                            @{
-                                Name            = 'alertDynamicProperties'
-                                CimInstanceName = 'SentinelAlertRuleAlertDetailsOverrideAlertDynamicProperty'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.AlertDetailsOverride `
-                            -CIMInstanceName 'SentinelAlertRuleAlertDetailsOverride' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.AlertDetailsOverride = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('AlertDetailsOverride') | Out-Null
-                        }
-                    }
-
-                    if ($null -ne $Results.IncidentConfiguration)
-                    {
-                        $complexMapping = @(
-                            @{
-                                Name            = 'IncidentConfiguration'
-                                CimInstanceName = 'SentinelAlertRuleIncidentConfiguration'
-                                IsRequired      = $False
-                            },
-                            @{
-                                Name            = 'groupingConfiguration'
-                                CimInstanceName = 'SentinelAlertRuleIncidentConfigurationGroupingConfiguration'
-                                IsRequired      = $False
-                            }
-                        )
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                            -ComplexObject $Results.IncidentConfiguration `
-                            -CIMInstanceName 'SentinelAlertRuleIncidentConfiguration' `
-                            -ComplexTypeMapping $complexMapping
-
-                        if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                        {
-                            $Results.IncidentConfiguration = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('IncidentConfiguration') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('EventGroupingSettings', 'CustomDetails', 'EntityMappings', 'AlertDetailsOverride', 'IncidentConfiguration')
+                        -NoEscape $complexProperties
 
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -802,90 +655,6 @@ class SentinelAlertRule : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    hidden [void] NewAlertRule([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.Collections.Hashtable] $Body, [System.String] $Id)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-
-            if ([System.String]::IsNullOrEmpty($Id))
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules/$((New-Guid).ToString())?api-version=2024-04-01-preview"
-            }
-            else
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules/$($Id)?api-version=2024-04-01-preview"
-            }
-            $payload = ConvertTo-Json $Body -Depth 10 -Compress
-            Write-Verbose -Message "Creating new rule against URL:`r`n$($uri)`r`nWith payload:`r`n$payload"
-            $response = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
-            Write-Verbose -Message $response.Content
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [System.Object] GetAlertRule([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.String] $Id)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-            if (-not [System.String]::IsNullOrEmpty($Id))
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules/$($Id)?api-version=2023-12-01-preview"
-                $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
-                $result = ConvertFrom-Json $response.Content
-                return $result
-            }
-            else
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules?api-version=2023-12-01-preview"
-                $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
-                $result = ConvertFrom-Json $response.Content
-                return $result.value
-            }
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [void] RemoveAlertRule([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.String] $Id)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-
-            $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertRules/$($Id)?api-version=2024-04-01-preview"
-            $null = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
         }
     }
 }

@@ -64,7 +64,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Power Platform DLP Policy Connector Configurations with PPTenantId {$($this.PPTenantId)} and PolicyName {$($this.PolicyName)}"
+        Write-Verbose -Message "Getting configuration of the Power Platform DLP Policy Connector Configurations with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
 
         try
         {
@@ -100,6 +100,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
 
             if ($null -eq $policy)
             {
+                Write-Verbose -Message "Could not find the Power Platform DLP Policy Connector Configurations with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -107,30 +108,12 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 "/providers/PowerPlatform.Governance/v1/tenants/$($this.PPTenantId)/policies/$($policy.Name)/policyconnectorconfigurations"
 
             $ActionList = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET'
-            $ActionsValue = @()
-            foreach ($action in $ActionList.connectorActionConfigurations)
-            {
-                $entry = @{
-                    connectorId                        = $action.connectorId
-                    defaultConnectorActionRuleBehavior = $action.defaultConnectorActionRuleBehavior
-                }
 
-                $actionRulesValues = @()
-                foreach ($rule in $action.actionRules)
-                {
-                    $actionRulesValues += @{
-                        actionId = $rule.actionId
-                        behavior = $rule.behavior
-                    }
-                }
-                $entry.Add('actionRules', $actionRulesValues)
-                $ActionsValue += $entry
-            }
-
+            Write-Verbose -Message "Found the Power Platform DLP Policy Connector Configurations with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
             $results = @{
                 PPTenantId                    = $this.PPTenantId
                 PolicyName                    = $this.PolicyName
-                ConnectorActionConfigurations = $ActionsValue
+                ConnectorActionConfigurations = $this.GetComplexValue($ActionList, 'ConnectorActionConfigurations')
                 Ensure                        = 'Present'
             }
             return $this.AsResult($results)
@@ -153,7 +136,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Power Platform DLP Policy Connector Configurations with PPTenantId {$($this.PPTenantId)} and PolicyName {$($this.PolicyName)}"
+        Write-Verbose -Message "Setting configuration of the Power Platform DLP Policy Connector Configurations with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
 
         $null = $this.Connect('PowerPlatformREST')
 
@@ -271,34 +254,13 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 $this.ExportedInstance = $policy
                 $Results = $this.GetForExport($Params)
 
-                if ($null -ne $Results.ConnectorActionConfigurations)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'actionRules'
-                            CimInstanceName = 'PPDLPPolicyConnectorConfigurationsActionRules'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ConnectorActionConfigurations `
-                        -CIMInstanceName 'PPDLPPolicyConnectorConfigurationsAction' `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ConnectorActionConfigurations = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ConnectorActionConfigurations') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ConnectorActionConfigurations') `
+                    -NoEscape $complexProperties `
                     -RawResults $this.RawExportResults
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `

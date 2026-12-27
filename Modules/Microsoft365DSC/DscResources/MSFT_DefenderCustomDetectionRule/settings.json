@@ -1,0 +1,105 @@
+{
+  "resourceName": "DefenderCustomDetectionRule",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "microsoft.graph.security.detectionRule",
+    "odataSubtype": null,
+    "cmdletNoun": null,
+    "cmdletVerb": null,
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "ContentProvenance",
+      "reason": "ReadOnly",
+      "note": "Microsoft sets it for rules that come from a content package."
+    },
+    {
+      "name": "DetectorId",
+      "reason": "Deprecated",
+      "note": "Graph removes this property."
+    },
+    {
+      "name": "Id",
+      "reason": "ReadOnly",
+      "note": "Identifiers differ between tenants. DisplayName is unique and identifies the rule."
+    },
+    {
+      "name": "IsEnabled",
+      "reason": "Deprecated",
+      "note": "Status replaces this property."
+    },
+    {
+      "name": "LastModifiedBy",
+      "reason": "ReadOnly",
+      "note": "Records who changed the rule last."
+    },
+    {
+      "name": "LastRunDetails",
+      "reason": "ReadOnly",
+      "note": "Reports the result of the last rule run."
+    }
+  ],
+  "description": "This resource configures custom detection rules in Microsoft Defender XDR.",
+  "roles": {
+    "read": [
+      "Security Reader"
+    ],
+    "update": [
+      "Security Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "CustomDetection.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "CustomDetection.ReadWrite.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "CustomDetection.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "CustomDetection.ReadWrite.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Authentication",
+    "MSCloudLoginAssistant"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Authentication",
+      "cmdlets": [
+        "Invoke-MgGraphRequest"
+      ]
+    },
+    {
+      "module": "MSCloudLoginAssistant",
+      "cmdlets": [
+        "Get-MSCloudLoginConnectionProfile"
+      ]
+    }
+  ]
+}

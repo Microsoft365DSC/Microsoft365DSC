@@ -81,7 +81,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Azure AD Identity Governance Lifecycle Workflow Custom Task Extension with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -111,7 +111,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                 }
                 catch
                 {
-                    if ($_.ErrorDetails.Message -like '*Insufficient license *')
+                    if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
                     {
                         Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
                     }
@@ -129,6 +129,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -151,27 +152,14 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                 }
             }
 
-            # Client Configuration
-            $ClientConfigurationValue = @{
-                MaximumRetries        = $instance.ClientConfiguration.MaximumRetries
-                TimeoutInMilliseconds = $instance.ClientConfiguration.TimeoutInMilliseconds
-            }
-
-            # EndpointConfiguration
-            $EndpointConfigurationValue = @{
-                SubscriptionId       = $instance.EndpointConfiguration.subscriptionId
-                resourceGroupName    = $instance.EndpointConfiguration.resourceGroupName
-                logicAppWorkflowName = $instance.EndpointConfiguration.logicAppWorkflowName
-                url                  = $instance.EndpointConfiguration.url
-            }
-
+            Write-Verbose -Message "Found the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName           = $this.DisplayName
                 Id                    = $instance.Id
                 Description           = $instance.Description
                 CallbackConfiguration = $CallbackConfigurationValue
-                ClientConfiguration   = $ClientConfigurationValue
-                EndpointConfiguration = $EndpointConfigurationValue
+                ClientConfiguration   = $this.GetComplexValue($instance, 'ClientConfiguration')
+                EndpointConfiguration = $this.GetComplexValue($instance, 'EndpointConfiguration')
                 Ensure                = 'Present'
             }
             return $this.AsResult($results)
@@ -191,6 +179,8 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -230,14 +220,15 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                 $appsValue = @()
                 foreach ($app in $this.CallbackConfiguration.AuthorizedApps)
                 {
-                    $appInfo = Get-MgApplication -Filter "DisplayName eq '$($app -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    $currentApp = @{
-                        '@odata.type' = 'microsoft.graph.application'
-                    }
-                    if ($null -ne $appInfo)
+                    $appInfo = Get-MgApplication -Filter "DisplayName eq '$($app -replace "'", "''")'" -ErrorAction Stop
+                    if ($null -eq $appInfo)
                     {
-                        $currentApp.Add('id', $appInfo.Id)
-                        $appsValue += $currentApp
+                        Write-Warning -Message "Could not find an application with display name {$app}."
+                        continue
+                    }
+                    $appsValue += @{
+                        '@odata.type' = 'microsoft.graph.application'
+                        id            = $appInfo.Id
                     }
                 }
                 $instanceParams.callbackConfiguration.Add('authorizedApps', $appsValue)
@@ -247,6 +238,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            Write-Verbose -Message "Creating the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
             try
             {
                 Write-Verbose -Message "Creating new Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
@@ -254,7 +246,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
+                if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
                 {
                     Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
                 }
@@ -268,6 +260,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Updating the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
             try
             {
                 Write-Verbose -Message "Updating Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
@@ -275,7 +268,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
+                if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
                 {
                     Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
                 }
@@ -289,6 +282,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Entra ID Identity Governance Lifecycle Workflow Custom Task Extension with DisplayName {$($this.DisplayName)}"
             try
             {
                 Write-Verbose -Message "Removing Workflow Custom Task Extension {$($this.DisplayName)}"
@@ -297,7 +291,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             }
             catch
             {
-                if ($_.ErrorDetails.Message -like '*Insufficient license *')
+                if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
                 {
                     Write-Warning -Message ' Insufficient license. You need the Entra ID Governance license.'
                 }
@@ -352,8 +346,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.DisplayName
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     DisplayName = $config.DisplayName
                     Id          = $config.Id
@@ -361,57 +354,14 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.EndpointConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.EndpointConfiguration `
-                        -CIMInstanceName 'AADIdentityGovernanceLifecycleWorkflowCustomTaskExtensionEndpointConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.EndpointConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('EndpointConfiguration') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.ClientConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ClientConfiguration `
-                        -CIMInstanceName 'AADIdentityGovernanceLifecycleWorkflowCustomTaskExtensionClientConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ClientConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ClientConfiguration') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.CallbackConfiguration)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.CallbackConfiguration `
-                        -CIMInstanceName 'AADIdentityGovernanceLifecycleWorkflowCustomTaskExtensionCallbackConfiguration'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.CallbackConfiguration = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('CallbackConfiguration') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('EndpointConfiguration', 'ClientConfiguration', 'CallbackConfiguration')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -423,7 +373,7 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
         }
         catch
         {
-            if ($_.ErrorDetails.Message -like 'Insufficient license *')
+            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient license *')
             {
                 Write-M365DSCHost -Message "`r`n    " -DeferWrite
                 Write-M365DSCHost -Message $Global:M365DSCEmojiYellowCircle -DeferWrite

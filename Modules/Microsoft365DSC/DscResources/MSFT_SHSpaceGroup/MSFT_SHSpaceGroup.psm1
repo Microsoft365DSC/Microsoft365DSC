@@ -63,7 +63,7 @@ class SHSpaceGroup : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting SHSpaceGroup configuration for Space: $($this.SpaceName), Group: $($this.GroupName)"
+        Write-Verbose -Message "Getting configuration of the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
 
         try
         {
@@ -106,6 +106,7 @@ class SHSpaceGroup : M365DSCResourceBase
                 return $this.AsResult($nullResult)
             }
 
+            Write-Verbose -Message "Found the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
             $results = @{
                 SpaceName = $this.SpaceName
                 GroupName = $this.GroupName
@@ -131,7 +132,7 @@ class SHSpaceGroup : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting SHSpaceGroup configuration for Space: $($this.SpaceName), Group: $($this.GroupName)"
+        Write-Verbose -Message "Setting configuration of the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
 
         Confirm-M365DSCDependencies
 
@@ -172,7 +173,7 @@ class SHSpaceGroup : M365DSCResourceBase
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating new group {$($this.GroupName)} with Roles {$($this.Roles -join ',')}"
+            Write-Verbose -Message "Creating the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
             $body = @{
                 DisplayName = $this.GroupName
                 Roles       = $this.Roles
@@ -188,7 +189,7 @@ class SHSpaceGroup : M365DSCResourceBase
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating group {$($this.GroupName)} with Roles {$($this.Roles -join ',')}"
+            Write-Verbose -Message "Updating the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
             $body = @{
                 roles = $this.Roles
             }
@@ -202,7 +203,7 @@ class SHSpaceGroup : M365DSCResourceBase
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing group {$($this.GroupName)}"
+            Write-Verbose -Message "Removing the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
             $uri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups/' + $group.groupId
             Invoke-M365DSCServicesHubWebRequest -Uri $uri `
                 -Method DELETE
@@ -246,8 +247,7 @@ class SHSpaceGroup : M365DSCResourceBase
             $j = 1
             foreach ($space in $spaces)
             {
-                $displayedKey = $space.name
-                Write-M365DSCHost -Message "    |---[$j/$($spaces.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$j/$($spaces.Count)] $($space.name)" -DeferWrite
 
                 $groupsUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups'
                 $response = Invoke-M365DSCServicesHubWebRequest -Uri $groupsUri -Method GET
@@ -270,8 +270,7 @@ class SHSpaceGroup : M365DSCResourceBase
                         $Global:M365DSCExportResourceInstancesCount++
                     }
 
-                    $displayedKey = $group.groupName
-                    Write-M365DSCHost -Message "        |---[$i/$($groups.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$i/$($groups.Count)] $($group.groupName)" -DeferWrite
                     $params = @{
                         SpaceName = $space.name
                         GroupName = $group.groupName

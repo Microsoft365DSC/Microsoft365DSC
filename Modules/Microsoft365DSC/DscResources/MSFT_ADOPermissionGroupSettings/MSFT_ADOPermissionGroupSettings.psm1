@@ -67,7 +67,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for ADO Permission Group Settings for Organization {$($this.OrganizationName)} and Group {$($this.GroupName)}"
+        Write-Verbose -Message "Getting configuration of the Azure DevOps Permission Group Settings with GroupName {$($this.GroupName)}"
 
         try
         {
@@ -79,7 +79,10 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
+                $nullResult = @{
+                    OrganizationName = $this.OrganizationName
+                    GroupName        = $this.GroupName
+                }
                 if ($null -eq $this.ResourceCache['AllGroups'] -or $this.ResourceCache['CurrentOrganization'] -ne $this.OrganizationName)
                 {
                     $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/graph/groups?api-version=7.1-preview.1"
@@ -98,6 +101,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
 
                 if ($null -eq $instance)
                 {
+                    Write-Verbose -Message "Could not find the Azure DevOps Permission Group Settings with GroupName {$($this.GroupName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -119,6 +123,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
 
             $groupPermissions = $this.GetGroupPermission($instance.principalName, $this.OrganizationName, $this.ResourceCache)
 
+            Write-Verbose -Message "Found the Azure DevOps Permission Group Settings with GroupName {$($this.GroupName)}"
             $results = @{
                 OrganizationName = $this.OrganizationName
                 GroupName        = $instance.principalName
@@ -143,6 +148,8 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message "Setting configuration of the Azure DevOps Permission Group Settings with GroupName {$($this.GroupName)}"
 
         Confirm-M365DSCDependencies
 
@@ -255,12 +262,11 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
                 $dscContent = [System.Text.StringBuilder]::new()
                 foreach ($config in $this.ResourceCache['exportedInstances'])
                 {
-                    $displayedKey = $config.principalName
                     if ($null -ne $Global:M365DSCExportResourceInstancesCount)
                     {
                         $Global:M365DSCExportResourceInstancesCount++
                     }
-                    Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.principalName)" -DeferWrite
                     $params = @{
                         OrganizationName = $Organization
                         GroupName        = $config.principalName
@@ -270,44 +276,14 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
                     if (-not $config.principalName.StartsWith('[TEAM FOUNDATION]'))
                     {
                         $Results = $this.GetForExport($Params)
-                        if ($results.AllowPermissions.Length -gt 0)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.AllowPermissions `
-                                -CIMInstanceName 'ADOPermission' `
-                                -IsArray
-                            if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                            {
-                                $Results.AllowPermissions = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('AllowPermissions') | Out-Null
-                            }
-                        }
-
-                        if ($results.DenyPermissions.Length -gt 0)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.DenyPermissions `
-                                -CIMInstanceName 'ADOPermission' `
-                                -IsArray
-                            if (-not [String]::IsNullOrEmpty($complexTypeStringResult))
-                            {
-                                $Results.DenyPermissions = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('DenyPermissions') | Out-Null
-                            }
-                        }
+                        $complexProperties = $this.ConvertComplexProperties($Results)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('AllowPermissions', 'DenyPermissions')
+                            -NoEscape $complexProperties
 
                         [void]$dscContent.Append($currentDSCBlock)
                         Save-M365DSCPartialExport -Content $currentDSCBlock `

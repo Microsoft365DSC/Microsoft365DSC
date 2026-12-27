@@ -54,7 +54,7 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Mailbox Audit Bypass Association with Identity $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Audit Bypass Association with Identity {$($this.Identity)}"
 
         try
         {
@@ -66,8 +66,9 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $nullResult = $this.GetBoundParameters()
-                $nullResult.Ensure = 'Absent'
+                $nullResult = @{
+                    Identity = $this.Identity
+                }
 
                 # We need the Where-Object clause because calling the cmdlet by Identity only can retrieve similar
                 # patterns.
@@ -75,7 +76,7 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
                 $instance = $instance | Where-Object -FilterScript { $_.Identity -eq $this.Identity.Replace("`r", '') }
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Mailbox Audit Bypass Association with Identity $($this.Identity) not found"
+                    Write-Verbose -Message "Could not find the Exchange Online Mailbox Audit Bypass Association with Identity {$($this.Identity)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -84,6 +85,7 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
                 $instance = $this.ExportedInstance
             }
 
+            Write-Verbose -Message "Found the Exchange Online Mailbox Audit Bypass Association with Identity {$($this.Identity)}"
             $results = @{
                 Identity           = [System.String]$this.Identity
                 AuditBypassEnabled = [System.Boolean]$instance.AuditBypassEnabled
@@ -106,7 +108,7 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Mailbox Audit Bypass Association with Identity $($this.Identity)"
+        Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Audit Bypass Association with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 
@@ -153,8 +155,7 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
             }
             foreach ($config in $associations)
             {
-                $displayedKey = $config.Identity
-                Write-M365DSCHost -Message "    |---[$i/$($associations.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($associations.Count)] $($config.Identity)" -DeferWrite
                 $params = @{
                     Identity = $config.Identity.Replace("`r", '')
                 }

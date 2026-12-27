@@ -61,6 +61,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{
                     WarnUserOnRemoval                                   = $True
                     Description                                         = 'FakeStringValue'
+                    CustomBanner                                        = 'd8dcf2a8-9d3c-4f7e-8c6b-3f8c5a1b7e42'
                     Enabled                                             = $True
                     DisableComplianceRecordingAudioNotificationForCalls = $True
                     ComplianceRecordingApplications                     = @(
@@ -106,6 +107,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     WarnUserOnRemoval                                   = $True
                     Description                                         = 'FakeStringValue'
+                    CustomBanner                                        = 'd8dcf2a8-9d3c-4f7e-8c6b-3f8c5a1b7e42'
                     Enabled                                             = $True
                     DisableComplianceRecordingAudioNotificationForCalls = $True
                     Identity                                            = 'FakeStringValue'
@@ -158,6 +160,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     WarnUserOnRemoval                                   = $True
                     Description                                         = 'FakeStringValue'
+                    CustomBanner                                        = 'd8dcf2a8-9d3c-4f7e-8c6b-3f8c5a1b7e42'
                     Enabled                                             = $True
                     DisableComplianceRecordingAudioNotificationForCalls = $True
                     Identity                                            = 'FakeStringValue'
@@ -200,6 +203,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     WarnUserOnRemoval                                   = $True
                     Description                                         = 'FakeStringValue'
+                    CustomBanner                                        = 'd8dcf2a8-9d3c-4f7e-8c6b-3f8c5a1b7e42'
                     Enabled                                             = $True
                     DisableComplianceRecordingAudioNotificationForCalls = $True
                     Identity                                            = 'FakeStringValue'
@@ -225,6 +229,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     WarnUserOnRemoval                                   = $False # Drift
                     Description                                         = 'FakeStringValue'
+                    CustomBanner                                        = 'd8dcf2a8-9d3c-4f7e-8c6b-3f8c5a1b7e42'
                     Enabled                                             = $True
                     DisableComplianceRecordingAudioNotificationForCalls = $True
                     Identity                                            = 'FakeStringValue'

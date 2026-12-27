@@ -101,7 +101,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for Access Review Definition '$($this.DisplayName)'"
+        Write-Verbose -Message "Getting configuration of the Entra ID Access Review Definition with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -125,19 +125,20 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 }
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Access Review Definition with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Entra ID Access Review Definition with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         $getValue = Get-MgBetaIdentityGovernanceAccessReviewDefinition `
                             -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" `
-                            -ErrorAction SilentlyContinue
+                            -Top 100 `
+                            -ErrorAction Stop | Select-Object -First 1
                     }
                 }
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Azure AD Access Review Definition with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Entra ID Access Review Definition with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -146,7 +147,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Azure AD Access Review Definition with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Entra ID Access Review Definition with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             $complexScope = [ordered]@{}
@@ -445,14 +446,12 @@ class AADAccessReviewDefinition : M365DSCResourceBase
             }
 
             $complexReviewers = @()
-            $allQueries = $getValue.Reviewers.Query
+            $reviewerQueries = @($getValue.Reviewers.Query | Where-Object -FilterScript {
+                    $_ -notlike './*' -and -not [System.String]::IsNullOrEmpty($_)
+                })
             $batchRequests = @()
-            foreach ($query in $($allQueries | Where-Object { $_ -notlike "*manager*" -and -not [System.String]::IsNullOrEmpty($_) }))
+            foreach ($query in $reviewerQueries)
             {
-                if ($query -like '*manager*')
-                {
-                    continue
-                }
                 $batchRequests += @{
                     id     = $query
                     method = 'GET'
@@ -522,15 +521,13 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
     [void] Set()
     {
-        $reviewerType = $null
-        $batchResponses = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
 
-        Write-Verbose -Message "Setting configuration for Access Review Definition '$($this.DisplayName)'"
+        Write-Verbose -Message "Setting configuration of the Entra ID Access Review Definition with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -541,57 +538,21 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($boundParameters.ContainsKey('AdditionalNotificationRecipients'))
         {
-            $batchRequests = @()
-            foreach ($currentRecipient in $this.AdditionalNotificationRecipients)
-            {
-                if ($currentRecipient.Type -eq 'User')
-                {
-                    $reviewerType = 'users'
-                }
-                elseif ($currentRecipient.Type -eq 'Group')
-                {
-                    $reviewerType = 'groups'
-                }
-                $filterValue = "displayName eq '$($currentRecipient.DisplayName -replace "'", "''")'"
-                $batchRequests += @{
-                    id     = $currentRecipient.DisplayName
-                    method = 'GET'
-                    url    = "/$($reviewerType)?`$filter=$($filterValue)"
-                }
-            }
-            if ($batchRequests.Count -gt 0)
-            {
-                Write-Verbose -Message "Invoking BATCH request to resolve AdditionalNotificationRecipients: $(ConvertTo-Json $batchRequests -Depth 10)"
-                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-            }
+            $directoryObjects = $this.GetDirectoryObjects($this.AdditionalNotificationRecipients, 'AdditionalNotificationRecipients')
             $newAdditionalNotificationRecipients = @()
-            foreach ($currentRecipient in $this.AdditionalNotificationRecipients)
+            foreach ($recipient in $this.AdditionalNotificationRecipients)
             {
-                $currentQuery = $batchResponses | Where-Object { $_.id -eq $currentRecipient.DisplayName }
-                if ($currentRecipient.Type -eq 'User')
+                $directoryObject = $directoryObjects | Where-Object -Property id -EQ $recipient.DisplayName
+                if ($null -ne $directoryObject)
                 {
-                    $reviewerType = 'users'
-                }
-                elseif ($currentRecipient.Type -eq 'Group')
-                {
-                    $reviewerType = 'groups'
-                }
-                if ($null -ne $currentQuery)
-                {
-                    $append = $null
-                    if ($reviewerType -eq 'groups')
-                    {
-                        $append = '/transitiveMembers'
-                    }
-                    $myAdditionalRecipient = @{
+                    $newAdditionalNotificationRecipients += @{
                         notificationRecipientScope = @{
                             '@odata.type' = '#microsoft.graph.accessReviewNotificationRecipientQueryScope'
-                            query         = "/$reviewerType/$($currentQuery.body.value.id)$append"
+                            query         = $this.GetMemberQuery($recipient, $directoryObject)
                             queryType     = 'MicrosoftGraph'
                         }
-                        notificationTemplateType = 'CompletedAdditionalRecipients'
+                        notificationTemplateType   = 'CompletedAdditionalRecipients'
                     }
-                    $newAdditionalNotificationRecipients += $myAdditionalRecipient
                 }
             }
             $boundParameters.Remove('AdditionalNotificationRecipients') | Out-Null
@@ -600,53 +561,17 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($boundParameters.ContainsKey('FallbackReviewers'))
         {
-            $batchRequests = @()
-            foreach ($currentFallbackReviewer in $this.FallbackReviewers)
-            {
-                if ($currentFallbackReviewer.Type -eq 'User')
-                {
-                    $reviewerType = 'users'
-                }
-                elseif ($currentFallbackReviewer.Type -eq 'Group')
-                {
-                    $reviewerType = 'groups'
-                }
-                $filterValue = "displayName eq '$($currentFallbackReviewer.DisplayName -replace "'", "''")'"
-                $batchRequests += @{
-                    id     = $currentFallbackReviewer.DisplayName
-                    method = 'GET'
-                    url    = "/$($reviewerType)?`$filter=$($filterValue)"
-                }
-            }
-            if ($batchRequests.Count -gt 0)
-            {
-                Write-Verbose -Message "Invoking BATCH request to resolve FallbackReviewers: $(ConvertTo-Json $batchRequests -Depth 10)"
-                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-            }
+            $directoryObjects = $this.GetDirectoryObjects($this.FallbackReviewers, 'FallbackReviewers')
             $newFallbackReviewers = @()
-            foreach ($currentFallbackReviewer in $this.FallbackReviewers)
+            foreach ($reviewer in $this.FallbackReviewers)
             {
-                $currentQuery = $batchResponses | Where-Object { $_.id -eq $currentFallbackReviewer.DisplayName }
-                if ($currentFallbackReviewer.Type -eq 'User')
+                $directoryObject = $directoryObjects | Where-Object -Property id -EQ $reviewer.DisplayName
+                if ($null -ne $directoryObject)
                 {
-                    $reviewerType = 'users'
-                }
-                elseif ($currentFallbackReviewer.Type -eq 'Group')
-                {
-                    $reviewerType = 'groups'
-                }
-                if ($null -ne $currentQuery)
-                {
-                    $append = $null
-                    if ($reviewerType -eq 'groups')
-                    {
-                        $append = '/transitiveMembers'
-                    }
-                    $myFallbackReviewer = @{
-                        query     = "/$reviewerType/$($currentQuery.body.value.id)$append"
+                    $newFallbackReviewers += @{
+                        query     = $this.GetMemberQuery($reviewer, $directoryObject)
                         queryType = 'MicrosoftGraph'
                     }
-                    $newFallbackReviewers += $myFallbackReviewer
                 }
             }
             $boundParameters.Remove('FallbackReviewers') | Out-Null
@@ -655,91 +580,30 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($boundParameters.ContainsKey('Reviewers'))
         {
-            $batchRequests = @()
-            foreach ($currentReviewer in $this.Reviewers)
-            {
-                if ($currentReviewer.Type -eq 'Manager' -or $currentReviewer.ScopeType -in @('Manager', 'ResourceOwner'))
-                {
-                    continue
-                }
-
-                switch ($currentReviewer.Type)
-                {
-                    'User'
-                    {
-                        $reviewerType = 'users'
-                    }
-                    'Group'
-                    {
-                        $reviewerType = 'groups'
-                    }
-                    'Owner'
-                    {
-                        $reviewerType = 'groups'
-                    }
-                }
-                if (-not [System.String]::IsNullOrEmpty($currentReviewer.DisplayName))
-                {
-                    $filterValue = "displayName eq '$($currentReviewer.DisplayName -replace "'", "''")'"
-                    $batchRequests += @{
-                        id     = $currentReviewer.DisplayName
-                        method = 'GET'
-                        url    = "/$($reviewerType)?`$filter=$($filterValue)"
-                    }
-                }
-            }
-            if ($batchRequests.Count -gt 0)
-            {
-                Write-Verbose -Message "Invoking BATCH request to resolve Reviewers: $(ConvertTo-Json $batchRequests -Depth 10)"
-                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-            }
+            $directoryObjects = $this.GetDirectoryObjects($this.Reviewers, 'Reviewers')
             $newReviewers = @()
-            foreach ($currentReviewer in $this.Reviewers)
+            foreach ($reviewer in $this.Reviewers)
             {
-                Write-Verbose "Checking reviewer $($currentReviewer.DisplayName) of type $($currentReviewer.Type) with scope type $($currentReviewer.ScopeType)"
-                $currentQuery = $batchResponses | Where-Object { $_.id -eq $currentReviewer.DisplayName }
-                switch ($currentReviewer.Type)
+                Write-Verbose -Message "Checking reviewer $($reviewer.DisplayName) of type $($reviewer.Type) with scope type $($reviewer.ScopeType)"
+                $directoryObject = $directoryObjects | Where-Object -Property id -EQ $reviewer.DisplayName
+                if ($null -ne $directoryObject)
                 {
-                    'User'
+                    $query = "/v1.0$($this.GetMemberQuery($reviewer, $directoryObject))"
+                    if ($reviewer.Type -eq 'Group')
                     {
-                        $reviewerType = 'users'
+                        $query += '/microsoft.graph.user'
                     }
-                    'Group'
-                    {
-                        $reviewerType = 'groups'
-                    }
-                    'Owner'
-                    {
-                        $reviewerType = 'groups'
-                    }
-                }
-                if ($null -ne $currentQuery)
-                {
-                    $append = $null
-                    if ($reviewerType -eq 'groups')
-                    {
-                        $append = '/transitiveMembers/microsoft.graph.user'
-                    }
-                    elseif ($currentReviewer.Type -eq 'Owner')
-                    {
-                        $append = '/owners'
-                    }
-                    $myReviewer = @{
-                        query     = "/v1.0/$reviewerType/$($currentQuery.body.value.id)$append"
+                    $newReviewers += @{
+                        query     = $query
                         queryType = 'MicrosoftGraph'
                     }
-                    $newReviewers += $myReviewer
                 }
-                else
+                elseif ($reviewer.Type -eq 'Manager')
                 {
-                    if ($currentReviewer.Type -eq 'Manager')
-                    {
-                        $myReviewer = @{
-                            queryType = 'MicrosoftGraph'
-                            query = './manager'
-                            queryRoot = 'decisions'
-                        }
-                        $newReviewers += $myReviewer
+                    $newReviewers += @{
+                        queryType = 'MicrosoftGraph'
+                        query     = './manager'
+                        queryRoot = 'decisions'
                     }
                 }
             }
@@ -774,7 +638,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
         $boundParameters.Remove('Settings') | Out-Null
         $boundParameters.Add('settings', $settingsPayload)
 
-        if ($null -ne $this.StageSettings)
+        if ($this.Ensure -eq 'Present' -and $null -ne $this.StageSettings)
         {
             Write-Verbose -Message 'StageSettings cannot be updated after creation of access review definition.'
 
@@ -818,31 +682,9 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Azure AD Access Review Definition with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Entra ID Access Review Definition with DisplayName {$($this.DisplayName)}"
 
             $createParameters = ([Hashtable]$boundParameters).Clone()
-            foreach ($hashtable in $createParameters.StageSettings)
-            {
-                $propertyToRemove = 'DependsOnValue'
-                $newProperty = 'dependsOn'
-                if ($hashtable.ContainsKey($propertyToRemove))
-                {
-                    $value = $hashtable[$propertyToRemove]
-                    $hashtable[$newProperty] = $value
-                    $hashtable.Remove($propertyToRemove)
-                }
-            }
-
-            foreach ($hashtable in $createParameters.StageSettings)
-            {
-                $keys = (([Hashtable]$hashtable).Clone()).Keys
-                foreach ($key in $keys)
-                {
-                    $value = $hashtable.$key
-                    $hashtable.Remove($key)
-                    $hashtable.Add($key.Substring(0, 1).ToLower() + $key.Substring(1), $value)
-                }
-            }
 
             #region resource generator code
             #$createParameters.Add('@odata.type', '#microsoft.graph.AccessReviewScheduleDefinition')
@@ -852,7 +694,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Azure AD Access Review Definition with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Entra ID Access Review Definition with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = ([Hashtable]$boundParameters).Clone()
 
@@ -866,7 +708,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Azure AD Access Review Definition with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Entra ID Access Review Definition with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaIdentityGovernanceAccessReviewDefinition -AccessReviewScheduleDefinitionId $currentInstance.Id
             #endregion
@@ -918,16 +760,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     Id          = $config.Id
                     DisplayName = $config.DisplayName
@@ -936,210 +769,14 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
                 $this.ExportedInstance = $config
                 $Results = $this.GetForExport($Params)
-                if ($null -ne $Results.ScopeValue)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'ScopeValue'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewScope'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'PrincipalScopes'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewPrincipalScope'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ResourceScopes'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewResourceScope'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.ScopeValue `
-                        -CIMInstanceName 'MicrosoftGraphaccessReviewScope' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.ScopeValue = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('ScopeValue') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.InstanceEnumerationScope)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'InstanceEnumerationScope'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewScope'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.InstanceEnumerationScope `
-                        -CIMInstanceName 'MicrosoftGraphAccessReviewScope2' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.InstanceEnumerationScope = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('InstanceEnumerationScope') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Settings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Settings'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewScheduleSettings'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ApplyActions'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewApplyAction'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'RecommendationInsightSettings'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewRecommendationInsightSetting'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Recurrence'
-                            CimInstanceName = 'MicrosoftGraphPatternedRecurrence'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Pattern'
-                            CimInstanceName = 'MicrosoftGraphRecurrencePattern'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'Range'
-                            CimInstanceName = 'MicrosoftGraphRecurrenceRange'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Settings `
-                        -CIMInstanceName 'MicrosoftGraphAccessReviewScheduleSettings' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Settings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Settings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.StageSettings)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'StageSettings'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewStageSettings'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'PrincipalScopes'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewScope'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ResourceScopes'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewScope'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'RecommendationInsightSettings'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewRecommendationInsightSetting'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'PrincipalScopes'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewScope'
-                            IsRequired      = $False
-                        }
-                        @{
-                            Name            = 'ResourceScopes'
-                            CimInstanceName = 'MicrosoftGraphAccessReviewScope'
-                            IsRequired      = $False
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.StageSettings `
-                        -CIMInstanceName 'MicrosoftGraphaccessReviewStageSettings' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.StageSettings = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('StageSettings') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.AdditionalNotificationRecipients)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.AdditionalNotificationRecipients `
-                        -CIMInstanceName 'AADAccessReviewDefinitionReviewer'
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.AdditionalNotificationRecipients = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('AdditionalNotificationRecipients') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.FallbackReviewers)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.FallbackReviewers `
-                        -CIMInstanceName 'AADAccessReviewDefinitionReviewer'
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.FallbackReviewers = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('FallbackReviewers') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.Reviewers)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Reviewers `
-                        -CIMInstanceName 'AADAccessReviewDefinitionReviewer'
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Reviewers = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Reviewers') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('ScopeValue', 'InstanceEnumerationScope', 'Settings', 'StageSettings', 'AdditionalNotificationRecipients', 'FallbackReviewers', 'Reviewers')
+                    -NoEscape $complexProperties
 
                 [void]$dscContent.Append($currentDSCBlock)
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -1164,6 +801,54 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 @{ Type = 'IgnoreWhenPast'; Path = 'Settings.Recurrence.Range.StartDate' }
             )
         }
+    }
+
+    # Requests the users and groups by display name in one batch. The id of each response is the display name.
+    hidden [System.Object[]] GetDirectoryObjects([System.Object[]] $Identities, [System.String] $PropertyName)
+    {
+        $batchRequests = @()
+        foreach ($identity in $Identities)
+        {
+            if ($identity.Type -eq 'Manager' -or $identity.ScopeType -in @('Manager', 'ResourceOwner') -or [System.String]::IsNullOrEmpty($identity.DisplayName))
+            {
+                continue
+            }
+
+            $collection = 'groups'
+            if ($identity.Type -eq 'User')
+            {
+                $collection = 'users'
+            }
+            $batchRequests += @{
+                id     = $identity.DisplayName
+                method = 'GET'
+                url    = "/$($collection)?`$filter=displayName eq '$([System.Uri]::EscapeDataString($identity.DisplayName.Replace("'", "''")))'"
+            }
+        }
+
+        if ($batchRequests.Count -eq 0)
+        {
+            return $null
+        }
+
+        Write-Verbose -Message "Invoking BATCH request to resolve $($PropertyName): $(ConvertTo-Json $batchRequests -Depth 10)"
+        return Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
+    }
+
+    # Returns the query for a user, the members of a group or its owners.
+    hidden [System.String] GetMemberQuery([System.Object] $Identity, [System.Object] $BatchResponse)
+    {
+        $objectId = $BatchResponse.body.value.id
+        if ($Identity.Type -eq 'User')
+        {
+            return "/users/$objectId"
+        }
+        if ($Identity.Type -eq 'Owner')
+        {
+            return "/groups/$objectId/owners"
+        }
+
+        return "/groups/$objectId/transitiveMembers"
     }
 }
 

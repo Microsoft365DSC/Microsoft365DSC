@@ -57,7 +57,7 @@ class AADNetworkAccessSettingConditionalAccess : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting the AAD Network Access Setting Conditional Access'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Network Access Setting Conditional Access'
 
         try
         {
@@ -71,6 +71,7 @@ class AADNetworkAccessSettingConditionalAccess : M365DSCResourceBase
             #endregion
 
             $instance = Get-MgBetaNetworkAccessSettingConditionalAccess -ErrorAction Stop
+            Write-Verbose -Message 'Found the Entra ID Network Access Setting Conditional Access'
             $results = @{
                 IsSingleInstance = 'Yes'
                 SignalingStatus  = $instance.SignalingStatus
@@ -93,7 +94,7 @@ class AADNetworkAccessSettingConditionalAccess : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting the AAD Network Access Setting Conditional Access'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Network Access Setting Conditional Access'
 
         $null = $this.Connect('MicrosoftGraph')
 

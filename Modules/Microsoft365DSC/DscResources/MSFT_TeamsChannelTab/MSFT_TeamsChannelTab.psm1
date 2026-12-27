@@ -82,7 +82,7 @@ class TeamsChannelTab : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Tab $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Teams Channel Tab with DisplayName {$($this.DisplayName)}, TeamName {$($this.TeamName)} and ChannelName {$($this.ChannelName)}"
 
         try
         {
@@ -123,7 +123,7 @@ class TeamsChannelTab : M365DSCResourceBase
                 {
                     $this.LogError($_, 'Error retrieving data:')
 
-                    Write-Verbose "The specified Service Principal doesn't have access to read Group information. Permission Required: GroupMember.Read.All & Team.ReadBasic.All"
+                    Write-Verbose -Message "The specified Service Principal doesn't have access to read Group information. Permission Required: GroupMember.Read.All & Team.ReadBasic.All"
                 }
 
                 if ($null -eq $teamInstance)
@@ -174,23 +174,14 @@ class TeamsChannelTab : M365DSCResourceBase
                 $tabInstance = $this.ExportedInstance
             }
 
-            $complexConfiguration = [ordered]@{}
-            $complexConfiguration.Add('ContentUrl', $tabInstance.configuration.contentUrl)
-            $complexConfiguration.Add('EntityId', $tabInstance.configuration.entityId)
-            $complexConfiguration.Add('RemoveUrl', $tabInstance.configuration.removeUrl)
-            $complexConfiguration.Add('WebsiteUrl', $tabInstance.configuration.websiteUrl)
-            if ($complexConfiguration.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexConfiguration = $null
-            }
-
+            Write-Verbose -Message "Found the Teams Channel Tab with DisplayName {$($this.DisplayName)}, TeamName {$($this.TeamName)} and ChannelName {$($this.ChannelName)}"
             $result = @{
                 DisplayName    = $tabInstance.DisplayName
                 TeamName       = $this.TeamName
                 TeamId         = $teamInstance.Id
                 ChannelName    = $channelInstance.DisplayName
                 SortOrderIndex = $tabInstance.SortOrderIndex
-                Configuration  = $complexConfiguration
+                Configuration  = $this.GetComplexValue($tabInstance, 'Configuration')
                 TeamsApp       = $tabInstance.teamsApp.id
                 Ensure         = 'Present'
             }
@@ -213,7 +204,7 @@ class TeamsChannelTab : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Team $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Teams Channel Tab with DisplayName {$($this.DisplayName)}, TeamName {$($this.TeamName)} and ChannelName {$($this.ChannelName)}"
 
         Confirm-M365DSCDependencies
 
@@ -367,27 +358,14 @@ class TeamsChannelTab : M365DSCResourceBase
                         $Results = $this.GetForExport($Params)
                         if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 3)
                         {
-                            if ($null -ne $Results.Configuration)
-                            {
-                                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                    -ComplexObject $Results.Configuration `
-                                    -CIMInstanceName 'MicrosoftGraphTeamsTabConfiguration'
-                                if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                                {
-                                    $Results.Configuration = $complexTypeStringResult
-                                }
-                                else
-                                {
-                                    $Results.Remove('Configuration') | Out-Null
-                                }
-                            }
+                            $complexProperties = $this.ConvertComplexProperties($Results)
 
                             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                                 -ConnectionMode $ConnectionMode `
                                 -ModulePath $this.GetModulePath() `
                                 -Results $Results `
                                 -Credential $this.Credential `
-                                -NoEscape @('Configuration') `
+                                -NoEscape $complexProperties `
                                 -RawResults $this.RawExportResults
 
                             [void]$dscContent.Append($currentDSCBlock)

@@ -99,12 +99,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
     [AADCrossTenantAccessPolicyConfigurationDefault] Get()
     {
-        $tenantRestrictionsValue = $null
-        $B2BDirectConnectOutboundValue = $null
-        $InboundTrustValue = $null
-        $B2BDirectConnectInboundValue = $null
-        $B2BCollaborationOutboundValue = $null
-        $invitationRedemptionIdentityProviderConfigurationValue = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [AADCrossTenantAccessPolicyConfigurationDefault]::new()
@@ -112,7 +106,7 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting configuration of AzureAD Cross Tenant Access Policy Configuration Default'
+        Write-Verbose -Message 'Getting configuration of the Entra ID Cross Tenant Access Policy Configuration Default'
 
         try
         {
@@ -132,373 +126,55 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message 'Could not find an Azure AD Cross Tenant Access Configuration Default'
+                Write-Verbose -Message 'Could not find the Entra ID Cross Tenant Access Policy Configuration Default'
                 return $this.AsResult($nullResult)
             }
 
-            $appServiceConnectInboundValue = $null
-            if ($null -ne $getValue.AppServiceConnectInbound)
-            {
-                $appServiceConnectInboundValue = [ordered]@{
-                    Applications = [ordered]@{
-                        AccessType = $getValue.AppServiceConnectInbound.Applications.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.AppServiceConnectInbound.Applications.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                }
-            }
-
-            $AutomaticUserConsentSettingsValue = $null
-            if ($null -ne $getValue.AutomaticUserConsentSettings)
-            {
-                $AutomaticUserConsentSettingsValue = [ordered]@{
-                    InboundAllowed  = $getValue.AutomaticUserConsentSettings.InboundAllowed
-                    OutboundAllowed = $getValue.AutomaticUserConsentSettings.OutboundAllowed
-                }
-            }
-
-            $B2BCollaborationInboundValue = $null
-            if ($null -ne $getValue.B2BCollaborationInbound)
-            {
-                $B2BCollaborationInboundValue = [ordered]@{
-                    Applications   = [ordered]@{
-                        AccessType = $getValue.B2BCollaborationInbound.Applications.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.B2BCollaborationInbound.Applications.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                    UsersAndGroups = [ordered]@{
-                        AccessType = $getValue.B2BCollaborationInbound.UsersAndGroups.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.B2BCollaborationInbound.UsersAndGroups.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                }
-
-                # Convert users back to UPN
-                $newValue = @()
-                foreach ($valueEntry in $B2BCollaborationInboundValue.UsersAndGroups.Targets)
-                {
-                    $currentEntry = [ordered]@{
-                        Target     = $valueEntry.Target
-                        TargetType = $valueEntry.TargetType
-                    }
-                    if ($valueEntry.TargetType -eq 'user')
-                    {
-                        if ($valueEntry.Target -ne 'AllUsers')
-                        {
-                            $user = Get-MgUser -UserId $valueEntry.Target -ErrorAction SilentlyContinue
-                            if ($null -ne $user)
-                            {
-                                $currentEntry.Target = $user.UserPrincipalName
-                            }
-                            else
-                            {
-                                $currentEntry.Target = $valueEntry.Target
-                            }
-                        }
-                    }
-                    else
-                    {
-                        $group = [System.Array] (Get-MgGroup -GroupId $valueEntry.Target -ErrorAction SilentlyContinue)
-                        if ($null -ne $group -and $group.Length -eq 1)
-                        {
-                            $currentEntry.Target = $group.DisplayName
-                        }
-                        else
-                        {
-                            $currentEntry.Target = $valueEntry.Target
-                        }
-                    }
-                    $newValue += $currentEntry
-                }
-                $B2BCollaborationInboundValue.UsersAndGroups.Targets = $newValue
-            }
-            if ($null -ne $getValue.B2BCollaborationOutbound)
-            {
-                $B2BCollaborationOutboundValue = [ordered]@{
-                    Applications   = [ordered]@{
-                        AccessType = $getValue.B2BCollaborationOutbound.Applications.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.B2BCollaborationOutbound.Applications.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                    UsersAndGroups = [ordered]@{
-                        AccessType = $getValue.B2BCollaborationOutbound.UsersAndGroups.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.B2BCollaborationOutbound.UsersAndGroups.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                }
-
-                # Convert users back to UPN
-                $newValue = @()
-                foreach ($valueEntry in $B2BCollaborationOutboundValue.UsersAndGroups.Targets)
-                {
-                    $currentEntry = [ordered]@{
-                        Target     = $valueEntry.Target
-                        TargetType = $valueEntry.TargetType
-                    }
-                    if ($valueEntry.TargetType -eq 'user')
-                    {
-                        if ($valueEntry.Target -ne 'AllUsers')
-                        {
-                            $user = Get-MgUser -UserId $valueEntry.Target -ErrorAction SilentlyContinue
-                            if ($null -ne $user)
-                            {
-                                $currentEntry.Target = $user.UserPrincipalName
-                            }
-                            else
-                            {
-                                $currentEntry.Target = $valueEntry.Target
-                            }
-                        }
-                    }
-                    else
-                    {
-                        $group = [System.Array] (Get-MgGroup -GroupId $valueEntry.Target -ErrorAction SilentlyContinue)
-                        if ($null -ne $group -and $group.Length -eq 1)
-                        {
-                            $currentEntry.Target = $group.DisplayName
-                        }
-                        else
-                        {
-                            $currentEntry.Target = $valueEntry.Target
-                        }
-                    }
-                    $newValue += $currentEntry
-                }
-                $B2BCollaborationOutboundValue.UsersAndGroups.Targets = $newValue
-            }
-            if ($null -ne $getValue.B2BDirectConnectInbound)
-            {
-                $B2BDirectConnectInboundValue = [ordered]@{
-                    Applications   = [ordered]@{
-                        AccessType = $getValue.B2BDirectConnectInbound.Applications.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.B2BDirectConnectInbound.Applications.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                    UsersAndGroups = [ordered]@{
-                        AccessType = $getValue.B2BDirectConnectInbound.UsersAndGroups.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.B2BDirectConnectInbound.UsersAndGroups.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                }
-            }
-            if ($null -ne $getValue.B2BDirectConnectOutbound)
-            {
-                $B2BDirectConnectOutboundValue = [ordered]@{
-                    Applications   = [ordered]@{
-                        AccessType = $getValue.B2BDirectConnectOutbound.Applications.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.B2BDirectConnectOutbound.Applications.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                    UsersAndGroups = [ordered]@{
-                        AccessType = $getValue.B2BDirectConnectOutbound.UsersAndGroups.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.B2BDirectConnectOutbound.UsersAndGroups.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                }
-                # Convert users back to UPN
-                $newValue = @()
-                foreach ($valueEntry in $B2BDirectConnectOutboundValue.UsersAndGroups.Targets)
-                {
-                    $currentEntry = [ordered]@{
-                        Target     = $valueEntry.Target
-                        TargetType = $valueEntry.TargetType
-                    }
-                    if ($valueEntry.TargetType -eq 'user')
-                    {
-                        if ($valueEntry.Target -ne 'AllUsers')
-                        {
-                            $user = Get-MgUser -UserId $valueEntry.Target -ErrorAction SilentlyContinue
-                            if ($null -ne $user)
-                            {
-                                $currentEntry.Target = $user.UserPrincipalName
-                            }
-                            else
-                            {
-                                $currentEntry.Target = $valueEntry.Target
-                            }
-                        }
-                    }
-                    else
-                    {
-                        $group = [System.Array] (Get-MgGroup -GroupId $valueEntry.Target -ErrorAction SilentlyContinue)
-                        if ($null -ne $group -and $group.Length -eq 1)
-                        {
-                            $currentEntry.Target = $group.DisplayName
-                        }
-                        else
-                        {
-                            $currentEntry.Target = $valueEntry.Target
-                        }
-                    }
-                    $newValue += $currentEntry
-                }
-                $B2BDirectConnectOutboundValue.UsersAndGroups.Targets = $newValue
-            }
-            if ($null -ne $getValue.InboundTrust)
-            {
-                $InboundTrustValue = [ordered]@{
-                    IsCompliantDeviceAccepted           = $getValue.InboundTrust.IsCompliantDeviceAccepted
-                    IsHybridAzureADJoinedDeviceAccepted = $getValue.InboundTrust.IsHybridAzureADJoinedDeviceAccepted
-                    IsMfaAccepted                       = $getValue.InboundTrust.IsMfaAccepted
-                }
-            }
-            if ($null -ne $getValue.InvitationRedemptionIdentityProviderConfiguration)
-            {
-                $invitationRedemptionIdentityProviderConfigurationValue = [ordered]@{
-                    FallbackIdentityProvider               = $getValue.InvitationRedemptionIdentityProviderConfiguration.FallbackIdentityProvider
-                    PrimaryIdentityProviderPrecedenceOrder = $getValue.InvitationRedemptionIdentityProviderConfiguration.PrimaryIdentityProviderPrecedenceOrder
-                }
-            }
-            $m365CollaborationInboundValue = $null
-            if ($null -ne $getValue.M365CollaborationInbound)
-            {
-                $m365CollaborationInboundValue = [ordered]@{
-                    Users = [ordered]@{
-                        AccessType = $getValue.M365CollaborationInbound.Users.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.M365CollaborationInbound.Users.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                }
-            }
-            $m365CollaborationOutboundValue = $null
-            if ($null -ne $getValue.M365CollaborationOutbound)
-            {
-                $m365CollaborationOutboundValue = [ordered]@{
-                    UsersAndGroups = [ordered]@{
-                        AccessType = $getValue.M365CollaborationOutbound.UsersAndGroups.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.M365CollaborationOutbound.UsersAndGroups.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                }
-
-                # Convert users back to UPN
-                $newValue = @()
-                foreach ($valueEntry in $m365CollaborationOutboundValue.UsersAndGroups.Targets)
-                {
-                    $currentEntry = [ordered]@{
-                        Target     = $valueEntry.Target
-                        TargetType = $valueEntry.TargetType
-                    }
-                    if ($valueEntry.TargetType -eq 'user')
-                    {
-                        if ($valueEntry.Target -ne 'AllUsers')
-                        {
-                            $user = Get-MgUser -UserId $valueEntry.Target -ErrorAction SilentlyContinue
-                            if ($null -ne $user)
-                            {
-                                $currentEntry.Target = $user.UserPrincipalName
-                            }
-                            else
-                            {
-                                $currentEntry.Target = $valueEntry.Target
-                            }
-                        }
-                    }
-                    else
-                    {
-                        $group = [System.Array] (Get-MgGroup -GroupId $valueEntry.Target -ErrorAction SilentlyContinue)
-                        if ($null -ne $group -and $group.Length -eq 1)
-                        {
-                            $currentEntry.Target = $group.DisplayName
-                        }
-                        else
-                        {
-                            $currentEntry.Target = $valueEntry.Target
-                        }
-                    }
-                    $newValue += $currentEntry
-                }
-                $m365CollaborationOutboundValue.UsersAndGroups.Targets = $newValue
-            }
-            if ($null -ne $getValue.TenantRestrictions)
-            {
-                $tenantRestrictionsValue = [ordered]@{
-                    Applications = [ordered]@{
-                        AccessType = $getValue.TenantRestrictions.Applications.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.TenantRestrictions.Applications.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                    <# Not yet supported
-                    Devices = [ordered]@{
-                        Mode = $getValue.TenantRestrictions.Devices.Mode
-                        Rule = $getValue.TenantRestrictions.Devices.Rule
-                    }
-                    #>
-                    UsersAndGroups = [ordered]@{
-                        AccessType = $getValue.TenantRestrictions.UsersAndGroups.AccessType
-                        Targets    = Get-M365DSCArrayFromProperty -Property ($getValue.TenantRestrictions.UsersAndGroups.Targets | ForEach-Object {
-                            [ordered]@{
-                                Target     = $_.Target
-                                TargetType = $_.TargetType
-                            }
-                        }) -ElementType ([System.Object])
-                    }
-                }
-            }
-
+            Write-Verbose -Message 'Found the Entra ID Cross Tenant Access Policy Configuration Default'
             $results = @{
-                IsSingleInstance                                  = 'Yes'
-                AppServiceConnectInbound                          = $appServiceConnectInboundValue
-                AutomaticUserConsentSettings                      = $AutomaticUserConsentSettingsValue
-                B2BCollaborationInbound                           = $B2BCollaborationInboundValue
-                B2BCollaborationOutbound                          = $B2BCollaborationOutboundValue
-                B2BDirectConnectInbound                           = $B2BDirectConnectInboundValue
-                B2BDirectConnectOutbound                          = $B2BDirectConnectOutboundValue
-                BlockServiceProviderOutboundAccess                = $getValue.BlockServiceProviderOutboundAccess
-                InboundTrust                                      = $InboundTrustValue
-                InvitationRedemptionIdentityProviderConfiguration = $invitationRedemptionIdentityProviderConfigurationValue
-                M365CollaborationInbound                          = $m365CollaborationInboundValue
-                M365CollaborationOutbound                         = $m365CollaborationOutboundValue
-                TenantRestrictions                                = $tenantRestrictionsValue
-                Ensure                                            = 'Present'
+                IsSingleInstance                   = 'Yes'
+                BlockServiceProviderOutboundAccess = $getValue.BlockServiceProviderOutboundAccess
+                Ensure                             = 'Present'
+            }
+            foreach ($settingName in @(
+                    'AppServiceConnectInbound'
+                    'AutomaticUserConsentSettings'
+                    'B2BCollaborationInbound'
+                    'B2BCollaborationOutbound'
+                    'B2BDirectConnectInbound'
+                    'B2BDirectConnectOutbound'
+                    'InboundTrust'
+                    'InvitationRedemptionIdentityProviderConfiguration'
+                    'M365CollaborationInbound'
+                    'M365CollaborationOutbound'
+                    'TenantRestrictions'
+                ))
+            {
+                $results.Add($settingName, $this.GetComplexValue($getValue, $settingName))
+            }
+
+            # Replace the Ids of users and groups with their names
+            foreach ($settingName in @('B2BCollaborationInbound', 'B2BCollaborationOutbound', 'B2BDirectConnectOutbound', 'M365CollaborationOutbound'))
+            {
+                foreach ($target in $results.$settingName.UsersAndGroups.Targets)
+                {
+                    if ($target.TargetType -ne 'user')
+                    {
+                        $group = [System.Array](Get-MgGroup -GroupId $target.Target -ErrorAction SilentlyContinue)
+                        if ($null -ne $group -and $group.Length -eq 1)
+                        {
+                            $target.Target = $group.DisplayName
+                        }
+                    }
+                    elseif ($target.Target -ne 'AllUsers')
+                    {
+                        $user = Get-MgUser -UserId $target.Target -ErrorAction SilentlyContinue
+                        if ($null -ne $user)
+                        {
+                            $target.Target = $user.UserPrincipalName
+                        }
+                    }
+                }
             }
 
             return $this.AsResult($results)
@@ -519,7 +195,7 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting configuration of AzureAD Cross Tenant Access Policy Configuration Default'
+        Write-Verbose -Message 'Setting configuration of the Entra ID Cross Tenant Access Policy Configuration Default'
 
         Confirm-M365DSCDependencies
 
@@ -530,99 +206,70 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
         $OperationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $OperationParams.Remove('IsSingleInstance') | Out-Null
 
-        if ($null -ne $OperationParams.AppServiceConnectInbound)
+        foreach ($settingName in @(
+                'appServiceConnectInbound'
+                'automaticUserConsentSettings'
+                'b2bCollaborationInbound'
+                'b2bCollaborationOutbound'
+                'b2bDirectConnectInbound'
+                'b2bDirectConnectOutbound'
+                'inboundTrust'
+                'invitationRedemptionIdentityProviderConfiguration'
+                'm365CollaborationInbound'
+                'm365CollaborationOutbound'
+                'tenantRestrictions'
+            ))
         {
-            $OperationParams.AppServiceConnectInbound = $this.GetAppServiceConnectSetting($OperationParams.AppServiceConnectInbound)
-            $temp = $OperationParams.AppServiceConnectInbound
-            $OperationParams.Remove('AppServiceConnectInbound') | Out-Null
-            $OperationParams.Add('appServiceConnectInbound', $temp)
-        }
-        if ($null -ne $OperationParams.AutomaticUserConsentSettings)
-        {
-            $OperationParams.AutomaticUserConsentSettings = $this.GetAutomaticUserConsentSettings($OperationParams.AutomaticUserConsentSettings)
-            $temp = $OperationParams.AutomaticUserConsentSettings
-            $OperationParams.Remove('AutomaticUserConsentSettings') | Out-Null
-            $OperationParams.Add('automaticUserConsentSettings', $temp)
-        }
-        if ($null -ne $OperationParams.B2BCollaborationInbound)
-        {
-            $OperationParams.B2BCollaborationInbound = $this.GetB2BSetting($OperationParams.B2BCollaborationInbound)
-            $OperationParams.B2BCollaborationInbound = $this.UpdateSettingUserIdFromUPN($OperationParams.B2BCollaborationInbound)
-            $temp = $OperationParams.B2BCollaborationInbound
-            $OperationParams.Remove('B2BCollaborationInbound') | Out-Null
-            $OperationParams.Add('b2bCollaborationInbound', $temp)
-        }
-        if ($null -ne $OperationParams.B2BCollaborationOutbound)
-        {
-            $OperationParams.B2BCollaborationOutbound = $this.GetB2BSetting($OperationParams.B2BCollaborationOutbound)
-            $OperationParams.B2BCollaborationOutbound = $this.UpdateSettingUserIdFromUPN($OperationParams.B2BCollaborationOutbound)
-            $temp = $OperationParams.B2BCollaborationOutbound
-            $OperationParams.Remove('B2BCollaborationOutbound') | Out-Null
-            $OperationParams.Add('b2bCollaborationOutbound', $temp)
-        }
-        if ($null -ne $OperationParams.B2BDirectConnectInbound)
-        {
-            $OperationParams.B2BDirectConnectInbound = $this.GetB2BSetting($OperationParams.B2BDirectConnectInbound)
-            $OperationParams.B2BDirectConnectInbound = $this.UpdateSettingUserIdFromUPN($OperationParams.B2BDirectConnectInbound)
-            $temp = $OperationParams.B2BDirectConnectInbound
-            $OperationParams.Remove('B2BDirectConnectInbound') | Out-Null
-            $OperationParams.Add('b2bDirectConnectInbound', $temp)
-        }
-        if ($null -ne $OperationParams.B2BDirectConnectOutbound)
-        {
-            $OperationParams.B2BDirectConnectOutbound = $this.GetB2BSetting($OperationParams.B2BDirectConnectOutbound)
-            $OperationParams.B2BDirectConnectOutbound = $this.UpdateSettingUserIdFromUPN($OperationParams.B2BDirectConnectOutbound)
-            $temp = $OperationParams.B2BDirectConnectOutbound
-            $OperationParams.Remove('B2BDirectConnectOutbound') | Out-Null
-            $OperationParams.Add('b2bDirectConnectOutbound', $temp)
-        }
-        if ($null -ne $OperationParams.InboundTrust)
-        {
-            $OperationParams.InboundTrust = $this.GetInboundTrust($OperationParams.InboundTrust)
-            $temp = $OperationParams.InboundTrust
-            $OperationParams.Remove('InboundTrust') | Out-Null
-            $OperationParams.Add('inboundTrust', $temp)
-        }
-        if ($null -ne $OperationParams.InvitationRedemptionIdentityProviderConfiguration)
-        {
-            $OperationParams.InvitationRedemptionIdentityProviderConfiguration = $this.GetDefaultInvitationRedemptionIdentityProviderConfiguration($OperationParams.InvitationRedemptionIdentityProviderConfiguration)
-            $temp = $OperationParams.InvitationRedemptionIdentityProviderConfiguration
-            $OperationParams.Remove('InvitationRedemptionIdentityProviderConfiguration') | Out-Null
-            $OperationParams.Add('invitationRedemptionIdentityProviderConfiguration', $temp)
-        }
-        if ($null -ne $OperationParams.M365CollaborationInbound)
-        {
-            $OperationParams.M365CollaborationInbound = $this.GetM365CollaborationInboundSetting($OperationParams.M365CollaborationInbound)
-            $temp = $OperationParams.M365CollaborationInbound
-            $OperationParams.Remove('M365CollaborationInbound') | Out-Null
-            $OperationParams.Add('m365CollaborationInbound', $temp)
-        }
-        if ($null -ne $OperationParams.M365CollaborationOutbound)
-        {
-            $OperationParams.M365CollaborationOutbound = $this.GetM365CollaborationOutboundSetting($OperationParams.M365CollaborationOutbound)
-            $OperationParams.M365CollaborationOutbound = $this.UpdateSettingUserIdFromUPN($OperationParams.M365CollaborationOutbound)
-            $temp = $OperationParams.M365CollaborationOutbound
-            $OperationParams.Remove('M365CollaborationOutbound') | Out-Null
-            $OperationParams.Add('m365CollaborationOutbound', $temp)
-        }
-        if ($null -ne $OperationParams.TenantRestrictions)
-        {
-            $OperationParams.TenantRestrictions = $this.GetTenantRestrictions($OperationParams.TenantRestrictions)
-            $OperationParams.TenantRestrictions = $this.UpdateSettingUserIdFromUPN($OperationParams.TenantRestrictions)
-            $temp = $OperationParams.TenantRestrictions
-            $OperationParams.Remove('TenantRestrictions') | Out-Null
-            $OperationParams.Add('tenantRestrictions', $temp)
+            if ($null -ne $OperationParams.$settingName)
+            {
+                $settingValue = $null
+                switch ($settingName)
+                {
+                    'appServiceConnectInbound'
+                    {
+                        $settingValue = Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'applications'
+                    }
+                    'automaticUserConsentSettings'
+                    {
+                        $settingValue = $this.GetAutomaticUserConsentSettings($OperationParams.$settingName)
+                    }
+                    'inboundTrust'
+                    {
+                        $settingValue = $this.GetInboundTrust($OperationParams.$settingName)
+                    }
+                    'invitationRedemptionIdentityProviderConfiguration'
+                    {
+                        $settingValue = $this.GetDefaultInvitationRedemptionIdentityProviderConfiguration($OperationParams.$settingName)
+                    }
+                    'm365CollaborationInbound'
+                    {
+                        $settingValue = Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'users'
+                    }
+                    'm365CollaborationOutbound'
+                    {
+                        $settingValue = Resolve-M365DSCCrossTenantTarget -Setting (Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'usersAndGroups')
+                    }
+                    default
+                    {
+                        $settingValue = Resolve-M365DSCCrossTenantTarget -Setting (Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName)
+                    }
+                }
+                $OperationParams.Remove($settingName)
+                $OperationParams.Add($settingName, $settingValue)
+            }
         }
 
         $OperationParams = Rename-M365DSCCimInstanceParameter -Properties $OperationParams
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Updating the Entra ID Cross Tenant Access Policy Configuration Default'
             Write-Verbose -Message "Updating Cross Tenant Access Policy Configuration Default with:`r`n$(ConvertTo-Json $OperationParams -Depth 10)"
             Update-MgBetaPolicyCrossTenantAccessPolicyDefault -BodyParameter $OperationParams
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message 'Removing the Entra ID Cross Tenant Access Policy Configuration Default'
             throw 'Removing Cross Tenant Access Policy Configuration Default is not supported'
         }
     }
@@ -658,357 +305,14 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
             }
             $Results = $this.GetForExport($Params)
 
-            if ($null -ne $Results.AppServiceConnectInbound)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'AppServiceConnectInbound'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyAppServiceConnectSetting'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Applications'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Targets'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTarget'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.AppServiceConnectInbound `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyAppServiceConnectSetting' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.AppServiceConnectInbound = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('AppServiceConnectInbound') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.AutomaticUserConsentSettings)
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.AutomaticUserConsentSettings `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyAutomaticUserConsentSettings'
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.AutomaticUserConsentSettings = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('AutomaticUserConsentSettings') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.B2BCollaborationInbound)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'B2BCollaborationInbound'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyB2BSetting'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Applications'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'UsersAndGroups'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Targets'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTarget'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.B2BCollaborationInbound `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyB2BSetting' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.B2BCollaborationInbound = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('B2BCollaborationInbound') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.B2BCollaborationOutbound)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'B2BCollaborationOutbound'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyB2BSetting'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Applications'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'UsersAndGroups'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Targets'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTarget'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.B2BCollaborationOutbound `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyB2BSetting' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.B2BCollaborationOutbound = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('B2BCollaborationOutbound') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.B2BDirectConnectInbound)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'B2BDirectConnectInbound'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyB2BSetting'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Applications'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'UsersAndGroups'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Targets'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTarget'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.B2BDirectConnectInbound `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyB2BSetting' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.B2BDirectConnectInbound = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('B2BDirectConnectInbound') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.B2BDirectConnectOutbound)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'B2BDirectConnectOutbound'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyB2BSetting'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Applications'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'UsersAndGroups'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Targets'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTarget'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.B2BDirectConnectOutbound `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyB2BSetting' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.B2BDirectConnectOutbound = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('B2BDirectConnectOutbound') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.InboundTrust)
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.InboundTrust `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyInboundTrust'
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.InboundTrust = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('InboundTrust') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.InvitationRedemptionIdentityProviderConfiguration)
-            {
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.InvitationRedemptionIdentityProviderConfiguration `
-                    -CIMInstanceName 'AADDefaultInvitationRedemptionIdentityProviderConfiguration'
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.InvitationRedemptionIdentityProviderConfiguration = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('InvitationRedemptionIdentityProviderConfiguration') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.M365CollaborationInbound)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'M365CollaborationInbound'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyM365CollaborationInboundSetting'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Users'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Targets'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTarget'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.M365CollaborationInbound `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyM365CollaborationInboundSetting' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.M365CollaborationInbound = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('M365CollaborationInbound') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.M365CollaborationOutbound)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'M365CollaborationOutbound'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyM365CollaborationOutboundSetting'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'UsersAndGroups'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Targets'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTarget'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.M365CollaborationOutbound `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyM365CollaborationOutboundSetting' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.M365CollaborationOutbound = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('M365CollaborationOutbound') | Out-Null
-                }
-            }
-
-            if ($null -ne $Results.TenantRestrictions)
-            {
-                $complexMapping = @(
-                    @{
-                        Name            = 'Applications'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'UsersAndGroups'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTargetConfiguration'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Devices'
-                        CimInstanceName = 'AADDevicesFilter'
-                        IsRequired      = $False
-                    },
-                    @{
-                        Name            = 'Targets'
-                        CimInstanceName = 'AADCrossTenantAccessPolicyTarget'
-                        IsRequired      = $False
-                    }
-                )
-                $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                    -ComplexObject $Results.TenantRestrictions `
-                    -CIMInstanceName 'AADCrossTenantAccessPolicyTenantRestrictions' `
-                    -ComplexTypeMapping $complexMapping
-
-                if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                {
-                    $Results.TenantRestrictions = $complexTypeStringResult
-                }
-                else
-                {
-                    $Results.Remove('TenantRestrictions') | Out-Null
-                }
-            }
+            $complexProperties = $this.ConvertComplexProperties($Results)
 
             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                 -ConnectionMode $ConnectionMode `
                 -ModulePath $this.GetModulePath() `
                 -Results $Results `
                 -Credential $this.Credential `
-                -NoEscape @('AppServiceConnectInbound', 'AutomaticUserConsentSettings', 'B2BCollaborationInbound', 'B2BCollaborationOutbound', 'B2BDirectConnectInbound', 'B2BDirectConnectOutbound', 'InboundTrust', 'InvitationRedemptionIdentityProviderConfiguration', 'M365CollaborationInbound', 'M365CollaborationOutbound', 'TenantRestrictions')
+                -NoEscape $complexProperties
 
             # Fix OrganizationName variable in CIMInstance
             $currentDSCBlock = $currentDSCBlock.Replace('@$OrganizationName''', "@' + `$OrganizationName")
@@ -1039,175 +343,12 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
         return $result
     }
 
-    hidden [System.Collections.Hashtable] GetB2BSetting([System.Object] $Setting)
-    {
-        #region Applications
-        $applications = @{
-            accessType = $Setting.applications.accessType
-        }
-
-        if ($null -ne $Setting.applications.targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.applications.targets)
-            {
-                $targets += @{
-                    target     = $currentTarget.target
-                    targetType = $currentTarget.targetType
-                }
-            }
-            $applications.Add('targets', $targets)
-        }
-        #endregion
-
-        #region UsersAndGroups
-        $usersAndGroups = @{
-            accessType = $Setting.usersAndGroups.accessType
-        }
-
-        if ($null -ne $Setting.usersAndGroups.targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.usersAndGroups.targets)
-            {
-                $user = $null
-                $group = $null
-                if ($currentTarget.targetType -eq 'User')
-                {
-                    $user = Get-MgUser -UserId $currentTarget.target -ErrorAction SilentlyContinue
-                }
-                elseif ($currentTarget.targetType -eq 'Group')
-                {
-                    $group = Get-MgGroup -GroupId $currentTarget.target -ErrorAction SilentlyContinue
-                }
-
-                $targetValue = $currentTarget.target
-                if ($null -ne $user)
-                {
-                    $targetValue = $user.UserPrincipalName
-                }
-                elseif ($null -ne $group)
-                {
-                    $targetValue = $group.DisplayName
-                }
-                $targets += @{
-                    target     = $targetValue
-                    targetType = $currentTarget.targetType
-                }
-            }
-            $usersAndGroups.Add('targets', $targets)
-        }
-        #endregion
-        $results = @{
-            applications   = $applications
-            usersAndGroups = $usersAndGroups
-        }
-
-        return $results
-    }
-
-    hidden [System.Collections.Hashtable] GetAppServiceConnectSetting([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        $body.Remove('usersAndGroups')
-
-        return $body
-    }
-
-    hidden [System.Collections.Hashtable] GetM365CollaborationInboundSetting([System.Object] $Setting)
-    {
-        # Targets are external principals that do not exist in the local tenant.
-        $users = @{
-            accessType = $Setting.Users.AccessType
-        }
-
-        if ($null -ne $Setting.Users.Targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.Users.Targets)
-            {
-                $targets += @{
-                    target     = $currentTarget.Target
-                    targetType = $currentTarget.TargetType
-                }
-            }
-            $users.Add('targets', $targets)
-        }
-
-        return @{
-            users = $users
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetM365CollaborationOutboundSetting([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        $body.Remove('applications')
-
-        return $body
-    }
-
     hidden [System.Collections.Hashtable] GetDefaultInvitationRedemptionIdentityProviderConfiguration([System.Object] $Setting)
     {
         return @{
             fallbackIdentityProvider               = $Setting.FallbackIdentityProvider
             primaryIdentityProviderPrecedenceOrder = $Setting.PrimaryIdentityProviderPrecedenceOrder
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetTenantRestrictions([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        <#
-        $body.Add('devices', @{
-            mode = $Setting.Devices.Mode
-            rule = $Setting.Devices.Rule
-        })
-        #>
-
-        return $body
-    }
-
-    hidden [System.Collections.Hashtable] UpdateSettingUserIdFromUPN([System.Collections.Hashtable] $Setting)
-    {
-        if ($null -ne $Setting.UsersAndGroups -and $null -ne $Setting.UsersAndGroups.Targets)
-        {
-            for ($i = 0; $i -lt $Setting.UsersAndGroups.Targets.Length; $i++)
-            {
-                $user = $Setting.UsersAndGroups.Targets[$i]
-                $userValue = $user.Target
-                if ($null -ne $userValue)
-                {
-                    if ($user.TargetType -eq 'user')
-                    {
-                        Write-Verbose -Message "Detected User type with UPN {$($user.Target)}"
-                        $user = Get-MgUser -UserId $user.Target -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
-                        {
-                            $userValue = $user.Id
-                        }
-                    }
-                    elseif ($user.TargetType -eq 'group')
-                    {
-                        Write-Verbose -Message "Detected Group type with Name {$($user.Target)}"
-                        $group = Get-MgGroup -Filter "DisplayName eq  '$($user.Target)'" -ErrorAction SilentlyContinue
-                        if ($null -ne $group)
-                        {
-                            $userValue = $group.Id
-                        }
-                    }
-                }
-                if ($null -ne $userValue)
-                {
-                    Write-Verbose -Message "Updating principal to Id {$userValue}"
-                }
-                if ($null -ne $Setting.UsersAndGroups.Targets[$i].Target)
-                {
-                    $Setting.UsersAndGroups.Targets[$i].Target = $userValue
-                }
-            }
-        }
-        return $Setting
     }
 
     hidden [System.Collections.Hashtable] GetInboundTrust([System.Object] $Setting)

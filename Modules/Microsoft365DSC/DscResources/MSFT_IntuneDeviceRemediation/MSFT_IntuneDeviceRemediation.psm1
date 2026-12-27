@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceRemediation : M365DSCResourceBase
+class IntuneDeviceRemediation : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Description of the device health script')]
@@ -144,7 +144,7 @@ class IntuneDeviceRemediation : M365DSCResourceBase
             {
                 if (-not [string]::IsNullOrEmpty($this.Id))
                 {
-                    Write-Verbose -Message "Could not find an Intune Device Remediation with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Device Remediation with Id {$($this.Id)}"
                 }
 
                 if (-not [string]::IsNullOrEmpty($this.DisplayName))
@@ -170,64 +170,24 @@ class IntuneDeviceRemediation : M365DSCResourceBase
             #endregion
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "Could not find an Intune Device Remediation with DisplayName {$($this.DisplayName)}"
+                Write-Verbose -Message "Could not find the Intune Device Remediation with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Device Remediation with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found."
-
-            #region resource generator code
-            $complexDetectionScriptParameters = @()
-            foreach ($currentDetectionScriptParameters in $getValue.detectionScriptParameters)
-            {
-                $myDetectionScriptParameters = [ordered]@{}
-                $myDetectionScriptParameters.Add('ApplyDefaultValueWhenNotAssigned', $currentDetectionScriptParameters.applyDefaultValueWhenNotAssigned)
-                $myDetectionScriptParameters.Add('Description', $currentDetectionScriptParameters.description)
-                $myDetectionScriptParameters.Add('IsRequired', $currentDetectionScriptParameters.isRequired)
-                $myDetectionScriptParameters.Add('Name', $currentDetectionScriptParameters.name)
-                $myDetectionScriptParameters.Add('DefaultValue', $currentDetectionScriptParameters.defaultValue)
-                if ($null -ne $currentDetectionScriptParameters.'@odata.type')
-                {
-                    $myDetectionScriptParameters.Add('odataType', $currentDetectionScriptParameters.'@odata.type')
-                }
-                if ($myDetectionScriptParameters.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexDetectionScriptParameters += $myDetectionScriptParameters
-                }
-            }
-
-            $complexRemediationScriptParameters = @()
-            foreach ($currentRemediationScriptParameters in $getValue.remediationScriptParameters)
-            {
-                $myRemediationScriptParameters = [ordered]@{}
-                $myRemediationScriptParameters.Add('ApplyDefaultValueWhenNotAssigned', $currentRemediationScriptParameters.applyDefaultValueWhenNotAssigned)
-                $myRemediationScriptParameters.Add('Description', $currentRemediationScriptParameters.description)
-                $myRemediationScriptParameters.Add('IsRequired', $currentRemediationScriptParameters.isRequired)
-                $myRemediationScriptParameters.Add('Name', $currentRemediationScriptParameters.name)
-                $myRemediationScriptParameters.Add('DefaultValue', $currentRemediationScriptParameters.defaultValue)
-                if ($null -ne $currentRemediationScriptParameters.'@odata.type')
-                {
-                    $myRemediationScriptParameters.Add('odataType', $currentRemediationScriptParameters.'@odata.type')
-                }
-                if ($myRemediationScriptParameters.values.Where({ $null -ne $_ }).Count -gt 0)
-                {
-                    $complexRemediationScriptParameters += $myRemediationScriptParameters
-                }
-            }
-            #endregion
+            Write-Verbose -Message "Found the Intune Device Remediation with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
                 Description                 = $getValue.Description
                 DetectionScriptContent      = $getValue.DetectionScriptContent
-                DetectionScriptParameters   = $complexDetectionScriptParameters
+                DetectionScriptParameters   = $this.GetComplexValue($getValue, 'DetectionScriptParameters')
                 DeviceHealthScriptType      = $getValue.DeviceHealthScriptType
                 DisplayName                 = $getValue.DisplayName
                 EnforceSignatureCheck       = $getValue.EnforceSignatureCheck
                 IsGlobalScript              = $getValue.IsGlobalScript
                 Publisher                   = $getValue.Publisher
                 RemediationScriptContent    = $getValue.RemediationScriptContent
-                RemediationScriptParameters = $complexRemediationScriptParameters
+                RemediationScriptParameters = $this.GetComplexValue($getValue, 'RemediationScriptParameters')
                 RoleScopeTagIds             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 RunAs32Bit                  = $getValue.RunAs32Bit
                 RunAsAccount                = $getValue.RunAsAccount
@@ -283,6 +243,8 @@ class IntuneDeviceRemediation : M365DSCResourceBase
             return
         }
 
+        Write-Verbose -Message "Setting configuration of the Intune Device Remediation with DisplayName {$($this.DisplayName)}"
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -290,10 +252,9 @@ class IntuneDeviceRemediation : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-        $resolvedRoleScopeTagIds = $this.RoleScopeTagIds
         if ($boundParameters.ContainsKey('RoleScopeTagIds'))
         {
-            $resolvedRoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
+            $boundParameters.RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
         }
 
         $boundParameters.Remove('IsGlobalScript') | Out-Null
@@ -302,60 +263,22 @@ class IntuneDeviceRemediation : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Device Remediation with DisplayName {$($this.DisplayName)}"
-            $createParameters = $boundParameters
-            $createParameters.Remove('Assignments') | Out-Null
+            Write-Verbose -Message "Creating the Intune Device Remediation with DisplayName {$($this.DisplayName)}"
+            $boundParameters.Remove('Assignments') | Out-Null
 
-            $createParameters.Remove('Id') | Out-Null
+            $boundParameters.Remove('Id') | Out-Null
 
             #region resource generator code
-            $policy = New-MgBetaDeviceManagementDeviceHealthScript -BodyParameter $createParameters
-            $assignmentsHash = @()
-            foreach ($assignment in $this.Assignments)
-            {
-                $assignmentTarget = ConvertTo-IntunePolicyAssignment -Assignments $assignment.Assignment
-                $runSchedule = $null
-                if ($null -ne $assignment.RunSchedule.DataType)
-                {
-                    $runSchedule = @{
-                        '@odata.type' = $assignment.RunSchedule.DataType
-                    }
-                    if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Date))
-                    {
-                        $runSchedule.Add('date', $assignment.RunSchedule.Date)
-                    }
-                    if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Interval))
-                    {
-                        $runSchedule.Add('interval', $assignment.RunSchedule.Interval)
-                    }
-                    if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Time))
-                    {
-                        $runSchedule.Add('time', $assignment.RunSchedule.Time)
-                    }
-                    if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.UseUtc))
-                    {
-                        $runSchedule.Add('useUtc', $assignment.RunSchedule.UseUtc)
-                    }
-                }
-                $assignmentsHash += @{
-                    runRemediationScript = $true
-                    runSchedule          = $runSchedule
-                    target               = $assignmentTarget.target
-                }
-            }
-
+            $policy = New-MgBetaDeviceManagementDeviceHealthScript -BodyParameter $boundParameters
             if ($policy.Id)
             {
-                Update-DeviceConfigurationPolicyAssignment -DeviceConfigurationPolicyId $policy.Id `
-                    -Targets $assignmentsHash `
-                    -Repository 'deviceManagement/deviceHealthScripts' `
-                    -RootIdentifier 'deviceHealthScriptAssignments'
+                $this.UpdateAssignments($policy.Id)
             }
             #endregion
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Device Remediation with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Device Remediation with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -367,7 +290,7 @@ class IntuneDeviceRemediation : M365DSCResourceBase
                 Write-Warning -Message "The Intune Device Remediation with Id {$($currentInstance.Id)} is a global script and only few properties can be updated."
                 $updateParameters = @{
                     Id              = $currentInstance.Id
-                    RoleScopeTagIds = $resolvedRoleScopeTagIds
+                    RoleScopeTagIds = $boundParameters.RoleScopeTagIds
                     RunAs32Bit      = $this.RunAs32Bit
                     RunAsAccount    = $this.RunAsAccount
                 }
@@ -380,43 +303,7 @@ class IntuneDeviceRemediation : M365DSCResourceBase
 
             if ($this.GetBoundParameters().ContainsKey('Assignments'))
             {
-                $assignmentsHash = @()
-                foreach ($assignment in $this.Assignments)
-                {
-                    $assignmentTarget = ConvertTo-IntunePolicyAssignment -Assignments $assignment.Assignment
-                    $runSchedule = $null
-                    if ($null -ne $assignment.RunSchedule.DataType)
-                    {
-                        $runSchedule = @{
-                            '@odata.type' = $assignment.RunSchedule.DataType
-                        }
-                        if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Date))
-                        {
-                            $runSchedule.Add('date', $assignment.RunSchedule.Date)
-                        }
-                        if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Interval))
-                        {
-                            $runSchedule.Add('interval', $assignment.RunSchedule.Interval)
-                        }
-                        if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.Time))
-                        {
-                            $runSchedule.Add('time', $assignment.RunSchedule.Time)
-                        }
-                        if (-not [string]::IsNullOrEmpty($assignment.RunSchedule.UseUtc))
-                        {
-                            $runSchedule.Add('useUtc', $assignment.RunSchedule.UseUtc)
-                        }
-                    }
-                    $assignmentsHash += @{
-                        runRemediationScript = $true
-                        runSchedule          = $runSchedule
-                        target               = $assignmentTarget.target
-                    }
-                }
-                Update-DeviceConfigurationPolicyAssignment -DeviceConfigurationPolicyId $currentInstance.Id `
-                    -Targets $assignmentsHash `
-                    -Repository 'deviceManagement/deviceHealthScripts' `
-                    -RootIdentifier 'deviceHealthScriptAssignments'
+                $this.UpdateAssignments($currentInstance.Id)
             }
             #endregion
         }
@@ -426,7 +313,7 @@ class IntuneDeviceRemediation : M365DSCResourceBase
             {
                 throw "The Intune Device Remediation with Id {$($currentInstance.Id)} is a global script and cannot be removed."
             }
-            Write-Verbose -Message "Removing the Intune Device Remediation with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Device Remediation with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceManagementDeviceHealthScript -DeviceHealthScriptId $currentInstance.Id
             #endregion
@@ -438,138 +325,13 @@ class IntuneDeviceRemediation : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            # Only export scripts that are not from Microsoft
-            [array]$getValue = Get-MgBetaDeviceManagementDeviceHealthScript `
-                -Filter $this.Filter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.DisplayName))
-                {
-                    $displayedKey = $config.DisplayName
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.DetectionScriptParameters)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.DetectionScriptParameters `
-                        -CIMInstanceName 'MicrosoftGraphdeviceHealthScriptParameter'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.DetectionScriptParameters = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('DetectionScriptParameters') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.RemediationScriptParameters)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.RemediationScriptParameters `
-                        -CIMInstanceName 'MicrosoftGraphdeviceHealthScriptParameter'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.RemediationScriptParameters = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('RemediationScriptParameters') | Out-Null
-                    }
-                }
-                if ($Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'RunSchedule'
-                            CimInstanceName = 'IntuneDeviceRemediationRunSchedule'
-                            IsRequired      = $false
-                        }
-                        @{
-                            Name            = 'Assignment'
-                            CimInstanceName = 'DeviceManagementConfigurationPolicyAssignments'
-                            IsRequired      = $true
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName 'MSFT_IntuneDeviceRemediationPolicyAssignments' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [string]::IsNullOrEmpty($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('DetectionScriptParameters', 'RemediationScriptParameters', 'Assignments') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        # Only export scripts that are not from Microsoft
+        return Get-MgBetaDeviceManagementDeviceHealthScript `
+            -Filter $this.Filter `
+            -All `
+            -ErrorAction Stop
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
@@ -580,6 +342,39 @@ class IntuneDeviceRemediation : M365DSCResourceBase
                 @{ Type = 'RemoveWhen'; Properties = @('DetectionScriptContent', 'RemediationScriptContent', 'DetectionScriptParameters', 'RemediationScriptParameters', 'DeviceHealthScriptType', 'Publisher', 'EnforceSignatureCheck', 'DisplayName', 'Description'); When = @{ Side = 'Current'; Property = 'IsGlobalScript'; Truthy = $true } }
             )
         }
+    }
+
+    hidden [void] UpdateAssignments([System.String] $PolicyId)
+    {
+        $targets = @()
+        foreach ($assignment in $this.Assignments)
+        {
+            $runSchedule = $null
+            if ($null -ne $assignment.RunSchedule.DataType)
+            {
+                $runSchedule = @{
+                    '@odata.type' = $assignment.RunSchedule.DataType
+                }
+                foreach ($propertyName in @('date', 'interval', 'time', 'useUtc'))
+                {
+                    if (-not [System.String]::IsNullOrEmpty($assignment.RunSchedule.$propertyName))
+                    {
+                        $runSchedule.Add($propertyName, $assignment.RunSchedule.$propertyName)
+                    }
+                }
+            }
+
+            $targets += @{
+                runRemediationScript = $true
+                runSchedule          = $runSchedule
+                target               = (ConvertTo-IntunePolicyAssignment -Assignments $assignment.Assignment).target
+            }
+        }
+
+        Update-DeviceConfigurationPolicyAssignment -DeviceConfigurationPolicyId $PolicyId `
+            -Targets $targets `
+            -Repository 'deviceManagement/deviceHealthScripts' `
+            -RootIdentifier 'deviceHealthScriptAssignments'
     }
 }
 

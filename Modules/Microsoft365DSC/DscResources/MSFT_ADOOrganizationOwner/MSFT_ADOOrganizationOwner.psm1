@@ -54,7 +54,7 @@ class ADOOrganizationOwner : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for ADO Organization Owner for organization $($this.OrganizationName)"
+        Write-Verbose -Message "Getting configuration of the Azure DevOps Organization Owner with OrganizationName {$($this.OrganizationName)}"
 
         try
         {
@@ -75,6 +75,7 @@ class ADOOrganizationOwner : M365DSCResourceBase
 
             $ownerInfo = $allUsers.Items | Where-Object -FilterScript { $_.id -eq $organizationInfo.owner }
 
+            Write-Verbose -Message "Found the Azure DevOps Organization Owner with OrganizationName {$($this.OrganizationName)}"
             $results = @{
                 OrganizationName = $this.OrganizationName
                 Owner            = $ownerInfo.user.principalName
@@ -97,7 +98,7 @@ class ADOOrganizationOwner : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting ADO Organization Owner for organization $($this.OrganizationName)"
+        Write-Verbose -Message "Setting configuration of the Azure DevOps Organization Owner with OrganizationName {$($this.OrganizationName)}"
 
         $null = $this.Connect('AzureDevOPS')
 
@@ -169,8 +170,7 @@ class ADOOrganizationOwner : M365DSCResourceBase
                     $Global:M365DSCExportResourceInstancesCount++
                 }
 
-                $displayedKey = $organization
-                Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $organization" -DeferWrite
                 $params = @{
                     OrganizationName = $organization
                 }

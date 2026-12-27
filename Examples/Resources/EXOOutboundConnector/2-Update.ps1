@@ -34,8 +34,10 @@ Configuration Example
             ConnectorType                 = "Partner"
             Enabled                       = $False # Updated Property
             IsTransportRuleScoped         = $False
+            MtaStsMode                    = "Opportunistic"
             RecipientDomains              = "contoso.com"
             RouteAllMessagesViaOnPremises = $False
+            SmtpDaneMode                  = "Mandatory"
             TlsDomain                     = "*.contoso.com"
             TlsSettings                   = "DomainValidation"
             UseMxRecord                   = $True

@@ -62,7 +62,7 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Get the Copilot setting for personalization capabilities'
+        Write-Verbose -Message 'Getting configuration of the Microsoft 365 Copilot Settings People Enhanced Personalization'
 
         try
         {
@@ -75,12 +75,15 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullResult = $this.GetBoundParameters()
+            $nullResult = @{
+                IsSingleInstance = 'Yes'
+            }
 
             $uri = '/beta/copilot/settings/people/enhancedpersonalization'
             $instance = Invoke-M365DSCGraphRequest -Uri $uri -Method Get
             if ($null -eq $instance)
             {
+                Write-Verbose -Message 'Could not find the Microsoft 365 Copilot Settings People Enhanced Personalization'
                 return $this.AsResult($nullResult)
             }
 
@@ -90,6 +93,7 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
                 $currdisabledForGroup = Get-MgGroup -GroupId $instance.disabledForGroup -Property DisplayName
             }
 
+            Write-Verbose -Message 'Found the Microsoft 365 Copilot Settings People Enhanced Personalization'
             $results = @{
                 IsSingleInstance        = 'Yes'
                 isEnabledInOrganization = $instance.isEnabledInOrganization
@@ -120,7 +124,7 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Set the Copilot setting for personalization capabilities'
+        Write-Verbose -Message 'Setting configuration of the Microsoft 365 Copilot Settings People Enhanced Personalization'
 
         $null = $this.Connect('MicrosoftGraph')
 

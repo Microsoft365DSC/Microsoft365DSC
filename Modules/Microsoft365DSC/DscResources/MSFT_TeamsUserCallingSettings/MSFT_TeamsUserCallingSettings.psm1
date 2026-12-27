@@ -113,7 +113,7 @@ class TeamsUserCallingSettings : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Calling Policy $($this.Identity)"
+        Write-Verbose -Message "Getting configuration of the Teams User Calling Settings with Identity {$($this.Identity)}"
 
         try
         {
@@ -133,11 +133,11 @@ class TeamsUserCallingSettings : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find Teams User Calling Settings for ${$Identity}"
+                Write-Verbose -Message "Could not find the Teams User Calling Settings with Identity {$($this.Identity)}"
                 return $this.AsResult($nullReturn)
             }
 
-            Write-Verbose -Message "Found Teams User Calling Settings for {$($this.Identity)}"
+            Write-Verbose -Message "Found the Teams User Calling Settings with Identity {$($this.Identity)}"
             $result = @{
                 Identity                  = $this.Identity
                 GroupNotificationOverride = $instance.GroupNotificationOverride
@@ -174,7 +174,7 @@ class TeamsUserCallingSettings : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message 'Setting Teams User Calling Settings'
+        Write-Verbose -Message "Setting configuration of the Teams User Calling Settings with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
 

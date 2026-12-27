@@ -54,35 +54,52 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'SPO Tenant settings are not configured' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    IsSingleInstance                                  = 'Yes'
-                    Credential                                        = $Credential
-                    MinCompatibilityLevel                             = 16
-                    MaxCompatibilityLevel                             = 16
-                    SearchResolveExactEmailOrUPN                      = $false
-                    OfficeClientADALDisabled                          = $false
-                    LegacyAuthProtocolsEnabled                        = $true
-                    SignInAccelerationDomain                          = ''
-                    UsePersistentCookiesForExplorerView               = $false
-                    PublicCdnEnabled                                  = $false
-                    PublicCdnAllowedFileTypes                         = 'CSS,EOT,GIF,ICO,JPEG,JPG,JS,MAP,PNG,SVG,TTF,WOFF'
-                    UseFindPeopleInPeoplePicker                       = $false
-                    NotificationsInSharePointEnabled                  = $true
-                    OwnerAnonymousNotification                        = $true
-                    ApplyAppEnforcedRestrictionsToAdHocRecipients     = $true
-                    FilePickerExternalImageSearchEnabled              = $true
-                    HideDefaultThemes                                 = $false
-                    EnableSensitivityLabelForOneNote                  = $true
-                    EnableSensitivityLabelForVideoFiles               = $true
-                    TenantDefaultTimeZone                             = "(UTC-05:00) Eastern Time (US and Canada)"
-                    DisableSharePointStoreAccess                      = $true
-                    DisableSpfxTopBottomPlaceholdersInElevatedContent = $true
-                    DisableTeamsMeetingRecordingDeletedNotification   = $true
-                    FilePreviewAllowedDomainList                      = @('contoso.com', 'fabrikam.com')
-                    IsFilePreviewDomainRestrictionEnabled             = $true
-                    IsSharePointAddInsDisabled                        = $true
-                    MassDeleteNotificationDisabledForSPO              = $true
-                    SiteOwnersCanAccessMissingContent                 = $false
-                    StopAlerts                                        = $true
+                    IsSingleInstance                                   = 'Yes'
+                    Credential                                         = $Credential
+                    MinCompatibilityLevel                              = 16
+                    MaxCompatibilityLevel                              = 16
+                    SearchResolveExactEmailOrUPN                       = $false
+                    OfficeClientADALDisabled                           = $false
+                    LegacyAuthProtocolsEnabled                         = $true
+                    SignInAccelerationDomain                           = ''
+                    UsePersistentCookiesForExplorerView                = $false
+                    PublicCdnEnabled                                   = $false
+                    PublicCdnAllowedFileTypes                          = 'CSS,EOT,GIF,ICO,JPEG,JPG,JS,MAP,PNG,SVG,TTF,WOFF'
+                    UseFindPeopleInPeoplePicker                        = $false
+                    NotificationsInSharePointEnabled                   = $true
+                    OwnerAnonymousNotification                         = $true
+                    ApplyAppEnforcedRestrictionsToAdHocRecipients      = $true
+                    FilePickerExternalImageSearchEnabled               = $true
+                    HideDefaultThemes                                  = $false
+                    EnableSensitivityLabelForOneNote                   = $true
+                    EnableSensitivityLabelForVideoFiles                = $true
+                    TenantDefaultTimeZone                              = "(UTC-05:00) Eastern Time (US and Canada)"
+                    DisableSharePointStoreAccess                       = $true
+                    DisableSpfxTopBottomPlaceholdersInElevatedContent  = $true
+                    DisableTeamsMeetingRecordingDeletedNotification    = $true
+                    FilePreviewAllowedDomainList                       = @('contoso.com', 'fabrikam.com')
+                    IsFilePreviewDomainRestrictionEnabled              = $true
+                    IsSharePointAddInsDisabled                         = $true
+                    MassDeleteNotificationDisabledForSPO               = $true
+                    SiteOwnersCanAccessMissingContent                  = $false
+                    StopAlerts                                         = $true
+                    AIBuilderEnabled                                   = $true
+                    AllowClassicPublishingSiteCreation                 = $true
+                    AllowEveryoneExceptExternalUsersClaimInPrivateSite = $true
+                    AllowOverrideForBlockUserInfoVisibility            = $true
+                    AllowSensitivityLabelOnRecords                     = $true
+                    BlockUserInfoVisibilityInOneDrive                  = 'ApplyToAllUsers'
+                    BlockUserInfoVisibilityInSharePoint                = 'ApplyToAllUsers'
+                    CommentsOnFilesDisabled                            = $true
+                    CommentsOnListItemsDisabled                        = $true
+                    DisableBackToClassic                               = $true
+                    EnableAutoNewsDigest                               = $true
+                    EnableSiteArchive                                  = $true
+                    ESignatureEnabled                                  = $true
+                    ExtendPermissionsToUnprotectedFiles                = $true
+                    LabelMismatchEmailHelpLink                         = 'https://contoso.com/labels'
+                    SelfServiceSiteCreationDisabled                    = $true
+                    ViewInFileExplorerEnabled                          = $true
                 }
 
                 Mock -CommandName Invoke-PnPSPRestMethod -MockWith {
@@ -112,36 +129,53 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-PnPTenant -MockWith {
                     return @{
-                        CompatibilityRange                                = '16,16'
-                        SearchResolveExactEmailOrUPN                      = $false
-                        OfficeClientADALDisabled                          = $false
-                        LegacyAuthProtocolsEnabled                        = $true
-                        SignInAccelerationDomain                          = ''
-                        UsePersistentCookiesForExplorerView               = $false
-                        PublicCdnEnabled                                  = $false
-                        PublicCdnAllowedFileTypes                         = 'CSS,EOT,GIF,ICO,JPEG,JPG,JS,MAP,PNG,SVG,TTF,WOFF'
-                        UseFindPeopleInPeoplePicker                       = $false
-                        NotificationsInSharePointEnabled                  = $true
-                        OwnerAnonymousNotification                        = $true
-                        ApplyAppEnforcedRestrictionsToAdHocRecipients     = $true
-                        FilePickerExternalImageSearchEnabled              = $true
-                        HideDefaultThemes                                 = $true
-                        EnableSensitivityLabelForOneNote                  = $false
-                        EnableSensitivityLabelForVideoFiles               = $false
-                        DisableSharePointStoreAccess                      = $false
-                        DisableSpfxTopBottomPlaceholdersInElevatedContent = $false
-                        DisableTeamsMeetingRecordingDeletedNotification   = $false
-                        FilePreviewAllowedDomainList                      = 'contoso.com'
-                        IsFilePreviewDomainRestrictionEnabled             = $false
-                        MassDeleteNotificationDisabledForSPO              = $false
-                        SiteOwnersCanAccessMissingContent                 = $true
-                        StopAlerts                                        = $false
+                        CompatibilityRange                                 = '16,16'
+                        SearchResolveExactEmailOrUPN                       = $false
+                        OfficeClientADALDisabled                           = $false
+                        LegacyAuthProtocolsEnabled                         = $true
+                        SignInAccelerationDomain                           = ''
+                        UsePersistentCookiesForExplorerView                = $false
+                        PublicCdnEnabled                                   = $false
+                        PublicCdnAllowedFileTypes                          = 'CSS,EOT,GIF,ICO,JPEG,JPG,JS,MAP,PNG,SVG,TTF,WOFF'
+                        UseFindPeopleInPeoplePicker                        = $false
+                        NotificationsInSharePointEnabled                   = $true
+                        OwnerAnonymousNotification                         = $true
+                        ApplyAppEnforcedRestrictionsToAdHocRecipients      = $true
+                        FilePickerExternalImageSearchEnabled               = $true
+                        HideDefaultThemes                                  = $true
+                        EnableSensitivityLabelForOneNote                   = $false
+                        EnableSensitivityLabelForVideoFiles                = $false
+                        DisableSharePointStoreAccess                       = $false
+                        DisableSpfxTopBottomPlaceholdersInElevatedContent  = $false
+                        DisableTeamsMeetingRecordingDeletedNotification    = $false
+                        FilePreviewAllowedDomainList                       = 'contoso.com'
+                        IsFilePreviewDomainRestrictionEnabled              = $false
+                        MassDeleteNotificationDisabledForSPO               = $false
+                        SiteOwnersCanAccessMissingContent                  = $true
+                        StopAlerts                                         = $false
+                        AIBuilderEnabled                                   = $false
+                        AllowClassicPublishingSiteCreation                 = $false
+                        AllowEveryoneExceptExternalUsersClaimInPrivateSite = $false
+                        AllowOverrideForBlockUserInfoVisibility            = $false
+                        AllowSensitivityLabelOnRecords                     = $false
+                        BlockUserInfoVisibilityInOneDrive                  = 'ApplyToNoUsers'
+                        BlockUserInfoVisibilityInSharePoint                = 'ApplyToNoUsers'
+                        CommentsOnFilesDisabled                            = $false
+                        CommentsOnListItemsDisabled                        = $false
+                        DisableBackToClassic                               = $false
+                        EnableAutoNewsDigest                               = $false
+                        EnableSiteArchive                                  = $false
+                        ESignatureEnabled                                  = $false
+                        ExtendPermissionsToUnprotectedFiles                = $false
+                        LabelMismatchEmailHelpLink                         = ''
+                        SelfServiceSiteCreationDisabled                    = $false
+                        ViewInFileExplorerEnabled                          = $false
                     }
                 }
 
                 Mock -CommandName Get-MgAdminSharepointSetting -MockWith {
                     return @{
-                        DefaultTimeZone                               = "(UTC-05:00) Eastern Time (US and Canada)"
+                        DefaultTimeZone = "(UTC-05:00) Eastern Time (US and Canada)"
                     }
                 }
             }
@@ -157,8 +191,29 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $DisableSpfxTopBottomPlaceholdersInElevatedContent -eq $true -and
                     $DisableTeamsMeetingRecordingDeletedNotification -eq $true -and
                     $IsSharePointAddInsDisabled -eq $true -and
-                    $SiteOwnersCanAccessMissingContent -eq $false
+                    $SiteOwnersCanAccessMissingContent -eq $false -and
+                    $CommentsOnFilesDisabled -eq $true -and
+                    $EnableSiteArchive -eq $true -and
+                    $BlockUserInfoVisibilityInSharePoint -eq 'ApplyToAllUsers' -and
+                    $LabelMismatchEmailHelpLink -eq 'https://contoso.com/labels'
                 }
+            }
+
+            It 'Keeps the ConditionalAccessPolicy of the tenant' {
+                (New-M365DSCResourceInstance -ResourceName 'SPOTenantSettings' -Property ($testParams + @{ AllowEditing = $true })).Set()
+                Should -Invoke -CommandName Set-PnPTenant -Times 1 -Exactly
+                Should -Invoke -CommandName Set-PnPTenant -Times 0 -Exactly -ParameterFilter { $PSBoundParameters.ContainsKey('AllowEditing') }
+            }
+
+            It 'Applies the other settings when a feature is not available' {
+                Mock -CommandName Write-Warning -MockWith { }
+                Mock -CommandName Set-PnPTenant -ParameterFilter { $KnowledgeAgentEnabled -eq $true } -MockWith {
+                    throw 'This feature is no longer available.'
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'SPOTenantSettings' -Property ($testParams + @{ KnowledgeAgentEnabled = $true })).Set()
+                Should -Invoke -CommandName Set-PnPTenant -Times 2 -Exactly
+                Should -Invoke -CommandName Write-Warning -Times 1 -Exactly
             }
         }
 

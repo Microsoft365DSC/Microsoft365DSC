@@ -554,6 +554,53 @@ class M365DSCResourceBase
         return $table
     }
 
+    # Returns the class of every complex property below a type, in the format of Get-M365DSCDRGComplexTypeToString.
+    hidden static [System.Object[]] GetComplexTypeMapping([System.Type] $Type)
+    {
+        $mapping = $null
+        $complexTypeMappings = [M365DSCResourceBase]::GetRunspaceTypeCache('ComplexTypeMapping')
+        if ($complexTypeMappings.TryGetValue($Type, [ref] $mapping))
+        {
+            return $mapping
+        }
+
+        $mapping = @()
+        $visitedTypes = [System.Collections.Generic.HashSet[System.Type]]::new()
+        $pendingTypes = [System.Collections.Generic.Queue[System.Type]]::new()
+        $pendingTypes.Enqueue($Type)
+        while ($pendingTypes.Count -gt 0)
+        {
+            $currentType = $pendingTypes.Dequeue()
+            if (-not $visitedTypes.Add($currentType))
+            {
+                continue
+            }
+
+            foreach ($entry in [M365DSCResourceBase]::GetComplexPropertyMetadata($currentType).GetEnumerator())
+            {
+                if (-not $entry.Value.IsComplex)
+                {
+                    continue
+                }
+
+                $nestedType = $entry.Value.Type
+                if ($nestedType.IsArray)
+                {
+                    $nestedType = $nestedType.GetElementType()
+                }
+
+                $mapping += @{
+                    Name            = $entry.Key
+                    CimInstanceName = $nestedType.Name
+                }
+                $pendingTypes.Enqueue($nestedType)
+            }
+        }
+
+        $complexTypeMappings[$Type] = $mapping
+        return $mapping
+    }
+
     # Check and fix all values for each property recursively
     hidden static [System.Object] SanitizeComplexValue([System.Object] $Value, [Type] $TargetType)
     {
@@ -946,6 +993,13 @@ class M365DSCResourceBase
         return (New-M365DSCConnection -Workload $Workload -InboundParameters $this.GetAllParameters() -Url $Url)
     }
 
+    # Purview supports the eDiscovery session with delegated authentication only.
+    [System.String] ConnectEDiscovery()
+    {
+        $isDelegated = $null -ne $this._GetProperty('Credential')
+        return (New-M365DSCConnection -Workload 'SecurityComplianceCenter' -InboundParameters $this.GetAllParameters() -EnableSearchOnlySession:$isDelegated)
+    }
+
     # Replaces the copy-pasted New-M365DSCLogEntry call in every catch block.
     [void] LogError([System.Object] $Exception, [System.String] $Message)
     {
@@ -1019,42 +1073,6 @@ class M365DSCResourceBase
         return [System.Convert]::ToString($Value, [System.Globalization.CultureInfo]::InvariantCulture)
     }
 
-    [void] RemoveForeignSubtypeProperties([System.Object] $Node, [System.Collections.Hashtable] $AllowedByType)
-    {
-        if ($Node -is [System.Collections.IDictionary])
-        {
-            $odataType = $Node['@odata.type']
-            if ($null -ne $odataType -and $AllowedByType.ContainsKey($odataType))
-            {
-                foreach ($key in @($Node.Keys))
-                {
-                    if ($key -eq '@odata.type')
-                    {
-                        continue
-                    }
-
-                    if ($key -notin $AllowedByType.$odataType -or
-                        ($Node.$key -is [System.String] -and [System.String]::IsNullOrWhiteSpace($Node.$key)))
-                    {
-                        $Node.Remove($key)
-                    }
-                }
-            }
-
-            foreach ($value in @($Node.Values))
-            {
-                $this.RemoveForeignSubtypeProperties($value, $AllowedByType)
-            }
-        }
-        elseif ($Node -is [System.Collections.IEnumerable] -and $Node -isnot [System.String])
-        {
-            foreach ($item in $Node)
-            {
-                $this.RemoveForeignSubtypeProperties($item, $AllowedByType)
-            }
-        }
-    }
-
     #endregion
 
     #region Default DSC method implementations
@@ -1068,9 +1086,14 @@ class M365DSCResourceBase
         $previousVerbosePreference = Set-M365DSCVerboseScope
         try
         {
-            $this.AddTelemetry('Test')
-
             $compareParameters = $this.GetCompareParameters()
+            if ($null -ne $compareParameters.PostProcessing -and $this.RequiresPowerShellCore())
+            {
+                # The post processing calls service commands that only exist in the PowerShell 7 session
+                return $this.InvokeInPowerShellCore('Test')
+            }
+
+            $this.AddTelemetry('Test')
             $compareParameters.Remove('ReportPostProcessing')
             return (Test-M365DSCTargetResource -DesiredValues $this.GetBoundParameters() `
                     -ResourceName $this.GetResourceName() `
@@ -1272,24 +1295,77 @@ class M365DSCResourceBase
         return $propertyInfo.PropertyType
     }
 
-    [Hashtable] GetSettingsCatalogCompareParameters()
+    # Returns the value of a complex property from a Microsoft Graph object, or $null if a single object has no values.
+    # Lists are never $null, also the ones in a complex value.
+    hidden [System.Object] GetComplexValue([System.Object] $Instance, [System.String] $PropertyName)
     {
-        return $this.GetSettingsCatalogCompareParameters(@())
-    }
-
-    # Shared comparison shim for the settings-catalog resources.
-    [Hashtable] GetSettingsCatalogCompareParameters([System.String[]] $ExcludedProperties)
-    {
-        $result = @{
-            CompareRules = @(@{ Type = 'CheckAllSchemaProperties' })
+        $type = $this.GetSchemaPropertyType($PropertyName)
+        if ($type.IsArray)
+        {
+            return [M365DSCResourceBase]::GetComplexTypeItems($Instance.$PropertyName, $type.GetElementType(), $true)
         }
 
-        if ($ExcludedProperties.Count -gt 0)
+        $values = [M365DSCResourceBase]::GetComplexTypeValues($Instance.$PropertyName, $type, $true)
+        if ($values.Count -eq 0)
         {
-            $result.ExcludedProperties = $ExcludedProperties
+            return $null
+        }
+
+        return $values
+    }
+
+    # Returns the values of all items that have at least one value.
+    hidden static [System.Object[]] GetComplexTypeItems([System.Object] $Items, [System.Type] $Type, [System.Boolean] $KeepEmptyCollections)
+    {
+        $result = @()
+        foreach ($item in $Items)
+        {
+            $values = [M365DSCResourceBase]::GetComplexTypeValues($item, $Type, $KeepEmptyCollections)
+            if ($values.Count -gt 0)
+            {
+                $result += $values
+            }
         }
 
         return $result
+    }
+
+    # Returns the values of an object that are part of the complex type. KeepEmptyCollections adds missing complex lists as @().
+    hidden static [System.Collections.Hashtable] GetComplexTypeValues([System.Object] $Object, [System.Type] $Type, [System.Boolean] $KeepEmptyCollections)
+    {
+        $values = @{}
+        foreach ($entry in [M365DSCResourceBase]::GetComplexPropertyMetadata($Type).GetEnumerator())
+        {
+            $name = $entry.Key
+            if ($name -eq 'odataType')
+            {
+                $name = '@odata.type'
+            }
+
+            $value = $Object.$name
+            $isComplexList = $entry.Value.IsComplex -and $entry.Value.Type.IsArray
+            if ($null -eq $value -and -not ($isComplexList -and $KeepEmptyCollections))
+            {
+                continue
+            }
+
+            if ($isComplexList)
+            {
+                $value = [M365DSCResourceBase]::GetComplexTypeItems($value, $entry.Value.Type.GetElementType(), $KeepEmptyCollections)
+            }
+            elseif ($entry.Value.IsComplex)
+            {
+                $value = [M365DSCResourceBase]::GetComplexTypeValues($value, $entry.Value.Type, $KeepEmptyCollections)
+                if ($value.Count -eq 0)
+                {
+                    continue
+                }
+            }
+
+            $values.Add($entry.Key, $value)
+        }
+
+        return $values
     }
 
     # During Export-M365DSCConfiguration, returns $null for an instance whose Get() failed,
@@ -1338,6 +1414,60 @@ class M365DSCResourceBase
             $Global:M365DSCExportInstanceFailureMessage = $_.Exception.Message
             return $null
         }
+    }
+
+    hidden [System.String[]] ConvertComplexProperties([System.Collections.Hashtable] $Results)
+    {
+        return $this.ConvertComplexProperties($Results, @())
+    }
+
+    # Replaces the complex properties in the export results with their DSC text and returns the names of all complex properties.
+    # A property without content is removed. An empty list stays in the results unless OmittedEmptyProperties contains its name.
+    hidden [System.String[]] ConvertComplexProperties([System.Collections.Hashtable] $Results, [System.String[]] $OmittedEmptyProperties)
+    {
+        $propertyNames = @()
+        foreach ($meta in $this._info.Meta.Values)
+        {
+            if (-not $meta.IsComplex)
+            {
+                continue
+            }
+
+            $propertyName = $meta.Property.Name
+            $propertyNames += $propertyName
+            $value = $Results.$propertyName
+            if ($null -eq $value)
+            {
+                continue
+            }
+
+            $complexType = $meta.PropertyType
+            $isEmptyList = $complexType.IsArray -and $value -is [System.Array] -and $value.Length -eq 0
+            if ($isEmptyList -and $propertyName -notin $OmittedEmptyProperties)
+            {
+                continue
+            }
+
+            if ($complexType.IsArray)
+            {
+                $complexType = $complexType.GetElementType()
+            }
+
+            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
+                -ComplexObject $value `
+                -CIMInstanceName $complexType.Name `
+                -ComplexTypeMapping ([M365DSCResourceBase]::GetComplexTypeMapping($complexType))
+            if ([System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
+            {
+                $Results.Remove($propertyName)
+            }
+            else
+            {
+                $Results.$propertyName = $complexTypeStringResult
+            }
+        }
+
+        return $propertyNames
     }
 
     hidden [void] AddExportInstanceFailure([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $InstanceName)
@@ -1409,6 +1539,117 @@ class M365DSCResourceBase
         $Global:M365DSCExportResourceSkipReason = Get-M365DSCExportSkipReason -Message $Message
     }
 
+    [System.String] Export()
+    {
+        if ($this.RequiresPowerShellCore())
+        {
+            return $this.InvokeInPowerShellCore('Export')
+        }
+
+        $connectionMode = $this.Connect($this.GetWorkload())
+
+        Confirm-M365DSCDependencies
+
+        $this.AddTelemetry('Export')
+
+        try
+        {
+            return $this.ExportInstances($this.GetExportInstances(), $connectionMode)
+        }
+        catch
+        {
+            if (-not $this.SkipFailedExport($_))
+            {
+                throw
+            }
+        }
+
+        return ''
+    }
+
+    # Returns the name of the connection that the export uses.
+    hidden [System.String] GetWorkload()
+    {
+        throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetWorkload() or Export().")
+    }
+
+    # Returns the objects to export.
+    hidden [System.Object[]] GetExportInstances()
+    {
+        throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetExportInstances() or Export().")
+    }
+
+    # Returns the values that Get() needs to read one exported object.
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        $exportKey = @{}
+        foreach ($propertyName in $this._info.RequiredProperties)
+        {
+            $exportKey.$propertyName = $Instance.$propertyName
+        }
+
+        return $exportKey
+    }
+
+    # Returns the complex properties that the export leaves out when they are empty.
+    hidden [System.String[]] GetOmittedEmptyProperties()
+    {
+        return @()
+    }
+
+    # Returns $true if the export of the resource is skipped after the error, and $false if it fails.
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        $this.LogError($ErrorRecord, 'Error during Export:')
+        return $false
+    }
+
+    hidden [System.String] ExportInstances([System.Object[]] $Instances, [System.String] $ConnectionMode)
+    {
+        if ($Instances.Count -eq 0)
+        {
+            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+            return ''
+        }
+
+        Write-M365DSCHost -Message "`r`n" -DeferWrite
+        $dscContent = [System.Text.StringBuilder]::new()
+        $position = 1
+        foreach ($instance in $Instances)
+        {
+            $exportKey = $this.GetExportKey($instance)
+            $instanceName = $exportKey.DisplayName
+            if ([System.String]::IsNullOrEmpty($instanceName))
+            {
+                $instanceName = $instance.displayName
+            }
+            if ([System.String]::IsNullOrEmpty($instanceName))
+            {
+                $instanceName = $exportKey.($this._info.RequiredProperties[0])
+            }
+            Write-M365DSCHost -Message "    |---[$position/$($Instances.Count)] $instanceName" -DeferWrite
+
+            $this.ExportedInstance = $instance
+            $results = $this.GetForExport($exportKey)
+            $complexProperties = $this.ConvertComplexProperties($results, $this.GetOmittedEmptyProperties())
+            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
+                -ConnectionMode $ConnectionMode `
+                -ModulePath $this.GetModulePath() `
+                -Results $results `
+                -Credential $this._GetProperty('Credential') `
+                -NoEscape $complexProperties `
+                -RawResults $this.RawExportResults
+            [void] $dscContent.Append($currentDSCBlock)
+            Save-M365DSCPartialExport -Content $currentDSCBlock `
+                -FileName $Global:PartialExportFileName
+
+            $position++
+            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+        }
+
+        return $dscContent.ToString()
+    }
+
     #endregion
 
     #region Windows PowerShell 5.1 dispatch
@@ -1455,4 +1696,152 @@ class M365DSCResourceBase
     }
 
     #endregion
+}
+
+class M365DSCIntuneResourceBase : M365DSCResourceBase
+{
+    hidden [System.String] GetWorkload()
+    {
+        return 'MicrosoftGraph'
+    }
+
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        $displayName = $Instance.displayName
+        if ([System.String]::IsNullOrEmpty($displayName))
+        {
+            $displayName = $Instance.name
+        }
+
+        $exportKey = @{
+            DisplayName = $displayName
+        }
+        foreach ($propertyName in @('Id', 'Identity'))
+        {
+            if ($this._info.Properties.ContainsKey($propertyName))
+            {
+                $exportKey.$propertyName = $Instance.id
+            }
+        }
+        if ($this._info.Properties.ContainsKey('Ensure'))
+        {
+            $exportKey.Ensure = 'Present'
+        }
+
+        return $exportKey
+    }
+
+    hidden [System.Object[]] GetSettingsCatalogPolicies([System.String] $TemplateId)
+    {
+        $mergedFilter = $this.GetMergedFilter("templateReference/templateId eq '$TemplateId'")
+
+        return Get-M365DSCExportCachedConfigurationPolicies -TemplateId $TemplateId -Filter $mergedFilter
+    }
+
+    # Combines the filter that the resource needs with the export filter of the user.
+    hidden [System.String] GetMergedFilter([System.String] $BaseFilter)
+    {
+        if ([System.String]::IsNullOrEmpty($this.Filter))
+        {
+            return $BaseFilter
+        }
+
+        return "($($this.Filter)) and ($BaseFilter)"
+    }
+
+    # Skips the export when the tenant is not registered for Intune.
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        $errorPatterns = @(
+            '* Unauthorized*',
+            '*Request not applicable to target tenant*',
+            '*Unable to perform redirect as Location Header is not set in response*',
+            '*Message: Location header not present in redirection response.*'
+        )
+        $matchingPatterns = @($errorPatterns | Where-Object -FilterScript { $ErrorRecord.Exception -like $_ })
+        if ($matchingPatterns.Count -eq 0 -and
+            (Get-M365DSCErrorStatusCode -ErrorRecord $ErrorRecord) -ne 401 -and
+            $ErrorRecord.ErrorDetails.Message -notlike '*"ErrorCode":"Forbidden"*')
+        {
+            return ([M365DSCResourceBase] $this).SkipFailedExport($ErrorRecord)
+        }
+
+        Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
+        $this.SkipExport($ErrorRecord)
+        return $true
+    }
+
+    # Returns the values of a settings object such as DeviceSettings that the resource knows, or $null if it has none.
+    # The settings object is removed from PolicySettings.
+    hidden [System.Collections.Hashtable] ConvertSettingsCatalogObject([System.Collections.Hashtable] $PolicySettings, [System.String] $PropertyName)
+    {
+        $values = [M365DSCResourceBase]::GetComplexTypeValues($PolicySettings.$PropertyName, $this.GetSchemaPropertyType($PropertyName), $false)
+        $PolicySettings.Remove($PropertyName)
+        if ($values.Count -eq 0)
+        {
+            return $null
+        }
+
+        return $values
+    }
+
+    [void] RemoveForeignSubtypeProperties([System.Object] $Node, [System.Collections.Hashtable] $AllowedByType)
+    {
+        if ($Node -is [System.Collections.IDictionary])
+        {
+            $odataType = $Node['@odata.type']
+            if ($null -ne $odataType -and $AllowedByType.ContainsKey($odataType))
+            {
+                foreach ($key in @($Node.Keys))
+                {
+                    if ($key -eq '@odata.type')
+                    {
+                        continue
+                    }
+
+                    if ($key -notin $AllowedByType.$odataType -or
+                        ($Node.$key -is [System.String] -and [System.String]::IsNullOrWhiteSpace($Node.$key)))
+                    {
+                        $Node.Remove($key)
+                    }
+                }
+            }
+
+            foreach ($value in @($Node.Values))
+            {
+                $this.RemoveForeignSubtypeProperties($value, $AllowedByType)
+            }
+        }
+        elseif ($Node -is [System.Collections.IEnumerable] -and $Node -isnot [System.String])
+        {
+            foreach ($item in $Node)
+            {
+                $this.RemoveForeignSubtypeProperties($item, $AllowedByType)
+            }
+        }
+    }
+
+    [Hashtable] GetSettingsCatalogCompareParameters()
+    {
+        return $this.GetSettingsCatalogCompareParameters(@())
+    }
+
+    # Shared comparison shim for the settings-catalog resources.
+    [Hashtable] GetSettingsCatalogCompareParameters([System.String[]] $ExcludedProperties)
+    {
+        $result = @{
+            CompareRules = @(
+                @{ Type = 'CheckAllSchemaProperties' }
+                @{ Type = 'RemoveWhen'; Properties = @('Description'); When = @{ Property = 'Description'; Equals = $null } }
+                @{ Type = 'RemoveWhen'; Properties = @('RoleScopeTagIds'); When = @{ Property = 'RoleScopeTagIds'; Equals = $null } }
+            )
+        }
+
+        if ($ExcludedProperties.Count -gt 0)
+        {
+            $result.ExcludedProperties = $ExcludedProperties
+        }
+
+        return $result
+    }
 }

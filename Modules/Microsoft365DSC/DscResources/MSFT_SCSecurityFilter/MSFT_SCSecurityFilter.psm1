@@ -75,13 +75,13 @@ class SCSecurityFilter : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Security Filter for $($this.FilterName)"
+        Write-Verbose -Message "Getting configuration of the Purview Security Filter with FilterName {$($this.FilterName)}"
 
         try
         {
             if (-not $this.ExportedInstance -or $this.ExportedInstance.FilterName -ne $this.FilterName)
             {
-                $null = $this.Connect('SecurityComplianceCenter')
+                $null = $this.ConnectEDiscovery()
 
                 Confirm-M365DSCDependencies
 
@@ -90,11 +90,11 @@ class SCSecurityFilter : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $secFilter = Get-ComplianceSecurityFilter -FilterName $this.FilterName -ErrorAction SilentlyContinue -WarningAction Ignore -Confirm:$false
+                $secFilter = Invoke-M365DSCCommand -ScriptBlock { Get-ComplianceSecurityFilter -FilterName $this.FilterName -ErrorAction Stop -WarningAction Ignore -Confirm:$false } -SuppressNotFoundError
 
                 if ($null -eq $secFilter)
                 {
-                    Write-Verbose -Message "Security Filter $($this.FilterName) does not exist."
+                    Write-Verbose -Message "Could not find the Purview Security Filter with FilterName {$($this.FilterName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -103,7 +103,7 @@ class SCSecurityFilter : M365DSCResourceBase
                 $secFilter = $this.ExportedInstance
             }
 
-            Write-Verbose "Found existing Security Filter $($this.FilterName)"
+            Write-Verbose -Message "Found the Purview Security Filter with FilterName {$($this.FilterName)}"
             $result = $this.MapSecurityFilter($secFilter)
 
             return $this.AsResult($result)
@@ -124,7 +124,7 @@ class SCSecurityFilter : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Security Filter for $($this.FilterName)"
+        Write-Verbose -Message "Setting configuration of the Purview Security Filter with FilterName {$($this.FilterName)}"
 
         Confirm-M365DSCDependencies
 
@@ -134,47 +134,26 @@ class SCSecurityFilter : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $CurrentFilter.Ensure -eq 'Absent')
         {
-            Write-Verbose "Creating new Security Filter '$($this.FilterName)'."
+            Write-Verbose -Message "Creating the Purview Security Filter with FilterName {$($this.FilterName)}"
 
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-            try
-            {
-                New-ComplianceSecurityFilter @CreationParams -Confirm:$false
-            }
-            catch
-            {
-                Write-Warning "New-ComplianceSecurityFilter is not available in tenant $($this.Credential.UserName.Split('@')[1]): $_"
-            }
+            New-ComplianceSecurityFilter @CreationParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Present' -and $CurrentFilter.Ensure -eq 'Present')
         {
-            Write-Verbose "Updating existing Security Filter '$($this.FilterName)'."
+            Write-Verbose -Message "Updating the Purview Security Filter with FilterName {$($this.FilterName)}"
 
             $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-            try
-            {
-                Set-ComplianceSecurityFilter @SetParams -Confirm:$false
-            }
-            catch
-            {
-                Write-Warning "Set-ComplianceSecurityFilter is not available in tenant $($this.Credential.UserName.Split('@')[1]): $_"
-            }
+            Set-ComplianceSecurityFilter @SetParams -Confirm:$false
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentFilter.Ensure -eq 'Present')
         {
             # If the filter exists and it shouldn't, simply remove it;Need to force deletion
-            Write-Verbose -Message "Deleting Security Filter $($this.FilterName)."
+            Write-Verbose -Message "Removing the Purview Security Filter with FilterName {$($this.FilterName)}"
 
-            try
-            {
-                Remove-ComplianceSecurityFilter -FilterName $this.FilterName -Confirm:$false
-            }
-            catch
-            {
-                Write-Warning "emove-ComplianceSecurityFilter is not available in tenant $($this.Credential.UserName.Split('@')[1]): $_"
-            }
+            Remove-ComplianceSecurityFilter -FilterName $this.FilterName -Confirm:$false
         }
     }
 
@@ -190,7 +169,7 @@ class SCSecurityFilter : M365DSCResourceBase
             return [string] $this.InvokeInPowerShellCore('Export')
         }
 
-        $ConnectionMode = $this.Connect('SecurityComplianceCenter')
+        $ConnectionMode = $this.ConnectEDiscovery()
 
         Confirm-M365DSCDependencies
 

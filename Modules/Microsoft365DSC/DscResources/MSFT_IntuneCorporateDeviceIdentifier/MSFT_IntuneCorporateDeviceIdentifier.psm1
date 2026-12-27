@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
+class IntuneCorporateDeviceIdentifier : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('Only valid value is ''Yes''.')]
@@ -63,7 +63,7 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Corporate Device Identifier"
+        Write-Verbose -Message 'Getting configuration of the Intune Corporate Device Identifier'
 
         try
         {
@@ -84,11 +84,11 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
 
             if ($allDevices.Count -eq 0)
             {
-                Write-Verbose -Message 'No corporate device identifiers found in Intune'
+                Write-Verbose -Message 'Could not find the Intune Corporate Device Identifier'
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found $($allDevices.Count) corporate device identifiers in Intune"
+            Write-Verbose -Message 'Found the Intune Corporate Device Identifier'
 
             # Convert to CIM instances
             $deviceArray = @()
@@ -123,7 +123,7 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
         {
             $this.LogError($_, 'Error retrieving data:')
 
-            return $this.AsResult($nullResult)
+            throw
         }
     }
 
@@ -134,6 +134,8 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
             $null = $this.InvokeInPowerShellCore('Set')
             return
         }
+
+        Write-Verbose -Message 'Setting configuration of the Intune Corporate Device Identifier'
 
         $null = $this.Connect('MicrosoftGraph')
 
@@ -351,38 +353,14 @@ class IntuneCorporateDeviceIdentifier : M365DSCResourceBase
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
                 Write-M365DSCHost -Message "    |---[1/1] Corporate Device Identifiers ($($Results.Devices.Count) devices)" -CommitWrite
 
-                # Handle complex type conversion for Devices array
-                if ($Results.Devices)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'Devices'
-                            CimInstanceName = 'MSFT_IntuneDeviceIdentifier'
-                            IsRequired      = $False
-                        }
-                    )
-
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Devices `
-                        -CIMInstanceName 'MSFT_IntuneDeviceIdentifier' `
-                        -ComplexTypeMapping $complexMapping
-
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Devices = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Devices') | Out-Null
-                    }
-                }
+                $complexProperties = $this.ConvertComplexProperties($Results)
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `
                     -ModulePath $this.GetModulePath() `
                     -Results $Results `
                     -Credential $this.Credential `
-                    -NoEscape @('Devices')
+                    -NoEscape $complexProperties
 
                 Save-M365DSCPartialExport -Content $currentDSCBlock `
                     -FileName $Global:PartialExportFileName

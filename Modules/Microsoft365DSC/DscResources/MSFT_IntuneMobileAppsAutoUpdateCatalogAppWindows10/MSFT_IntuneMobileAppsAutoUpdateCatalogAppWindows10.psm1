@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
+class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune app.')]
@@ -119,7 +119,7 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune Mobile Apps Auto Update Catalog App for Windows10 {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Auto Update Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -154,58 +154,31 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "No Intune Mobile Apps Auto Update Catalog App for Windows10 with Id {$($this.Id)} was found"
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Auto Update Catalog App for Windows 10 with Id {$($this.Id)}"
                     return $this.AsResult($nullResult)
                 }
 
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id `
-                    -ExpandProperty 'categories'
+                    -ExpandProperty 'categories', 'assignments'
             }
             else
             {
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories' `
-                    -ErrorAction SilentlyContinue
+                    -ExpandProperty 'categories', 'assignments'
             }
 
-
-            Write-Verbose -Message "Found Intune Mobile Apps Auto Update Catalog App for Windows10 with Id {$($this.Id)}"
-
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-
-            $complexInstallExperience = [ordered]@{}
-            $complexInstallExperience.Add('DeviceRestartBehavior', $getValue.installExperience.deviceRestartBehavior)
-            $complexInstallExperience.Add('RunAsAccount', $getValue.installExperience.runAsAccount)
-            if ($complexInstallExperience.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexInstallExperience = $null
-            }
-
-            $complexLargeIcon = [ordered]@{}
-            $complexLargeIcon.Add('Type', $getValue.LargeIcon.type)
-            $complexLargeIcon.Add('Value', $getValue.LargeIcon.value)
-            if ($complexLargeIcon.values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexLargeIcon = $null
-            }
+            Write-Verbose -Message "Found the Intune Mobile Apps Auto Update Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $result = @{
-                Categories                      = $complexCategories
+                Categories                      = $this.GetComplexValue($getValue, 'Categories')
                 Description                     = $getValue.Description
                 Developer                       = $getValue.Developer
                 DisplayName                     = $getValue.DisplayName
                 Id                              = $getValue.Id
                 InformationUrl                  = $getValue.InformationUrl
-                InstallExperience               = $complexInstallExperience
+                InstallExperience               = $this.GetComplexValue($getValue, 'InstallExperience')
                 IsFeatured                      = $getValue.IsFeatured
-                LargeIcon                       = $complexLargeIcon
+                LargeIcon                       = $this.GetComplexValue($getValue, 'LargeIcon')
                 MobileAppCatalogPackageBranchId = $getValue.mobileAppCatalogPackageBranchId
                 Notes                           = $getValue.Notes
                 Owner                           = $getValue.Owner
@@ -215,14 +188,8 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
                 Ensure                          = 'Present'
             }
 
-            $assignmentsValues = Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $getValue.Id -ErrorAction SilentlyContinue
-            $assignmentResult = @()
-            if ($null -ne $assignmentsValues -and $assignmentsValues.Count -gt 0)
-            {
-                [array] $assignmentsValues = $assignmentsValues | Where-Object -Property source -EQ 'direct'
-                $assignmentResult += ConvertFrom-IntuneMobileAppAssignment `
-                    -IncludeDeviceFilter $true `
-                    -Assignments $assignmentsValues
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $getValue.Id
             }
             $result.Add('Assignments', $assignmentResult)
 
@@ -244,7 +211,7 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune Mobile Apps Auto Update Catalog App for Windows10 {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Auto Update Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -271,7 +238,7 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Intune Mobile Apps Auto Update Catalog App for Windows10 {$($this.Id)}"
+                Write-Verbose -Message "Creating the Intune Mobile Apps Auto Update Catalog App for Windows 10 with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
                 $createdInstance = New-MgBetaDeviceAppManagementMobileApp -BodyParameter $createParameters
@@ -292,7 +259,7 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Intune Mobile Apps Auto Update Catalog App for Windows10 {$($this.Id)}"
+                Write-Verbose -Message "Updating the Intune Mobile Apps Auto Update Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                 $updateParameters = $boundParameters
                 $updateParameters.Remove('MobileAppCatalogPackageBranchId') | Out-Null
@@ -316,7 +283,7 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Intune Mobile Apps Auto Update Catalog App for Windows10 {$($this.Id)}"
+                Write-Verbose -Message "Removing the Intune Mobile Apps Auto Update Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
                 Remove-MgBetaDeviceAppManagementMobileApp -MobileAppId $currentInstance.Id | Out-Null
             }
         }
@@ -340,158 +307,14 @@ class IntuneMobileAppsAutoUpdateCatalogAppWindows10 : M365DSCResourceBase
         }
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $baseFilter = "isof('microsoft.graph.windowsAutoUpdateCatalogApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($baseFilter) and ($($this.Filter))"
-            }
-            [array] $exportedInstances = Get-MgBetaDeviceAppManagementMobileApp -All -ExpandProperty 'assignments' -Filter $mergedFilter `
-                -ErrorAction Stop
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.DisplayName)" -DeferWrite
-
-                $Params = @{
-                    Id          = $exportedInstance.Id
-                    DisplayName = $exportedInstance.DisplayName
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.Assignments)
-                {
-                    $complexMapping = @(
-                        @{
-                            Name            = 'AssignmentSettings'
-                            CIMInstanceName = 'DeviceManagementWindowsAutoUpdateCatalogMobileAppAssignmentSettings'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'InstallTimeSettings'
-                            CIMInstanceName = 'DeviceManagementWindowsAutoUpdateCatalogMobileAppAssignmentSettingsInstallTimeSettings'
-                            IsRequired      = $false
-                        },
-                        @{
-                            Name            = 'RestartSettings'
-                            CIMInstanceName = 'DeviceManagementWindowsAutoUpdateCatalogMobileAppAssignmentSettingsRestartSettings'
-                            IsRequired      = $false
-                        }
-                    )
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName DeviceManagementWindowsAutoUpdateCatalogMobileAppAssignment `
-                        -ComplexTypeMapping $complexMapping
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.Categories)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Categories `
-                        -CIMInstanceName 'DeviceManagementMobileAppCategory'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Categories = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Categories') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.InstallExperience)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.InstallExperience `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphWindowsAutoUpdateCatalogAppInstallExperience'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.InstallExperience = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('InstallExperience') | Out-Null
-                    }
-                }
-
-                if ($null -ne $Results.LargeIcon)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LargeIcon `
-                        -CIMInstanceName 'MSFT_MicrosoftGraphMimeContent'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LargeIcon = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LargeIcon') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'Categories', 'InstallExperience', 'LargeIcon')
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.windowsAutoUpdateCatalogApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ExpandProperty 'assignments' `
+            -ErrorAction Stop
     }
 }
 

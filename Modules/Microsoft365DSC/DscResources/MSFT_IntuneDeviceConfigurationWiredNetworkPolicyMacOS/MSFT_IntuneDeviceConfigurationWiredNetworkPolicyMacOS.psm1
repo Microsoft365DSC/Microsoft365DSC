@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
+class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune policy.')]
@@ -117,7 +117,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Intune Device Configuration Wired Network Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -156,11 +156,11 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
 
             if ($null -eq $getValue)
             {
-                Write-Verbose -Message "No Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)} was found"
+                Write-Verbose -Message "Could not find the Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)}"
                 return $this.AsResult($nullResult)
             }
 
-            Write-Verbose -Message "Found Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)}"
+            Write-Verbose -Message "Found the Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $result = @{
                 AuthenticationMethod                 = $getValue.authenticationMethod
@@ -179,17 +179,8 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
                 Ensure                               = 'Present'
             }
 
-            $assignmentsValues = Get-M365DSCIntuneExpandedAssignments -Instance $getValue
-            if ($null -eq $assignmentsValues)
-            {
-                $assignmentsValues = Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id -ErrorAction SilentlyContinue
-            }
-            $assignmentResult = @()
-            if ($null -ne $assignmentsValues -and $assignmentsValues.Count -gt 0)
-            {
-                $assignmentResult += ConvertFrom-IntunePolicyAssignment `
-                    -IncludeDeviceFilter:$true `
-                    -Assignments $assignmentsValues
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementDeviceConfigurationAssignment -DeviceConfigurationId $getValue.Id
             }
             $result.Add('Assignments', $assignmentResult)
 
@@ -211,7 +202,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Intune Device Configuration Wired Network Policy for macOS {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -237,7 +228,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
 
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
-                Write-Verbose -Message "Creating new Intune Device Configuration Wired Network Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Creating the Intune Device Configuration Wired Network Policy for macOS with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
 
@@ -254,7 +245,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Updating Intune Device Configuration Wired Network Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Updating the Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                 $updateParameters = $boundParameters
 
@@ -274,7 +265,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
-                Write-Verbose -Message "Removing Intune Device Configuration Wired Network Policy for macOS {$($this.Id)}"
+                Write-Verbose -Message "Removing the Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
                 Remove-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id | Out-Null
             }
@@ -292,90 +283,11 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $exportedInstances = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.macOSWiredNetworkConfiguration' `
-                -Filter $this.Filter
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.DisplayName)" -DeferWrite
-
-                $Params = @{
-                    Id          = $exportedInstance.Id
-                    DisplayName = $exportedInstance.DisplayName
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Assignments `
-                        -CIMInstanceName 'MSFT_DeviceManagementConfigurationPolicyAssignments'
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments')
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.macOSWiredNetworkConfiguration' `
+            -Filter $this.Filter
     }
 }
 

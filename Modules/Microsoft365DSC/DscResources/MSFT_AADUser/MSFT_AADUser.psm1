@@ -215,7 +215,7 @@ class AADUser : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Office 365 User $($this.UserPrincipalName)"
+        Write-Verbose -Message "Getting configuration of the Entra ID User with UserPrincipalName {$($this.UserPrincipalName)}"
 
         try
         {
@@ -246,7 +246,7 @@ class AADUser : M365DSCResourceBase
                 $user = Get-MgUser -UserId $this.UserPrincipalName -Property $this.ResourceCache['propertiesToRetrieve'] -ErrorAction SilentlyContinue
                 if ($null -eq $user)
                 {
-                    Write-Verbose -Message "The specified User doesn't already exist."
+                    Write-Verbose -Message "Could not find the Entra ID User with UserPrincipalName {$($this.UserPrincipalName)}"
                     return $this.AsResult($nullReturn)
                 }
             }
@@ -260,12 +260,12 @@ class AADUser : M365DSCResourceBase
                 @{
                     id     = 'License'
                     method = 'GET'
-                    url    = "/users/$($this.UserPrincipalName)/licenseDetails"
+                    url    = "/users/$($user.Id)/licenseDetails"
                 }
                 @{
                     id      = 'MemberOf'
                     method  = 'GET'
-                    url     = "/users/$($this.UserPrincipalName)/memberOf/microsoft.graph.group?`$select=displayName&`$filter=not(groupTypes/any(c:c eq 'DynamicMembership'))"
+                    url     = "/users/$($user.Id)/memberOf/microsoft.graph.group?`$select=displayName&`$filter=not(groupTypes/any(c:c eq 'DynamicMembership'))"
                     headers = @{
                         'ConsistencyLevel' = 'eventual'
                     }
@@ -273,12 +273,12 @@ class AADUser : M365DSCResourceBase
                 @{
                     id     = 'Manager'
                     method = 'GET'
-                    url    = "/users/$($this.UserPrincipalName)/manager?`$select=userPrincipalName"
+                    url    = "/users/$($user.Id)/manager?`$select=userPrincipalName"
                 }
                 @{
                     id     = 'Sponsors'
                     method = 'GET'
-                    url    = "/users/$($this.UserPrincipalName)/sponsors?`$select=userPrincipalName,displayName"
+                    url    = "/users/$($user.Id)/sponsors?`$select=userPrincipalName,displayName"
                 }
             )
             $batchResponse = $null
@@ -303,7 +303,7 @@ class AADUser : M365DSCResourceBase
                 return $this.AsResult(@{})
             }
 
-            Write-Verbose -Message "Found User $($this.UserPrincipalName)"
+            Write-Verbose -Message "Found the Entra ID User with UserPrincipalName {$($this.UserPrincipalName)}"
             $currentLicenseAssignment = @()
             $skus = $licenseResponse.body.value
             foreach ($sku in $skus)
@@ -314,11 +314,18 @@ class AADUser : M365DSCResourceBase
             # return membership of static groups only
             [array]$currentMemberOf = ($batchResponse | Where-Object -FilterScript { $_.id -eq 'MemberOf' }).body.value.DisplayName
 
-            if ($null -eq $this.ResourceCache['allDirectoryRoleAssignment'])
+            if ($null -ne $this.ExportedInstance)
             {
-                $this.ResourceCache['allDirectoryRoleAssignment'] = Get-MgBetaRoleManagementDirectoryRoleAssignment -All
+                if ($null -eq $this.ResourceCache['allDirectoryRoleAssignment'])
+                {
+                    $this.ResourceCache['allDirectoryRoleAssignment'] = Get-MgBetaRoleManagementDirectoryRoleAssignment -All
+                }
+                $assignedRoles = $this.ResourceCache['allDirectoryRoleAssignment'] | Where-Object -FilterScript { $_.PrincipalId -eq $user.Id }
             }
-            $assignedRoles = $this.ResourceCache['allDirectoryRoleAssignment'] | Where-Object -FilterScript { $_.PrincipalId -eq $user.Id }
+            else
+            {
+                $assignedRoles = Get-MgBetaRoleManagementDirectoryRoleAssignment -All -Filter "principalId eq '$($user.Id)'"
+            }
 
             $rolesValue = @()
             if ($null -eq $this.ResourceCache['allAssignedRoles'] -and $assignedRoles.Length -gt 0)
@@ -331,22 +338,9 @@ class AADUser : M365DSCResourceBase
                 $rolesValue += $currentRoleInfo.DisplayName
             }
 
-            $complexCustomSecurityAttributes = [Array]$this.GetCustomSecurityAttributes($user)
-            if ($null -eq $complexCustomSecurityAttributes)
-            {
-                $complexCustomSecurityAttributes = @()
-            }
+            $complexCustomSecurityAttributes = ConvertFrom-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $user.customSecurityAttributes
 
             $complexOnPremisesExtensionAttributes = $this.GetOnPremisesExtensionAttributes($user)
-
-            $complexEmployeeOrgData = $null
-            if ($null -ne $user.EmployeeOrgData)
-            {
-                $complexEmployeeOrgData = @{
-                    CostCenter = $user.EmployeeOrgData.costCenter
-                    Division   = $user.EmployeeOrgData.division
-                }
-            }
 
             $complexAuthorizationInfo = $null
             if ($null -ne $user.AuthorizationInfo)
@@ -418,7 +412,7 @@ class AADUser : M365DSCResourceBase
                 UserType                      = $user.UserType
                 Roles                         = $rolesValue
                 CustomSecurityAttributes      = $complexCustomSecurityAttributes
-                EmployeeOrgData               = $complexEmployeeOrgData
+                EmployeeOrgData               = $this.GetComplexValue($user, 'EmployeeOrgData')
                 AuthorizationInfo             = $complexAuthorizationInfo
                 Manager                       = $managerValue
                 Sponsors                      = $sponsorsValue
@@ -444,7 +438,7 @@ class AADUser : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Office 365 User $($this.UserPrincipalName)"
+        Write-Verbose -Message "Setting configuration of the Entra ID User with UserPrincipalName {$($this.UserPrincipalName)}"
 
         Confirm-M365DSCDependencies
 
@@ -476,7 +470,7 @@ class AADUser : M365DSCResourceBase
 
             if ($null -ne $this.CustomSecurityAttributes -and $this.CustomSecurityAttributes.Count -gt 0)
             {
-                $customSecurityAttributesValue = $this.GetCustomSecurityAttributesAsCmdletHashtable($this.CustomSecurityAttributes)
+                $customSecurityAttributesValue = ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $this.CustomSecurityAttributes
                 $creationParams.Add('customSecurityAttributes', $customSecurityAttributesValue)
             }
 
@@ -528,7 +522,7 @@ class AADUser : M365DSCResourceBase
 
                 if ($null -ne $this.CustomSecurityAttributes -and $user.CustomSecurityAttributes.Count -gt 0)
                 {
-                    $currentSCAForDelete = $this.GetCustomSecurityAttributesAsCmdletHashtable($user.CustomSecurityAttributes, $true)
+                    $currentSCAForDelete = ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $user.CustomSecurityAttributes -ForDelete
                     if (-not $creationParams.ContainsKey('customSecurityAttributes'))
                     {
                         $creationParams.Add('customSecurityAttributes', @{})
@@ -582,11 +576,6 @@ class AADUser : M365DSCResourceBase
                     $passwordValue = (Get-Random -Count 30 -InputObject $StringSet) -join ''
                 }
 
-                $PasswordProfile = @{
-                    password = $passwordValue
-                }
-                $creationParams.Add('passwordProfile', $PasswordProfile)
-
                 Write-Verbose -Message "Creating Office 365 User $($this.UserPrincipalName)"
                 if (-not $creationParams.ContainsKey('accountEnabled') -or $null -eq $creationParams.accountEnabled)
                 {
@@ -594,6 +583,7 @@ class AADUser : M365DSCResourceBase
                 }
                 $creationParams.Add('mailNickName', $this.UserPrincipalName.Split('@')[0])
                 Write-Verbose -Message "Creating new user with values: $(Convert-M365DscHashtableToString -Hashtable $creationParams)"
+                $creationParams.Add('passwordProfile', @{ password = $passwordValue })
                 $user = New-MgUser -BodyParameter $creationParams
                 $userId = $user.Id
             }
@@ -966,12 +956,12 @@ class AADUser : M365DSCResourceBase
                 $navigationRequests.Add(@{
                         id     = "$($exportedUser.UserPrincipalName)|License"
                         method = 'GET'
-                        url    = "/users/$($exportedUser.UserPrincipalName)/licenseDetails?`$select=skuPartNumber"
+                        url    = "/users/$($exportedUser.Id)/licenseDetails?`$select=skuPartNumber"
                     })
                 $navigationRequests.Add(@{
                         id      = "$($exportedUser.UserPrincipalName)|MemberOf"
                         method  = 'GET'
-                        url     = "/users/$($exportedUser.UserPrincipalName)/memberOf/microsoft.graph.group?`$select=displayName&`$filter=not(groupTypes/any(c:c eq 'DynamicMembership'))"
+                        url     = "/users/$($exportedUser.Id)/memberOf/microsoft.graph.group?`$select=displayName&`$filter=not(groupTypes/any(c:c eq 'DynamicMembership'))"
                         headers = @{
                             'ConsistencyLevel' = 'eventual'
                         }
@@ -979,12 +969,12 @@ class AADUser : M365DSCResourceBase
                 $navigationRequests.Add(@{
                         id     = "$($exportedUser.UserPrincipalName)|Manager"
                         method = 'GET'
-                        url    = "/users/$($exportedUser.UserPrincipalName)/manager?`$select=userPrincipalName"
+                        url    = "/users/$($exportedUser.Id)/manager?`$select=userPrincipalName"
                     })
                 $navigationRequests.Add(@{
                         id     = "$($exportedUser.UserPrincipalName)|Sponsors"
                         method = 'GET'
-                        url    = "/users/$($exportedUser.UserPrincipalName)/sponsors?`$select=userPrincipalName,displayName"
+                        url    = "/users/$($exportedUser.Id)/sponsors?`$select=userPrincipalName,displayName"
                     })
             }
 
@@ -1039,94 +1029,18 @@ class AADUser : M365DSCResourceBase
                     if ($null -ne $Results -and $null -ne $Results.UserPrincipalName)
                     {
                         $Results.Password = "New-Object System.Management.Automation.PSCredential('Password', (ConvertTo-SecureString ((New-Guid).ToString()) -AsPlainText -Force))"
-                        if ($Results.CustomSecurityAttributes.Count -gt 0)
-                        {
-                            $complexMapping = @(
-                                @{
-                                    Name            = 'CustomSecurityAttributes'
-                                    CimInstanceName = 'AADUserAttributeSet'
-                                    IsRequired      = $False
-                                },
-                                @{
-                                    Name            = 'AttributeValues'
-                                    CimInstanceName = 'AADUserAttributeValue'
-                                    IsRequired      = $False
-                                }
-                            )
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject ([Array]$Results.CustomSecurityAttributes) `
-                                -CIMInstanceName 'AADUserAttributeSet' `
-                                -ComplexTypeMapping $complexMapping `
-                                -IsArray
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.CustomSecurityAttributes = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('CustomSecurityAttributes') | Out-Null
-                            }
-                        }
-                        else
-                        {
-                            $Results.Remove('CustomSecurityAttributes') | Out-Null
-                        }
-
-                        if ($null -ne $Results.OnPremisesExtensionAttributes)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.OnPremisesExtensionAttributes `
-                                -CIMInstanceName 'AADUserOnPremisesExtensionAttributes'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.OnPremisesExtensionAttributes = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('OnPremisesExtensionAttributes') | Out-Null
-                            }
-                        }
-
-                        if ($null -ne $Results.EmployeeOrgData)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.EmployeeOrgData `
-                                -CIMInstanceName 'AADUserEmployeeOrgData'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.EmployeeOrgData = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('EmployeeOrgData') | Out-Null
-                            }
-                        }
-
-                        if ($Results.AuthorizationInfo.CertificateUserIds.Count -gt 0)
-                        {
-                            $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                                -ComplexObject $Results.AuthorizationInfo `
-                                -CIMInstanceName 'AADUserAuthorizationInfo'
-                            if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                            {
-                                $Results.AuthorizationInfo = $complexTypeStringResult
-                            }
-                            else
-                            {
-                                $Results.Remove('AuthorizationInfo') | Out-Null
-                            }
-                        }
-                        else
+                        if ($Results.AuthorizationInfo.CertificateUserIds.Count -eq 0)
                         {
                             $Results.Remove('AuthorizationInfo') | Out-Null
                         }
+                        $complexProperties = $this.ConvertComplexProperties($Results, @('CustomSecurityAttributes'))
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
                             -Results $Results `
                             -Credential $this.Credential `
-                            -NoEscape @('Password', 'CustomSecurityAttributes', 'OnPremisesExtensionAttributes', 'EmployeeOrgData', 'AuthorizationInfo') `
+                            -NoEscape (@('Password') + $complexProperties) `
                             -RawResults $this.RawExportResults
 
                         [void]$dscContent.Append($currentDSCBlock)
@@ -1145,133 +1059,6 @@ class AADUser : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetCustomSecurityAttributesAsCmdletHashtable([System.Object] $CustomSecurityAttributes)
-    {
-        return $this.GetCustomSecurityAttributesAsCmdletHashtable($CustomSecurityAttributes, $false)
-    }
-
-    hidden [System.Collections.Hashtable] GetCustomSecurityAttributesAsCmdletHashtable([System.Object] $CustomSecurityAttributes, [System.Boolean] $GetForDelete)
-    {
-        $updatedCustomSecurityAttributes = @{}
-        foreach ($attributeSet in $CustomSecurityAttributes)
-        {
-            $attributeSetKey = $attributeSet.AttributeSetName
-
-            $valuesHashtable = @{}
-            $valuesHashtable.Add('@odata.type', '#Microsoft.DirectoryServices.CustomSecurityAttributeValue')
-            foreach ($attribute in $attributeSet.AttributeValues)
-            {
-                $attributeKey = $attribute.AttributeName
-                if ($GetForDelete)
-                {
-                    $valuesHashtable.Add($attributeKey, $null)
-                    continue
-                }
-
-                $odataKey = $attributeKey + '@odata.type'
-                        $attributeValue = $null
-
-                if ($null -ne $attribute.StringArrayValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Collection(String)')
-                    $attributeValue = $attribute.StringArrayValue
-                }
-                elseif ($null -ne $attribute.IntArrayValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Collection(Int32)')
-                    $attributeValue = $attribute.IntArrayValue
-                }
-                elseif ($null -ne $attribute.StringValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#String')
-                    $attributeValue = $attribute.StringValue
-                }
-                elseif ($null -ne $attribute.IntValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Int32')
-                    $attributeValue = $attribute.IntValue
-                }
-                elseif ($null -ne $attribute.BoolValue)
-                {
-                    $attributeValue = $attribute.BoolValue
-                }
-
-                $valuesHashtable.Add($attributeKey, $attributeValue)
-            }
-            $updatedCustomSecurityAttributes.Add($attributeSetKey, $valuesHashtable)
-        }
-        return $updatedCustomSecurityAttributes
-    }
-
-    hidden [System.Collections.Hashtable] NewAttributeValue([System.String] $AttributeName, [System.Object] $Value)
-    {
-        $attributeValue = @{
-            AttributeName    = $AttributeName
-            StringArrayValue = $null
-            IntArrayValue    = $null
-            StringValue      = $null
-            IntValue         = $null
-            BoolValue        = $null
-        }
-
-        if ($Value -is [System.String])
-        {
-            $attributeValue.StringValue = $Value
-        }
-        elseif ($Value -is [System.Int32] -or $Value -is [System.Int64])
-        {
-            $attributeValue.IntValue = $Value
-        }
-        elseif ($Value -is [System.Boolean])
-        {
-            $attributeValue.BoolValue = $Value
-        }
-        elseif ($Value -is [System.Array])
-        {
-            if ($Value[0] -is [System.String])
-            {
-                $attributeValue.StringArrayValue = $Value
-            }
-            elseif ($Value[0] -is [System.Int32] -or $Value[0] -is [System.Int64])
-            {
-                $attributeValue.IntArrayValue = $Value
-            }
-        }
-
-        return $attributeValue
-    }
-
-    hidden [System.Array] GetCustomSecurityAttributes([System.Object] $User)
-    {
-        # Not named $customSecurityAttributes: a class method cannot assign to a local whose name
-        # matches one of the class properties.
-        $currentAttributes = $User.customSecurityAttributes
-        $newCustomSecurityAttributes = @()
-
-        foreach ($key in $currentAttributes.Keys)
-        {
-            $attributeSet = @{
-                AttributeSetName = $key
-                AttributeValues  = @()
-            }
-
-            foreach ($attribute in $currentAttributes[$key].Keys)
-            {
-                if ($attribute -like '*@odata.type')
-                {
-                    continue
-                }
-
-                $value = $currentAttributes[$key][$attribute]
-                $attributeSet.AttributeValues += $this.NewAttributeValue($attribute, $value)
-            }
-
-            $newCustomSecurityAttributes += $attributeSet
-        }
-
-        return [Array]$newCustomSecurityAttributes
     }
 
     hidden [System.Collections.Hashtable] GetOnPremisesExtensionAttributes([System.Object] $User)

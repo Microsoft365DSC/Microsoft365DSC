@@ -63,7 +63,7 @@ class TeamsCustomBannerText : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting the Teams Custom Banner Text {$($this.Id)}"
+        Write-Verbose -Message "Getting configuration of the Teams Custom Banner Text with Id {$($this.Id)}"
 
         try
         {
@@ -87,10 +87,11 @@ class TeamsCustomBannerText : M365DSCResourceBase
 
             if ($null -eq $instance)
             {
-                Write-Verbose -Message "Could not find the Teams Custom Banner Text {$($this.Id)}"
+                Write-Verbose -Message "Could not find the Teams Custom Banner Text with Id {$($this.Id)}"
                 return $this.AsResult($nullReturn)
             }
 
+            Write-Verbose -Message "Found the Teams Custom Banner Text with Id {$($this.Id)}"
             $result = @{
                 Id          = $this.Id
                 Description = $instance.Description
@@ -116,7 +117,7 @@ class TeamsCustomBannerText : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting the Teams Custom Banner Text {$($this.Id)}"
+        Write-Verbose -Message "Setting configuration of the Teams Custom Banner Text with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
 
@@ -127,18 +128,18 @@ class TeamsCustomBannerText : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating the Teams Custom Banner Text {$($this.Id)}"
+            Write-Verbose -Message "Creating the Teams Custom Banner Text with Id {$($this.Id)}"
             New-CsTeamsCustomBannerText @setParameters | Out-Null
         }
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Teams Custom Banner Text {$($this.Id)}"
+            Write-Verbose -Message "Updating the Teams Custom Banner Text with Id {$($this.Id)}"
             $setParameters.Remove('Id') | Out-Null
             Set-CsTeamsCustomBannerText @setParameters -Identity "Global/$($this.Id)" | Out-Null
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Teams Custom Banner Text {$($this.Id)}"
+            Write-Verbose -Message "Removing the Teams Custom Banner Text with Id {$($this.Id)}"
             Remove-CsTeamsCustomBannerText -Identity "Global/$($this.Id)" | Out-Null
         }
     }

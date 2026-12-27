@@ -110,7 +110,7 @@ class EXOIRMConfiguration : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message 'Getting IRM Configuration'
+        Write-Verbose -Message 'Getting configuration of the Exchange Online IRM Configuration'
 
         try
         {
@@ -129,7 +129,7 @@ class EXOIRMConfiguration : M365DSCResourceBase
                 $IRMConfiguration = $this.ExportedInstance
             }
 
-            Write-Verbose -Message 'Found IRM configuration '
+            Write-Verbose -Message 'Found the Exchange Online IRM Configuration'
 
             $RMSOnlineKeySharingLocationValue = $null
             if ($IRMConfiguration.RMSOnlineKeySharingLocation)
@@ -184,7 +184,7 @@ class EXOIRMConfiguration : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        Write-Verbose -Message 'Setting configuration of Resource Configuration'
+        Write-Verbose -Message 'Setting configuration of the Exchange Online IRM Configuration'
 
         $boundParameters = $this.GetBoundParameters()
 

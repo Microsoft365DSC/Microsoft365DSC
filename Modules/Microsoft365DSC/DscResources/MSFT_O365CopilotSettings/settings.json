@@ -1,0 +1,82 @@
+{
+  "resourceName": "O365CopilotSettings",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "copilotPolicySetting",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaCopilotAdminPolicySetting",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Id",
+      "reason": "ReadOnly",
+      "note": "Each property has a fixed setting identifier."
+    },
+    {
+      "name": "PolicyId",
+      "reason": "NotConfigurable",
+      "note": "The service selects the tenant-level policy that contains the setting."
+    },
+    {
+      "name": "Value",
+      "reason": "NotConfigurable",
+      "note": "Each setting has its own property for the value."
+    },
+    {
+      "name": "ValueObject",
+      "reason": "NotConfigurable",
+      "note": "Only the agent settings have a structured value."
+    }
+  ],
+  "description": "Configures the Microsoft 365 Copilot settings in the tenant-level policy of the organization.",
+  "roles": {
+    "read": [],
+    "update": [
+      "AI Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "CopilotPolicySettings.Read"
+          }
+        ],
+        "update": [
+          {
+            "name": "CopilotPolicySettings.ReadWrite"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "CopilotPolicySettings.Read"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Copilot"
+  ],
+  "supportedEnvironments": [
+    "Global"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Copilot",
+      "cmdlets": [
+        "Update-MgBetaCopilotAdminPolicySetting"
+      ]
+    }
+  ]
+}

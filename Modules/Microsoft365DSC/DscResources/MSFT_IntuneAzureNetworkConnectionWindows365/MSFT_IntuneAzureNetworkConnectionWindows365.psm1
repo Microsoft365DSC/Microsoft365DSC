@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
+class IntuneAzureNetworkConnectionWindows365 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The fully qualified domain name (FQDN) of the Active Directory domain you want to join. Optional.')]
@@ -104,7 +104,7 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Azure Network Connection for Windows365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Azure Network Connection for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -130,7 +130,7 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Azure Network Connection for Windows365 with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Azure Network Connection for Windows 365 with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -142,7 +142,7 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Azure Network Connection for Windows365 with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Azure Network Connection for Windows 365 with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
             }
@@ -151,7 +151,7 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
                 $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Azure Network Connection for Windows365 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
+            Write-Verbose -Message "Found the Intune Azure Network Connection for Windows 365 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             #region resource generator code
             $enumConnectionType = $null
@@ -204,7 +204,7 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Azure Network Connection for Windows365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Setting configuration of the Intune Azure Network Connection for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         if ($Type -eq 'hybridAzureADJoin' -and ($this.GetBoundParameters().ContainsKey('AdDomainName') -or $this.GetBoundParameters().ContainsKey('AdDomainPassword') -or $this.GetBoundParameters().ContainsKey('AdDomainUsername')))
         {
@@ -241,7 +241,7 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Azure Network Connection for Windows365 with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Azure Network Connection for Windows 365 with DisplayName {$($this.DisplayName)}"
 
             $createParameters = $boundParameters
             $createParameters.Remove('Id') | Out-Null
@@ -253,7 +253,7 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Azure Network Connection for Windows365 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Azure Network Connection for Windows 365 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
 
             $updateParameters = $boundParameters
             $updateParameters.Remove('Id') | Out-Null
@@ -275,7 +275,7 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Azure Network Connection for Windows365 with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Azure Network Connection for Windows 365 with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             try
             {
@@ -294,85 +294,28 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
         $null = $this.Connect('Azure')
 
-        Confirm-M365DSCDependencies
+        return Get-MgBetaDeviceManagementVirtualEndpointOnPremiseConnection `
+            -Filter $this.Filter `
+            -All `
+            -Top 50 `
+            -ErrorAction Stop
+    }
 
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaDeviceManagementVirtualEndpointOnPremiseConnection `
-                -Filter $this.Filter `
-                -All `
-                -Top 50 `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id               = $config.Id
-                    DisplayName      = $config.DisplayName
-                    ConnectionType   = $config.ConnectionType
-                    ResourceGroupId  = $config.ResourceGroupId
-                    SubnetId         = $config.SubnetId
-                    SubscriptionName = $config.SubscriptionName
-                    VirtualNetworkId = $config.VirtualNetworkId
-                    Ensure           = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id               = $Instance.Id
+            DisplayName      = $Instance.DisplayName
+            ConnectionType   = $Instance.ConnectionType
+            ResourceGroupId  = $Instance.ResourceGroupId
+            SubnetId         = $Instance.SubnetId
+            SubscriptionName = $Instance.SubscriptionName
+            VirtualNetworkId = $Instance.VirtualNetworkId
+            Ensure           = 'Present'
         }
     }
 

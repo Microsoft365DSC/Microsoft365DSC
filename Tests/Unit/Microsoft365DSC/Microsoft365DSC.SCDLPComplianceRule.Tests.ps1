@@ -40,6 +40,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-DLPComplianceRule -MockWith {
             }
 
+            Mock -CommandName Set-DLPComplianceRule -MockWith {
+            }
+
             Mock -CommandName New-DLPComplianceRule -MockWith {
                 return @{
 
@@ -184,6 +187,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     BlockAccess                         = $False
                     SentToMemberOf                      = @('finance@contoso.com')
                     FromAddressContainsWords            = @('payroll')
+                    DocumentSizeOver                    = '10MB'
+                    HeaderMatchesPatterns               = @('X-Ticket:FIN:[0-9]{6}')
+                    NotifyUserType                      = 'Email,PolicyTip'
+                    SenderDomainIs                      = @('contoso.com')
+                    SetHeader                           = @('X-Reviewed:true')
                     Name                                = 'TestPolicy'
                     Credential                          = $Credential
                 }
@@ -198,6 +206,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         SentToMemberOf                      = @('finance@contoso.com')
                         FromAddressMatchesPatterns          = @('^alerts@')
                         FromAddressContainsWords            = @('payroll')
+                        DocumentSizeOver                    = '10 MB'
+                        HeaderMatchesPatterns               = @{ 'X-Ticket' = 'FIN:[0-9]{6}' }
+                        NotifyUserType                      = 'Email, PolicyTip'
+                        SenderDomainIs                      = @('contoso.com')
+                        SetHeader                           = @{ 'X-Reviewed' = 'true' }
                     }
                 }
             }
@@ -208,6 +221,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should recreate from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCDLPComplianceRule' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-DLPComplianceRule -Exactly 1 -ParameterFilter {
+                    $HeaderMatchesPatterns['X-Ticket'] -eq 'FIN:[0-9]{6}' -and $SetHeader['X-Reviewed'] -eq 'true'
+                }
             }
 
             It 'Should return Present from the Get method' {
@@ -521,8 +537,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Script:EndpointDlpRestrictionsPassedToSet = $null
                 Mock -CommandName Get-DLPComplianceRule -MockWith {
                     return @{
-                        Name                    = 'TestPolicy'
-                        ParentPolicyName        = 'MyParentPolicy'
+                        Name                = 'TestPolicy'
+                        ParentPolicyName    = 'MyParentPolicy'
                         EndpointDlpRestrictions = @(
                             @{Setting = 'Print'; Value = 'Block' },
                             @{Setting = 'UnallowedApps'; Value = 'notepad'; Value2 = 'Microsoft Notepad' }
@@ -552,6 +568,79 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = (New-M365DSCResourceInstance -ResourceName 'SCDLPComplianceRule' -Property $testParams).Get().ToHashtable()
                 $result.EndpointDlpRestrictions[0].Setting | Should -Be 'Print'
                 $result.EndpointDlpRestrictions[1].Value2 | Should -Be 'Microsoft Notepad'
+            }
+        }
+
+        Context -Name 'Rule already exists, and should with mail flow and Copilot actions' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Ensure               = 'Present'
+                    Policy               = 'MyParentPolicy'
+                    Name                 = 'TestPolicy'
+                    AddRecipients        = [MSFT_SCDLPAddRecipients] @{
+                        AddToRecipients = @('JohnSmith@contoso.com', 'JaneDoe@contoso.com')
+                        CopyTo          = @()
+                    }
+                    ApplyHtmlDisclaimer  = [MSFT_SCDLPHtmlDisclaimer] @{
+                        FallbackAction = 'Wrap'
+                        Location       = 'Append'
+                        Text           = '<p>Internal</p>'
+                    }
+                    Moderate             = [MSFT_SCDLPModerate] @{
+                        ModerateMessageByUser = @('JohnSmith@contoso.com', 'JaneDoe@contoso.com')
+                    }
+                    ModifySubject        = [MSFT_SCDLPModifySubject] @{
+                        Patterns        = @('one', 'two')
+                        ReplaceStrategy = 'Replace'
+                        SubjectText     = '[Internal]'
+                    }
+                    RestrictAccess       = @(
+                        [MSFT_SCDLPRestrictAccess] @{
+                            Setting = 'UploadText'
+                            Value   = 'Block'
+                        }
+                    )
+                    RestrictWebGrounding = $true
+                    Credential           = $Credential
+                }
+
+                Mock -CommandName Get-DLPComplianceRule -MockWith {
+                    return @{
+                        Name                 = 'TestPolicy'
+                        ParentPolicyName     = 'MyParentPolicy'
+                        AddRecipients        = @{ AddToRecipients = 'JohnSmith@contoso.com,JaneDoe@contoso.com' }
+                        ApplyHtmlDisclaimer  = @{ Text = '<p>Internal</p>'; Location = 'Append'; FallbackAction = 'Wrap' }
+                        Moderate             = @{ ModerateMessageByManager = $false; ModerateMessageByUser = @('JohnSmith@contoso.com', 'JaneDoe@contoso.com') }
+                        ModifySubject        = @{ Patterns = @('one', 'two'); SubjectText = '[Internal]'; ReplaceStrategy = 'Replace' }
+                        RestrictAccess       = @(@{ setting = 'UploadText'; value = 'Block' })
+                        RestrictWebGrounding = $true
+                    }
+                }
+            }
+
+            It 'Should return true from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCDLPComplianceRule' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should return false from the Test method when an action differs' {
+                $driftParams = $testParams.Clone()
+                $driftParams.AddRecipients = [MSFT_SCDLPAddRecipients] @{
+                    CopyTo = @('JohnSmith@contoso.com', 'JaneDoe@contoso.com')
+                }
+                (New-M365DSCResourceInstance -ResourceName 'SCDLPComplianceRule' -Property $driftParams).Test() | Should -Be $false
+            }
+
+            It 'Should pass the actions in the format of the cmdlet from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCDLPComplianceRule' -Property $testParams).Set()
+                Should -Invoke -CommandName 'Set-DLPComplianceRule' -Exactly 1 -ParameterFilter {
+                    $AddRecipients['AddToRecipients'] -eq 'JohnSmith@contoso.com,JaneDoe@contoso.com' -and
+                    -not $AddRecipients.ContainsKey('CopyTo') -and
+                    $ApplyHtmlDisclaimer['Text'] -eq '<p>Internal</p>' -and
+                    $Moderate['ModerateMessageByUser'] -eq 'JohnSmith@contoso.com,JaneDoe@contoso.com' -and
+                    $ModifySubject['Patterns'].Count -eq 2 -and
+                    $RestrictAccess[0].Keys -ccontains 'setting' -and
+                    $RestrictWebGrounding -eq $true
+                }
             }
         }
 
@@ -712,6 +801,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result | Should -Not -BeNullOrEmpty
                 $result | Should -Match 'EndpointDlpRestrictions'
                 $result | Should -Match 'SCDLPEndpointDlpRestriction'
+            }
+
+            It 'Should not export conditions that are part of the AdvancedRule' {
+                Mock -CommandName Get-DLPComplianceRule -MockWith {
+                    return @{
+                        Name                = 'TestPolicy'
+                        ParentPolicyName    = 'MyParentPolicy'
+                        AdvancedRule        = '{ "Version": "1.0", "Condition": { "Operator": "And", "SubConditions": [ { "ConditionName": "HeaderContainsWords", "Value": { "X-Class": "Secret" } } ] } }'
+                        HeaderContainsWords = @{ 'X-Class' = 'Secret' }
+                        NotifyPolicyTipUrl  = 'https://contoso.com/policy'
+                    }
+                }
+
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'SCDLPComplianceRule' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Match 'AdvancedRule'
+                $result | Should -Match 'NotifyPolicyTipUrl'
+                $result | Should -Not -Match 'HeaderContainsWords +='
             }
         }
     }

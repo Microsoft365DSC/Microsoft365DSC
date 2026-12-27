@@ -75,7 +75,7 @@ function Update-ValidateSet
         return @()
     }
 
-    $rendered = Get-ValidateSetLine -Member ([System.String[]] $merged) -Generator $Generator
+    $rendered = Get-ValidateSetLine -Member $merged -Generator $Generator
 
     return @(New-ResourceEdit -Offset $attribute.Extent.StartOffset `
             -Length ($attribute.Extent.EndOffset - $attribute.Extent.StartOffset) `

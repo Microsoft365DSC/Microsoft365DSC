@@ -25,7 +25,7 @@ function ConvertTo-M365DSCOrderedMap
         $Map
     )
 
-    $keys = [System.String[]] @($Map.Keys)
+    $keys = @($Map.Keys)
     [System.Array]::Sort($keys, [System.StringComparer]::Ordinal)
 
     $ordered = [System.Collections.Specialized.OrderedDictionary]::new([System.StringComparer]::Ordinal)
@@ -63,7 +63,7 @@ function Get-M365DSCOrderedName
         $Value = @()
     )
 
-    $names = [System.String[]] @($Value)
+    $names = @($Value)
     [System.Array]::Sort($names, [System.StringComparer]::Ordinal)
 
     return $names

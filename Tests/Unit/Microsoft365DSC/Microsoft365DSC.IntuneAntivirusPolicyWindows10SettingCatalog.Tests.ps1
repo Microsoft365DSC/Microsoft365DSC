@@ -225,6 +225,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneAntivirusPolicyWindows10SettingCatalog' -Property $testParams).Test() | Should -Be $true
+                $testParams.Remove('Description')
+                $testParams.Remove('RoleScopeTagIds')
+                (New-M365DSCResourceInstance -ResourceName 'IntuneAntivirusPolicyWindows10SettingCatalog' -Property $testParams).Test() | Should -Be $true
             }
         }
 

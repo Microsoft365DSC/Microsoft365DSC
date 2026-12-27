@@ -47,11 +47,11 @@ function Compare-VendorSurface
         $completeness = Get-SurfaceMember -Container $snapshot -Name 'completeness'
         foreach ($name in @((Get-SurfaceMember -Container $completeness -Name 'skippedWorkloads')))
         {
-            $null = $skipped.Add([System.String] $name)
+            $null = $skipped.Add($name)
         }
         foreach ($name in @((Get-SurfaceMember -Container $completeness -Name 'skippedModules')))
         {
-            $null = $skipped.Add([System.String] $name)
+            $null = $skipped.Add($name)
         }
     }
 
@@ -102,19 +102,19 @@ function Compare-VendorSurface
 
             $findings.Add((New-M365DSCApiSurfaceFinding -Code $code `
                         -Subject $name `
-                        -Workload ([System.String] $before.workload) `
-                        -From ([ordered]@{ module = [System.String] $before.module; moduleVersion = [System.String] $before.moduleVersion }) `
+                        -Workload $before.workload `
+                        -From ([ordered]@{ module = $before.module; moduleVersion = $before.moduleVersion }) `
                         -To $null `
                         -Evidence ([ordered]@{
                             source     = "cmdlet:$name"
                             calledBy   = $calledBy
-                            fromModule = "$([System.String] $before.module) $([System.String] $before.moduleVersion)"
+                            fromModule = "$($before.module) $($before.moduleVersion)"
                         })))
             continue
         }
 
-        $findings.AddRange([System.Object[]] @(Compare-CmdletRoute -Name $name -Before $before -After $after -Override $overrides))
-        $findings.AddRange([System.Object[]] @(Compare-CmdletParameter -Name $name -Before $before -After $after))
+        $findings.AddRange(@(Compare-CmdletRoute -Name $name -Before $before -After $after -Override $overrides))
+        $findings.AddRange(@(Compare-CmdletParameter -Name $name -Before $before -After $after))
     }
 
     $baselineTypes = Get-SurfaceMember -Container $Baseline -Name 'graphTypes'
@@ -145,9 +145,9 @@ function Compare-VendorSurface
                             -Workload 'MicrosoftGraph' `
                             -From $null `
                             -To ([ordered]@{
-                                type       = [System.String] $afterProperty.type
-                                isArray    = [System.Boolean] $afterProperty.isArray
-                                isReadOnly = [System.Boolean] $afterProperty.isReadOnly
+                                type       = $afterProperty.type
+                                isArray    = $afterProperty.isArray
+                                isReadOnly = $afterProperty.isReadOnly
                             }) `
                             -Evidence ([ordered]@{ source = "csdl:$($typeKey -replace ':', '/')/$property" })))
                 continue
@@ -218,7 +218,7 @@ function Compare-CmdletRoute
         $Override
     )
 
-    $apiVersion = [System.String] $Before.apiVersion
+    $apiVersion = $Before.apiVersion
     if ([System.String]::IsNullOrEmpty($apiVersion))
     {
         return @()
@@ -234,7 +234,7 @@ function Compare-CmdletRoute
     $afterRoutes = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($variant in @($After.variants))
     {
-        if ([System.String] $variant.apiVersion -ne $apiVersion)
+        if ($variant.apiVersion -ne $apiVersion)
         {
             continue
         }
@@ -246,7 +246,7 @@ function Compare-CmdletRoute
 
     foreach ($variant in @($Before.variants))
     {
-        if ([System.String] $variant.apiVersion -ne $apiVersion)
+        if ($variant.apiVersion -ne $apiVersion)
         {
             continue
         }
@@ -260,8 +260,8 @@ function Compare-CmdletRoute
         $findings.Add((New-M365DSCApiSurfaceFinding -Code 'VND-CMDLET-REROUTED' `
                     -Subject $Name `
                     -Property $route `
-                    -Workload ([System.String] $Before.workload) `
-                    -From ([ordered]@{ method = [System.String] $variant.method; uri = [System.String] $variant.uri }) `
+                    -Workload $Before.workload `
+                    -From ([ordered]@{ method = $variant.method; uri = $variant.uri }) `
                     -To ([ordered]@{ variants = @($afterRoutes) }) `
                     -Evidence ([ordered]@{ source = "cmdlet:$Name"; apiVersion = $apiVersion })))
     }
@@ -318,21 +318,21 @@ function Compare-CmdletParameter
             $findings.Add((New-M365DSCApiSurfaceFinding -Code 'VND-PARAM-ADDED' `
                         -Subject $Name `
                         -Property $parameter `
-                        -Workload ([System.String] $After.workload) `
+                        -Workload $After.workload `
                         -From $null `
-                        -To ([ordered]@{ type = [System.String] $afterType }) `
+                        -To ([ordered]@{ type = $afterType }) `
                         -Evidence ([ordered]@{ source = "cmdlet:$Name/$parameter" })))
             continue
         }
 
-        if ([System.String] $beforeType -ne [System.String] $afterType)
+        if ($beforeType -ne $afterType)
         {
             $findings.Add((New-M365DSCApiSurfaceFinding -Code 'VND-PARAM-TYPECHANGED' `
                         -Subject $Name `
                         -Property $parameter `
-                        -Workload ([System.String] $After.workload) `
-                        -From ([ordered]@{ type = [System.String] $beforeType }) `
-                        -To ([ordered]@{ type = [System.String] $afterType }) `
+                        -Workload $After.workload `
+                        -From ([ordered]@{ type = $beforeType }) `
+                        -To ([ordered]@{ type = $afterType }) `
                         -Evidence ([ordered]@{ source = "cmdlet:$Name/$parameter" })))
         }
     }
@@ -382,13 +382,13 @@ function Get-AddedEnumMember
             continue
         }
 
-        if (-not $beforeMembers.Contains([System.String] $member))
+        if (-not $beforeMembers.Contains($member))
         {
-            $added.Add([System.String] $member)
+            $added.Add($member)
         }
     }
 
-    return [System.String[]] $added
+    return $added
 }
 
 <#
@@ -422,8 +422,8 @@ function Compare-DependencyVersion
     foreach ($name in (Get-SurfaceMemberName -Container $dependencies))
     {
         $entry = Get-SurfaceMember -Container $dependencies -Name $name
-        $pinned = [System.String] $entry.pinned
-        $latest = [System.String] $entry.latestPublished
+        $pinned = $entry.pinned
+        $latest = $entry.latestPublished
 
         if ([System.String]::IsNullOrEmpty($latest) -or $latest -eq $pinned)
         {

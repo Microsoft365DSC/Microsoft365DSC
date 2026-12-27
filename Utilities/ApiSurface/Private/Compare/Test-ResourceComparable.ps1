@@ -54,7 +54,7 @@ function Test-ResourceComparable
         Comparable = $false
         Reason     = $null
         TypeKey    = $null
-        TypeName   = [System.String[]] @()
+        TypeName   = @()
         ApiVersion = $apiVersion
     }
 
@@ -93,7 +93,7 @@ function Test-ResourceComparable
 
     $result.Comparable = $true
     $result.TypeKey = "${apiVersion}:$($typeName[0])"
-    $result.TypeName = [System.String[]] $typeName
+    $result.TypeName = $typeName
 
     return $result
 }

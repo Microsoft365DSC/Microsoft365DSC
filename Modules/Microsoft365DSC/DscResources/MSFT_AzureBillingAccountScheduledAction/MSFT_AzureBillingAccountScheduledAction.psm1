@@ -83,7 +83,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of Azure Billing Account Scheduled Action for Billing Account $($this.BillingAccount) with Display Name $($this.DisplayName)"
+        Write-Verbose -Message "Getting configuration of the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -101,12 +101,14 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
             $response = Invoke-AzRestMethod -Uri $uri -Method GET
+            Assert-M365DSCAzureResponse -Response $response -Operation "Reading the scheduled actions of {$($this.BillingAccount)}" -AllowNotFound
             $actions = (ConvertFrom-Json ($response.Content)).value
 
             $instance = $actions | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
 
             if ($null -eq $instance)
             {
+                Write-Verbose -Message "Could not find the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
                 return $this.AsResult($nullResult)
             }
 
@@ -153,6 +155,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
                 }
             }
 
+            Write-Verbose -Message "Found the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName       = $this.DisplayName
                 BillingAccount    = $this.BillingAccount
@@ -182,7 +185,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of Azure Billing Account Scheduled Action for Billing Account $($this.BillingAccount) with Display Name $($this.DisplayName)"
+        Write-Verbose -Message "Setting configuration of the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
 
@@ -230,14 +233,17 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             }
 
             $response = Invoke-AzRestMethod -Uri $uri -Method PUT -Payload $payload
+            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the scheduled action {$($this.DisplayName)}"
             Write-Verbose -Message "Response:`r`n$($response.Content)"
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
+            Write-Verbose -Message "Removing the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message "Removing scheduled action {$($this.DisplayName)} with payload:`r`n$($payload)"
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/providers/Microsoft.CostManagement/scheduledActions/$($this.DisplayName)?api-version=2023-11-01"
             $response = Invoke-AzRestMethod -Uri $uri -Method DELETE
+            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the scheduled action {$($this.DisplayName)}"
         }
     }
 
@@ -276,11 +282,11 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
             }
             foreach ($account in $accounts.value)
             {
-                $displayedKey = $account.properties.displayName
-                Write-M365DSCHost -Message "    |---[$i/$($accounts.value.Length)] $displayedKey" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($accounts.value.Length)] $($account.properties.displayName)" -DeferWrite
 
                 $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($account.name)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
                 $response = Invoke-AzRestMethod -Uri $uri -Method GET
+                Assert-M365DSCAzureResponse -Response $response -Operation "Reading the scheduled actions of {$($account.name)}"
                 $actions = (ConvertFrom-Json ($response.Content)).value
                 $j = 1
                 if ($actions.Length -eq 0)
@@ -298,8 +304,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
                         $Global:M365DSCExportResourceInstancesCount++
                     }
 
-                    $displayedKey = $config.properties.displayName
-                    Write-M365DSCHost -Message "        |---[$j/$($actions.Count)] $displayedKey" -DeferWrite
+                    Write-M365DSCHost -Message "        |---[$j/$($actions.Count)] $($config.properties.displayName)" -DeferWrite
                     $params = @{
                         DisplayName    = $config.properties.displayName
                         BillingAccount = $account.name
@@ -308,36 +313,13 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
                     $Results = $this.GetForExport($Params)
 
-                    if ($Results.Notification)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Notification -CIMInstanceName AzureBillingAccountScheduledActionNotification
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.Notification = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('Notification') | Out-Null
-                        }
-                    }
-                    if ($Results.Schedule)
-                    {
-                        $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Schedule -CIMInstanceName AzureBillingAccountScheduledActionSchedule
-                        if ($complexTypeStringResult)
-                        {
-                            $Results.Schedule = $complexTypeStringResult
-                        }
-                        else
-                        {
-                            $Results.Remove('Schedule') | Out-Null
-                        }
-                    }
+                    $complexProperties = $this.ConvertComplexProperties($Results)
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
-                        -NoEscape @('Notification', 'Schedule')
+                        -NoEscape $complexProperties
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `
                         -FileName $Global:PartialExportFileName

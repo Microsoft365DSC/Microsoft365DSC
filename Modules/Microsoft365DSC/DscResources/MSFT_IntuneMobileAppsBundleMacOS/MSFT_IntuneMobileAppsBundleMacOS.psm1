@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
+class IntuneMobileAppsBundleMacOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
@@ -140,7 +140,7 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration for the Intune Mobile Apps Bundle for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
+        Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Bundle for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
         {
@@ -161,12 +161,12 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories' -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Mobile Apps Bundle for macOS with Id {$($this.Id)}"
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Bundle for macOS with Id {$($this.Id)}"
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
@@ -179,83 +179,32 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
                 #endregion
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Could not find an Intune Mobile Apps Bundle for macOS with DisplayName {$($this.DisplayName)}."
+                    Write-Verbose -Message "Could not find the Intune Mobile Apps Bundle for macOS with DisplayName {$($this.DisplayName)}"
                     return $this.AsResult($nullResult)
                 }
 
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'categories', 'assignments'
             }
             else
             {
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'categories', 'assignments'
             }
             $resolvedId = $getValue.Id
-            Write-Verbose -Message "An Intune Mobile Apps Bundle for macOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)} was found"
-
-            #region resource generator code
-            $complexCategories = @()
-            foreach ($category in $getValue.Categories)
-            {
-                $myCategory = [ordered]@{}
-                $myCategory.Add('Id', $category.id)
-                $myCategory.Add('DisplayName', $category.displayName)
-                $complexCategories += $myCategory
-            }
-
-            $complexLargeIcon = $null
-            if ($null -ne $getValue.LargeIcon.Value)
-            {
-                $complexLargeIcon = [ordered]@{}
-                $complexLargeIcon.Add('Type', $getValue.LargeIcon.Type)
-                $complexLargeIcon.Add('Value', $getValue.LargeIcon.Value)
-            }
-
-            $complexIncludedApps = @()
-            foreach ($complexApp in $getValue.includedApps)
-            {
-                $complexIncludedApp = @{
-                    BundleId      = $complexApp.bundleId
-                    BundleVersion = $complexApp.bundleVersion
-                }
-                $complexIncludedApps += $complexIncludedApp
-            }
-
-            $complexMinimumSupportedOperatingSystem = [ordered]@{}
-            $complexMinimumSupportedOperatingSystem.Add('V10_7', $getValue.minimumSupportedOperatingSystem.v10_7)
-            $complexMinimumSupportedOperatingSystem.Add('V10_8', $getValue.minimumSupportedOperatingSystem.v10_8)
-            $complexMinimumSupportedOperatingSystem.Add('V10_9', $getValue.minimumSupportedOperatingSystem.v10_9)
-            $complexMinimumSupportedOperatingSystem.Add('V10_10', $getValue.minimumSupportedOperatingSystem.v10_10)
-            $complexMinimumSupportedOperatingSystem.Add('V10_11', $getValue.minimumSupportedOperatingSystem.v10_11)
-            $complexMinimumSupportedOperatingSystem.Add('V10_12', $getValue.minimumSupportedOperatingSystem.v10_12)
-            $complexMinimumSupportedOperatingSystem.Add('V10_13', $getValue.minimumSupportedOperatingSystem.v10_13)
-            $complexMinimumSupportedOperatingSystem.Add('V10_14', $getValue.minimumSupportedOperatingSystem.v10_14)
-            $complexMinimumSupportedOperatingSystem.Add('V10_15', $getValue.minimumSupportedOperatingSystem.v10_15)
-            $complexMinimumSupportedOperatingSystem.Add('V11_0', $getValue.minimumSupportedOperatingSystem.v11_0)
-            $complexMinimumSupportedOperatingSystem.Add('V12_0', $getValue.minimumSupportedOperatingSystem.v12_0)
-            $complexMinimumSupportedOperatingSystem.Add('V13_0', $getValue.minimumSupportedOperatingSystem.v13_0)
-            $complexMinimumSupportedOperatingSystem.Add('V14_0', $getValue.minimumSupportedOperatingSystem.v14_0)
-            $complexMinimumSupportedOperatingSystem.Add('V15_0', $getValue.minimumSupportedOperatingSystem.v15_0)
-            $complexMinimumSupportedOperatingSystem.Add('V26_0', $getValue.minimumSupportedOperatingSystem.v26_0)
-            $complexMinimumSupportedOperatingSystem.Add('V27_0', $getValue.minimumSupportedOperatingSystem.v27_0)
-            if ($complexMinimumSupportedOperatingSystem.Values.Where({ $null -ne $_ }).Count -eq 0)
-            {
-                $complexMinimumSupportedOperatingSystem = $null
-            }
-            #endregion
+            Write-Verbose -Message "Found the Intune Mobile Apps Bundle for macOS with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
             $results = @{
                 #region resource generator code
-                Categories                      = $complexCategories
+                Categories                      = $this.GetComplexValue($getValue, 'Categories')
                 Description                     = $getValue.Description
                 Developer                       = $getValue.Developer
                 DisplayName                     = $getValue.DisplayName
                 FileName                        = $getValue.fileName
                 IgnoreVersionDetection          = $getValue.ignoreVersionDetection
-                IncludedApps                    = $complexIncludedApps
+                IncludedApps                    = $this.GetComplexValue($getValue, 'IncludedApps')
                 InformationUrl                  = $getValue.InformationUrl
                 IsFeatured                      = $getValue.IsFeatured
-                LargeIcon                       = $complexLargeIcon
-                MinimumSupportedOperatingSystem = $complexMinimumSupportedOperatingSystem
+                LargeIcon                       = $this.GetComplexValue($getValue, 'LargeIcon')
+                MinimumSupportedOperatingSystem = $this.GetComplexValue($getValue, 'MinimumSupportedOperatingSystem')
                 Notes                           = $getValue.Notes
                 Owner                           = $getValue.Owner
                 PackageFileType                 = $getValue.'@odata.type'.Replace('#microsoft.graph.macOS', '').Replace('App', '')
@@ -271,12 +220,8 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
                 $results.PreInstallScript = $this.DecodeTextPayload($getValue.preInstallScript.scriptContent)
                 $results.PostInstallScript = $this.DecodeTextPayload($getValue.postInstallScript.scriptContent)
             }
-            $assignmentsValues = Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
-            $assignmentResult = @()
-            if ($assignmentsValues.Count -gt 0)
-            {
-                [array]$assignmentsValues = $assignmentsValues | Where-Object -Property source -EQ 'direct'
-                $assignmentResult += ConvertFrom-IntuneMobileAppAssignment -Assignments $assignmentsValues -IncludeDeviceFilter $true
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
 
@@ -338,7 +283,7 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
-            Write-Verbose -Message "Creating an Intune Mobile Apps Bundle for macOS with DisplayName {$($this.DisplayName)}"
+            Write-Verbose -Message "Creating the Intune Mobile Apps Bundle for macOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
 
@@ -377,7 +322,7 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Updating the Intune Mobile Apps Bundle for macOS with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Updating the Intune Mobile Apps Bundle for macOS with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             $updateParameters = $boundParameters
             $updateParameters.Remove('Assignments') | Out-Null
 
@@ -405,7 +350,7 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Removing the Intune Mobile Apps Bundle for macOS with Id {$($currentInstance.Id)}"
+            Write-Verbose -Message "Removing the Intune Mobile Apps Bundle for macOS with Id {$($currentInstance.Id)} and DisplayName {$($this.DisplayName)}"
             #region resource generator code
             Remove-MgBetaDeviceAppManagementMobileApp -MobileAppId $currentInstance.Id
             #endregion
@@ -419,158 +364,22 @@ class IntuneMobileAppsBundleMacOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.macOSDmgApp') or isof('microsoft.graph.macOSPkgApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "isof('microsoft.graph.macOSDmgApp') or isof('microsoft.graph.macOSPkgApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceAppManagementMobileApp `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                $displayedKey = $config.Id
-                if (-not [String]::IsNullOrEmpty($config.displayName))
-                {
-                    $displayedKey = $config.displayName
-                }
-                elseif (-not [string]::IsNullOrEmpty($config.name))
-                {
-                    $displayedKey = $config.name
-                }
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    Id              = $config.Id
-                    DisplayName     = $config.DisplayName
-                    PackageFileType = $config.'@odata.type'.Replace('#microsoft.graph.macOS', '').Replace('App', '')
-                    Ensure          = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                if ($null -ne $Results.Categories)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.Categories `
-                        -CIMInstanceName 'DeviceManagementMobileAppCategory'
-
-                    if (-not [System.String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.Categories = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Categories') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.IncludedApps)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.IncludedApps `
-                        -CIMInstanceName 'MicrosoftGraphMacOSIncludedApp'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.IncludedApps = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('IncludedApps') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.MinimumSupportedOperatingSystem)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.MinimumSupportedOperatingSystem `
-                        -CIMInstanceName 'MicrosoftGraphMacOSMinimumOperatingSystem'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.MinimumSupportedOperatingSystem = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('MinimumSupportedOperatingSystem') | Out-Null
-                    }
-                }
-                if ($null -ne $Results.LargeIcon)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString `
-                        -ComplexObject $Results.LargeIcon `
-                        -CIMInstanceName 'MicrosoftGraphMimeContent'
-                    if (-not [String]::IsNullOrWhiteSpace($complexTypeStringResult))
-                    {
-                        $Results.LargeIcon = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('LargeIcon') | Out-Null
-                    }
-                }
-
-                if ($Results.Assignments)
-                {
-                    $complexTypeStringResult = Get-M365DSCDRGComplexTypeToString -ComplexObject $Results.Assignments -CIMInstanceName DeviceManagementMobileAppAssignment
-                    if ($complexTypeStringResult)
-                    {
-                        $Results.Assignments = $complexTypeStringResult
-                    }
-                    else
-                    {
-                        $Results.Remove('Assignments') | Out-Null
-                    }
-                }
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape @('Assignments', 'IncludedApps', 'LargeIcon', 'MinimumSupportedOperatingSystem', 'Categories') `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id              = $Instance.Id
+            DisplayName     = $Instance.DisplayName
+            PackageFileType = $Instance.'@odata.type'.Replace('#microsoft.graph.macOS', '').Replace('App', '')
+            Ensure          = 'Present'
         }
     }
 

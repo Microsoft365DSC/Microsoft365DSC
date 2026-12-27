@@ -23,8 +23,10 @@ namespace Microsoft365DSC.Utilities
         /// </summary>
         public static IReadOnlyList<string> SecretPropertyNames { get; } =
         [
-            "AccessTokens", "ApplicationSecret", "CertificatePassword", "CertificatePath",
-            "CertificateThumbprint", "Credential", "Password"
+            "AccessTokens", "AdDomainPassword", "ApplicationSecret", "AuthPassword",
+            "AzureOperationalInsightsWorkspaceKey", "CertificatePassword", "CertificatePath",
+            "CertificateThumbprint", "ClientSecret", "CommunityString", "Credential", "Password",
+            "PreSharedKey", "PrivPassword", "SdnApiToken", "ZoneRedundancyPreSharedKey"
         ];
 
         /// <summary>
@@ -46,9 +48,28 @@ namespace Microsoft365DSC.Utilities
         private static readonly HashSet<string> AuthenticationPropertySet =
             new(AuthenticationPropertyNames, StringComparer.OrdinalIgnoreCase);
 
+        private static readonly HashSet<string> SecretPropertySet =
+            new(SecretPropertyNames, StringComparer.OrdinalIgnoreCase);
+
         public static bool IsAuthenticationProperty(string name)
         {
             return AuthenticationPropertySet.Contains(name);
+        }
+
+        /// <summary>
+        /// Whether the value of a property must be masked in logs and reports.
+        /// </summary>
+        /// <param name="name">The name of a property, or the path of a nested property such as
+        /// <c>Settings[0].Password</c>.</param>
+        /// <returns><c>true</c> when the property contains a secret.</returns>
+        public static bool IsSecretProperty(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+
+            return SecretPropertySet.Contains(name.Substring(name.LastIndexOf('.') + 1));
         }
 
         public static string NormalizeLineEndings(string text)

@@ -31,7 +31,7 @@ function Set-PropertyDeprecated
         $Finding
     )
 
-    $name = [System.String] $Finding.property
+    $name = $Finding.property
     if (-not $ClassEdit.Property.Contains($name))
     {
         throw "'$($ClassEdit.ClassName)' does not declare '$name'."
@@ -46,7 +46,7 @@ function Set-PropertyDeprecated
         throw "'$($ClassEdit.ClassName).$name' carries no Description to mark."
     }
 
-    $text = [System.String] @($attribute.PositionalArguments)[0].Value
+    $text = @($attribute.PositionalArguments)[0].Value
     if ($text -like 'DEPRECATED.*')
     {
         return @()

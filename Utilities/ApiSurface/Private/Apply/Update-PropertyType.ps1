@@ -45,7 +45,7 @@ function Update-PropertyType
         $Origin
     )
 
-    $name = [System.String] $Finding.property
+    $name = $Finding.property
     if (-not $ClassEdit.Property.Contains($name))
     {
         throw "'$($ClassEdit.ClassName)' does not declare '$name'."
