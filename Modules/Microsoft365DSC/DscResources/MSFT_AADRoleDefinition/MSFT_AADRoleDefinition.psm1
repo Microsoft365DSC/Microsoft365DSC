@@ -211,70 +211,23 @@ class AADRoleDefinition : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftGraph'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter $this.Filter -All -ErrorAction Stop
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-        try
-        {
-            [array] $exportedInstances = Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter $this.Filter -All -ErrorAction Stop
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($AADRoleDefinition in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($AADRoleDefinition.DisplayName)" -DeferWrite
-                $Params = @{
-                    DisplayName     = $AADRoleDefinition.DisplayName
-                    Id              = $AADRoleDefinition.Id
-                    IsEnabled       = $true
-                    RolePermissions = @('temp')
-                }
-                $this.ExportedInstance = $AADRoleDefinition
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            DisplayName     = $Instance.DisplayName
+            Id              = $Instance.Id
+            IsEnabled       = $true
+            RolePermissions = @('temp')
         }
     }
 

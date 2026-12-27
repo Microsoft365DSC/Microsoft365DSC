@@ -170,69 +170,13 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftGraph'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-        try
-        {
-            [array]$AADPolicies = Get-MgBetaPolicyTokenLifetimePolicy -All -Filter $this.Filter -ErrorAction Stop
-
-            if ($AADPolicies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($AADPolicy in $AADPolicies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($AADPolicies.Count)] $($AADPolicy.DisplayName)" -DeferWrite
-                $Params = @{
-                    DisplayName = $AADPolicy.DisplayName
-                    ID          = $AADPolicy.ID
-                }
-                $this.ExportedInstance = $AADPolicy
-                $Results = $this.GetForExport($Params)
-
-                if ($Results.Ensure -eq 'Present')
-                {
-                    $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                        -ConnectionMode $ConnectionMode `
-                        -ModulePath $this.GetModulePath() `
-                        -Results $Results `
-                        -Credential $this.Credential
-                    [void]$dscContent.Append($currentDSCBlock)
-                    Save-M365DSCPartialExport -Content $currentDSCBlock `
-                        -FileName $Global:PartialExportFileName
-                }
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaPolicyTokenLifetimePolicy -All -Filter $this.Filter -ErrorAction Stop
     }
 }

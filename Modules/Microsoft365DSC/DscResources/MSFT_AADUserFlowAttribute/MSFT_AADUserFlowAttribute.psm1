@@ -196,61 +196,13 @@ class AADUserFlowAttribute : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftGraph'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-        try
-        {
-            [array] $exportedInstances = Get-MgBetaIdentityUserFlowAttribute -Filter "userFlowAttributeType ne 'builtIn'" -Sort DisplayName -ErrorAction Stop
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            Write-M365DSCHost -Message "`r`n" -DeferWrite
-            foreach ($userFlowAttribute in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($userFlowAttribute.DisplayName)" -DeferWrite
-                $Params = @{
-                    Id          = $userFlowAttribute.Id
-                    DisplayName = $userFlowAttribute.DisplayName
-                }
-
-                $this.ExportedInstance = $userFlowAttribute
-                $Results = $this.GetForExport($Params)
-                if ($Results.Ensure -eq 'Present')
-                {
-                    $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                        -ConnectionMode $ConnectionMode `
-                        -ModulePath $this.GetModulePath() `
-                        -Results $Results `
-                        -Credential $this.Credential
-                    [void]$dscContent.Append($currentDSCBlock)
-                    Save-M365DSCPartialExport -Content $currentDSCBlock `
-                        -FileName $Global:PartialExportFileName
-                }
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaIdentityUserFlowAttribute -Filter "userFlowAttributeType ne 'builtIn'" -Sort DisplayName -ErrorAction Stop
     }
 }

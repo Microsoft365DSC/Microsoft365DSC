@@ -529,86 +529,27 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $complexMapping = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftGraph'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaEntitlementManagementAccessPackageAssignmentPolicy `
+            -All `
+            -Filter $this.Filter `
+            -ErrorAction Stop
+    }
 
-        Confirm-M365DSCDependencies
+    hidden [System.String[]] GetOmittedEmptyProperties()
+    {
+        return @('CustomExtensionHandlers')
+    }
 
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$getValue = Get-MgBetaEntitlementManagementAccessPackageAssignmentPolicy `
-                -All `
-                -Filter $this.Filter `
-                -ErrorAction Stop
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
-                $params = @{
-                    id          = $config.id
-                    DisplayName = $config.displayName
-                    Ensure      = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results, @('CustomExtensionHandlers'))
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*User is not authorized to perform the operation.*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component."
-                $this.SkipExport($_)
-                return ''
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        return $this.SkipMatchingError($ErrorRecord, '*User is not authorized to perform the operation.*', 'Tenant does not meet license requirement to extract this component or the user has not been granted the proper permissions.')
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

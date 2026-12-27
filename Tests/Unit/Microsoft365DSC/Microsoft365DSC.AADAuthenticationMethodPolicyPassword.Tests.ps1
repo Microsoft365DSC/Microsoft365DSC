@@ -60,7 +60,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{}
             }
 
-            Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+            Mock -ModuleName '_Shared' -CommandName Get-M365DSCExportContentForResource -MockWith {
                 return "AADAuthenticationMethodPolicyPassword 'TestInstance' {}`r`n"
             }
 

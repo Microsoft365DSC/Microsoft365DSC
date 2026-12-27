@@ -320,7 +320,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                 }
 
-                Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+                Mock -ModuleName '_Shared' -CommandName Get-M365DSCExportContentForResource -MockWith {
                     return 'ExportBlock'
                 }
 
@@ -344,7 +344,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $result | Should -Not -BeNullOrEmpty -Because $exportErr
-                Should -Invoke -CommandName Get-M365DSCExportContentForResource -Exactly 1 -ParameterFilter {
+                Should -Invoke -ModuleName '_Shared' -CommandName Get-M365DSCExportContentForResource -Exactly 1 -ParameterFilter {
                     ($Results.TrustedCertificateAuthorities -match $script:expectedExportCert) -and
                     ($Results.TrustedCertificateAuthorities -match 'IsRootAuthority')
                 }

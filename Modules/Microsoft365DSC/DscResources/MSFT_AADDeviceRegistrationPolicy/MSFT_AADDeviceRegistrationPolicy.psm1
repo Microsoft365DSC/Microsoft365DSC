@@ -297,14 +297,7 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
 
     hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
     {
-        if ("$($ErrorRecord.Exception.Message) $($ErrorRecord.ErrorDetails.Message)" -like '*Insufficient privileges*')
-        {
-            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Insufficient permissions or license to export the device registration policy."
-            $this.SkipExport($ErrorRecord)
-            return $true
-        }
-
-        return ([M365DSCResourceBase] $this).SkipFailedExport($ErrorRecord)
+        return $this.SkipMatchingError($ErrorRecord, '*Insufficient privileges*', 'Insufficient permissions or license to export the device registration policy.')
     }
 
     hidden [System.String[]] GetUserNames([System.String[]] $UserIds)
