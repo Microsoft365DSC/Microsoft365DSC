@@ -1401,7 +1401,7 @@ class AADApplication : M365DSCResourceBase
                 $policyToAdd = $null
             }
 
-            $allTokenLifetimePolicies = Get-MgBetaPolicyTokenLifetimePolicy
+            $allTokenLifetimePolicies = Get-MgBetaPolicyTokenLifetimePolicy -All
             if ($null -ne $policyToRemove)
             {
                 Write-Verbose -Message "Removing Token Lifetime Policy with DisplayName [$policyToRemove] from Application [$($currentAADApp.DisplayName)]"

@@ -413,7 +413,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             {
                 Write-M365DSCHost -Message "    |---[$i/$($catalogs.Count)] $($catalog.displayName)" -DeferWrite
 
-                [array]$resources = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -AccessPackageCatalogId $catalog.Id -ErrorAction Stop
+                [array]$resources = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -AccessPackageCatalogId $catalog.Id -All -ErrorAction Stop
 
                 $j = 1
 
