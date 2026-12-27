@@ -1580,6 +1580,20 @@ class M365DSCResourceBase
         return $true
     }
 
+    # Skips the export when the text of the error matches $Pattern. Every other error lets it fail.
+    hidden [System.Boolean] SkipMatchingError([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $Pattern, [System.String] $Message)
+    {
+        if ("$($ErrorRecord.Exception) $($ErrorRecord.ErrorDetails.Message)" -notlike $Pattern)
+        {
+            $this.LogError($ErrorRecord, 'Error during Export:')
+            return $false
+        }
+
+        Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) $Message" -CommitWrite
+        $this.SkipExport($ErrorRecord)
+        return $true
+    }
+
     [System.String] Export()
     {
         if ($this.RequiresPowerShellCore())
@@ -1625,6 +1639,17 @@ class M365DSCResourceBase
         throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetExportInstances() or Export().")
     }
 
+    # Combines the filter that the resource needs with the export filter of the user.
+    hidden [System.String] GetMergedFilter([System.String] $BaseFilter)
+    {
+        if ([System.String]::IsNullOrEmpty($this.Filter))
+        {
+            return $BaseFilter
+        }
+
+        return "($($this.Filter)) and ($BaseFilter)"
+    }
+
     # Returns the values that Get() needs to read one exported object.
     hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
     {
@@ -1632,6 +1657,10 @@ class M365DSCResourceBase
         foreach ($propertyName in $this._info.RequiredProperties)
         {
             $exportKey.$propertyName = $Instance.$propertyName
+        }
+        if ($this._info.Properties.ContainsKey('Id'))
+        {
+            $exportKey.Id = $Instance.Id
         }
 
         return $exportKey
@@ -1795,17 +1824,6 @@ class M365DSCIntuneResourceBase : M365DSCResourceBase
         $mergedFilter = $this.GetMergedFilter("templateReference/templateId eq '$TemplateId'")
 
         return Get-M365DSCExportCachedConfigurationPolicies -TemplateId $TemplateId -Filter $mergedFilter
-    }
-
-    # Combines the filter that the resource needs with the export filter of the user.
-    hidden [System.String] GetMergedFilter([System.String] $BaseFilter)
-    {
-        if ([System.String]::IsNullOrEmpty($this.Filter))
-        {
-            return $BaseFilter
-        }
-
-        return "($($this.Filter)) and ($BaseFilter)"
     }
 
     # Skips the export when the tenant is not registered for Intune.

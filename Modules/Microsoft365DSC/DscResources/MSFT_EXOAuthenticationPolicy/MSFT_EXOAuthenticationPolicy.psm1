@@ -228,13 +228,6 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
 
     hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
     {
-        if ($ErrorRecord.Exception -like "*The operation couldn't be performed because object*")
-        {
-            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered to allow for Authentication Policies" -CommitWrite
-            $this.SkipExport($ErrorRecord)
-            return $true
-        }
-
-        return ([M365DSCResourceBase] $this).SkipFailedExport($ErrorRecord)
+        return $this.SkipMatchingError($ErrorRecord, "*The operation couldn't be performed because object*", 'The current tenant is not registered to allow for Authentication Policies')
     }
 }
