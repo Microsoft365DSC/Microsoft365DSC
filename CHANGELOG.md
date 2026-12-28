@@ -276,6 +276,9 @@
   * Fixed an issue where an empty priority was sent when `Priority` was not specified.
 * IntuneDeviceFeaturesConfigurationPolicyIOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
+  * Fixed an issue where a policy with `WallpaperImage` or an applicability rule could not be
+    created or updated.
+  * Fixed an issue where the applicability rules were not returned.
 * IntuneDeviceFeaturesConfigurationPolicyMacOS
   * Fixed an issue where `Configurations` in `MacOSSingleSignOnExtension` and
     `SingleSignOnExtension` were exported incorrectly.

@@ -216,7 +216,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                     )
                     WallpaperDisplayLocation                     = 'notConfigured'
-                    WallpaperImage                               = @()
+                    WallpaperImage                               = @(
+                        ([MSFT_mimeContent] @{
+                            type  = 'image/png'
+                            value = @('aW1hZ2U=')
+                        })
+                    )
+                    DeviceManagementApplicabilityRuleOsVersion   = @(
+                        ([MSFT_deviceManagementApplicabilityRuleOsVersion] @{
+                            Name         = 'iOS 16'
+                            MinOSVersion = '16.0'
+                            RuleType     = 'include'
+                        })
+                    )
                     IosSingleSignOnExtension                     = @(
                         ([MSFT_iosSingleSignOnExtension] @{
                             dataType = '#microsoft.graph.iosCredentialSingleSignOnExtension'
@@ -265,7 +277,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create the IntuneDeviceFeaturesConfigurationPolicyIOS from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceFeaturesConfigurationPolicyIOS' -Property $testParams).Set()
-                Should -Invoke -CommandName 'New-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1
+                Should -Invoke -CommandName 'New-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1 -ParameterFilter {
+                    $BodyParameter.WallpaperImage.value -eq 'aW1hZ2U=' -and
+                    $BodyParameter.DeviceManagementApplicabilityRuleOsVersion.GetType().Name -ne 'Object[]'
+                }
             }
         }
 
