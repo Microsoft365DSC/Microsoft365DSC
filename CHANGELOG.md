@@ -542,6 +542,10 @@
     were not reported by `Set()`.
   * Fixed an issue where changes that Azure, Microsoft Graph or Microsoft Sentinel rejected
     were not reported by `Set()`.
+  * Fixed an issue where the error message of several resources did not contain the reason
+    of the service.
+  * Changed several resources to repeat a failed read request after a temporary error and to
+    read all pages of a list.
   * Fixed an issue where the removal or deactivation of Exchange Online and Security and
     Compliance objects failed in a non-interactive session.
   * Changed the minimum version of `DscResource.Authoring` for the adapted resource

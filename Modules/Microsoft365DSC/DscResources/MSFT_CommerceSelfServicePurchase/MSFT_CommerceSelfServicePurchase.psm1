@@ -87,7 +87,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
             else
             {
                 $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Licensing').HostUrl + "/v1/policies/AllowSelfServicePurchase/products/$($this.ProductId)"
-                $instance = Invoke-M365DSCLicensingWebRequest -Uri $uri -Method 'GET'
+                $instance = Invoke-M365DSCRestRequest -Workload 'Licensing' -Uri $uri -Method 'GET'
             }
 
             if ($null -eq $instance)
@@ -139,7 +139,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
             policyValue = $this.PolicyValue
         }
         Write-Verbose -Message "Updating Policy for {$($this.ProductName)} to value {$($this.PolicyValue)}"
-        Invoke-M365DSCLicensingWebRequest -Uri $uri -Method 'PUT' -Body $body | Out-Null
+        Invoke-M365DSCRestRequest -Workload 'Licensing' -Uri $uri -Method 'PUT' -Body $body | Out-Null
     }
 
     [bool] Test()
@@ -164,7 +164,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
             $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Licensing').HostUrl + '/v1/policies/AllowSelfServicePurchase/products'
-            [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCLicensingWebRequest -Uri $uri -Method 'GET'
+            [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCRestRequest -Workload 'Licensing' -Uri $uri -Method 'GET'
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()

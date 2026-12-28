@@ -35,7 +35,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return "Credentials"
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                 if ($Script:count -eq 0)
                 {
                     $Script:count++
@@ -84,7 +84,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential          = $Credential;
                 }
 
-                Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return $null
                 }
             }
@@ -179,7 +179,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $Script:count = 0
-                Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     if ($Script:count -eq 0)
                     {
                         $Script:count++

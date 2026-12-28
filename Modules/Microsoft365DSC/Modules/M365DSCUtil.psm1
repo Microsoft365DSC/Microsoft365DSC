@@ -1633,71 +1633,6 @@ function Get-M365DSCVerifiedIdAuthorityValue
 
 <#
 .SYNOPSIS
-    Sends a request to the admin API of Microsoft Entra Verified ID.
-
-.PARAMETER Uri
-    Specifies the address of the request.
-
-.PARAMETER Method
-    Specifies the HTTP method.
-
-.PARAMETER Body
-    Specifies the body of a POST or PATCH request.
-
-.OUTPUTS
-    System.Object
-
-.EXAMPLE
-    PS> Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
-
-.FUNCTIONALITY
-    Internal
-#>
-function Invoke-M365DSCVerifiedIdRequest
-{
-    [CmdletBinding()]
-    [OutputType([System.Object])]
-    param
-    (
-        [Parameter(Mandatory = $true)]
-        [System.String]
-        $Uri,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet('GET', 'POST', 'PATCH', 'DELETE')]
-        [System.String]
-        $Method,
-
-        [Parameter()]
-        [System.Collections.Hashtable]
-        $Body
-    )
-
-    $requestParameters = @{
-        Uri             = $Uri
-        Method          = $Method
-        Headers         = @{
-            Authorization  = (Get-MSCloudLoginConnectionProfile -Workload AdminAPI).AccessToken
-            'Content-Type' = 'application/json'
-        }
-        UseBasicParsing = $true
-    }
-    if ($Method -in @('POST', 'PATCH'))
-    {
-        $requestParameters.Body = $Body | ConvertTo-Json -Depth 10
-    }
-
-    $response = Invoke-WebRequest @requestParameters
-    if ($Method -eq 'DELETE')
-    {
-        return $null
-    }
-
-    return ConvertFrom-Json $response.Content
-}
-
-<#
-.SYNOPSIS
     Converts the sensitive information of a compliance rule to the format of the resource.
 
 .PARAMETER SensitiveInformation
@@ -1888,7 +1823,6 @@ Export-ModuleMember -Function @(
     'Get-M365DSCVerifiedIdAuthorityValue',
     'Get-TeamByName',
     'Invoke-M365DSCDeploymentCommand',
-    'Invoke-M365DSCVerifiedIdRequest',
     'Remove-M365DSCMailTipHtml',
     'Remove-NullEntriesFromHashtable',
     'Resolve-M365DSCCrossTenantTarget',

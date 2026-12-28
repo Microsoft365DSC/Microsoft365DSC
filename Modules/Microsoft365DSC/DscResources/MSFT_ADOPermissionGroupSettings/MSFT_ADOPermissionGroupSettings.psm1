@@ -86,7 +86,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
                 if ($null -eq $this.ResourceCache['AllGroups'] -or $this.ResourceCache['CurrentOrganization'] -ne $this.OrganizationName)
                 {
                     $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/graph/groups?api-version=7.1-preview.1"
-                    $this.ResourceCache['AllGroups'] = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).value
+                    $this.ResourceCache['AllGroups'] = (Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri).value
                     $this.ResourceCache['CurrentOrganization'] = $this.OrganizationName
                 }
 
@@ -158,7 +158,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
 
         $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/identities?subjectDescriptors=$($currentInstance.Descriptor)&api-version=7.2-preview.1"
-        $info = Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri
+        $info = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
         $identityDescriptor = $info.value.descriptor
 
         # Get all Namespaces from the Allow and Deny
@@ -209,10 +209,9 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
             $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/accesscontrolentries/$($namespace.namespaceId)?api-version=7.1"
             $body = ConvertTo-Json $updateParams -Depth 10 -Compress
             Write-Verbose -Message "Updating with payload:`r`n$body"
-            Invoke-M365DSCAzureDevOPSWebRequest -Method POST `
+            Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Method POST `
                 -Uri $uri `
-                -Body $body `
-                -ContentType 'application/json'
+                -Body $body
         }
     }
 
@@ -237,8 +236,8 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
         try
         {
             $this.ResourceCache['ExportMode'] = $true
-            $profileValue = Invoke-M365DSCAzureDevOPSWebRequest -Uri 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=5.1'
-            $accounts = Invoke-M365DSCAzureDevOPSWebRequest -Uri "https://app.vssps.visualstudio.com/_apis/accounts?api-version=7.1-preview.1&memberId=$($profileValue.id)"
+            $profileValue = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=5.1'
+            $accounts = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri "https://app.vssps.visualstudio.com/_apis/accounts?api-version=7.1-preview.1&memberId=$($profileValue.id)"
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -256,7 +255,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
                 $organization = $account.Value.accountName
                 $uri = "https://vssps.dev.azure.com/$organization/_apis/graph/groups?api-version=7.1-preview.1"
 
-                [array] $this.ResourceCache['exportedInstances'] = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
+                [array] $this.ResourceCache['exportedInstances'] = (Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri).Value
 
                 $i = 1
                 $dscContent = [System.Text.StringBuilder]::new()
@@ -311,13 +310,13 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
             $mygroup = $Cache['AllGroups'] | Where-Object -FilterScript { $_.principalName -eq $GroupName }
 
             $uri = "https://vssps.dev.azure.com/$($OrganizationName)/_apis/identities?subjectDescriptors=$($mygroup.descriptor)&api-version=7.2-preview.1"
-            $info = Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri
+            $info = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
             $identityDescriptor = $info.value.descriptor
 
             if ($null -eq $Cache['AllSecurityNamespaces'] -or $Cache['CurrentOrganization'] -ne $OrganizationName)
             {
                 $uri = "https://dev.azure.com/$($OrganizationName)/_apis/securitynamespaces?api-version=7.1-preview.1"
-                $response = Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri
+                $response = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
                 $Cache['AllSecurityNamespaces'] = $response.Value
                 $Cache['CurrentOrganization'] = $OrganizationName
             }
@@ -328,7 +327,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
                 foreach ($namespace in $Cache['AllSecurityNamespaces'])
                 {
                     $uri = "https://dev.azure.com/$($OrganizationName)/_apis/accesscontrollists/$($namespace.namespaceId)?api-version=7.2-preview.1"
-                    $response = Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri
+                    $response = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
                     if ($response.value.Count -gt 0)
                     {
                         $Cache['AllAccessControlLists'].Add($namespace.namespaceId, @($response.value))

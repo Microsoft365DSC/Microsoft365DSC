@@ -777,7 +777,7 @@ class FabricAdminTenantSettings : M365DSCResourceBase
             else
             {
                 $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Fabric').HostUrl + '/v1/admin/tenantsettings'
-                $instance = Invoke-M365DSCFabricWebRequest -Uri $uri -Method 'GET'
+                $instance = Invoke-M365DSCRestRequest -Workload 'Fabric' -Uri $uri -Method 'GET'
             }
             if ($null -eq $instance)
             {
@@ -1019,7 +1019,7 @@ class FabricAdminTenantSettings : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
             $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Fabric').HostUrl + '/v1/admin/tenantsettings'
-            [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCFabricWebRequest -Uri $uri -Method 'GET'
+            [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCRestRequest -Workload 'Fabric' -Uri $uri -Method 'GET'
 
             $dscContent = [System.Text.StringBuilder]::new()
             $params = @{

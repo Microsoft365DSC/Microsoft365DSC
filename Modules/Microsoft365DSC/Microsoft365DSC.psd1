@@ -96,12 +96,7 @@
     'Modules/M365DSCIntuneSettingsCatalogUtil.psm1',
     'Modules/M365DSCIntuneUtil.psm1',
     'Modules/WorkloadHelpers/M365DSCAzureHelper.psm1',
-    'Modules/WorkloadHelpers/M365DSCAzureDevOPSHelper.psm1',
-    'Modules/WorkloadHelpers/M365DSCDefenderHelper.psm1',
-    'Modules/WorkloadHelpers/M365DSCFabricHelper.psm1',
-    'Modules/WorkloadHelpers/M365DSCLicensingHelper.psm1',
-    'Modules/WorkloadHelpers/M365DSCPowerPlatformRESTHelper.psm1',
-    'Modules/WorkloadHelpers/M365DSCServicesHubHelper.psm1',
+    'Modules/WorkloadHelpers/M365DSCRestHelper.psm1',
     'Modules/M365DSCConfigurationHelper.psm1',
     # BEGIN GENERATED CLASS MODULES - Utilities/Build-Microsoft365DSC.ps1
     'Classes/_Shared.psm1',

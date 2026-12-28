@@ -106,7 +106,7 @@ class ADOSecurityPolicy : M365DSCResourceBase
             foreach ($policy in $this.GetPolicyDefaults().GetEnumerator())
             {
                 $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.$($policy.Key)?defaultValue"
-                $value = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
+                $value = (Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri).Value
                 if ([System.String]::IsNullOrEmpty($value))
                 {
                     $value = $policy.Value
@@ -152,7 +152,7 @@ class ADOSecurityPolicy : M365DSCResourceBase
             $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.$policyName.ToString().ToLower())`"}]"
             Write-Verbose -Message "Updating $policyName policy with values: $($body)"
 
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
+            Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri -Method 'PATCH' -Body $body -ContentType 'application/json-patch+json'
         }
     }
 
@@ -176,8 +176,8 @@ class ADOSecurityPolicy : M365DSCResourceBase
 
         try
         {
-            $devOpsProfile = Invoke-M365DSCAzureDevOPSWebRequest -Uri 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=5.1'
-            $accounts = Invoke-M365DSCAzureDevOPSWebRequest -Uri "https://app.vssps.visualstudio.com/_apis/accounts?api-version=7.1-preview.1&memberId=$($devOpsProfile.id)"
+            $devOpsProfile = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=5.1'
+            $accounts = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri "https://app.vssps.visualstudio.com/_apis/accounts?api-version=7.1-preview.1&memberId=$($devOpsProfile.id)"
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()

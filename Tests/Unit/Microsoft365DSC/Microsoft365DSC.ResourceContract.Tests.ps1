@@ -67,9 +67,7 @@ BeforeAll {
     )
     $restCommands = @(
         'Invoke-M365DSCGraphRequest', 'Invoke-MgGraphRequest', 'Invoke-AzRestMethod', 'Invoke-WebRequest', 'Invoke-RestMethod',
-        'Invoke-PnPSPRestMethod', 'Invoke-M365DSCAzureDevOPSWebRequest', 'Invoke-M365DSCPowerPlatformRESTWebRequest',
-        'Invoke-M365DSCServicesHubWebRequest', 'Invoke-M365DSCDefenderREST', 'Invoke-M365DSCLicensingWebRequest',
-        'Invoke-M365DSCFabricWebRequest', 'Invoke-M365DSCVerifiedIdRequest'
+        'Invoke-PnPSPRestMethod', 'Invoke-M365DSCRestRequest'
     )
 
     # The resources and the base class use these commands of the module to read from the service
