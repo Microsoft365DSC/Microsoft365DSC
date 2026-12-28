@@ -84,11 +84,11 @@ class PlannerBucket : M365DSCResourceBase
 
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Id -eq $this.Id }
+                    [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId -All | Where-Object -FilterScript { $_.Id -eq $this.Id }
                 }
                 else
                 {
-                    [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Name -eq $this.Name }
+                    [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId -All | Where-Object -FilterScript { $_.Name -eq $this.Name }
 
                     if ($bucket.Length -gt 1)
                     {
@@ -193,13 +193,13 @@ class PlannerBucket : M365DSCResourceBase
                 Write-M365DSCHost -Message "    [$i/$($groups.Length)] $($group.DisplayName) - {$($group.Id)}"
                 try
                 {
-                    [Array]$plans = Get-MgGroupPlannerPlan -GroupId $group.Id -ErrorAction 'SilentlyContinue'
+                    [Array]$plans = Get-MgGroupPlannerPlan -GroupId $group.Id -All -ErrorAction 'SilentlyContinue'
 
                     $j = 1
                     foreach ($plan in $plans)
                     {
                         Write-M365DSCHost -Message "        |---[$j/$($plans.Length)] $($plan.Title)"
-                        $buckets = Get-MgPlannerPlanBucket -PlannerPlanId $plan.Id
+                        $buckets = Get-MgPlannerPlanBucket -PlannerPlanId $plan.Id -All
                         $k = 1
                         foreach ($bucket in $buckets)
                         {

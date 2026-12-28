@@ -223,6 +223,7 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCI
                 [array]$settings = Get-MgBetaDeviceManagementConfigurationPolicySetting `
                     -DeviceManagementConfigurationPolicyId $resolvedId `
                     -ExpandProperty 'settingDefinitions' `
+                    -All `
                     -ErrorAction Stop
             }
 

@@ -92,7 +92,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
             $nullResult = $this.GetBoundParameters()
             $nullResult.Ensure = 'Absent'
 
-            $policyInstance = Get-MgBetaNetworkAccessFilteringPolicy | Where-Object -Filter { $_.Name -eq $this.Policy }
+            $policyInstance = Get-MgBetaNetworkAccessFilteringPolicy -All | Where-Object -Filter { $_.Name -eq $this.Policy }
             if ($null -ne $policyInstance)
             {
                 Write-Verbose -Message "Found existing Policy {$($this.Policy)}"
@@ -107,7 +107,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Retrieving Filtering Policy Rule by Name {$($this.Name)}"
-                    $instance = Get-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id | Where-Object -FilterScript { $_.Name -eq $this.Name }
+                    $instance = Get-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id -All | Where-Object -FilterScript { $_.Name -eq $this.Name }
                 }
             }
             if ($null -eq $instance)
@@ -168,7 +168,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
         $this.AddTelemetry('Set')
 
         $currentInstance = $this.Get().ToHashtable()
-        $policyInstance = Get-MgBetaNetworkAccessFilteringPolicy | Where-Object -Filter { $_.Name -eq $this.Policy }
+        $policyInstance = Get-MgBetaNetworkAccessFilteringPolicy -All | Where-Object -Filter { $_.Name -eq $this.Policy }
 
         if ($this.RuleType -eq 'webCategory')
         {
@@ -270,7 +270,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
                 [array]$rules = $this.ResolveExpandedNavigation($policy, 'PolicyRules')
                 if ($null -eq $rules)
                 {
-                    [array]$rules = Get-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policy.Id `
+                    [array]$rules = Get-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policy.Id -All `
                         -ErrorAction SilentlyContinue
                 }
                 if ($rules.Length -eq 0)

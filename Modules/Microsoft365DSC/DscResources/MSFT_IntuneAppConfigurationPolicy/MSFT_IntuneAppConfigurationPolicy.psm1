@@ -144,7 +144,7 @@ class IntuneAppConfigurationPolicy : M365DSCIntuneResourceBase
             #get the full app details and replace what was retrieved using Get-MgBetaDeviceAppManagementTargetedManagedAppConfiguration
             if ($null -ne $configPolicy.Apps)
             {
-                $AppConfiguration = Get-MgBetaDeviceAppManagementTargetedManagedAppConfigurationApp -TargetedManagedAppConfigurationId $configPolicy.Id
+                $AppConfiguration = Get-MgBetaDeviceAppManagementTargetedManagedAppConfigurationApp -TargetedManagedAppConfigurationId $configPolicy.Id -All
                 $complexAppsArray = @()
                 foreach ($currentValue in $AppConfiguration)
                 {

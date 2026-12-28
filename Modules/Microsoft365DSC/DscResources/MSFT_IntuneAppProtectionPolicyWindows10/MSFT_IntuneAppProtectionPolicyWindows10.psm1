@@ -214,7 +214,7 @@ class IntuneAppProtectionPolicyWindows10 : M365DSCIntuneResourceBase
             $resolvedId = $getValue.Id
             Write-Verbose -Message "Found the Intune App Protection Policy for Windows 10 with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
 
-            $policyApps = Get-MgBetaDeviceAppManagementWindowsManagedAppProtectionApp -WindowsManagedAppProtectionId $resolvedId
+            $policyApps = Get-MgBetaDeviceAppManagementWindowsManagedAppProtectionApp -WindowsManagedAppProtectionId $resolvedId -All
             $appsArray = @()
             foreach ($app in $policyApps)
             {

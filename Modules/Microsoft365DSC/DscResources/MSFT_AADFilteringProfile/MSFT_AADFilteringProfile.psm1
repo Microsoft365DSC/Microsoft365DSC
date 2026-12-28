@@ -121,7 +121,7 @@ class AADFilteringProfile : M365DSCResourceBase
             $PolicyValue = @()
             if ($null -ne $instance.Policies -and $instance.Policies.Length -gt 0)
             {
-                $policyLinks = Get-MgBetaNetworkAccessFilteringProfilePolicy -FilteringProfileId $instance.Id -ExpandProperty Policy
+                $policyLinks = Get-MgBetaNetworkAccessFilteringProfilePolicy -FilteringProfileId $instance.Id -ExpandProperty Policy -All
                 foreach ($link in $policyLinks)
                 {
                     $policyInfo = Get-MgBetaNetworkAccessFilteringPolicy -FilteringPolicyId $link.Policy.Id

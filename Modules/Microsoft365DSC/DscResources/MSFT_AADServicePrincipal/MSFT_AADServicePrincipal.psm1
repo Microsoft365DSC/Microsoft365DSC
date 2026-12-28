@@ -857,7 +857,7 @@ class AADServicePrincipal : M365DSCResourceBase
             if ($null -ne $this.DelegatedPermissionClassifications)
             {
                 # removing old perm classifications
-                $permissionClassificationList = Get-MgBetaServicePrincipalDelegatedPermissionClassification -ServicePrincipalId $currentAADServicePrincipal.ObjectID
+                $permissionClassificationList = Get-MgBetaServicePrincipalDelegatedPermissionClassification -ServicePrincipalId $currentAADServicePrincipal.ObjectID -All
                 foreach ($permissionClassification in $permissionClassificationList)
                 {
                     Remove-MgBetaServicePrincipalDelegatedPermissionClassification `

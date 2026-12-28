@@ -145,6 +145,7 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCIntuneResou
                 [array]$settings = Get-MgBetaDeviceManagementConfigurationPolicySetting `
                     -DeviceManagementConfigurationPolicyId $resolvedId `
                     -ExpandProperty 'settingDefinitions' `
+                    -All `
                     -ErrorAction Stop
             }
             $returnHashtable = Export-IntuneSettingCatalogPolicySettings -Settings $settings -ReturnHashtable $returnHashtable

@@ -531,7 +531,7 @@ class IntuneAppProtectionPolicyAndroid : M365DSCIntuneResourceBase
                 $resolvedId = $policy.Id
             }
 
-            $policyApps = Get-MgBetaDeviceAppManagementAndroidManagedAppProtectionApp -AndroidManagedAppProtectionId $resolvedId
+            $policyApps = Get-MgBetaDeviceAppManagementAndroidManagedAppProtectionApp -AndroidManagedAppProtectionId $resolvedId -All
 
             $appsArray = @()
             if ($policy.AppGroupType -eq 'selectedPublicApps')
