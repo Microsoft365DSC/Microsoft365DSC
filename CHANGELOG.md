@@ -227,6 +227,8 @@
   * Initial release.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
+* FabricAdminTenantSettings
+  * Added properties for 40 additional tenant settings.
 * IntuneAntivirusPolicyLinux
   * Added the value `3` (Audit) to `antivirusengine_enforcementLevel`.
 * IntuneAntivirusPolicyMacOS

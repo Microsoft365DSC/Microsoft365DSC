@@ -53,6 +53,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         tenantSettingGroup       = 'Integration settings'
                         title                    = 'Microsoft Entra single sign-on for data gateway'
                     });
+                    AADSSOForVnetGateway                                                  = ([MSFT_FabricTenantSetting] @{
+                        settingName              = 'AADSSOForVnetGateway'
+                        canSpecifySecurityGroups = $False
+                        enabled                  = $True
+                        tenantSettingGroup       = 'Integration settings'
+                        title                    = 'Microsoft Entra single sign-on for virtual network (VNet) data gateway'
+                    });
                     AdminApisIncludeDetailedMetadata                                      = ([MSFT_FabricTenantSetting] @{
                             settingName              = 'AdminApisIncludeDetailedMetadata'
                             canSpecifySecurityGroups = $True
@@ -69,13 +76,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
-                        tenantSettings = @(
+                        value = @(
                             @{
                                 settingName = 'AADSSOForGateway'
                                 canSpecifySecurityGroups = $False
                                 enabled                  = $True
                                 tenantSettingGroup       = 'Integration settings'
                                 title                    = 'Microsoft Entra single sign-on for data gateway'
+                            },
+                            @{
+                                settingName = 'AADSSOForVnetGateway'
+                                canSpecifySecurityGroups = $False
+                                enabled                  = $True
+                                tenantSettingGroup       = 'Integration settings'
+                                title                    = 'Microsoft Entra single sign-on for virtual network (VNet) data gateway'
                             },
                             @{
                                 settingName = 'AdminApisIncludeDetailedMetadata'
@@ -118,6 +132,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         tenantSettingGroup       = 'Integration settings'
                         title                    = 'Microsoft Entra single sign-on for data gateway'
                     });
+                    AADSSOForVnetGateway                                                  = ([MSFT_FabricTenantSetting] @{
+                        settingName              = 'AADSSOForVnetGateway'
+                        canSpecifySecurityGroups = $False
+                        enabled                  = $True
+                        tenantSettingGroup       = 'Integration settings'
+                        title                    = 'Microsoft Entra single sign-on for virtual network (VNet) data gateway'
+                    });
                     AdminApisIncludeDetailedMetadata                                      = ([MSFT_FabricTenantSetting] @{
                             settingName              = 'AdminApisIncludeDetailedMetadata'
                             canSpecifySecurityGroups = $True
@@ -134,13 +155,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
-                        tenantSettings = @(
+                        value = @(
                             @{
                                 settingName = 'AADSSOForGateway'
                                 canSpecifySecurityGroups = $False
                                 enabled                  = $True
                                 tenantSettingGroup       = 'Integration settings'
                                 title                    = 'Microsoft Entra single sign-on for data gateway'
+                            },
+                            @{
+                                settingName = 'AADSSOForVnetGateway'
+                                canSpecifySecurityGroups = $False
+                                enabled                  = $True
+                                tenantSettingGroup       = 'Integration settings'
+                                title                    = 'Microsoft Entra single sign-on for virtual network (VNet) data gateway'
                             },
                             @{
                                 settingName = 'AdminApisIncludeDetailedMetadata'
@@ -182,13 +210,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
-                        tenantSettings = @(
+                        value = @(
                             @{
                                 settingName = 'AADSSOForGateway'
                                 canSpecifySecurityGroups = $False
                                 enabled                  = $True
                                 tenantSettingGroup       = 'Integration settings'
                                 title                    = 'Microsoft Entra single sign-on for data gateway'
+                            },
+                            @{
+                                settingName = 'AADSSOForVnetGateway'
+                                canSpecifySecurityGroups = $False
+                                enabled                  = $True
+                                tenantSettingGroup       = 'Integration settings'
+                                title                    = 'Microsoft Entra single sign-on for virtual network (VNet) data gateway'
                             },
                             @{
                                 settingName = 'AdminApisIncludeDetailedMetadata'
