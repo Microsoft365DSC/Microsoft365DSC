@@ -765,7 +765,19 @@ function Get-AllSPOPackages
 
         [Parameter()]
         [System.String]
-        $CertificateThumbprint
+        $CertificateThumbprint,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ApplicationSecret,
+
+        [Parameter()]
+        [Switch]
+        $ManagedIdentity,
+
+        [Parameter()]
+        [System.String[]]
+        $AccessTokens
     )
 }
 
@@ -1307,7 +1319,11 @@ function Get-MgPlannerPlanBucket
     Param(
         [Parameter()]
         [System.String]
-        $PlannerPlanId
+        $PlannerPlanId,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All
     )
 }
 

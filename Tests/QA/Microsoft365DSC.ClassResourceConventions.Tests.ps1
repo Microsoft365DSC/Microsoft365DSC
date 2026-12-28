@@ -18,7 +18,7 @@ BeforeDiscovery {
 
     # $Global: names the export/report framework legitimately shares with resources.
     $sanctionedGlobals = @(
-        'M365DSCExportResourceInstancesCount', 'PartialExportFileName', 'CurrentModeIsExport',
+        'PartialExportFileName', 'CurrentModeIsExport',
         'AllDrifts', 'PotentialDrifts', 'MaximumFunctionCount', 'ConfigurationData',
         'M365DSCEmojiGreenCheckMark', 'M365DSCEmojiRedX', 'M365DSCEmojiYellowCircle',
         'M365DSCEmojiHourglass', 'M365DSCEmojiInformation',
@@ -161,6 +161,9 @@ BeforeDiscovery {
     $dscTypeNameConflicts  = [System.Collections.Generic.List[string]]::new()
     $unmaskedSecrets       = [System.Collections.Generic.List[string]]::new()
     $hiddenMissingState    = [System.Collections.Generic.List[string]]::new()
+    $authenticationTexts   = [System.Collections.Generic.List[string]]::new()
+
+    . (Join-Path -Path $PSScriptRoot -ChildPath '../../ResourceGenerator/Private/Model/Get-M365DSCAuthPropertySet.ps1')
 
     $utilitiesSource = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath '../../src/Microsoft365DSC.Utilities/Utilities.cs') -Raw
     $secretList = [regex]::Match($utilitiesSource, '(?s)SecretPropertyNames \{ get; \} =\s*\[(.*?)\]').Groups[1].Value
@@ -200,6 +203,23 @@ BeforeDiscovery {
         }
         #endregion
 
+        #region texts of the authentication properties
+        foreach ($property in ($mainClass.Members | Where-Object {
+                    $_ -is [System.Management.Automation.Language.PropertyMemberAst] }))
+        {
+            if (-not $script:M365DSCAuthParameterDefinitions.ContainsKey($property.Name) -or
+                $property.Attributes.TypeName.Name -notcontains 'DscProperty')
+            {
+                continue
+            }
+
+            $description = $property.Attributes | Where-Object { $_.TypeName.Name -eq 'System.ComponentModel.Description' }
+            if ($description.PositionalArguments.Value -cne $script:M365DSCAuthParameterDefinitions[$property.Name].Description)
+            {
+                $authenticationTexts.Add(('{0}: {1}' -f $resourceName, $property.Name))
+            }
+        }
+        #endregion
         #region nested class names the DSC v1.1 compiler mistakes for a CIM type
         foreach ($class in $classes)
         {
@@ -252,7 +272,7 @@ BeforeDiscovery {
             }
 
             # $this.GetBoundParameters().Foo = ... assigns into a hashtable that is rebuilt on every
-            # call, so the write is discarded. It reads like state mutation and does nothing.
+            # call, so the write is discarded. It reads like state mutation but has no effect.
             if ($lhs -is [System.Management.Automation.Language.MemberExpressionAst] -and
                 $lhs.Expression -is [System.Management.Automation.Language.InvokeMemberExpressionAst])
             {
@@ -535,9 +555,9 @@ BeforeDiscovery {
         #endregion
 
         #region Export() plumbing
-        # Single-instance resources may legitimately call $this.Get() directly, or splat parameters
-        # and use $this.ExportedInstance. Either shape is fine for a resource with one instance.
-        if (-not $isMeta -and -not $methods.ContainsKey('Export') -and -not $methods.ContainsKey('GetExportInstances'))
+        # The base class exports a single-instance resource that has neither method. A single-instance
+        # resource with its own Export() may call $this.Get() directly.
+        if (-not $isMeta -and -not $isSingleInstance -and -not $methods.ContainsKey('Export') -and -not $methods.ContainsKey('GetExportInstances'))
         {
             $exportMissingPlumbing.Add(('{0}: missing Export() or GetExportInstances()' -f $resourceName))
         }
@@ -626,7 +646,7 @@ BeforeDiscovery {
             Name      = 'has no method that declares a return type but never returns'
             Offenders = @($methodsWithoutReturn)
             Because   = 'a class method discards pipeline output - only an explicit return produces a value. A ' +
-                        'helper converted from a function that emitted its result now returns nothing'
+                        'helper converted from a function that emitted its result no longer returns anything'
         }
         @{
             Name      = 'declares non-key value-typed properties as Nullable[T]'
@@ -690,6 +710,12 @@ BeforeDiscovery {
             Offenders = @($hiddenMissingState)
             Because   = 'Test() compares the configuration with itself and reports no drift otherwise. Return the ' +
                         'key properties only, or set Ensure to Absent when the resource has the property'
+        }
+        @{
+            Name      = 'describes its authentication properties with the common texts'
+            Offenders = @($authenticationTexts)
+            Because   = 'the documentation shows them for every resource. Use the texts from ' +
+                        'ResourceGenerator/Private/Model/Get-M365DSCAuthPropertySet.ps1'
         }
     )
 }

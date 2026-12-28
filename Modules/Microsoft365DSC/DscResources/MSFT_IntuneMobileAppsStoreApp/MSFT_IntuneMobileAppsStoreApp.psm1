@@ -86,23 +86,23 @@ class IntuneMobileAppsStoreApp : M365DSCIntuneResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -255,9 +255,7 @@ class IntuneMobileAppsStoreApp : M365DSCIntuneResourceBase
 
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Store App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-        Assert-M365DSCIntuneStoreAppParameter -Parameters $this.GetBoundParameters() `
-            -AndroidProperties $this.ResourceCache['androidExclusive'] `
-            -IosProperties $this.ResourceCache['iOSExclusive']
+        $this.ValidateBoundParameters()
 
         Confirm-M365DSCDependencies
 
@@ -271,7 +269,7 @@ class IntuneMobileAppsStoreApp : M365DSCIntuneResourceBase
             {
                 if (-not [System.Guid]::TryParse($assignment.assignmentSettings.vpnConfigurationId, [ref][System.Guid]::Empty))
                 {
-                    [array]$vpnConfiguration = Get-MgBetaDeviceManagementDeviceConfiguration -All -Filter "displayName eq '$($assignment.assignmentSettings.vpnConfigurationId)'" | Where-Object -Property '@odata.type' -Like '#microsoft.graph.*VpnConfiguration'
+                    [array]$vpnConfiguration = Get-MgBetaDeviceManagementDeviceConfiguration -All -Filter "displayName eq '$($assignment.assignmentSettings.vpnConfigurationId -replace "'", "''")'" | Where-Object -Property '@odata.type' -Like '#microsoft.graph.*VpnConfiguration'
                     if ($null -eq $vpnConfiguration -or $vpnConfiguration.Count -eq 0)
                     {
                         throw "Could not find a VPN Configuration Policy with DisplayName '$($assignment.assignmentSettings.vpnConfigurationId)'."
@@ -360,11 +358,22 @@ class IntuneMobileAppsStoreApp : M365DSCIntuneResourceBase
 
     [bool] Test()
     {
-        Assert-M365DSCIntuneStoreAppParameter -Parameters $this.GetBoundParameters() `
-            -AndroidProperties $this.ResourceCache['androidExclusive'] `
-            -IosProperties $this.ResourceCache['iOSExclusive']
+        $this.ValidateBoundParameters()
 
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    hidden [void] ValidateBoundParameters()
+    {
+        $this.AssertPropertyAllowed(@('ApplicableDeviceType', 'BundleId'), 'TargetPlatform', @('iOS'))
+        foreach ($version in $this.ResourceCache['iOSExclusive'])
+        {
+            $this.AssertPropertyAllowed("MinimumSupportedOperatingSystem.$version", 'TargetPlatform', @('iOS'))
+        }
+        foreach ($version in $this.ResourceCache['androidExclusive'])
+        {
+            $this.AssertPropertyAllowed("MinimumSupportedOperatingSystem.$version", 'TargetPlatform', @('Android'))
+        }
     }
 
     hidden [System.Object[]] GetExportInstances()

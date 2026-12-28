@@ -4,6 +4,7 @@
         Service = @{ '@odata.type' = '#microsoft.graph.externalAuthenticationMethodConfiguration' }
         Wrap    = 'AuthenticationMethodConfigurations'
     }
+    AADEntitlementManagementRoleAssignment = @{ Service = @{ PrincipalId = 'ContractPrincipal' } }
     AADFeatureRolloutPolicy = @{ Skip = 'AppliesTo' }
     AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
     AADRoleSetting = @{ Service = @{ RoleDefinitionId = 'ContractRoleDefinitionId' } }
@@ -23,8 +24,10 @@
     IntuneWifiConfigurationPolicyAndroidForWork = @{ Service = @{ '@odata.type' = '#microsoft.graph.androidForWorkWifiConfiguration' } }
     IntuneWifiConfigurationPolicyMacOS = @{ Skip = 'ForcePreSharedKeyUpdate', 'PreSharedKey'; Value = @{ ProxySettings = 'automatic'; ProxyManualAddress = ''; ProxyManualPort = 0 }; Service = @{ '@odata.type' = '#microsoft.graph.macOSWiFiConfiguration' } }
     O365ExternalConnection = @{ Skip = 'AuthorizedAppIds' }
+    PPPowerAppsEnvironment = @{ Skip = 'MacroRegion' }
     SCComplianceSearch = @{ Value = @{ Language = 'de-DE' }; Map = @{ Language = 'Language.Name' }; Skip = 'Case' }
     SCComplianceTag = @{ Skip = 'EventType' }
+    SCDeviceConditionalAccessRule = @{ Always = 'Get-Group' }
     TeamsOnlineVoicemailPolicy = @{ Skip = 'MaximumRecordingLength' }
     TeamsVoiceRoute = @{ Service = @{ Usage = 'ContractOnlinePstnUsages'; Identity = 'ContractOnlinePstnGatewayList' }; Value = @{ Identity = 'ContractOnlinePstnGatewayList' }; Always = 'Get-CsOnlinePstnUsage', 'Get-CsOnlinePSTNGateway' }
     TeamsVoiceRoutingPolicy = @{ Service = @{ Usage = 'ContractOnlinePstnUsages' }; Always = 'Get-CsOnlinePstnUsage' }

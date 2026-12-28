@@ -53,23 +53,23 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -146,7 +146,7 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
             # Get Roledefinition first, loop through all roledefinitions and find the assignment that matches the Id
             $currentRoleDefinitionId = $null
             $currentRoleDefinitionDisplayName = $null
-            $tempRoleDefinitions = Get-MgDeviceManagementRoleDefinition
+            $tempRoleDefinitions = Get-MgDeviceManagementRoleDefinition -All
             foreach ($tempRoleDefinition in $tempRoleDefinitions)
             {
                 $item = Get-MgDeviceManagementRoleDefinitionRoleAssignment -RoleDefinitionId $tempRoleDefinition.Id | Where-Object { $_.Id -eq $getValue.Id }
@@ -253,13 +253,13 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
         $membersValue = $this.Members
         if ($this.GetBoundParameters().ContainsKey('MembersDisplayNames'))
         {
-            $membersValue = $this.GetGroupIds($this.MembersDisplayNames, 'member')
+            $membersValue = $this.GetGroupIds($this.MembersDisplayNames)
         }
 
         $resourceScopesValue = $this.ResourceScopes
         if ($this.GetBoundParameters().ContainsKey('ResourceScopesDisplayNames'))
         {
-            $resourceScopesValue = $this.GetGroupIds($this.ResourceScopesDisplayNames, 'resource scope')
+            $resourceScopesValue = $this.GetGroupIds($this.ResourceScopesDisplayNames)
         }
 
         $scopeTypeValue = $this.ScopeType
@@ -324,6 +324,7 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
         if (-not $roleAssignments)
         {
             $roleAssignments = Get-MgBetaDeviceManagementRoleAssignment `
+                -All `
                 -ErrorAction Stop
         }
 
@@ -341,20 +342,15 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
         }
     }
 
-    hidden [System.String[]] GetGroupIds([System.String[]] $DisplayNames, [System.String] $Description)
+    hidden [System.String[]] GetGroupIds([System.String[]] $DisplayNames)
     {
         $groupIds = @()
         foreach ($displayName in $DisplayNames)
         {
-            $group = Get-MgGroup -All -Filter "DisplayName eq '$($displayName -replace "'", "''")'" -ErrorAction Stop
-            if ($null -eq $group)
+            $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $displayName
+            if ($null -ne $groupId -and $groupId -notin $groupIds)
             {
-                Write-Warning -Message "No $Description of type group with DisplayName {$displayName} was found"
-                continue
-            }
-            if ($groupIds -notcontains $group.Id)
-            {
-                $groupIds += $group.Id
+                $groupIds += $groupId
             }
         }
 

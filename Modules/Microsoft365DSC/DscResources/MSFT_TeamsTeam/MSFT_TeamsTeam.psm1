@@ -109,19 +109,19 @@ class TeamsTeam : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Teams Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -303,8 +303,15 @@ class TeamsTeam : M365DSCResourceBase
                 foreach ($currentOwner in $this.Owner)
                 {
                     Write-Verbose -Message "Retrieving Group Owner {$currentOwner}"
-                    $ownerUser = Get-MgUser -UserId $currentOwner -ErrorAction Stop
-                    $ownerUrls += "$($graphUrl)v1.0/directoryObjects/$($ownerUser.Id)"
+                    $ownerId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $currentOwner
+                    if ($null -ne $ownerId)
+                    {
+                        $ownerUrls += "$($graphUrl)v1.0/directoryObjects/$ownerId"
+                    }
+                }
+                if ($this.Owner.Count -gt 0 -and $ownerUrls.Count -eq 0)
+                {
+                    throw "None of the owners of the team {$($this.DisplayName)} exist."
                 }
 
                 $group = $null
@@ -448,11 +455,6 @@ class TeamsTeam : M365DSCResourceBase
                 # Skip Teams without DisplayName (orphaned/deleted Teams) because the Get method cannot be called without a display name
                 if ($null -ne $team.DisplayName -and $team.DisplayName -ne '')
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    |---[$i/$($teams.Length)] $($team.DisplayName)" -DeferWrite
                     $params = @{
                         DisplayName = $team.DisplayName

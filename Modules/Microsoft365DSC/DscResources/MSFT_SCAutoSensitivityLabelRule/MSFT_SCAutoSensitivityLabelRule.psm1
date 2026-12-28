@@ -220,19 +220,19 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -516,11 +516,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
             foreach ($rule in $rules)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($rules.Length)] $($rule.Name)" -DeferWrite
                 $this.ExportedInstance = $rule
                 $Results = $this.GetForExport(@{ Name = $rule.name; Policy = $rule.ParentPolicyName; Workload = $rule.LogicalWorkload })
@@ -593,17 +588,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         return @{
             $Pattern.Name = $Pattern.Value
         }
-    }
-
-    hidden static [System.Object[]] GetSCDLPSensitiveInformation([System.Object[]] $SensitiveInformationItems)
-    {
-        $returnValue = @()
-
-        foreach ($item in $SensitiveInformationItems.SensitiveInformation)
-        {
-            $returnValue += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($item)
-        }
-        return $returnValue
     }
 
     hidden static [System.Object[]] GetSCDLPSensitiveInformationGroups([System.Object[]] $SensitiveInformationGroups)
@@ -691,7 +675,10 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             }
             else
             {
-                $values += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
+                foreach ($sensitiveType in $item.SensitiveInformation)
+                {
+                    $values += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($sensitiveType)
+                }
             }
         }
 

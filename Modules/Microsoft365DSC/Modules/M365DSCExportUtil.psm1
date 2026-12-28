@@ -2,576 +2,6 @@ $Script:M365DSCStringReplacementMap = @{}
 $Script:M365DSCStringReplacementTargets = @()
 $Script:M365DSCMandatoryKeyCache = @{}
 $Script:M365DSCRelationIndex = $null
-$Script:M365DSCExportComponentNames = $null
-
-<#
-.SYNOPSIS
-    Returns the resource names offered by the Components argument completer.
-
-.DESCRIPTION
-    Resolved on first completion rather than at import, because the manifest reader lives in a
-    module that loads after this one.
-
-.FUNCTIONALITY
-    Internal
-
-.OUTPUTS
-    System.String[]
-#>
-function Get-M365DSCExportComponentName
-{
-    [CmdletBinding()]
-    [OutputType([System.String[]])]
-    param()
-
-    if ($null -ne $Script:M365DSCExportComponentNames)
-    {
-        return $Script:M365DSCExportComponentNames
-    }
-
-    $names = @()
-    $dscResourcesFolder = Join-Path -Path $PSScriptRoot -ChildPath '../DscResources/'
-    if (Test-Path -Path $dscResourcesFolder)
-    {
-        $names = @(Get-ChildItem -Path $dscResourcesFolder -Recurse -Filter 'MSFT_*.psm1' -File | ForEach-Object {
-            $_.Name -replace 'MSFT_', '' -replace '.psm1', ''
-        })
-    }
-
-    if ($names.Count -eq 0)
-    {
-        $manifestPath = Join-Path -Path $PSScriptRoot -ChildPath '../Microsoft365DSC.psd1'
-        if (Test-Path -Path $manifestPath)
-        {
-            $names = @((Import-PowerShellDataFile -Path $manifestPath).DscResourcesToExport)
-        }
-    }
-
-    $Script:M365DSCExportComponentNames = [System.String[]] $names
-    return $Script:M365DSCExportComponentNames
-}
-
-Register-ArgumentCompleter -CommandName Export-M365DSCConfiguration -ParameterName Components -ScriptBlock {
-    param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
-    $resources = (Get-M365DSCExportComponentName) -like "$wordToComplete*"
-    foreach ($resource in $resources)
-    {
-        [System.Management.Automation.CompletionResult]::new($resource, $resource, 'ParameterValue', $resource)
-    }
-}
-
-<#
-.SYNOPSIS
-    Exports tenant configuration to Microsoft365DSC configuration content.
-
-.DESCRIPTION
-    Entry point for ReverseDSC export.
-    Validates authentication inputs, resolves target resources and executes extraction. The generated configuration is written
-    to Path and FileName. Nothing is returned unless WithStatistics is specified.
-
-.PARAMETER LaunchWebUI
-    Indicates that the export Web UI should be launched.
-
-.PARAMETER Path
-    Specifies the output path for exported configuration files.
-
-.PARAMETER FileName
-    Specifies the output configuration file name.
-
-.PARAMETER ConfigurationName
-    Specifies the generated DSC configuration name.
-
-.PARAMETER Components
-    Specifies component names to export.
-
-.PARAMETER ExcludeComponents
-    Specifies component names to exclude.
-
-.PARAMETER Workloads
-    Specifies workloads used to derive components.
-
-.PARAMETER Mode
-    Specifies the export mode.
-
-.PARAMETER GenerateInfo
-    Indicates whether informational metadata should be generated in export output.
-
-.PARAMETER Filters
-    Specifies resource-level filters used during export. A value is one filter string or a list of
-    filter strings, and the resource exports once per list entry.
-
-.PARAMETER ApplicationId
-    Specifies the application id used for app-based authentication.
-
-.PARAMETER TenantId
-    Specifies the tenant name used for authentication, for example contoso.onmicrosoft.com or contoso.onsovcloud.com.
-    A tenant GUID is not accepted.
-
-.PARAMETER ApplicationSecret
-    Specifies the application secret used for app-based authentication.
-
-.PARAMETER CertificateThumbprint
-    Specifies the certificate thumbprint used for app-based authentication.
-
-.PARAMETER Credential
-    Specifies delegated credentials used for authentication.
-
-.PARAMETER CertificatePassword
-    Specifies the password used to read the certificate file.
-
-.PARAMETER CertificatePath
-    Specifies the certificate file path used for app-based authentication.
-
-.PARAMETER ManagedIdentity
-    Indicates that managed identity authentication should be used.
-
-.PARAMETER AccessTokens
-    Specifies one or more pre-acquired access tokens.
-
-.PARAMETER SubscriptionId
-    Specifies the Azure subscription id used by Azure resources.
-
-.PARAMETER Validate
-    Indicates whether the exported configuration should be validated.
-
-.PARAMETER Parallel
-    Indicates whether export should execute in parallel.
-
-.PARAMETER ThrottleLimit
-    Specifies the number of parallel workers. Requires Parallel. Default: 3.
-
-.PARAMETER TokenReplacement
-    Specifies token replacement mappings applied to exported content.
-
-.PARAMETER WithStatistics
-    Indicates whether export statistics should be collected.
-
-.PARAMETER IncludeDependencies
-    Indicates whether dependency extraction and DependsOn generation should run.
-
-.EXAMPLE
-    PS> Export-M365DSCConfiguration -Components @("AADApplication", "AADConditionalAccessPolicy", "AADGroupsSettings") -Credential $Credential
-
-.EXAMPLE
-    PS> Export-M365DSCConfiguration -Mode 'Default' -ApplicationId '2560bb7c-bc85-415f-a799-841e10ec4f9a' -TenantId 'contoso.onmicrosoft.com' -ApplicationSecret 'abcdefghijkl'
-
-.EXAMPLE
-    PS> Export-M365DSCConfiguration -Components @("AADApplication", "AADConditionalAccessPolicy", "AADGroupsSettings") -Credential $Credential -Path 'C:\DSC' -FileName 'MyConfig.ps1'
-
-.EXAMPLE
-    PS> Export-M365DSCConfiguration -Credential $Credential -Filters @{AADApplication = "DisplayName eq 'MyApp'"} -TokenReplacement @{ 'alternate-email.onmicrosoft.com' = 'AlternateEmail' }
-
-.EXAMPLE
-    PS> Export-M365DSCConfiguration -Workloads @("SPO") -ExcludeComponents @("SPOPropertyBag") -Credential $Credential
-
-.EXAMPLE
-    PS> Export-M365DSCConfiguration -Workloads @("SPO") -ApplicationId $clientId -TenantId $tenantName -CertificateThumbprint $certThumbprint -IncludeDependencies
-
-.EXAMPLE
-    PS> Export-M365DSCConfiguration -Workloads @("SPO") -ApplicationId $clientId -TenantId $tenantName -CertificateThumbprint $certThumbprint -IncludeDependencies -Parallel -ThrottleLimit 2
-
-.FUNCTIONALITY
-    Public
-#>
-function Export-M365DSCConfiguration
-{
-    [CmdletBinding(DefaultParameterSetName = 'Export')]
-    param
-    (
-        [Parameter(ParameterSetName = 'WebUI')]
-        [Switch]
-        $LaunchWebUI,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String]
-        $Path,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String]
-        $FileName,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String]
-        $ConfigurationName,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String[]]
-        $Components,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String[]]
-        $ExcludeComponents,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [ValidateSet('AAD', 'ADO', 'AZURE', 'COMMERCE', 'DEFENDER', 'EXO', 'FABRIC', 'INTUNE', 'O365', 'OD', 'PLACES', 'PLANNER', 'PP', 'SC', 'SENTINEL', 'SH', 'SPO', 'TEAMS', 'VIVA')]
-        [System.String[]]
-        $Workloads,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [ValidateSet('Default', 'Full')]
-        [System.String]
-        $Mode = 'Default',
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.Boolean]
-        $GenerateInfo = $false,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.Collections.Hashtable]
-        $Filters,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String]
-        $ApplicationId,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [ValidateScript({
-                $invalid = $false
-                if ([System.Guid]::TryParse($_, [ref][System.Guid]::Empty))
-                {
-                    throw 'Please provide the tenant name (e.g., contoso.onmicrosoft.com or contoso.onsovcloud.com for sovereign tenants) for TenantId instead of its GUID.'
-                }
-                $invalid = $_ -notmatch '.onmicrosoft.' -and $_ -notmatch '.onsovcloud.'
-                if ($invalid)
-                {
-                    Write-Warning -Message 'We recommend providing the TenantId property in the format of <tenant>.onmicrosoft.* or <tenant>.onsovcloud.* for sovereign tenants.'
-                }
-                return $true
-            })]
-        [System.String]
-        $TenantId,
-
-        # TODO: Change to PSCredential during next breaking change
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String]
-        $ApplicationSecret,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String]
-        $CertificateThumbprint,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.Management.Automation.PSCredential]
-        $Credential,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.Management.Automation.PSCredential]
-        $CertificatePassword,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String]
-        $CertificatePath,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [Switch]
-        $ManagedIdentity,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String[]]
-        $AccessTokens,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.String]
-        $SubscriptionId,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [Switch]
-        $Validate,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel', Mandatory = $true)]
-        [Switch]
-        $Parallel,
-
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [ValidateRange(1, [System.Int32]::MaxValue)]
-        [System.Int32]
-        $ThrottleLimit = 3,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [System.Collections.Hashtable]
-        $TokenReplacement,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [Switch]
-        $WithStatistics,
-
-        [Parameter(ParameterSetName = 'Export')]
-        [Parameter(ParameterSetName = 'ExportParallel')]
-        [Switch]
-        $IncludeDependencies
-    )
-
-    # LaunchWebUI specified, launching that now
-    if ($LaunchWebUI)
-    {
-        Write-M365DSCHost -Message "Launching web page 'https://export.microsoft365dsc.com'"
-        Start-Process -FilePath 'https://export.microsoft365dsc.com'
-        return
-    }
-
-    if ($IncludeDependencies.IsPresent)
-    {
-        Write-Warning -Message "The -IncludeDependencies parameter is currently in preview. Please review the generated configuration to ensure it captures the dependencies as expected.
-         If you encounter any issues or have feedback, please report it at https://github.com/Microsoft365DSC/Microsoft365DSC."
-    }
-
-    # Check ErrorActionPreference - Azure DevOps and other Pipeline environments set it to 'Stop' by default
-    if ($ErrorActionPreference -eq 'Stop' -and -not $PSBoundParameters.ContainsKey('ErrorAction'))
-    {
-        $ErrorActionPreference = 'Continue'
-    }
-
-    ##### FIRST CHECK AUTH PARAMETERS
-    if ($PSBoundParameters.ContainsKey('Credential') -eq $true -and `
-            -not [System.String]::IsNullOrEmpty($Credential))
-    {
-        if ($Credential.Username -notmatch '.onmicrosoft.' -and $Credential.Username -notmatch '.onsovcloud.')
-        {
-            Write-Warning -Message 'We recommend providing the username in the format of <tenant>.onmicrosoft.* (or <tenant>.onsovcloud.* for sovereign tenants) for the Credential property.'
-        }
-    }
-
-    if ($PSBoundParameters.ContainsKey('CertificatePath') -eq $true -and `
-            $PSBoundParameters.ContainsKey('CertificatePassword') -eq $false)
-    {
-        throw 'You have to specify CertificatePassword when you specify CertificatePath'
-    }
-
-    if ($PSBoundParameters.ContainsKey('CertificatePassword') -eq $true -and `
-            $PSBoundParameters.ContainsKey('CertificatePath') -eq $false)
-    {
-        throw 'You have to specify CertificatePath when you specify CertificatePassword'
-    }
-
-    if ($PSBoundParameters.ContainsKey('ApplicationId') -eq $true -and `
-            $PSBoundParameters.ContainsKey('Credential') -eq $false -and `
-            $PSBoundParameters.ContainsKey('TenantId') -eq $false)
-    {
-        throw 'You have to specify TenantId when you specify ApplicationId'
-    }
-
-    if ($PSBoundParameters.ContainsKey('ApplicationId') -eq $true -and `
-            $PSBoundParameters.ContainsKey('TenantId') -eq $true -and `
-            $PSBoundParameters.ContainsKey('Credential') -eq $false -and `
-        ($PSBoundParameters.ContainsKey('CertificateThumbprint') -eq $false -and `
-                $PSBoundParameters.ContainsKey('ApplicationSecret') -eq $false -and `
-                $PSBoundParameters.ContainsKey('CertificatePath') -eq $false))
-    {
-        throw 'You have to specify ApplicationSecret, CertificateThumbprint or CertificatePath when you specify ApplicationId/TenantId'
-    }
-
-    if (($PSBoundParameters.ContainsKey('ApplicationId') -eq $false -or `
-                $PSBoundParameters.ContainsKey('TenantId') -eq $false) -and `
-        ($PSBoundParameters.ContainsKey('CertificateThumbprint') -eq $true -or `
-                $PSBoundParameters.ContainsKey('ApplicationSecret') -eq $true -or `
-                $PSBoundParameters.ContainsKey('CertificatePath') -eq $true))
-    {
-        throw 'You have to specify ApplicationId and TenantId when you specify ApplicationSecret, CertificateThumbprint or CertificatePath'
-    }
-
-    # Default to Credential if no authentication mechanism were provided
-    if ($PSBoundParameters.ContainsKey('Credential') -eq $false -and `
-            $ManagedIdentity.IsPresent -eq $false -and `
-            $PSBoundParameters.ContainsKey('ApplicationId') -eq $false -and `
-            $PSBoundParameters.ContainsKey('AccessTokens') -eq $false)
-    {
-        $Credential = Get-Credential
-        $PSBoundParameters['Credential'] = $Credential
-    }
-
-    $currentStartDateTime = [System.DateTime]::Now
-
-    Clear-M365DSCHostMessageCache
-
-    # Initialize the relation assembly and reset its state for this export session
-    Initialize-M365DSCDllLoader -ErrorAction Stop
-    [Microsoft365DSC.Relations.ExportInstanceNames]::Reset()
-    Initialize-M365DSCExportCollectionCache
-    Reset-M365DSCConnectionFailureCache
-
-    # Clear performance caches for fresh export
-    $Script:M365DSCMandatoryKeyCache = @{}
-    Set-M365DSCStringReplacementMap -Clear
-    Clear-ConfigurationDataContent
-
-    # Track cross-resource relations only when the caller asked for DependsOn output.
-    [Microsoft365DSC.Relations.ExportRelationSession]::Reset()
-    if ($IncludeDependencies.IsPresent)
-    {
-        $null = New-M365DSCExportRelationSession
-    }
-
-    $previousProgressPreference = $Global:ProgressPreference
-    $Global:M365DSCExportInProgress = $true
-    try
-    {
-        # Suppress Progress overlays
-        $Global:ProgressPreference = 'SilentlyContinue'
-
-        #region Telemetry
-        $data = [System.Collections.Generic.Dictionary[[System.String], [System.Object]]]::new()
-
-        $data.Add('Path', -not [System.String]::IsNullOrEmpty($Path))
-        $data.Add('FileName', -not [System.String]::IsNullOrEmpty($FileName))
-        $data.Add('Components', $Components)
-        $data.Add('Workloads', $Workloads)
-        #endregion
-
-        Confirm-M365DSCDependencies
-
-        # Make sure we are not connected to Microsoft Graph on another tenant
-        # except if connected through MSCloudLoginAssistant - it will handle the connection
-        try
-        {
-            Confirm-M365DSCLoadedModule -ModuleName 'Microsoft.Graph.Authentication'
-            $currentConnectionProfile = Get-MSCloudLoginConnectionProfile -Workload 'MicrosoftGraph'
-            if ($null -ne (Get-MgContext) -and -not $currentConnectionProfile.Connected)
-            {
-                Disconnect-MgGraph -ErrorAction Stop | Out-Null
-                Reset-MSCloudLoginConnectionProfileContext -Workload 'MicrosoftGraph'
-            }
-        }
-        catch
-        {
-            Write-Verbose -Message 'No existing connections to Microsoft Graph'
-        }
-
-        $Tenant = Get-M365DSCTenantNameFromParameterSet -ParameterSet $PSBoundParameters
-        $Script:ConnectionMode = Get-M365DSCAuthenticationMode $PSBoundParameters
-        $data.Add('Tenant', $Tenant)
-        $currentExportID = (New-Guid).ToString()
-        $data.Add('M365DSCExportId', $currentExportID)
-        $data.Add('ConnectionMode', $Script:ConnectionMode)
-
-        # Define connection to Graph parameters because it is required by the telemetry.
-        $telemetryParams = @{}
-        foreach ($parameterName in @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePath', 'AccessTokens'))
-        {
-            if ($PSBoundParameters.ContainsKey($parameterName) -and -not [System.String]::IsNullOrEmpty($PSBoundParameters[$parameterName]))
-            {
-                $telemetryParams[$parameterName] = $PSBoundParameters[$parameterName]
-            }
-        }
-        if ($null -ne $CertificatePassword)
-        {
-            $telemetryParams['CertificatePassword'] = $CertificatePassword.Password
-        }
-        if ($ManagedIdentity.IsPresent)
-        {
-            $telemetryParams['Identity'] = $true
-        }
-        Set-M365DSCTelemetryConnectionParameter -Parameters $telemetryParams
-
-        Add-M365DSCTelemetryEvent -Type 'ExportInitiated' -Data $data
-        Initialize-M365DSCResourcesDictionary
-        if ($PSBoundParameters.ContainsKey('TokenReplacement'))
-        {
-            Set-M365DSCStringReplacementMap -Map $TokenReplacement
-        }
-
-        $extractParams = @{
-            Credential            = $Credential
-            ExcludeComponents     = $ExcludeComponents
-            Mode                  = $Mode
-            Path                  = $Path
-            FileName              = $FileName
-            ConfigurationName     = $ConfigurationName
-            ApplicationId         = $ApplicationId
-            ApplicationSecret     = $ApplicationSecret
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
-            CertificatePath       = $CertificatePath
-            CertificatePassword   = $CertificatePassword
-            ManagedIdentity       = $ManagedIdentity.IsPresent
-            AccessTokens          = $AccessTokens
-            SubscriptionId        = $SubscriptionId
-            GenerateInfo          = $GenerateInfo
-            Filters               = $Filters
-            Validate              = $Validate.IsPresent
-            Parallel              = $Parallel.IsPresent
-            ThrottleLimit         = $ThrottleLimit
-            ErrorAction           = $ErrorActionPreference
-            WithStatistics        = $WithStatistics.IsPresent
-            IncludeDependencies   = $IncludeDependencies.IsPresent
-        }
-
-        if ($null -ne $Workloads)
-        {
-            Write-M365DSCHost -Message "Exporting Microsoft 365 configuration for Workloads: $($Workloads -join ', ')"
-            $extractParams.Workloads = $Workloads
-        }
-        elseif ($null -ne $Components)
-        {
-            Write-M365DSCHost -Message "Exporting Microsoft 365 configuration for Components: $($Components -join ', ')"
-            $extractParams.Components = $Components
-        }
-        else
-        {
-            Write-M365DSCHost -Message "Exporting Microsoft 365 configuration for Mode: $Mode"
-            $extractParams.AllComponents = $true
-        }
-        Start-M365DSCConfigurationExtract @extractParams
-
-        if ($IncludeDependencies.IsPresent)
-        {
-            $relationSession = [Microsoft365DSC.Relations.ExportRelationSession]::Current
-            if ($null -eq $relationSession -or $relationSession.InstanceCount -eq 0)
-            {
-                Write-Warning -Message ('No resource instances were recorded for dependency tracking, so no DependsOn ' + `
-                    'statements were generated. Please report this at https://github.com/Microsoft365DSC/Microsoft365DSC.')
-            }
-        }
-    }
-    finally
-    {
-        # Release the export-scoped state
-        [Microsoft365DSC.Relations.ExportInstanceNames]::Reset()
-        [Microsoft365DSC.Relations.ExportRelationSession]::Reset()
-        Reset-M365DSCExportCollectionCache
-        Reset-M365DSCConnectionFailureCache
-        Set-M365DSCStringReplacementMap -Clear
-        $Global:M365DSCExportInProgress = $false
-        $Global:ProgressPreference = $previousProgressPreference
-    }
-
-    $data = [System.Collections.Generic.Dictionary[[System.String], [System.Object]]]::new()
-    if ([System.String]::IsNullOrEmpty($Tenant) -and -not [System.String]::IsNullOrEmpty($TenantId))
-    {
-        $data.Add('Tenant', $TenantId)
-    }
-    else
-    {
-        $data.Add('Tenant', $Tenant)
-    }
-    $data.Add('M365DSCExportId', $currentExportID)
-    $data.Add('ConnectionMode', $Script:ConnectionMode)
-    $timeTaken = [System.DateTime]::Now.Subtract($currentStartDateTime)
-    $data.Add('TotalSeconds', $timeTaken.TotalSeconds)
-    Add-M365DSCTelemetryEvent -Type 'ExportCompleted' -Data $data
-}
 
 <#
 .SYNOPSIS
@@ -598,6 +28,9 @@ function Export-M365DSCConfiguration
 
 .OUTPUTS
     System.String[]
+
+.FUNCTIONALITY
+    Public
 #>
 function Get-M365DSCResourcesByExportMode
 {
@@ -1682,6 +1115,9 @@ function Get-M365DSCExportRelationSession
 .PARAMETER DSCContent
     Specifies the exported DSC content to enrich with dependency data.
 
+.PARAMETER ConnectionMode
+    Specifies the connection mode of the export, which selects the authentication properties of the stub blocks.
+
 .OUTPUTS
     System.String
 #>
@@ -1693,7 +1129,11 @@ function Add-M365DSCExportDependsOn
     (
         [Parameter(Mandatory = $true)]
         [System.String]
-        $DSCContent
+        $DSCContent,
+
+        [Parameter()]
+        [System.String]
+        $ConnectionMode
     )
 
     $session = Get-M365DSCExportRelationSession
@@ -1702,7 +1142,7 @@ function Add-M365DSCExportDependsOn
         return $DSCContent
     }
 
-    $processedContent = $session.InjectDependsOn($DSCContent, (New-M365DSCStubBlockOption))
+    $processedContent = $session.InjectDependsOn($DSCContent, (New-M365DSCStubBlockOption -ConnectionMode $ConnectionMode))
 
     foreach ($warning in $session.Warnings)
     {
@@ -1718,8 +1158,11 @@ function Add-M365DSCExportDependsOn
 
 .DESCRIPTION
     Gathers the mandatory properties of every resource and the authentication properties for
-    the current connection mode, so the relation assembly can render stubs without calling
+    the connection mode, so the relation assembly can render stubs without calling
     back into the module while it rewrites the configuration.
+
+.PARAMETER ConnectionMode
+    Specifies the connection mode of the export.
 
 .OUTPUTS
     Microsoft365DSC.Relations.StubBlockOptions
@@ -1731,7 +1174,12 @@ function New-M365DSCStubBlockOption
 {
     [CmdletBinding()]
     [OutputType('Microsoft365DSC.Relations.StubBlockOptions')]
-    param()
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ConnectionMode
+    )
 
     Initialize-M365DSCDllLoader -ErrorAction Stop
 
@@ -1768,12 +1216,10 @@ function New-M365DSCStubBlockOption
         Write-Verbose -Message "Unable to load resource dictionary for stub generation: $_"
     }
 
-    # ConnectionMode is only set once an export has authenticated; without that guard the
-    # hashtable lookup below throws on a null key.
     $authenticationProperties = @()
-    if (-not [System.String]::IsNullOrEmpty($Script:ConnectionMode))
+    if (-not [System.String]::IsNullOrEmpty($ConnectionMode))
     {
-        $authenticationProperties = [Microsoft365DSC.Utilities.Utilities]::ConnectionModePropertyNames[$Script:ConnectionMode]
+        $authenticationProperties = [Microsoft365DSC.Utilities.Utilities]::ConnectionModePropertyNames[$ConnectionMode]
     }
 
     $options = [Microsoft365DSC.Relations.StubBlockOptions]::new()
@@ -1923,6 +1369,7 @@ function Reset-M365DSCExportCollectionCache
 
     Clear-M365DSCIntuneAssignmentFilterCache
     Clear-M365DSCDirectoryNameCache
+    $Script:M365DSCMandatoryKeyCache = @{}
     if ($null -ne ('Microsoft365DSC.Cache.ExportCollectionCache' -as [System.Type]))
     {
         [Microsoft365DSC.Cache.ExportCollectionCache]::Reset()
@@ -2367,7 +1814,6 @@ function Invoke-M365DSCExportCollectionList
     return , [System.Object[]]$items
 }
 
-
 Export-ModuleMember -Function @(
     'Get-M365DSCExportCollectionConsumerMap',
     'Initialize-M365DSCExportCollectionCache',
@@ -2378,7 +1824,6 @@ Export-ModuleMember -Function @(
     'Get-M365DSCPIMEnabledGroup',
     'Get-M365DSCRawGraphCollection',
     'Invoke-M365DSCExportCollectionList',
-    'Export-M365DSCConfiguration',
     'Get-M365DSCExportContentForResource',
     'Get-M365DSCResourcesByExportMode',
     'Join-M365DSCConfiguration',
@@ -2386,5 +1831,6 @@ Export-ModuleMember -Function @(
     'Set-M365DSCStringReplacementMap',
     'Get-M365DSCStringReplacementMap',
     'Update-M365DSCExportAuthenticationResults',
-    'Add-M365DSCExportDependsOn'
+    'Add-M365DSCExportDependsOn',
+    'New-M365DSCExportRelationSession'
 )

@@ -36,7 +36,7 @@ namespace Microsoft365DSC.Reporting.Configuration
         /// <summary>
         /// Creates a metadata source over a module installation.
         /// </summary>
-        /// <param name="moduleRoot">The folder that holds SchemaDefinition.json.</param>
+        /// <param name="moduleRoot">The folder that contains SchemaDefinition.json.</param>
         public ModuleMetadataSource(string moduleRoot)
         {
             _moduleRoot = moduleRoot;

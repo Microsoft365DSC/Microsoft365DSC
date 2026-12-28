@@ -38,6 +38,10 @@ Configuration Example
                     deviceAndAppManagementAssignmentFilterType = 'none'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             Description                                        = "Onboards corporate Windows endpoints to Microsoft Defender for Endpoint";
             DeviceManagementApplicabilityRuleDeviceMode        = MSFT_DeviceManagementApplicabilityRuleDeviceMode{

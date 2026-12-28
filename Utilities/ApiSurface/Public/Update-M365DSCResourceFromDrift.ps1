@@ -14,10 +14,10 @@
     Specifies the root of the Microsoft365DSC repository.
 
 .PARAMETER ResourcePath
-    Specifies the folder holding the MSFT_<Name> resource folders.
+    Specifies the folder containing the MSFT_<Name> resource folders.
 
 .PARAMETER TestRoot
-    Specifies the folder holding the resource unit tests.
+    Specifies the folder containing the resource unit tests.
 
 .PARAMETER AllowNonAutomatic
     Indicates that the manual categories are unlocked. Local only, never in CI.
@@ -196,7 +196,7 @@ function Update-M365DSCResourceFromDrift
     Reads the generatedFrom block of a resource.
 
 .PARAMETER ResourcePath
-    Specifies the folder holding the MSFT_<Name> resource folders.
+    Specifies the folder containing the MSFT_<Name> resource folders.
 
 .PARAMETER Resource
     Specifies the resource name without the MSFT_ prefix.

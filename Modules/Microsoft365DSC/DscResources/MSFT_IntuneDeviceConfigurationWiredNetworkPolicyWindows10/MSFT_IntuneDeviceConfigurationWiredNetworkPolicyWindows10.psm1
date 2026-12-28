@@ -162,23 +162,23 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -359,7 +359,18 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
-        $certificateTypes = $this.GetCertificateTypes()
+        $rootCertificateTypes = @('#microsoft.graph.windows81TrustedRootCertificate')
+        $clientCertificateTypes = @(
+            '#microsoft.graph.windows81SCEPCertificateProfile'
+            '#microsoft.graph.windows81TrustedRootCertificate'
+            '#microsoft.graph.windows10PkcsCertificateProfile'
+        )
+        $certificateTypes = [ordered]@{
+            identityCertificateForClientAuthentication          = $clientCertificateTypes
+            secondaryIdentityCertificateForClientAuthentication = $clientCertificateTypes
+            rootCertificateForClientValidation                  = $rootCertificateTypes
+            secondaryRootCertificateForClientValidation         = $rootCertificateTypes
+        }
         foreach ($certificateType in @('RootCertificatesForServerValidation') + $certificateTypes.Keys)
         {
             foreach ($suffix in @('Id', 'DisplayName', 'Ids', 'DisplayNames'))
@@ -447,7 +458,14 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
 
                 if ($certsToRemove.Count -gt 0)
                 {
-                    $this.RemoveDeviceConfigurationPolicyCertificateId($currentInstance.Id, $certsToRemove, 'rootCertificatesForServerValidation')
+                    foreach ($certificateId in $certsToRemove)
+                    {
+                        $uri = "/beta/deviceManagement/deviceConfigurations('$($currentInstance.Id)')/microsoft.graph.windowsWiredNetworkConfiguration/rootCertificatesForServerValidation/$certificateId/`$ref"
+                        $reference = @{
+                            '@odata.id' = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
+                        }
+                        $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri $uri -Body ($reference | ConvertTo-Json) -ErrorAction Stop 4>$null
+                    }
                 }
             }
 
@@ -551,18 +569,6 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
         }
     }
 
-    hidden [void] RemoveDeviceConfigurationPolicyCertificateId([System.String] $DeviceConfigurationPolicyId, [System.String[]] $CertificateIds, [System.String] $CertificateName)
-    {
-        foreach ($certificateId in $CertificateIds)
-        {
-            $uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windowsWiredNetworkConfiguration/$CertificateName/$certificateId/`$ref"
-            $ref = @{
-                '@odata.id' = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
-            }
-            $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri $uri -Body ($ref | ConvertTo-Json) -ErrorAction Stop 4>$null
-        }
-    }
-
     hidden [void] UpdateDeviceConfigurationPolicyCertificateId([System.String] $DeviceConfigurationPolicyId, [System.String[]] $CertificateIds, [System.String] $CertificateName)
     {
         if ($CertificateName -eq 'rootCertificatesForServerValidation')
@@ -582,24 +588,6 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
 
             $uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windowsWiredNetworkConfiguration/$CertificateName/`$ref"
             $null = Invoke-M365DSCGraphRequest -Method $method -Uri $uri -Body ($ref | ConvertTo-Json) -ErrorAction Stop 4>$null
-        }
-    }
-
-    # Returns the policy types that are allowed for each single certificate of the policy.
-    hidden [System.Collections.Specialized.OrderedDictionary] GetCertificateTypes()
-    {
-        $rootCertificate = @('#microsoft.graph.windows81TrustedRootCertificate')
-        $clientCertificate = @(
-            '#microsoft.graph.windows81SCEPCertificateProfile'
-            '#microsoft.graph.windows81TrustedRootCertificate'
-            '#microsoft.graph.windows10PkcsCertificateProfile'
-        )
-
-        return [ordered]@{
-            identityCertificateForClientAuthentication          = $clientCertificate
-            secondaryIdentityCertificateForClientAuthentication = $clientCertificate
-            rootCertificateForClientValidation                  = $rootCertificate
-            secondaryRootCertificateForClientValidation         = $rootCertificate
         }
     }
 

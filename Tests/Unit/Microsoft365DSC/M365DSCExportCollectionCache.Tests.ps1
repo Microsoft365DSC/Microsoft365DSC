@@ -340,7 +340,7 @@ Describe 'M365DSCExportCollectionCache' {
         }
 
         It 'clears the directory name cache when the export cache is reset' {
-            Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith { return [PSCustomObject] @{ DisplayName = 'Group Name' } }
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith { return [PSCustomObject] @{ DisplayName = 'Group Name' } }
             $previousExportFlag = $Global:M365DSCExportInProgress
             try
             {
@@ -348,11 +348,11 @@ Describe 'M365DSCExportCollectionCache' {
                 Initialize-M365DSCExportCollectionCache
                 $null = Get-M365DSCGroupDisplayNameById -GroupId 'aaaa'
                 $null = Get-M365DSCGroupDisplayNameById -GroupId 'aaaa'
-                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly -Times 1 -Scope It
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly -Times 1 -Scope It
 
                 Reset-M365DSCExportCollectionCache
                 $null = Get-M365DSCGroupDisplayNameById -GroupId 'aaaa'
-                Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly -Times 2 -Scope It
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly -Times 2 -Scope It
             }
             finally
             {

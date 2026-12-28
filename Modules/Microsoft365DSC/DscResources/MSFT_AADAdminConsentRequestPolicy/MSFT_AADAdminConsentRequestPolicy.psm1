@@ -29,23 +29,23 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
     [MSFT_AADAdminConsentRequestPolicyReviewer[]] $Reviewers
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -99,29 +99,17 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
                 if ($reviewer.Query.Contains('/users/'))
                 {
                     $userId = $reviewer.Query.Split('/')[3]
-                    $userInfo = Get-MgUser -UserId $userId
-
                     $entry = @{
                         ReviewerType = 'User'
-                        ReviewerId   = $userInfo.UserPrincipalName
+                        ReviewerId   = Get-M365DSCUserPrincipalNameById -UserId $userId
                     }
                 }
                 elseif ($reviewer.Query.Contains('/groups/'))
                 {
                     $groupId = $reviewer.Query.Split('/')[3]
-                    try
-                    {
-                        $groupInfo = Get-MgGroup -GroupId $groupId -ErrorAction SilentlyContinue
-                        $entry = @{
-                            ReviewerType = 'Group'
-                            ReviewerId   = $groupInfo.DisplayName
-                        }
-                    }
-                    catch
-                    {
-                        $message = "Group with ID $groupId specified in Reviewers not found"
-                        $this.LogError($_, $message)
-                        continue
+                    $entry = @{
+                        ReviewerType = 'Group'
+                        ReviewerId   = Get-M365DSCGroupDisplayNameById -GroupId $groupId
                     }
                 }
                 elseif ($reviewer.Query.Contains('directory/roleAssignments?$'))
@@ -133,7 +121,10 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
                         ReviewerId   = $roleInfo.DisplayName
                     }
                 }
-                $reviewersValue += $entry
+                if ($null -ne $entry.ReviewerId)
+                {
+                    $reviewersValue += $entry
+                }
             }
 
             Write-Verbose -Message 'Found the Entra ID Admin Consent Request Policy'
@@ -237,56 +228,9 @@ class AADAdminConsentRequestPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $i = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $displayedKey = 'Policy'
-            Write-M365DSCHost -Message "`r`n    |---[1/1] $displayedKey" -DeferWrite
-            $params = @{
-                IsSingleInstance = 'Yes'
-            }
-
-            $Results = $this.GetForExport($Params)
-            $complexProperties = $this.ConvertComplexProperties($Results)
-
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential `
-                -NoEscape $complexProperties
-            [void]$dscContent.Append($currentDSCBlock)
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            $i++
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'MicrosoftGraph'
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

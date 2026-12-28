@@ -1025,6 +1025,35 @@ class M365DSCResourceBase
         }
     }
 
+    # A dot separates the names of nested properties. Nothing is checked while $DependsOn has no value.
+    hidden [void] AssertPropertyAllowed([System.String[]] $Names, [System.String] $DependsOn, [System.String[]] $AllowedValues)
+    {
+        $currentValue = $this.GetValueByPath($DependsOn)
+        if ($this.Ensure -eq 'Absent' -or [System.String]::IsNullOrEmpty($currentValue) -or $currentValue -in $AllowedValues)
+        {
+            return
+        }
+
+        foreach ($name in $Names)
+        {
+            if (-not [System.String]::IsNullOrEmpty($this.GetValueByPath($name)))
+            {
+                throw "The property '$name' is only supported when '$DependsOn' is '$($AllowedValues -join "' or '")', but it is '$currentValue'."
+            }
+        }
+    }
+
+    hidden [System.Object] GetValueByPath([System.String] $Path)
+    {
+        $value = $this
+        foreach ($name in $Path.Split('.'))
+        {
+            $value = $value.$name
+        }
+
+        return $value
+    }
+
     [System.String] DecodeTextPayload([System.Object] $Value)
     {
         if ($null -eq $Value -or $Value -isnot [System.String] -or [System.String]::IsNullOrEmpty($Value))
@@ -1539,6 +1568,32 @@ class M365DSCResourceBase
         $Global:M365DSCExportResourceSkipReason = Get-M365DSCExportSkipReason -Message $Message
     }
 
+    hidden [System.Boolean] SkipMissingCommand([System.String] $CommandName, [System.String] $Message)
+    {
+        if (Confirm-ImportedCmdletIsAvailable -CmdletName $CommandName)
+        {
+            return $false
+        }
+
+        Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) $Message" -CommitWrite
+        $this.SkipExport($Message)
+        return $true
+    }
+
+    # Skips the export when the text of the error matches $Pattern. Every other error lets it fail.
+    hidden [System.Boolean] SkipMatchingError([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $Pattern, [System.String] $Message)
+    {
+        if ("$($ErrorRecord.Exception) $($ErrorRecord.ErrorDetails.Message)" -notlike $Pattern)
+        {
+            $this.LogError($ErrorRecord, 'Error during Export:')
+            return $false
+        }
+
+        Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) $Message" -CommitWrite
+        $this.SkipExport($ErrorRecord)
+        return $true
+    }
+
     [System.String] Export()
     {
         if ($this.RequiresPowerShellCore())
@@ -1573,10 +1628,26 @@ class M365DSCResourceBase
         throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetWorkload() or Export().")
     }
 
-    # Returns the objects to export.
+    # Returns the objects to export. Get() reads a single instance resource that does not override this method.
     hidden [System.Object[]] GetExportInstances()
     {
+        if ($this._info.Meta.ContainsKey('IsSingleInstance'))
+        {
+            return @($null)
+        }
+
         throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetExportInstances() or Export().")
+    }
+
+    # Combines the filter that the resource needs with the export filter of the user.
+    hidden [System.String] GetMergedFilter([System.String] $BaseFilter)
+    {
+        if ([System.String]::IsNullOrEmpty($this.Filter))
+        {
+            return $BaseFilter
+        }
+
+        return "($($this.Filter)) and ($BaseFilter)"
     }
 
     # Returns the values that Get() needs to read one exported object.
@@ -1586,6 +1657,10 @@ class M365DSCResourceBase
         foreach ($propertyName in $this._info.RequiredProperties)
         {
             $exportKey.$propertyName = $Instance.$propertyName
+        }
+        if ($this._info.Properties.ContainsKey('Id'))
+        {
+            $exportKey.Id = $Instance.Id
         }
 
         return $exportKey
@@ -1608,26 +1683,39 @@ class M365DSCResourceBase
     {
         if ($Instances.Count -eq 0)
         {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+            if ([System.String]::IsNullOrEmpty($Global:M365DSCExportResourceSkipMessage))
+            {
+                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+            }
+
             return ''
         }
 
-        Write-M365DSCHost -Message "`r`n" -DeferWrite
+        $isSingleInstance = $this._info.Meta.ContainsKey('IsSingleInstance')
+        if (-not $isSingleInstance)
+        {
+            Write-M365DSCHost -Message "`r`n" -DeferWrite
+        }
+
         $dscContent = [System.Text.StringBuilder]::new()
         $position = 1
         foreach ($instance in $Instances)
         {
-            $exportKey = $this.GetExportKey($instance)
-            $instanceName = $exportKey.DisplayName
-            if ([System.String]::IsNullOrEmpty($instanceName))
+            $exportKey = @{ IsSingleInstance = 'Yes' }
+            if (-not $isSingleInstance)
             {
-                $instanceName = $instance.displayName
+                $exportKey = $this.GetExportKey($instance)
+                $instanceName = $exportKey.DisplayName
+                if ([System.String]::IsNullOrEmpty($instanceName))
+                {
+                    $instanceName = $instance.displayName
+                }
+                if ([System.String]::IsNullOrEmpty($instanceName))
+                {
+                    $instanceName = $exportKey.($this._info.RequiredProperties[0])
+                }
+                Write-M365DSCHost -Message "    |---[$position/$($Instances.Count)] $instanceName" -DeferWrite
             }
-            if ([System.String]::IsNullOrEmpty($instanceName))
-            {
-                $instanceName = $exportKey.($this._info.RequiredProperties[0])
-            }
-            Write-M365DSCHost -Message "    |---[$position/$($Instances.Count)] $instanceName" -DeferWrite
 
             $this.ExportedInstance = $instance
             $results = $this.GetForExport($exportKey)
@@ -1736,17 +1824,6 @@ class M365DSCIntuneResourceBase : M365DSCResourceBase
         $mergedFilter = $this.GetMergedFilter("templateReference/templateId eq '$TemplateId'")
 
         return Get-M365DSCExportCachedConfigurationPolicies -TemplateId $TemplateId -Filter $mergedFilter
-    }
-
-    # Combines the filter that the resource needs with the export filter of the user.
-    hidden [System.String] GetMergedFilter([System.String] $BaseFilter)
-    {
-        if ([System.String]::IsNullOrEmpty($this.Filter))
-        {
-            return $BaseFilter
-        }
-
-        return "($($this.Filter)) and ($BaseFilter)"
     }
 
     # Skips the export when the tenant is not registered for Intune.

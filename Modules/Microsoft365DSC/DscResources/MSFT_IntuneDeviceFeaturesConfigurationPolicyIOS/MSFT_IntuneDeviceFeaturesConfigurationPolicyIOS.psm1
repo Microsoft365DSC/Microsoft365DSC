@@ -25,23 +25,23 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -208,24 +208,27 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
 
             $results = @{
                 #region resource generator code
-                Id                       = $getValue.Id
-                Description              = $getValue.Description
-                DisplayName              = $getValue.DisplayName
-                RoleScopeTagIds          = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
-                Ensure                   = 'Present'
-                AirPrintDestinations     = $this.ConvertComplexObjectToHashtableArray($getValue.airPrintDestinations)
-                AssetTagTemplate         = $getValue.assetTagTemplate
-                ContentFilterSettings    = $this.ConvertComplexObjectToHashtableArrayExportDataType($getValue.contentFilterSettings)
-                LockScreenFootnote       = $getValue.lockScreenFootnote
-                HomeScreenDockIcons      = $this.ConvertComplexObjectToHashtableArray($getValue.homeScreenDockIcons)
-                HomeScreenPages          = $this.ConvertComplexObjectToHashtableArray($getValue.homeScreenPages)
-                HomeScreenGridWidth      = $getValue.homeScreenGridWidth
-                HomeScreenGridHeight     = $getValue.homeScreenGridHeight
-                NotificationSettings     = $this.ConvertComplexObjectToHashtableArray($getValue.notificationSettings)
-                SingleSignOnSettings     = $this.ConvertComplexObjectToHashtableArray($getValue.singleSignOnSettings)
-                WallpaperDisplayLocation = $getValue.wallpaperDisplayLocation
-                WallpaperImage           = $this.ConvertComplexObjectToHashtableArray($getValue.wallpaperImage)
-                IosSingleSignOnExtension = $complexIosSingleSignonExtension
+                Id                                          = $getValue.Id
+                Description                                 = $getValue.Description
+                DisplayName                                 = $getValue.DisplayName
+                RoleScopeTagIds                             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
+                Ensure                                      = 'Present'
+                DeviceManagementApplicabilityRuleOsEdition  = $this.ConvertComplexObjectToHashtableArray($getValue.deviceManagementApplicabilityRuleOsEdition)
+                DeviceManagementApplicabilityRuleOsVersion  = $this.ConvertComplexObjectToHashtableArray($getValue.deviceManagementApplicabilityRuleOsVersion)
+                DeviceManagementApplicabilityRuleDeviceMode = $this.ConvertComplexObjectToHashtableArray($getValue.deviceManagementApplicabilityRuleDeviceMode)
+                AirPrintDestinations                        = $this.ConvertComplexObjectToHashtableArray($getValue.airPrintDestinations)
+                AssetTagTemplate                            = $getValue.assetTagTemplate
+                ContentFilterSettings                       = $this.ConvertComplexObjectToHashtableArrayExportDataType($getValue.contentFilterSettings)
+                LockScreenFootnote                          = $getValue.lockScreenFootnote
+                HomeScreenDockIcons                         = $this.ConvertComplexObjectToHashtableArray($getValue.homeScreenDockIcons)
+                HomeScreenPages                             = $this.ConvertComplexObjectToHashtableArray($getValue.homeScreenPages)
+                HomeScreenGridWidth                         = $getValue.homeScreenGridWidth
+                HomeScreenGridHeight                        = $getValue.homeScreenGridHeight
+                NotificationSettings                        = $this.ConvertComplexObjectToHashtableArray($getValue.notificationSettings)
+                SingleSignOnSettings                        = $this.ConvertComplexObjectToHashtableArray($getValue.singleSignOnSettings)
+                WallpaperDisplayLocation                    = $getValue.wallpaperDisplayLocation
+                WallpaperImage                              = $this.ConvertComplexObjectToHashtableArray($getValue.wallpaperImage)
+                IosSingleSignOnExtension                    = $complexIosSingleSignonExtension
             }
 
             $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
@@ -426,28 +429,6 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
         return $InputObject
     }
 
-    hidden [System.Object[]] ConvertStringToBooleans([System.Object[]] $Configurations)
-    {
-        foreach ($config in $Configurations)
-        {
-            if ($config.ContainsKey('value'))
-            {
-                switch ($config.value)
-                {
-                    'True'
-                    {
-                        $config.value = $true
-                    }
-                    'False'
-                    {
-                        $config.value = $false
-                    }
-                }
-            }
-        }
-        return $Configurations
-    }
-
     hidden [System.Collections.Hashtable] GetPolicyParameters([System.Collections.Hashtable] $Parameters)
     {
         $Parameters.Remove('Assignments')
@@ -458,7 +439,14 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
         if ($Parameters.WallpaperImage)
         {
             $Parameters['WallpaperImage'] = $Parameters.WallpaperImage[0]
-            $Parameters.WallpaperImage['value'] = [System.Convert]::FromBase64String($Parameters.WallpaperImage['value'])
+            $Parameters.WallpaperImage['value'] = $Parameters.WallpaperImage['value'][0]
+        }
+        foreach ($ruleName in @('DeviceManagementApplicabilityRuleOsEdition', 'DeviceManagementApplicabilityRuleOsVersion', 'DeviceManagementApplicabilityRuleDeviceMode'))
+        {
+            if ($Parameters.$ruleName)
+            {
+                $Parameters[$ruleName] = $Parameters.$ruleName[0]
+            }
         }
         if ($Parameters.HomeScreenPages)
         {
@@ -499,9 +487,12 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
         if ($Parameters.IosSingleSignOnExtension)
         {
             $this.ConvertDataTypeFormat($Parameters.IosSingleSignOnExtension)
-            if ($null -ne $Parameters.IosSingleSignOnExtension.configurations)
+            foreach ($configuration in $Parameters.IosSingleSignOnExtension.configurations)
             {
-                $this.ConvertStringToBooleans($Parameters.IosSingleSignOnExtension.configurations)
+                if ($configuration.ContainsKey('value') -and $configuration.value -in @('True', 'False'))
+                {
+                    $configuration.value = $configuration.value -eq 'True'
+                }
             }
             $Parameters['IosSingleSignOnExtension'] = $Parameters.IosSingleSignOnExtension[0]
         }

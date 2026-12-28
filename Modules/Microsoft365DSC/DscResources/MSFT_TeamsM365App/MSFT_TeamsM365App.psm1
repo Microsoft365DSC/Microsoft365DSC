@@ -25,19 +25,19 @@ class TeamsM365App : M365DSCResourceBase
     [System.String[]] $Groups
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -103,8 +103,11 @@ class TeamsM365App : M365DSCResourceBase
             {
                 foreach ($userEntry in $instance.AvailableTo.Users)
                 {
-                    $userInfo = Get-MgUser -UserId $userEntry.Id
-                    $usersValue += $userInfo.UserPrincipalName
+                    $userName = Get-M365DSCUserPrincipalNameById -UserId $userEntry.Id
+                    if ($null -ne $userName)
+                    {
+                        $usersValue += $userName
+                    }
                 }
             }
 
@@ -113,8 +116,11 @@ class TeamsM365App : M365DSCResourceBase
             {
                 foreach ($groupEntry in $instance.AvailableTo.Groups)
                 {
-                    $groupInfo = Get-MgGroup -GroupId $groupEntry.Id
-                    $groupsValue += $groupInfo.DisplayName
+                    $groupName = Get-M365DSCGroupDisplayNameById -GroupId $groupEntry.Id
+                    if ($null -ne $groupName)
+                    {
+                        $groupsValue += $groupName
+                    }
                 }
             }
 

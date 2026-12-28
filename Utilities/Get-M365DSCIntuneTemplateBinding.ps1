@@ -9,7 +9,7 @@
     A mention in a comment or inside a string does not count.
 
 .PARAMETER ResourcePath
-    Specifies the folder holding the MSFT_<Name> resource folders.
+    Specifies the folder containing the MSFT_<Name> resource folders.
 
 .OUTPUTS
     Objects with Resource and TemplateId, ordered by resource name. A resource with several baseline

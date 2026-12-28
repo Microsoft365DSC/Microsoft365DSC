@@ -39,7 +39,7 @@
         },
         @{
             ModuleName      = 'M365DSC.PSDesiredStateConfiguration'
-            RequiredVersion = '3.1.15'
+            RequiredVersion = '3.1.17'
         },
         @{
             ModuleName      = 'Microsoft.Graph.Authentication'
@@ -56,7 +56,7 @@
         },
         @{
             ModuleName      = "MSCloudLoginAssistant"
-            RequiredVersion = "1.2.13"
+            RequiredVersion = "1.2.15"
         },
         @{
             ModuleName      = 'PnP.PowerShell'

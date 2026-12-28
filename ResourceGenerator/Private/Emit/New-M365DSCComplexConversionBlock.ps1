@@ -257,7 +257,7 @@ function Test-M365DSCGraphWorkload
     Specifies the complex property model.
 
 .PARAMETER SourcePath
-    Specifies the expression that holds the value the workload returned.
+    Specifies the expression that contains the value the workload returned.
 
 .PARAMETER TargetVariable
     Specifies the variable name that receives the hashtable, without the sigil.
@@ -355,7 +355,7 @@ function New-M365DSCInlineComplexBlock
     Specifies the member property model.
 
 .PARAMETER SourcePath
-    Specifies the expression that holds the complex value the workload returned.
+    Specifies the expression that contains the complex value the workload returned.
 
 .PARAMETER TargetVariable
     Specifies the hashtable variable that receives the member, without the sigil.

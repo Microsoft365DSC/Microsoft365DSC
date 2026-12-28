@@ -118,23 +118,23 @@ class IntuneCustomizationBrandingProfile : M365DSCIntuneResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -378,8 +378,14 @@ class IntuneCustomizationBrandingProfile : M365DSCIntuneResourceBase
             $createParameters = ([Hashtable]$boundParameters).Clone()
             $createParameters.Remove('Id') | Out-Null
 
+            $newParameters = $createParameters.Clone()
+            foreach ($imageName in @('LandingPageCustomizedImage', 'LightBackgroundLogo', 'ThemeColorLogo'))
+            {
+                $newParameters.Remove($imageName) | Out-Null
+            }
+
             #region resource generator code
-            $policy = New-MgBetaDeviceManagementIntuneBrandingProfile -BodyParameter $createParameters
+            $policy = New-MgBetaDeviceManagementIntuneBrandingProfile -BodyParameter $newParameters
 
             # Some properties cannot be set during creation
             # Wait a few seconds for the policy to be created

@@ -763,6 +763,35 @@ Describe 'M365DSCResourceBase property validation' {
     }
 }
 
+Describe 'M365DSCResourceBase properties that only fit one type' {
+    It 'Throws for <Name> of <Resource>' -ForEach @(
+        @{ Resource = 'AADAdministrativeUnit'; Name = 'Members'; Property = @{ MembershipType = 'Dynamic'; Members = @(@{ Identity = 'user@contoso.com'; Type = 'User' }) } }
+        @{ Resource = 'EXOAcceptedDomain'; Name = 'MatchSubDomains'; Property = @{ DomainType = 'Authoritative'; MatchSubDomains = $true } }
+        @{ Resource = 'IntuneMobileAppsBuiltInStoreApp'; Name = 'BundleId'; Property = @{ TargetPlatform = 'Android'; BundleId = 'com.contoso' } }
+        @{ Resource = 'IntuneMobileAppsBundleMacOS'; Name = 'PreInstallScript'; Property = @{ PackageFileType = 'Dmg'; PreInstallScript = @{ ScriptContent = 'exit 0' } } }
+        @{ Resource = 'IntuneMobileAppsMicrosoftEdge'; Name = 'DisplayLanguageLocale'; Property = @{ TargetPlatform = 'macOS'; DisplayLanguageLocale = 'en-US' } }
+        @{ Resource = 'IntuneMobileAppsStoreApp'; Name = 'MinimumSupportedOperatingSystem.V8_1'; Property = @{ TargetPlatform = 'ios'; MinimumSupportedOperatingSystem = @{ V8_1 = $false } } }
+        @{ Resource = 'IntuneMobileAppsWebLink'; Name = 'UseManagedBrowser'; Property = @{ TargetType = 'macOSWebClip'; UseManagedBrowser = $false } }
+        @{ Resource = 'IntuneUserSettingsPolicyWindows365'; Name = 'CrossRegionDisasterRecoverySetting.UserInitiatedDisasterRecoveryAllowed'; Property = @{ CrossRegionDisasterRecoverySetting = @{ DisasterRecoveryType = 'crossRegion'; UserInitiatedDisasterRecoveryAllowed = $true } } }
+        @{ Resource = 'IntuneWifiConfigurationPolicyIOS'; Name = 'ProxyAutomaticConfigurationUrl'; Property = @{ ProxySettings = 'manual'; ProxyAutomaticConfigurationUrl = 'https://contoso.com' } }
+        @{ Resource = 'IntuneWifiConfigurationPolicyMacOS'; Name = 'ProxyAutomaticConfigurationUrl'; Property = @{ ProxySettings = 'manual'; ProxyAutomaticConfigurationUrl = 'https://contoso.com' } }
+        @{ Resource = 'IntuneWifiConfigurationPolicyWindows10'; Name = 'ProxyAutomaticConfigurationUrl'; Property = @{ ProxySetting = 'manual'; ProxyAutomaticConfigurationUrl = 'https://contoso.com' } }
+        @{ Resource = 'SPOSearchResultSource'; Name = 'UseAutoDiscover'; Property = @{ Protocol = 'Local'; UseAutoDiscover = $true } }
+    ) {
+        $instance = New-M365DSCResourceInstance -ResourceName $Resource -Property $Property
+        { $instance.Test() } | Should -Throw "The property '$Name' is only supported when *"
+    }
+
+    It 'Accepts <Case>' -ForEach @(
+        @{ Case = 'the right platform in any casing'; Property = @{ TargetPlatform = 'ios'; BundleId = 'com.contoso' } }
+        @{ Case = 'a property without a value'; Property = @{ TargetPlatform = 'android'; BundleId = '' } }
+        @{ Case = 'a missing platform'; Property = @{ BundleId = 'com.contoso' } }
+        @{ Case = 'an object that should be absent'; Property = @{ TargetPlatform = 'android'; BundleId = 'com.contoso'; Ensure = 'Absent' } }
+    ) {
+        { (New-M365DSCResourceInstance -ResourceName 'IntuneMobileAppsStoreApp' -Property $Property).ValidateBoundParameters() } | Should -Not -Throw
+    }
+}
+
 Describe 'M365DSCResourceBase module re-import' {
     It 'Registers the type data again after a forced re-import, in an isolated session' {
         $repoRoot = Join-Path -Path $PSScriptRoot -ChildPath '..\..\..' -Resolve
@@ -875,8 +904,8 @@ Describe 'Export of a skipped instance' {
         @{ Mark = 'RedX' }
     ) {
         $Global:M365DSCTestHostOutput = @()
-        Mock -CommandName Write-Host -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += [System.String]$Object }
-        Mock -CommandName Write-Verbose -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += $Message }
+        Mock -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += [System.String]$Object }
+        Mock -CommandName Write-Verbose -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += $Message }
         $Global:M365DSCExportInstanceFailureMessage = 'Simulated failure'
 
         Write-M365DSCHost -Message (Get-Variable -Name "M365DSCEmoji$Mark" -Scope Global -ValueOnly) -CommitWrite
@@ -887,8 +916,8 @@ Describe 'Export of a skipped instance' {
 
     It 'Write-M365DSCHost keeps the check mark without a failure message' {
         $Global:M365DSCTestHostOutput = @()
-        Mock -CommandName Write-Host -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += [System.String]$Object }
-        Mock -CommandName Write-Verbose -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += $Message }
+        Mock -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += [System.String]$Object }
+        Mock -CommandName Write-Verbose -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += $Message }
 
         Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
 

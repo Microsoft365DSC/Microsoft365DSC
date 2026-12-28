@@ -83,7 +83,7 @@ namespace Microsoft365DSC.Relations
                 // Mirrors PowerShell member enumeration: reading a property off a collection
                 // yields that property from each element, flattened one level. The flattening
                 // matters for nested paths such as Assignments.Assignment, where each element
-                // holds a collection of its own.
+                // has a collection of its own.
                 List<object?> collected = [];
                 foreach (object? item in (IEnumerable)unwrapped)
                 {

@@ -71,7 +71,7 @@ Describe 'Azure Billing helpers' {
             }
         }
 
-        It 'Should return nothing' {
+        It 'Shouldn''t return anything' {
             Remove-M365DSCAzureBillingAccountsRoleAssignment -BillingAccountId 'account1' -AssignmentId 'assignment1' |
                 Should -BeNullOrEmpty
         }

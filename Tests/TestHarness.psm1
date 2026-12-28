@@ -107,16 +107,21 @@ function Invoke-TestHarness
 
     if ($ShardCount -gt 1)
     {
+        # The contract test needs as long as a whole shard of the other files and runs in the last shard alone
         $ordered = @($filesToExecute | Sort-Object -Property @{
             Expression = { (Get-Item -Path $_).Length }
         } -Descending)
-        $filesToExecute = @(for ($i = 0; $i -lt $ordered.Count; $i++)
+        $contractTest = @($ordered | Where-Object -FilterScript { $_ -like '*.ResourceContract.Tests.ps1' })
+        $otherTests = @($ordered | Where-Object -FilterScript { $_ -notin $contractTest })
+        $filesToExecute = $contractTest
+        if ($ShardIndex -lt $ShardCount)
+        {
+            $filesToExecute = @()
+            for ($i = $ShardIndex - 1; $i -lt $otherTests.Count; $i += $ShardCount - 1)
             {
-                if (($i % $ShardCount) -eq ($ShardIndex - 1))
-                {
-                    $ordered[$i]
-                }
-            })
+                $filesToExecute += $otherTests[$i]
+            }
+        }
 
         Write-Host -Object "Shard $ShardIndex of ${ShardCount}: $($filesToExecute.Count) of $($ordered.Count) test file(s)"
     }

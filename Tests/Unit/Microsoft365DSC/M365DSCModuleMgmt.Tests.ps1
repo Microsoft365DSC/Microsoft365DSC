@@ -283,7 +283,7 @@ Describe 'M365DSCModuleMgmt' {
             & $Script:ModuleMgmtModule { [void]$Script:M365DSCValidatedDependencies.Remove('ExchangeOnlineManagement') }
         }
 
-        It 'Leaves the module to auto-load and validates it once when the first module path holds the required version as the highest one' {
+        It 'Leaves the module to auto-load and validates it once when the first module path contains the required version as the highest one' {
             $first = New-TestModuleFolder -Root 'onlyRequired' -Version '3.11.1'
             New-TestModuleFolder -Root 'onlyRequired' -Version '3.9.2' | Out-Null
             $second = New-TestModuleFolder -Root 'laterHigher' -Version '3.12.0'

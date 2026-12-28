@@ -119,7 +119,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
             (Get-ResourceClassEdit -Path $path).Property.Contains('Mode') | Should -BeTrue
         }
 
-        It 'does nothing the second time' {
+        It 'doesn''t do anything the second time' {
             $path = New-FixtureResource -Fixture 'TestApplyBasic' -Resource 'TestApplyBasic'
             $classEdit = Get-ResourceClassEdit -Path $path
             $edits = @(Set-PropertyDeprecated -ClassEdit $classEdit -Finding (New-OrphanFinding))

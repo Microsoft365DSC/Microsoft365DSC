@@ -52,7 +52,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Ensure         = 'Present'
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return $null
                 }
             }
@@ -67,7 +67,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create the environment in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
             }
 
             It 'Should throw when a database is provisioned without a currency' {
@@ -77,6 +77,39 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 { (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $params).Set() } |
                     Should -Throw '*requires CurrencyName and LanguageName*'
+            }
+
+            It 'Should create the environment in a macro region' {
+                Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like '*/locations?*' } -MockWith {
+                    return @{
+                        tenantProvisioningMode = 'macroRegion'
+                    }
+                }
+                $params = $testParams.Clone()
+                $params.Remove('Location')
+                $params.MacroRegion = 'eu-efta'
+
+                (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $params).Set()
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'POST' -and $Body.macroRegion -eq 'eu-efta' -and -not $Body.ContainsKey('location')
+                }
+            }
+
+            It 'Should throw when the tenant selects environments by location' {
+                $params = $testParams.Clone()
+                $params.Remove('Location')
+                $params.MacroRegion = 'eu-efta'
+
+                { (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $params).Set() } |
+                    Should -Throw '*Specify Location instead of MacroRegion*'
+            }
+
+            It 'Should throw when Location and MacroRegion are both specified' {
+                $params = $testParams.Clone()
+                $params.MacroRegion = 'eu-efta'
+
+                { (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $params).Set() } |
+                    Should -Throw '*requires either Location or MacroRegion*'
             }
         }
 
@@ -91,7 +124,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Ensure         = 'Present'
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         value = @{
                             properties = @{
@@ -124,7 +157,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Ensure         = 'Absent'
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         value = @{
                             name       = 'a1b2c3d4-0000-0000-0000-000000000001'
@@ -149,10 +182,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should delete the environment in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 1 -ParameterFilter {
                     $Method -eq 'POST' -and $Uri -like '*/environments/a1b2c3d4-0000-0000-0000-000000000001/validateDelete?*'
                 }
-                Should -Invoke -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 1 -ParameterFilter {
                     $Method -eq 'DELETE' -and $Uri -like '*/environments/a1b2c3d4-0000-0000-0000-000000000001?api-version=*'
                 }
             }
@@ -166,7 +199,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential = $Credential
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         value = @{
                             properties = @{

@@ -339,6 +339,7 @@ function Test-M365DSCNotFoundError
         '*Item not found*',
         '*File Not Found*',
         '*Not Found*',
+        '*PlaceNotFound*',
         '*Cannot find*'
     )
     if ($statusCode -eq 400)

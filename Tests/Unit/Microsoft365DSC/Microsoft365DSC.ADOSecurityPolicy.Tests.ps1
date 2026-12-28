@@ -52,7 +52,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                              = $Credential;
                 }
 
-                Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     if ($Uri -like '*Policy.DisallowAadGuestUserAccess*' -or $Uri -like '*Policy.DisallowOAuthAuthentication*')
                     {
                         return @{
@@ -78,7 +78,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                              = $Credential;
                 }
 
-                Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         Value = $false
                     }
@@ -99,7 +99,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $Script:callCount = 0
-                Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     if ($Script:callCount -eq 0)
                     {
                         $Script:callCount++

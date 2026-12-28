@@ -4,7 +4,7 @@
 
 ### ISSUE
 
-When you are using Credentials and Delegated Authentication (for more info, see: <a href="../../get-started/authentication-and-permissions/#microsoft-graph-permissions" target="_blank">Delegated Permissions</a>), it is possible that you receive the following error:
+When you are using Credentials and Delegated Authentication (for more info, see: [Delegated Permissions](../get-started/authentication-and-permissions.md#microsoft-graph-permissions){ target="_blank" }), it is possible that you receive the following error:
 
 ```powershell
 Device code terminal timed-out after 120 seconds. Please try again.
@@ -19,7 +19,7 @@ This is caused by the fact that the delegated Graph application has not been giv
 
 ### RESOLUTION
 
-This issue can be resolved by granting and consenting the correct permissions. You can do this via the Azure Admin Portal or by running using the <a href="../../cmdlets/Update-M365DSCAllowedGraphScopes/" target="_blank">Update-M365DSCAllowedGraphScopes</a> cmdlet. More information about that process can be found <a href="../authentication-and-permissions/#providing-consent-for-graph-permissions" target="_blank">here</a>.
+This issue can be resolved by granting and consenting the correct permissions. You can do this via the Azure Admin Portal or by running using the [Update-M365DSCAllowedGraphScopes](../cmdlets/Update-M365DSCAllowedGraphScopes.md){ target="_blank" } cmdlet. More information about that process can be found [here](authentication-and-permissions.md#providing-consent-for-graph-permissions){ target="_blank" }.
 
 ## Error "The WMI service or the WMI provider returned an unknown error: HRESULT 0x80041033" when running Exchange workload
 

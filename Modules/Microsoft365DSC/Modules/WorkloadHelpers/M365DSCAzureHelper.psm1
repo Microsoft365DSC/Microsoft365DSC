@@ -67,6 +67,76 @@ function Assert-M365DSCAzureResponse
 
 <#
 .SYNOPSIS
+    Returns the items of an Azure list from all pages.
+
+.DESCRIPTION
+    Throws when Azure rejected the request for one of the pages.
+
+.PARAMETER Response
+    Specifies the response of Invoke-AzRestMethod with the first page.
+
+.PARAMETER Operation
+    Specifies the text that describes the request in the error message.
+
+.PARAMETER AllowNotFound
+    Doesn't return anything when the first page has the status code 404.
+
+.EXAMPLE
+    $subscriptions = Get-M365DSCAzureResponseItem -Response $response -Operation 'Reading the subscriptions'
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.Object[]
+#>
+function Get-M365DSCAzureResponseItem
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param(
+        [Parameter()]
+        [System.Object]
+        $Response,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Operation,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AllowNotFound
+    )
+
+    Assert-M365DSCAzureResponse -Response $Response -Operation $Operation -AllowNotFound:$AllowNotFound
+
+    $items = @()
+    $page = $Response
+    while (-not [System.String]::IsNullOrEmpty($page.Content))
+    {
+        $content = ConvertFrom-Json $page.Content
+        $items += $content.value
+
+        # The list of management groups uses the second name
+        $nextLink = $content.nextLink
+        if ([System.String]::IsNullOrEmpty($nextLink))
+        {
+            $nextLink = $content.'@nextLink'
+        }
+        if ([System.String]::IsNullOrEmpty($nextLink))
+        {
+            break
+        }
+
+        $page = Invoke-AzRestMethod -Uri $nextLink -Method GET
+        Assert-M365DSCAzureResponse -Response $page -Operation $Operation
+    }
+
+    return $items | Where-Object -FilterScript { $null -ne $_ }
+}
+
+<#
+.SYNOPSIS
     Sends a request to the Azure Billing REST API.
 
 .DESCRIPTION
@@ -116,38 +186,19 @@ function Invoke-M365DSCAzureBillingRequest
         $requestParams.Payload = ConvertTo-Json $Body -Depth 10 -Compress
     }
 
-    $items = @()
-    $isList = $false
-    do
+    $operation = "Azure Billing $Method $Path"
+    $response = Invoke-AzRestMethod @requestParams
+    Assert-M365DSCAzureResponse -Response $response -Operation $operation
+
+    if ([System.String]::IsNullOrEmpty($response.Content))
     {
-        $response = Invoke-AzRestMethod @requestParams
+        return $null
+    }
 
-        Assert-M365DSCAzureResponse -Response $response -Operation "Azure Billing $Method $Path"
-
-        if ([System.String]::IsNullOrEmpty($response.Content))
-        {
-            return $null
-        }
-        $result = ConvertFrom-Json $response.Content
-
-        $nextLink = $null
-        if ($Method -eq 'GET' -and $result.PSObject.Properties.Name -contains 'value')
-        {
-            $isList = $true
-            foreach ($item in $result.value)
-            {
-                $items += $item
-            }
-            $nextLink = $result.nextLink
-            $requestParams.Uri = $nextLink
-        }
-    } while (-not [System.String]::IsNullOrEmpty($nextLink))
-
-    if ($isList)
+    $result = ConvertFrom-Json $response.Content
+    if ($Method -eq 'GET' -and -not [System.String]::IsNullOrEmpty($result.nextLink))
     {
-        return [PSCustomObject]@{
-            value = $items
-        }
+        $result.value = @(Get-M365DSCAzureResponseItem -Response $response -Operation $operation)
     }
     return $result
 }
@@ -502,7 +553,7 @@ function Remove-M365DSCAzureBillingAccountsRoleAssignment
     Specifies the request payload, sent as JSON.
 
 .OUTPUTS
-    System.Object. Returns nothing when the object of a GET request does not exist.
+    System.Object. Doesn't return anything when the object of a GET request does not exist.
 
 .EXAMPLE
     PS> Invoke-M365DSCSentinelRequest @workspace -Path "alertrules/$($id)?api-version=2023-12-01-preview" -Operation "Reading the alert rule {$id}" -Source 'SentinelAlertRule'
@@ -572,7 +623,12 @@ function Invoke-M365DSCSentinelRequest
         Assert-M365DSCAzureResponse -Response $response -Operation $Operation -AllowNotFound:($Method -eq 'GET')
         if ($Method -eq 'GET' -and $response.StatusCode -ne 404)
         {
-            return ConvertFrom-Json $response.Content
+            $result = ConvertFrom-Json $response.Content
+            if (-not [System.String]::IsNullOrEmpty($result.nextLink))
+            {
+                $result.value = @(Get-M365DSCAzureResponseItem -Response $response -Operation $Operation)
+            }
+            return $result
         }
     }
     catch
@@ -587,6 +643,54 @@ function Invoke-M365DSCSentinelRequest
     }
 }
 
+<#
+.SYNOPSIS
+    Reads an Azure scope and leaves it out with a warning when the account has no access to it.
+
+.DESCRIPTION
+    Runs the scriptblock and returns its output. An error about missing permissions becomes a warning
+    that names the scope, because an account often has access to some scopes only.
+    Every other error is thrown.
+
+.PARAMETER Scope
+    Specifies the scope that the warning names.
+
+.PARAMETER ScriptBlock
+    Specifies the command that reads the scope.
+
+.EXAMPLE
+    Invoke-M365DSCAzureScopeRead -Scope $scope -ScriptBlock { Get-AzRoleAssignmentSchedule -Scope $scope -ErrorAction Stop }
+
+.FUNCTIONALITY
+    Internal
+#>
+function Invoke-M365DSCAzureScopeRead
+{
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Scope,
+
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.ScriptBlock]
+        $ScriptBlock
+    )
+
+    try
+    {
+        return & $ScriptBlock
+    }
+    catch
+    {
+        if ($_.Exception.Message -notmatch 'InsufficientPermissions|AuthorizationFailed|does not have authorization')
+        {
+            throw
+        }
+
+        Write-Warning -Message "The account has no access to the Azure scope {$Scope}. The result does not contain this scope."
+    }
+}
 Export-ModuleMember -Function @(
     'Assert-M365DSCAzureResponse',
     'Get-M365DSCAzureBillingAccount',
@@ -595,6 +699,8 @@ Export-ModuleMember -Function @(
     'Get-M365DSCAzureBillingAccountsRoleDefinition',
     'Get-M365DSCAzureBillingProfile',
     'Get-M365DSCAzureBillingSubscription',
+    'Get-M365DSCAzureResponseItem',
+    'Invoke-M365DSCAzureScopeRead',
     'Invoke-M365DSCSentinelRequest',
     'New-M365DSCAzureBillingAccountsAssociatedTenant',
     'New-M365DSCAzureBillingAccountsRoleAssignment',

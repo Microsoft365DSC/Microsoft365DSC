@@ -18,7 +18,7 @@ $Global:DscHelper = New-M365DscUnitTestHelper -StubModule $CmdletModule `
     -DscResource 'AADGroup' -GenericStubModule $GenericStubPath
 
 Describe -Name 'Invoke-M365DSCGraphRequest' -Fixture {
-    InModuleScope -ModuleName 'M365DSCUtil' -ScriptBlock {
+    InModuleScope -ModuleName 'M365DSCGraphUtil' -ScriptBlock {
 
         Context -Name 'URI normalization' -Fixture {
             It 'Should strip the host from an absolute URL and keep the beta segment' {

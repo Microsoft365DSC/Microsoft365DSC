@@ -123,19 +123,19 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -266,12 +266,12 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             $groupIds = @()
             foreach ($group in $this.$propertyName)
             {
-                $groupObject = Get-MgGroup -Filter "displayName eq '$($group -replace "'", "''")'" -Property Id -ErrorAction Stop
-                if ($null -eq $groupObject)
+                $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $group
+                if ($null -eq $groupId)
                 {
                     throw "Failed to find group with display name '$group' to add to $propertyName. Ensure the group exists and the display name is correct."
                 }
-                $groupIds += $groupObject.Id
+                $groupIds += $groupId
             }
             $boundParameters[$propertyName] = $groupIds
         }
@@ -366,64 +366,14 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'SecurityComplianceCenter'
+    }
 
-        $ConnectionMode = $this.Connect('SecurityComplianceCenter')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $policies = Get-DLPCompliancePolicy -ErrorAction Stop | Where-Object -FilterScript { $_.Mode -ne 'PendingDeletion' }
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($policies.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($policy in $policies)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.Name)" -DeferWrite
-                $this.ExportedInstance = $policy
-                $Results = $this.GetForExport(@{ Name = $policy.Name })
-                $complexProperties = $this.ConvertComplexProperties($Results)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-DLPCompliancePolicy -ErrorAction Stop | Where-Object -Property Mode -NE 'PendingDeletion'
     }
 
     hidden [System.Object[]] ConvertFromPolicyLocations([System.String] $PolicyLocations)
@@ -516,7 +466,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
             $identity = $member.Identity
             if ($member.Type -eq 'Group')
             {
-                $identity = (Get-MgGroup -Filter "displayName eq '$($member.Identity -replace "'", "''")'" -Property Id -ErrorAction Stop).Id
+                $identity = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $member.Identity
                 if ($null -eq $identity)
                 {
                     throw "Failed to find group with display name '$($member.Identity)' to add to Locations. Ensure the group exists and the display name is correct."

@@ -11,6 +11,9 @@
 * AADActivityBasedTimeoutPolicy
   * Fixed an issue where a configuration without any timeout was silently ignored. It
     now returns an error.
+* AADAdministrativeUnit
+  * Fixed an issue where a different `Visibility` was not reported as drift and let every
+    update fail.
 * AADApplication
   * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
@@ -18,6 +21,13 @@
   * Fixed an issue where `AuthenticationBehaviors` was not applied.
   * Changed the export to write one warning instead of one per application when the
     `OnPremisesPublishing` settings cannot be read.
+  * Changed `AdminConsentGranted` to be reported as drift. It no longer includes the
+    consent of single users or for a different API.
+  * Fixed an issue where an application could not be created when `IsDisabled` was
+    specified.
+  * Fixed an issue where restoring a deleted application failed.
+  * Fixed an issue where a new application could not be created when a behavior in
+    `AuthenticationBehaviors` was set to `Null`.
 * AADAuthenticationFlowPolicy
   * Fixed an issue where a failed update was reported as success.
 * AADAuthenticationMethodPolicy
@@ -46,6 +56,9 @@
   * Fixed an issue where a failed change of a certificate authority was reported as
     success.
 * AADConditionalAccessPolicy
+  * Added support for display names in `IncludeServicePrincipals` and
+    `ExcludeServicePrincipals`.
+    FIXES [#7846](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7846)
   * Fixed an issue where unknown entries in `AuthenticationContexts` were skipped.
 * AADCrossTenantAccessPolicyConfigurationPartner
   * Fixed an issue where a group target listed after a user target was sent as that user.
@@ -69,6 +82,12 @@
     administrator` were not found without `Id`.
   * Fixed an issue where the name of the role `Connected organization administrator` was
     exported twice.
+  * Fixed an issue where the assignment of another catalog was returned or removed when `Id`
+    was not specified.
+  * Fixed an issue where `Principal` was missing for groups with a role in a catalog.
+* AADFeatureRolloutPolicy
+  * Fixed an issue where the groups in `AppliesTo` were not added to a new policy.
+  * Fixed an issue where an enabled policy could not be removed.
 * AADGroupsSettings
   * Fixed an issue where the setting was created without the specified values.
   * Fixed an issue where properties that were not specified were reset or caused an error.
@@ -89,8 +108,6 @@
   * Initial release.
 * AADRoleManagementAlertConfiguration
   * Initial release.
-* AADRoleManagementPolicyRule
-  * Fixed an issue where a role with an apostrophe in its name was not found.
 * AADRoleSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
@@ -100,6 +117,9 @@
     principal name.
   * Fixed an issue where a custom security attribute without a value received the value of the
     attribute before it.
+* AADSocialIdentityProvider
+  * Fixed an issue where an identity provider could not be read, created, updated or
+    removed.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
   * Fixed an issue where a failed update was reported as success.
@@ -107,6 +127,11 @@
   * Fixed an issue where the password of a new user was written to the verbose output.
   * Fixed an issue where guest users were missing in the export and were returned without
     licenses, groups, manager and sponsors.
+* ADOPermissionGroup
+  * Fixed an issue where a changed `Description` of an existing group was not applied.
+  * Fixed an issue where an update failed when `Members` was not specified.
+  * Fixed an issue where a group with a quotation mark or a backslash in `DisplayName` or
+    `Description` could not be created.
 * ADOSecurityPolicy
   * Fixed an issue where retrieving the policies failed when `DisallowAadGuestUserAccess`
     was never configured.
@@ -118,6 +143,8 @@
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureDiagnosticSettingsCustomSecurityAttribute
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
+* AzureRoleDefinition
+  * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
 * AzureRoleEligibilityScheduleSettings
@@ -194,6 +221,8 @@
   * Fixed an issue where the configuration could not be applied when `ParentId` and
     `ParentType` were specified.
   * Deprecated the property `ParentType`.
+  * Added room mailbox creation (`New-Mailbox -Room`) and removal (`Remove-Mailbox`)
+    support in `Set()` based on `Ensure`. ([#4121](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/4121))
 * EXOQuarantinePolicy
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
 * EXORetentionPolicyTag
@@ -211,12 +240,16 @@
   * Initial release.
 * EXOTransportConfig
   * Added properties `MessageExpiration` and `PreventDuplicateJournalingEnabled`.
+* FabricAdminTenantSettings
+  * Added properties for 40 additional tenant settings.
 * IntuneAntivirusPolicyLinux
   * Added the value `3` (Audit) to `antivirusengine_enforcementLevel`.
 * IntuneAntivirusPolicyMacOS
   * Fixed the description of the values of `antivirusengine_enforcementLevel`.
 * IntuneAppControlForBusinessPolicyWindows10
   * Fixed an issue where `RoleScopeTagIds` was not applied during creation.
+* IntuneCustomizationBrandingProfile
+  * Fixed an issue where a profile with images could not be created.
 * IntuneDeviceConfigurationCustomPolicyiOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
 * EXOTransportRule
@@ -245,6 +278,9 @@
   * Fixed an issue where an empty priority was sent when `Priority` was not specified.
 * IntuneDeviceFeaturesConfigurationPolicyIOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
+  * Fixed an issue where a policy with `WallpaperImage` or an applicability rule could not be
+    created or updated.
+  * Fixed an issue where the applicability rules were not returned.
 * IntuneDeviceFeaturesConfigurationPolicyMacOS
   * Fixed an issue where `Configurations` in `MacOSSingleSignOnExtension` and
     `SingleSignOnExtension` were exported incorrectly.
@@ -282,8 +318,6 @@
     only a part of the baseline.
   * Fixed an issue where policies with `MinDevicePasswordComplexCharacters` could not be
     retrieved or updated.
-* IntuneWindowsUpdateForBusinessHotpatchProfileWindows10
-  * Fixed an issue where a profile with an apostrophe in `DisplayName` was not found.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings
@@ -322,6 +356,24 @@
   * Initial release.
 * PlacesWorkspace
   * Initial release.
+* PlannerTask
+  * Fixed an issue where assignments, attachments, categories and the checklist were exported
+    in a different order on each run.
+* PPDLPPolicyConnectorConfigurations
+  * Fixed an issue where `ActionRules` was not applied.
+  * Fixed an issue where a removed configuration was still reported as present.
+* PPPowerAppPolicyUrlPatterns
+  * Fixed an issue where a removed configuration was still reported as present.
+* PPPowerAppsEnvironment
+  * Added support for the `MacroRegion` property.
+  * Added support for the `Location` values `sweden`, `italy` and `poland`.
+  * Changed `Location` to an optional property.
+* SCAdaptiveScope
+  * Added support for the `ManagedIdentity` property and authentication method.
+* SCAppRetentionCompliancePolicy
+  * Added support for the `ManagedIdentity` property and authentication method.
+* SCAppRetentionComplianceRule
+  * Added support for the `ManagedIdentity` property and authentication method.
 * SCAuditConfigurationPolicy
   * Fixed an issue where the removal failed in a non-interactive session.
   * Fixed an issue where a policy that is pending deletion was returned as present.
@@ -371,6 +423,8 @@
   * Conditions that are part of `AdvancedRule` are no longer exported separately.
 * SCDLPKeywordDictionary
   * Initial release.
+* SCDLPSensitiveInformationTypeRulePackage
+  * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * SCInsiderRiskEntityList
   * Fixed an issue where lists of trainable classifiers could not be created or updated.
   * Fixed an issue where sensitive information types were stored by name instead of their
@@ -421,6 +475,11 @@
 * SPOAccessControlSettings
   * Fixed an issue where the reason of a failed update of
     `EnableRestrictedAccessControl` was hidden.
+* SPOApp
+  * Fixed an issue where no app was exported with an application secret, access tokens or
+    credentials together with an application or tenant id.
+  * Fixed an issue where the export reported success when the app catalog could not be read.
+  * Fixed an issue where the export failed in a tenant without an app catalog.
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
@@ -453,15 +512,26 @@
     skipped.
 * TeamsApplicationInstance
   * Fixed an issue where a failed creation or update was reported as success.
+* TeamsAutoAttendant
+  * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsComplianceRecordingPolicy
   * Added property `CustomBanner`.
+* TeamsOnlineSchedule
+  * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsPhoneNumberTenantConfiguration
   * Added property `AssignmentBlockedForever`.
+* TeamsTenantDialPlan
+  * Fixed an issue where `Priority` of a normalization rule was always reported as drift.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of
     `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef` and
     `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef`.
+* M365DSCLogEngine
+  * Changed the telemetry of errors to contain the exception type and a stack trace without
+    folders instead of the error text. A custom telemetry store receives the text as before.
+  * Fixed an issue where registered notification endpoints were not contacted from Windows
+    PowerShell.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
   * Fixed the resource generator leaving out the content of nested complex types in
@@ -474,8 +544,7 @@
   * Fixed an issue where settings with several parent settings were generated twice.
   * Changed the descriptions of settings catalog properties to the display name of the setting.
   * Added `-AllSettingDefinitions` to settings catalog resources that require it.
-  * Changed generated settings catalog resources to inherit `Export()` from
-    `M365DSCIntuneResourceBase`.
+  * Changed generated resources to inherit `Export()` from the base class.
 * M365DSCRuleEvaluation
   * Fixed an issue where the instance names in the event log had a number at the end from the
     second evaluation in a session on.
@@ -488,9 +557,12 @@
     assembly `System.IO.Pipelines` on PowerShell 7.6.7 and later.
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
-  * Updated MSCloudLoginAssistant to version 1.2.13.
+  * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.17.
+  * Updated MSCloudLoginAssistant to version 1.2.15.
 * MISC
   * Added the workload `PLACES` to the export and the reports.
+  * Added the error details of the service to the error log, the event log and the verbose
+    output.
   * Fixed an issue where changes of mandatory arrays and complex values in array elements
     were not reported as drift.
   * Fixed an issue where nested values that are set in the configuration and missing in the
@@ -505,15 +577,20 @@
     tenant were used after a connection to another tenant in the same session.
   * Fixed an issue where secrets, for example the pre-shared key of Wi-Fi policies, were
     written to the event log, the notifications and the verbose output.
-  * Fixed an issue where filters with an apostrophe, `&` or `#` were not escaped.
+  * Fixed an issue where objects with an apostrophe, `&` or `#` in their name
+    were not found or not updated.
   * Fixed an issue where changes that Exchange Online or Security and Compliance rejected
     were not reported by `Set()`.
   * Fixed an issue where changes that Azure, Microsoft Graph or Microsoft Sentinel rejected
     were not reported by `Set()`.
+  * Fixed an issue where the error message of several resources did not contain the reason
+    of the service.
+  * Changed several resources to repeat a failed read request after a temporary error and to
+    read all pages of a list.
   * Fixed an issue where the removal or deactivation of Exchange Online and Security and
     Compliance objects failed in a non-interactive session.
   * Changed the minimum version of `DscResource.Authoring` for the adapted resource
-    manifests to 0.2.0.
+    manifests to 0.3.0.
   * Fixed an issue where an error during retrieval was reported as a missing instance in
     Exchange Online, Intune, SharePoint Online and Teams resources.
   * Fixed an issue where several resources reported no drift when the object did not exist.
@@ -532,10 +609,16 @@
     `PlannerPlan`, `PlannerTask` and the Intune mobile apps.
   * Reduced the number of requests of `AADGroup` and `AADUser`.
   * Fixed an issue where long drift events contained incomplete XML.
-  * Fixed an issue where `Export-M365DSCDiagnosticData` did not check for administrator rights in
-    Windows PowerShell.
+  * Fixed an issue where `Export-M365DSCDiagnosticData`, `Update-M365DSCDependencies` and the removal
+    of modules did not check for administrator rights in Windows PowerShell.
+  * Changed the descriptions of the authentication properties to the same texts in all resources.
+  * Fixed an issue in several resources where only the first page of a list was read.
   * Fixed an issue where several resources ignored users, groups and applications that do not
     exist without a warning. An excluded or required one that does not exist is an error.
+  * Fixed an issue where several resources ignored a failed read of a user or group.
+  * Added the permissions to read users and groups to the resources where they were missing.
+  * Changed the behavior when several groups have the configured display name. The resources
+    skip the name with a warning or return an error instead of using all or the first of them.
   * Fixed an issue where Intune apps and policies that are only assigned through a policy
     set could not be read.
   * Fixed an issue where errors were hidden when the assignments of eight Intune
@@ -545,7 +628,14 @@
     cannot be cleared are left out.
   * Changed the message at the end of the export when resources were not exported. It no
     longer reports a successful export.
-  * Changed the export to report a resource as failed when one of its commands fails.
+  * Changed the export of a workload without resources in the selected mode to write a warning
+    and no configuration file.
+  * Fixed an issue where the export of a resource failed when it was relayed from Windows
+    PowerShell to PowerShell 7.
+  * Changed the export to report a resource as failed when one of its commands fails. The
+    Azure role schedules leave out scopes without access and write a warning.
+  * Changed the errors for properties that only fit another type or platform to the same
+    message in all resources.
   * Changed the default value of `ThrottleLimit` for parallel exports from 5 to 3.
   * Changed the blueprint report to list resources of the blueprint that are missing in the
     tenant, also with `DriftOnly`.
@@ -572,6 +662,7 @@
   * Fixed an issue where the export of `AADRoleAssignmentScheduleRequest`,
     `AzureRoleAssignmentScheduleRequest` and `AzureRoleEligibilityScheduleRequest` reported
     other errors as a missing license.
+  * Fixed an issue in several EXO resources where export returned at most 1000 items.
   * Fixed an issue where failed reads and batch requests to Microsoft Graph and failed reads
     of Azure and Microsoft Sentinel, for example because of missing permissions, were treated
     as missing objects.

@@ -37,7 +37,7 @@ Configuration Example
             GroupMembershipClaims             = "None"
             Homepage                          = "https://$TenantId"
             IdentifierUris                    = "https://$TenantId"
-            KnownClientApplications           = ""
+            KnownClientApplications           = @()
             LogoutURL                         = "https://$TenantId/logout"
             EnableIdTokenIssuance             = $true
             EnableAccessTokenIssuance         = $false
@@ -53,7 +53,7 @@ Configuration Example
             PublicClientRedirectUris          = @("https://login.microsoftonline.com/common/oauth2/nativeclient")
             ServiceManagementReference        = "IT-SVC-0001"
             SignInAudience                    = "AzureADMyOrg"
-            Owners                            = @("admin@$TenantId")
+            Owners                            = @("MeganB@$TenantId")
             Info                              = MSFT_MicrosoftGraphInformationalUrl{
                 MarketingUrl               = "https://$TenantId/marketing"
                 PrivacyStatementUrl        = "https://$TenantId/privacy"
@@ -74,6 +74,7 @@ Configuration Example
             }
             RequestSignatureVerification      = MSFT_AADApplicationRequestSignatureVerification{
                 IsSignedRequestRequired    = $true
+                AllowedWeakAlgorithms      = "rsaSha1"
             }
             OptionalClaims                    = MSFT_MicrosoftGraphoptionalClaims{
                 AccessToken                = @(
@@ -132,19 +133,19 @@ Configuration Example
                     Name                = 'User.ReadWrite.All'
                     Type                = 'Delegated'
                     SourceAPI           = 'Microsoft Graph'
-                    AdminConsentGranted = $True
+                    AdminConsentGranted = $false
                 }
                 MSFT_AADApplicationPermission
                 {
                     Name                = 'User.Read.All'
                     Type                = 'AppOnly'
                     SourceAPI           = 'Microsoft Graph'
-                    AdminConsentGranted = $True
+                    AdminConsentGranted = $false
                 }
             )
             Tags                              = @("Finance", "Expense Reporting")
             TokenEncryptionKeyId              = "<token-encryption-key-id>"
-            TokenLifetimePolicy               = 'AADTokenLifetimePolicy_1'
+            TokenLifetimePolicy               = "Expense Reporting Token Lifetime"
             Ensure                            = "Present"
             ApplicationId                     = $ApplicationId
             TenantId                          = $TenantId

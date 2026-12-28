@@ -30,10 +30,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                 return @{
                     DisplayName = "Finance Team"
                     Id = "12345-12345-12345-12345-12345"
@@ -45,7 +42,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     IsBlocked = $false
                     AvailableTo = @{
                         AssignmentType = "UsersAndGroups"
-                        Groups = @("12345-12345-12345-12345-12345")
+                        Groups = @(@{ Id = "12345-12345-12345-12345-12345" })
                     }
                     Id = "95de633a-083e-42f5-b444-a4295d8e9314"
                 }
@@ -128,7 +125,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         IsBlocked = $false
                         AvailableTo = @{
                             AssignmentType = "UsersAndGroups"
-                            Groups = @("12345-12345-12345-12345-12345")
+                            Groups = @(@{ Id = "12345-12345-12345-12345-12345" })
                         }
                         Id = "95de633a-083e-42f5-b444-a4295d8e9314"
                     }

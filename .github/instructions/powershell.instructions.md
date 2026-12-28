@@ -164,13 +164,13 @@ function Update-ResourceStatus {
     )
 
     begin {
-        Write-Verbose 'Starting resource status update process'
+        Write-Verbose -Message 'Starting resource status update process'
         $timestamp = Get-Date
     }
 
     process {
         # Process each resource individually
-        Write-Verbose "Processing resource: $Name"
+        Write-Verbose -Message "Processing resource: $Name"
 
         # If the resource is used in a display scenario, use [ordered]
         $resource = @{
@@ -187,7 +187,7 @@ function Update-ResourceStatus {
     }
 
     end {
-        Write-Verbose 'Resource status update process completed'
+        Write-Verbose -Message 'Resource status update process completed'
     }
 }
 ```
@@ -240,7 +240,7 @@ function Remove-UserAccount {
     )
 
     begin {
-        Write-Verbose 'Starting user account removal process'
+        Write-Verbose -Message 'Starting user account removal process'
         $ErrorActionPreference = 'Stop'
     }
 
@@ -261,7 +261,7 @@ function Remove-UserAccount {
             # Confirmation
             $shouldProcessMessage = "Remove user account '$Username'"
             if ($Force -or $PSCmdlet.ShouldProcess($Username, $shouldProcessMessage)) {
-                Write-Verbose "Removing user account: $Username"
+                Write-Verbose -Message "Removing user account: $Username"
 
                 # Main operation
                 Remove-ADUser -Identity $Username -ErrorAction Stop
@@ -287,7 +287,7 @@ function Remove-UserAccount {
     }
 
     end {
-        Write-Verbose 'User account removal process completed'
+        Write-Verbose -Message 'User account removal process completed'
     }
 }
 ```
@@ -345,7 +345,7 @@ function New-Resource {
     )
 
     begin {
-        Write-Verbose 'Starting resource creation process'
+        Write-Verbose -Message 'Starting resource creation process'
     }
 
     process {
@@ -370,7 +370,7 @@ function New-Resource {
     }
 
     end {
-        Write-Verbose 'Completed resource creation process'
+        Write-Verbose -Message 'Completed resource creation process'
     }
 }
 ```

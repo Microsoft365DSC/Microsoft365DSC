@@ -27,7 +27,16 @@ Configuration Example
         IntuneEndpointDetectionAndResponsePolicyWindows10 'IntuneEndpointDetectionAndResponsePolicyWindows10-Example'
         {
             DisplayName           = 'Edr Policy'
-            Assignments           = @()
+            Assignments           = @(
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.groupAssignmentTarget'
+                    groupDisplayName = 'Intune Pilot Devices'
+                }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
+            )
             Description           = 'My updated description' # Updated Property
             Ensure                = 'Present'
             ConfigurationBlob     = "<onboarding-blob>"

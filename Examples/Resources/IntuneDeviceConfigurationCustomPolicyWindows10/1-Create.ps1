@@ -32,6 +32,10 @@ Configuration Example
                     deviceAndAppManagementAssignmentFilterType = 'none'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             Description                                 = "Hardens Bluetooth and trusts the internal certificate authority through OMA-URI settings";
             DeviceManagementApplicabilityRuleDeviceMode = MSFT_DeviceManagementApplicabilityRuleDeviceMode{

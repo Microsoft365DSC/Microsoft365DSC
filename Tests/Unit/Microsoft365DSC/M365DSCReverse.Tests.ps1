@@ -50,6 +50,7 @@ Describe 'Start-M365DSCConfigurationExtract' {
     }
 
     AfterEach {
+        $Global:M365DSCExportInProgress = $false
         Set-Location -Path $Script:LocationBefore
     }
 
@@ -93,7 +94,7 @@ Describe 'Start-M365DSCConfigurationExtract' {
 
         $content = Get-Content -Path (Join-Path -Path $Script:OutputPath -ChildPath 'M365TenantConfig.ps1') -Raw
 
-        # The script param block holds both credentials, separated by a comma.
+        # The script param block contains both credentials, separated by a comma.
         $scriptParamBlock = $content.Substring(0, $content.IndexOf('Configuration M365TenantConfig'))
         $parseErrors = $null
         $null = [System.Management.Automation.Language.Parser]::ParseInput($scriptParamBlock, [ref]$null, [ref]$parseErrors)
@@ -181,6 +182,98 @@ Describe 'Start-M365DSCConfigurationExtract' {
             $statistics.SkippedResourceCount | Should -Be 0
             $statistics.SkippedResources.Count | Should -Be 0
             $statistics.ExportedResourceCount | Should -Be 1
+        }
+
+        It 'returns failed and partially exported resources with the statistics' {
+            Mock -ModuleName M365DSCReverse -CommandName Close-M365DSCPartialExport
+            Mock -ModuleName M365DSCReverse -CommandName Invoke-M365DSCResourceMethod -MockWith {
+                if ($ResourceName -eq 'AADGroup')
+                {
+                    throw 'The request failed.'
+                }
+                $Global:M365DSCExportInstanceTally = 3
+                $Global:M365DSCExportInstanceErrors.Add(@{
+                        ResourceName = 'AADUser'
+                        InstanceName = 'jane@contoso.com'
+                        Message      = 'The user could not be read.'
+                    })
+                "        AADUser 'Test'`r`n        {`r`n            UserPrincipalName = 'john@contoso.com'`r`n        }`r`n"
+            }
+
+            $statistics = Start-M365DSCConfigurationExtract -Components @('AADGroup', 'AADUser') -Credential $Script:Credential `
+                -Path $Script:OutputPath -WithStatistics -ErrorAction Continue -WarningAction SilentlyContinue |
+                Where-Object -FilterScript { $_ -is [System.Collections.Hashtable] -and $_.ContainsKey('FailedResources') }
+
+            $statistics.ExportedResourceCount | Should -Be 0
+            $statistics.PartiallyExportedResourceCount | Should -Be 1
+            $statistics.FailedResourceCount | Should -Be 1
+            $statistics.SkippedResourceCount | Should -Be 0
+            $statistics.TotalResourceCount | Should -Be 2
+            $statistics.FailedResources.ResourceName | Should -Be @('AADGroup', 'AADUser')
+            $statistics.FailedResources.Message | Should -Be @('The request failed.', 'The user could not be read.')
+            $Global:M365DSCExportResourceInstancesCount | Should -Be 3
+            $Global:M365DSCExportResourceTypes | Should -Be @('AADGroup', 'AADUser')
+            $Global:M365DSCExportInstanceErrors | Should -BeNullOrEmpty
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Close-M365DSCPartialExport -Times 1 -Exactly -ParameterFilter { -not $RemoveFile }
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Send-M365DSCPushNotification -Times 1 -Exactly -ParameterFilter {
+                $Body -like '*Export completed with errors.'
+            }
+            Get-Content -Path (Join-Path -Path $Script:OutputPath -ChildPath 'M365TenantConfig.ps1') -Raw | Should -Match "AADUser 'Test'"
+        }
+
+        It 'stops at the first failed resource when the error action is Stop' {
+            Mock -ModuleName M365DSCReverse -CommandName Close-M365DSCPartialExport
+            Mock -ModuleName M365DSCReverse -CommandName Invoke-M365DSCResourceMethod -MockWith { throw 'The request failed.' }
+
+            { Start-M365DSCConfigurationExtract -Components @('AADGroup', 'AADUser') -Credential $Script:Credential `
+                    -Path $Script:OutputPath -ErrorAction Stop -WarningAction SilentlyContinue } | Should -Throw -ExpectedMessage 'The request failed.'
+
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Invoke-M365DSCResourceMethod -Times 1 -Exactly
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Complete-M365DSCExportCollectionConsumer -Times 1 -Exactly
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Close-M365DSCPartialExport -Times 1 -Exactly -ParameterFilter { -not $RemoveFile }
+            Test-Path -Path (Join-Path -Path $Script:OutputPath -ChildPath 'M365TenantConfig.ps1') | Should -BeFalse
+        }
+
+        It 'writes the content of a skipped resource and removes the partial file' {
+            Mock -ModuleName M365DSCReverse -CommandName Close-M365DSCPartialExport
+            Mock -ModuleName M365DSCReverse -CommandName Invoke-M365DSCResourceMethod -MockWith {
+                $Global:M365DSCExportResourceSkipMessage = 'The license is missing.'
+                $Global:M365DSCExportInstanceErrors.Add(@{
+                        ResourceName = 'AADUser'
+                        InstanceName = 'jane@contoso.com'
+                        Message      = 'The user could not be read.'
+                    })
+                "        AADUser 'Test'`r`n        {`r`n            UserPrincipalName = 'john@contoso.com'`r`n        }`r`n"
+            }
+
+            $statistics = Start-M365DSCConfigurationExtract -Components @('AADUser') -Credential $Script:Credential `
+                -Path $Script:OutputPath -WithStatistics -WarningAction SilentlyContinue |
+                Where-Object -FilterScript { $_ -is [System.Collections.Hashtable] -and $_.ContainsKey('SkippedResources') }
+
+            $statistics.SkippedResourceCount | Should -Be 1
+            $statistics.PartiallyExportedResourceCount | Should -Be 0
+            $statistics.FailedResources.InstanceName | Should -Be 'jane@contoso.com'
+            Should -Invoke -ModuleName M365DSCReverse -CommandName Close-M365DSCPartialExport -Times 1 -Exactly -ParameterFilter { $RemoveFile }
+            Get-Content -Path (Join-Path -Path $Script:OutputPath -ChildPath 'M365TenantConfig.ps1') -Raw | Should -Match "AADUser 'Test'"
+        }
+
+        It 'writes the progress of every resource in order' {
+            $Script:HostMessages = [System.Collections.Generic.List[System.String]]::new()
+            Mock -ModuleName M365DSCReverse -CommandName Write-M365DSCHost -MockWith { $Script:HostMessages.Add($Message) }
+
+            Start-M365DSCConfigurationExtract -Components @('AADUser', 'AADGroup') -Credential $Script:Credential `
+                -Path $Script:OutputPath -WarningAction SilentlyContinue
+
+            $output = $Script:HostMessages -join ''
+            $positions = @(
+                $output.IndexOf('Starting export in sequential mode...')
+                $output.IndexOf('[1/2] Extracting [AADGroup] using {Credentials}...')
+                $output.IndexOf('[2/2] Extracting [AADUser] using {Credentials}...')
+                $output.IndexOf('Successful exports: {2}')
+                $output.IndexOf('Failed exports: {0}')
+            )
+            $positions | Should -Not -Contain -1
+            $positions | Should -Be @($positions | Sort-Object)
         }
 
         It 'warns when a filter is passed for a resource without a Filter property' {

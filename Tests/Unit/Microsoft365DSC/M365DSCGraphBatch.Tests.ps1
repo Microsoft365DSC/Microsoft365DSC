@@ -66,11 +66,11 @@ AfterAll {
 
 Describe 'Resolve-M365DSCBatchResponsePaging' {
     BeforeEach {
-        Mock -ModuleName M365DSCUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCGraphUtil -CommandName Write-Warning
     }
 
     It 'merges every page into the value collection' {
-        Mock -ModuleName M365DSCUtil -CommandName Invoke-MgGraphRequest -MockWith {
+        Mock -ModuleName M365DSCGraphUtil -CommandName Invoke-MgGraphRequest -MockWith {
             if ($Uri -eq 'page2')
             {
                 return @{ value = @(@{ id = 'b' }); '@odata.nextLink' = 'page3' }
@@ -79,7 +79,7 @@ Describe 'Resolve-M365DSCBatchResponsePaging' {
         }
 
         $response = @{ id = '1'; status = 200; body = @{ value = @(@{ id = 'a' }); '@odata.nextLink' = 'page2' } }
-        InModuleScope -ModuleName M365DSCUtil -Parameters @{ Response = $response } {
+        InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Response = $response } {
             param ($Response)
             Resolve-M365DSCBatchResponsePaging -Response $Response
         }
@@ -89,7 +89,7 @@ Describe 'Resolve-M365DSCBatchResponsePaging' {
     }
 
     It 'keeps the pages already read and flags the response when a page fails' {
-        Mock -ModuleName M365DSCUtil -CommandName Invoke-MgGraphRequest -MockWith {
+        Mock -ModuleName M365DSCGraphUtil -CommandName Invoke-MgGraphRequest -MockWith {
             if ($Uri -eq 'page2')
             {
                 return @{ value = @(@{ id = 'b' }); '@odata.nextLink' = 'page3' }
@@ -99,7 +99,7 @@ Describe 'Resolve-M365DSCBatchResponsePaging' {
 
         $response = @{ id = '1'; status = 200; body = @{ value = @(@{ id = 'a' }); '@odata.nextLink' = 'page2' } }
         {
-            InModuleScope -ModuleName M365DSCUtil -Parameters @{ Response = $response } {
+            InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Response = $response } {
                 param ($Response)
                 Resolve-M365DSCBatchResponsePaging -Response $Response
             }
@@ -107,19 +107,19 @@ Describe 'Resolve-M365DSCBatchResponsePaging' {
 
         $response.body.value.id | Should -Be @('a', 'b')
         $response.pagingIncomplete | Should -BeTrue
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter {
             $Message -like 'Paging stopped at page3*TooManyRequests*'
         }
     }
 
     It 'tolerates a first or next page without a value array' {
-        Mock -ModuleName M365DSCUtil -CommandName Invoke-MgGraphRequest -MockWith {
+        Mock -ModuleName M365DSCGraphUtil -CommandName Invoke-MgGraphRequest -MockWith {
             return @{ '@odata.nextLink' = $null }
         }
 
         $response = @{ id = '1'; status = 200; body = @{ value = $null; '@odata.nextLink' = 'page2' } }
         {
-            InModuleScope -ModuleName M365DSCUtil -Parameters @{ Response = $response } {
+            InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Response = $response } {
                 param ($Response)
                 Resolve-M365DSCBatchResponsePaging -Response $Response
             }
@@ -131,8 +131,8 @@ Describe 'Resolve-M365DSCBatchResponsePaging' {
 
 Describe 'Invoke-M365DSCLegacyBatchRequest' {
     BeforeEach {
-        Mock -ModuleName M365DSCUtil -CommandName Write-Warning
-        Mock -ModuleName M365DSCUtil -CommandName Start-Sleep
+        Mock -ModuleName M365DSCGraphUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCGraphUtil -CommandName Start-Sleep
         $global:M365DSCTestBatchState = @{
             Sent           = @()
             ThrottledIds   = @()
@@ -142,7 +142,7 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         }
 
         # Answers 200 for every sub-request, except the configured ids for the configured number of calls
-        Mock -ModuleName M365DSCUtil -CommandName Invoke-MgGraphRequest -ParameterFilter { $Method -eq 'POST' } -MockWith {
+        Mock -ModuleName M365DSCGraphUtil -CommandName Invoke-MgGraphRequest -ParameterFilter { $Method -eq 'POST' } -MockWith {
             $state = $global:M365DSCTestBatchState
             $payload = $Body | ConvertFrom-Json
             $ids = @($payload.requests | ForEach-Object -Process { [System.String] $_.id })
@@ -180,7 +180,7 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         $global:M365DSCTestBatchState.ThrottleRounds = 1
 
         $requests = New-M365DSCTestBatchRequests -Count 25
-        $result = InModuleScope -ModuleName M365DSCUtil -Parameters @{ Requests = $requests } {
+        $result = InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Requests = $requests } {
             param ($Requests)
             Invoke-M365DSCLegacyBatchRequest -Requests $Requests
         }
@@ -194,7 +194,7 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         $sent[1] | Should -Be @('3', '7')
         # The batch size is halved for the windows after the throttled request
         $sent[2] | Should -Be @('21', '22', '23', '24', '25')
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Start-Sleep -Times 1 -Exactly -ParameterFilter { $Seconds -eq 5 }
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Start-Sleep -Times 1 -Exactly -ParameterFilter { $Seconds -eq 5 }
     }
 
     It 'stops after five retries with exponential backoff and returns the throttled row' {
@@ -202,7 +202,7 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         $global:M365DSCTestBatchState.ThrottleRounds = 100
 
         $requests = New-M365DSCTestBatchRequests -Count 3
-        $result = InModuleScope -ModuleName M365DSCUtil -Parameters @{ Requests = $requests } {
+        $result = InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Requests = $requests } {
             param ($Requests)
             Invoke-M365DSCLegacyBatchRequest -Requests $Requests
         }
@@ -212,9 +212,9 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         $global:M365DSCTestBatchState.Sent.Count | Should -Be 6
         foreach ($delay in @(5, 10, 20, 40, 80))
         {
-            Should -Invoke -ModuleName M365DSCUtil -CommandName Start-Sleep -Times 1 -Exactly -ParameterFilter { $Seconds -eq $delay }
+            Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Start-Sleep -Times 1 -Exactly -ParameterFilter { $Seconds -eq $delay }
         }
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter {
             $Message -like 'Throttling persisted after 5 retries*2*'
         }
     }
@@ -225,13 +225,13 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         $global:M365DSCTestBatchState.RetryAfter = '17'
 
         $requests = New-M365DSCTestBatchRequests -Count 2
-        $result = InModuleScope -ModuleName M365DSCUtil -Parameters @{ Requests = $requests } {
+        $result = InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Requests = $requests } {
             param ($Requests)
             Invoke-M365DSCLegacyBatchRequest -Requests $Requests
         }
 
         $result.Count | Should -Be 2
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Start-Sleep -Times 1 -Exactly -ParameterFilter { $Seconds -eq 17 }
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Start-Sleep -Times 1 -Exactly -ParameterFilter { $Seconds -eq 17 }
     }
 
     It 'returns the throttled rows when the retry call returns no responses' {
@@ -240,7 +240,7 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         $global:M365DSCTestBatchState.EmptyFromCall = 2
 
         $requests = New-M365DSCTestBatchRequests -Count 20
-        $result = InModuleScope -ModuleName M365DSCUtil -Parameters @{ Requests = $requests } {
+        $result = InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Requests = $requests } {
             param ($Requests)
             Invoke-M365DSCLegacyBatchRequest -Requests $Requests
         }
@@ -248,25 +248,25 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
         $result.Count | Should -Be 20
         @($result | Where-Object -FilterScript { $_.status -eq 429 } | ForEach-Object -Process { $_.id }) | Should -Be @('19', '20')
         $global:M365DSCTestBatchState.Sent.Count | Should -Be 2
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter {
             $Message -like 'Batch retry returned no responses*19, 20*'
         }
     }
 
-    It 'returns nothing extra when the first call returns no responses' {
+    It 'doesn''t return anything extra when the first call returns no responses' {
         $global:M365DSCTestBatchState.EmptyFromCall = 1
 
         $requests = New-M365DSCTestBatchRequests -Count 3
-        $result = InModuleScope -ModuleName M365DSCUtil -Parameters @{ Requests = $requests } {
+        $result = InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Requests = $requests } {
             param ($Requests)
             Invoke-M365DSCLegacyBatchRequest -Requests $Requests
         }
 
         $result.Count | Should -Be 0
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Times 0 -Exactly -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Write-Warning -Times 0 -Exactly -ParameterFilter {
             $Message -like 'Batch retry returned no responses*'
         }
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter {
             $Message -like 'Batch request returned no responses. Skipping batch sub-requests: 1, 2, 3.'
         }
     }
@@ -274,7 +274,7 @@ Describe 'Invoke-M365DSCLegacyBatchRequest' {
 
 Describe 'Invoke-M365DSCMgxBatchRequest' {
     BeforeEach {
-        Mock -ModuleName M365DSCUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCGraphUtil -CommandName Write-Warning
         $global:M365DSCTestMgxErrorIds = @()
         $global:M365DSCTestMgxDroppedId = $null
     }
@@ -283,14 +283,14 @@ Describe 'Invoke-M365DSCMgxBatchRequest' {
         $global:M365DSCTestMgxErrorIds = @('BatchItemError', 'BatchItemNotSent', 'BatchPagingFailed', 'BatchChunkFailed')
         $requests = New-M365DSCTestBatchRequests -Count 2
 
-        $result = InModuleScope -ModuleName M365DSCUtil -Parameters @{ Requests = $requests; BatchCommand = (Get-Command -Name 'Invoke-M365DSCTestMgxBatch') } {
+        $result = InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Requests = $requests; BatchCommand = (Get-Command -Name 'Invoke-M365DSCTestMgxBatch') } {
             param ($Requests, $BatchCommand)
             Invoke-M365DSCMgxBatchRequest -Requests $Requests -BatchCommand $BatchCommand
         }
 
         $result.Count | Should -Be 2
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Times 2 -Exactly
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Times 2 -Exactly -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Write-Warning -Times 2 -Exactly
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Write-Warning -Times 2 -Exactly -ParameterFilter {
             $Message -like 'Batch request failed: BatchChunkFailed*'
         }
     }
@@ -298,15 +298,15 @@ Describe 'Invoke-M365DSCMgxBatchRequest' {
     It 'reports the request ids that returned no row' {
         $global:M365DSCTestMgxDroppedId = '2'
         $requests = New-M365DSCTestBatchRequests -Count 3
-        Mock -ModuleName M365DSCUtil -CommandName Write-Verbose
+        Mock -ModuleName M365DSCGraphUtil -CommandName Write-Verbose
 
-        $result = InModuleScope -ModuleName M365DSCUtil -Parameters @{ Requests = $requests; BatchCommand = (Get-Command -Name 'Invoke-M365DSCTestMgxBatch') } {
+        $result = InModuleScope -ModuleName M365DSCGraphUtil -Parameters @{ Requests = $requests; BatchCommand = (Get-Command -Name 'Invoke-M365DSCTestMgxBatch') } {
             param ($Requests, $BatchCommand)
             Invoke-M365DSCMgxBatchRequest -Requests $Requests -BatchCommand $BatchCommand
         }
 
         $result.Count | Should -Be 2
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Verbose -Times 1 -Exactly -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCGraphUtil -CommandName Write-Verbose -Times 1 -Exactly -ParameterFilter {
             $Message -eq 'Batch sub-requests without a response: 2'
         }
     }
@@ -314,8 +314,8 @@ Describe 'Invoke-M365DSCMgxBatchRequest' {
 
 Describe 'Invoke-M365DSCGraphBatchRequest' {
     BeforeEach {
-        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCMgxBatchCommand
-        Mock -ModuleName M365DSCUtil -CommandName Invoke-M365DSCLegacyBatchRequest -MockWith {
+        Mock -ModuleName M365DSCGraphUtil -CommandName Get-M365DSCMgxBatchCommand
+        Mock -ModuleName M365DSCGraphUtil -CommandName Invoke-M365DSCLegacyBatchRequest -MockWith {
             return , $global:M365DSCTestBatchResponses
         }
         $global:M365DSCTestBatchResponses = [System.Collections.Generic.List[System.Collections.Hashtable]]::new()

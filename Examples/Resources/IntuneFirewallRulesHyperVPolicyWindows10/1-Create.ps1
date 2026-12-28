@@ -31,6 +31,10 @@ Configuration Example
                     dataType                                   = '#microsoft.graph.groupAssignmentTarget'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             FirewallRuleName      = @(
                 MSFT_MicrosoftGraphIntuneSettingsCatalogFirewallRuleName_IntuneFirewallRulesHyperVPolicyWindows10{

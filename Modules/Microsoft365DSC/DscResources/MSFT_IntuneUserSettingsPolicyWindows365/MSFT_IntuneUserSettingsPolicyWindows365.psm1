@@ -46,23 +46,23 @@ class IntuneUserSettingsPolicyWindows365 : M365DSCIntuneResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -337,11 +337,9 @@ class IntuneUserSettingsPolicyWindows365 : M365DSCIntuneResourceBase
 
     hidden [void] ValidateBoundParameters()
     {
-        if ($null -ne $this.CrossRegionDisasterRecoverySetting -and
-            $this.CrossRegionDisasterRecoverySetting.UserInitiatedDisasterRecoveryAllowed -and
-            $this.CrossRegionDisasterRecoverySetting.DisasterRecoveryType -ne 'premium')
+        if ($this.CrossRegionDisasterRecoverySetting.UserInitiatedDisasterRecoveryAllowed)
         {
-            throw "The property UserInitiatedDisasterRecoveryAllowed can only be set to 'True' when DisasterRecoveryType is configured as 'premium'."
+            $this.AssertPropertyAllowed('CrossRegionDisasterRecoverySetting.UserInitiatedDisasterRecoveryAllowed', 'CrossRegionDisasterRecoverySetting.DisasterRecoveryType', @('premium'))
         }
     }
 }

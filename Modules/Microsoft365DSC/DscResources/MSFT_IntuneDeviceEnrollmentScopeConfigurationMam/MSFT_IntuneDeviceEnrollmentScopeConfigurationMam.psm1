@@ -30,11 +30,11 @@ class IntuneDeviceEnrollmentScopeConfigurationMam : M365DSCIntuneResourceBase
     [System.String[]] $IncludedGroups
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
@@ -181,21 +181,21 @@ class IntuneDeviceEnrollmentScopeConfigurationMam : M365DSCIntuneResourceBase
             Write-Verbose -Message "Updating the IncludedGroups of the Intune Device Enrollment Scope Configuration Mam"
             foreach ($diff in $diffs)
             {
-                $group = Get-MgGroup -All -Filter "displayName eq '$($diff.InputObject -replace "'", "''")'" -Property id
-                if ($null -eq $group)
+                $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $diff.InputObject
+                if ($null -eq $groupId)
                 {
-                    throw "Failed to find group '$($diff.InputObject)' in the tenant. Please make sure it exists."
+                    continue
                 }
                 $request = @{}
                 if ($diff.SideIndicator -eq "=>")
                 {
                     $request.Add('Method', 'DELETE')
-                    $request.Add('Uri', "/beta/policies/mobileAppManagementPolicies/0000000a-0000-0000-c000-000000000000/includedGroups/$($group.Id)/`$ref")
+                    $request.Add('Uri', "/beta/policies/mobileAppManagementPolicies/0000000a-0000-0000-c000-000000000000/includedGroups/$groupId/`$ref")
                 }
                 elseif ($diff.SideIndicator -eq "<=")
                 {
                     $request.Add('Method', 'POST')
-                    $request.Add('Body', @{ "@odata.id" = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)odata/groups('$($group.Id)')" })
+                    $request.Add('Body', @{ "@odata.id" = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)odata/groups('$groupId')" })
                     $request.Add('Uri', "/beta/policies/mobileAppManagementPolicies/0000000a-0000-0000-c000-000000000000/includedGroups/`$ref")
                 }
                 Invoke-M365DSCGraphRequest @request -ErrorAction Stop

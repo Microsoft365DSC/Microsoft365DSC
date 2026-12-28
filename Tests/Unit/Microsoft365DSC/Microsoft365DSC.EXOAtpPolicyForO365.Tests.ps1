@@ -52,7 +52,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Set-AtpPolicyForO365 -MockWith {
             }
 
-            Mock -CommandName Confirm-ImportedCmdletIsAvailable -MockWith {
+            Mock -ModuleName '_Shared' -CommandName Confirm-ImportedCmdletIsAvailable -MockWith {
                 return $true
             }
 

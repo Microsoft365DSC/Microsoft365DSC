@@ -79,23 +79,23 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -437,8 +437,8 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
 
     hidden static [void] SetAssignmentTarget([System.String] $PolicyId, [System.String] $GroupDisplayName)
     {
-        $group = Get-MgGroup -All -Filter "displayName eq '$($GroupDisplayName -replace "'", "''")'" -Property 'id' -ErrorAction Stop
-        if ($null -eq $group)
+        $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $GroupDisplayName
+        if ($null -eq $groupId)
         {
             throw "Could not find the device group {$GroupDisplayName}."
         }
@@ -448,7 +448,7 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
             -BodyParameter @{
                 enrollmentTimeDeviceMembershipTargets = @(
                     @{
-                        targetId   = $group.Id
+                        targetId   = $groupId
                         targetType = 'staticSecurityGroup'
                     }
                 )

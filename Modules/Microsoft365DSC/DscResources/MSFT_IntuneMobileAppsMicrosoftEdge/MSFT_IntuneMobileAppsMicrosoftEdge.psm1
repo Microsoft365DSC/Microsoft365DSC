@@ -79,23 +79,23 @@ class IntuneMobileAppsMicrosoftEdge : M365DSCIntuneResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -129,11 +129,6 @@ class IntuneMobileAppsMicrosoftEdge : M365DSCIntuneResourceBase
 
         try
         {
-            if ($this.TargetPlatform -eq 'macOS' -and $this.GetBoundParameters().ContainsKey('DisplayLanguageLocale'))
-            {
-                throw 'DisplayLanguageLocale is not supported for macOS target platform.'
-            }
-
             if (-not $this.ExportedInstance -or $this.ExportedInstance.DisplayName -ne $this.DisplayName)
             {
 
@@ -228,10 +223,7 @@ class IntuneMobileAppsMicrosoftEdge : M365DSCIntuneResourceBase
 
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Microsoft Edge with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
-        if ($this.TargetPlatform -eq 'macOS' -and $this.GetBoundParameters().ContainsKey('DisplayLanguageLocale'))
-        {
-            throw 'DisplayLanguageLocale is not supported for macOS target platform.'
-        }
+        $this.AssertPropertyAllowed('DisplayLanguageLocale', 'TargetPlatform', @('windows'))
 
         Confirm-M365DSCDependencies
 
@@ -317,6 +309,8 @@ class IntuneMobileAppsMicrosoftEdge : M365DSCIntuneResourceBase
 
     [bool] Test()
     {
+        $this.AssertPropertyAllowed('DisplayLanguageLocale', 'TargetPlatform', @('windows'))
+
         return ([M365DSCResourceBase] $this).Test()
     }
 

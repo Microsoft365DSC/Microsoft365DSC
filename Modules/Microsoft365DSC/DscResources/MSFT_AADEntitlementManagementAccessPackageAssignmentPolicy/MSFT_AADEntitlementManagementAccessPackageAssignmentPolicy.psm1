@@ -65,23 +65,23 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -174,12 +174,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                     $setting.Add('odataType', $setting.'@odata.type')
                     $setting.Remove('@odata.type') | Out-Null
                     $setting.Remove('description') | Out-Null
-                    if (-not [System.String]::IsNullOrEmpty($setting.id))
+                    if ($setting.odataType -eq '#microsoft.graph.singleUser')
                     {
-                        $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
+                        $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                        if ($null -ne $userName)
                         {
-                            $setting.Id = $user.UserPrincipalName
+                            $setting.Id = $userName
                         }
                     }
                 }
@@ -199,12 +199,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                             $setting.Add('odataType', $setting.'@odata.type')
                             $setting.Remove('@odata.type') | Out-Null
                             $setting.Remove('description') | Out-Null
-                            if (-not [System.String]::IsNullOrEmpty($setting.id))
+                            if ($setting.odataType -eq '#microsoft.graph.singleUser')
                             {
-                                $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                                if ($null -ne $user)
+                                $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                                if ($null -ne $userName)
                                 {
-                                    $setting.Id = $user.UserPrincipalName
+                                    $setting.Id = $userName
                                 }
                             }
                         }
@@ -217,12 +217,12 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                             $setting.Add('odataType', $setting.'@odata.type')
                             $setting.Remove('@odata.type') | Out-Null
                             $setting.Remove('description') | Out-Null
-                            if (-not [System.String]::IsNullOrEmpty($setting.id))
+                            if ($setting.odataType -eq '#microsoft.graph.singleUser')
                             {
-                                $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                                if ($null -ne $user)
+                                $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                                if ($null -ne $userName)
                                 {
-                                    $setting.Id = $user.UserPrincipalName
+                                    $setting.Id = $userName
                                 }
                             }
                         }
@@ -250,19 +250,19 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
                         if ($odataType -eq '#microsoft.graph.singleUser')
                         {
                             # Handle single user - try to resolve to UserPrincipalName
-                            $user = Get-MgUser -UserId $setting.id -ErrorAction SilentlyContinue
-                            if ($null -ne $user)
+                            $userName = Get-M365DSCUserPrincipalNameById -UserId $setting.id
+                            if ($null -ne $userName)
                             {
-                                $setting.Id = $user.UserPrincipalName
+                                $setting.Id = $userName
                             }
                         }
                         elseif ($odataType -eq '#microsoft.graph.groupMembers')
                         {
                             # Handle group members - try to resolve group to DisplayName, fallback to GUID
-                            $group = Get-MgGroup -GroupId $setting.id -ErrorAction SilentlyContinue
-                            if ($null -ne $group)
+                            $groupName = Get-M365DSCGroupDisplayNameById -GroupId $setting.id
+                            if ($null -ne $groupName)
                             {
-                                $setting.Id = $group.DisplayName
+                                $setting.Id = $groupName
                             }
                         }
                     }
@@ -529,86 +529,27 @@ class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBas
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $complexMapping = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftGraph'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaEntitlementManagementAccessPackageAssignmentPolicy `
+            -All `
+            -Filter $this.Filter `
+            -ErrorAction Stop
+    }
 
-        Confirm-M365DSCDependencies
+    hidden [System.String[]] GetOmittedEmptyProperties()
+    {
+        return @('CustomExtensionHandlers')
+    }
 
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array]$getValue = Get-MgBetaEntitlementManagementAccessPackageAssignmentPolicy `
-                -All `
-                -Filter $this.Filter `
-                -ErrorAction Stop
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
-                $params = @{
-                    id          = $config.id
-                    DisplayName = $config.displayName
-                    Ensure      = 'Present'
-                }
-
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results, @('CustomExtensionHandlers'))
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*User is not authorized to perform the operation.*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component."
-                $this.SkipExport($_)
-                return ''
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        return $this.SkipMatchingError($ErrorRecord, '*User is not authorized to perform the operation.*', 'Tenant does not meet license requirement to extract this component or the user has not been granted the proper permissions.')
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

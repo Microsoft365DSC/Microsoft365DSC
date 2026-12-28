@@ -49,23 +49,23 @@ class AADAdministrativeUnit : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -295,6 +295,8 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
+        $this.AssertPropertyAllowed('Members', 'MembershipType', @('Assigned'))
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -306,10 +308,6 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present')
         {
-            if ($this.MembershipType -eq 'Dynamic' -and $this.Members.Count -gt 0)
-            {
-                throw "AU {$($this.DisplayName)}: Members is not allowed when MembershipType is Dynamic"
-            }
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $createParameters = Rename-M365DSCCimInstanceParameter -Properties $createParameters
             $createParameters.Remove('Id') | Out-Null
@@ -444,6 +442,17 @@ class AADAdministrativeUnit : M365DSCResourceBase
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $updateParameters
             $updateParameters.Remove('Id') | Out-Null
             $updateParameters.Remove('IsMemberManagementRestricted') | Out-Null
+            $updateParameters.Remove('Visibility') | Out-Null
+
+            $currentVisibility = 'Public'
+            if (-not [System.String]::IsNullOrEmpty($currentInstance.Visibility))
+            {
+                $currentVisibility = $currentInstance.Visibility
+            }
+            if (-not [System.String]::IsNullOrEmpty($this.Visibility) -and $this.Visibility -ne $currentVisibility)
+            {
+                Write-Warning -Message "Property {Visibility} of the Administrative Unit {$($this.DisplayName)} can only be set at creation. Remove and re-create the administrative unit to change it."
+            }
 
             $requestedMembers = $updateParameters.Members
             $updateParameters.Remove('Members') | Out-Null
@@ -609,6 +618,8 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
     [bool] Test()
     {
+        $this.AssertPropertyAllowed('Members', 'MembershipType', @('Assigned'))
+
         return ([M365DSCResourceBase] $this).Test()
     }
 
@@ -690,11 +701,6 @@ class AADAdministrativeUnit : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     DisplayName = $config.DisplayName
@@ -733,7 +739,9 @@ class AADAdministrativeUnit : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('Visibility')
+            CompareRules = @(
+                @{ Type = 'SetWhen'; Side = 'Current'; Property = 'Visibility'; Value = 'Public'; When = @{ Side = 'Current'; Property = 'Visibility'; Equals = $null } }
+            )
         }
     }
 

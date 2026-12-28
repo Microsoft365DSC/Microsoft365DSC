@@ -67,6 +67,12 @@
           },
           {
             "name": "RoleManagement.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
@@ -75,6 +81,12 @@
           },
           {
             "name": "RoleManagement.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       },
@@ -85,6 +97,12 @@
           },
           {
             "name": "RoleManagement.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
@@ -93,6 +111,12 @@
           },
           {
             "name": "RoleManagement.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }
@@ -101,7 +125,8 @@
   "requiredModules": [
     "Microsoft.Graph.Beta.Identity.Governance",
     "Microsoft.Graph.Beta.Identity.SignIns",
-    "Microsoft.Graph.Groups"
+    "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Users"
   ],
   "supportedEnvironments": [
     "Global",
@@ -128,6 +153,12 @@
       "module": "Microsoft.Graph.Groups",
       "cmdlets": [
         "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Users",
+      "cmdlets": [
+        "Get-MgUser"
       ]
     }
   ]

@@ -30,7 +30,7 @@ Configuration Example
             Building               = "Studio B";
             Capacity               = 15;
             City                   = "Redmond";
-            CountryOrRegion        = "US";
+            CountryOrRegion        = "United States";
             DisplayDeviceName      = "DisplayDeviceName";
             DisplayName            = "Hood";
             Ensure                 = 'Present'

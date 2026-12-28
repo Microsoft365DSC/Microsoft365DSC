@@ -332,7 +332,7 @@
         }
         @{
             Name       = '<resource-group-name>'
-            Meaning    = 'Name of the Azure resource group holding the resource the example targets.'
+            Meaning    = 'Name of the Azure resource group containing the resource the example targets.'
             Sample     = 'rg-security-eastus'
             Properties = @('ResourceGroupName', 'ResourceGroup')
         }

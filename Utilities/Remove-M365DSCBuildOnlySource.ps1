@@ -14,7 +14,7 @@
     Root of the Microsoft365DSC repository. Defaults to the parent of this script's folder.
 
 .PARAMETER ModuleRoot
-    Root of an already installed module, the folder holding Microsoft365DSC.psd1. Use this to trim
+    Root of an already installed module, the folder containing Microsoft365DSC.psd1. Use this to trim
     a copy under a module path instead of a checkout.
 
 .EXAMPLE
@@ -68,7 +68,7 @@ foreach ($product in 'ResourcePermissions.json', 'SchemaDefinition.json')
     $productPath = Join-Path -Path $moduleRoot -ChildPath $product
     if (-not (Test-Path -Path $productPath))
     {
-        throw "$product not found at '$productPath'. The tree carries the only copy of what it holds, so removing it now would drop that data."
+        throw "$product not found at '$productPath'. The tree carries the only copy of what it contains, so removing it now would drop that data."
     }
 }
 

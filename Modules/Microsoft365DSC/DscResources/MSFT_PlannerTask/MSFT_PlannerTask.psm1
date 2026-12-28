@@ -76,19 +76,19 @@ class PlannerTask : M365DSCResourceBase
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -159,18 +159,13 @@ class PlannerTask : M365DSCResourceBase
             {
                 foreach ($assignmentKey in $taskResponse.Assignments.Keys)
                 {
-                    if (-not $this.ResourceCache.ContainsKey("User_$assignmentKey"))
+                    $assignedUserName = Get-M365DSCUserPrincipalNameById -UserId $assignmentKey
+                    if ($null -ne $assignedUserName)
                     {
-                        $this.ResourceCache["User_$assignmentKey"] = Get-MgUser -UserId $assignmentKey -ErrorAction SilentlyContinue
+                        $assignmentsValue += $assignedUserName
                     }
-                    $assignedUser = $this.ResourceCache["User_$assignmentKey"]
-                    if ($null -eq $assignedUser)
-                    {
-                        Write-Warning -Message "Skipping user with Id [$assignmentKey] because it could not be found."
-                        continue
-                    }
-                    $assignmentsValue += $assignedUser.UserPrincipalName
                 }
+                $assignmentsValue = @($assignmentsValue | Sort-Object)
             }
             #endregion
 
@@ -188,6 +183,7 @@ class PlannerTask : M365DSCResourceBase
                     }
                     $attachmentsValue += $hashEntry
                 }
+                $attachmentsValue = @($attachmentsValue | Sort-Object -Property { $_.Uri })
             }
             #endregion
 
@@ -206,10 +202,11 @@ class PlannerTask : M365DSCResourceBase
                     $categoryValue = $this.ResourceCache[$categoryLabelsKey].$category
                     if ([String]::IsNullOrEmpty($categoryValue))
                     {
-                        $categoryValue = $this.GetTaskColorNameByCategory($category)
+                        $categoryValue = ($this.GetTaskCategories().GetEnumerator() | Where-Object -Property Value -EQ $category).Key
                     }
                     $categoriesValue += $categoryValue
                 }
+                $categoriesValue = @($categoriesValue | Sort-Object)
             }
             #endregion
 
@@ -225,6 +222,7 @@ class PlannerTask : M365DSCResourceBase
                     }
                     $checklistValue += $hashEntry
                 }
+                $checklistValue = @($checklistValue | Sort-Object -Property { $_.Title }, { $_.Completed })
             }
             #endregion
 
@@ -389,7 +387,7 @@ class PlannerTask : M365DSCResourceBase
             $categoryName = $appliedCategoriesInverse.PSObject.Properties | Where-Object { $_.Value -eq $category } | Select-Object -ExpandProperty Name
             if ([String]::IsNullOrEmpty($categoryName))
             {
-                $categoryName = $this.GetTaskCategoryNameByColor($category)
+                $categoryName = $this.GetTaskCategories()[$category]
             }
             $categoriesValue.$categoryName = $true
         }
@@ -504,23 +502,18 @@ class PlannerTask : M365DSCResourceBase
                 Write-M365DSCHost -Message "    |---[$i/$($groups.Length)] $($group.DisplayName) - {$($group.Id)}"
                 try
                 {
-                    [Array]$plans = Get-MgGroupPlannerPlan -GroupId $group.Id -ErrorAction 'SilentlyContinue'
+                    [Array]$plans = Get-MgGroupPlannerPlan -GroupId $group.Id -All -ErrorAction 'SilentlyContinue'
 
                     $j = 1
                     foreach ($plan in $plans)
                     {
                         Write-M365DSCHost -Message "        |---[$j/$($plans.Length)] $($plan.Title)"
 
-                        [Array]$tasks = Get-MgGroupPlannerPlanTask -GroupId $group.Id -PlannerPlanId $plan.Id -ErrorAction 'SilentlyContinue'
+                        [Array]$tasks = Get-MgGroupPlannerPlanTask -GroupId $group.Id -PlannerPlanId $plan.Id -All -ErrorAction 'SilentlyContinue'
 
                         $k = 1
                         foreach ($task in $tasks)
                         {
-                            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                            {
-                                $Global:M365DSCExportResourceInstancesCount++
-                            }
-
                             Write-M365DSCHost -Message "            |---[$k/$($tasks.Length)] $($task.Title)" -DeferWrite
                             $currentDSCBlock = ''
 
@@ -651,16 +644,6 @@ class PlannerTask : M365DSCResourceBase
             'Light gray'  = 'category24'
             'Dark gray'   = 'category25'
         }
-    }
-
-    hidden [System.String] GetTaskCategoryNameByColor([System.String] $ColorName)
-    {
-        return $this.GetTaskCategories()[$ColorName]
-    }
-
-    hidden [System.String] GetTaskColorNameByCategory([System.String] $CategoryName)
-    {
-        return ($this.GetTaskCategories().GetEnumerator() | Where-Object -Property Value -EQ $CategoryName).Key
     }
 }
 

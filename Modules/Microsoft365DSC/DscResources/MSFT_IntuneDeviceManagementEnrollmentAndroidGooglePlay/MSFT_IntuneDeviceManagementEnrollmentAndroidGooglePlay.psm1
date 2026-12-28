@@ -45,23 +45,23 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCIntuneResourceB
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credential for the application secret used in authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -73,11 +73,11 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCIntuneResourceB
     [System.String] $CertificatePath
 
     [DscProperty()]
-    [System.ComponentModel.Description('Indicates whether a Managed Identity is used for authentication.')]
+    [System.ComponentModel.Description('Managed ID being used for authentication.')]
     [System.Nullable[System.Boolean]] $ManagedIdentity
 
     [DscProperty()]
-    [System.ComponentModel.Description('Access tokens used for authentication in scenarios requiring multiple tokens.')]
+    [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
     [System.String] $Filter
@@ -125,7 +125,7 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCIntuneResourceB
             }
 
             $resolvedTargetGroups = @()
-            foreach ($targetGroupId in @($specificSetting.targetGroupIds))
+            foreach ($targetGroupId in $specificSetting.targetGroupIds)
             {
                 $displayName = Get-M365DSCGroupDisplayNameById -GroupId $targetGroupId
                 if (-not [System.String]::IsNullOrEmpty($displayName))

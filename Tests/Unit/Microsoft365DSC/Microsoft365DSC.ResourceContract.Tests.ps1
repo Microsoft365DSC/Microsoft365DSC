@@ -67,9 +67,7 @@ BeforeAll {
     )
     $restCommands = @(
         'Invoke-M365DSCGraphRequest', 'Invoke-MgGraphRequest', 'Invoke-AzRestMethod', 'Invoke-WebRequest', 'Invoke-RestMethod',
-        'Invoke-PnPSPRestMethod', 'Invoke-M365DSCAzureDevOPSWebRequest', 'Invoke-M365DSCPowerPlatformRESTWebRequest',
-        'Invoke-M365DSCServicesHubWebRequest', 'Invoke-M365DSCDefenderREST', 'Invoke-M365DSCLicensingWebRequest',
-        'Invoke-M365DSCFabricWebRequest', 'Invoke-M365DSCVerifiedIdRequest'
+        'Invoke-PnPSPRestMethod', 'Invoke-M365DSCRestRequest'
     )
 
     # The resources and the base class use these commands of the module to read from the service
@@ -404,6 +402,12 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
             }
         }
 
+        foreach ($commandName in @('Get-MgUser', 'Get-MgGroup', 'Get-MgServicePrincipal'))
+        {
+            $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = '$commandName'`n$readMock")
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName $commandName -MockWith $mockScript
+        }
+
         $writeMock = {
             if ($Global:Contract.Mode -eq 'WriteError')
             {
@@ -457,7 +461,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
         $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = 'Invoke-AzRestMethod'`n$restMock")
         Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith $mockScript
         $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = 'Invoke-MgGraphRequest'`n$restMock")
-        foreach ($helperModule in @('M365DSCIntuneUtil', 'M365DSCUtil', 'M365DSCExportUtil'))
+        foreach ($helperModule in @('M365DSCIntuneUtil', 'M365DSCGraphUtil', 'M365DSCExportUtil'))
         {
             Mock -ModuleName $helperModule -CommandName Invoke-MgGraphRequest -MockWith $mockScript
         }
@@ -485,8 +489,11 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
         Mock -ModuleName _Shared -CommandName New-M365DSCConnection -MockWith { return 'ServicePrincipalWithThumbprint' }
         Mock -ModuleName $moduleName -CommandName Write-M365DSCHost -MockWith { }
         Mock -ModuleName '_Shared' -CommandName Write-M365DSCHost -MockWith { }
-        Mock -ModuleName $moduleName -CommandName Save-M365DSCPartialExport -MockWith { }
-        foreach ($waitingModule in @($moduleName, 'M365DSCUtil', 'M365DSCIntuneUtil', 'M365DSCErrorHandler'))
+        foreach ($exportModule in @($moduleName, '_Shared'))
+        {
+            Mock -ModuleName $exportModule -CommandName Save-M365DSCPartialExport -MockWith { }
+        }
+        foreach ($waitingModule in @($moduleName, 'M365DSCUtil', 'M365DSCGraphUtil', 'M365DSCIntuneUtil', 'M365DSCErrorHandler'))
         {
             Mock -ModuleName $waitingModule -CommandName Start-Sleep -MockWith { }
         }
@@ -495,6 +502,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
             Mock -ModuleName $telemetryModule -CommandName Add-M365DSCTelemetryEvent -MockWith { }
         }
         Mock -ModuleName _Shared -CommandName New-M365DSCLogEntry -MockWith { }
+        Mock -ModuleName _Shared -CommandName Confirm-ImportedCmdletIsAvailable -MockWith { return $true }
         if ($commandNames -contains 'Get-MSCloudLoginConnectionProfile')
         {
             Mock -ModuleName $moduleName -CommandName Get-MSCloudLoginConnectionProfile -MockWith {

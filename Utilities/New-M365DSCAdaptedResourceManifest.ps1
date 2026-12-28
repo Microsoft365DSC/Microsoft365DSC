@@ -5,7 +5,7 @@
     Generates the DSC v3 adapted resource manifest bundle for the class-based resources.
 
 .DESCRIPTION
-    Writes Modules/Microsoft365DSC/Microsoft365DSC.dsc.manifests.json, one bundle holding an entry
+    Writes Modules/Microsoft365DSC/Microsoft365DSC.dsc.manifests.json, one bundle containing an entry
     per entry of DscResourcesToExport, next to Microsoft365DSC.psd1, so the manifests ship in the
     package. Each entry names the resource Microsoft365DSC/<Name>, points at Microsoft365DSC.psd1,
     requires the Microsoft.Adapter/PowerShell adapter and embeds a JSON schema for the resource
@@ -61,9 +61,8 @@ param
 
 $ErrorActionPreference = 'Stop'
 
-# The first DscResource.Authoring release that maps qualified CLR types, emits $defs and
-# accepts -ModuleManifestPath.
-$minimumToolVersion = [System.Version] '0.2.0'
+# The first DscResource.Authoring release that writes the schema in the shape DSC reads.
+$minimumToolVersion = [System.Version] '0.3.0'
 
 if ([System.String]::IsNullOrEmpty($RepositoryRoot))
 {

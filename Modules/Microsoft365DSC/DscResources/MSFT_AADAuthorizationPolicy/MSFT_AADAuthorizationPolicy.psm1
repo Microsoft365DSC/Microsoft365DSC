@@ -42,7 +42,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $BlockMsolPowershell
 
     [DscProperty()]
-    [System.ComponentModel.Description('The permissions the default user role holds.')]
+    [System.ComponentModel.Description('The permissions the default user role has.')]
     [MSFT_DefaultUserRolePermissions] $DefaultUserRolePermissions
 
     [DscProperty()]
@@ -64,23 +64,23 @@ class AADAuthorizationPolicy : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials for the Microsoft Graph delegated permissions.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -124,6 +124,13 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             $Policy = Get-MgBetaPolicyAuthorizationPolicy -ErrorAction Stop
 
             Write-Verbose -Message 'Found the Entra ID Authorization Policy'
+            $roleIds = $this.GetGuestUserRoleIdTable()
+            $roleName = $roleIds.Keys | Where-Object -FilterScript { $roleIds[$_] -eq $Policy.GuestUserRoleId }
+            if ($null -eq $roleName)
+            {
+                throw "Unexpected value of GuestuserRoleId '$($Policy.GuestUserRoleId)', should be one of $($roleIds.Values -join ',')"
+            }
+
             $result = @{
                 IsSingleInstance                                  = 'Yes'
                 DisplayName                                       = $Policy.DisplayName
@@ -137,7 +144,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
                 DefaultUserRolePermissions                        = $this.GetComplexValue($Policy, 'DefaultUserRolePermissions')
                 EnabledPreviewFeatures                            = $Policy.EnabledPreviewFeatures
                 PermissionGrantPolicyIdsAssignedToDefaultUserRole = $Policy.PermissionGrantPolicyIdsAssignedToDefaultUserRole
-                GuestUserRole                                     = $this.GetGuestUserRoleNameFromId($Policy.GuestUserRoleId)
+                GuestUserRole                                     = $roleName
                 Ensure                                            = 'Present'
             }
 
@@ -184,7 +191,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             {
                 if ($param -eq 'GuestUserRole')
                 {
-                    $updateParameters.Add('GuestUserRoleId', $this.GetGuestUserRoleIdFromName($desiredParam))
+                    $updateParameters.Add('GuestUserRoleId', $this.GetGuestUserRoleIdTable()[$desiredParam])
                 }
                 else
                 {
@@ -212,62 +219,9 @@ class AADAuthorizationPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $currentDSCBlock = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        try
-        {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $params = @{
-                IsSingleInstance = 'Yes'
-            }
-            $Results = $this.GetForExport($Params)
-            if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-                Write-M365DSCHost -Message "    |---[1/1] $($results.DisplayName)" -DeferWrite
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-            }
-
-            return $currentDSCBlock
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'MicrosoftGraph'
     }
 
     hidden [System.Collections.Hashtable] GetGuestUserRoleIdTable()
@@ -277,34 +231,6 @@ class AADAuthorizationPolicy : M365DSCResourceBase
             'Guest'           = '10dae51f-b6af-4016-8d66-8c2a99b929b3'
             'RestrictedGuest' = '2af84b1e-32c8-42b7-82bc-daa82404023b'
         }
-    }
-
-    hidden [System.String] GetGuestUserRoleIdFromName([System.String] $GuestUserRole)
-    {
-        $guestUserRoleIdTable = $this.GetGuestUserRoleIdTable()
-        return $guestUserRoleIdTable.$GuestUserRole
-    }
-
-    hidden [System.String] GetGuestUserRoleNameFromId([System.String] $GuestUserRoleId)
-    {
-        $guestUserRoleIdTable = $this.GetGuestUserRoleIdTable()
-        if (-not $guestUserRoleIdTable.ContainsValue($GuestUserRoleId))
-        {
-            throw "Unexpected value of GuestuserRoleId '$GuestUserRoleId', should be one of $($guestUserRoleIdTable.Values -join ',')"
-        }
-
-        $roleName = $null
-        foreach ($key in $guestUserRoleIdTable.Keys)
-        {
-            if ($guestUserRoleIdTable.$key -eq $GuestUserRoleId)
-            {
-                $roleName = $key
-                Write-Verbose -Message "`tRoleName matching GuestUserRoleId is $roleName"
-                break
-            }
-        }
-        Write-Verbose -Message "return $roleName"
-        return $roleName
     }
 }
 

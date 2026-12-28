@@ -203,7 +203,7 @@ Describe 'Wait-M365DSCIntuneMobileAppPublished' {
 
 Describe 'Get-M365DSCIntuneGroup lookup errors' {
     Context 'When the group does not exist' {
-        It 'Should return nothing for a <Name>' -ForEach @(
+        It 'Shouldn''t return anything for a <Name>' -ForEach @(
             @{ Name = 'Request_ResourceNotFound error'; ErrorId = 'Request_ResourceNotFound'; StatusCode = 0 }
             @{ Name = 'malformed id'; ErrorId = 'Request_BadRequest'; StatusCode = 0 }
             @{ Name = '404 response'; ErrorId = 'HttpError'; StatusCode = 404 }

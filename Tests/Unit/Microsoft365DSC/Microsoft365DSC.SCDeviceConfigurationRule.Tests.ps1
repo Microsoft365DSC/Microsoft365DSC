@@ -44,7 +44,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-DeviceConfigurationRule -MockWith {
             }
 
-            Mock -Command Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                 return @{
                     Id = "33333-33333-33333-33333-33333"
                     DisplayName = 'Communications'

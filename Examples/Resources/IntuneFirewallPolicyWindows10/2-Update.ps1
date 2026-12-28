@@ -31,6 +31,10 @@ Configuration Example
                     dataType                                   = '#microsoft.graph.groupAssignmentTarget'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             Description                                                  = "Baseline Windows Defender Firewall settings for corporate laptops";
             DisplayName                                                  = "Intune Firewall Policy Windows10";

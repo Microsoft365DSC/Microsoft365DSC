@@ -13,7 +13,7 @@
     Specifies the workload of the resource. Defaults to the workload recorded in settings.json.
 
 .PARAMETER Path
-    Specifies the folder holding the MSFT_<ResourceName> resource folder.
+    Specifies the folder containing the MSFT_<ResourceName> resource folder.
     Defaults to the repository's DscResources folder.
 
 .PARAMETER StubFilePath

@@ -459,7 +459,7 @@ namespace Microsoft365DSC.Relations
                 }
             }
 
-            // Otherwise the first mandatory property that can hold a name at all.
+            // Otherwise the first mandatory property that can contain a name at all.
             return properties.FirstOrDefault(p => p.CanHoldKey)?.Name;
         }
 

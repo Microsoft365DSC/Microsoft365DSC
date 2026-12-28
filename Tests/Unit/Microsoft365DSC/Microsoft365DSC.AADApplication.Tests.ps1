@@ -81,9 +81,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return 'Credentials'
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
-            }
-
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
@@ -162,7 +159,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 Mock -CommandName Get-MgBetaApplication -MockWith {
-                    if ($PSBoundParameters.ContainsKey('ApplicationId'))
+                    if ($PesterBoundParameters.ContainsKey('ApplicationId'))
                     {
                         return @{
                             Id          = '11111111-1111-1111-1111-111111111111'
@@ -839,6 +836,71 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the new method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $testParams).Set()
                 Should -Invoke -CommandName 'New-MgBetaApplication' -Exactly 1
+            }
+
+            It 'Should compare the admin consent and warn in the set method' {
+                $Script:roleAssignments = @(@{ AppRoleId = '3' })
+                Mock -CommandName Write-Warning -MockWith {
+                }
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                    return @{
+                        Id                     = '5dcb2237-c61b-4258-9c85-eae2aaeba9d6'
+                        AppId                  = '12345-12345-12345-12345-12345'
+                        DisplayName            = 'App1'
+                        RequiredResourceAccess = @(
+                            @{
+                                ResourceAppId  = 'GraphAppId'
+                                ResourceAccess = @(
+                                    @{ Id = '1'; Type = 'Scope' }
+                                    @{ Id = '2'; Type = 'Scope' }
+                                    @{ Id = '3'; Type = 'Role' }
+                                )
+                            }
+                        )
+                    }
+                }
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    return @(
+                        @{ id = 'AppServicePrincipal'; body = @{ value = @(@{ id = 'AppPrincipalId' }) } }
+                        @{
+                            id   = 'SourceAPI|GraphAppId'
+                            body = @{
+                                value = @(
+                                    @{
+                                        id                        = 'GraphPrincipalId'
+                                        displayName               = 'Microsoft Graph'
+                                        publishedPermissionScopes = @(@{ id = '1'; value = 'User.Read' }, @{ id = '2'; value = 'User.ReadWrite.All' })
+                                        appRoles                  = @(@{ id = '3'; value = 'User.Read.All' })
+                                    }
+                                )
+                            }
+                        }
+                        @{
+                            id   = 'oAuth2grant'
+                            body = @{
+                                value = @(
+                                    @{ consentType = 'AllPrincipals'; resourceId = 'GraphPrincipalId'; scope = 'User.ReadWrite.All' }
+                                    @{ consentType = 'Principal'; resourceId = 'GraphPrincipalId'; scope = 'User.Read' }
+                                    @{ consentType = 'AllPrincipals'; resourceId = 'OtherPrincipalId'; scope = 'User.Read' }
+                                )
+                            }
+                        }
+                        @{ id = 'roleAssignments'; body = @{ value = $Script:roleAssignments } }
+                    )
+                }
+                $params = @{
+                    DisplayName            = 'App1'
+                    RequiredResourceAccess = $testParams.RequiredResourceAccess
+                    Ensure                 = 'Present'
+                    Credential             = $Credential
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Test() | Should -Be $true
+
+                $Script:roleAssignments = @()
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Set()
+                Should -Invoke -CommandName Write-Warning -Exactly 1 -ParameterFilter { $Message -like '*{Microsoft Graph/User.Read.All}*' }
             }
         }
 

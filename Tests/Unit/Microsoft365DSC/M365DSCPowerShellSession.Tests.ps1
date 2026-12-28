@@ -1,8 +1,8 @@
 BeforeAll {
-    $Script:UtilModule = Get-Module -Name 'M365DSCUtil' -All | Select-Object -First 1
-    if ($null -eq $Script:UtilModule)
+    $Script:PowerShellCoreModule = Get-Module -Name 'M365DSCPowerShellCore' -All | Select-Object -First 1
+    if ($null -eq $Script:PowerShellCoreModule)
     {
-        $Script:UtilModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCUtil.psm1" -DisableNameChecking -PassThru
+        $Script:PowerShellCoreModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCPowerShellCore.psm1" -DisableNameChecking -PassThru
     }
 
     $Script:ModuleMgmtModule = Get-Module -Name 'M365DSCModuleMgmt' -All | Select-Object -First 1
@@ -14,8 +14,8 @@ BeforeAll {
 
 Describe 'M365DSCPowerShellSession' {
     It 'Imports the manifest of the Microsoft365DSC instance that creates the relay session' {
-        $manifestPath = & $Script:UtilModule { $script:M365DSCModuleManifestPath }
-        $expectedPath = Join-Path -Path (Split-Path -Path (Split-Path -Path $Script:UtilModule.Path -Parent) -Parent) -ChildPath 'Microsoft365DSC.psd1'
+        $manifestPath = & $Script:PowerShellCoreModule { $script:M365DSCModuleManifestPath }
+        $expectedPath = Join-Path -Path (Split-Path -Path (Split-Path -Path $Script:PowerShellCoreModule.Path -Parent) -Parent) -ChildPath 'Microsoft365DSC.psd1'
 
         $manifestPath | Should -Be $expectedPath
         Test-Path -Path $manifestPath | Should -BeTrue

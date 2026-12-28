@@ -17,6 +17,8 @@ BeforeAll {
     }
 
     $Script:UtilModule = Get-Module -Name 'M365DSCUtil' -All | Select-Object -First 1
+    $Script:ReverseModule = Get-Module -Name 'M365DSCReverse' -All | Select-Object -First 1
+    $Script:PrincipalModule = Get-Module -Name 'M365DSCPrincipalUtil' -All | Select-Object -First 1
 }
 
 Describe 'Get-M365DSCArrayFromProperty' {
@@ -73,8 +75,8 @@ Describe 'Test-M365DSCParameterState drift event' {
     }
 
     It 'queries the LCM state for every drift' -Skip:(-not $IsWindows) {
-        Mock -ModuleName M365DSCUtil -CommandName Test-M365DSCCurrentUserIsAdministrator -MockWith { $true }
-        Mock -ModuleName M365DSCUtil -CommandName Get-DscLocalConfigurationManager -MockWith {
+        Mock -ModuleName M365DSCTelemetryEngine -CommandName Test-M365DSCCurrentUserIsAdministrator -MockWith { $true }
+        Mock -ModuleName M365DSCTelemetryEngine -CommandName Get-DscLocalConfigurationManager -MockWith {
             [PSCustomObject]@{ LCMStateDetail = 'LCM is performing a consistency check.' }
         }
         $desired = @{ Identity = 'Policy'; Description = 'new' }
@@ -91,7 +93,7 @@ Describe 'Test-M365DSCParameterState drift event' {
         {
             ([System.Xml.XmlDocument] $message).M365DSCEvent.ConfigurationDrift.LCMState | Should -Be 'ConsistencyCheck'
         }
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Get-DscLocalConfigurationManager -Exactly -Times 2
+        Should -Invoke -ModuleName M365DSCTelemetryEngine -CommandName Get-DscLocalConfigurationManager -Exactly -Times 2
     }
 
     It 'reports the number of checked parameters in the ResourceTesting telemetry event' {
@@ -166,37 +168,99 @@ Describe 'Write-M365DSCDriftsToEventLog' {
 
 Describe 'Get-M365DSCGroupIdByDisplayName' {
     It 'escapes single quotes for the OData filter' {
-        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith { [PSCustomObject]@{ Id = 'group-id' } }
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith { [PSCustomObject]@{ Id = 'group-id' } }
 
         Get-M365DSCGroupIdByDisplayName -GroupDisplayName "O'Brien Team" | Should -Be 'group-id'
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly -Times 1 -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly -Times 1 -ParameterFilter {
             $Filter -eq "displayName eq 'O''Brien Team'"
         }
     }
 
     It 'returns null and warns when the display name is ambiguous' {
-        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
             [PSCustomObject]@{ Id = 'id-1' }
             [PSCustomObject]@{ Id = 'id-2' }
         }
-        Mock -ModuleName M365DSCUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning
 
         Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Duplicate' | Should -BeNullOrEmpty
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 1
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 1
 
-        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup
         Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Missing' | Should -BeNullOrEmpty
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Write-Warning -Exactly -Times 2
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 2
 
-        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith { throw 'Forbidden' }
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith { throw 'Forbidden' }
         { Get-M365DSCGroupIdByDisplayName -GroupDisplayName 'Group' } | Should -Throw -ExpectedMessage 'Forbidden'
+    }
+}
+
+Describe 'Get-M365DSCPrincipalNameById' {
+    AfterEach {
+        $Global:M365DSCExportInProgress = $false
+        Clear-M365DSCDirectoryNameCache
+    }
+
+    It 'returns the name, warns once for a missing principal and throws when the read fails' {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
+            if ($UserId -eq 'user-id') { return @{ UserPrincipalName = 'john@contoso.com' } }
+            throw 'Request_ResourceNotFound'
+        }
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
+            if ($GroupId -eq 'group-id') { return @{ DisplayName = 'Finance' } }
+            throw 'Request_ResourceNotFound'
+        }
+        $Global:M365DSCExportInProgress = $true
+
+        Get-M365DSCPrincipalNameById -PrincipalId 'user-id' | Should -Be 'john@contoso.com'
+        Get-M365DSCPrincipalNameById -PrincipalId 'group-id' | Should -Be 'Finance'
+        Get-M365DSCUserPrincipalNameById -UserId 'user-id' | Should -Be 'john@contoso.com'
+        Get-M365DSCGroupDisplayNameById -GroupId 'group-id' | Should -Be 'Finance'
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith { return @{ DisplayName = 'App' } }
+        Get-M365DSCPrincipalNameById -PrincipalId 'sp-id' -Type 'ServicePrincipal' | Should -Be 'App'
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 0
+
+        Get-M365DSCPrincipalNameById -PrincipalId 'missing' | Should -BeNullOrEmpty
+        Get-M365DSCPrincipalNameById -PrincipalId 'missing' | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 1
+
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith { throw 'Forbidden' }
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith { throw 'Forbidden' }
+        { Get-M365DSCUserPrincipalNameById -UserId 'other' } | Should -Throw -ExpectedMessage 'Forbidden'
+        { Get-M365DSCGroupDisplayNameById -GroupId 'other' } | Should -Throw -ExpectedMessage 'Forbidden'
+    }
+}
+
+Describe 'Get-M365DSCPrincipalByName' {
+    It 'finds the first type with a match and warns for missing and ambiguous names' {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
+            if ($Filter -eq "displayName eq 'O''Brien Team'") { return @{ Id = 'group-id'; DisplayName = "O'Brien Team" } }
+            if ($Filter -eq "displayName eq 'Duplicate'") { return @(@{ Id = 'id-1' }, @{ Id = 'id-2' }) }
+        }
+
+        $principal = Get-M365DSCPrincipalByName -Name "O'Brien Team"
+        $principal.Id | Should -Be 'group-id'
+        $principal.Type | Should -Be 'Group'
+        $principal.Name | Should -Be "O'Brien Team"
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 0
+
+        Get-M365DSCPrincipalByName -Name 'Duplicate' | Should -BeNullOrEmpty
+        Get-M365DSCPrincipalByName -Name 'Missing' -Type @('User', 'Group', 'ServicePrincipal') | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 2
+
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith { throw 'Forbidden' }
+        { Get-M365DSCPrincipalByName -Name 'john@contoso.com' } | Should -Throw -ExpectedMessage 'Forbidden'
     }
 }
 
 Describe 'Update-M365DSCAuthenticationTargets' {
     It 'passes the user principal name and group display name unescaped to the lookups' {
-        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCUserIdByPrincipalName -MockWith { 'user-id' }
-        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -MockWith { 'group-id' }
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-M365DSCUserIdByPrincipalName -MockWith { 'user-id' }
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-M365DSCGroupIdByDisplayName -MockWith { 'group-id' }
         $userTarget = [PSCustomObject]@{ Id = "o'brien@contoso.com"; TargetType = 'User' }
         $groupTarget = [PSCustomObject]@{ Id = "O'Brien Team"; TargetType = 'Group' }
 
@@ -204,14 +268,14 @@ Describe 'Update-M365DSCAuthenticationTargets' {
 
         $userTarget.Id | Should -Be 'user-id'
         $groupTarget.Id | Should -Be 'group-id'
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Get-M365DSCUserIdByPrincipalName -Exactly -Times 1 -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-M365DSCUserIdByPrincipalName -Exactly -Times 1 -ParameterFilter {
             $UserPrincipalName -eq "o'brien@contoso.com"
         }
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -Exactly -Times 1 -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-M365DSCGroupIdByDisplayName -Exactly -Times 1 -ParameterFilter {
             $GroupDisplayName -eq "O'Brien Team"
         }
 
-        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
             if ($GroupDisplayName -eq 'Existing') { 'group-id' }
         }
         $settings = @{ IncludeTargets = @(@{ Id = 'Missing'; TargetType = 'group' }, @{ Id = 'Existing'; TargetType = 'group' }) }
@@ -232,16 +296,16 @@ Describe 'Assert-M365DSCBlueprint' {
 
     BeforeEach {
         $Script:ParsedContent = @()
-        Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies
-        Mock -ModuleName M365DSCUtil -CommandName Add-M365DSCTelemetryEvent
-        Mock -ModuleName M365DSCUtil -CommandName Write-Host
-        Mock -ModuleName M365DSCUtil -CommandName Invoke-WebRequest -MockWith { throw 'not a url' }
-        Mock -ModuleName M365DSCUtil -CommandName ConvertTo-DSCObject -MockWith {
+        Mock -ModuleName M365DSCReport -CommandName Confirm-M365DSCDependencies
+        Mock -ModuleName M365DSCReport -CommandName Add-M365DSCTelemetryEvent
+        Mock -ModuleName M365DSCReport -CommandName Write-Host
+        Mock -ModuleName M365DSCReport -CommandName Invoke-WebRequest -MockWith { throw 'not a url' }
+        Mock -ModuleName M365DSCReport -CommandName ConvertTo-DSCObject -MockWith {
             $Script:ParsedContent += $Content
             @{ ResourceName = 'AADGroup'; ResourceInstanceName = 'Group' }
         }
-        Mock -ModuleName M365DSCUtil -CommandName Export-M365DSCConfiguration
-        Mock -ModuleName M365DSCUtil -CommandName New-M365DSCDeltaReport
+        Mock -ModuleName M365DSCReport -CommandName Export-M365DSCConfiguration
+        Mock -ModuleName M365DSCReport -CommandName New-M365DSCDeltaReport
     }
 
     It 'strips the module version from a blueprint' {
@@ -250,19 +314,19 @@ Describe 'Assert-M365DSCBlueprint' {
         $Script:ParsedContent.Count | Should -Be 1
         $Script:ParsedContent[0] | Should -Not -Match '-ModuleVersion'
         $Script:ParsedContent[0] | Should -Match "Import-DscResource -ModuleName 'Microsoft365DSC'`n"
-        Should -Invoke -ModuleName M365DSCUtil -CommandName New-M365DSCDeltaReport -Exactly -Times 1
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Export-M365DSCConfiguration -Exactly -Times 1 -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCReport -CommandName New-M365DSCDeltaReport -Exactly -Times 1
+        Should -Invoke -ModuleName M365DSCReport -CommandName Export-M365DSCConfiguration -Exactly -Times 1 -ParameterFilter {
             -not $PesterBoundParameters.ContainsKey('Credential') -and -not $PesterBoundParameters.ContainsKey('TenantId') -and -not $PesterBoundParameters.ContainsKey('ApplicationSecret') -and
             (Split-Path -Path $Path -Leaf) -like 'M365DSCBlueprint_*'
         }
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Add-M365DSCTelemetryEvent -Exactly -Times 1 -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCReport -CommandName Add-M365DSCTelemetryEvent -Exactly -Times 1 -ParameterFilter {
             $Data['BluePrintSource'] -eq 'File' -and -not $Data.ContainsKey('BluePrint')
         }
 
         $secret = [System.Management.Automation.PSCredential]::new('app', (ConvertTo-SecureString -String 'secret-value' -AsPlainText -Force))
         Assert-M365DSCBlueprint -BluePrintUrl $Script:BlueprintPath -OutputReportPath (Join-Path $TestDrive 'report.html') `
             -ApplicationId 'app-id' -TenantId 'contoso.onmicrosoft.com' -ApplicationSecret $secret
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Export-M365DSCConfiguration -Exactly -Times 1 -ParameterFilter {
+        Should -Invoke -ModuleName M365DSCReport -CommandName Export-M365DSCConfiguration -Exactly -Times 1 -ParameterFilter {
             $ApplicationSecret -eq 'secret-value' -and $TenantId -eq 'contoso.onmicrosoft.com' -and -not $PesterBoundParameters.ContainsKey('Credential')
         }
     }
@@ -278,9 +342,9 @@ Describe 'Assert-M365DSCBlueprint' {
         }
 
         $iterations | Should -Be 2
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Export-M365DSCConfiguration -Exactly -Times 0
+        Should -Invoke -ModuleName M365DSCReport -CommandName Export-M365DSCConfiguration -Exactly -Times 0
 
-        Mock -ModuleName M365DSCUtil -CommandName ConvertTo-DSCObject -MockWith { @() }
+        Mock -ModuleName M365DSCReport -CommandName ConvertTo-DSCObject -MockWith { @() }
         { Assert-M365DSCBlueprint -BluePrintUrl $Script:BlueprintPath -OutputReportPath (Join-Path $TestDrive 'report.html') } |
             Should -Throw '*contains no resources*'
         @(Get-ChildItem -Path $env:TEMP -Filter 'TempBlueprint_*.M365' -ErrorAction SilentlyContinue).Count | Should -Be $before
@@ -331,7 +395,7 @@ Describe 'Get-TeamByName' {
 
 Describe 'Get-M365DSCConfigurationConflict' {
     BeforeAll {
-        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCResourceDefinition -ParameterFilter { $ResourceName -eq 'TestResource' } -MockWith {
+        Mock -ModuleName M365DSCReverse -CommandName Get-M365DSCResourceDefinition -ParameterFilter { $ResourceName -eq 'TestResource' } -MockWith {
             return [PSCustomObject] @{
                 Name       = 'TestResource'
                 Properties = @(
@@ -341,13 +405,13 @@ Describe 'Get-M365DSCConfigurationConflict' {
                 )
             }
         }
-        Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCResourceDefinition -ParameterFilter { $ResourceName -eq 'UnknownResource' } -MockWith {
+        Mock -ModuleName M365DSCReverse -CommandName Get-M365DSCResourceDefinition -ParameterFilter { $ResourceName -eq 'UnknownResource' } -MockWith {
             return $null
         }
     }
 
     It 'Reports key collisions that differ only in case or in Required properties' {
-        Mock -ModuleName M365DSCUtil -CommandName ConvertTo-DSCObject -MockWith {
+        Mock -ModuleName M365DSCReverse -CommandName ConvertTo-DSCObject -MockWith {
             return @(
                 @{ ResourceName = 'TestResource'; ResourceInstanceName = 'First'; Identity = 'Contoso'; DisplayName = 'One' },
                 @{ ResourceName = 'TestResource'; ResourceInstanceName = 'Second'; Identity = 'contoso'; DisplayName = 'Two' },
@@ -355,7 +419,7 @@ Describe 'Get-M365DSCConfigurationConflict' {
             )
         }
 
-        [Array]$results = & $Script:UtilModule { Get-M365DSCConfigurationConflict -ConfigurationContent 'content' }
+        [Array]$results = & $Script:ReverseModule { Get-M365DSCConfigurationConflict -ConfigurationContent 'content' }
 
         $results.Count | Should -Be 1
         $results[0].InstanceName | Should -Be 'Second'
@@ -365,14 +429,14 @@ Describe 'Get-M365DSCConfigurationConflict' {
     }
 
     It 'Skips resources without a definition' {
-        Mock -ModuleName M365DSCUtil -CommandName ConvertTo-DSCObject -MockWith {
+        Mock -ModuleName M365DSCReverse -CommandName ConvertTo-DSCObject -MockWith {
             return @(
                 @{ ResourceName = 'UnknownResource'; ResourceInstanceName = 'First'; Name = 'A' },
                 @{ ResourceName = 'UnknownResource'; ResourceInstanceName = 'Second'; Name = 'B' }
             )
         }
 
-        [Array]$results = & $Script:UtilModule { Get-M365DSCConfigurationConflict -ConfigurationContent 'content' }
+        [Array]$results = & $Script:ReverseModule { Get-M365DSCConfigurationConflict -ConfigurationContent 'content' }
 
         $results.Count | Should -Be 0
     }
@@ -380,46 +444,46 @@ Describe 'Get-M365DSCConfigurationConflict' {
 
 Describe 'Directory name cache' {
     BeforeAll {
-        Mock -ModuleName M365DSCUtil -CommandName Get-MgGroup -MockWith {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
             return [PSCustomObject] @{ DisplayName = 'Group Name' }
         }
-        Mock -ModuleName M365DSCUtil -CommandName Get-MgUser -MockWith {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
             return [PSCustomObject] @{ UserPrincipalName = 'user@contoso.com' }
         }
     }
 
     BeforeEach {
         $Script:PreviousExportFlag = $Global:M365DSCExportInProgress
-        & $Script:UtilModule { Clear-M365DSCDirectoryNameCache }
+        & $Script:PrincipalModule { Clear-M365DSCDirectoryNameCache }
     }
 
     AfterEach {
         $Global:M365DSCExportInProgress = $Script:PreviousExportFlag
-        & $Script:UtilModule { Clear-M365DSCDirectoryNameCache }
+        & $Script:PrincipalModule { Clear-M365DSCDirectoryNameCache }
     }
 
     It 'Resolves each id once during an export until the cache is cleared' {
         $Global:M365DSCExportInProgress = $true
 
-        & $Script:UtilModule { Get-M365DSCGroupDisplayNameById -GroupId 'aaaa' } | Should -Be 'Group Name'
-        & $Script:UtilModule { Get-M365DSCGroupDisplayNameById -GroupId 'AAAA' } | Should -Be 'Group Name'
-        & $Script:UtilModule { Get-M365DSCUserPrincipalNameById -UserId 'bbbb' } | Should -Be 'user@contoso.com'
-        & $Script:UtilModule { Get-M365DSCUserPrincipalNameById -UserId 'bbbb' } | Should -Be 'user@contoso.com'
+        & $Script:PrincipalModule { Get-M365DSCGroupDisplayNameById -GroupId 'aaaa' } | Should -Be 'Group Name'
+        & $Script:PrincipalModule { Get-M365DSCGroupDisplayNameById -GroupId 'AAAA' } | Should -Be 'Group Name'
+        & $Script:PrincipalModule { Get-M365DSCUserPrincipalNameById -UserId 'bbbb' } | Should -Be 'user@contoso.com'
+        & $Script:PrincipalModule { Get-M365DSCUserPrincipalNameById -UserId 'bbbb' } | Should -Be 'user@contoso.com'
 
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly -Times 1 -Scope It
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgUser -Exactly -Times 1 -Scope It
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly -Times 1 -Scope It
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -Exactly -Times 1 -Scope It
 
-        & $Script:UtilModule { Clear-M365DSCDirectoryNameCache }
-        & $Script:UtilModule { Get-M365DSCGroupDisplayNameById -GroupId 'aaaa' } | Should -Be 'Group Name'
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly -Times 2 -Scope It
+        & $Script:PrincipalModule { Clear-M365DSCDirectoryNameCache }
+        & $Script:PrincipalModule { Get-M365DSCGroupDisplayNameById -GroupId 'aaaa' } | Should -Be 'Group Name'
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly -Times 2 -Scope It
     }
 
     It 'Does not cache outside of an export' {
         $Global:M365DSCExportInProgress = $false
 
-        & $Script:UtilModule { Get-M365DSCGroupDisplayNameById -GroupId 'aaaa' } | Should -Be 'Group Name'
-        & $Script:UtilModule { Get-M365DSCGroupDisplayNameById -GroupId 'aaaa' } | Should -Be 'Group Name'
+        & $Script:PrincipalModule { Get-M365DSCGroupDisplayNameById -GroupId 'aaaa' } | Should -Be 'Group Name'
+        & $Script:PrincipalModule { Get-M365DSCGroupDisplayNameById -GroupId 'aaaa' } | Should -Be 'Group Name'
 
-        Should -Invoke -ModuleName M365DSCUtil -CommandName Get-MgGroup -Exactly -Times 2 -Scope It
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly -Times 2 -Scope It
     }
 }

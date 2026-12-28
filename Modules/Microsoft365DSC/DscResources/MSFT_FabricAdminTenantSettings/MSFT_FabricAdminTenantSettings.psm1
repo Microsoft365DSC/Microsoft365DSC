@@ -713,19 +713,179 @@ class FabricAdminTenantSettings : M365DSCResourceBase
     [MSFT_FabricTenantSetting] $WorkspaceCmk
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Microsoft Entra single sign-on for virtual network (VNet) data gateway')]
+    [MSFT_FabricTenantSetting] $AADSSOForVnetGateway
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable sending observability data from Fabric agents to Agent 365')]
+    [MSFT_FabricTenantSetting] $AllowA365Observability
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow public-facing Fabric apps (preview)')]
+    [MSFT_FabricTenantSetting] $AllowAnonymousAccessForStaticHostedFabricApps
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow monitoring data collection')]
+    [MSFT_FabricTenantSetting] $AllowMonitoringDataCollection
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users with read or write permission can download data from notebooks')]
+    [MSFT_FabricTenantSetting] $AllowNotebookDataExport
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Insights for operations agents (preview)')]
+    [MSFT_FabricTenantSetting] $AllowOperatorInsightsTenantSwitch
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Data sent to OpenAI as a Microsoft Subprocessor can be processed outside your capacity''s geographic region, compliance boundary, or national cloud instance')]
+    [MSFT_FabricTenantSetting] $AllowSendOpenAISubprocessorDataToOtherRegions
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can upgrade to a Planner persona')]
+    [MSFT_FabricTenantSetting] $AllowUpgradeToPlannerPersona
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can upgrade to a Stakeholder persona')]
+    [MSFT_FabricTenantSetting] $AllowUpgradeToStakeholderPersona
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow data processing outside geographic region for Azure AI services')]
+    [MSFT_FabricTenantSetting] $AllowUserDataProcessedByAiServicesOutOfGeo
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Fabric data agents can also send user-level usage data for observability in Application Insights')]
+    [MSFT_FabricTenantSetting] $ApplicationInsightsTracesWithUserContent
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Share Subscription Item (preview)')]
+    [MSFT_FabricTenantSetting] $ArtifactConsumerIQSharePreview
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can create deployment plan (preview) items')]
+    [MSFT_FabricTenantSetting] $ArtifactDeploymentPlanPreview
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Share Item (preview)')]
+    [MSFT_FabricTenantSetting] $ArtifactIQSharePreview
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can access Microsoft Copilot in Power BI and Microsoft Fabric')]
+    [MSFT_FabricTenantSetting] $CatalystTenantAdminSwitch
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Fabric item recovery')]
+    [MSFT_FabricTenantSetting] $ConfigureArtifactRetentionPeriod
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Define maximum number of Fabric identities in a tenant')]
+    [MSFT_FabricTenantSetting] $ConfigureFabricIdentityTenantLimit
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can set up Database Agent (preview)')]
+    [MSFT_FabricTenantSetting] $DatabaseAgentTenant
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can access the Database hub')]
+    [MSFT_FabricTenantSetting] $DatabaseHubTenant
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Denodo SSO')]
+    [MSFT_FabricTenantSetting] $DenodoForPowerBISSO
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable anonymous data access for Fabric Apps (Preview)')]
+    [MSFT_FabricTenantSetting] $EnableAnonymousDataAccessForFabricApps
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Store new Plan items in OneLake')]
+    [MSFT_FabricTenantSetting] $EnableOneLakeStorage
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can use Copilot, AI Agents and other AI experiences powered by OpenAI as a Microsoft Subprocessor')]
+    [MSFT_FabricTenantSetting] $EnableOpenAISubprocessor
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Show Oversubscription Warning')]
+    [MSFT_FabricTenantSetting] $EnableOverConsumptionWarning
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enforce a strict content security policy for static-hosted Fabric Apps (preview)')]
+    [MSFT_FabricTenantSetting] $EnforceStrictCspForStaticHostedFabricApps
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Event Schema Sets in Real-Time Hub (preview)')]
+    [MSFT_FabricTenantSetting] $EventDefinitionTenantSwitch
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can create Fabric managed identities (preview)')]
+    [MSFT_FabricTenantSetting] $FabricManagedIdentityTenantSetting
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Require authorized embedding for Fabric apps (preview)')]
+    [MSFT_FabricTenantSetting] $ForceEmbeddedOnlyForStaticHostedFabricApps
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Receive In-product notifications for service outages or incidents')]
+    [MSFT_FabricTenantSetting] $InProductOutageNotification
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can share Power BI visuals as Loop components (preview)')]
+    [MSFT_FabricTenantSetting] $LoopIntegration
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can use Power BI Desktop for Apps (preview)')]
+    [MSFT_FabricTenantSetting] $LyraDesktopTenantSwitch
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Fabric data agents can send operational metadata for observability in Microsoft Foundry')]
+    [MSFT_FabricTenantSetting] $MicrosoftFoundryTelemetry
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can create Monitoring items (preview)')]
+    [MSFT_FabricTenantSetting] $MonitoringTenant
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can find objects in search')]
+    [MSFT_FabricTenantSetting] $OneLakeCatalogSubItemDiscovery
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Oracle SSO')]
+    [MSFT_FabricTenantSetting] $OracleSSO
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Policies (preview)')]
+    [MSFT_FabricTenantSetting] $PolicySetTenantSwitch
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can set up Power BI notifications using Power Automate')]
+    [MSFT_FabricTenantSetting] $PowerAutomateIntegrationModal
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allow Real-Time Dashboards to include embedded app visuals')]
+    [MSFT_FabricTenantSetting] $RealTimeDashboardEmbeddedApp
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Enable Starburst SSO')]
+    [MSFT_FabricTenantSetting] $StarburstAadSSO
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Users can connect to data sources by using Apache Arrow database connectivity (ADBC)')]
+    [MSFT_FabricTenantSetting] $UseAdbcByDefault
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -777,7 +937,7 @@ class FabricAdminTenantSettings : M365DSCResourceBase
             else
             {
                 $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Fabric').HostUrl + '/v1/admin/tenantsettings'
-                $instance = Invoke-M365DSCFabricWebRequest -Uri $uri -Method 'GET'
+                $instance = Invoke-M365DSCRestRequest -Workload 'Fabric' -Uri $uri -Method 'GET'
             }
             if ($null -eq $instance)
             {
@@ -788,190 +948,230 @@ class FabricAdminTenantSettings : M365DSCResourceBase
             Write-Verbose -Message 'Found the Fabric Admin Tenant Settings'
             $results = @{
                 IsSingleInstance                                                      = 'Yes'
-                AADSSOForGateway                                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AADSSOForGateway' }))
-                AdminApisIncludeDetailedMetadata                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AdminApisIncludeDetailedMetadata' }))
-                AdminApisIncludeExpressions                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AdminApisIncludeExpressions' }))
-                AdminCustomDisclaimer                                                 = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AdminCustomDisclaimer' }))
-                AISkillArtifactTenantSwitch                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AISkillArtifactTenantSwitch' }))
-                AllowAccessOverPrivateLinks                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowAccessOverPrivateLinks' }))
-                AllowCVAuthenticationTenant                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowCVAuthenticationTenant' }))
-                AllowCVLocalStorageV2Tenant                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowCVLocalStorageV2Tenant' }))
-                AllowCVToExportDataToFileTenant                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowCVToExportDataToFileTenant' }))
-                AllowEndorsementMasterDataSwitch                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowEndorsementMasterDataSwitch' }))
-                AllowExternalDataSharingReceiverSwitch                                = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowExternalDataSharingReceiverSwitch' }))
-                AllowExternalDataSharingSwitch                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowExternalDataSharingSwitch' }))
-                AllowFreeTrial                                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowFreeTrial' }))
-                AllowGetOneLakeUDK                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowGetOneLakeUDK' }))
-                AllowGuestLookup                                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowGuestLookup' }))
-                AllowGuestUserToAccessSharedContent                                   = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowGuestUserToAccessSharedContent' }))
+                AADSSOForGateway                                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AADSSOForGateway' }))
+                AdminApisIncludeDetailedMetadata                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AdminApisIncludeDetailedMetadata' }))
+                AdminApisIncludeExpressions                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AdminApisIncludeExpressions' }))
+                AdminCustomDisclaimer                                                 = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AdminCustomDisclaimer' }))
+                AISkillArtifactTenantSwitch                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AISkillArtifactTenantSwitch' }))
+                AllowAccessOverPrivateLinks                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowAccessOverPrivateLinks' }))
+                AllowCVAuthenticationTenant                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowCVAuthenticationTenant' }))
+                AllowCVLocalStorageV2Tenant                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowCVLocalStorageV2Tenant' }))
+                AllowCVToExportDataToFileTenant                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowCVToExportDataToFileTenant' }))
+                AllowEndorsementMasterDataSwitch                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowEndorsementMasterDataSwitch' }))
+                AllowExternalDataSharingReceiverSwitch                                = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowExternalDataSharingReceiverSwitch' }))
+                AllowExternalDataSharingSwitch                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowExternalDataSharingSwitch' }))
+                AllowFreeTrial                                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowFreeTrial' }))
+                AllowGetOneLakeUDK                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowGetOneLakeUDK' }))
+                AllowGuestLookup                                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowGuestLookup' }))
+                AllowGuestUserToAccessSharedContent                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowGuestUserToAccessSharedContent' }))
                 # DEPRECATED
-                #AllowMountDfCreation                                                  = Get-M365DSCFabricTenantSettingObject -Setting ($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowMountDfCreation' })
-                AllowOneLakeUDK                                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowOneLakeUDK' }))
-                AllowPowerBIASDQOnTenant                                              = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowPowerBIASDQOnTenant' }))
-                AllowSendAOAIDataToOtherRegions                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowSendAOAIDataToOtherRegions' }))
-                AllowSendNLToDaxDataToOtherRegions                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowSendNLToDaxDataToOtherRegions' }))
-                AllowServicePrincipalsCreateAndUseProfiles                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowServicePrincipalsCreateAndUseProfiles' }))
-                AllowServicePrincipalsUseReadAdminAPIs                                = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowServicePrincipalsUseReadAdminAPIs' }))
-                AppPush                                                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AppPush' }))
-                ArtifactOrgAppPreview                                                 = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ArtifactOrgAppPreview' }))
-                ArtifactSearchTenant                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ArtifactSearchTenant' }))
-                ASCollectQueryTextTelemetryTenantSwitch                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ASCollectQueryTextTelemetryTenantSwitch' }))
-                ASShareableCloudConnectionBindingSecurityModeTenant                   = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ASShareableCloudConnectionBindingSecurityModeTenant' }))
-                ASWritethruContinuousExportTenantSwitch                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ASWritethruContinuousExportTenantSwitch' }))
-                ASWritethruTenantSwitch                                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ASWritethruTenantSwitch' }))
-                AutoInstallPowerBIAppInTeamsTenant                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AutoInstallPowerBIAppInTeamsTenant' }))
-                AutomatedInsightsEntryPoints                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AutomatedInsightsEntryPoints' }))
-                AutomatedInsightsTenant                                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AutomatedInsightsTenant' }))
+                #AllowMountDfCreation                                                  = Get-M365DSCFabricTenantSettingObject -Setting ($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowMountDfCreation' })
+                AllowOneLakeUDK                                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowOneLakeUDK' }))
+                AllowPowerBIASDQOnTenant                                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowPowerBIASDQOnTenant' }))
+                AllowSendAOAIDataToOtherRegions                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowSendAOAIDataToOtherRegions' }))
+                AllowSendNLToDaxDataToOtherRegions                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowSendNLToDaxDataToOtherRegions' }))
+                AllowServicePrincipalsCreateAndUseProfiles                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowServicePrincipalsCreateAndUseProfiles' }))
+                AllowServicePrincipalsUseReadAdminAPIs                                = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowServicePrincipalsUseReadAdminAPIs' }))
+                AppPush                                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AppPush' }))
+                ArtifactOrgAppPreview                                                 = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactOrgAppPreview' }))
+                ArtifactSearchTenant                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactSearchTenant' }))
+                ASCollectQueryTextTelemetryTenantSwitch                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ASCollectQueryTextTelemetryTenantSwitch' }))
+                ASShareableCloudConnectionBindingSecurityModeTenant                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ASShareableCloudConnectionBindingSecurityModeTenant' }))
+                ASWritethruContinuousExportTenantSwitch                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ASWritethruContinuousExportTenantSwitch' }))
+                ASWritethruTenantSwitch                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ASWritethruTenantSwitch' }))
+                AutoInstallPowerBIAppInTeamsTenant                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AutoInstallPowerBIAppInTeamsTenant' }))
+                AutomatedInsightsEntryPoints                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AutomatedInsightsEntryPoints' }))
+                AutomatedInsightsTenant                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AutomatedInsightsTenant' }))
                 # DEPRECATED
-                #AzureMap                                                              = Get-M365DSCFabricTenantSettingObject -Setting ($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AzureMap' })
-                BingMap                                                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'BingMap' }))
-                BlockAccessFromPublicNetworks                                         = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'BlockAccessFromPublicNetworks' }))
-                BlockAutoDiscoverAndPackageRefresh                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'BlockAutoDiscoverAndPackageRefresh' }))
-                BlockProtectedLabelSharingToEntireOrg                                 = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'BlockProtectedLabelSharingToEntireOrg' }))
-                BlockResourceKeyAuthentication                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'BlockResourceKeyAuthentication' }))
-                CDSAManagement                                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'CDSAManagement' }))
-                CertifiedCustomVisualsTenant                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'CertifiedCustomVisualsTenant' }))
-                CertifyDatasets                                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'CertifyDatasets' }))
-                ConfigureFolderRetentionPeriod                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ConfigureFolderRetentionPeriod' }))
-                CreateAppWorkspaces                                                   = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'CreateAppWorkspaces' }))
-                CustomVisualsTenant                                                   = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'CustomVisualsTenant' }))
-                DatamartTenant                                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DatamartTenant' }))
-                DatasetExecuteQueries                                                 = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DatasetExecuteQueries' }))
-                DevelopServiceApps                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DevelopServiceApps' }))
-                DiscoverDatasetsConsumption                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DiscoverDatasetsConsumption' }))
-                DiscoverDatasetsSettingsCertified                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DiscoverDatasetsSettingsCertified' }))
-                DiscoverDatasetsSettingsPromoted                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DiscoverDatasetsSettingsPromoted' }))
-                DremioSSO                                                             = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DremioSSO' }))
-                EimInformationProtectionDataSourceInheritanceSetting                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionDataSourceInheritanceSetting' }))
-                EimInformationProtectionDownstreamInheritanceSetting                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionDownstreamInheritanceSetting' }))
-                EimInformationProtectionEdit                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionEdit' }))
+                #AzureMap                                                              = Get-M365DSCFabricTenantSettingObject -Setting ($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AzureMap' })
+                BingMap                                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'BingMap' }))
+                BlockAccessFromPublicNetworks                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'BlockAccessFromPublicNetworks' }))
+                BlockAutoDiscoverAndPackageRefresh                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'BlockAutoDiscoverAndPackageRefresh' }))
+                BlockProtectedLabelSharingToEntireOrg                                 = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'BlockProtectedLabelSharingToEntireOrg' }))
+                BlockResourceKeyAuthentication                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'BlockResourceKeyAuthentication' }))
+                CDSAManagement                                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'CDSAManagement' }))
+                CertifiedCustomVisualsTenant                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'CertifiedCustomVisualsTenant' }))
+                CertifyDatasets                                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'CertifyDatasets' }))
+                ConfigureFolderRetentionPeriod                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ConfigureFolderRetentionPeriod' }))
+                CreateAppWorkspaces                                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'CreateAppWorkspaces' }))
+                CustomVisualsTenant                                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'CustomVisualsTenant' }))
+                DatamartTenant                                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DatamartTenant' }))
+                DatasetExecuteQueries                                                 = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DatasetExecuteQueries' }))
+                DevelopServiceApps                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DevelopServiceApps' }))
+                DiscoverDatasetsConsumption                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DiscoverDatasetsConsumption' }))
+                DiscoverDatasetsSettingsCertified                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DiscoverDatasetsSettingsCertified' }))
+                DiscoverDatasetsSettingsPromoted                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DiscoverDatasetsSettingsPromoted' }))
+                DremioSSO                                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DremioSSO' }))
+                EimInformationProtectionDataSourceInheritanceSetting                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionDataSourceInheritanceSetting' }))
+                EimInformationProtectionDownstreamInheritanceSetting                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionDownstreamInheritanceSetting' }))
+                EimInformationProtectionEdit                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionEdit' }))
                 # DEPRECATED
-                #EimInformationProtectionLessElevated                                  = Get-M365DSCFabricTenantSettingObject -Setting ($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionLessElevated' })
-                EimInformationProtectionWorkspaceAdminsOverrideAutomaticLabelsSetting = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionWorkspaceAdminsOverrideAutomaticLabelsSetting' }))
-                ElevatedGuestsTenant                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ElevatedGuestsTenant' }))
-                EmailSecurityGroupsOnOutage                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EmailSecurityGroupsOnOutage' }))
-                EmailSubscriptionsToB2BUsers                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EmailSubscriptionsToB2BUsers' }))
-                EmailSubscriptionsToExternalUsers                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EmailSubscriptionsToExternalUsers' }))
-                EmailSubscriptionTenant                                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EmailSubscriptionTenant' }))
-                Embedding                                                             = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'Embedding' }))
-                EnableAOAI                                                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EnableAOAI' }))
-                EnableDatasetInPlaceSharing                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EnableDatasetInPlaceSharing' }))
-                EnableExcelYellowIntegration                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EnableExcelYellowIntegration' }))
+                #EimInformationProtectionLessElevated                                  = Get-M365DSCFabricTenantSettingObject -Setting ($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionLessElevated' })
+                EimInformationProtectionWorkspaceAdminsOverrideAutomaticLabelsSetting = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionWorkspaceAdminsOverrideAutomaticLabelsSetting' }))
+                ElevatedGuestsTenant                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ElevatedGuestsTenant' }))
+                EmailSecurityGroupsOnOutage                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EmailSecurityGroupsOnOutage' }))
+                EmailSubscriptionsToB2BUsers                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EmailSubscriptionsToB2BUsers' }))
+                EmailSubscriptionsToExternalUsers                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EmailSubscriptionsToExternalUsers' }))
+                EmailSubscriptionTenant                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EmailSubscriptionTenant' }))
+                Embedding                                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'Embedding' }))
+                EnableAOAI                                                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableAOAI' }))
+                EnableDatasetInPlaceSharing                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableDatasetInPlaceSharing' }))
+                EnableExcelYellowIntegration                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableExcelYellowIntegration' }))
                 # DEPRECATED
-                #EnableFabricAirflow                                                   = Get-M365DSCFabricTenantSettingObject -Setting ($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EnableFabricAirflow' })
-                EnableNLToDax                                                         = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EnableNLToDax' }))
-                EnableReassignDataDomainSwitch                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EnableReassignDataDomainSwitch' }))
-                EsriVisual                                                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EsriVisual' }))
-                ExpFlightingTenant                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExpFlightingTenant' }))
-                ExportReport                                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportReport' }))
-                ExportToCsv                                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportToCsv' }))
-                ExportToExcelSetting                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportToExcelSetting' }))
-                ExportToImage                                                         = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportToImage' }))
-                ExportToMHTML                                                         = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportToMHTML' }))
-                ExportToPowerPoint                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportToPowerPoint' }))
-                ExportToWord                                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportToWord' }))
-                ExportToXML                                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportToXML' }))
-                ExportVisualImageTenant                                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExportVisualImageTenant' }))
-                ExternalDatasetSharingTenant                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExternalDatasetSharingTenant' }))
-                ExternalSharingV2                                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ExternalSharingV2' }))
-                FabricAddPartnerWorkload                                              = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'FabricAddPartnerWorkload' }))
-                FabricFeedbackTenantSwitch                                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'FabricFeedbackTenantSwitch' }))
-                FabricGAWorkloads                                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'FabricGAWorkloads' }))
-                FabricThirdPartyWorkloads                                             = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'FabricThirdPartyWorkloads' }))
-                GitHubTenantSettings                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'GitHubTenantSettings' }))
-                GitIntegrationCrossGeoTenantSwitch                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'GitIntegrationCrossGeoTenantSwitch' }))
-                GitIntegrationSensitivityLabelsTenantSwitch                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'GitIntegrationSensitivityLabelsTenantSwitch' }))
-                GitIntegrationTenantSwitch                                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'GitIntegrationTenantSwitch' }))
-                GoogleBigQuerySSO                                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'GoogleBigQuerySSO' }))
+                #EnableFabricAirflow                                                   = Get-M365DSCFabricTenantSettingObject -Setting ($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableFabricAirflow' })
+                EnableNLToDax                                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableNLToDax' }))
+                EnableReassignDataDomainSwitch                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableReassignDataDomainSwitch' }))
+                EsriVisual                                                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EsriVisual' }))
+                ExpFlightingTenant                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExpFlightingTenant' }))
+                ExportReport                                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportReport' }))
+                ExportToCsv                                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportToCsv' }))
+                ExportToExcelSetting                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportToExcelSetting' }))
+                ExportToImage                                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportToImage' }))
+                ExportToMHTML                                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportToMHTML' }))
+                ExportToPowerPoint                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportToPowerPoint' }))
+                ExportToWord                                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportToWord' }))
+                ExportToXML                                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportToXML' }))
+                ExportVisualImageTenant                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExportVisualImageTenant' }))
+                ExternalDatasetSharingTenant                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExternalDatasetSharingTenant' }))
+                ExternalSharingV2                                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ExternalSharingV2' }))
+                FabricAddPartnerWorkload                                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'FabricAddPartnerWorkload' }))
+                FabricFeedbackTenantSwitch                                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'FabricFeedbackTenantSwitch' }))
+                FabricGAWorkloads                                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'FabricGAWorkloads' }))
+                FabricThirdPartyWorkloads                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'FabricThirdPartyWorkloads' }))
+                GitHubTenantSettings                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'GitHubTenantSettings' }))
+                GitIntegrationCrossGeoTenantSwitch                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'GitIntegrationCrossGeoTenantSwitch' }))
+                GitIntegrationSensitivityLabelsTenantSwitch                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'GitIntegrationSensitivityLabelsTenantSwitch' }))
+                GitIntegrationTenantSwitch                                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'GitIntegrationTenantSwitch' }))
+                GoogleBigQuerySSO                                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'GoogleBigQuerySSO' }))
                 # DEPRECATED
-                #GraphQLTenant                                                         = Get-M365DSCFabricTenantSettingObject -Setting ($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'GraphQLTenant' })
-                HealthcareSolutionsTenantSwitch                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'HealthcareSolutionsTenantSwitch' }))
-                InstallNonvalidatedTemplateApps                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'InstallNonvalidatedTemplateApps' }))
-                InstallServiceApps                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'InstallServiceApps' }))
-                KustoDashboardTenantSwitch                                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'KustoDashboardTenantSwitch' }))
-                LiveConnection                                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'LiveConnection' }))
-                LogAnalyticsAttachForWorkspaceAdmins                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'LogAnalyticsAttachForWorkspaceAdmins' }))
-                M365DataSharing                                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'M365DataSharing' }))
-                Mirroring                                                             = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'Mirroring' }))
-                ODSPRefreshEnforcementTenantAllowAutomaticUpdate                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ODSPRefreshEnforcementTenantAllowAutomaticUpdate' }))
-                OneDriveSharePointAllowSharingTenantSetting                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'OneDriveSharePointAllowSharingTenantSetting' }))
-                OneDriveSharePointViewerIntegrationTenantSettingV2                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'OneDriveSharePointViewerIntegrationTenantSettingV2' }))
-                OneLakeFileExplorer                                                   = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'OneLakeFileExplorer' }))
-                OneLakeForThirdParty                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'OneLakeForThirdParty' }))
-                OnPremAnalyzeInExcel                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'OnPremAnalyzeInExcel' }))
-                PowerBIGoalsTenant                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'PowerBIGoalsTenant' }))
+                #GraphQLTenant                                                         = Get-M365DSCFabricTenantSettingObject -Setting ($instance.value | Where-Object -FilterScript { $_.settingName -eq 'GraphQLTenant' })
+                HealthcareSolutionsTenantSwitch                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'HealthcareSolutionsTenantSwitch' }))
+                InstallNonvalidatedTemplateApps                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'InstallNonvalidatedTemplateApps' }))
+                InstallServiceApps                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'InstallServiceApps' }))
+                KustoDashboardTenantSwitch                                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'KustoDashboardTenantSwitch' }))
+                LiveConnection                                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'LiveConnection' }))
+                LogAnalyticsAttachForWorkspaceAdmins                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'LogAnalyticsAttachForWorkspaceAdmins' }))
+                M365DataSharing                                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'M365DataSharing' }))
+                Mirroring                                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'Mirroring' }))
+                ODSPRefreshEnforcementTenantAllowAutomaticUpdate                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ODSPRefreshEnforcementTenantAllowAutomaticUpdate' }))
+                OneDriveSharePointAllowSharingTenantSetting                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OneDriveSharePointAllowSharingTenantSetting' }))
+                OneDriveSharePointViewerIntegrationTenantSettingV2                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OneDriveSharePointViewerIntegrationTenantSettingV2' }))
+                OneLakeFileExplorer                                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OneLakeFileExplorer' }))
+                OneLakeForThirdParty                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OneLakeForThirdParty' }))
+                OnPremAnalyzeInExcel                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OnPremAnalyzeInExcel' }))
+                PowerBIGoalsTenant                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PowerBIGoalsTenant' }))
                 # DEPRECATED
-                #PowerPlatformSolutionsIntegrationTenant                               = Get-M365DSCFabricTenantSettingObject -Setting ($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'PowerPlatformSolutionsIntegrationTenant' })
-                Printing                                                              = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'Printing' }))
-                PromoteContent                                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'PromoteContent' }))
-                PublishContentPack                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'PublishContentPack' }))
-                PublishToWeb                                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'PublishToWeb' }))
-                QnaFeedbackLoop                                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'QnaFeedbackLoop' }))
-                QnaLsdlSharing                                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'QnaLsdlSharing' }))
-                QueryScaleOutTenant                                                   = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'QueryScaleOutTenant' }))
-                RedshiftSSO                                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'RedshiftSSO' }))
-                RestrictMyFolderCapacity                                              = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'RestrictMyFolderCapacity' }))
+                #PowerPlatformSolutionsIntegrationTenant                               = Get-M365DSCFabricTenantSettingObject -Setting ($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PowerPlatformSolutionsIntegrationTenant' })
+                Printing                                                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'Printing' }))
+                PromoteContent                                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PromoteContent' }))
+                PublishContentPack                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PublishContentPack' }))
+                PublishToWeb                                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PublishToWeb' }))
+                QnaFeedbackLoop                                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'QnaFeedbackLoop' }))
+                QnaLsdlSharing                                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'QnaLsdlSharing' }))
+                QueryScaleOutTenant                                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'QueryScaleOutTenant' }))
+                RedshiftSSO                                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'RedshiftSSO' }))
+                RestrictMyFolderCapacity                                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'RestrictMyFolderCapacity' }))
                 # DEPRECATED
-                #RetailSolutionsTenantSwitch                                           = Get-M365DSCFabricTenantSettingObject -Setting ($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'RetailSolutionsTenantSwitch' })
-                RScriptVisual                                                         = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'RScriptVisual' }))
+                #RetailSolutionsTenantSwitch                                           = Get-M365DSCFabricTenantSettingObject -Setting ($instance.value | Where-Object -FilterScript { $_.settingName -eq 'RetailSolutionsTenantSwitch' })
+                RScriptVisual                                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'RScriptVisual' }))
                 # DEPRECATED
-                #ServicePrincipalAccess                                                = Get-M365DSCFabricTenantSettingObject -Setting ($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ServicePrincipalAccess' })
-                ShareLinkToEntireOrg                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ShareLinkToEntireOrg' }))
-                ShareToTeamsTenant                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ShareToTeamsTenant' }))
-                SnowflakeSSO                                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'SnowflakeSSO' }))
-                StorytellingTenant                                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'StorytellingTenant' }))
-                SustainabilitySolutionsTenantSwitch                                   = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'SustainabilitySolutionsTenantSwitch' }))
-                TemplatePublish                                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'TemplatePublish' }))
-                TenantSettingPublishGetHelpInfo                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'TenantSettingPublishGetHelpInfo' }))
-                TridentPrivatePreview                                                 = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'TridentPrivatePreview' }))
-                UsageMetrics                                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'UsageMetrics' }))
-                UsageMetricsTrackUserLevelInfo                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'UsageMetricsTrackUserLevelInfo' }))
-                UseDatasetsAcrossWorkspaces                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'UseDatasetsAcrossWorkspaces' }))
-                VisualizeListInPowerBI                                                = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'VisualizeListInPowerBI' }))
-                WebContentTilesTenant                                                 = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'WebContentTilesTenant' }))
-                WebModelingTenantSwitch                                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'WebModelingTenantSwitch' }))
-                AdminDataExploreViewPermission                                        = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AdminDataExploreViewPermission' }))
-                AllowCapacityMetricsReportUserMask                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowCapacityMetricsReportUserMask' }))
-                AllowNonEntraADAuthInEventStream                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowNonEntraADAuthInEventStream' }))
-                AllowServicePrincipalsUseWriteAdminAPIs                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowServicePrincipalsUseWriteAdminAPIs' }))
-                AllowStoreAOAIDataInOtherRegions                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AllowStoreAOAIDataInOtherRegions' }))
-                ArtifactDBTItemTenantSwitch                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ArtifactDBTItemTenantSwitch' }))
-                ArtifactGraphPreview                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ArtifactGraphPreview' }))
-                ArtifactMapTenantSwitch                                               = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ArtifactMapTenantSwitch' }))
-                ArtifactSnowflakeDatabasePreview                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ArtifactSnowflakeDatabasePreview' }))
-                AutomaticallyUsePBIR                                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AutomaticallyUsePBIR' }))
-                AzureMaps                                                             = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AzureMaps' }))
-                AzureMapsCrossRegionDataProcessing                                    = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsCrossRegionDataProcessing' }))
-                AzureMapsInFabric                                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsInFabric' }))
-                AzureMapsInFabricCrossRegionDataProcessing                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsInFabricCrossRegionDataProcessing' }))
-                AzureMapsThirdPartyDataProcessing                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsThirdPartyDataProcessing' }))
-                AzureMapsWeatherServices                                              = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsWeatherServices' }))
-                ConfigureWorkspaceLevelIPFirewallRules                                = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ConfigureWorkspaceLevelIPFirewallRules' }))
-                CopilotCapacitySetupPermissionSwitch                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'CopilotCapacitySetupPermissionSwitch' }))
-                DataSecurityForAIInteractions                                         = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DataSecurityForAIInteractions' }))
-                DeltaToIcebergTableVirtualization                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DeltaToIcebergTableVirtualization' }))
-                DigitalOperationsPreview                                              = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DigitalOperationsPreview' }))
-                DirectLakeOnOneLakeSemanticModelCreation                              = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'DirectLakeOnOneLakeSemanticModelCreation' }))
-                EimInformationProtectionDefaultLabelDomainSetting                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionDefaultLabelDomainSetting' }))
-                EnableEsriLibraries                                                   = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'EnableEsriLibraries' }))
-                FabricAddWorkloadToWorkspace                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'FabricAddWorkloadToWorkspace' }))
-                FabricPromotionTenantSwitch                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'FabricPromotionTenantSwitch' }))
-                ImmersiveTenantAdminSwitch                                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ImmersiveTenantAdminSwitch' }))
-                MLModelEndpointsTenantSwitch                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'MLModelEndpointsTenantSwitch' }))
-                OneLakeDiagnosticLogsEUII                                             = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'OneLakeDiagnosticLogsEUII' }))
-                OntologyPreview                                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'OntologyPreview' }))
-                PlatformMonitoringTenantSetting                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'PlatformMonitoringTenantSetting' }))
-                PowerBIMCP                                                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'PowerBIMCP' }))
-                PreppedForCopilotContentDiscovery                                     = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'PreppedForCopilotContentDiscovery' }))
-                RTHAnomalyDetectionTenantSwitch                                       = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'RTHAnomalyDetectionTenantSwitch' }))
-                RTHOperationalAgentsTenantSwitch                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'RTHOperationalAgentsTenantSwitch' }))
-                ServicePrincipalAccessGlobalAPIs                                      = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ServicePrincipalAccessGlobalAPIs' }))
-                ServicePrincipalAccessPermissionAPIs                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ServicePrincipalAccessPermissionAPIs' }))
-                ShowActivatorEntryPointsTenantSwitch                                  = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ShowActivatorEntryPointsTenantSwitch' }))
-                ThirdPartyPrivateWorkloads                                            = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'ThirdPartyPrivateWorkloads' }))
-                WorkspaceBlockInboundAccess                                           = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'WorkspaceBlockInboundAccess' }))
-                WorkspaceBlockOutboundAccess                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'WorkspaceBlockOutboundAccess' }))
-                WorkspaceCmk                                                          = $this.GetFabricTenantSettingObject(($instance.tenantSettings | Where-Object -FilterScript { $_.settingName -eq 'WorkspaceCmk' }))
+                #ServicePrincipalAccess                                                = Get-M365DSCFabricTenantSettingObject -Setting ($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ServicePrincipalAccess' })
+                ShareLinkToEntireOrg                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ShareLinkToEntireOrg' }))
+                ShareToTeamsTenant                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ShareToTeamsTenant' }))
+                SnowflakeSSO                                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'SnowflakeSSO' }))
+                StorytellingTenant                                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'StorytellingTenant' }))
+                SustainabilitySolutionsTenantSwitch                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'SustainabilitySolutionsTenantSwitch' }))
+                TemplatePublish                                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'TemplatePublish' }))
+                TenantSettingPublishGetHelpInfo                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'TenantSettingPublishGetHelpInfo' }))
+                TridentPrivatePreview                                                 = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'TridentPrivatePreview' }))
+                UsageMetrics                                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'UsageMetrics' }))
+                UsageMetricsTrackUserLevelInfo                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'UsageMetricsTrackUserLevelInfo' }))
+                UseDatasetsAcrossWorkspaces                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'UseDatasetsAcrossWorkspaces' }))
+                VisualizeListInPowerBI                                                = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'VisualizeListInPowerBI' }))
+                WebContentTilesTenant                                                 = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'WebContentTilesTenant' }))
+                WebModelingTenantSwitch                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'WebModelingTenantSwitch' }))
+                AdminDataExploreViewPermission                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AdminDataExploreViewPermission' }))
+                AllowCapacityMetricsReportUserMask                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowCapacityMetricsReportUserMask' }))
+                AllowNonEntraADAuthInEventStream                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowNonEntraADAuthInEventStream' }))
+                AllowServicePrincipalsUseWriteAdminAPIs                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowServicePrincipalsUseWriteAdminAPIs' }))
+                AllowStoreAOAIDataInOtherRegions                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowStoreAOAIDataInOtherRegions' }))
+                ArtifactDBTItemTenantSwitch                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactDBTItemTenantSwitch' }))
+                ArtifactGraphPreview                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactGraphPreview' }))
+                ArtifactMapTenantSwitch                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactMapTenantSwitch' }))
+                ArtifactSnowflakeDatabasePreview                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactSnowflakeDatabasePreview' }))
+                AutomaticallyUsePBIR                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AutomaticallyUsePBIR' }))
+                AzureMaps                                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AzureMaps' }))
+                AzureMapsCrossRegionDataProcessing                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsCrossRegionDataProcessing' }))
+                AzureMapsInFabric                                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsInFabric' }))
+                AzureMapsInFabricCrossRegionDataProcessing                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsInFabricCrossRegionDataProcessing' }))
+                AzureMapsThirdPartyDataProcessing                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsThirdPartyDataProcessing' }))
+                AzureMapsWeatherServices                                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AzureMapsWeatherServices' }))
+                ConfigureWorkspaceLevelIPFirewallRules                                = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ConfigureWorkspaceLevelIPFirewallRules' }))
+                CopilotCapacitySetupPermissionSwitch                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'CopilotCapacitySetupPermissionSwitch' }))
+                DataSecurityForAIInteractions                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DataSecurityForAIInteractions' }))
+                DeltaToIcebergTableVirtualization                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DeltaToIcebergTableVirtualization' }))
+                DigitalOperationsPreview                                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DigitalOperationsPreview' }))
+                DirectLakeOnOneLakeSemanticModelCreation                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DirectLakeOnOneLakeSemanticModelCreation' }))
+                EimInformationProtectionDefaultLabelDomainSetting                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EimInformationProtectionDefaultLabelDomainSetting' }))
+                EnableEsriLibraries                                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableEsriLibraries' }))
+                FabricAddWorkloadToWorkspace                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'FabricAddWorkloadToWorkspace' }))
+                FabricPromotionTenantSwitch                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'FabricPromotionTenantSwitch' }))
+                ImmersiveTenantAdminSwitch                                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ImmersiveTenantAdminSwitch' }))
+                MLModelEndpointsTenantSwitch                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'MLModelEndpointsTenantSwitch' }))
+                OneLakeDiagnosticLogsEUII                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OneLakeDiagnosticLogsEUII' }))
+                OntologyPreview                                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OntologyPreview' }))
+                PlatformMonitoringTenantSetting                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PlatformMonitoringTenantSetting' }))
+                PowerBIMCP                                                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PowerBIMCP' }))
+                PreppedForCopilotContentDiscovery                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PreppedForCopilotContentDiscovery' }))
+                RTHAnomalyDetectionTenantSwitch                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'RTHAnomalyDetectionTenantSwitch' }))
+                RTHOperationalAgentsTenantSwitch                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'RTHOperationalAgentsTenantSwitch' }))
+                ServicePrincipalAccessGlobalAPIs                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ServicePrincipalAccessGlobalAPIs' }))
+                ServicePrincipalAccessPermissionAPIs                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ServicePrincipalAccessPermissionAPIs' }))
+                ShowActivatorEntryPointsTenantSwitch                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ShowActivatorEntryPointsTenantSwitch' }))
+                ThirdPartyPrivateWorkloads                                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ThirdPartyPrivateWorkloads' }))
+                WorkspaceBlockInboundAccess                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'WorkspaceBlockInboundAccess' }))
+                WorkspaceBlockOutboundAccess                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'WorkspaceBlockOutboundAccess' }))
+                WorkspaceCmk                                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'WorkspaceCmk' }))
+                AADSSOForVnetGateway                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AADSSOForVnetGateway' }))
+                AllowA365Observability                                                = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowA365Observability' }))
+                AllowAnonymousAccessForStaticHostedFabricApps                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowAnonymousAccessForStaticHostedFabricApps' }))
+                AllowMonitoringDataCollection                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowMonitoringDataCollection' }))
+                AllowNotebookDataExport                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowNotebookDataExport' }))
+                AllowOperatorInsightsTenantSwitch                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowOperatorInsightsTenantSwitch' }))
+                AllowSendOpenAISubprocessorDataToOtherRegions                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowSendOpenAISubprocessorDataToOtherRegions' }))
+                AllowUpgradeToPlannerPersona                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowUpgradeToPlannerPersona' }))
+                AllowUpgradeToStakeholderPersona                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowUpgradeToStakeholderPersona' }))
+                AllowUserDataProcessedByAiServicesOutOfGeo                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'AllowUserDataProcessedByAiServicesOutOfGeo' }))
+                ApplicationInsightsTracesWithUserContent                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ApplicationInsightsTracesWithUserContent' }))
+                ArtifactConsumerIQSharePreview                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactConsumerIQSharePreview' }))
+                ArtifactDeploymentPlanPreview                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactDeploymentPlanPreview' }))
+                ArtifactIQSharePreview                                                = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ArtifactIQSharePreview' }))
+                CatalystTenantAdminSwitch                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'CatalystTenantAdminSwitch' }))
+                ConfigureArtifactRetentionPeriod                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ConfigureArtifactRetentionPeriod' }))
+                ConfigureFabricIdentityTenantLimit                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ConfigureFabricIdentityTenantLimit' }))
+                DatabaseAgentTenant                                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DatabaseAgentTenant' }))
+                DatabaseHubTenant                                                     = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DatabaseHubTenant' }))
+                DenodoForPowerBISSO                                                   = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'DenodoForPowerBISSO' }))
+                EnableAnonymousDataAccessForFabricApps                                = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableAnonymousDataAccessForFabricApps' }))
+                EnableOneLakeStorage                                                  = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableOneLakeStorage' }))
+                EnableOpenAISubprocessor                                              = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableOpenAISubprocessor' }))
+                EnableOverConsumptionWarning                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnableOverConsumptionWarning' }))
+                EnforceStrictCspForStaticHostedFabricApps                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EnforceStrictCspForStaticHostedFabricApps' }))
+                EventDefinitionTenantSwitch                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'EventDefinitionTenantSwitch' }))
+                FabricManagedIdentityTenantSetting                                    = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'FabricManagedIdentityTenantSetting' }))
+                ForceEmbeddedOnlyForStaticHostedFabricApps                            = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'ForceEmbeddedOnlyForStaticHostedFabricApps' }))
+                InProductOutageNotification                                           = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'InProductOutageNotification' }))
+                LoopIntegration                                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'LoopIntegration' }))
+                LyraDesktopTenantSwitch                                               = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'LyraDesktopTenantSwitch' }))
+                MicrosoftFoundryTelemetry                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'MicrosoftFoundryTelemetry' }))
+                MonitoringTenant                                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'MonitoringTenant' }))
+                OneLakeCatalogSubItemDiscovery                                        = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OneLakeCatalogSubItemDiscovery' }))
+                OracleSSO                                                             = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'OracleSSO' }))
+                PolicySetTenantSwitch                                                 = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PolicySetTenantSwitch' }))
+                PowerAutomateIntegrationModal                                         = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'PowerAutomateIntegrationModal' }))
+                RealTimeDashboardEmbeddedApp                                          = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'RealTimeDashboardEmbeddedApp' }))
+                StarburstAadSSO                                                       = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'StarburstAadSSO' }))
+                UseAdbcByDefault                                                      = $this.GetFabricTenantSettingObject(($instance.value | Where-Object -FilterScript { $_.settingName -eq 'UseAdbcByDefault' }))
             }
             return $this.AsResult($results)
         }
@@ -1019,12 +1219,8 @@ class FabricAdminTenantSettings : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
             $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Fabric').HostUrl + '/v1/admin/tenantsettings'
-            [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCFabricWebRequest -Uri $uri -Method 'GET'
+            [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCRestRequest -Workload 'Fabric' -Uri $uri -Method 'GET'
 
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
             $dscContent = [System.Text.StringBuilder]::new()
             $params = @{
                 IsSingleInstance = 'Yes'

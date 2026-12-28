@@ -186,23 +186,23 @@ class AADPIMGroupSetting : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials for the Microsoft Graph delegated permissions.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -256,8 +256,7 @@ class AADPIMGroupSetting : M365DSCResourceBase
             if ([System.String]::IsNullOrEmpty($GroupId))
             {
                 Write-Verbose -Message 'GroupID was NULL, looking up group'
-                $groupFilter = "DisplayName eq '" + $($this.DisplayName -replace "'", "''") + "'"
-                $GroupId = (Get-MgGroup -Filter $groupFilter).Id
+                $GroupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.DisplayName
             }
 
             if ([System.String]::IsNullOrEmpty($GroupId))
@@ -305,20 +304,11 @@ class AADPIMGroupSetting : M365DSCResourceBase
         [string[]]$activateApproverValue = @()
         foreach ($Item in $ActivateApproversValue.id)
         {
-            $user = Get-MgUser -UserId $Item -ErrorAction SilentlyContinue
-            if ($null -ne $user)
+            $approverName = Get-M365DSCPrincipalNameById -PrincipalId $Item
+            if ($null -ne $approverName)
             {
-                $activateApproverValue += $user.UserPrincipalName
-                continue
+                $activateApproverValue += $approverName
             }
-
-            $group = Get-MgGroup -GroupId $Item -ErrorAction SilentlyContinue
-            if ($null -ne $group)
-            {
-                $activateApproverValue += $group.DisplayName
-                continue
-            }
-            Write-Verbose -Message "Could not find an approver with id {$Item}"
         }
 
         if ($this.ResourceCache['ExportMode'])
@@ -474,8 +464,11 @@ class AADPIMGroupSetting : M365DSCResourceBase
 
         if ([System.String]::IsNullOrEmpty($GroupId))
         {
-            $groupFilter = "DisplayName eq '" + $this.DisplayName + "'"
-            $GroupId = (Get-MgGroup -Filter $groupFilter).Id
+            $GroupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.DisplayName
+            if ($null -eq $GroupId)
+            {
+                throw "Could not resolve the group {$($this.DisplayName)}."
+            }
         }
 
         $policyFilter = "scopeId eq '$groupId' and scopeType eq 'Group' and roleDefinitionId eq '$($this.RoleDefinitionId)'"
@@ -662,26 +655,23 @@ class AADPIMGroupSetting : M365DSCResourceBase
 
     hidden [System.Collections.Hashtable] GetApprover([System.String] $Name)
     {
-        $escapedName = $Name -replace "'", "''"
-        $user = Get-MgUser -Filter "UserPrincipalName eq '$escapedName'"
-        if ($null -ne $user)
+        $approver = Get-M365DSCPrincipalByName -Name $Name
+        if ($null -eq $approver)
+        {
+            throw "Could not resolve the approver {$Name}."
+        }
+
+        if ($approver.Type -eq 'User')
         {
             return @{
                 '@odata.type' = '#microsoft.graph.singleUser'
-                userId        = $user.Id
+                userId        = $approver.Id
             }
-        }
-
-        Write-Verbose -Message "User '$Name' not found, trying with group"
-        $group = Get-MgGroup -Filter "displayName eq '$escapedName'"
-        if ($null -eq $group)
-        {
-            throw "Group '$Name' not found. Cannot add as approver."
         }
 
         return @{
             '@odata.type' = '#microsoft.graph.groupMembers'
-            groupId       = $group.Id
+            groupId       = $approver.Id
         }
     }
 
@@ -779,10 +769,6 @@ class AADPIMGroupSetting : M365DSCResourceBase
                 }
                 foreach ($config in $getValue)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
                     Write-M365DSCHost -Message "        |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
 
                     $Params = @{

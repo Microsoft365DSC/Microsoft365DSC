@@ -74,23 +74,23 @@ class AADDomainFederation : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -333,37 +333,30 @@ class AADDomainFederation : M365DSCResourceBase
 
         try
         {
-            [array] $domains = Get-MgBetaDomain -ErrorAction Stop |
+            [array] $domains = Get-MgBetaDomain -All -ErrorAction Stop |
                 Where-Object { $_.AuthenticationType -eq 'Federated' }
             [array] $exportedInstances = @()
 
             # Get federation configurations for federated domains only
             foreach ($domain in $domains)
             {
-                try
+                $federationConfigs = Invoke-M365DSCCommand -ScriptBlock { Get-MgBetaDomainFederationConfiguration -DomainId $domain.Id -ErrorAction Stop } -SuppressNotFoundError
+                if ($null -ne $federationConfigs)
                 {
-                    $federationConfigs = Get-MgBetaDomainFederationConfiguration -DomainId $domain.Id -ErrorAction SilentlyContinue
-                    if ($null -ne $federationConfigs)
+                    if ($federationConfigs -is [System.Array])
                     {
-                        if ($federationConfigs -is [System.Array])
-                        {
-                            $configsToExport = $federationConfigs
-                        }
-                        else
-                        {
-                            $configsToExport = @([PSCustomObject]$federationConfigs)
-                        }
-
-                        foreach ($config in $configsToExport)
-                        {
-                            $config | Add-Member -MemberType NoteProperty -Name 'DomainId' -Value $domain.Id -Force
-                            $exportedInstances += $config
-                        }
+                        $configsToExport = $federationConfigs
                     }
-                }
-                catch
-                {
-                    Write-Verbose -Message "No federation configuration found for domain $($domain.Id)"
+                    else
+                    {
+                        $configsToExport = @([PSCustomObject]$federationConfigs)
+                    }
+
+                    foreach ($config in $configsToExport)
+                    {
+                        $config | Add-Member -MemberType NoteProperty -Name 'DomainId' -Value $domain.Id -Force
+                        $exportedInstances += $config
+                    }
                 }
             }
 
@@ -380,11 +373,6 @@ class AADDomainFederation : M365DSCResourceBase
 
             foreach ($config in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $displayedKey = "$($config.DomainId) - $($config.DisplayName)"
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
                 $params = @{

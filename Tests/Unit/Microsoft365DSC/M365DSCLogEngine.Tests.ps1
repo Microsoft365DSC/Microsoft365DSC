@@ -26,7 +26,7 @@ Describe 'ConvertFrom-M365DSCNotificationEndpointRegistration' {
         $result[1].EventType | Should -Be 'NonDrift'
     }
 
-    It 'Should skip malformed entries and return nothing for an empty value' {
+    It 'Should skip malformed entries and not return anything for an empty value' {
         $result = InModuleScope -ModuleName M365DSCLogEngine -ScriptBlock {
             ConvertFrom-M365DSCNotificationEndpointRegistration -Value 'https://a.com|Drift;garbage;;https://b.com|Error|Extra;'
         }
@@ -161,7 +161,63 @@ Describe 'Send-M365DSCNotificationEndPointMessage' {
             $Uri.AbsoluteUri -eq 'https://bar.example.com/hook' -and $null -eq $Headers
         }
         Should -Invoke -ModuleName M365DSCLogEngine -CommandName Invoke-RestMethod -Exactly 2 -Scope Describe -ParameterFilter {
-            $ConnectionTimeoutSeconds -eq 10 -and $OperationTimeoutSeconds -eq 30
+            $ConnectionTimeoutSeconds -eq 30
         }
+    }
+}
+
+Describe 'New-M365DSCLogEntry' {
+    BeforeAll {
+        if ($null -ne $Script:LogEngineModule)
+        {
+            function global:Test-IsM365DSCCustomTelemetryStore {}
+            function global:Add-M365DSCTelemetryEvent { param($Type, $Data) }
+            function global:Write-M365DSCHost {}
+        }
+
+        Mock -ModuleName M365DSCLogEngine -CommandName Add-M365DSCEvent
+        Mock -ModuleName M365DSCLogEngine -CommandName Out-File
+        Mock -ModuleName M365DSCLogEngine -CommandName Add-M365DSCTelemetryEvent -MockWith { $Global:M365DSCLogEntryTelemetry = $Data }
+
+        try
+        {
+            throw [System.InvalidOperationException]::new('Group Finance was not found')
+        }
+        catch
+        {
+            $errorRecord = $_
+        }
+        $logEntry = @{
+            Source    = 'AADGroup'
+            Message   = 'Error for {Finance}'
+            Exception = $errorRecord
+        }
+    }
+
+    AfterAll {
+        Remove-Variable -Name 'M365DSCLogEntryTelemetry' -Scope Global -ErrorAction SilentlyContinue
+        if ($null -ne $Script:LogEngineModule)
+        {
+            Remove-Item -Path 'function:Test-IsM365DSCCustomTelemetryStore', 'function:Add-M365DSCTelemetryEvent', 'function:Write-M365DSCHost'
+        }
+    }
+
+    It 'Should not send texts and folders of an error to Microsoft' {
+        Mock -ModuleName M365DSCLogEngine -CommandName Test-IsM365DSCCustomTelemetryStore -MockWith { $false }
+        New-M365DSCLogEntry @logEntry 6>$null
+
+        $telemetry = $Global:M365DSCLogEntryTelemetry
+        $telemetry['Exception'] | Should -Be 'System.InvalidOperationException'
+        $telemetry['StackTrace'] | Should -Match 'M365DSCLogEngine\.Tests\.ps1: line \d+'
+        $telemetry.Values -join ' ' | Should -Not -Match 'Finance|[\\/]'
+        Should -Invoke -ModuleName M365DSCLogEngine -CommandName Add-M365DSCEvent -Exactly 1 -ParameterFilter { $Message -match 'Group Finance was not found' }
+    }
+
+    It 'Should send the texts to the telemetry store of the organization' {
+        Mock -ModuleName M365DSCLogEngine -CommandName Test-IsM365DSCCustomTelemetryStore -MockWith { $true }
+        New-M365DSCLogEntry @logEntry 6>$null
+
+        $Global:M365DSCLogEntryTelemetry['CustomMessage'] | Should -Be 'Error for {Finance}'
+        $Global:M365DSCLogEntryTelemetry['Exception'] | Should -Match 'Group Finance was not found'
     }
 }

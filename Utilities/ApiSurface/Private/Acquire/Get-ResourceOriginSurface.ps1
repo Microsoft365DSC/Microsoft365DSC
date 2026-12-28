@@ -7,7 +7,7 @@
     resourceName that differs from their folder.
 
 .PARAMETER ResourcePath
-    Specifies the folder holding the MSFT_<Name> resource folders.
+    Specifies the folder containing the MSFT_<Name> resource folders.
 
 .OUTPUTS
     One object per resource with Resource, Workload, ApiVersion, EntityType, ODataSubtype,

@@ -179,19 +179,19 @@ class AADApplication : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials for the Microsoft Graph delegated permissions.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
@@ -199,7 +199,7 @@ class AADApplication : M365DSCResourceBase
     [MSFT_AADApplicationPermission[]] $RequiredResourceAccess
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -697,6 +697,52 @@ class AADApplication : M365DSCResourceBase
         }
 
         $currentAADApp = $this.Get().ToHashtable()
+
+        if ($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Absent')
+        {
+            Write-Verbose -Message "Creating the Entra ID Application with DisplayName {$($this.DisplayName)}"
+            # Before attempting to create a new instance, first check to see if there is already an existing instance that is soft deleted
+            if (-not [System.String]::IsNullOrEmpty($this.AppId))
+            {
+                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by Id {$($this.AppId)}."
+                [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "AppId eq '$($this.AppId)'" -ErrorAction Stop
+            }
+
+            if ($null -eq $deletedApp)
+            {
+                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by DisplayName {$($this.DisplayName)}."
+                [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction Stop
+            }
+
+            if ($null -ne $deletedApp -and $deletedApp.Length -eq 1)
+            {
+                $deletedSinceInDays = [System.DateTime]::Now.Subtract($deletedApp[0].DeletedDateTime).Days
+                if ($deletedSinceInDays -le 30)
+                {
+                    Write-Verbose -Message "Found existing deleted instance of {$($this.DisplayName)}. Restoring it instead of creating a new one. This could take a few minutes to complete."
+                    Restore-MgBetaDirectoryDeletedItem -DirectoryObjectId $deletedApp.Id
+                    $restoredAppId = $deletedApp.Id
+                    $propertiesToRetrieve = $this.ResourceCache['PropertiesToRetrieve']
+                    $this.ExportedInstance = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-MgBetaApplication -ApplicationId $restoredAppId `
+                            -Property $propertiesToRetrieve `
+                            -ExpandProperty 'owners' `
+                            -ErrorAction Stop
+                    } -RetryOnNotFoundError -MaxRetries 5
+                    $currentAADApp = $this.Get().ToHashtable()
+                    $this.ExportedInstance = $null
+                }
+                else
+                {
+                    Write-Verbose -Message "Found existing deleted instance of {$($this.DisplayName)}. However, the deleted date was over 30 days ago and it cannot be restored. Will recreate a new instance instead."
+                }
+            }
+            elseif ($deletedApp.Length -gt 1)
+            {
+                Write-Verbose -Message "Multiple instances of a deleted application with name {$($this.DisplayName)} were found. Creating a new instance since we can't determine what instance to restore."
+            }
+        }
+
         $currentParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $backCurrentOwners = @()
         if ($currentAADApp.Ensure -eq 'Present')
@@ -820,7 +866,7 @@ class AADApplication : M365DSCResourceBase
             {
                 if ($preAuthApp.AppId -notmatch "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
                 {
-                    $servicePrincipal = Get-MgServicePrincipal -Filter "DisplayName eq '$($preAuthApp.AppId)'" -Property "appId"
+                    $servicePrincipal = Get-MgServicePrincipal -Filter "DisplayName eq '$($preAuthApp.AppId -replace "'", "''")'" -Property "appId"
                     if ($null -eq $servicePrincipal)
                     {
                         throw "Could not find service principal with DisplayName {$($preAuthApp.AppId)} for pre-authorized application. Please make sure the app exists and the DisplayName is correct."
@@ -908,63 +954,6 @@ class AADApplication : M365DSCResourceBase
         $currentParameters = Rename-M365DSCCimInstanceParameter -Properties $currentParameters
 
         $skipToUpdate = $false
-        if ($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Absent')
-        {
-            Write-Verbose -Message "Creating the Entra ID Application with DisplayName {$($this.DisplayName)}"
-            # Before attempting to create a new instance, let's first check to see if there is already an existing instance that is soft deleted
-            if (-not [System.String]::IsNullOrEmpty($this.AppId))
-            {
-                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by Id {$($this.AppId)}."
-                [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "AppId eq '$($this.AppId)'" -ErrorAction Stop
-            }
-
-            if ($null -eq $deletedApp)
-            {
-                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by DisplayName {$($this.DisplayName)}."
-                [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction Stop
-            }
-
-            if ($null -ne $deletedApp -and $deletedApp.Length -eq 1)
-            {
-                $deletedSinceInDays = [System.DateTime]::Now.Subtract($deletedApp[0].DeletedDateTime).Days
-                if ($deletedSinceInDays -le 30)
-                {
-                    Write-Verbose -Message "Found existing deleted instance of {$($this.DisplayName)}. Restoring it instead of creating a new one. This could take a few minutes to complete."
-                    Restore-MgBetaDirectoryDeletedItem -DirectoryObjectId $deletedApp.Id
-                    $skipToUpdate = $true
-                    $currentAADApp = @{
-                        AppId       = $deletedApp.AppId
-                        Id          = $deletedApp.Id
-                        DisplayName = $deletedApp.DisplayName
-                        ObjectId    = $deletedApp.Id
-                    }
-
-                    $restoredApp = Get-MgBetaApplication -ApplicationId $currentAADApp.Id -ExpandProperty 'owners'
-                    $ownersValues = @()
-                    foreach ($owner in $($restoredApp.Owners | Where-Object { -not $_.DeletedDateTime }))
-                    {
-                        if ($owner.userPrincipalName)
-                        {
-                            $ownersValues += $owner.userPrincipalName
-                        }
-                        else
-                        {
-                            $ownersValues += $owner.displayName
-                        }
-                    }
-                    $backCurrentOwners = $ownersValues
-                }
-                else
-                {
-                    Write-Verbose -Message "Found existing deleted instance of {$($this.DisplayName)}. However, the deleted date was over 30 days ago and it cannot be restored. Will recreate a new instance instead."
-                }
-            }
-            elseif ($deletedApp.Length -gt 1)
-            {
-                Write-Verbose -Message "Multiple instances of a deleted application with name {$($this.DisplayName)} were found. Creating a new instance since we can't determine what instance to restore."
-            }
-        }
-
         # Create from Template
         if ($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Absent' -and -not $skipToUpdate -and `
                 -not [System.String]::IsNullOrEmpty($this.ApplicationTemplateId) -and `
@@ -995,6 +984,7 @@ class AADApplication : M365DSCResourceBase
             $currentParameters.Remove('ObjectId') | Out-Null
             $currentParameters.Remove('ApplicationTemplateId') | Out-Null
             $currentParameters.Remove('TokenLifetimePolicy') | Out-Null
+            $currentParameters.Remove('IsDisabled') | Out-Null
             Write-Verbose -Message "Creating New AzureAD Application {$($this.DisplayName)} with values:`r`n$($currentParameters | Out-String)"
 
             Write-Verbose -Message "Parameters with API: $(ConvertTo-Json $currentParameters -Depth 10)"
@@ -1018,6 +1008,13 @@ class AADApplication : M365DSCResourceBase
                 $appEntity = Get-MgBetaApplication -ApplicationId $currentAADApp.Id -ErrorAction SilentlyContinue
                 $tries++
             } until ($null -ne $appEntity -or $tries -gt 12)
+
+            if ($null -ne $this.IsDisabled)
+            {
+                Update-MgBetaApplication -ApplicationId $currentAADApp.ObjectId -BodyParameter @{
+                    isDisabled = $this.IsDisabled
+                } | Out-Null
+            }
         }
         # App should exist and will be configured to desired state
         elseif (($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Present') -or $skipToUpdate)
@@ -1150,7 +1147,11 @@ class AADApplication : M365DSCResourceBase
                     {
                         if ($diff.InputObject.Contains('@'))
                         {
-                            $ownerObjectId = $(Get-MgUser -UserId $diff.InputObject -ErrorAction Stop).Id
+                            $ownerObjectId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $diff.InputObject
+                            if ($null -eq $ownerObjectId)
+                            {
+                                continue
+                            }
                         }
                         else
                         {
@@ -1259,6 +1260,22 @@ class AADApplication : M365DSCResourceBase
             # Even if the property is named ApplicationId, we need to pass in the ObjectId
             Update-MgBetaApplication -ApplicationId ($currentAADApp.ObjectId) `
                 -RequiredResourceAccess $allRequiredAccess | Out-Null
+
+            $permissionsWithOtherConsent = @()
+            foreach ($permission in $this.RequiredResourceAccess)
+            {
+                $currentPermission = $currentAADApp.RequiredResourceAccess | Where-Object -FilterScript {
+                    $_.SourceAPI -eq $permission.SourceAPI -and $_.Type -eq $permission.Type -and $_.Name -eq $permission.Name
+                }
+                if ($null -ne $permission.AdminConsentGranted -and $permission.AdminConsentGranted -ne [System.Boolean]$currentPermission.AdminConsentGranted)
+                {
+                    $permissionsWithOtherConsent += "$($permission.SourceAPI)/$($permission.Name)"
+                }
+            }
+            if ($permissionsWithOtherConsent.Count -gt 0)
+            {
+                Write-Warning -Message "The admin consent of the application {$($this.DisplayName)} differs for the permissions {$($permissionsWithOtherConsent -join ', ')}. This resource cannot change it, an administrator must grant or revoke the consent."
+            }
         }
 
         if ($this.GetBoundParameters().ContainsKey('AuthenticationBehaviors'))
@@ -1270,7 +1287,12 @@ class AADApplication : M365DSCResourceBase
             foreach ($behavior in @('blockAzureADGraphAccess', 'coopEnforcement', 'extendRefreshTokenLifetime', 'removeUnverifiedEmailClaim'))
             {
                 $desiredBehavior = $this.AuthenticationBehaviors.$behavior
-                if (-not [System.String]::IsNullOrEmpty($desiredBehavior) -and $desiredBehavior -ne $currentAADApp.AuthenticationBehaviors.$behavior)
+                $currentBehavior = 'Null'
+                if ($null -ne $currentAADApp.AuthenticationBehaviors)
+                {
+                    $currentBehavior = $currentAADApp.AuthenticationBehaviors.$behavior
+                }
+                if (-not [System.String]::IsNullOrEmpty($desiredBehavior) -and $desiredBehavior -ne $currentBehavior)
                 {
                     $behaviorValue = $null
                     if ($desiredBehavior -ne 'Null')
@@ -1397,7 +1419,7 @@ class AADApplication : M365DSCResourceBase
                 $policyToAdd = $null
             }
 
-            $allTokenLifetimePolicies = Get-MgBetaPolicyTokenLifetimePolicy
+            $allTokenLifetimePolicies = Get-MgBetaPolicyTokenLifetimePolicy -All
             if ($null -ne $policyToRemove)
             {
                 Write-Verbose -Message "Removing Token Lifetime Policy with DisplayName [$policyToRemove] from Application [$($currentAADApp.DisplayName)]"
@@ -1459,11 +1481,6 @@ class AADApplication : M365DSCResourceBase
                 }
                 $windowIndex++
 
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($AADApp.DisplayName)" -DeferWrite
                 $Params = @{
                     AppId       = $AADApp.AppId
@@ -1524,7 +1541,7 @@ class AADApplication : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('AppId', 'ObjectId', 'ApplicationTemplateId', 'AdminConsentGranted', 'PasswordCredentials')
+            ExcludedProperties = @('AppId', 'ObjectId', 'ApplicationTemplateId', 'PasswordCredentials')
             CompareRules       = @(
                 @{ Type = 'IgnoreNested'; Paths = @('KeyCredentials[].StartDateTime', 'KeyCredentials[].EndDateTime', 'KeyCredentials[].KeyId', 'KeyCredentials[].Key') }
             )
@@ -1718,10 +1735,12 @@ class AADApplication : M365DSCResourceBase
 
         if ($null -eq $this.ResourceCache['SourceApiNames'])
         {
+            $this.ResourceCache['SourceApiIds'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
             $this.ResourceCache['SourceApiNames'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
             $this.ResourceCache['SourceApiScopes'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
             $this.ResourceCache['SourceApiRoles'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
         }
+        $apiIds = $this.ResourceCache['SourceApiIds']
         $apiNames = $this.ResourceCache['SourceApiNames']
         $apiScopes = $this.ResourceCache['SourceApiScopes']
         $apiRoles = $this.ResourceCache['SourceApiRoles']
@@ -1757,7 +1776,7 @@ class AADApplication : M365DSCResourceBase
                 $batchRequests.Add(@{
                         id     = "SourceAPI|$sourceApiKey"
                         method = 'GET'
-                        url    = "/servicePrincipals?`$filter=appId eq '$sourceApiKey'&`$select=displayName,appRoles,publishedPermissionScopes"
+                        url    = "/servicePrincipals?`$filter=appId eq '$sourceApiKey'&`$select=id,displayName,appRoles,publishedPermissionScopes"
                     })
             }
 
@@ -1782,6 +1801,7 @@ class AADApplication : M365DSCResourceBase
                         }
                     }
 
+                    $apiIds[$pendingApiId] = [System.String]$sourceApi.Id
                     $apiNames[$pendingApiId] = [System.String]$sourceApi.DisplayName
 
                     $scopesById = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
@@ -1848,6 +1868,7 @@ class AADApplication : M365DSCResourceBase
             $sourceApiName = $apiNames[$sourceApiKey]
             $scopesById = $apiScopes[$sourceApiKey]
             $rolesById = $apiRoles[$sourceApiKey]
+            $adminConsents = @($oAuth2grant | Where-Object -FilterScript { $_.consentType -eq 'AllPrincipals' -and $_.resourceId -eq $apiIds[$sourceApiKey] })
 
             foreach ($resourceAccess in $requiredAccess.ResourceAccess)
             {
@@ -1870,9 +1891,9 @@ class AADApplication : M365DSCResourceBase
 
                     if ($null -ne $appServicePrincipal)
                     {
-                        if ($oAuth2grant.Count -gt 0)
+                        if ($adminConsents.Count -gt 0)
                         {
-                            $scopes = ($oAuth2grant.Scope -join ' ').Split(' ')
+                            $scopes = ($adminConsents.scope -join ' ').Split(' ')
                             if ($scopes.Contains($scopeInfoValue))
                             {
                                 $currentPermission.AdminConsentGranted = $true

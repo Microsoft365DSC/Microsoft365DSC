@@ -146,7 +146,7 @@ function Test-M365DSCUserScopedSettingTemplate
 
 .DESCRIPTION
     A setting name is unique within a bucket, not within one setting template. The compiled
-    helper prefixes a name only when the bucket holds a second definition carrying it, so a
+    helper prefixes a name only when the bucket contains a second definition with that name, so a
     caller that scopes the check to a single setting template never sees a collision.
 
 .PARAMETER SettingTemplates

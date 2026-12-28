@@ -38,7 +38,7 @@ Configuration Example
                     }
                 )
             };
-            AuthorizedAppIds          = @("Contoso HR Connector");
+            AuthorizedAppIds          = @("Contoso HR Connector", "Graph Connector Service");
             ContentCategory           = "knowledgeBase";
             Description               = "Indexes employee handbooks and policies from the Contoso HR system";
             EnabledContentExperiences = @("search");

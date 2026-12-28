@@ -12,19 +12,19 @@ class ADOOrganizationOwner : M365DSCResourceBase
     [System.String] $Owner
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -68,10 +68,10 @@ class ADOOrganizationOwner : M365DSCResourceBase
             #endregion
 
             $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/Organization/Collections/Me"
-            $organizationInfo = Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri
+            $organizationInfo = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
 
             $uri = "https://vsaex.dev.azure.com/$($this.OrganizationName)/_apis/userentitlements?api-version=7.2-preview.4"
-            $allUsers = Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri
+            $allUsers = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
 
             $ownerInfo = $allUsers.Items | Where-Object -FilterScript { $_.id -eq $organizationInfo.owner }
 
@@ -108,7 +108,7 @@ class ADOOrganizationOwner : M365DSCResourceBase
 
         Write-Verbose -Message 'Retrieving all users.'
         $uri = "https://vsaex.dev.azure.com/$($this.OrganizationName)/_apis/userentitlements?api-version=7.2-preview.4"
-        $allUsers = Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri
+        $allUsers = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
 
         $ownerInfo = $allUsers.items | Where-Object -FilterScript { $_.user.principalName -eq $this.Owner }
 
@@ -117,7 +117,7 @@ class ADOOrganizationOwner : M365DSCResourceBase
             Write-Verbose -Message "Updating owner for organization {$($this.OrganizationName)} to {$($ownerInfo.id)}"
             $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Owner`",`"value`":`"$($ownerInfo.id)`"}]"
             $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/Organization/Collections/Me?api-version=7.1-preview.1"
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method PATCH -Body $body
+            Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri -Method PATCH -Body $body -ContentType 'application/json-patch+json'
         }
         else
         {
@@ -148,8 +148,8 @@ class ADOOrganizationOwner : M365DSCResourceBase
             $this.AddTelemetry('Export')
             #endregion
 
-            $devOpsProfile = Invoke-M365DSCAzureDevOPSWebRequest -Uri 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=5.1'
-            $accounts = Invoke-M365DSCAzureDevOPSWebRequest -Uri "https://app.vssps.visualstudio.com/_apis/accounts?api-version=7.1-preview.1&memberId=$($devOpsProfile.id)"
+            $devOpsProfile = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=5.1'
+            $accounts = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri "https://app.vssps.visualstudio.com/_apis/accounts?api-version=7.1-preview.1&memberId=$($devOpsProfile.id)"
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -165,10 +165,6 @@ class ADOOrganizationOwner : M365DSCResourceBase
             foreach ($account in $accounts)
             {
                 $organization = $account.Value.accountName
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
 
                 Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $organization" -DeferWrite
                 $params = @{

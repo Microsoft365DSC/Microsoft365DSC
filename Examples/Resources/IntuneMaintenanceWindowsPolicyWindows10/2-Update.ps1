@@ -32,6 +32,10 @@ Configuration Example
                     deviceAndAppManagementAssignmentFilterType = "none"
                     groupDisplayName                           = "Intune Pilot Devices"
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             DayOfTheWeek             = 3;
             Description              = "Installs quality updates on the second Tuesday night"; # Updated Property

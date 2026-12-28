@@ -60,23 +60,23 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $LocalAdminPasswordIsEnabled
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -130,8 +130,8 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             {
                 $azureADAllowedToJoinValue = 'Selected'
 
-                $azureADAllowedToJoinUsersValue = $this.GetUserNames($getValue.AzureAdJoin.AllowedToJoin.users, 'AllowedToJoin')
-                $azureADAllowedToJoinGroupsValue = $this.GetGroupNames($getValue.AzureAdJoin.AllowedToJoin.groups, 'AllowedToJoin')
+                $azureADAllowedToJoinUsersValue = $this.GetUserNames($getValue.AzureAdJoin.AllowedToJoin.users)
+                $azureADAllowedToJoinGroupsValue = $this.GetGroupNames($getValue.AzureAdJoin.AllowedToJoin.groups)
             }
 
             $localAdminsRegisteringUsersValue = @()
@@ -145,16 +145,16 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
             elseif ($getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.'@odata.type' -eq '#microsoft.graph.enumeratedDeviceRegistrationMembership')
             {
                 $localAdminsRegisteringModeValue = 'Selected'
-                $localAdminsRegisteringUsersValue = $this.GetUserNames($getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.users, 'the local administrators')
-                $localAdminsRegisteringGroupsValue = $this.GetGroupNames($getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.groups, 'the local administrators')
+                $localAdminsRegisteringUsersValue = $this.GetUserNames($getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.users)
+                $localAdminsRegisteringGroupsValue = $this.GetGroupNames($getValue.AzureAdJoin.LocalAdmins.RegisteringUsers.groups)
             }
 
             $azureADRegistrationUsersValue = @()
             $azureADRegistrationGroupsValue = @()
             if ($getValue.AzureADRegistration.AllowedToRegister.'@odata.type' -eq '#microsoft.graph.enumeratedDeviceRegistrationMembership')
             {
-                $azureADRegistrationUsersValue = $this.GetUserNames($getValue.AzureADRegistration.AllowedToRegister.users, 'AllowedToRegister')
-                $azureADRegistrationGroupsValue = $this.GetGroupNames($getValue.AzureADRegistration.AllowedToRegister.groups, 'AllowedToRegister')
+                $azureADRegistrationUsersValue = $this.GetUserNames($getValue.AzureADRegistration.AllowedToRegister.users)
+                $azureADRegistrationGroupsValue = $this.GetGroupNames($getValue.AzureADRegistration.AllowedToRegister.groups)
             }
 
             $azureADRegistrationValue = @{
@@ -290,105 +290,40 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        $i = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-            $dscContent = [System.Text.StringBuilder]::new()
-            $params = @{
-                IsSingleInstance = 'Yes'
-            }
-
-            $Results = $this.GetForExport($Params)
-
-            $complexProperties = $this.ConvertComplexProperties($Results)
-
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential `
-                -RawResults $this.RawExportResults `
-                -NoEscape $complexProperties
-
-            [void]$dscContent.Append($currentDSCBlock)
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            $i++
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*Insufficient privileges*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Insufficient permissions or license to export Attribute Sets."
-                $this.SkipExport($_)
-                return ''
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
+        return 'MicrosoftGraph'
     }
 
-    hidden [System.String[]] GetUserNames([System.String[]] $UserIds, [System.String] $Location)
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        return $this.SkipMatchingError($ErrorRecord, '*Insufficient privileges*', 'Insufficient permissions or license to export the device registration policy.')
+    }
+
+    hidden [System.String[]] GetUserNames([System.String[]] $UserIds)
     {
         $names = @()
         foreach ($userId in $UserIds)
         {
-            try
+            $userName = Get-M365DSCUserPrincipalNameById -UserId $userId
+            if ($null -ne $userName)
             {
-                $names += (Get-MgUser -UserId $userId -ErrorAction Stop).UserPrincipalName
-            }
-            catch
-            {
-                if (-not (Test-M365DSCNotFoundError -ErrorRecord $_))
-                {
-                    throw
-                }
-                $this.LogError($_, "Could not find a user with id $userId specified in $Location. Skipping user!")
+                $names += $userName
             }
         }
 
         return $names
     }
 
-    hidden [System.String[]] GetGroupNames([System.String[]] $GroupIds, [System.String] $Location)
+    hidden [System.String[]] GetGroupNames([System.String[]] $GroupIds)
     {
         $names = @()
         foreach ($groupId in $GroupIds)
         {
-            try
+            $groupName = Get-M365DSCGroupDisplayNameById -GroupId $groupId
+            if ($null -ne $groupName)
             {
-                $names += (Get-MgGroup -GroupId $groupId -ErrorAction Stop).DisplayName
-            }
-            catch
-            {
-                if (-not (Test-M365DSCNotFoundError -ErrorRecord $_))
-                {
-                    throw
-                }
-                $this.LogError($_, "Could not find a group with id $groupId specified in $Location. Skipping group!")
+                $names += $groupName
             }
         }
 

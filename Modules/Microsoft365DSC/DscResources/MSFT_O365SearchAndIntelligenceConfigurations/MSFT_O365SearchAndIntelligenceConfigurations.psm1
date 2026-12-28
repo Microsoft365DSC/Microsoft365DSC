@@ -29,19 +29,19 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
     [System.String] $PersonInsightsDisabledForGroup
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -96,8 +96,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             $itemInsightsDisabledForGroupValue = $null
             if (-not [System.String]::IsNullOrEmpty($ItemInsights.DisabledForGroup))
             {
-                $group = Invoke-M365DSCCommand -ScriptBlock { Get-MgGroup -GroupId ($ItemInsights.DisabledForGroup) -ErrorAction Stop } -SuppressNotFoundError
-                $itemInsightsDisabledForGroupValue = $group.DisplayName
+                $itemInsightsDisabledForGroupValue = Get-M365DSCGroupDisplayNameById -GroupId $ItemInsights.DisabledForGroup
             }
 
             try
@@ -107,8 +106,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
                 $PersonInsightsDisabledForGroupValue = $null
                 if (-not [System.String]::IsNullOrEmpty($PersonInsights.DisabledForGroup))
                 {
-                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-MgGroup -GroupId ($PersonInsights.DisabledForGroup) -ErrorAction Stop } -SuppressNotFoundError
-                    $PersonInsightsDisabledForGroupValue = $group.DisplayName
+                    $PersonInsightsDisabledForGroupValue = Get-M365DSCGroupDisplayNameById -GroupId $PersonInsights.DisabledForGroup
                 }
             }
             catch
@@ -241,11 +239,6 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
 
         try
         {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
             $Params = @{
                 IsSingleInstance = 'Yes'
             }

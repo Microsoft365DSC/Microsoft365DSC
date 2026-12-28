@@ -35,19 +35,19 @@ class SCSecurityFilter : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -104,7 +104,23 @@ class SCSecurityFilter : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found the Purview Security Filter with FilterName {$($this.FilterName)}"
-            $result = $this.MapSecurityFilter($secFilter)
+            $result = @{
+                FilterName            = $secFilter.FilterName
+                Action                = $secFilter.Action
+                Users                 = $secFilter.Users
+                Description           = $secFilter.Description
+                Filters               = $secFilter.Filters
+                Region                = $secFilter.Region
+                Ensure                = 'Present'
+                Credential            = $this.Credential
+                ApplicationId         = $this.ApplicationId
+                TenantId              = $this.TenantId
+                CertificateThumbprint = $this.CertificateThumbprint
+                CertificatePath       = $this.CertificatePath
+                CertificatePassword   = $this.CertificatePassword
+                ManagedIdentity       = $false
+                AccessTokens          = $null
+            }
 
             return $this.AsResult($result)
         }
@@ -191,11 +207,6 @@ class SCSecurityFilter : M365DSCResourceBase
             }
             foreach ($filter in $securityFilters)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($securityFilters.Count)] $($filter.FilterName)" -DeferWrite
 
                 $Params = @{
@@ -225,27 +236,5 @@ class SCSecurityFilter : M365DSCResourceBase
             throw
         }
         return $dscContent.ToString()
-    }
-
-    hidden [System.Collections.Hashtable] MapSecurityFilter([System.Object] $Filter)
-    {
-        $result = @{
-            FilterName            = $Filter.FilterName
-            Action                = $Filter.Action
-            Users                 = $Filter.Users
-            Description           = $Filter.Description
-            Filters               = $Filter.Filters
-            Region                = $Filter.Region
-            Ensure                = 'Present'
-            Credential            = $this.Credential
-            ApplicationId         = $this.ApplicationId
-            TenantId              = $this.TenantId
-            CertificateThumbprint = $this.CertificateThumbprint
-            CertificatePath       = $this.CertificatePath
-            CertificatePassword   = $this.CertificatePassword
-            ManagedIdentity       = $false
-            AccessTokens          = $null
-        }
-        return $result
     }
 }

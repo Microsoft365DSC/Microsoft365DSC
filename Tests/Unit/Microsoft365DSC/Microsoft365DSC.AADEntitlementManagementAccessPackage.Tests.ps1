@@ -298,7 +298,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return 'Contoso Group'
                 }
 
-                Mock -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     return @{
                         Id = 'groupObjectId'
                     }

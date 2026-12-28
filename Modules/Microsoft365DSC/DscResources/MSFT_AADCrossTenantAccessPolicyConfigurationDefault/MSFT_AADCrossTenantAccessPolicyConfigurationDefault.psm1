@@ -62,23 +62,23 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -160,18 +160,18 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                 {
                     if ($target.TargetType -ne 'user')
                     {
-                        $group = [System.Array](Get-MgGroup -GroupId $target.Target -ErrorAction SilentlyContinue)
-                        if ($null -ne $group -and $group.Length -eq 1)
+                        $targetName = Get-M365DSCGroupDisplayNameById -GroupId $target.Target
+                        if ($null -ne $targetName)
                         {
-                            $target.Target = $group.DisplayName
+                            $target.Target = $targetName
                         }
                     }
                     elseif ($target.Target -ne 'AllUsers')
                     {
-                        $user = Get-MgUser -UserId $target.Target -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
+                        $targetName = Get-M365DSCUserPrincipalNameById -UserId $target.Target
+                        if ($null -ne $targetName)
                         {
-                            $target.Target = $user.UserPrincipalName
+                            $target.Target = $targetName
                         }
                     }
                 }
@@ -231,15 +231,25 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                     }
                     'automaticUserConsentSettings'
                     {
-                        $settingValue = $this.GetAutomaticUserConsentSettings($OperationParams.$settingName)
+                        $settingValue = @{
+                            inboundAllowed  = $OperationParams.$settingName.InboundAllowed
+                            outboundAllowed = $OperationParams.$settingName.OutboundAllowed
+                        }
                     }
                     'inboundTrust'
                     {
-                        $settingValue = $this.GetInboundTrust($OperationParams.$settingName)
+                        $settingValue = @{
+                            isCompliantDeviceAccepted           = $OperationParams.$settingName.isCompliantDeviceAccepted
+                            isHybridAzureADJoinedDeviceAccepted = $OperationParams.$settingName.isHybridAzureADJoinedDeviceAccepted
+                            isMfaAccepted                       = $OperationParams.$settingName.isMfaAccepted
+                        }
                     }
                     'invitationRedemptionIdentityProviderConfiguration'
                     {
-                        $settingValue = $this.GetDefaultInvitationRedemptionIdentityProviderConfiguration($OperationParams.$settingName)
+                        $settingValue = @{
+                            fallbackIdentityProvider               = $OperationParams.$settingName.FallbackIdentityProvider
+                            primaryIdentityProviderPrecedenceOrder = $OperationParams.$settingName.PrimaryIdentityProviderPrecedenceOrder
+                        }
                     }
                     'm365CollaborationInbound'
                     {
@@ -294,11 +304,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
         try
         {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
             $dscContent = [System.Text.StringBuilder]::new()
             $Params = @{
                 IsSingleInstance = 'Yes'
@@ -331,35 +336,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetAutomaticUserConsentSettings([System.Object] $Setting)
-    {
-        $result = @{
-            inboundAllowed  = $Setting.InboundAllowed
-            outboundAllowed = $Setting.OutboundAllowed
-        }
-
-        return $result
-    }
-
-    hidden [System.Collections.Hashtable] GetDefaultInvitationRedemptionIdentityProviderConfiguration([System.Object] $Setting)
-    {
-        return @{
-            fallbackIdentityProvider               = $Setting.FallbackIdentityProvider
-            primaryIdentityProviderPrecedenceOrder = $Setting.PrimaryIdentityProviderPrecedenceOrder
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetInboundTrust([System.Object] $Setting)
-    {
-        $result = @{
-            isCompliantDeviceAccepted           = $Setting.isCompliantDeviceAccepted
-            isHybridAzureADJoinedDeviceAccepted = $Setting.isHybridAzureADJoinedDeviceAccepted
-            isMfaAccepted                       = $Setting.isMfaAccepted
-        }
-
-        return $result
     }
 }
 

@@ -44,23 +44,23 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -132,8 +132,8 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                         -Filter "GroupId eq '$($currentGroupId)'" `
                         -ErrorAction SilentlyContinue
 
-                    $PrincipalInstance = $this.GetPrincipalInstance()
-                    $getValue = $($schedules | Where-Object { $_.accessid -eq $this.AccessId -and $_.principalId -eq $PrincipalInstance.id })
+                    $principalId = $this.GetPrincipalId()
+                    $getValue = $($schedules | Where-Object { $_.accessid -eq $this.AccessId -and $_.principalId -eq $principalId })
                 }
 
                 if ($null -eq $getValue)
@@ -314,12 +314,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             Write-Verbose -Message "Creating the Entra ID Group Eligibility Schedule with Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
             $createParameters = $this.GetRequestParameters('adminAssign')
-            if ([System.String]::IsNullOrEmpty($createParameters.GroupId))
-            {
-                throw "Failed to lookup group $($this.GroupDisplayName)"
-            }
             $this.UpdateExpirationRule($createParameters.GroupId)
-            $createParameters.PrincipalId = $this.GetPrincipalInstance().Id
 
             #region resource generator code
             Write-Verbose -Message "Creating the Azure AD Group Eligibility Schedule with parameters:`r`n$(ConvertTo-Json $createParameters -Depth 10)"
@@ -342,7 +337,6 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             }
             $updateParameters = $this.GetRequestParameters($Action)
             $this.UpdateExpirationRule($updateParameters.GroupId)
-            $updateParameters.PrincipalId = $this.GetPrincipalInstance().Id
 
             #region resource generator code
             New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -BodyParameter $updateParameters
@@ -353,7 +347,6 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             Write-Verbose -Message "Removing the Entra ID Group Eligibility Schedule with Id {$($currentInstance.Id)}, Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
             $updateParameters = $this.GetRequestParameters('adminRemove')
-            $updateParameters.PrincipalId = $this.GetPrincipalInstance().Id
 
             #region resource generator code
             New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -BodyParameter $updateParameters
@@ -437,10 +430,6 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             $j = 1
             if ($this.ResourceCache['exportedGroups'].Length -eq 0)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 Write-M365DSCHost -Message "    |---[$j/$($this.ResourceCache['exportedGroups'].Count)] $($group.DisplayName)" -DeferWrite
             }
             else
@@ -488,10 +477,6 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
                 {
                     Write-Verbose -Message "AccessId = $($config.accessId)"
                     Write-Verbose -Message "Id = $($config.Id)"
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
                     Write-M365DSCHost -Message "        |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
 
                     # Find the Principal Type
@@ -561,18 +546,15 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         }
     }
 
-    hidden [System.Object] GetPrincipalInstance()
+    hidden [System.String] GetPrincipalId()
     {
-        if ($this.PrincipalType -ne 'group')
+        $principalTypes = @('User', 'Group')
+        if (-not [System.String]::IsNullOrEmpty($this.PrincipalType))
         {
-            $user = Get-MgUser -Filter "UserPrincipalName eq '$($this.Principal -replace "'", "''")'" -ErrorAction SilentlyContinue
-            if ($null -ne $user -or $this.PrincipalType -eq 'user')
-            {
-                return $user
-            }
+            $principalTypes = @($this.PrincipalType)
         }
 
-        return Get-MgGroup -Filter "DisplayName eq '$($this.Principal -replace "'", "''")'" -ErrorAction SilentlyContinue
+        return (Get-M365DSCPrincipalByName -Name $this.Principal -Type $principalTypes).Id
     }
 
     hidden [System.Collections.Hashtable] GetRequestParameters([System.String] $Action)
@@ -584,7 +566,16 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         $parameters.Remove('Principal')
         $parameters.Remove('GroupDisplayName')
         $parameters.Add('Action', $Action)
-        $parameters.GroupId = (Get-MgGroup -Filter "DisplayName eq '$($this.GroupDisplayName)'").Id
+        $parameters.GroupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.GroupDisplayName
+        if ($null -eq $parameters.GroupId)
+        {
+            throw "Could not resolve the group {$($this.GroupDisplayName)}."
+        }
+        $parameters.PrincipalId = $this.GetPrincipalId()
+        if ([System.String]::IsNullOrEmpty($parameters.PrincipalId))
+        {
+            throw "Could not resolve the principal {$($this.Principal)}."
+        }
 
         return $parameters
     }

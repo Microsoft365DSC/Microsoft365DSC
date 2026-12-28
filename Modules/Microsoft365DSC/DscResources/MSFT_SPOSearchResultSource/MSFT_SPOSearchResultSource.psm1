@@ -43,19 +43,19 @@ class SPOSearchResultSource : M365DSCResourceBase
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Name of the Azure Active Directory tenant used for authentication. Format contoso.onmicrosoft.com')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -177,18 +177,7 @@ class SPOSearchResultSource : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the SharePoint Online Search Result Source with Name {$($this.Name)}"
 
-        if ($this.UseAutoDiscover -eq $true)
-        {
-            if ($this.Protocol -ne 'Exchange')
-            {
-                throw 'UseAutoDiscover can only be used with the Exchange protocol.'
-            }
-
-            if (-not [System.String]::IsNullOrEmpty($this.SourceURL))
-            {
-                throw 'SourceURL cannot be combined with UseAutoDiscover.'
-            }
-        }
+        $this.ValidateBoundParameters()
 
         Confirm-M365DSCDependencies
 
@@ -355,7 +344,21 @@ class SPOSearchResultSource : M365DSCResourceBase
 
     [bool] Test()
     {
+        $this.ValidateBoundParameters()
+
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    hidden [void] ValidateBoundParameters()
+    {
+        if ($this.UseAutoDiscover -and $this.Ensure -ne 'Absent')
+        {
+            $this.AssertPropertyAllowed('UseAutoDiscover', 'Protocol', @('Exchange'))
+            if (-not [System.String]::IsNullOrEmpty($this.SourceURL))
+            {
+                throw 'SourceURL cannot be combined with UseAutoDiscover.'
+            }
+        }
     }
 
     [string] Export()
@@ -396,11 +399,6 @@ class SPOSearchResultSource : M365DSCResourceBase
             }
             foreach ($source in $sources)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $mapping = $this.ResourceCache['InfoMapping'] | Where-Object -FilterScript { $_.ProviderID -eq $source.ProviderId }
                 Write-M365DSCHost -Message "    |---[$i/$($sourcesLength)] $($source.Name)" -DeferWrite
 

@@ -31,6 +31,10 @@ Configuration Example
                     dataType                                   = '#microsoft.graph.groupAssignmentTarget'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             Description                 = 'Elevation rules for engineering and design workstations' # Updated Property
             AllowElevationDetection     = "0";

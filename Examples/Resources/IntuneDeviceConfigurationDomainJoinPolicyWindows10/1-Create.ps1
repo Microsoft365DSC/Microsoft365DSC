@@ -33,6 +33,10 @@ Configuration Example
                     deviceAndAppManagementAssignmentFilterType = 'none'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             ComputerNameStaticPrefix                    = "WKS";
             ComputerNameSuffixRandomCharCount           = 11;

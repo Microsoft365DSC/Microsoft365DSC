@@ -28,7 +28,7 @@ Configuration Example
         {
             Identity              = "International Dial-Out"
             Description           = "Routes audio conferencing dial-out calls to international numbers"
-            OnlinePstnUsages      = @("International")
+            OnlinePstnUsages      = @("Long Distance")
             Ensure                = "Present"
             ApplicationId         = $ApplicationId
             TenantId              = $TenantId

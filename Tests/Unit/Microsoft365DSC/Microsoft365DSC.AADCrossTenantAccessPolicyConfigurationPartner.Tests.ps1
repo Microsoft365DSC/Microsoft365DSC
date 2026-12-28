@@ -170,13 +170,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
                 return '67890-67890-67890-67890-67890'
             }
-            Mock -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                 return @{
                     UserPrincipalName = 'John.Smith@contoso.com'
                     Id                = "12345-12345-12345-12345-12345"
                 }
             }
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                 return @{
                     DisplayName = 'My Test Group'
                     Id          = '67890-67890-67890-67890-67890'
@@ -329,9 +329,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     {
                         throw 'Directory_ObjectNotFound: Unable to read the company information from the directory.'
                     }
-                }
-
-                Mock -CommandName Start-Sleep -MockWith {
                 }
             }
             It 'Should return Values from the Get method' {

@@ -21,19 +21,19 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -82,7 +82,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                     '/providers/Microsoft.BusinessAppPlatform/scopes/admin/apiPolicies?api-version=2016-11-01'
 
-                $policies = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET'
+                $policies = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'GET'
 
                 $policy = $null
                 foreach ($policyInfo in $policies.value)
@@ -107,7 +107,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/PowerPlatform.Governance/v1/tenants/$($this.PPTenantId)/policies/$($policy.Name)/policyconnectorconfigurations"
 
-            $ActionList = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET'
+            $ActionList = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'GET'
 
             Write-Verbose -Message "Found the Power Platform DLP Policy Connector Configurations with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
             $results = @{
@@ -115,6 +115,13 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 PolicyName                    = $this.PolicyName
                 ConnectorActionConfigurations = $this.GetComplexValue($ActionList, 'ConnectorActionConfigurations')
                 Ensure                        = 'Present'
+            }
+
+            # If the desired state is 'Absent' and there are no connector action configurations,
+            # mark the result as 'Absent' because it has the same effect.
+            if ($this.Ensure -eq 'Absent' -and $results.ConnectorActionConfigurations.Count -eq 0)
+            {
+                $results.Ensure = 'Absent'
             }
             return $this.AsResult($results)
         }
@@ -129,7 +136,6 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
     [void] Set()
     {
         $PolicyNameValue = $null
-        $actionRules = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -147,7 +153,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
         $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
             '/providers/Microsoft.BusinessAppPlatform/scopes/admin/apiPolicies?api-version=2016-11-01'
 
-        $policies = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET'
+        $policies = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'GET'
 
         $policy = $null
         foreach ($policyInfo in $policies.value)
@@ -172,7 +178,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 }
 
                 $ruleValues = @()
-                foreach ($rule in $actionRules)
+                foreach ($rule in $action.actionRules)
                 {
                     $ruleValues += @{
                         actionId = $rule.actionId
@@ -188,7 +194,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/PowerPlatform.Governance/v1/tenants/$($this.PPTenantId)/policies/$($policy.Name)/policyconnectorconfigurations"
 
-            Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST' -Body $body
+            Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'POST' -Body $body
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent')
@@ -197,7 +203,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/PowerPlatform.Governance/v1/tenants/$($this.PPTenantId)/policies/$($policy.Name)/policyconnectorconfigurations"
 
-            Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'DELETE'
+            Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'DELETE'
         }
     }
 
@@ -225,7 +231,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 '/providers/Microsoft.BusinessAppPlatform/scopes/admin/apiPolicies?api-version=2016-11-01'
 
-            [array]$policies = (Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET').value
+            [array]$policies = (Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'GET').value
             $ConnectionMode = $this.Connect('MicrosoftGraph')
             $tenantinfo = (Get-MgContext)
 
@@ -241,10 +247,6 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
             $i = 1
             foreach ($policy in $policies)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 Write-M365DSCHost -Message "    |---[$i/$($policies.Count)] $($policy.properties.DisplayName)" -DeferWrite
                 $params = @{
                     PPTenantId = $tenantInfo.TenantId

@@ -88,7 +88,7 @@ On top of these resource specific properties, each resource should define **Ensu
 [System.String] $Ensure
 
 [DscProperty()]
-[System.ComponentModel.Description('Credentials of the Global Admin Account')]
+[System.ComponentModel.Description('Credentials of the account to authenticate with.')]
 [System.Management.Automation.PSCredential] $Credential
 ```
 
@@ -103,19 +103,19 @@ Other authentication properties should be added if the resource supports it:
 
 ```powershell
 [DscProperty()]
-[System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+[System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
 [System.String] $ApplicationId
 
 [DscProperty()]
-[System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+[System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
 [System.Management.Automation.PSCredential] $ApplicationSecret
 
 [DscProperty()]
-[System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+[System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
 [System.String] $CertificateThumbprint
 
 [DscProperty()]
-[System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+[System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
 [System.String] $TenantId
 
 [DscProperty()]
@@ -138,16 +138,17 @@ A property that the export needs but that is not part of the schema - most commo
 
 ## Write the Methods
 
-Every resource implements four methods:
+Every resource implements these methods:
 
 ```powershell
 [SCComplianceCase] Get() { }
 [void] Set() { }
 [bool] Test() { }
-[string] Export() { }
+hidden [System.String] GetWorkload() { }
+hidden [System.Object[]] GetExportInstances() { }
 ```
 
-Each starts by handing off to PowerShell Core when required, then connects and records telemetry:
+`Get()` and `Set()` start by handing off to PowerShell Core when required. `Get()` then connects and records telemetry, unless the export already read the object:
 
 ```powershell
 [SCComplianceCase] Get()
@@ -159,14 +160,20 @@ Each starts by handing off to PowerShell Core when required, then connects and r
         return $remote
     }
 
-    $null = $this.Connect('SecurityComplianceCenter')
+    if (-not $this.ExportedInstance -or $this.ExportedInstance.Name -ne $this.Name)
+    {
+        $null = $this.Connect('SecurityComplianceCenter')
 
-    #Ensure the proper dependencies are installed in the current environment.
-    Confirm-M365DSCDependencies
+        Confirm-M365DSCDependencies
 
-    #region Telemetry
-    $this.AddTelemetry('Get')
-    #endregion
+        $this.AddTelemetry('Get')
+
+        $instance = Get-ComplianceCase -Identity $this.Name -ErrorAction SilentlyContinue
+    }
+    else
+    {
+        $instance = $this.ExportedInstance
+    }
     ...
 }
 ```
@@ -184,9 +191,40 @@ Read the configured values off `$this` (`$this.Name`, `$this.Ensure`), and use `
 
 Write a real body only when the comparison itself is non-standard. If all you need is to exclude a property or post-process values before comparing, keep the delegation and override `GetCompareParameters()` instead.
 
-Microsoft365DSC also supports [ReverseDSC](https://github.com/Microsoft/ReverseDSC) natively, which is what `Export()` provides. It loops through each instance of your resource in the tenant and converts them into DSC strings. For each instance, assign it to `$this.ExportedInstance` and call `$this.GetForExport($Params)` - that populates the instance and runs `Get()` without a second round trip to the service. `Export()` must honour the `$Filter` property.
+If a property only fits some values of another property, call `AssertPropertyAllowed()` in `Test()` and `Set()`. It throws when the property has a value although it does not fit:
 
-Intune resources derive from **M365DSCIntuneResourceBase** and inherit `Export()`. They only override `GetExportInstances()`, which returns the objects to export. `GetSettingsCatalogPolicies()` returns the policies of a settings catalog template:
+```powershell
+$this.AssertPropertyAllowed('DisplayLanguageLocale', 'TargetPlatform', @('windows'))
+```
+
+Separate the names of nested properties with a dot, for example `MinimumSupportedOperatingSystem.V8_1`.
+
+Microsoft365DSC also supports [ReverseDSC](https://github.com/Microsoft/ReverseDSC) natively, which is what `Export()` provides. The base class implements it. `Export()` loops through each instance of your resource in the tenant, stores it in `$this.ExportedInstance`, runs `Get()` without a second round trip to the service and converts the result into DSC strings. A resource only tells the base class what to export:
+
+* `GetWorkload()` returns the name of the connection.
+* `GetExportInstances()` returns the objects to export. When the list call supports a filter, it must honour the `$Filter` property and read all pages of a list. A resource with `IsSingleInstance` does not need it.
+* `GetExportKey()` returns the values that `Get()` needs to read one object. Override it only when they are not the mandatory properties of the resource.
+
+```powershell
+hidden [System.String] GetWorkload()
+{
+    return 'MicrosoftTeams'
+}
+
+hidden [System.Object[]] GetExportInstances()
+{
+    return Get-CsTeamsMediaConnectivityPolicy -Filter $this.Filter -ErrorAction Stop
+}
+
+hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+{
+    return @{
+        Identity = $Instance.Identity.Replace('Tag:', '')
+    }
+}
+```
+
+Intune resources derive from **M365DSCIntuneResourceBase**, which already implements `GetWorkload()` and `GetExportKey()`. `GetSettingsCatalogPolicies()` returns the policies of a settings catalog template:
 
 ```powershell
 hidden [System.Object[]] GetExportInstances()
@@ -194,6 +232,8 @@ hidden [System.Object[]] GetExportInstances()
     return $this.GetSettingsCatalogPolicies('4cfd164c-5e8a-4ea9-b15d-9aa71e4ffff4_1')
 }
 ```
+
+Write your own `Export()` only when the objects cannot be read as one list.
 
 Please refer to existing resources to better understand the logic of this method.
 

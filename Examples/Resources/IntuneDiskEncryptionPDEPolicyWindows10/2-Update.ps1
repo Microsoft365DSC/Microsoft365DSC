@@ -26,7 +26,16 @@ Configuration Example
     {
         IntuneDiskEncryptionPDEPolicyWindows10 "IntuneDiskEncryptionPDEPolicyWindows10-Example"
         {
-            Assignments                  = @();
+            Assignments                  = @(
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.groupAssignmentTarget'
+                    groupDisplayName = 'Intune Pilot Devices'
+                }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
+            );
             Description                  = "Enables Personal Data Encryption on corporate laptops";
             DisplayName                  = "Personal Data Encryption - Windows 11";
             Ensure                       = "Present";

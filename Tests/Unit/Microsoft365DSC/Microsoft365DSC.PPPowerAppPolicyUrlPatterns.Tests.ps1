@@ -73,7 +73,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $Global:count = 1
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     if ($Global:count -eq 1)
                     {
                         $Global:count++
@@ -133,10 +133,28 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'PPPowerAppPolicyUrlPatterns' -Property $testParams).Test() | Should -Be $false
             }
 
+            It 'Should return Absent from the Get method when nothing is configured' {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
+                }
+                Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like '*/apiPolicies?*' } -MockWith {
+                    return @{
+                        value = @(
+                            @{
+                                name       = 'MyPolicy'
+                                properties = @{
+                                    displayName = $testParams.PolicyName
+                                }
+                            }
+                        )
+                    }
+                }
+                ((New-M365DSCResourceInstance -ResourceName 'PPPowerAppPolicyUrlPatterns' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+            }
+
             It 'Should remove the instance from the Set method' {
                 $Global:count = 1
                 (New-M365DSCResourceInstance -ResourceName 'PPPowerAppPolicyUrlPatterns' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
             }
         }
 
@@ -162,7 +180,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $Global:count = 1
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     if ($Global:count -eq 1)
                     {
                         $Global:count++
@@ -242,7 +260,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $Global:count = 1
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     if ($Global:count -eq 1)
                     {
                         $Global:count++
@@ -307,7 +325,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 $Global:count = 1
                 (New-M365DSCResourceInstance -ResourceName 'PPPowerAppPolicyUrlPatterns' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
             }
         }
 
@@ -320,7 +338,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $Global:count = 1
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     if ($Global:count -eq 1 -or $Global:count -eq 2)
                     {
                         $Global:count++

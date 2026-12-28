@@ -184,7 +184,7 @@ Most components of the Microsoft365DSC solution are using the Microsoft Graph Po
       <figcaption>Using the Graph API with Delegated Permissions and the default App Registration</figcaption>
     </figure>
 
-    To update the delegated permissions on the Graph app, you can use the <a href="../../cmdlets/Update-M365DSCAllowedGraphScopes/" target="_blank">Update-M365DSCAllowedGraphScopes</a> cmdlet and specify the resources you are using. This will read the required permissions for those resources and update those on the Graph app.
+    To update the delegated permissions on the Graph app, you can use the [Update-M365DSCAllowedGraphScopes](../cmdlets/Update-M365DSCAllowedGraphScopes.md){ target="_blank" } cmdlet and specify the resources you are using. This will read the required permissions for those resources and update those on the Graph app.
 
     **NOTE:** It is possible to specify your own App registration when using Delegated permissions, but if you don't, the generic Graph app is created and used.
 

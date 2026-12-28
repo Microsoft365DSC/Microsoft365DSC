@@ -66,7 +66,12 @@ function New-M365DSCLogEntry
         if ($PSBoundParameters.ContainsKey('Exception'))
         {
             $exceptionStackTrace = Resolve-M365DSCSourceLocation -InputObject $Exception.ScriptStackTrace
-            $exceptionMessage = '{ ' + $Exception.Exception.Message + ' } \ ' + $exceptionStackTrace -replace '\n', ' \ '
+            $exceptionText = $Exception.Exception.Message
+            if ($null -ne $Exception.ErrorDetails)
+            {
+                $exceptionText += ' ' + $Exception.ErrorDetails.Message
+            }
+            $exceptionMessage = '{ ' + $exceptionText + ' } \ ' + $exceptionStackTrace -replace '\n', ' \ '
             $outputMessage += ' ' + $exceptionMessage
         }
         Write-Verbose -Message $outputMessage
@@ -100,14 +105,28 @@ function New-M365DSCLogEntry
 
         #region Telemetry
         $driftedData = [System.Collections.Generic.Dictionary[[System.String], [System.Object]]]::new()
-        $driftedData.Add('CustomMessage', $Message)
         $driftedData.Add('Source', $Source)
+
+        # Error texts can contain names from the tenant, folders can contain the user name
+        $isCustomStore = Test-IsM365DSCCustomTelemetryStore
+        if ($isCustomStore)
+        {
+            $driftedData.Add('CustomMessage', $Message)
+        }
 
         if ($PSBoundParameters.ContainsKey('Exception'))
         {
             $driftedData.Add('Category', $Exception.CategoryInfo.Category.ToString())
-            $driftedData.Add('Exception', $Exception.Exception.ToString())
-            $driftedData.Add('StackTrace', $exceptionStackTrace)
+            if ($isCustomStore)
+            {
+                $driftedData.Add('Exception', $Exception.Exception.ToString())
+                $driftedData.Add('StackTrace', $exceptionStackTrace)
+            }
+            else
+            {
+                $driftedData.Add('Exception', $Exception.Exception.GetType().FullName)
+                $driftedData.Add('StackTrace', $exceptionStackTrace -replace '(?:[A-Za-z]:)?[\\/]{1,2}(?:[^\\/:\r\n]+[\\/])+')
+            }
         }
 
         if ($tenantIdValue -ne '')
@@ -132,6 +151,10 @@ function New-M365DSCLogEntry
         {
             $LogContent += '{' + $Exception.CategoryInfo.Category.ToString() + "}`r`n"
             $LogContent += $Exception.Exception.ToString() + "`r`n"
+            if ($null -ne $Exception.ErrorDetails)
+            {
+                $LogContent += $Exception.ErrorDetails.Message + "`r`n"
+            }
         }
         $LogContent += "`"" + $Message + "`"`r`n"
         if ($PSBoundParameters.ContainsKey('Exception'))
@@ -778,13 +801,12 @@ function Send-M365DSCNotificationEndPointMessage
     }
 
     $Parameters = @{
-        Method                   = 'POST'
-        Uri                      = ''
-        Body                     = ($messageBody | ConvertTo-Json)
-        Headers                  = $null
-        ContentType              = 'application/json'
-        ConnectionTimeoutSeconds = 10
-        OperationTimeoutSeconds  = 30
+        Method      = 'POST'
+        Uri         = ''
+        Body        = ($messageBody | ConvertTo-Json)
+        Headers     = $null
+        ContentType = 'application/json; charset=utf-8'
+        TimeoutSec  = 30
     }
 
     foreach ($endpoint in $endpointsToContact)
@@ -978,7 +1000,7 @@ function Get-M365DSCSourceLocation
     Text, such as a stack trace, or an ErrorRecord.
 
 .FUNCTIONALITY
-    Public
+    Internal
 
 .OUTPUTS
     System.String
@@ -1041,7 +1063,7 @@ function Resolve-M365DSCSourceLocation
     Line numbers in the source file.
 
 .FUNCTIONALITY
-    Public
+    Internal
 
 .OUTPUTS
     System.Management.Automation.LineBreakpoint

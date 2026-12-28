@@ -163,23 +163,23 @@ class AADUser : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Name of the Azure Active Directory tenant used for authentication. Format contoso.onmicrosoft.com')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -548,7 +548,7 @@ class AADUser : M365DSCResourceBase
                 }
 
                 Update-MgUser -UserId $this.UserPrincipalName -BodyParameter $creationParams
-                $userId = (Get-MgUser -UserId $this.UserPrincipalName).Id
+                $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $this.UserPrincipalName
             }
             else
             {
@@ -688,7 +688,11 @@ class AADUser : M365DSCResourceBase
                 else
                 {
                     Write-Verbose -Message "Setting the manager of user {$($this.UserPrincipalName)} to {$($this.Manager)}"
-                    $managerId = (Get-MgUser -UserId $this.Manager -Property Id -ErrorAction Stop).Id
+                    $managerId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $this.Manager
+                    if ($null -eq $managerId)
+                    {
+                        throw "Manager {$($this.Manager)} of user {$($this.UserPrincipalName)} does not exist in the tenant."
+                    }
                     Invoke-M365DSCCommand -ScriptBlock {
                         Invoke-M365DSCGraphRequest -Method PUT -Uri $managerRefUri -Body @{
                             '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/users/$managerId"
@@ -710,15 +714,8 @@ class AADUser : M365DSCResourceBase
                 foreach ($sponsorDifference in (Compare-Object -ReferenceObject $currentSponsors -DifferenceObject $this.Sponsors))
                 {
                     $sponsorName = $sponsorDifference.InputObject
-                    if ($sponsorName.Contains('@'))
-                    {
-                        $sponsorId = (Get-MgUser -UserId $sponsorName -Property Id -ErrorAction Stop).Id
-                    }
-                    else
-                    {
-                        $sponsorId = (Get-MgGroup -Filter "DisplayName eq '$($sponsorName -replace "'", "''")'" -Property Id).Id
-                    }
-                    if ([System.String]::IsNullOrEmpty($sponsorId))
+                    $sponsorId = (Get-M365DSCPrincipalByName -Name $sponsorName).Id
+                    if ($null -eq $sponsorId)
                     {
                         throw "Sponsor {$sponsorName} of user {$($this.UserPrincipalName)} does not exist in the tenant."
                     }
@@ -1011,11 +1008,6 @@ class AADUser : M365DSCResourceBase
             Write-M365DSCHost -Message "`r`n" -DeferWrite
             foreach ($user in $this.ResourceCache['M365DSCExportInstances'])
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['M365DSCExportInstances'].Length)] $($user.UserPrincipalName)" -DeferWrite
                 $userUPN = $user.UserPrincipalName
                 if (-not [System.String]::IsNullOrEmpty($userUPN))

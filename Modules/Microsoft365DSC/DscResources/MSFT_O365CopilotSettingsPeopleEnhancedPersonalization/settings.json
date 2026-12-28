@@ -22,11 +22,17 @@
         "read": [
           {
             "name": "PeopleSettings.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "PeopleSettings.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       },
@@ -34,11 +40,17 @@
         "read": [
           {
             "name": "PeopleSettings.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
           {
             "name": "PeopleSettings.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }

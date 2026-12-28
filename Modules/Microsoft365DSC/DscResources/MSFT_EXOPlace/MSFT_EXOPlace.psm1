@@ -94,24 +94,24 @@ class EXOPlace : M365DSCResourceBase
     [System.String] $VideoDeviceName
 
     [DscProperty()]
-    [System.ComponentModel.Description('Specifies if this Outbound connector should exist.')]
+    [System.ComponentModel.Description('Specifies if this Place should exist.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -163,6 +163,10 @@ class EXOPlace : M365DSCResourceBase
                     {
                         Write-Verbose -Message "Couldn't retrieve place by Id {$($this.Identity)}. Trying by DisplayName"
                         $place = Get-Place -ResultSize 'Unlimited' | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
+                        if ($null -ne $place)
+                        {
+                            $place = Get-Place -Identity $place.Identity -ErrorAction SilentlyContinue
+                        }
                     }
 
                     if ($null -eq $place)
@@ -234,6 +238,7 @@ class EXOPlace : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the Exchange Online Place with Identity {$($this.Identity)}"
 
+        $currentInstance = $this.Get()
         $boundParameters = $this.GetBoundParameters()
 
         $null = $this.Connect('ExchangeOnline')
@@ -249,7 +254,55 @@ class EXOPlace : M365DSCResourceBase
             $updateParameters.Remove('ParentType') | Out-Null
         }
 
-        Set-Place @updateParameters
+        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
+        {
+            Write-Verbose -Message "Creating the Exchange Online Room Mailbox for Place with Identity {$($this.Identity)}"
+
+            $roomName = $this.Identity
+            if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
+            {
+                $roomName = $this.DisplayName
+            }
+            elseif ($this.Identity -like '*@*')
+            {
+                $roomName = $this.Identity.Split('@')[0]
+            }
+
+            $newMailboxParameters = @{
+                Name = $roomName
+                Room = $true
+            }
+            if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
+            {
+                $newMailboxParameters.DisplayName = $this.DisplayName
+            }
+            if ($this.Identity -like '*@*')
+            {
+                $newMailboxParameters.PrimarySmtpAddress = $this.Identity
+            }
+
+            $mailbox = New-Mailbox @newMailboxParameters
+
+            if ($updateParameters.Count -gt 1)
+            {
+                if (-not [System.String]::IsNullOrEmpty($mailbox.PrimarySmtpAddress))
+                {
+                    $updateParameters.Identity = $mailbox.PrimarySmtpAddress
+                }
+                Invoke-M365DSCCommand -ScriptBlock { Set-Place @updateParameters -ErrorAction Stop } -RetryOnNotFoundError -MaxRetries 5
+            }
+        }
+        elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
+        {
+            Write-Verbose -Message "Updating the Exchange Online Place with Identity {$($currentInstance.Identity)}"
+            $updateParameters.Identity = $currentInstance.Identity
+            Set-Place @updateParameters
+        }
+        elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
+        {
+            Write-Verbose -Message "Removing the Exchange Online Room Mailbox for Place with Identity {$($currentInstance.Identity)}"
+            Remove-Mailbox -Identity $currentInstance.Identity -Confirm:$false
+        }
     }
 
     [bool] Test()
@@ -257,66 +310,22 @@ class EXOPlace : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-Place -ResultSize 'Unlimited' -ErrorAction Stop | `
+                Where-Object -FilterScript { $_.PlaceType -ne 'RoomList' }
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-        try
-        {
-            [array]$places = Get-Place -ResultSize 'Unlimited' -ErrorAction Stop | `
-                    Where-Object -FilterScript { $_.PlaceType -ne 'RoomList' }
-            $dscContent = [System.Text.StringBuilder]::new()
-
-            if ($places.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($place in $places)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($places.Length)] $($place.Identity)" -DeferWrite
-
-                $Params = @{
-                    Identity    = $place.Identity
-                    DisplayName = $place.DisplayName
-                }
-                $this.ExportedInstance = $place
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Identity    = $Instance.Identity
+            DisplayName = $Instance.DisplayName
         }
     }
 

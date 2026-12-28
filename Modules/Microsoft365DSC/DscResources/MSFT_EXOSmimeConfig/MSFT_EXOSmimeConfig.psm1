@@ -105,7 +105,7 @@ class EXOSmimeConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $OWAUseSecondaryProxiesWhenFindingCertificates
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
@@ -113,7 +113,7 @@ class EXOSmimeConfig : M365DSCResourceBase
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Entra ID tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
@@ -121,7 +121,7 @@ class EXOSmimeConfig : M365DSCResourceBase
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
-    [System.ComponentModel.Description('Username can be made up to anything but password will be used for CertificatePassword.')]
+    [System.ComponentModel.Description('Username can be made up to anything but password will be used for CertificatePassword')]
     [System.Management.Automation.PSCredential] $CertificatePassword
 
     [DscProperty()]
@@ -230,59 +230,13 @@ class EXOSmimeConfig : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $smimeConfiguration = Get-SmimeConfig -ErrorAction Stop
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $Params = @{
-                IsSingleInstance = 'Yes'
-            }
-            $this.ExportedInstance = $smimeConfiguration
-            $Results = $this.GetForExport($Params)
-            if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
-            {
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-SmimeConfig -ErrorAction Stop
     }
 }

@@ -46,9 +46,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Set-RemoteDomain -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
-            }
-
             Mock -CommandName Get-RemoteDomain -MockWith {
                 return @{
                     Identity       = 'Contoso'
@@ -166,6 +163,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method when single' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXORemoteDomain' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-RemoteDomain -Exactly 1 -ParameterFilter { $ResultSize -eq 'Unlimited' }
             }
         }
     }

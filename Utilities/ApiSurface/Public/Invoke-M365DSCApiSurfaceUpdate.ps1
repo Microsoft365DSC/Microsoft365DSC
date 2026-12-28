@@ -14,7 +14,7 @@
     Specifies the finding ids to apply.
 
 .PARAMETER FromIssue
-    Specifies a file holding the tracking Issue body. Its ticked ids are the approval.
+    Specifies a file containing the tracking Issue body. Its ticked ids are the approval.
 
 .PARAMETER RepositoryRoot
     Specifies the root of the Microsoft365DSC repository.

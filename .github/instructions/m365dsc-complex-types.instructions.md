@@ -339,7 +339,7 @@ $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetRe
 
 Resources should use display names in DSC configuration for readability. Resolve IDs from the API to display names in `Get()`, and resolve display names back to IDs in `Set()`.
 
-**Helper functions (from `M365DSCUtil.psm1`):**
+**Helper functions (from `M365DSCPrincipalUtil.psm1`):**
 
 - `Get-M365DSCGroupDisplayNameById` — Resolves a group ID to its display name.
 - `Get-M365DSCGroupIdByDisplayName` — Resolves a group display name to its ID.

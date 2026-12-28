@@ -35,7 +35,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return "Credentials"
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                 if ($Script:callCount -eq 0)
                 {
                     $Script:callCount++
@@ -110,7 +110,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 $Script:callCount = 1
                 (New-M365DSCResourceInstance -ResourceName 'ADOOrganizationOwner' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCAzureDevOPSWebRequest -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
             }
         }
 
@@ -127,7 +127,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 $Script:callCount = 0
-                Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     if ($Script:callCount -eq 0)
                     {
                         $Script:callCount++

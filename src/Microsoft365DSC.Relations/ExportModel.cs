@@ -22,10 +22,10 @@ namespace Microsoft365DSC.Relations
             TargetKey = targetKey;
         }
 
-        /// <summary>The instance name of the resource that holds the reference.</summary>
+        /// <summary>The instance name of the resource that contains the reference.</summary>
         public string SourceInstanceName { get; }
 
-        /// <summary>The resource type that holds the reference.</summary>
+        /// <summary>The resource type that contains the reference.</summary>
         public string SourceResourceName { get; }
 
         /// <summary>The resource type being referenced.</summary>
@@ -79,7 +79,7 @@ namespace Microsoft365DSC.Relations
         /// </summary>
         /// <remarks>
         /// Null when no relation targets this resource type by a named property. Populated from
-        /// <see cref="RelationIndex.GetTargetKeyProperties"/>, so it holds at most a couple of
+        /// <see cref="RelationIndex.GetTargetKeyProperties"/>, so it contains at most a couple of
         /// entries rather than the whole export result.
         /// </remarks>
         public Dictionary<string, string>? KeyValues { get; }

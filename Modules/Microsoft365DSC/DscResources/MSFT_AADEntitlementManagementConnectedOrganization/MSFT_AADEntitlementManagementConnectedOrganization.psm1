@@ -38,23 +38,23 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -135,9 +135,9 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found the Entra ID Entitlement Management Connected Organization with Id {$($getValue.id)} and DisplayName {$($this.DisplayName)}"
-            [Array]$getExternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationExternalSponsor -ConnectedOrganizationId $getValue.id
+            [Array]$getExternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationExternalSponsor -ConnectedOrganizationId $getValue.id -All
             $ExternalSponsorsValues = $this.GetSponsorNames($getExternalSponsors)
-            [Array]$getInternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationInternalSponsor -ConnectedOrganizationId $getValue.id
+            [Array]$getInternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationInternalSponsor -ConnectedOrganizationId $getValue.id -All
             $InternalSponsorsValues = $this.GetSponsorNames($getInternalSponsors)
 
             $getIdentitySources = $null
@@ -225,8 +225,8 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         $InternalSponsorsValues = @()
         if ($this.Ensure -eq 'Present')
         {
-            $ExternalSponsorsValues = $this.ResolveSponsorIds($this.ExternalSponsors, 'External')
-            $InternalSponsorsValues = $this.ResolveSponsorIds($this.InternalSponsors, 'Internal')
+            $ExternalSponsorsValues = $this.ResolveSponsorIds($this.ExternalSponsors)
+            $InternalSponsorsValues = $this.ResolveSponsorIds($this.InternalSponsors)
         }
 
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
@@ -293,105 +293,22 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-
-            #region resource generator code
-            [array]$getValue = Get-MgBetaEntitlementManagementConnectedOrganization `
-                -All `
-                -Filter $this.Filter `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
-                $params = @{
-                    id          = $config.id
-                    DisplayName = $config.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if ("$($_.Exception.Message) $($_.ErrorDetails.Message)" -like '*User is not authorized to perform the operation.*')
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) Tenant does not meet license requirement to extract this component."
-                $this.SkipExport($_)
-                return ''
-            }
-            else
-            {
-                $this.LogError($_, 'Error during Export:')
-
-                throw
-            }
-        }
+        return 'MicrosoftGraph'
     }
 
-    hidden [System.String] ResolveSponsorId([System.String] $Sponsor)
+    hidden [System.Object[]] GetExportInstances()
     {
-        $user = Get-MgUser -UserId $Sponsor -ErrorAction SilentlyContinue
-        if ($null -ne $user)
-        {
-            return $user.Id
-        }
+        return Get-MgBetaEntitlementManagementConnectedOrganization `
+            -All `
+            -Filter $this.Filter `
+            -ErrorAction Stop
+    }
 
-        $group = Get-MgGroup -Filter "displayName eq '$($Sponsor -replace "'", "''")'" -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($null -ne $group)
-        {
-            return $group.Id
-        }
-
-        return $null
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        return $this.SkipMatchingError($ErrorRecord, '*User is not authorized to perform the operation.*', 'Tenant does not meet license requirement to extract this component or the user has not been granted the proper permissions.')
     }
 
     hidden [System.String[]] GetSponsorNames([System.Object[]] $Sponsors)
@@ -412,7 +329,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         return $names
     }
 
-    hidden [System.String[]] ResolveSponsorIds([System.String[]] $Sponsors, [System.String] $Description)
+    hidden [System.String[]] ResolveSponsorIds([System.String[]] $Sponsors)
     {
         $sponsorIds = @()
         foreach ($sponsor in $Sponsors)
@@ -423,18 +340,11 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
                 continue
             }
 
-            $directoryObject = Invoke-M365DSCCommand -ScriptBlock { Get-MgUser -UserId $sponsor -ErrorAction Stop } -SuppressNotFoundError
-            if ($null -eq $directoryObject)
+            $principal = Get-M365DSCPrincipalByName -Name $sponsor
+            if ($null -ne $principal)
             {
-                $directoryObject = Get-MgGroup -Filter "displayName eq '$($sponsor -replace "'", "''")'" -ErrorAction Stop
+                $sponsorIds += $principal.Id
             }
-
-            if ($null -eq $directoryObject)
-            {
-                Write-Warning -Message "Could not find $Description Sponsor {$sponsor}."
-                continue
-            }
-            $sponsorIds += $directoryObject.Id
         }
 
         return $sponsorIds
@@ -457,7 +367,7 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
         $currentIds = @()
         foreach ($sponsor in $CurrentSponsors)
         {
-            $sponsorId = $this.ResolveSponsorId($sponsor)
+            $sponsorId = (Get-M365DSCPrincipalByName -Name $sponsor).Id
             if ($sponsorId)
             {
                 $currentIds += $sponsorId
