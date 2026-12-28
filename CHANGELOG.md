@@ -473,6 +473,9 @@
   * Fixed the URL of
     `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef` and
     `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef`.
+* M365DSCLogEngine
+  * Fixed an issue where registered notification endpoints were not contacted from Windows
+    PowerShell.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
   * Fixed the resource generator leaving out the content of nested complex types in
