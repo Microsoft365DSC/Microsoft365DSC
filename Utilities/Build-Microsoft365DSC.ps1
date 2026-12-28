@@ -28,7 +28,7 @@
         references.
 
       - The complex-type buckets never reference each other. DscClassCache resolves an embedded
-        type only inside one parse unit, so a bucket holds whole connected components of the
+        type only inside one parse unit, so a bucket contains whole connected components of the
         reference graph - see Get-M365DSCConnectedComponent.
 
       - Because the parts are separate modules, no single scope can resolve every resource class
@@ -55,7 +55,7 @@
     Utilities/Measure-M365DSCLoadPerformance.ps1 before changing it.
 
 .PARAMETER BalanceBy
-    Whether a bucket holds an equal number of classes (Count) or an equal amount of source text
+    Whether a bucket contains an equal number of classes (Count) or an equal amount of source text
     (Bytes). Measure with Utilities/Measure-M365DSCLoadPerformance.ps1 before changing it.
 
 .PARAMETER KeepDescriptions
@@ -972,7 +972,7 @@ for ($bucket = 0; $bucket -lt $typeBuckets.Count; $bucket++)
             {
                 throw ("Complex type '{0}' is in bucket {1} but references '{2}' in bucket {3}. " -f
                     $name, $bucket, $dependency, $other) +
-                    'A bucket must hold whole components; DscClassCache cannot resolve across them.'
+                    'A bucket must contain whole components; DscClassCache cannot resolve across them.'
             }
         }
     }

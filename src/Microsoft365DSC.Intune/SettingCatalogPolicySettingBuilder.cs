@@ -965,7 +965,7 @@ namespace Microsoft365DSC.Intune
 
         /// <summary>
         /// Extracts properties from an embedded instance with camelCase property names.
-        /// Carries only the properties that hold a value, and excludes PSComputerName.
+        /// Contains only the properties that have a value, and excludes PSComputerName.
         /// Mirrors <c>Convert-M365DSCDRGComplexTypeToHashtable -SingleLevel -ExcludeUnchangedProperties</c>.
         /// </summary>
         internal static Hashtable ExtractCimPropertiesCamelCase(object value)

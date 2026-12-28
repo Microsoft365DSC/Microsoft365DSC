@@ -192,10 +192,6 @@ class ADOSecurityPolicy : M365DSCResourceBase
             foreach ($account in $accounts.Value)
             {
                 $organization = $account.accountName
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
 
                 Write-M365DSCHost -Message "    |---[$i/$($accounts.Value.Count)] $organization" -DeferWrite
                 $params = @{

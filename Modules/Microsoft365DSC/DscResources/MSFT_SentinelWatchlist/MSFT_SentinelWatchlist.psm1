@@ -347,10 +347,6 @@ class SentinelWatchlist : M365DSCResourceBase
                 foreach ($watchList in $currentWatchLists)
                 {
                     $this.ResourceCache['exportedInstances'] += $watchList
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
 
                     Write-M365DSCHost -Message "        |---[$j/$($currentWatchLists.Length)] $($watchList.Name)" -DeferWrite
                     $params = @{

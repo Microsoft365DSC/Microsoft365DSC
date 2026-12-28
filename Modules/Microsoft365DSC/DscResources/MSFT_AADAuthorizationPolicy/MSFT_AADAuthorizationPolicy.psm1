@@ -42,7 +42,7 @@ class AADAuthorizationPolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $BlockMsolPowershell
 
     [DscProperty()]
-    [System.ComponentModel.Description('The permissions the default user role holds.')]
+    [System.ComponentModel.Description('The permissions the default user role has.')]
     [MSFT_DefaultUserRolePermissions] $DefaultUserRolePermissions
 
     [DscProperty()]

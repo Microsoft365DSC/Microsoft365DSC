@@ -258,11 +258,6 @@ class TeamsChannel : M365DSCResourceBase
                     Write-M365DSCHost -Message "    |---[$j/$($Teams.Length)] Team {$($team.DisplayName)}"
                     foreach ($channel in $channels)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         Write-M365DSCHost -Message "        |---[$i/$($channels.Length)] $($channel.DisplayName)" -DeferWrite
                         $params = @{
                             TeamName    = $team.DisplayName

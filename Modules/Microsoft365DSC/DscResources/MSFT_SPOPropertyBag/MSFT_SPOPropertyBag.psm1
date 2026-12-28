@@ -239,11 +239,6 @@ class SPOPropertyBag : M365DSCResourceBase
                     }
                     foreach ($property in $properties)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         Write-M365DSCHost -Message "        |---[$j/$($properties.Length)] $($property.Key)" -DeferWrite
                         $Params = @{
                             Url   = $siteUrl

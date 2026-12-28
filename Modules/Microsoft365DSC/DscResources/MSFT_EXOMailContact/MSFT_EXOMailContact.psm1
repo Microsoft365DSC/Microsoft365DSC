@@ -597,11 +597,6 @@ class EXOMailContact : M365DSCResourceBase
 
             foreach ($contact in $contactList)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($contactList.Count)] $($contact.Name)" -DeferWrite
                 $params = @{
                     Name                 = $contact.Name

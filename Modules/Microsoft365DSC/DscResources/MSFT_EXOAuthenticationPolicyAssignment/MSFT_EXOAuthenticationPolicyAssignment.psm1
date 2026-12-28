@@ -192,11 +192,6 @@ class EXOAuthenticationPolicyAssignment : M365DSCResourceBase
 
                 foreach ($user in $assignedUsers)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     $Params = @{
                         UserName = $user.UserPrincipalName
                     }

@@ -202,11 +202,6 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
 
         try
         {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
             $dscContent = [System.Text.StringBuilder]::new()
             $Params = @{
                 IsSingleInstance = 'Yes'

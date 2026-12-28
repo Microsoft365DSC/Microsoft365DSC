@@ -220,7 +220,7 @@ function Get-M365DSCResourceDefinition
     Loads SchemaDefinition.json into the process-wide schema cache.
 
 .DESCRIPTION
-    No-op once the cache holds a schema. The cache lives in Microsoft365DSC.Cache.CacheManager, so
+    No-op once the cache contains a schema. The cache lives in Microsoft365DSC.Cache.CacheManager, so
     it is shared with every other caller in the process.
 
 .FUNCTIONALITY
@@ -262,7 +262,7 @@ function Initialize-M365DSCSchemaCache
     the same MSFT_ prefix in the schema, so the name alone cannot tell them apart.
 
 .PARAMETER ResourceName
-    Limits the result to one resource, without the MSFT_ prefix. Returns nothing when unknown.
+    Limits the result to one resource, without the MSFT_ prefix. Doesn't return anything for an unknown resource.
 
 .FUNCTIONALITY
     Internal

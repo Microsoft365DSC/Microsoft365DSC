@@ -148,11 +148,6 @@ class SPOTenantCdnEnabled : M365DSCResourceBase
             $this.ResourceCache['ExportMode'] = $true
             foreach ($cType in $cdnTypes)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/2] $cType" -DeferWrite
                 $Params = @{
                     CdnType = $cType

@@ -255,7 +255,7 @@ function Format-VersionSection
 
 <#
 .SYNOPSIS
-    Returns the report sections and the finding codes each one holds.
+    Returns the report sections and the finding codes each one contains.
 
 .DESCRIPTION
     Order is by how urgently a maintainer has to act. The auto-fixable section comes first and is

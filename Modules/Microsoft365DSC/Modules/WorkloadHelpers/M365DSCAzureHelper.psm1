@@ -79,7 +79,7 @@ function Assert-M365DSCAzureResponse
     Specifies the text that describes the request in the error message.
 
 .PARAMETER AllowNotFound
-    Returns nothing when the first page has the status code 404.
+    Doesn't return anything when the first page has the status code 404.
 
 .EXAMPLE
     $subscriptions = Get-M365DSCAzureResponseItem -Response $response -Operation 'Reading the subscriptions'
@@ -553,7 +553,7 @@ function Remove-M365DSCAzureBillingAccountsRoleAssignment
     Specifies the request payload, sent as JSON.
 
 .OUTPUTS
-    System.Object. Returns nothing when the object of a GET request does not exist.
+    System.Object. Doesn't return anything when the object of a GET request does not exist.
 
 .EXAMPLE
     PS> Invoke-M365DSCSentinelRequest @workspace -Path "alertrules/$($id)?api-version=2023-12-01-preview" -Operation "Reading the alert rule {$id}" -Source 'SentinelAlertRule'

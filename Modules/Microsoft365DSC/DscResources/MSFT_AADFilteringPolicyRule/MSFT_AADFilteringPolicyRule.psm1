@@ -284,11 +284,6 @@ class AADFilteringPolicyRule : M365DSCResourceBase
                 $j = 1
                 foreach ($rule in $rules)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$j/$($rules.Count)] $($rule.Name)" -DeferWrite
                     $params = @{
                         Name   = $rule.Name

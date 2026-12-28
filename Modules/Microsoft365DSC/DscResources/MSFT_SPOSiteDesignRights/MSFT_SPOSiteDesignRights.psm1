@@ -243,11 +243,6 @@ class SPOSiteDesignRights : M365DSCResourceBase
             }
             foreach ($siteDesign in $siteDesigns)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($siteDesigns.Count)] $($siteDesign.Title)" -DeferWrite
 
                 $Params = @{

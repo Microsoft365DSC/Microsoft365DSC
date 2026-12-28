@@ -62,7 +62,8 @@ function ConvertTo-M365DSCXmlEscapedString
     Warns when the system code page is not UTF-8.
 
 .DESCRIPTION
-    Checks the ANSI code page of Windows and emits guidance when UTF-8 is not configured, because non-UTF8 sessions can cause Unicode issues in exported content. Does nothing on other platforms.
+    Checks the ANSI code page of Windows and emits guidance when UTF-8 is not configured, because non-UTF8 sessions can cause Unicode issues in exported content.
+    Doesn't do anything on other platforms.
 
 .EXAMPLE
     PS> Test-CodePage

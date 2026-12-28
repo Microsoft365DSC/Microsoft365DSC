@@ -998,11 +998,6 @@ class SCSensitivityLabel : M365DSCResourceBase
             }
             foreach ($label in $this.ResourceCache['AllLabels'])
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['AllLabels'].Count)] $($label.Name)" -DeferWrite
 
                 $this.ExportedInstance = $label
@@ -1046,7 +1041,7 @@ class SCSensitivityLabel : M365DSCResourceBase
     }
 
     # Set-Label -Priority is not the final priority. A top-level label is inserted before the label
-    # holding that priority. A sub-label lands on it, but the first sub-label lands one lower, so
+    # with that priority. A sub-label lands on it, but the first sub-label lands one lower, so
     # no other sub-label can take the first position directly and the end of the list needs two moves.
     hidden static [void] SetLabelPriority([System.String] $Identity, [System.Int32] $DesiredPriority)
     {

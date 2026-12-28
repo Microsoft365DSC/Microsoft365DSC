@@ -210,10 +210,6 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             {
                 Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $($account.properties.displayName)" -DeferWrite
 
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 $params = @{
                     BillingAccount = $account.name
                     SubscriptionId = $this.SubscriptionId

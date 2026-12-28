@@ -237,10 +237,6 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
                 $j = 1
                 foreach ($associatedTenant in $associatedTenants.value)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
                     Write-M365DSCHost -Message "        |---[$j/$($associatedTenants.value.Length)] $($associatedTenant.properties.DisplayName)" -DeferWrite
                     $params = @{
                         BillingAccount     = $config.properties.displayName

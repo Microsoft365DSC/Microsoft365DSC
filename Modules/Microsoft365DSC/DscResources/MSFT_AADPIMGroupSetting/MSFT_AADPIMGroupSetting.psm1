@@ -769,10 +769,6 @@ class AADPIMGroupSetting : M365DSCResourceBase
                 }
                 foreach ($config in $getValue)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
                     Write-M365DSCHost -Message "        |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
 
                     $Params = @{

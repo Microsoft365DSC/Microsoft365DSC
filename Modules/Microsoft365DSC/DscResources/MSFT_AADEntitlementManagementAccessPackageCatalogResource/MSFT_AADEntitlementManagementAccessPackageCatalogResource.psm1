@@ -428,11 +428,6 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
                 foreach ($resource in $resources)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$j/$($resources.Count)] $($resource.DisplayName)" -DeferWrite
 
                     $params = @{

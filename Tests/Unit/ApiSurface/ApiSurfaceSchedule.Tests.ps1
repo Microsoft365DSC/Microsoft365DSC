@@ -387,7 +387,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
             Get-DriftVendorSince -Baseline $baseline -Current $current | Should -BeExactly 'PnP.PowerShell 2.4.0 -> 2.5.0'
         }
 
-        It 'returns nothing when no pin moved' {
+        It 'doesn''t return anything when no pin moved' {
             $snapshot = New-TestDependency -Pinned ([ordered]@{ 'Az.Resources' = '9.0.1' })
             Get-DriftVendorSince -Baseline $snapshot -Current $snapshot | Should -BeExactly ''
         }

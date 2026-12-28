@@ -32,13 +32,13 @@
     Specifies the ranked coverage candidates from Find-CoverageGap.
 
 .PARAMETER CoverageBaselineNoun
-    Specifies the candidate nouns the committed coverage file holds.
+    Specifies the candidate nouns the committed coverage file contains.
 
 .PARAMETER SubtypeCandidate
     Specifies the ranked OData subtype candidates from Find-SubtypeGap.
 
 .PARAMETER SubtypeBaseline
-    Specifies the candidate subtypes the committed coverage file holds.
+    Specifies the candidate subtypes the committed coverage file contains.
 
 .PARAMETER TemplateBinding
     Specifies the Resource and TemplateId rows from Get-M365DSCIntuneTemplateBinding.

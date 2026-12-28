@@ -567,11 +567,6 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             $this.ResourceCache['PrincipalByIdCache'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
             foreach ($request in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($request.Name)" -DeferWrite
 
                 # Find the Principal Type

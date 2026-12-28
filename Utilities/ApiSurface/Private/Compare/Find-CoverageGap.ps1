@@ -16,7 +16,7 @@
     Specifies the parsed coverage-ignore.json.
 
 .PARAMETER BaselineNoun
-    Specifies the candidate nouns the committed coverage file holds.
+    Specifies the candidate nouns the committed coverage file contains.
 
 .OUTPUTS
     The candidates, ranked.
@@ -435,7 +435,7 @@ function Test-ClaimedSibling
     Specifies the ranked candidates.
 
 .PARAMETER BaselineNoun
-    Specifies the candidate nouns the committed coverage file holds.
+    Specifies the candidate nouns the committed coverage file contains.
 
 .OUTPUTS
     The findings.

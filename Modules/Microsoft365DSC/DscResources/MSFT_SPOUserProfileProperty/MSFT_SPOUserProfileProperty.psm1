@@ -213,11 +213,6 @@ class SPOUserProfileProperty : M365DSCResourceBase
                 {
                     if ($Results.Properties)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         $complexProperties = $this.ConvertComplexProperties($Results)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `

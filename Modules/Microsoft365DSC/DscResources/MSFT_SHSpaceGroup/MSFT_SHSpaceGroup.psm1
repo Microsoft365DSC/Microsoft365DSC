@@ -258,11 +258,6 @@ class SHSpaceGroup : M365DSCResourceBase
                 $i = 1
                 foreach ($group in $groups)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$i/$($groups.Count)] $($group.groupName)" -DeferWrite
                     $params = @{
                         SpaceName = $space.name

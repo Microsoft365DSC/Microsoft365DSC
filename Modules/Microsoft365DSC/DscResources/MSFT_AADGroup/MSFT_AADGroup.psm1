@@ -1081,11 +1081,6 @@ class AADGroup : M365DSCResourceBase
             Write-M365DSCHost -Message "`r`n" -DeferWrite
             foreach ($group in $this.ResourceCache['exportedGroups'])
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedGroups'].Count)] $($group.DisplayName)" -DeferWrite
                 $Params = @{
                     DisplayName     = $group.DisplayName

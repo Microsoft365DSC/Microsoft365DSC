@@ -216,11 +216,6 @@ class SCFilePlanPropertySubCategory : M365DSCResourceBase
             }
             foreach ($Property in $Properties)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $parent = $categories | Where-Object -FilterScript { $_.Guid -like "*$($property.ParentId)*" }
                 Write-M365DSCHost -Message "    |---[$i/$($Properties.Length)] $($Property.Name)" -DeferWrite
 

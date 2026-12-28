@@ -478,7 +478,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
                 Should -Be @('DeviceManagementApps.ReadWrite.All')
         }
 
-        It 'Returns nothing for an empty list' {
+        It 'Doesn''t return anything for an empty list' {
             @(Select-M365DSCReadPermission -Permission @()) | Should -HaveCount 0
         }
     }

@@ -137,7 +137,7 @@ Describe 'M365DSCGraphShim' {
             }
         }
 
-        It '<Command> returns nothing for <Status> "<Message>" with SingleItem <SingleItem>' -ForEach @(
+        It '<Command> doesn''t return anything for <Status> "<Message>" with SingleItem <SingleItem>' -ForEach @(
             foreach ($command in @('Invoke-M365DSCGraphShimRequestV76', 'Invoke-M365DSCGraphShimRequest'))
             {
                 @{ Command = $command; Status = 404; Message = 'ResourceNotFound: gone'; SingleItem = $false }

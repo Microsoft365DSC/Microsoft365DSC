@@ -272,11 +272,6 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
             {
                 if ($environment.properties.environmentType -ne 'Default')
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    |---[$i/$($environments.value.Count)] $($environment.properties.displayName)" -DeferWrite
                     $environmentTypeValue = $environment.properties.environmentType
                     if ($environmentTypeValue -eq 'Notspecified')

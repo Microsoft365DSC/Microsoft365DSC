@@ -15,7 +15,7 @@
     Root of the Microsoft365DSC repository. Defaults to the parent of this script's folder.
 
 .PARAMETER ResourcePath
-    Folder holding the MSFT_<Name> resource folders. Defaults to Modules/Microsoft365DSC/DscResources.
+    Folder containing the MSFT_<Name> resource folders. Defaults to Modules/Microsoft365DSC/DscResources.
 
 .PARAMETER CmdletMappingPath
     Path to cmdlet-mapping.json. Defaults to Utilities/cmdlet-mapping.json.
@@ -87,7 +87,7 @@ $script:RawCommandNames = @('Invoke-MgGraphRequest', 'Invoke-M365DSCGraphRequest
     URL. A variable is resolved against the last assignment above the call site.
 
 .PARAMETER Expression
-    Specifies the expression node holding the URI.
+    Specifies the expression node containing the URI.
 
 .PARAMETER Assignments
     Specifies the assignment nodes of the file, keyed by variable name.

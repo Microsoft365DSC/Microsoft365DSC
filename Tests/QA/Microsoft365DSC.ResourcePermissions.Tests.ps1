@@ -18,7 +18,7 @@ BeforeDiscovery {
 }
 
 Describe -Name 'ResourcePermissions.json covers the resource settings files' -Skip:(-not $aggregateExists) {
-    It "Aggregate holds an entry for '<ResourceName>'" -TestCases $resources {
+    It "Aggregate contains an entry for '<ResourceName>'" -TestCases $resources {
         $Aggregate.PSObject.Properties.Name | Should -Contain $ResourceName
     }
 

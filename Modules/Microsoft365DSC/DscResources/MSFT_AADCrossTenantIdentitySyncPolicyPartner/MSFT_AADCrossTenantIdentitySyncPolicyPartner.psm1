@@ -246,11 +246,6 @@ class AADCrossTenantIdentitySyncPolicyPartner : M365DSCResourceBase
                     continue
                 }
 
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($policyPartners.Count)] $($config.DisplayName)" -DeferWrite
                 $params = @{
                     DisplayName                                         = $config.DisplayName

@@ -481,11 +481,6 @@ class EXOMailUser : M365DSCResourceBase
 
             foreach ($mailUser in $mailUsers)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($mailUsers.Count)] $($mailUser.MicrosoftOnlineServicesID)" -DeferWrite
                 $Params = @{
                     MicrosoftOnlineServicesID = $mailUser.MicrosoftOnlineServicesID

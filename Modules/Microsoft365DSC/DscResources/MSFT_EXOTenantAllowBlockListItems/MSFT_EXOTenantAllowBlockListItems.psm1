@@ -242,11 +242,6 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
             }
             foreach ($config in $listValues)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $displayedKey = "[$($config.Action)] [$($config.ListType)] $($config.Value)"
                 if (-not [String]::IsNullOrEmpty($config.displayName))
                 {

@@ -255,11 +255,6 @@ class SCComplianceSearch : M365DSCResourceBase
             $dscContent = [System.Text.StringBuilder]::new()
             foreach ($search in $searches)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "        |---[$i/$($searches.Name.Count)] $($search.Name)" -DeferWrite
 
                 $this.ExportedInstance = $search

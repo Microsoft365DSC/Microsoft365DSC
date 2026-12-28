@@ -237,7 +237,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
 
                 if ($null -eq $schedule.FixedSchedule -and $this.DateTimeRanges.Count -gt 0)
                 {
-                    throw "The Teams Online Schedule {$($this.Name)} is a weekly recurrent schedule and cannot hold DateTimeRanges."
+                    throw "The Teams Online Schedule {$($this.Name)} is a weekly recurrent schedule and cannot contain DateTimeRanges."
                 }
 
                 if ($null -eq $schedule.WeeklyRecurrentSchedule)
@@ -246,7 +246,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
                     {
                         if ($this.$day.Count -gt 0)
                         {
-                            throw "The Teams Online Schedule {$($this.Name)} is a fixed schedule and cannot hold $day."
+                            throw "The Teams Online Schedule {$($this.Name)} is a fixed schedule and cannot contain $day."
                         }
                     }
                 }
@@ -343,11 +343,6 @@ class TeamsOnlineSchedule : M365DSCResourceBase
 
             foreach ($exportedInstance in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.Name)" -DeferWrite
 
                 $Params = @{

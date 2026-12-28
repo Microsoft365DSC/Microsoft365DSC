@@ -590,11 +590,6 @@ class SentinelAlertRule : M365DSCResourceBase
             }
             foreach ($workspace in $workspaces)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($workspaces.Length)] $($workspace.Name)" -DeferWrite
                 $subscriptionIdValue = $workspace.ResourceId.Split('/')[2]
                 $resourceGroupNameValue = $workspace.ResourceGroupName

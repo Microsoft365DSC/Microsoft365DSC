@@ -257,11 +257,6 @@ class SCCaseHoldPolicy : M365DSCResourceBase
                 $j = 1
                 foreach ($policy in $policies)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$j/$($policies.Count)] $($policy.Name)" -DeferWrite
 
                     $this.ExportedInstance = $policy

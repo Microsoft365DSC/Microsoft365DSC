@@ -403,11 +403,6 @@ class SPOHubSite : M365DSCResourceBase
             $dscContent = [System.Text.StringBuilder]::new()
             foreach ($hub in $hubSites)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    [$i/$($hubSites.Length)] $($hub.SiteUrl)" -DeferWrite
 
                 $Params = @{

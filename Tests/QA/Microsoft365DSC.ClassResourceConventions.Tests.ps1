@@ -18,7 +18,7 @@ BeforeDiscovery {
 
     # $Global: names the export/report framework legitimately shares with resources.
     $sanctionedGlobals = @(
-        'M365DSCExportResourceInstancesCount', 'PartialExportFileName', 'CurrentModeIsExport',
+        'PartialExportFileName', 'CurrentModeIsExport',
         'AllDrifts', 'PotentialDrifts', 'MaximumFunctionCount', 'ConfigurationData',
         'M365DSCEmojiGreenCheckMark', 'M365DSCEmojiRedX', 'M365DSCEmojiYellowCircle',
         'M365DSCEmojiHourglass', 'M365DSCEmojiInformation',
@@ -252,7 +252,7 @@ BeforeDiscovery {
             }
 
             # $this.GetBoundParameters().Foo = ... assigns into a hashtable that is rebuilt on every
-            # call, so the write is discarded. It reads like state mutation and does nothing.
+            # call, so the write is discarded. It reads like state mutation but has no effect.
             if ($lhs -is [System.Management.Automation.Language.MemberExpressionAst] -and
                 $lhs.Expression -is [System.Management.Automation.Language.InvokeMemberExpressionAst])
             {
@@ -626,7 +626,7 @@ BeforeDiscovery {
             Name      = 'has no method that declares a return type but never returns'
             Offenders = @($methodsWithoutReturn)
             Because   = 'a class method discards pipeline output - only an explicit return produces a value. A ' +
-                        'helper converted from a function that emitted its result now returns nothing'
+                        'helper converted from a function that emitted its result no longer returns anything'
         }
         @{
             Name      = 'declares non-key value-typed properties as Nullable[T]'

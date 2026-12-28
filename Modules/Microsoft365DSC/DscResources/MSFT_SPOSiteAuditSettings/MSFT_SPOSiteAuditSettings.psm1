@@ -167,11 +167,6 @@ class SPOSiteAuditSettings : M365DSCResourceBase
             {
                 try
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    [$i/$($sites.Length)] Audit Settings for {$($site.Url)}" -DeferWrite
 
                     $Params = @{

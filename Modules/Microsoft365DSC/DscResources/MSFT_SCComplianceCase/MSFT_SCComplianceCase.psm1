@@ -207,11 +207,6 @@ class SCComplianceCase : M365DSCResourceBase
             }
             foreach ($Case in $Cases)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    eDiscovery: [$i/$($Cases.Count)] $($Case.Name)" -DeferWrite
 
                 $this.ExportedInstance = $Case

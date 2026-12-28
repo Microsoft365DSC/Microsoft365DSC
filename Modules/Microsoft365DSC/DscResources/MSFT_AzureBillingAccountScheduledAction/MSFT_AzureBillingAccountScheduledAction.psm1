@@ -297,11 +297,6 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
                 }
                 foreach ($config in $actions)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$j/$($actions.Count)] $($config.properties.displayName)" -DeferWrite
                     $params = @{
                         DisplayName    = $config.properties.displayName

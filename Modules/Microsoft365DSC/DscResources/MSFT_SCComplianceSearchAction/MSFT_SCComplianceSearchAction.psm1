@@ -372,11 +372,6 @@ class SCComplianceSearchAction : M365DSCResourceBase
                 $i = 1
                 foreach ($action in $actions)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$i/$($actions.Length)] $($action.Name)" -DeferWrite
 
                     $Params = @{

@@ -578,11 +578,6 @@ class EXOMailboxSettings : M365DSCResourceBase
 
                 if (-not [System.String]::IsNullOrEmpty($DisplayNameValue))
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     $Params = @{
                         DisplayName = $DisplayNameValue
                     }

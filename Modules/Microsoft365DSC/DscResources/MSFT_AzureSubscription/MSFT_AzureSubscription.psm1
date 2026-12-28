@@ -236,10 +236,6 @@ class AzureSubscription : M365DSCResourceBase
             }
             foreach ($config in $subscriptions)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 Write-M365DSCHost -Message "    |---[$i/$($subscriptions.Count)] $($config.properties.displayName)" -DeferWrite
                 $params = @{
                     DisplayName      = $config.properties.displayName

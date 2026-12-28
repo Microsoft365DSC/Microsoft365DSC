@@ -20,7 +20,7 @@
     Specifies the root of the Microsoft365DSC repository. Defaults to the parent of this module.
 
 .PARAMETER ResourcePath
-    Specifies the folder holding the MSFT_<Name> resource folders.
+    Specifies the folder containing the MSFT_<Name> resource folders.
 
 .PARAMETER CmdletMappingPath
     Specifies the path of cmdlet-mapping.json.
@@ -71,7 +71,7 @@
     Get-M365DSCApiSurface -Workload 'MicrosoftGraph' -SkipGalleryLookup
 
 .OUTPUTS
-    An ordered dictionary holding the snapshot.
+    An ordered dictionary containing the snapshot.
 #>
 function Get-M365DSCApiSurface
 {

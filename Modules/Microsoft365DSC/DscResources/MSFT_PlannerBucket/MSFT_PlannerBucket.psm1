@@ -203,11 +203,6 @@ class PlannerBucket : M365DSCResourceBase
                         $k = 1
                         foreach ($bucket in $buckets)
                         {
-                            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                            {
-                                $Global:M365DSCExportResourceInstancesCount++
-                            }
-
                             Write-M365DSCHost -Message "            |---[$k/$($buckets.Length)] $($bucket.Name)" -DeferWrite
                             $params = @{
                                 Name   = $bucket.Name

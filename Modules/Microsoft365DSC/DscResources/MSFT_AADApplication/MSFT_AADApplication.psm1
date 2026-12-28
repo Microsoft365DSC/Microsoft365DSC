@@ -1479,11 +1479,6 @@ class AADApplication : M365DSCResourceBase
                 }
                 $windowIndex++
 
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($AADApp.DisplayName)" -DeferWrite
                 $Params = @{
                     AppId       = $AADApp.AppId

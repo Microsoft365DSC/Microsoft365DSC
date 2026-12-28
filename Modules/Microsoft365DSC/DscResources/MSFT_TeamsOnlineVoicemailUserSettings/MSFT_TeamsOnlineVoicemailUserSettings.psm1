@@ -245,11 +245,6 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
                 $Results = $this.GetForExport($Params)
                 if ($Results.Ensure -eq 'Present')
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `

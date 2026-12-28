@@ -256,11 +256,6 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
                 $j = 1
                 foreach ($assignment in $assignments.value)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     $PrincipalNameValue = $null
                     if ($assignment.properties.principalType -in @('User', 'Group', 'ServicePrincipal'))
                     {
