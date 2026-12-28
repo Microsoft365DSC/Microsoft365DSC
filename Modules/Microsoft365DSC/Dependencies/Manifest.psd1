@@ -56,7 +56,7 @@
         },
         @{
             ModuleName      = "MSCloudLoginAssistant"
-            RequiredVersion = "1.2.14"
+            RequiredVersion = "1.2.15"
         },
         @{
             ModuleName      = 'PnP.PowerShell'
