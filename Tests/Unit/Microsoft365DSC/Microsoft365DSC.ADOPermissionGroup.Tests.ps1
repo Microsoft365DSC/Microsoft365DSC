@@ -148,7 +148,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The instance exists and values are NOT in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Description         = "Test Description";
+                    Description         = 'Test "Description"'; # Drift
                     DisplayName         = "TestGroup";
                     Level               = "Organization";
                     Members             = @("bob.houle@contoso.com"); # Drift
@@ -167,6 +167,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'ADOPermissionGroup' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should update the description and leave the members when they are not specified' {
+                $Script:count = 0
+                $testParams.Remove('Members')
+
+                (New-M365DSCResourceInstance -ResourceName 'ADOPermissionGroup' -Property $testParams).Set()
+
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 1 -ParameterFilter { $Method -in @('POST', 'PUT', 'PATCH', 'DELETE') }
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PATCH' -and $Body[0].path -eq '/description' -and $Body[0].value -eq 'Test "Description"'
+                }
             }
         }
 

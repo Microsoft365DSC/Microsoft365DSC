@@ -115,6 +115,11 @@
   * Fixed an issue where the password of a new user was written to the verbose output.
   * Fixed an issue where guest users were missing in the export and were returned without
     licenses, groups, manager and sponsors.
+* ADOPermissionGroup
+  * Fixed an issue where a changed `Description` of an existing group was not applied.
+  * Fixed an issue where an update failed when `Members` was not specified.
+  * Fixed an issue where a group with a quotation mark or a backslash in `DisplayName` or
+    `Description` could not be created.
 * ADOSecurityPolicy
   * Fixed an issue where retrieving the policies failed when `DisallowAadGuestUserAccess`
     was never configured.

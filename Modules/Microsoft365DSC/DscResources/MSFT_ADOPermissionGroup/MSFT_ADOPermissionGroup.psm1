@@ -191,10 +191,13 @@ class ADOPermissionGroup : M365DSCResourceBase
         {
             Write-Verbose -Message "Creating the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
             $newGroup = $null
+            $body = @{
+                displayName = $this.DisplayName
+                description = $this.Description
+            }
             if ($this.Level -eq 'Organization')
             {
                 $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/graph/groups?api-version=7.1-preview.1"
-                $body = '{"displayName": "' + $this.DisplayName + '","description": "' + $this.Description + '"}'
                 $newGroup = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri -Method POST -Body $body
             }
             elseif ($this.Level -eq 'Project')
@@ -210,7 +213,6 @@ class ADOPermissionGroup : M365DSCResourceBase
                 $scope = $response.value
 
                 $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/graph/groups?scopeDescriptor=$($scope)&api-version=7.1-preview.1"
-                $body = '{"displayName": "' + $this.DisplayName + '","description": "' + $this.Description + '"}'
                 $newGroup = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri -Method POST -Body $body
             }
 
@@ -225,14 +227,26 @@ class ADOPermissionGroup : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
-            if ($this.Description -ne $currentInstance.Description)
+            $boundParameters = $this.GetBoundParameters()
+            if ($boundParameters.ContainsKey('Description') -and $this.Description -ne $currentInstance.Description)
             {
                 Write-Verbose -Message "Updating group {$($this.PrincipalName)} description to {$($this.Description)}"
                 $uri = "https://vssps.dev.azure.com/$($this.OrganizationName)/_apis/graph/groups/$($currentInstance.Descriptor)?api-version=7.1-preview.1"
-                $body = '[{"op": "replace", "path": "/description", "from": null, "value": "' + $this.Description + '"}]'
+                $body = @(
+                    @{
+                        op    = 'replace'
+                        path  = '/description'
+                        value = $this.Description
+                    }
+                )
+                Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri -Method 'PATCH' -Body $body -ContentType 'application/json-patch+json' | Out-Null
             }
 
-            $membershipChanges = Compare-Object -ReferenceObject $currentInstance.Members -DifferenceObject $this.Members
+            $membershipChanges = @()
+            if ($boundParameters.ContainsKey('Members'))
+            {
+                $membershipChanges = Compare-Object -ReferenceObject $currentInstance.Members -DifferenceObject $this.Members
+            }
             foreach ($diff in $membershipChanges)
             {
                 if ($diff.SideIndicator -eq '=>')
