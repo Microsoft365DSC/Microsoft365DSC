@@ -522,6 +522,8 @@
   * Updated MSCloudLoginAssistant to version 1.2.15.
 * MISC
   * Added the workload `PLACES` to the export and the reports.
+  * Added the error details of the service to the error log, the event log and the verbose
+    output.
   * Fixed an issue where changes of mandatory arrays and complex values in array elements
     were not reported as drift.
   * Fixed an issue where nested values that are set in the configuration and missing in the

@@ -66,7 +66,12 @@ function New-M365DSCLogEntry
         if ($PSBoundParameters.ContainsKey('Exception'))
         {
             $exceptionStackTrace = Resolve-M365DSCSourceLocation -InputObject $Exception.ScriptStackTrace
-            $exceptionMessage = '{ ' + $Exception.Exception.Message + ' } \ ' + $exceptionStackTrace -replace '\n', ' \ '
+            $exceptionText = $Exception.Exception.Message
+            if ($null -ne $Exception.ErrorDetails)
+            {
+                $exceptionText += ' ' + $Exception.ErrorDetails.Message
+            }
+            $exceptionMessage = '{ ' + $exceptionText + ' } \ ' + $exceptionStackTrace -replace '\n', ' \ '
             $outputMessage += ' ' + $exceptionMessage
         }
         Write-Verbose -Message $outputMessage
@@ -132,6 +137,10 @@ function New-M365DSCLogEntry
         {
             $LogContent += '{' + $Exception.CategoryInfo.Category.ToString() + "}`r`n"
             $LogContent += $Exception.Exception.ToString() + "`r`n"
+            if ($null -ne $Exception.ErrorDetails)
+            {
+                $LogContent += $Exception.ErrorDetails.Message + "`r`n"
+            }
         }
         $LogContent += "`"" + $Message + "`"`r`n"
         if ($PSBoundParameters.ContainsKey('Exception'))
