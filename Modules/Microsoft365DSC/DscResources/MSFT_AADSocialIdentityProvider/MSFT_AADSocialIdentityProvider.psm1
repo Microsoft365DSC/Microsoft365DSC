@@ -87,7 +87,7 @@ class AADSocialIdentityProvider : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $getValue = Get-MgBetaIdentityProvider -Filter "Id eq '$($this.ClientId)' and isof('microsoft.graph.socialIdentityProvider')" -ErrorAction SilentlyContinue
+                $getValue = Get-MgBetaIdentityProvider -Filter "Id eq '$($this.ClientId)' and isof('microsoft.graph.socialIdentityProvider')" -NoPageSize -ErrorAction SilentlyContinue
                 if ($null -eq $getValue)
                 {
                     Write-Verbose -Message "Could not find the Entra ID Social Identity Provider with Id {$($this.ClientId)} and ClientId {$($this.ClientId)}"

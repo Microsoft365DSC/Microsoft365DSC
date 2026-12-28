@@ -159,7 +159,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 Mock -CommandName Get-MgBetaApplication -MockWith {
-                    if ($PSBoundParameters.ContainsKey('ApplicationId'))
+                    if ($PesterBoundParameters.ContainsKey('ApplicationId'))
                     {
                         return @{
                             Id          = '11111111-1111-1111-1111-111111111111'

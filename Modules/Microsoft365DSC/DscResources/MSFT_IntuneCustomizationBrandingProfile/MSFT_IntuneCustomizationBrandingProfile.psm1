@@ -378,8 +378,14 @@ class IntuneCustomizationBrandingProfile : M365DSCIntuneResourceBase
             $createParameters = ([Hashtable]$boundParameters).Clone()
             $createParameters.Remove('Id') | Out-Null
 
+            $newParameters = $createParameters.Clone()
+            foreach ($imageName in @('LandingPageCustomizedImage', 'LightBackgroundLogo', 'ThemeColorLogo'))
+            {
+                $newParameters.Remove($imageName) | Out-Null
+            }
+
             #region resource generator code
-            $policy = New-MgBetaDeviceManagementIntuneBrandingProfile -BodyParameter $createParameters
+            $policy = New-MgBetaDeviceManagementIntuneBrandingProfile -BodyParameter $newParameters
 
             # Some properties cannot be set during creation
             # Wait a few seconds for the policy to be created

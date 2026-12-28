@@ -697,6 +697,52 @@ class AADApplication : M365DSCResourceBase
         }
 
         $currentAADApp = $this.Get().ToHashtable()
+
+        if ($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Absent')
+        {
+            Write-Verbose -Message "Creating the Entra ID Application with DisplayName {$($this.DisplayName)}"
+            # Before attempting to create a new instance, first check to see if there is already an existing instance that is soft deleted
+            if (-not [System.String]::IsNullOrEmpty($this.AppId))
+            {
+                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by Id {$($this.AppId)}."
+                [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "AppId eq '$($this.AppId)'" -ErrorAction Stop
+            }
+
+            if ($null -eq $deletedApp)
+            {
+                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by DisplayName {$($this.DisplayName)}."
+                [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction Stop
+            }
+
+            if ($null -ne $deletedApp -and $deletedApp.Length -eq 1)
+            {
+                $deletedSinceInDays = [System.DateTime]::Now.Subtract($deletedApp[0].DeletedDateTime).Days
+                if ($deletedSinceInDays -le 30)
+                {
+                    Write-Verbose -Message "Found existing deleted instance of {$($this.DisplayName)}. Restoring it instead of creating a new one. This could take a few minutes to complete."
+                    Restore-MgBetaDirectoryDeletedItem -DirectoryObjectId $deletedApp.Id
+                    $restoredAppId = $deletedApp.Id
+                    $propertiesToRetrieve = $this.ResourceCache['PropertiesToRetrieve']
+                    $this.ExportedInstance = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-MgBetaApplication -ApplicationId $restoredAppId `
+                            -Property $propertiesToRetrieve `
+                            -ExpandProperty 'owners' `
+                            -ErrorAction Stop
+                    } -RetryOnNotFoundError -MaxRetries 5
+                    $currentAADApp = $this.Get().ToHashtable()
+                    $this.ExportedInstance = $null
+                }
+                else
+                {
+                    Write-Verbose -Message "Found existing deleted instance of {$($this.DisplayName)}. However, the deleted date was over 30 days ago and it cannot be restored. Will recreate a new instance instead."
+                }
+            }
+            elseif ($deletedApp.Length -gt 1)
+            {
+                Write-Verbose -Message "Multiple instances of a deleted application with name {$($this.DisplayName)} were found. Creating a new instance since we can't determine what instance to restore."
+            }
+        }
+
         $currentParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $backCurrentOwners = @()
         if ($currentAADApp.Ensure -eq 'Present')
@@ -908,63 +954,6 @@ class AADApplication : M365DSCResourceBase
         $currentParameters = Rename-M365DSCCimInstanceParameter -Properties $currentParameters
 
         $skipToUpdate = $false
-        if ($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Absent')
-        {
-            Write-Verbose -Message "Creating the Entra ID Application with DisplayName {$($this.DisplayName)}"
-            # Before attempting to create a new instance, let's first check to see if there is already an existing instance that is soft deleted
-            if (-not [System.String]::IsNullOrEmpty($this.AppId))
-            {
-                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by Id {$($this.AppId)}."
-                [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "AppId eq '$($this.AppId)'" -ErrorAction Stop
-            }
-
-            if ($null -eq $deletedApp)
-            {
-                Write-Verbose -Message "Trying to retrieve existing deleted Applications from soft delete by DisplayName {$($this.DisplayName)}."
-                [Array]$deletedApp = Get-MgBetaDirectoryDeletedItemAsApplication -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction Stop
-            }
-
-            if ($null -ne $deletedApp -and $deletedApp.Length -eq 1)
-            {
-                $deletedSinceInDays = [System.DateTime]::Now.Subtract($deletedApp[0].DeletedDateTime).Days
-                if ($deletedSinceInDays -le 30)
-                {
-                    Write-Verbose -Message "Found existing deleted instance of {$($this.DisplayName)}. Restoring it instead of creating a new one. This could take a few minutes to complete."
-                    Restore-MgBetaDirectoryDeletedItem -DirectoryObjectId $deletedApp.Id
-                    $skipToUpdate = $true
-                    $currentAADApp = @{
-                        AppId       = $deletedApp.AppId
-                        Id          = $deletedApp.Id
-                        DisplayName = $deletedApp.DisplayName
-                        ObjectId    = $deletedApp.Id
-                    }
-
-                    $restoredApp = Get-MgBetaApplication -ApplicationId $currentAADApp.Id -ExpandProperty 'owners'
-                    $ownersValues = @()
-                    foreach ($owner in $($restoredApp.Owners | Where-Object { -not $_.DeletedDateTime }))
-                    {
-                        if ($owner.userPrincipalName)
-                        {
-                            $ownersValues += $owner.userPrincipalName
-                        }
-                        else
-                        {
-                            $ownersValues += $owner.displayName
-                        }
-                    }
-                    $backCurrentOwners = $ownersValues
-                }
-                else
-                {
-                    Write-Verbose -Message "Found existing deleted instance of {$($this.DisplayName)}. However, the deleted date was over 30 days ago and it cannot be restored. Will recreate a new instance instead."
-                }
-            }
-            elseif ($deletedApp.Length -gt 1)
-            {
-                Write-Verbose -Message "Multiple instances of a deleted application with name {$($this.DisplayName)} were found. Creating a new instance since we can't determine what instance to restore."
-            }
-        }
-
         # Create from Template
         if ($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Absent' -and -not $skipToUpdate -and `
                 -not [System.String]::IsNullOrEmpty($this.ApplicationTemplateId) -and `
@@ -995,6 +984,7 @@ class AADApplication : M365DSCResourceBase
             $currentParameters.Remove('ObjectId') | Out-Null
             $currentParameters.Remove('ApplicationTemplateId') | Out-Null
             $currentParameters.Remove('TokenLifetimePolicy') | Out-Null
+            $currentParameters.Remove('IsDisabled') | Out-Null
             Write-Verbose -Message "Creating New AzureAD Application {$($this.DisplayName)} with values:`r`n$($currentParameters | Out-String)"
 
             Write-Verbose -Message "Parameters with API: $(ConvertTo-Json $currentParameters -Depth 10)"
@@ -1018,6 +1008,13 @@ class AADApplication : M365DSCResourceBase
                 $appEntity = Get-MgBetaApplication -ApplicationId $currentAADApp.Id -ErrorAction SilentlyContinue
                 $tries++
             } until ($null -ne $appEntity -or $tries -gt 12)
+
+            if ($null -ne $this.IsDisabled)
+            {
+                Update-MgBetaApplication -ApplicationId $currentAADApp.ObjectId -BodyParameter @{
+                    isDisabled = $this.IsDisabled
+                } | Out-Null
+            }
         }
         # App should exist and will be configured to desired state
         elseif (($this.Ensure -eq 'Present' -and $currentAADApp.Ensure -eq 'Present') -or $skipToUpdate)
@@ -1290,7 +1287,12 @@ class AADApplication : M365DSCResourceBase
             foreach ($behavior in @('blockAzureADGraphAccess', 'coopEnforcement', 'extendRefreshTokenLifetime', 'removeUnverifiedEmailClaim'))
             {
                 $desiredBehavior = $this.AuthenticationBehaviors.$behavior
-                if (-not [System.String]::IsNullOrEmpty($desiredBehavior) -and $desiredBehavior -ne $currentAADApp.AuthenticationBehaviors.$behavior)
+                $currentBehavior = 'Null'
+                if ($null -ne $currentAADApp.AuthenticationBehaviors)
+                {
+                    $currentBehavior = $currentAADApp.AuthenticationBehaviors.$behavior
+                }
+                if (-not [System.String]::IsNullOrEmpty($desiredBehavior) -and $desiredBehavior -ne $currentBehavior)
                 {
                     $behaviorValue = $null
                     if ($desiredBehavior -ne 'Null')

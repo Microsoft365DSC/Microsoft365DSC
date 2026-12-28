@@ -208,24 +208,27 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
 
             $results = @{
                 #region resource generator code
-                Id                       = $getValue.Id
-                Description              = $getValue.Description
-                DisplayName              = $getValue.DisplayName
-                RoleScopeTagIds          = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
-                Ensure                   = 'Present'
-                AirPrintDestinations     = $this.ConvertComplexObjectToHashtableArray($getValue.airPrintDestinations)
-                AssetTagTemplate         = $getValue.assetTagTemplate
-                ContentFilterSettings    = $this.ConvertComplexObjectToHashtableArrayExportDataType($getValue.contentFilterSettings)
-                LockScreenFootnote       = $getValue.lockScreenFootnote
-                HomeScreenDockIcons      = $this.ConvertComplexObjectToHashtableArray($getValue.homeScreenDockIcons)
-                HomeScreenPages          = $this.ConvertComplexObjectToHashtableArray($getValue.homeScreenPages)
-                HomeScreenGridWidth      = $getValue.homeScreenGridWidth
-                HomeScreenGridHeight     = $getValue.homeScreenGridHeight
-                NotificationSettings     = $this.ConvertComplexObjectToHashtableArray($getValue.notificationSettings)
-                SingleSignOnSettings     = $this.ConvertComplexObjectToHashtableArray($getValue.singleSignOnSettings)
-                WallpaperDisplayLocation = $getValue.wallpaperDisplayLocation
-                WallpaperImage           = $this.ConvertComplexObjectToHashtableArray($getValue.wallpaperImage)
-                IosSingleSignOnExtension = $complexIosSingleSignonExtension
+                Id                                          = $getValue.Id
+                Description                                 = $getValue.Description
+                DisplayName                                 = $getValue.DisplayName
+                RoleScopeTagIds                             = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
+                Ensure                                      = 'Present'
+                DeviceManagementApplicabilityRuleOsEdition  = $this.ConvertComplexObjectToHashtableArray($getValue.deviceManagementApplicabilityRuleOsEdition)
+                DeviceManagementApplicabilityRuleOsVersion  = $this.ConvertComplexObjectToHashtableArray($getValue.deviceManagementApplicabilityRuleOsVersion)
+                DeviceManagementApplicabilityRuleDeviceMode = $this.ConvertComplexObjectToHashtableArray($getValue.deviceManagementApplicabilityRuleDeviceMode)
+                AirPrintDestinations                        = $this.ConvertComplexObjectToHashtableArray($getValue.airPrintDestinations)
+                AssetTagTemplate                            = $getValue.assetTagTemplate
+                ContentFilterSettings                       = $this.ConvertComplexObjectToHashtableArrayExportDataType($getValue.contentFilterSettings)
+                LockScreenFootnote                          = $getValue.lockScreenFootnote
+                HomeScreenDockIcons                         = $this.ConvertComplexObjectToHashtableArray($getValue.homeScreenDockIcons)
+                HomeScreenPages                             = $this.ConvertComplexObjectToHashtableArray($getValue.homeScreenPages)
+                HomeScreenGridWidth                         = $getValue.homeScreenGridWidth
+                HomeScreenGridHeight                        = $getValue.homeScreenGridHeight
+                NotificationSettings                        = $this.ConvertComplexObjectToHashtableArray($getValue.notificationSettings)
+                SingleSignOnSettings                        = $this.ConvertComplexObjectToHashtableArray($getValue.singleSignOnSettings)
+                WallpaperDisplayLocation                    = $getValue.wallpaperDisplayLocation
+                WallpaperImage                              = $this.ConvertComplexObjectToHashtableArray($getValue.wallpaperImage)
+                IosSingleSignOnExtension                    = $complexIosSingleSignonExtension
             }
 
             $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
@@ -436,7 +439,14 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
         if ($Parameters.WallpaperImage)
         {
             $Parameters['WallpaperImage'] = $Parameters.WallpaperImage[0]
-            $Parameters.WallpaperImage['value'] = [System.Convert]::FromBase64String($Parameters.WallpaperImage['value'])
+            $Parameters.WallpaperImage['value'] = $Parameters.WallpaperImage['value'][0]
+        }
+        foreach ($ruleName in @('DeviceManagementApplicabilityRuleOsEdition', 'DeviceManagementApplicabilityRuleOsVersion', 'DeviceManagementApplicabilityRuleDeviceMode'))
+        {
+            if ($Parameters.$ruleName)
+            {
+                $Parameters[$ruleName] = $Parameters.$ruleName[0]
+            }
         }
         if ($Parameters.HomeScreenPages)
         {

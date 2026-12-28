@@ -23,6 +23,11 @@
     `OnPremisesPublishing` settings cannot be read.
   * Changed `AdminConsentGranted` to be reported as drift. It no longer includes the
     consent of single users or for a different API.
+  * Fixed an issue where an application could not be created when `IsDisabled` was
+    specified.
+  * Fixed an issue where restoring a deleted application failed.
+  * Fixed an issue where a new application could not be created when a behavior in
+    `AuthenticationBehaviors` was set to `Null`.
 * AADAuthenticationFlowPolicy
   * Fixed an issue where a failed update was reported as success.
 * AADAuthenticationMethodPolicy
@@ -112,6 +117,9 @@
     principal name.
   * Fixed an issue where a custom security attribute without a value received the value of the
     attribute before it.
+* AADSocialIdentityProvider
+  * Fixed an issue where an identity provider could not be read, created, updated or
+    removed.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
   * Fixed an issue where a failed update was reported as success.
@@ -240,6 +248,8 @@
   * Fixed the description of the values of `antivirusengine_enforcementLevel`.
 * IntuneAppControlForBusinessPolicyWindows10
   * Fixed an issue where `RoleScopeTagIds` was not applied during creation.
+* IntuneCustomizationBrandingProfile
+  * Fixed an issue where a profile with images could not be created.
 * IntuneDeviceConfigurationCustomPolicyiOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
 * EXOTransportRule
@@ -268,6 +278,9 @@
   * Fixed an issue where an empty priority was sent when `Priority` was not specified.
 * IntuneDeviceFeaturesConfigurationPolicyIOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
+  * Fixed an issue where a policy with `WallpaperImage` or an applicability rule could not be
+    created or updated.
+  * Fixed an issue where the applicability rules were not returned.
 * IntuneDeviceFeaturesConfigurationPolicyMacOS
   * Fixed an issue where `Configurations` in `MacOSSingleSignOnExtension` and
     `SingleSignOnExtension` were exported incorrectly.
@@ -346,6 +359,11 @@
 * PlannerTask
   * Fixed an issue where assignments, attachments, categories and the checklist were exported
     in a different order on each run.
+* PPDLPPolicyConnectorConfigurations
+  * Fixed an issue where `ActionRules` was not applied.
+  * Fixed an issue where a removed configuration was still reported as present.
+* PPPowerAppPolicyUrlPatterns
+  * Fixed an issue where a removed configuration was still reported as present.
 * SCAdaptiveScope
   * Added support for the `ManagedIdentity` property and authentication method.
 * SCAppRetentionCompliancePolicy
@@ -498,6 +516,8 @@
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsPhoneNumberTenantConfiguration
   * Added property `AssignmentBlockedForever`.
+* TeamsTenantDialPlan
+  * Fixed an issue where `Priority` of a normalization rule was always reported as drift.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of
