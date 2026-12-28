@@ -246,6 +246,8 @@
   * Fixed the description of the values of `antivirusengine_enforcementLevel`.
 * IntuneAppControlForBusinessPolicyWindows10
   * Fixed an issue where `RoleScopeTagIds` was not applied during creation.
+* IntuneCustomizationBrandingProfile
+  * Fixed an issue where a profile with images could not be created.
 * IntuneDeviceConfigurationCustomPolicyiOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
 * EXOTransportRule
