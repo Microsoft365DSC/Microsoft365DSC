@@ -23,6 +23,11 @@
     `OnPremisesPublishing` settings cannot be read.
   * Changed `AdminConsentGranted` to be reported as drift. It no longer includes the
     consent of single users or for a different API.
+  * Fixed an issue where an application could not be created when `IsDisabled` was
+    specified.
+  * Fixed an issue where restoring a deleted application failed.
+  * Fixed an issue where a new application could not be created when a behavior in
+    `AuthenticationBehaviors` was set to `Null`.
 * AADAuthenticationFlowPolicy
   * Fixed an issue where a failed update was reported as success.
 * AADAuthenticationMethodPolicy
