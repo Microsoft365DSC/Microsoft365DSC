@@ -263,7 +263,7 @@ class IntuneMobileAppsLobAppiOS : M365DSCIntuneResourceBase
             {
                 if (-not [System.Guid]::TryParse($assignment.assignmentSettings.vpnConfigurationId, [ref][System.Guid]::Empty))
                 {
-                    [array]$vpnConfiguration = Get-MgBetaDeviceManagementDeviceConfiguration -All -Filter "displayName eq '$($assignment.assignmentSettings.vpnConfigurationId)'" | Where-Object -Property '@odata.type' -Like '#microsoft.graph.*VpnConfiguration'
+                    [array]$vpnConfiguration = Get-MgBetaDeviceManagementDeviceConfiguration -All -Filter "displayName eq '$($assignment.assignmentSettings.vpnConfigurationId -replace "'", "''")'" | Where-Object -Property '@odata.type' -Like '#microsoft.graph.*VpnConfiguration'
                     if ($null -eq $vpnConfiguration -or $vpnConfiguration.Count -eq 0)
                     {
                         throw "Could not find a VPN Configuration Policy with DisplayName '$($assignment.assignmentSettings.vpnConfigurationId)'."
