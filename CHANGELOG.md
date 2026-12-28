@@ -425,6 +425,7 @@
   * Initial release.
 * SCDLPSensitiveInformationTypeRulePackage
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
+  * Fixed an issue where an update waited for a confirmation.
 * SCInsiderRiskEntityList
   * Fixed an issue where lists of trainable classifiers could not be created or updated.
   * Fixed an issue where sensitive information types were stored by name instead of their
@@ -447,6 +448,8 @@
   * Fixed an issue where `usbPrinter` and `FileCopiedToCloudFullUrlEnabled` were not
     applied.
   * Fixed an issue where disabled printer options were returned as enabled.
+  * Fixed an issue where empty justification texts, the description of `SiteGroups` and
+    the settings of unallowed apps were changed with every update.
 * SCRetentionCompliancePolicy
   * Fixed an issue where locations missing in the configuration were removed from the
     policy. Use an empty list to remove them.
