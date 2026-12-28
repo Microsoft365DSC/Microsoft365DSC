@@ -74,6 +74,7 @@ Configuration Example
             }
             RequestSignatureVerification      = MSFT_AADApplicationRequestSignatureVerification{
                 IsSignedRequestRequired    = $true
+                AllowedWeakAlgorithms      = "rsaSha1"
             }
             OptionalClaims                    = MSFT_MicrosoftGraphoptionalClaims{
                 AccessToken                = @(

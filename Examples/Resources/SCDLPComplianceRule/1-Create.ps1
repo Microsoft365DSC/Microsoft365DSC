@@ -33,10 +33,14 @@ Configuration Example
             BlockAccessScope                             = "All"
             AnyOfRecipientAddressContainsWords           = @("external")
             AnyOfRecipientAddressMatchesPatterns         = @("@fabrikam[.]com")
+            ApplyBrandingTemplate                        = "OME Configuration"
+            EnforcePortalAccess                          = $true
             Comment                                      = "Applies to payment card data shared outside the finance department"
             DisplayName                                  = "Low volume EU Sensitive content found"
             AddRecipients                                = MSFT_SCDLPAddRecipients{
-                BlindCopyTo = @("AdeleV@$TenantId")
+                BlindCopyTo     = @("AdeleV@$TenantId")
+                AddToRecipients = @("AlexW@$TenantId")
+                CopyTo          = @("MeganB@$TenantId")
             }
             ApplyHtmlDisclaimer                          = MSFT_SCDLPHtmlDisclaimer{
                 FallbackAction = "Wrap"
@@ -167,6 +171,7 @@ Configuration Example
             SenderIPRanges                               = @("192.168.20.0/24")
             SentTo                                       = @("AlexW@$TenantId")
             SentToMemberOf                               = @("SalesandMarketing@$TenantId")
+            SharedByIRMUserRisk                          = @("FCB9FA93-6269-4ACF-A756-832E79B36A2A")
             StopPolicyProcessing                         = $false
             SubjectContainsWords                         = @("cardholder data")
             SubjectMatchesPatterns                       = @("card number [0-9]{4}")

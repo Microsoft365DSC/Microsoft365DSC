@@ -29,7 +29,7 @@ Configuration Example
             DisplayName           = 'Encoded PowerShell command on a server'
             Description           = 'Finds encoded PowerShell commands on servers'
             DetectionAction       = MSFT_MicrosoftGraphSecurityDetectionAction{
-                AlertTemplate    = MSFT_MicrosoftGraphSecurityAlertTemplate{
+                AlertTemplate         = MSFT_MicrosoftGraphSecurityAlertTemplate{
                     CustomDetails      = @(
                         MSFT_MicrosoftGraphSecurityAlertCustomDetails{
                             Name  = 'Command'
@@ -38,16 +38,29 @@ Configuration Example
                     )
                     Description        = 'A server ran an encoded PowerShell command.'
                     EntityMappings     = MSFT_MicrosoftGraphSecurityEntityMappingConfiguration{
-                        Accounts = @(
+                        Accounts  = @(
                             MSFT_MicrosoftGraphSecurityAccountEntityMapping{
                                 NameColumn = 'AccountName'
                                 SidColumn  = 'AccountSid'
                             }
                         )
-                        Hosts    = @(
+                        Files     = @(
+                            MSFT_MicrosoftGraphSecurityFileEntityMapping{
+                                DirectoryColumn = 'FolderPath'
+                                NameColumn      = 'FileName'
+                                Sha1Column      = 'SHA1'
+                            }
+                        )
+                        Hosts     = @(
                             MSFT_MicrosoftGraphSecurityHostEntityMapping{
                                 DeviceIdColumn = 'DeviceId'
                                 NameColumn     = 'DeviceName'
+                            }
+                        )
+                        Processes = @(
+                            MSFT_MicrosoftGraphSecurityProcessEntityMapping{
+                                CommandLineColumn = 'ProcessCommandLine'
+                                IdColumn          = 'ProcessId'
                             }
                         )
                     }
@@ -67,19 +80,36 @@ Configuration Example
                     )
                     Title              = 'Encoded PowerShell command on a server'
                 }
-                AutomatedActions = MSFT_MicrosoftGraphSecurityAutomatedActionSet{
+                AutomatedActions      = MSFT_MicrosoftGraphSecurityAutomatedActionSet{
                     CollectInvestigationPackages = @(
                         MSFT_MicrosoftGraphSecurityDeviceAction{
                             DeviceIdColumn = 'DeviceId'
                         }
                     )
+                    RunAntivirusScans            = @(
+                        MSFT_MicrosoftGraphSecurityDeviceAction{
+                            DeviceIdColumn = 'DeviceId'
+                        }
+                    )
+                }
+                IncidentConfiguration = MSFT_MicrosoftGraphSecurityIncidentConfiguration{
+                    AlertGroupingConfiguration        = MSFT_MicrosoftGraphSecurityAlertGroupingConfiguration{
+                        GroupByAlertFields  = @('severity')
+                        GroupByCustomFields = @('Command')
+                        GroupByEntities     = @('machine', 'user')
+                        IsEnabled           = $true
+                        LookbackDuration    = 'PT5H'
+                        MatchingMethod      = 'selected'
+                    }
+                    IsExcludedFromIncidentCorrelation = $false
                 }
             }
             QueryCondition        = MSFT_MicrosoftGraphSecurityQueryCondition{
-                QueryText = 'DeviceProcessEvents | where FileName =~ "powershell.exe" and ProcessCommandLine has "-EncodedCommand" | project Timestamp, ReportId, DeviceId, DeviceName, AccountName, AccountSid, ProcessCommandLine'
+                QueryText = 'DeviceProcessEvents | where FileName =~ "powershell.exe" and ProcessCommandLine has "-EncodedCommand" | project Timestamp, ReportId, DeviceId, DeviceName, AccountName, AccountSid, FileName, FolderPath, SHA1, ProcessId, ProcessCommandLine'
             }
             Schedule              = MSFT_MicrosoftGraphSecurityRuleSchedule{
                 Frequency = 'PT12H'
+                Lookback  = 'P1D'
             }
             Status                = 'enabled'
             Ensure                = 'Present'
