@@ -24,6 +24,7 @@
     IntuneWifiConfigurationPolicyAndroidForWork = @{ Service = @{ '@odata.type' = '#microsoft.graph.androidForWorkWifiConfiguration' } }
     IntuneWifiConfigurationPolicyMacOS = @{ Skip = 'ForcePreSharedKeyUpdate', 'PreSharedKey'; Value = @{ ProxySettings = 'automatic'; ProxyManualAddress = ''; ProxyManualPort = 0 }; Service = @{ '@odata.type' = '#microsoft.graph.macOSWiFiConfiguration' } }
     O365ExternalConnection = @{ Skip = 'AuthorizedAppIds' }
+    PPPowerAppsEnvironment = @{ Skip = 'MacroRegion' }
     SCComplianceSearch = @{ Value = @{ Language = 'de-DE' }; Map = @{ Language = 'Language.Name' }; Skip = 'Case' }
     SCComplianceTag = @{ Skip = 'EventType' }
     SCDeviceConditionalAccessRule = @{ Always = 'Get-Group' }

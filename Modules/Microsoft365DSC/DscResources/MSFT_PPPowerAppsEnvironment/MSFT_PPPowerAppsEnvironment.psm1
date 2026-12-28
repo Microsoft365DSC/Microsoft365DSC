@@ -7,10 +7,15 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
     [System.ComponentModel.Description('Display name for the PowerApps environment')]
     [System.String] $DisplayName
 
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Location of the PowerApps environment.')]
-    [ValidateSet('canada', 'unitedstates', 'europe', 'asia', 'australia', 'india', 'japan', 'unitedkingdom', 'unitedstatesfirstrelease', 'southamerica', 'france', 'usgov', 'unitedarabemirates', 'germany', 'switzerland', 'norway', 'korea', 'southafrica')]
+    [DscProperty()]
+    [System.ComponentModel.Description('Location of the PowerApps environment. Cannot be combined with MacroRegion when the environment is created.')]
+    [ValidateSet('canada', 'unitedstates', 'europe', 'asia', 'australia', 'india', 'japan', 'unitedkingdom', 'unitedstatesfirstrelease', 'southamerica', 'france', 'usgov', 'unitedarabemirates', 'germany', 'switzerland', 'norway', 'korea', 'southafrica', 'sweden', 'italy', 'poland')]
     [System.String] $Location
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Macro region in which the PowerApps environment is created. Required instead of Location in tenants that cannot select a location.')]
+    [ValidateSet('emea', 'eu-efta', 'europe-uk', 'north-america', 'the-americas', 'asia-pacific')]
+    [System.String] $MacroRegion
 
     [DscProperty()]
     [System.ComponentModel.Description('Type of environment.')]
@@ -173,6 +178,11 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
                 throw "EnvironmentSKU {$($this.EnvironmentSKU)} is a legacy type and cannot be used to create new environments."
             }
 
+            if ([System.String]::IsNullOrEmpty($this.Location) -eq [System.String]::IsNullOrEmpty($this.MacroRegion))
+            {
+                throw "Creating the environment {$($this.DisplayName)} requires either Location or MacroRegion."
+            }
+
             Write-Verbose -Message "Creating the Power Platform PowerApps Environment with DisplayName {$($this.DisplayName)}"
             try
             {
@@ -180,13 +190,28 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
                     '/providers/Microsoft.BusinessAppPlatform/environments?api-version=2020-08-01&id=/providers/Microsoft.BusinessAppPlatform/scopes/admin/environments'
 
                 $newParameters = @{
-                    location   = $this.Location
                     properties = @{
                         displayName     = $this.DisplayName
                         description     = ''
                         environmentSku  = $this.EnvironmentSku
                         environmentType = $this.EnvironmentType
                     }
+                }
+                if ($this.MacroRegion)
+                {
+                    # The service ignores the macro region without an error in tenants that select a location.
+                    $locationsUri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
+                        '/providers/Microsoft.BusinessAppPlatform/locations?api-version=2021-04-01'
+                    $locations = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $locationsUri -Method 'GET'
+                    if ($locations.tenantProvisioningMode -ne 'macroRegion')
+                    {
+                        throw "The tenant selects environments by location. Specify Location instead of MacroRegion for {$($this.DisplayName)}."
+                    }
+                    $newParameters.Add('macroRegion', $this.MacroRegion)
+                }
+                else
+                {
+                    $newParameters.Add('location', $this.Location)
                 }
 
                 if ($this.ProvisionDatabase)
@@ -318,7 +343,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('CurrencyName')
+            ExcludedProperties = @('CurrencyName', 'MacroRegion')
         }
     }
 
