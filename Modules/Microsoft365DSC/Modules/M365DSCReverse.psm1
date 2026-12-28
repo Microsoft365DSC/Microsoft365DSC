@@ -104,9 +104,6 @@ function Start-M365DSCConfigurationExtract
 {
     [CmdletBinding()]
     [OutputType([System.Collections.Hashtable])]
-    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'Conversion for credential creation')]
-    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'GenerateInfo', Justification = 'Using statement not detected')]
-    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'Filters', Justification = 'Using statement not detected')]
     param(
         [Parameter()]
         [System.Management.Automation.PSCredential]
@@ -287,67 +284,19 @@ function Start-M365DSCConfigurationExtract
 
         $M365DSCExportStartTime = [System.DateTime]::Now
 
-        [System.String[]]$Script:allM365DSCResources = Get-M365DSCAllResources
-
         if ($null -ne $Workloads)
         {
-            Write-Verbose -Message 'Retrieving the resources to export by workloads'
             $Workloads = $Workloads | Select-Object -Unique
-            $Components = Get-M365DSCResourcesByWorkloads -Workloads $Workloads `
-                -Mode $Mode
         }
-
-        $ComponentsToSkip = @()
-        if ($Mode -eq 'Default' -and $null -eq $Components)
+        $allResources = Get-M365DSCAllResources
+        $selection = Resolve-M365DSCExportComponent -AllResources $allResources -Components $Components `
+            -Workloads $Workloads -Mode $Mode -ExcludeComponents $ExcludeComponents
+        if ($null -eq $selection)
         {
-            $ComponentsToSkip = Get-M365DSCResourcesByExportMode -Mode 'Full' -ExcludeConfigurationResources
+            return
         }
-
-        if ($null -ne $ExcludeComponents)
-        {
-            $ComponentsToSkip += $ExcludeComponents
-        }
-
-        if ($null -ne $Components)
-        {
-            $newComponents = @()
-            foreach ($component in $Components)
-            {
-                if ($component.Contains('*'))
-                {
-                    $matchingResources = $Script:allM365DSCResources -like $component
-                    if ($matchingResources.Count -eq 0)
-                    {
-                        Write-Warning -Message "The component filter '$component' did not match any resources and will be ignored."
-                    }
-                    else
-                    {
-                        Write-Verbose -Message "The component filter '$component' matched the following resources: $($matchingResources -join ',')"
-                        $newComponents += ($matchingResources | Where-Object { $ComponentsToSkip -notcontains $_ })
-                    }
-                }
-                else
-                {
-                    $newComponents += $component
-                }
-            }
-            $Components = $newComponents | Select-Object -Unique
-            if ($null -eq $Components)
-            {
-                Write-Warning -Message 'None of the specified components matched an exportable resource. Nothing will be exported.'
-                return
-            }
-            $resourcesInBothIncludeAndExclude = Compare-Object -ReferenceObject $Components `
-                -DifferenceObject $ComponentsToSkip -ExcludeDifferent -IncludeEqual
-        }
-
-        if ($resourcesInBothIncludeAndExclude.Count -gt 0)
-        {
-            foreach ($resource in $resourcesInBothIncludeAndExclude)
-            {
-                Write-Warning -Message "The component '$($resource.InputObject)' was specified in both -Components and -ExcludeComponents parameters. It will be excluded from the export."
-            }
-        }
+        $resourcesToSkip = $selection.ResourcesToSkip
+        $notExportedResources = $selection.InvalidComponents
 
         # Check to validate that based on the received authentication parameters
         # we are allowed to export the selected components.
@@ -406,155 +355,45 @@ function Start-M365DSCConfigurationExtract
 
         Write-M365DSCHost -Message ' '
 
-        $notExportedResources = @()
-
-        # If some resources are not supported based on the Authentication parameters
-        # received, write a warning.
-        $Components = $Components | Select-Object -Unique
-        if ($Components.Length -eq 0)
-        {
-            Write-Verbose -Message 'Retrieving all resources'
-            $selectedItems = Compare-Object -ReferenceObject $Script:allM365DSCResources `
-                -DifferenceObject $ComponentsToSkip | Where-Object -Property SideIndicator -EQ '<='
-            $selectedResources = @()
-            foreach ($item in $selectedItems)
-            {
-                $selectedResources += $item.InputObject
-            }
-        }
-        else
-        {
-            $selectedResources = @()
-            foreach ($component in $Components)
-            {
-                if ($Script:allM365DSCResources -notcontains $component)
-                {
-                    Write-Warning -Message "The component '$component' is not a valid Microsoft365DSC resource and will be ignored."
-                    $ComponentsToSkip += $component
-                    $notExportedResources += $component
-                }
-                else
-                {
-                    $selectedResources += $component
-                }
-            }
-
-            if ($selectedResources.Count -eq 0)
-            {
-                Write-Warning -Message 'None of the specified components is a valid Microsoft365DSC resource. Nothing will be exported.'
-                return
-            }
-        }
-
         Write-Verbose -Message 'Based on provided parameters, retrieving the most secure authentication method to use.'
-        $allSupportedResourcesWithMostSecureAuthMethod = Get-M365DSCComponentsWithMostSecureAuthenticationType -AuthenticationMethod $AuthMethods `
-            -Resources $selectedResources
-
-        try
-        {
-            if ($allSupportedResourcesWithMostSecureAuthMethod.Length -eq 0)
-            {
-                $allSupportedResourcesWithMostSecureAuthMethod = @()
-            }
-            if ($selectedResources.Length -eq 0)
-            {
-                $selectedResources = @()
-            }
-            # Filter null elements in case one resource was provided and is not supported with the provided authentication method
-            # to avoid Compare-Object from throwing a ParameterArgumentValidationErrorNullNotAllowed error
-            $allSupportedResourcesWithMostSecureAuthMethodArray = @()
-            foreach ($resource in ($allSupportedResourcesWithMostSecureAuthMethod | Where-Object { $null -ne $_ }))
-            {
-                $allSupportedResourcesWithMostSecureAuthMethodArray += $resource.Resource
-            }
-            [Array]$compareResourcesResult = Compare-Object -ReferenceObject $allSupportedResourcesWithMostSecureAuthMethodArray `
-                -DifferenceObject $selectedResources | Where-Object -Property SideIndicator -EQ '=>'
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-        }
-
+        $supportedResources = Get-M365DSCComponentsWithMostSecureAuthenticationType -AuthenticationMethod $AuthMethods `
+            -Resources $selection.SelectedResources
         $authMethodByResource = @{}
-        foreach ($entry in ($allSupportedResourcesWithMostSecureAuthMethod | Where-Object -FilterScript { $null -ne $_ }))
+        foreach ($supportedResource in $supportedResources)
         {
-            $authMethodByResource[$entry.Resource] = $entry.AuthMethod
+            $authMethodByResource[$supportedResource.Resource] = $supportedResource.AuthMethod
         }
 
-        # Connection parameters for each authentication method in use
-        $authParametersByMethod = @{}
-        foreach ($authMethod in @($authMethodByResource.Values | Select-Object -Unique))
-        {
-            $authParameters = @{}
-            switch ($authMethod)
-            {
-                { $_ -in 'CertificateThumbprint', 'CertificatePath', 'ApplicationSecret' }
-                {
-                    $authParameters.Add('ApplicationId', $ApplicationId)
-                    $authParameters.Add('TenantId', $TenantId)
-                }
-                'CertificateThumbprint'
-                {
-                    $authParameters.Add('CertificateThumbprint', $CertificateThumbprint)
-                }
-                'CertificatePath'
-                {
-                    $authParameters.Add('CertificatePath', $CertificatePath)
-                    $authParameters.Add('CertificatePassword', $CertificatePassword)
-                }
-                'ApplicationSecret'
-                {
-                    # TODO: Update during next breaking change, when ApplicationSecret is changed to PSCredential
-                    $applicationSecretValue = New-Object System.Management.Automation.PSCredential ('ApplicationSecret', (ConvertTo-SecureString $ApplicationSecret -AsPlainText -Force))
-                    $authParameters.Add('ApplicationSecret', $applicationSecretValue)
-                }
-                { $_ -in 'Credentials', 'CredentialsWithApplicationId' }
-                {
-                    if ($AuthMethods -contains 'CredentialsWithApplicationId')
-                    {
-                        $authParameters.Add('ApplicationId', $ApplicationId)
-                    }
-                    $authParameters.Add('Credential', $Credential)
-                }
-                'CredentialsWithTenantId'
-                {
-                    $authParameters.Add('Credential', $Credential)
-                    $authParameters.Add('TenantId', $TenantId)
-                }
-                'ManagedIdentity'
-                {
-                    $authParameters.Add('ManagedIdentity', $ManagedIdentity)
-                    $authParameters.Add('TenantId', $TenantId)
-                }
-                'AccessTokens'
-                {
-                    $authParameters.Add('AccessTokens', $AccessTokens)
-                    $authParameters.Add('TenantId', $TenantId)
-                }
-            }
-            $authParametersByMethod[$authMethod] = $authParameters
+        $authenticationParameters = @{
+            AuthenticationMethods = @($authMethodByResource.Values | Select-Object -Unique)
+            Credential            = $Credential
+            ApplicationId         = $ApplicationId
+            TenantId              = $TenantId
+            ApplicationSecret     = $ApplicationSecret
+            CertificateThumbprint = $CertificateThumbprint
+            CertificatePath       = $CertificatePath
+            CertificatePassword   = $CertificatePassword
+            ManagedIdentity       = $ManagedIdentity
+            AccessTokens          = $AccessTokens
         }
+        $authParametersByMethod = Get-M365DSCExportAuthenticationParameter @authenticationParameters
 
-        if ($null -ne $compareResourcesResult)
+        $resourcesNotSupported = @()
+        foreach ($resource in $selection.SelectedResources)
         {
-            # The client is trying to extract at least one resource which is not supported
-            # using only the provided authentication parameters
-            $resourcesNotSupported = @()
-            foreach ($resource in $compareResourcesResult)
+            if (-not $authMethodByResource.ContainsKey($resource))
             {
-                $resourcesNotSupported += $resource.InputObject
-
-                # Skip resources that are not supported;
-                $ComponentsToSkip += $resource.InputObject
+                $resourcesNotSupported += $resource
             }
-
-            $warningMessage = 'Based on the provided Authentication parameters, the following resources cannot be extracted: '
-            $warningMessage += $resourcesNotSupported -join ','
+        }
+        if ($resourcesNotSupported.Count -gt 0)
+        {
+            Write-Warning -Message "Based on the provided Authentication parameters, the following resources cannot be extracted: $($resourcesNotSupported -join ',')"
+            $resourcesToSkip += $resourcesNotSupported
             $notExportedResources += $resourcesNotSupported
-            Write-Warning -Message $warningMessage
 
             # If no selected resource is left to export (excluded, invalid or unsupported), simply return.
-            if (@($selectedResources | Where-Object -FilterScript { $ComponentsToSkip -notcontains $_ }).Count -eq 0)
+            if (@($selection.SelectedResources | Where-Object -FilterScript { $resourcesToSkip -notcontains $_ }).Count -eq 0)
             {
                 return
             }
@@ -583,179 +422,20 @@ function Start-M365DSCConfigurationExtract
             $organization = $TenantId
         }
 
-        [array] $version = Get-Module 'Microsoft365DSC'
-        $version = $version[0].Version
-        $DSCContent = [System.Text.StringBuilder]::new()
-        $DSCContent.Append("# Generated with Microsoft365DSC version $version`r`n") | Out-Null
-        $DSCContent.Append("# For additional information on how to use Microsoft365DSC, please visit https://aka.ms/M365DSC`r`n") | Out-Null
-        $DSCContent.Append("param (`r`n") | Out-Null
-
-        # PSCredential parameters of the generated script and configuration, in the order of $AuthMethods
-        $credentialParameters = @()
-        foreach ($authMethod in $AuthMethods)
-        {
-            if ($authMethod -eq 'CertificatePath')
-            {
-                $credentialParameters += @{
-                    Name   = 'CertificatePassword'
-                    Prompt = 'Certificate Password'
-                }
-            }
-            elseif ($authMethod -in @('Credentials', 'CredentialsWithApplicationId', 'CredentialsWithTenantId') -and `
-                    $credentialParameters.Name -notcontains 'Credential')
-            {
-                $credentialParameters += @{
-                    Name   = 'Credential'
-                    Prompt = 'Credentials'
-                }
-            }
+        $headerParameters = @{
+            AuthenticationMethods = $AuthMethods
+            Organization          = $organization
+            FileName              = $FileName
+            ConfigurationName     = $ConfigurationName
+            ApplicationId         = $ApplicationId
+            TenantId              = $TenantId
+            ApplicationSecret     = $ApplicationSecret
+            CertificateThumbprint = $CertificateThumbprint
+            CertificatePath       = $CertificatePath
+            AccessTokens          = $AccessTokens
         }
-
-        # Add script parameters, only add PSCredential parameters. All other information
-        # is placed in the Configuration Data file.
-        $scriptParameters = @()
-        foreach ($credentialParameter in $credentialParameters)
-        {
-            $scriptParameters += "    [Parameter()]`r`n    [System.Management.Automation.PSCredential]`r`n    `$$($credentialParameter.Name)"
-        }
-        $DSCContent.Append($scriptParameters -join ",`r`n`r`n") | Out-Null
-        if ($scriptParameters.Count -gt 0)
-        {
-            $DSCContent.Append("`r`n") | Out-Null
-        }
-        $DSCContent.Append(")`r`n`r`n") | Out-Null
-
-        # Create Configuration section
-        if (-not [System.String]::IsNullOrEmpty($FileName))
-        {
-            $FileParts = $FileName.Split('.')
-
-            if ([System.String]::IsNullOrEmpty($ConfigurationName))
-            {
-                $ConfigurationName = $FileName.Replace('.' + $FileParts[$FileParts.Length - 1], '').Replace(' ', '_')
-            }
-        }
-        if ([System.String]::IsNullOrEmpty($ConfigurationName))
-        {
-            $ConfigurationName = 'M365TenantConfig'
-        }
-        $DSCContent.Append("Configuration $ConfigurationName`r`n{`r`n") | Out-Null
-
-        # Adding Parameter section
-        $DSCContent.Append("    param (`r`n") | Out-Null
-
-        $newline = $false
-        $credentialParameterAdded = $false
-        $postParamContent = [System.Text.StringBuilder]::new()
-        switch ($AuthMethods)
-        {
-            { $_ -in 'CertificateThumbprint', 'CertificatePath', 'ApplicationWithSecret' }
-            {
-                $postParamContent.Append("    `$OrganizationName = `$ConfigurationData.NonNodeData.OrganizationName`r`n") | Out-Null
-
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'OrganizationName' `
-                    -Value $organization `
-                    -Description "Tenant's default verified domain name"
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'ApplicationId' `
-                    -Value $ApplicationId `
-                    -Description 'Azure AD Application Id for Authentication'
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'TenantId' `
-                    -Value $TenantId `
-                    -Description 'The Id or Name of the tenant to authenticate against'
-            }
-            'CertificateThumbprint'
-            {
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'CertificateThumbprint' `
-                    -Value $CertificateThumbprint `
-                    -Description 'Thumbprint of the certificate to use for authentication'
-            }
-            'CertificatePath'
-            {
-                Add-M365DSCExportCredentialParameter -Parameters $DSCContent -PostParameters $postParamContent `
-                    -Name 'CertificatePassword' -Prompt 'Certificate Password' -AddSeparator $newline
-
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'CertificatePath' `
-                    -Value $CertificatePath `
-                    -Description 'Local path to the .pfx certificate to use for authentication'
-
-                $newline = $true
-            }
-            'ApplicationWithSecret'
-            {
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'ApplicationSecret' `
-                    -Value $ApplicationSecret `
-                    -Description 'Azure AD Application Secret for Authentication'
-            }
-            'AccessTokens'
-            {
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'AccessTokens' `
-                    -Value $AccessTokens `
-                    -Description 'Access tokens to use for authentication'
-
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'TenantId' `
-                    -Value $TenantId `
-                    -Description 'The Id or Name of the tenant to authenticate against'
-
-                Set-M365DSCStringReplacementMap -Map @{ $TenantId = 'TenantId' }
-            }
-            { $_ -in 'Credentials', 'CredentialsWithApplicationId', 'CredentialsWithTenantId' }
-            {
-                # Credentials and CredentialsWithTenantId are both present when a TenantId is passed.
-                if ($credentialParameterAdded)
-                {
-                    continue
-                }
-                $credentialParameterAdded = $true
-                Add-M365DSCExportCredentialParameter -Parameters $DSCContent -PostParameters $postParamContent `
-                    -Name 'Credential' -Prompt 'Credentials' -AddSeparator $newline
-                $postParamContent.Append("    `$OrganizationName = `$CredsCredential.UserName.Split('@')[1]`r`n") | Out-Null
-
-                $newline = $true
-            }
-            'ManagedIdentity'
-            {
-                $postParamContent.Append("    `$OrganizationName = `$ConfigurationData.NonNodeData.OrganizationName`r`n") | Out-Null
-
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'OrganizationName' `
-                    -Value $organization `
-                    -Description "Tenant's default verified domain name"
-
-                Add-ConfigurationDataEntry -Node 'NonNodeData' `
-                    -Key 'TenantId' `
-                    -Value $TenantId `
-                    -Description 'The Id or Name of the tenant to authenticate against'
-
-                Set-M365DSCStringReplacementMap -Map @{ $TenantId = 'TenantId' }
-            }
-        }
-        if ($newline)
-        {
-            $DSCContent.Append("`r`n") | Out-Null
-        }
-
-        $DSCContent.Append("    )`r`n`r`n") | Out-Null
-        $DSCContent.Append($postParamContent.ToString()) | Out-Null
-        $DSCContent.Append("`r`n") | Out-Null
-
-        # Create Node section
-        $DSCContent.Append("    Import-DscResource -ModuleName 'Microsoft365DSC' -ModuleVersion '$version'`r`n`r`n") | Out-Null
-        $DSCContent.Append("    Node localhost`r`n") | Out-Null
-        $DSCContent.Append("    {`r`n") | Out-Null
-
-        Write-Verbose -Message 'Adding initial entry in the ConfigurationData file.'
-        Add-ConfigurationDataEntry -Node 'localhost' `
-            -Key 'ServerNumber' `
-            -Value '0' `
-            -Description 'Default Value Used to Ensure a Configuration Data File is Generated'
+        $header = New-M365DSCExportScriptHeader @headerParameters
+        $DSCContent = [System.Text.StringBuilder]::new($header.Content)
 
         $resourceNames = @()
         Initialize-M365DSCResourcesDictionary
@@ -765,15 +445,13 @@ function Start-M365DSCConfigurationExtract
         $requestedConfigurationPolicyTemplateIds = @()
         $intuneTemplateRegistry = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath '../IntuneTemplateRegistry.json') -Raw | ConvertFrom-Json -AsHashtable
 
-        foreach ($resourceModule in $Script:allM365DSCResources)
+        foreach ($resourceModule in $allResources)
         {
             try
             {
-                if ((($Components -and ($Components -contains $resourceModule)) -or $AllComponents -or `
-                        (-not $Components -and $null -eq $Workloads)) -and `
-                    $ComponentsToSkip -notcontains $resourceModule -and `
-                        $resourcesNotSupported -notcontains $resourceModule -and `
-                        -not $resourceModule.StartsWith('M365DSC'))
+                if (($AllComponents -or $selection.SelectedResources -contains $resourceModule) -and
+                    $resourcesToSkip -notcontains $resourceModule -and
+                    -not $resourceModule.StartsWith('M365DSC'))
                 {
                     $resourceDefinition = Get-M365DSCResourceDefinition -ResourceName $resourceModule
                     if ($null -ne $resourceDefinition)
@@ -931,8 +609,8 @@ function Start-M365DSCConfigurationExtract
             $AzureAutomation = $true
         }
 
-        $launchCommand = "$ConfigurationName -ConfigurationData .\ConfigurationData.psd1"
-        foreach ($credentialParameter in $credentialParameters)
+        $launchCommand = "$($header.ConfigurationName) -ConfigurationData .\ConfigurationData.psd1"
+        foreach ($credentialParameter in $header.CredentialParameters)
         {
             $launchCommand += " -$($credentialParameter.Name) `$$($credentialParameter.Name)"
         }
@@ -1065,51 +743,7 @@ function Start-M365DSCConfigurationExtract
 
         if (-not $AzureAutomation -and -not $ManagedIdentity.IsPresent)
         {
-            try
-            {
-                if (Test-M365DSCCurrentUserIsAdministrator)
-                {
-                    $LCMConfig = Get-DscLocalConfigurationManager
-                    if ($null -ne $LCMConfig.CertificateID)
-                    {
-                        try
-                        {
-                            # Export the certificate assigned to the LCM
-                            $certPath = $OutputDSCPath + 'M365DSC.cer'
-                            if (Test-Path -LiteralPath $certPath)
-                            {
-                                Remove-Item -LiteralPath $certPath -Force
-                            }
-                            Export-Certificate -FilePath $certPath `
-                                -Cert "cert:\LocalMachine\my\$($LCMConfig.CertificateID)" `
-                                -Type CERT `
-                                -NoClobber `
-                                -ErrorAction Stop | Out-Null
-
-                            Add-ConfigurationDataEntry -Node 'localhost' `
-                                -Key 'CertificateFile' `
-                                -Value 'M365DSC.cer' `
-                                -Description 'Path of the certificate used to encrypt credentials in the file.'
-                        }
-                        catch
-                        {
-                            New-M365DSCLogEntry -Message 'Error while exporting the DSC certificate:' `
-                                -Exception $_ `
-                                -Source $($MyInvocation.MyCommand.Source) `
-                                -TenantId $TenantId `
-                                -Credential $Credential
-                        }
-                    }
-                }
-                else
-                {
-                    Write-Verbose -Message "Cannot export Local Configuration Manager settings. This process isn't executed with Administrative Privileges."
-                }
-            }
-            catch
-            {
-                Write-Verbose -Message 'Could not retrieve current Windows Principal. This may be due to the fact that the current OS is not Windows.'
-            }
+            Export-M365DSCLCMCertificate -Path $OutputDSCPath -TenantId $TenantId -Credential $Credential
         }
         $outputConfigurationData = '.\ConfigurationData.psd1'
         New-ConfigurationDataDocument -Path $outputConfigurationData
@@ -1178,6 +812,566 @@ function Start-M365DSCConfigurationExtract
         {
             Pop-Location
         }
+    }
+}
+
+<#
+.SYNOPSIS
+    Resolves which resources an export contains.
+
+.DESCRIPTION
+    Resolves workloads, wildcards and excluded components to resource names and writes a warning for every
+    component that is not exported. Doesn't return anything when no valid resource was specified.
+
+.PARAMETER AllResources
+    Specifies the names of all resources of the module.
+
+.PARAMETER Components
+    Specifies the names of the resources to export, with or without wildcards.
+
+.PARAMETER Workloads
+    Specifies the workloads to export.
+
+.PARAMETER Mode
+    Specifies whether the resources of the Full mode are exported too.
+
+.PARAMETER ExcludeComponents
+    Specifies the names of the resources that are not exported.
+
+.FUNCTIONALITY
+    Private
+
+.OUTPUTS
+    System.Management.Automation.PSCustomObject
+#>
+function Resolve-M365DSCExportComponent
+{
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.PSCustomObject])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $AllResources,
+
+        [Parameter()]
+        [System.String[]]
+        $Components,
+
+        [Parameter()]
+        [System.String[]]
+        $Workloads,
+
+        [Parameter()]
+        [System.String]
+        $Mode,
+
+        [Parameter()]
+        [System.String[]]
+        $ExcludeComponents
+    )
+
+    if ($null -ne $Workloads)
+    {
+        Write-Verbose -Message 'Retrieving the resources to export by workloads'
+        $Components = @(Get-M365DSCResourcesByWorkloads -Workloads $Workloads -Mode $Mode)
+    }
+
+    $resourcesToSkip = @()
+    if ($Mode -eq 'Default' -and $null -eq $Components)
+    {
+        $resourcesToSkip += Get-M365DSCResourcesByExportMode -Mode 'Full' -ExcludeConfigurationResources
+    }
+    if ($null -ne $ExcludeComponents)
+    {
+        $resourcesToSkip += $ExcludeComponents
+    }
+
+    if ($null -eq $Components)
+    {
+        Write-Verbose -Message 'Retrieving all resources'
+        return [PSCustomObject]@{
+            SelectedResources = @($AllResources | Where-Object -FilterScript { $resourcesToSkip -notcontains $_ })
+            ResourcesToSkip   = $resourcesToSkip
+            InvalidComponents = @()
+        }
+    }
+
+    $requestedComponents = @()
+    foreach ($component in $Components)
+    {
+        if (-not $component.Contains('*'))
+        {
+            $requestedComponents += $component
+            continue
+        }
+
+        $matchingResources = @($AllResources -like $component)
+        if ($matchingResources.Count -eq 0)
+        {
+            Write-Warning -Message "The component filter '$component' did not match any resources and will be ignored."
+            continue
+        }
+        Write-Verbose -Message "The component filter '$component' matched the following resources: $($matchingResources -join ',')"
+        $requestedComponents += $matchingResources | Where-Object -FilterScript { $resourcesToSkip -notcontains $_ }
+    }
+    $requestedComponents = @($requestedComponents | Select-Object -Unique)
+    if ($requestedComponents.Count -eq 0)
+    {
+        Write-Warning -Message 'None of the specified components matched an exportable resource. Nothing will be exported.'
+        return
+    }
+
+    $selectedResources = @()
+    $invalidComponents = @()
+    foreach ($component in $requestedComponents)
+    {
+        if ($resourcesToSkip -contains $component)
+        {
+            Write-Warning -Message "The component '$component' was specified in both -Components and -ExcludeComponents parameters. It will be excluded from the export."
+        }
+
+        if ($AllResources -contains $component)
+        {
+            $selectedResources += $component
+        }
+        else
+        {
+            Write-Warning -Message "The component '$component' is not a valid Microsoft365DSC resource and will be ignored."
+            $invalidComponents += $component
+        }
+    }
+    if ($selectedResources.Count -eq 0)
+    {
+        Write-Warning -Message 'None of the specified components is a valid Microsoft365DSC resource. Nothing will be exported.'
+        return
+    }
+
+    return [PSCustomObject]@{
+        SelectedResources = $selectedResources
+        ResourcesToSkip   = $resourcesToSkip
+        InvalidComponents = $invalidComponents
+    }
+}
+
+<#
+.SYNOPSIS
+    Returns the authentication parameters of the resources by authentication method.
+
+.DESCRIPTION
+    Returns a hashtable with one entry per authentication method. The value contains the parameters that a
+    resource needs to connect with this method.
+
+.PARAMETER AuthenticationMethods
+    Specifies the authentication methods in use.
+
+.PARAMETER Credential
+    Specifies the credential of the user.
+
+.PARAMETER ApplicationId
+    Specifies the application id.
+
+.PARAMETER TenantId
+    Specifies the tenant id or the tenant name.
+
+.PARAMETER ApplicationSecret
+    Specifies the application secret.
+
+.PARAMETER CertificateThumbprint
+    Specifies the thumbprint of the certificate.
+
+.PARAMETER CertificatePath
+    Specifies the path of the certificate file.
+
+.PARAMETER CertificatePassword
+    Specifies the password of the certificate file.
+
+.PARAMETER ManagedIdentity
+    Indicates that a managed identity is used.
+
+.PARAMETER AccessTokens
+    Specifies the access tokens.
+
+.FUNCTIONALITY
+    Private
+
+.OUTPUTS
+    System.Collections.Hashtable
+#>
+function Get-M365DSCExportAuthenticationParameter
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'Conversion for credential creation')]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [System.String[]]
+        $AuthenticationMethods,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $Credential,
+
+        [Parameter()]
+        [System.String]
+        $ApplicationId,
+
+        [Parameter()]
+        [System.String]
+        $TenantId,
+
+        [Parameter()]
+        [System.String]
+        $ApplicationSecret,
+
+        [Parameter()]
+        [System.String]
+        $CertificateThumbprint,
+
+        [Parameter()]
+        [System.String]
+        $CertificatePath,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $CertificatePassword,
+
+        [Parameter()]
+        [Switch]
+        $ManagedIdentity,
+
+        [Parameter()]
+        [System.String[]]
+        $AccessTokens
+    )
+
+    $parametersByMethod = @{}
+    foreach ($authMethod in $AuthenticationMethods)
+    {
+        $parameters = @{}
+        switch ($authMethod)
+        {
+            { $_ -in 'CertificateThumbprint', 'CertificatePath', 'ApplicationSecret' }
+            {
+                $parameters.Add('ApplicationId', $ApplicationId)
+                $parameters.Add('TenantId', $TenantId)
+            }
+            'CertificateThumbprint'
+            {
+                $parameters.Add('CertificateThumbprint', $CertificateThumbprint)
+            }
+            'CertificatePath'
+            {
+                $parameters.Add('CertificatePath', $CertificatePath)
+                $parameters.Add('CertificatePassword', $CertificatePassword)
+            }
+            'ApplicationSecret'
+            {
+                # TODO: Update during next breaking change, when ApplicationSecret is changed to PSCredential
+                $applicationSecretValue = New-Object System.Management.Automation.PSCredential ('ApplicationSecret', (ConvertTo-SecureString $ApplicationSecret -AsPlainText -Force))
+                $parameters.Add('ApplicationSecret', $applicationSecretValue)
+            }
+            { $_ -in 'Credentials', 'CredentialsWithApplicationId' }
+            {
+                if (-not [System.String]::IsNullOrEmpty($ApplicationId))
+                {
+                    $parameters.Add('ApplicationId', $ApplicationId)
+                }
+                $parameters.Add('Credential', $Credential)
+            }
+            'CredentialsWithTenantId'
+            {
+                $parameters.Add('Credential', $Credential)
+                $parameters.Add('TenantId', $TenantId)
+            }
+            'ManagedIdentity'
+            {
+                $parameters.Add('ManagedIdentity', $ManagedIdentity)
+                $parameters.Add('TenantId', $TenantId)
+            }
+            'AccessTokens'
+            {
+                $parameters.Add('AccessTokens', $AccessTokens)
+                $parameters.Add('TenantId', $TenantId)
+            }
+        }
+        $parametersByMethod[$authMethod] = $parameters
+    }
+
+    return $parametersByMethod
+}
+
+<#
+.SYNOPSIS
+    Returns the beginning of the exported script.
+
+.DESCRIPTION
+    Creates the text from the first line to the opening of the node, with the parameters that the
+    authentication methods need. Adds the values of the authentication to the configuration data.
+
+.PARAMETER AuthenticationMethods
+    Specifies the authentication methods of the export.
+
+.PARAMETER Organization
+    Specifies the name of the organization.
+
+.PARAMETER FileName
+    Specifies the name of the exported file.
+
+.PARAMETER ConfigurationName
+    Specifies the name of the configuration. The file name is used when it is empty.
+
+.PARAMETER ApplicationId
+    Specifies the application id.
+
+.PARAMETER TenantId
+    Specifies the tenant id or the tenant name.
+
+.PARAMETER ApplicationSecret
+    Specifies the application secret.
+
+.PARAMETER CertificateThumbprint
+    Specifies the thumbprint of the certificate.
+
+.PARAMETER CertificatePath
+    Specifies the path of the certificate file.
+
+.PARAMETER AccessTokens
+    Specifies the access tokens.
+
+.FUNCTIONALITY
+    Private
+
+.OUTPUTS
+    System.Management.Automation.PSCustomObject
+#>
+function New-M365DSCExportScriptHeader
+{
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.PSCustomObject])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [System.String[]]
+        $AuthenticationMethods,
+
+        [Parameter()]
+        [System.String]
+        $Organization,
+
+        [Parameter()]
+        [System.String]
+        $FileName,
+
+        [Parameter()]
+        [System.String]
+        $ConfigurationName,
+
+        [Parameter()]
+        [System.String]
+        $ApplicationId,
+
+        [Parameter()]
+        [System.String]
+        $TenantId,
+
+        [Parameter()]
+        [System.String]
+        $ApplicationSecret,
+
+        [Parameter()]
+        [System.String]
+        $CertificateThumbprint,
+
+        [Parameter()]
+        [System.String]
+        $CertificatePath,
+
+        [Parameter()]
+        [System.String[]]
+        $AccessTokens
+    )
+
+    $version = @(Get-Module -Name 'Microsoft365DSC')[0].Version
+    $content = [System.Text.StringBuilder]::new()
+    $content.Append("# Generated with Microsoft365DSC version $version`r`n") | Out-Null
+    $content.Append("# For additional information on how to use Microsoft365DSC, please visit https://aka.ms/M365DSC`r`n") | Out-Null
+    $content.Append("param (`r`n") | Out-Null
+
+    # PSCredential parameters of the generated script and configuration, in the order of $AuthenticationMethods
+    $credentialParameters = @()
+    foreach ($authMethod in $AuthenticationMethods)
+    {
+        if ($authMethod -eq 'CertificatePath')
+        {
+            $credentialParameters += @{
+                Name   = 'CertificatePassword'
+                Prompt = 'Certificate Password'
+            }
+        }
+        elseif ($authMethod -in @('Credentials', 'CredentialsWithApplicationId', 'CredentialsWithTenantId') -and `
+                $credentialParameters.Name -notcontains 'Credential')
+        {
+            $credentialParameters += @{
+                Name   = 'Credential'
+                Prompt = 'Credentials'
+            }
+        }
+    }
+
+    # Add script parameters, only add PSCredential parameters. All other information
+    # is placed in the Configuration Data file.
+    $scriptParameters = @()
+    foreach ($credentialParameter in $credentialParameters)
+    {
+        $scriptParameters += "    [Parameter()]`r`n    [System.Management.Automation.PSCredential]`r`n    `$$($credentialParameter.Name)"
+    }
+    $content.Append($scriptParameters -join ",`r`n`r`n") | Out-Null
+    if ($scriptParameters.Count -gt 0)
+    {
+        $content.Append("`r`n") | Out-Null
+    }
+    $content.Append(")`r`n`r`n") | Out-Null
+
+    # Create Configuration section
+    if (-not [System.String]::IsNullOrEmpty($FileName))
+    {
+        $FileParts = $FileName.Split('.')
+
+        if ([System.String]::IsNullOrEmpty($ConfigurationName))
+        {
+            $ConfigurationName = $FileName.Replace('.' + $FileParts[$FileParts.Length - 1], '').Replace(' ', '_')
+        }
+    }
+    if ([System.String]::IsNullOrEmpty($ConfigurationName))
+    {
+        $ConfigurationName = 'M365TenantConfig'
+    }
+    $content.Append("Configuration $ConfigurationName`r`n{`r`n") | Out-Null
+
+    # Adding Parameter section
+    $content.Append("    param (`r`n") | Out-Null
+
+    $newline = $false
+    $credentialParameterAdded = $false
+    $postParamContent = [System.Text.StringBuilder]::new()
+    switch ($AuthenticationMethods)
+    {
+        { $_ -in 'CertificateThumbprint', 'CertificatePath', 'ApplicationWithSecret' }
+        {
+            $postParamContent.Append("    `$OrganizationName = `$ConfigurationData.NonNodeData.OrganizationName`r`n") | Out-Null
+
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'OrganizationName' `
+                -Value $Organization `
+                -Description "Tenant's default verified domain name"
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'ApplicationId' `
+                -Value $ApplicationId `
+                -Description 'Azure AD Application Id for Authentication'
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'TenantId' `
+                -Value $TenantId `
+                -Description 'The Id or Name of the tenant to authenticate against'
+        }
+        'CertificateThumbprint'
+        {
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'CertificateThumbprint' `
+                -Value $CertificateThumbprint `
+                -Description 'Thumbprint of the certificate to use for authentication'
+        }
+        'CertificatePath'
+        {
+            Add-M365DSCExportCredentialParameter -Parameters $content -PostParameters $postParamContent `
+                -Name 'CertificatePassword' -Prompt 'Certificate Password' -AddSeparator $newline
+
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'CertificatePath' `
+                -Value $CertificatePath `
+                -Description 'Local path to the .pfx certificate to use for authentication'
+
+            $newline = $true
+        }
+        'ApplicationWithSecret'
+        {
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'ApplicationSecret' `
+                -Value $ApplicationSecret `
+                -Description 'Azure AD Application Secret for Authentication'
+        }
+        'AccessTokens'
+        {
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'AccessTokens' `
+                -Value $AccessTokens `
+                -Description 'Access tokens to use for authentication'
+
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'TenantId' `
+                -Value $TenantId `
+                -Description 'The Id or Name of the tenant to authenticate against'
+
+            Set-M365DSCStringReplacementMap -Map @{ $TenantId = 'TenantId' }
+        }
+        { $_ -in 'Credentials', 'CredentialsWithApplicationId', 'CredentialsWithTenantId' }
+        {
+            # Credentials and CredentialsWithTenantId are both present when a TenantId is passed.
+            if ($credentialParameterAdded)
+            {
+                continue
+            }
+            $credentialParameterAdded = $true
+            Add-M365DSCExportCredentialParameter -Parameters $content -PostParameters $postParamContent `
+                -Name 'Credential' -Prompt 'Credentials' -AddSeparator $newline
+            $postParamContent.Append("    `$OrganizationName = `$CredsCredential.UserName.Split('@')[1]`r`n") | Out-Null
+
+            $newline = $true
+        }
+        'ManagedIdentity'
+        {
+            $postParamContent.Append("    `$OrganizationName = `$ConfigurationData.NonNodeData.OrganizationName`r`n") | Out-Null
+
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'OrganizationName' `
+                -Value $Organization `
+                -Description "Tenant's default verified domain name"
+
+            Add-ConfigurationDataEntry -Node 'NonNodeData' `
+                -Key 'TenantId' `
+                -Value $TenantId `
+                -Description 'The Id or Name of the tenant to authenticate against'
+
+            Set-M365DSCStringReplacementMap -Map @{ $TenantId = 'TenantId' }
+        }
+    }
+    if ($newline)
+    {
+        $content.Append("`r`n") | Out-Null
+    }
+
+    $content.Append("    )`r`n`r`n") | Out-Null
+    $content.Append($postParamContent.ToString()) | Out-Null
+    $content.Append("`r`n") | Out-Null
+
+    # Create Node section
+    $content.Append("    Import-DscResource -ModuleName 'Microsoft365DSC' -ModuleVersion '$version'`r`n`r`n") | Out-Null
+    $content.Append("    Node localhost`r`n") | Out-Null
+    $content.Append("    {`r`n") | Out-Null
+
+    Write-Verbose -Message 'Adding initial entry in the ConfigurationData file.'
+    Add-ConfigurationDataEntry -Node 'localhost' `
+        -Key 'ServerNumber' `
+        -Value '0' `
+        -Description 'Default Value Used to Ensure a Configuration Data File is Generated'
+
+    return [PSCustomObject]@{
+        Content              = $content.ToString()
+        ConfigurationName    = $ConfigurationName
+        CredentialParameters = $credentialParameters
     }
 }
 
@@ -1601,6 +1795,91 @@ function Invoke-M365DSCExportQueue
 
 <#
 .SYNOPSIS
+    Exports the certificate of the Local Configuration Manager.
+
+.DESCRIPTION
+    Writes the certificate that encrypts credentials to M365DSC.cer and adds the file to the configuration
+    data. Administrative privileges are required, otherwise no certificate is exported.
+
+.PARAMETER Path
+    Specifies the output folder with a trailing separator.
+
+.PARAMETER TenantId
+    Specifies the tenant id for the log entry.
+
+.PARAMETER Credential
+    Specifies the credential for the log entry.
+
+.FUNCTIONALITY
+    Private
+#>
+function Export-M365DSCLCMCertificate
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Path,
+
+        [Parameter()]
+        [System.String]
+        $TenantId,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $Credential
+    )
+
+    try
+    {
+        if (Test-M365DSCCurrentUserIsAdministrator)
+        {
+            $LCMConfig = Get-DscLocalConfigurationManager
+            if ($null -ne $LCMConfig.CertificateID)
+            {
+                try
+                {
+                    # Export the certificate assigned to the LCM
+                    $certPath = $Path + 'M365DSC.cer'
+                    if (Test-Path -LiteralPath $certPath)
+                    {
+                        Remove-Item -LiteralPath $certPath -Force
+                    }
+                    Export-Certificate -FilePath $certPath `
+                        -Cert "cert:\LocalMachine\my\$($LCMConfig.CertificateID)" `
+                        -Type CERT `
+                        -NoClobber `
+                        -ErrorAction Stop | Out-Null
+
+                    Add-ConfigurationDataEntry -Node 'localhost' `
+                        -Key 'CertificateFile' `
+                        -Value 'M365DSC.cer' `
+                        -Description 'Path of the certificate used to encrypt credentials in the file.'
+                }
+                catch
+                {
+                    New-M365DSCLogEntry -Message 'Error while exporting the DSC certificate:' `
+                        -Exception $_ `
+                        -Source $($MyInvocation.MyCommand.Source) `
+                        -TenantId $TenantId `
+                        -Credential $Credential
+                }
+            }
+        }
+        else
+        {
+            Write-Verbose -Message "Cannot export Local Configuration Manager settings. This process isn't executed with Administrative Privileges."
+        }
+    }
+    catch
+    {
+        Write-Verbose -Message 'Could not retrieve current Windows Principal. This may be due to the fact that the current OS is not Windows.'
+    }
+}
+
+<#
+.SYNOPSIS
     Resets everything that is kept for the duration of an export.
 
 .DESCRIPTION
@@ -1620,6 +1899,7 @@ function Reset-M365DSCExportState
     Reset-M365DSCConnectionFailureCache
     Set-M365DSCStringReplacementMap -Clear
 }
+
 <#
 .SYNOPSIS
     Adds a PSCredential parameter to the generated configuration.
@@ -1629,7 +1909,7 @@ function Reset-M365DSCExportState
     for the credential when the parameter is not passed. The value is available as $Creds<Name>.
 
 .PARAMETER Parameters
-    Specifies the content that holds the configuration parameter block.
+    Specifies the content with the configuration parameter block.
 
 .PARAMETER PostParameters
     Specifies the content that follows the configuration parameter block.
@@ -1720,12 +2000,13 @@ function Get-M365DSCResourcesByWorkloads
         $fullComponents = Get-M365DSCResourcesByExportMode -Mode 'Full' -ExcludeConfigurationResources
     }
 
+    $allResources = Get-M365DSCAllResources
     $components = @()
     foreach ($Workload in $Workloads)
     {
         Write-M365DSCHost -Message "Finding all resources for workload {$Workload} and Mode {$Mode}" -ForegroundColor Gray
 
-        foreach ($resource in $Script:allM365DSCResources)
+        foreach ($resource in $allResources)
         {
             if ($resource.StartsWith($Workload, 'CurrentCultureIgnoreCase') -and $fullComponents -notcontains $resource)
             {
