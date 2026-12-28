@@ -414,6 +414,10 @@ class AADOrganizationalBranding : M365DSCResourceBase
         if ([System.String]::IsNullOrEmpty($ContentType))
         {
             $ContentType = 'image/*'
+            if ($Name -eq 'customCSS')
+            {
+                $ContentType = 'text/css'
+            }
         }
 
         Write-Verbose -Message "Updating file {$Name} of Entra ID Organizational Branding {$($this.Id)}"
