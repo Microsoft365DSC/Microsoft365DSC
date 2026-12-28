@@ -117,6 +117,9 @@
     principal name.
   * Fixed an issue where a custom security attribute without a value received the value of the
     attribute before it.
+* AADSocialIdentityProvider
+  * Fixed an issue where an identity provider could not be read, created, updated or
+    removed.
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
   * Fixed an issue where a failed update was reported as success.
