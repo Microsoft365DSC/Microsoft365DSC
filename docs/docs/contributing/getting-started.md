@@ -103,7 +103,7 @@ A few things worth knowing:
 - The build also writes `Microsoft365DSC.dsc.manifests.json` next to `Microsoft365DSC.psd1`.
   That one bundle holds the DSC v3 adapted resource manifest of every resource, which is how
   `dsc.exe` discovers them. It is generated with the
-  `DscResource.Authoring` module (0.2.0 or later) through PowerShell 7, so install it
+  `DscResource.Authoring` module (0.3.0 or later) through PowerShell 7, so install it
   once with `Install-PSResource -Name DscResource.Authoring`. The build warns and skips this
   step when the module is missing. The file is not in version control.
 - Use `-SkipValidation` to skip the post-build import and discovery check when iterating,

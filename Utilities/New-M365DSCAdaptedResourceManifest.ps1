@@ -61,9 +61,8 @@ param
 
 $ErrorActionPreference = 'Stop'
 
-# The first DscResource.Authoring release that maps qualified CLR types, emits $defs and
-# accepts -ModuleManifestPath.
-$minimumToolVersion = [System.Version] '0.2.0'
+# The first DscResource.Authoring release that writes the schema in the shape DSC reads.
+$minimumToolVersion = [System.Version] '0.3.0'
 
 if ([System.String]::IsNullOrEmpty($RepositoryRoot))
 {
