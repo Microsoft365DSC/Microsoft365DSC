@@ -442,7 +442,7 @@ class IntuneAppProtectionPolicyiOS : M365DSCIntuneResourceBase
 
             Write-Verbose -Message "Found the Intune App Protection Policy for iOS with Id {$policyId} and DisplayName {$($this.DisplayName)}"
 
-            $policyApps = Get-MgBetaDeviceAppManagementiOSManagedAppProtectionApp -IosManagedAppProtectionId $policyId
+            $policyApps = Get-MgBetaDeviceAppManagementiOSManagedAppProtectionApp -IosManagedAppProtectionId $policyId -All
 
             $appsArray = @()
             if ($policy.AppGroupType -eq 'selectedPublicApps')

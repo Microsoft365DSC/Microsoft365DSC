@@ -104,7 +104,7 @@ class AADRemoteNetwork : M365DSCResourceBase
 
                     if (-not [System.String]::IsNullOrEmpty($this.Name))
                     {
-                        $getValue = Get-MgBetaNetworkAccessConnectivityRemoteNetwork -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $this.Name }
+                        $getValue = Get-MgBetaNetworkAccessConnectivityRemoteNetwork -All -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $this.Name }
                     }
                 }
             }

@@ -135,9 +135,9 @@ class AADEntitlementManagementConnectedOrganization : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found the Entra ID Entitlement Management Connected Organization with Id {$($getValue.id)} and DisplayName {$($this.DisplayName)}"
-            [Array]$getExternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationExternalSponsor -ConnectedOrganizationId $getValue.id
+            [Array]$getExternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationExternalSponsor -ConnectedOrganizationId $getValue.id -All
             $ExternalSponsorsValues = $this.GetSponsorNames($getExternalSponsors)
-            [Array]$getInternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationInternalSponsor -ConnectedOrganizationId $getValue.id
+            [Array]$getInternalSponsors = Get-MgBetaEntitlementManagementConnectedOrganizationInternalSponsor -ConnectedOrganizationId $getValue.id -All
             $InternalSponsorsValues = $this.GetSponsorNames($getInternalSponsors)
 
             $getIdentitySources = $null

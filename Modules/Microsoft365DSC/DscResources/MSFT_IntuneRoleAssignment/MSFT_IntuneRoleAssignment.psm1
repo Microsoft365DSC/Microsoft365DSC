@@ -324,6 +324,7 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
         if (-not $roleAssignments)
         {
             $roleAssignments = Get-MgBetaDeviceManagementRoleAssignment `
+                -All `
                 -ErrorAction Stop
         }
 

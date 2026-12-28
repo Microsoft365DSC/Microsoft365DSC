@@ -131,10 +131,9 @@ class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCIntuneResourceBase
 
                 #region resource generator code
                 $getValue = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration `
-                    -ErrorAction SilentlyContinue | Where-Object `
-                    -FilterScript {
-                    $_.'@odata.type' -eq '#microsoft.graph.deviceEnrollmentWindowsHelloForBusinessConfiguration'
-                }
+                    -All `
+                    -Filter "deviceEnrollmentConfigurationType eq 'windowsHelloForBusiness'" `
+                    -ErrorAction SilentlyContinue
                 #endregion
             }
             else
@@ -195,9 +194,9 @@ class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCIntuneResourceBase
 
         #region resource generator code
         $updateParameters.Add('@odata.type', '#microsoft.graph.deviceEnrollmentWindowsHelloForBusinessConfiguration')
-        $policy = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration | Where-Object -FilterScript {
-            $_.'@odata.type' -eq '#microsoft.graph.deviceEnrollmentWindowsHelloForBusinessConfiguration'
-        }
+        $policy = Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration `
+            -All `
+            -Filter "deviceEnrollmentConfigurationType eq 'windowsHelloForBusiness'"
         Update-MgBetaDeviceManagementDeviceEnrollmentConfiguration `
             -DeviceEnrollmentConfigurationId $policy.Id `
             -BodyParameter $updateParameters

@@ -139,7 +139,8 @@ class IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10 : M365DSCIn
 
             #region
             $settings = Get-MgBetaDeviceManagementGroupPolicyConfigurationDefinitionValue `
-                -GroupPolicyConfigurationId $resolvedId
+                -GroupPolicyConfigurationId $resolvedId `
+                -All
 
             $complexDefinitionValues = @()
             foreach ($setting in $settings)

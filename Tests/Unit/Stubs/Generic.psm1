@@ -1319,7 +1319,11 @@ function Get-MgPlannerPlanBucket
     Param(
         [Parameter()]
         [System.String]
-        $PlannerPlanId
+        $PlannerPlanId,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All
     )
 }
 

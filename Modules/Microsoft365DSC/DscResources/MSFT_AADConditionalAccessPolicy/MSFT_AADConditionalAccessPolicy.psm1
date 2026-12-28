@@ -482,7 +482,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 Write-Verbose -Message 'Get(): Location condition defined, processing'
                 #build Location translation table
                 $Locationlookup = @{}
-                foreach ($Location in $this.ReadOnce('namedLocations', { Get-MgBetaIdentityConditionalAccessNamedLocation }))
+                foreach ($Location in $this.ReadOnce('namedLocations', { Get-MgBetaIdentityConditionalAccessNamedLocation -All }))
                 {
                     $Locationlookup[$Location.Id] = $Location.DisplayName
                 }
@@ -576,7 +576,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             $termsOfUseNames = @()
             if ($Policy.GrantControls.TermsOfUse)
             {
-                $agreements = $this.ReadOnce('agreements', { Get-MgBetaAgreement })
+                $agreements = $this.ReadOnce('agreements', { Get-MgBetaAgreement -All })
                 foreach ($termsOfUseId in $Policy.GrantControls.TermsOfUse)
                 {
                     $agreement = $agreements | Where-Object -FilterScript { $_.Id -eq $termsOfUseId }
@@ -1371,7 +1371,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     Write-Verbose -Message 'Set(): locations specified'
                     #create and provision Location condition object if used, translate Location names to guid
                     $LocationLookup = @{}
-                    foreach ($Location in Get-MgBetaIdentityConditionalAccessNamedLocation)
+                    foreach ($Location in Get-MgBetaIdentityConditionalAccessNamedLocation -All)
                     {
                         $LocationLookup[$Location.displayName] = $Location.Id
                     }
@@ -1572,7 +1572,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 if ($currentParameters.ContainsKey('TermsOfUse'))
                 {
                     Write-Verbose -Message "Getting Terms of Use {$($this.TermsOfUse -join ', ')}"
-                    $agreements = Get-MgBetaAgreement
+                    $agreements = Get-MgBetaAgreement -All
                     $termsOfUseIds = @()
                     foreach ($termsOfUseName in $this.TermsOfUse)
                     {
