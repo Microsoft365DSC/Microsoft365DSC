@@ -9,11 +9,11 @@ $script:M365DSCWorkloadAuthParameters = @{
     MicrosoftGraph           = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     Intune                   = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     ExchangeOnline           = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
-    SecurityComplianceCenter = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'AccessTokens')
+    SecurityComplianceCenter = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     MicrosoftPlaces          = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'AccessTokens')
     MicrosoftTeams           = @('Credential', 'ApplicationId', 'TenantId', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
     PnP                      = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
-    PowerPlatforms           = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'ManagedIdentity', 'AccessTokens')
+    PowerPlatforms           = @('Credential', 'ApplicationId', 'TenantId', 'ApplicationSecret', 'CertificateThumbprint', 'CertificatePassword', 'CertificatePath', 'ManagedIdentity', 'AccessTokens')
 }
 
 $script:M365DSCAuthParameterDefinitions = @{

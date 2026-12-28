@@ -65,6 +65,14 @@ class AzureRoleDefinition : M365DSCResourceBase
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
+    [System.ComponentModel.Description('Username can be made up to anything but password will be used for CertificatePassword')]
+    [System.Management.Automation.PSCredential] $CertificatePassword
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Path to certificate used in service principal usually a PFX file.')]
+    [System.String] $CertificatePath
+
+    [DscProperty()]
     [System.ComponentModel.Description('Managed ID being used for authentication.')]
     [System.Nullable[System.Boolean]] $ManagedIdentity
 
