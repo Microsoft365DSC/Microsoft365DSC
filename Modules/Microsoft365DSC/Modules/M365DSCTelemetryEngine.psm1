@@ -212,6 +212,31 @@ function Test-IsM365DSCTelemetryEnabled
 }
 
 <#
+.SYNOPSIS
+    Tests whether the telemetry goes to an Application Insights account of the organization.
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.Boolean
+#>
+function Test-IsM365DSCCustomTelemetryStore
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param()
+
+    if (-not [System.String]::IsNullOrEmpty((Get-M365DSCTelemetrySetting -Name 'M365DSCTelemetryConnectionString')))
+    {
+        return $true
+    }
+
+    $instrumentationKey = Get-M365DSCTelemetrySetting -Name 'M365DSCTelemetryInstrumentationKey'
+    return -not [System.String]::IsNullOrEmpty($instrumentationKey) -and
+        $instrumentationKey -notin @('bc5aa204-0b1e-4499-a955-d6a639bdb4fa', 'e670af5d-fd30-4407-a796-8ad30491ea7a')
+}
+<#
 .DESCRIPTION
     This function gets the Application Insights key to be used for storing telemetry
 
@@ -1050,6 +1075,7 @@ Export-ModuleMember -Function @(
     'Set-M365DSCTelemetryContext',
     'Set-M365DSCTelemetryOption',
     'Set-M365DSCLCMConfiguration',
+    'Test-IsM365DSCCustomTelemetryStore',
     'Test-IsM365DSCTelemetryEnabled',
     'Get-M365DSCTelemetryConnectionParameter',
     'Set-M365DSCTelemetryConnectionParameter',

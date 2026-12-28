@@ -105,14 +105,28 @@ function New-M365DSCLogEntry
 
         #region Telemetry
         $driftedData = [System.Collections.Generic.Dictionary[[System.String], [System.Object]]]::new()
-        $driftedData.Add('CustomMessage', $Message)
         $driftedData.Add('Source', $Source)
+
+        # Error texts can contain names from the tenant, folders can contain the user name
+        $isCustomStore = Test-IsM365DSCCustomTelemetryStore
+        if ($isCustomStore)
+        {
+            $driftedData.Add('CustomMessage', $Message)
+        }
 
         if ($PSBoundParameters.ContainsKey('Exception'))
         {
             $driftedData.Add('Category', $Exception.CategoryInfo.Category.ToString())
-            $driftedData.Add('Exception', $Exception.Exception.ToString())
-            $driftedData.Add('StackTrace', $exceptionStackTrace)
+            if ($isCustomStore)
+            {
+                $driftedData.Add('Exception', $Exception.Exception.ToString())
+                $driftedData.Add('StackTrace', $exceptionStackTrace)
+            }
+            else
+            {
+                $driftedData.Add('Exception', $Exception.Exception.GetType().FullName)
+                $driftedData.Add('StackTrace', $exceptionStackTrace -replace '(?:[A-Za-z]:)?[\\/]{1,2}(?:[^\\/:\r\n]+[\\/])+')
+            }
         }
 
         if ($tenantIdValue -ne '')

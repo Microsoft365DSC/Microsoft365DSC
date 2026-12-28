@@ -499,6 +499,8 @@
     `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef` and
     `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef`.
 * M365DSCLogEngine
+  * Changed the telemetry of errors to contain the exception type and a stack trace without
+    folders instead of the error text. A custom telemetry store receives the text as before.
   * Fixed an issue where registered notification endpoints were not contacted from Windows
     PowerShell.
 * M365DSCResourceGenerator
