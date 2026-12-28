@@ -90,11 +90,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
     [System.String[]] $ExcludeExternalTenantsMembers
 
     [DscProperty()]
-    [System.ComponentModel.Description('Service Principals in scope of the Policy. ''Attribute Definition Reader'' role is needed.')]
+    [System.ComponentModel.Description('Service Principals in scope of the Policy. Accepts object ids, display names or ''ServicePrincipalsInMyTenant''. ''Attribute Definition Reader'' role is needed.')]
     [System.String[]] $IncludeServicePrincipals
 
     [DscProperty()]
-    [System.ComponentModel.Description('Service Principals out of scope of the Policy. ''Attribute Definition Reader'' role is needed.')]
+    [System.ComponentModel.Description('Service Principals out of scope of the Policy. Accepts object ids or display names. ''Attribute Definition Reader'' role is needed.')]
     [System.String[]] $ExcludeServicePrincipals
 
     [DscProperty()]
@@ -249,23 +249,23 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials for the Microsoft Graph delegated permissions.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -363,16 +363,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     if ($IncludeUserGUID -notin 'GuestsOrExternalUsers', 'All', 'None')
                     {
-                        $IncludeUser = $null
-                        try
-                        {
-                            $IncludeUser = (Get-MgUser -UserId $IncludeUserGUID -ErrorAction Stop).userprincipalname
-                        }
-                        catch
-                        {
-                            Write-Warning -Message "Couldn't find IncludedUser '$IncludeUserGUID', that is defined in policy '$PolicyDisplayName'. Skipping user."
-                            continue
-                        }
+                        $IncludeUser = Get-M365DSCUserPrincipalNameById -UserId $IncludeUserGUID
                         if ($IncludeUser)
                         {
                             $includeUsersValue += $IncludeUser
@@ -394,16 +385,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     if ($ExcludedUser -notin 'GuestsOrExternalUsers', 'All', 'None')
                     {
-                        $ExcludeUser = $null
-                        try
-                        {
-                            $ExcludeUser = (Get-MgUser -UserId $ExcludedUser -ErrorAction Stop).UserPrincipalName
-                        }
-                        catch
-                        {
-                            Write-Warning -Message "Couldn't find ExcludedUser '$ExcludedUser', that is defined in policy '$PolicyDisplayName'. Skipping user."
-                            continue
-                        }
+                        $ExcludeUser = Get-M365DSCUserPrincipalNameById -UserId $ExcludedUser
                         if ($ExcludeUser)
                         {
                             $excludeUsersValue += $ExcludeUser
@@ -423,16 +405,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($IncludeGroupGUID in $Policy.Conditions.Users.IncludeGroups)
                 {
-                    $IncludeGroup = $null
-                    try
-                    {
-                        $IncludeGroup = (Get-MgGroup -GroupId $IncludeGroupGUID -ErrorAction Stop).displayname
-                    }
-                    catch
-                    {
-                        Write-Warning -Message "Couldn't find IncludedGroup '$IncludeGroupGUID', that is defined in policy '$PolicyDisplayName'. Skipping group."
-                        continue
-                    }
+                    $IncludeGroup = Get-M365DSCGroupDisplayNameById -GroupId $IncludeGroupGUID
                     if ($IncludeGroup)
                     {
                         $includeGroupsValue += $IncludeGroup
@@ -447,16 +420,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($ExcludeGroupGUID in $Policy.Conditions.Users.ExcludeGroups)
                 {
-                    $ExcludeGroup = $null
-                    try
-                    {
-                        $ExcludeGroup = (Get-MgGroup -GroupId $ExcludeGroupGUID -ErrorAction Stop).displayname
-                    }
-                    catch
-                    {
-                        Write-Warning -Message "Couldn't find ExcludedGroup '$ExcludeGroupGUID', that is defined in policy '$PolicyDisplayName'. Skipping group."
-                        continue
-                    }
+                    $ExcludeGroup = Get-M365DSCGroupDisplayNameById -GroupId $ExcludeGroupGUID
                     if ($ExcludeGroup)
                     {
                         $excludeGroupsValue += $ExcludeGroup
@@ -472,7 +436,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 Write-Verbose -Message 'Get(): Role condition defined, processing'
                 #build role translation table
                 $rolelookup = @{}
-                foreach ($role in Get-MgDirectoryRoleTemplate -All)
+                foreach ($role in $this.ReadOnce('roleTemplates', { Get-MgDirectoryRoleTemplate -All }))
                 {
                     $rolelookup[$role.Id] = $role.DisplayName
                 }
@@ -518,7 +482,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 Write-Verbose -Message 'Get(): Location condition defined, processing'
                 #build Location translation table
                 $Locationlookup = @{}
-                foreach ($Location in Get-MgBetaIdentityConditionalAccessNamedLocation)
+                foreach ($Location in $this.ReadOnce('namedLocations', { Get-MgBetaIdentityConditionalAccessNamedLocation }))
                 {
                     $Locationlookup[$Location.Id] = $Location.DisplayName
                 }
@@ -612,7 +576,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             $termsOfUseNames = @()
             if ($Policy.GrantControls.TermsOfUse)
             {
-                $agreements = Get-MgBetaAgreement
+                $agreements = $this.ReadOnce('agreements', { Get-MgBetaAgreement })
                 foreach ($termsOfUseId in $Policy.GrantControls.TermsOfUse)
                 {
                     $agreement = $agreements | Where-Object -FilterScript { $_.Id -eq $termsOfUseId }
@@ -631,7 +595,8 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             if ($null -ne $Policy.GrantControls -and $null -ne $Policy.GrantControls.AuthenticationStrength -and `
                     $null -ne $Policy.GrantControls.AuthenticationStrength.Id)
             {
-                $strengthPolicy = Get-MgBetaPolicyAuthenticationStrengthPolicy -AuthenticationStrengthPolicyId $Policy.GrantControls.AuthenticationStrength.Id
+                $strengthId = $Policy.GrantControls.AuthenticationStrength.Id
+                $strengthPolicy = $this.ReadOnce("strength:$strengthId", { Get-MgBetaPolicyAuthenticationStrengthPolicy -AuthenticationStrengthPolicyId $strengthId })
                 if ($null -ne $strengthPolicy)
                 {
                     $AuthenticationStrengthValue = $strengthPolicy.DisplayName
@@ -643,9 +608,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             {
                 foreach ($class in $Policy.Conditions.Applications.IncludeAuthenticationContextClassReferences)
                 {
-                    $classReference = Get-MgBetaIdentityConditionalAccessAuthenticationContextClassReference `
-                        -AuthenticationContextClassReferenceId $class `
-                        -ErrorAction SilentlyContinue
+                    $classReference = $this.ReadOnce("class:$class", {
+                            Get-MgBetaIdentityConditionalAccessAuthenticationContextClassReference `
+                                -AuthenticationContextClassReferenceId $class `
+                                -ErrorAction SilentlyContinue
+                        })
                     if ($null -ne $classReference)
                     {
                         $AuthenticationContextsValues += $classReference.DisplayName
@@ -680,7 +647,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     # to prevent drifts during Test()
                     if ([System.Guid]::TryParse($app, [ref][System.Guid]::Empty) -and $this.IncludeApplications -notcontains $app)
                     {
-                        $appInfo = Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue
+                        $appInfo = $this.ReadOnce("app:$app", { Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue })
                         if ($null -ne $appInfo)
                         {
                             $includeApplicationsValue += $appInfo.DisplayName
@@ -706,7 +673,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     # to prevent drifts during Test()
                     if ([System.Guid]::TryParse($app, [ref][System.Guid]::Empty) -and $this.ExcludeApplications -notcontains $app)
                     {
-                        $appInfo = Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue
+                        $appInfo = $this.ReadOnce("app:$app", { Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue })
                         if ($null -ne $appInfo)
                         {
                             $excludeApplicationsValue += $appInfo.DisplayName
@@ -749,8 +716,8 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 ExcludeExternalTenantsMembershipKind     = [System.String]$Policy.Conditions.Users.ExcludeGuestsOrExternalUsers.ExternalTenants.MembershipKind
                 ExcludeExternalTenantsMembers            = Get-M365DSCArrayFromProperty -PropertyValue $Policy.Conditions.Users.ExcludeGuestsOrExternalUsers.ExternalTenants.members -ElementType ([System.String])
 
-                IncludeServicePrincipals                 = $Policy.Conditions.ClientApplications.IncludeServicePrincipals
-                ExcludeServicePrincipals                 = $Policy.Conditions.ClientApplications.ExcludeServicePrincipals
+                IncludeServicePrincipals                 = $this.GetServicePrincipalNames($Policy.Conditions.ClientApplications.IncludeServicePrincipals, $this.IncludeServicePrincipals)
+                ExcludeServicePrincipals                 = $this.GetServicePrincipalNames($Policy.Conditions.ClientApplications.ExcludeServicePrincipals, $this.ExcludeServicePrincipals)
                 ServicePrincipalFilterMode               = $Policy.Conditions.ClientApplications.ServicePrincipalFilter.Mode
                 ServicePrincipalFilterRule               = $Policy.Conditions.ClientApplications.ServicePrincipalFilter.Rule
 
@@ -819,6 +786,66 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
 
             throw
         }
+    }
+
+    # The policies of an export refer to the same users, groups and applications.
+    hidden [System.Object] ReadOnce([System.String] $Key, [System.Management.Automation.ScriptBlock] $Read)
+    {
+        if (-not $this.ResourceCache.ContainsKey($Key))
+        {
+            $this.ResourceCache[$Key] = & $Read
+        }
+
+        return $this.ResourceCache[$Key]
+    }
+
+    # Returns display names. Ids that are declared or cannot be found stay as they are.
+    hidden [System.String[]] GetServicePrincipalNames([System.String[]] $ServicePrincipals, [System.String[]] $DeclaredValues)
+    {
+        if ($null -eq $ServicePrincipals)
+        {
+            return $null
+        }
+
+        $names = @()
+        foreach ($servicePrincipal in $ServicePrincipals)
+        {
+            $name = $null
+            if ($servicePrincipal -ne 'ServicePrincipalsInMyTenant' -and $servicePrincipal -notin $DeclaredValues)
+            {
+                $name = Get-M365DSCPrincipalNameById -PrincipalId $servicePrincipal -Type 'ServicePrincipal'
+            }
+
+            if ([System.String]::IsNullOrEmpty($name))
+            {
+                $name = $servicePrincipal
+            }
+            $names += $name
+        }
+
+        return $names
+    }
+
+    hidden [System.String[]] GetServicePrincipalIds([System.String] $PropertyName)
+    {
+        $ids = @()
+        foreach ($servicePrincipal in $this.$PropertyName)
+        {
+            if ($servicePrincipal -eq 'ServicePrincipalsInMyTenant' -or [System.Guid]::TryParse($servicePrincipal, [ref][System.Guid]::Empty))
+            {
+                $ids += $servicePrincipal
+                continue
+            }
+
+            $principal = Get-M365DSCPrincipalByName -Name $servicePrincipal -Type 'ServicePrincipal'
+            if ($null -eq $principal)
+            {
+                throw "Could not resolve the service principal {$servicePrincipal} in $PropertyName of policy {$($this.DisplayName)}."
+            }
+            $ids += $principal.Id
+        }
+
+        return $ids
     }
 
     [void] Set()
@@ -991,7 +1018,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     {
                         if ($includeuser -notin 'GuestsOrExternalUsers', 'All', 'None')
                         {
-                            $userguid = (Get-MgUser -UserId $includeuser -ErrorAction Stop).Id
+                            $userguid = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $includeuser
+                            if ($null -eq $userguid)
+                            {
+                                throw "Could not resolve the user {$includeuser} in includeUsers of policy {$($this.DisplayName)}."
+                            }
                             $conditions.users.includeUsers += $userguid
                         }
                         else
@@ -1017,7 +1048,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     {
                         if ($excludeuser -notin 'GuestsOrExternalUsers', 'All', 'None')
                         {
-                            $userguid = (Get-MgUser -UserId $excludeuser -ErrorAction Stop).Id
+                            $userguid = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $excludeuser
+                            if ($null -eq $userguid)
+                            {
+                                throw "Could not resolve the user {$excludeuser} in excludeUsers of policy {$($this.DisplayName)}."
+                            }
                             $conditions.users.excludeUsers += $userguid
                         }
                         else
@@ -1041,19 +1076,14 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     #translate user Group names to GUID
                     if ($includegroup)
                     {
-                        [array]$groupLookup = Get-MgGroup -Filter "DisplayName eq '$($includegroup -replace "'", "''")'" -ErrorAction Stop
-
-                        if ($groupLookup.Count -gt 1)
+                        $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $includegroup
+                        if ($null -eq $groupId)
                         {
-                            throw "More than one group found with displayname '$includegroup', couldn't add to policy '$($this.DisplayName)'"
-                        }
-                        elseif ($null -eq $groupLookup)
-                        {
-                            throw "Couldn't find group '$includegroup', couldn't add to policy '$($this.DisplayName)'"
+                            throw "Could not resolve the group {$includegroup} in IncludeGroups of policy {$($this.DisplayName)}."
                         }
 
                         Write-Verbose -Message 'Adding group to includegroups'
-                        $conditions.Users.IncludeGroups += $GroupLookup.Id
+                        $conditions.Users.IncludeGroups += $groupId
                     }
                 }
             }
@@ -1071,19 +1101,14 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     #translate user Group names to GUID
                     if ($ExcludeGroup)
                     {
-                        [array]$groupLookup = Get-MgGroup -Filter "DisplayName eq '$($ExcludeGroup -replace "'", "''")'" -ErrorAction Stop
-
-                        if ($groupLookup.Count -gt 1)
+                        $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $ExcludeGroup
+                        if ($null -eq $groupId)
                         {
-                            throw "More than one group found with displayname '$ExcludeGroup', couldn't add to policy '$($this.DisplayName)'"
-                        }
-                        elseif ($null -eq $GroupLookup)
-                        {
-                            throw "Couldn't find group '$ExcludeGroup', couldn't add to policy '$($this.DisplayName)'"
+                            throw "Could not resolve the group {$ExcludeGroup} in ExcludeGroups of policy {$($this.DisplayName)}."
                         }
 
                         Write-Verbose -Message 'Adding group to ExcludeGroups'
-                        $conditions.users.excludeGroups += $GroupLookup.Id
+                        $conditions.users.excludeGroups += $groupId
                     }
                 }
             }
@@ -1240,7 +1265,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     $conditions.Add('clientApplications', @{})
                 }
-                $conditions.clientApplications.Add('includeServicePrincipals', $this.IncludeServicePrincipals)
+                $conditions.clientApplications.Add('includeServicePrincipals', $this.GetServicePrincipalIds('IncludeServicePrincipals'))
             }
 
             Write-Verbose -Message 'Set(): process excludeServicePrincipals'
@@ -1250,7 +1275,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     $conditions.Add('clientApplications', @{})
                 }
-                $conditions.clientApplications.Add('excludeServicePrincipals', $this.ExcludeServicePrincipals)
+                $conditions.clientApplications.Add('excludeServicePrincipals', $this.GetServicePrincipalIds('ExcludeServicePrincipals'))
             }
 
             Write-Verbose -Message 'Set(): process servicePrincipalFilter'
@@ -1763,11 +1788,6 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
                 foreach ($Policy in $Policies)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    |---[$i/$($Policies.Count)] $($Policy.DisplayName)" -DeferWrite
                     $Params = @{
                         DisplayName = $Policy.DisplayName

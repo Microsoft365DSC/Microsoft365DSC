@@ -36,19 +36,19 @@ class EXODkimSigningConfig : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -172,73 +172,18 @@ class EXODkimSigningConfig : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'ExchangeOnline'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        if ($this.SkipMissingCommand('Get-DkimSigningConfig', 'The current tenant is not registered to allow for DKIM Signing Config'))
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            return @()
         }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            if (Confirm-ImportedCmdletIsAvailable -CmdletName Get-DkimSigningConfig)
-            {
-                [array]$DkimSigningConfigs = Get-DkimSigningConfig
-
-                $i = 1
-                if ($DkimSigningConfigs.Count -eq 0)
-                {
-                    Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                }
-                else
-                {
-                    Write-M365DSCHost -Message "`r`n" -DeferWrite
-                }
-                $dscContent = [System.Text.StringBuilder]::new()
-                foreach ($DkimSigningConfig in $DkimSigningConfigs)
-                {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
-                    Write-M365DSCHost -Message "    |---[$i/$($DkimSigningConfigs.Count)] $($DkimSigningConfig.Identity)" -DeferWrite
-                    $Params = @{
-                        Identity = $DkimSigningConfig.Identity
-                    }
-                    $this.ExportedInstance = $DkimSigningConfig
-                    $Results = $this.GetForExport($Params)
-                    $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                        -ConnectionMode $ConnectionMode `
-                        -ModulePath $this.GetModulePath() `
-                        -Results $Results `
-                        -Credential $this.Credential
-                    [void]$dscContent.Append($currentDSCBlock)
-                    Save-M365DSCPartialExport -Content $currentDSCBlock `
-                        -FileName $Global:PartialExportFileName
-                    Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                    $i++
-                }
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered to allow for DKIM Signing Config"
-                $this.SkipExport('The current tenant is not registered to allow for DKIM Signing Config')
-                return ''
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return Get-DkimSigningConfig
     }
 }

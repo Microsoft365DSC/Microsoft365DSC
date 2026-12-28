@@ -26,9 +26,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             $Global:PartialExportFileName = 'c:\TestPath'
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
@@ -218,6 +215,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method when single' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXORoleGroup' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-RoleGroup -Exactly 1 -ParameterFilter { $ResultSize -eq 'Unlimited' }
             }
         }
     }

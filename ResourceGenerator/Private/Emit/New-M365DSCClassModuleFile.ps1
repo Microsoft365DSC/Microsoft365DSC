@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Builds every token of Templates\ClassResource.Template.psm1 - property block, Get() lookup,
-    Set() invocations, Export() enumeration, embedded CIM classes and per-resource helper
+    Set() invocations, objects to export, embedded CIM classes and per-resource helper
     functions - and expands the template in a single pass.
 
 .PARAMETER ResourceModel
@@ -39,6 +39,7 @@ function New-M365DSCClassModuleFile
     $tokens = @{
         ResourceName               = $ResourceModel.ResourceName
         ResourceDescription        = $ResourceModel.ResourceDescription
+        BaseClassName              = 'M365DSCResourceBase'
         PrimaryKey                 = $ResourceModel.PrimaryKey
         Workload                   = Get-M365DSCConnectionWorkload -Workload $ResourceModel.Workload
         HasEnsure                  = -not $ResourceModel.IsSingleInstance
@@ -52,47 +53,29 @@ function New-M365DSCClassModuleFile
         UpdateInvocationBlock      = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'Update'
         RemoveInvocationBlock      = New-M365DSCSetInvocationBlock -ResourceModel $ResourceModel -Operation 'Remove'
         ExportGetAllBlock          = New-M365DSCExportGetAllBlock -ResourceModel $ResourceModel
-        ExportParameterBlock       = New-M365DSCExportParameterBlock -ResourceModel $ResourceModel
-        ExportComplexToStringBlock = ''
-        ExportedInstanceLabel      = $ResourceModel.PrimaryKey
+        ExportKeyBlock             = New-M365DSCExportKeyBlock -ResourceModel $ResourceModel
         ExportedInstanceCondition  = "-not `$this.ExportedInstance -or `$this.ExportedInstance.$($ResourceModel.PrimaryKey) -ne `$this.$($ResourceModel.PrimaryKey)"
         AssignmentsGetBlock        = New-M365DSCAssignmentsGetBlock -ResourceModel $ResourceModel
         CompareParametersBlock     = New-M365DSCCompareParametersBlock -ResourceModel $ResourceModel
-        NoEscapeArgument           = ''
+        UsesOwnWorkload            = $true
         CimInstanceClassBlock      = ($cimClassBlocks -join "`r`n`r`n")
     }
 
-    if ($null -ne $ResourceModel.AlternativeKey)
+    if ($ResourceModel.ResourceName -like 'Intune*')
     {
-        $tokens.ExportedInstanceLabel = $ResourceModel.AlternativeKey
+        $tokens.BaseClassName = 'M365DSCIntuneResourceBase'
+        $tokens.UsesOwnWorkload = $false
     }
 
     if ($ResourceModel.IsSingleInstance)
     {
         $tokens.ExportedInstanceCondition = '-not $this.ExportedInstance'
-
-        $labelProperty = @($ResourceModel.SchemaProperties | Where-Object -Property Name -In @('Identity', 'Id') | Sort-Object -Property Name -Descending | Select-Object -First 1)
-        if ($labelProperty.Count -gt 0)
-        {
-            $tokens.ExportedInstanceLabel = $labelProperty[0].Name
-        }
     }
 
     $cmdlets = $ResourceModel.Cmdlets
-    if ($ResourceModel.IsSingleInstance -and $null -ne $cmdlets.SingletonIdentity)
-    {
-        $tokens.ExportedInstanceLabel = 'Identity'
-    }
-    elseif ($null -ne $cmdlets.IdentityPrefix -and $ResourceModel.PrimaryKey -eq 'Identity')
+    if ($null -ne $cmdlets.IdentityPrefix -and $ResourceModel.PrimaryKey -eq 'Identity')
     {
         $tokens.ExportedInstanceCondition = "-not `$this.ExportedInstance -or `$this.ExportedInstance.Identity.Replace('$($cmdlets.IdentityPrefix)', '') -ne `$this.Identity"
-    }
-
-    $complexProperties = @($ResourceModel.SchemaProperties | Where-Object -Property IsComplex)
-    if ($complexProperties.Count -gt 0)
-    {
-        $tokens.ExportComplexToStringBlock = "                `$complexProperties = `$this.ConvertComplexProperties(`$Results)`r`n"
-        $tokens.NoEscapeArgument = " ```r`n                    -NoEscape `$complexProperties"
     }
 
     $templatePath = Join-Path -Path $PSScriptRoot -ChildPath '..\..\Templates\ClassResource.Template.psm1'
@@ -585,7 +568,7 @@ function New-M365DSCExportOnlyPropertyBlock
 
 <#
 .SYNOPSIS
-    Renders the enumeration at the top of Export().
+    Renders the body of GetExportInstances().
 #>
 function New-M365DSCExportGetAllBlock
 {
@@ -598,7 +581,7 @@ function New-M365DSCExportGetAllBlock
         $ResourceModel
     )
 
-    $indent = ' ' * 12
+    $indent = ' ' * 8
     $cmdlets = $ResourceModel.Cmdlets
     $arguments = @()
     $prelude = ''
@@ -616,20 +599,18 @@ function New-M365DSCExportGetAllBlock
             $globalArgument = " -$($cmdlets.GetLookup.Parameter) '$($cmdlets.SingletonIdentity)'"
         }
 
-        return "$indent[array] `$exportedInstances = $($cmdlets.GetCmdlet)$globalArgument ``" + "`r`n" +
-        "$indent    -ErrorAction Stop"
+        return "${indent}return $($cmdlets.GetCmdlet)$globalArgument -ErrorAction Stop"
     }
 
     if ($ResourceModel.IsSingleInstance -and -not [System.String]::IsNullOrEmpty($cmdlets.SingletonId))
     {
         $singletonArguments = Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters
-        return "$indent[array] `$exportedInstances = $($cmdlets.GetCmdlet) $singletonArguments ``" + "`r`n" +
-        "$indent    -ErrorAction Stop"
+        return "${indent}return $($cmdlets.GetCmdlet) $singletonArguments -ErrorAction Stop"
     }
 
     if ($ResourceModel.IsAdditionalProperty -and $cachedCollections.ContainsKey($cmdlets.GetCmdlet))
     {
-        return "$indent[array] `$exportedInstances = Get-M365DSCExportCachedCollection -Collection '$($cachedCollections[$cmdlets.GetCmdlet])' ``" + "`r`n" +
+        return "${indent}return Get-M365DSCExportCachedCollection -Collection '$($cachedCollections[$cmdlets.GetCmdlet])' ``" + "`r`n" +
         "$indent    -ODataType 'microsoft.graph.$($ResourceModel.SelectedODataType)' ``" + "`r`n" +
         "$indent    -Filter `$this.Filter"
     }
@@ -683,13 +664,12 @@ function New-M365DSCExportGetAllBlock
         $argumentString = ' ' + ($arguments -join ' ')
     }
 
-    return $prelude + "$indent[array] `$exportedInstances = $($cmdlets.GetCmdlet)$argumentString ``" + "`r`n" +
-    "$indent    -ErrorAction Stop"
+    return $prelude + "${indent}return $($cmdlets.GetCmdlet)$argumentString -ErrorAction Stop"
 }
 
 <#
 .SYNOPSIS
-    Renders an Export() enumeration that pages through a list cmdlet with -First and -Skip.
+    Renders an enumeration that pages through a list cmdlet with -First and -Skip.
 
 .PARAMETER GetCmdlet
     Specifies the list cmdlet.
@@ -712,7 +692,7 @@ function New-M365DSCExportPagedGetAllBlock
         $FilterParameterName
     )
 
-    $indent = ' ' * 12
+    $indent = ' ' * 8
     $lines = @(
         "$indent`$getParameters = @{"
         "$indent    First       = 100"
@@ -744,6 +724,8 @@ function New-M365DSCExportPagedGetAllBlock
         "$indent        `$offset += `$currentBatch.Count"
         "$indent    }"
         "$indent} while (`$currentBatch.Count -eq 100)"
+        ''
+        "${indent}return `$exportedInstances"
     )
 
     return ($lines -join "`r`n")
@@ -751,9 +733,9 @@ function New-M365DSCExportPagedGetAllBlock
 
 <#
 .SYNOPSIS
-    Renders the $Params hashtable inside the Export() loop.
+    Renders GetExportKey(), or nothing when the method of the base class returns the same values.
 #>
-function New-M365DSCExportParameterBlock
+function New-M365DSCExportKeyBlock
 {
     [CmdletBinding()]
     [OutputType([System.String])]
@@ -764,32 +746,52 @@ function New-M365DSCExportParameterBlock
         $ResourceModel
     )
 
-    $indent = ' ' * 20
-    $builder = [System.Text.StringBuilder]::new()
-
     $entries = [ordered]@{}
-    $entries[$ResourceModel.PrimaryKey] = "`$exportedInstance.$($ResourceModel.PrimaryKey)"
+    $entries[$ResourceModel.PrimaryKey] = "`$Instance.$($ResourceModel.PrimaryKey)"
+    if ($null -ne $ResourceModel.AlternativeKey)
+    {
+        $entries[$ResourceModel.AlternativeKey] = "`$Instance.$($ResourceModel.AlternativeKey)"
+    }
+
+    $baseClassKeys = @(($ResourceModel.SchemaProperties | Where-Object -FilterScript { $_.IsKey -or $_.IsMandatory }).Name)
+    if ($ResourceModel.ResourceName -like 'Intune*')
+    {
+        $baseClassKeys = @('Id', 'DisplayName')
+    }
+    $usesBaseClassKeys = $null -eq (Compare-Object -ReferenceObject $baseClassKeys -DifferenceObject @($entries.Keys))
+
     if ($null -ne $ResourceModel.Cmdlets.IdentityPrefix -and $ResourceModel.PrimaryKey -eq 'Identity')
     {
-        $entries['Identity'] = "`$exportedInstance.Identity.Replace('$($ResourceModel.Cmdlets.IdentityPrefix)', '')"
+        $entries['Identity'] = "`$Instance.Identity.Replace('$($ResourceModel.Cmdlets.IdentityPrefix)', '')"
+        $usesBaseClassKeys = $false
     }
     if ($ResourceModel.IsSingleInstance)
     {
         $entries['IsSingleInstance'] = "'Yes'"
-    }
-    if ($null -ne $ResourceModel.AlternativeKey)
-    {
-        $entries[$ResourceModel.AlternativeKey] = "`$exportedInstance.$($ResourceModel.AlternativeKey)"
+        $usesBaseClassKeys = $false
     }
 
+    if ($usesBaseClassKeys)
+    {
+        return ''
+    }
+
+    $lines = @(
+        '    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)'
+        '    {'
+        '        return @{'
+    )
     $longestName = ($entries.Keys | Measure-Object -Property Length -Maximum).Maximum
     foreach ($entryName in $entries.Keys)
     {
-        $padding = ' ' * ($longestName - $entryName.Length)
-        $null = $builder.AppendLine("$indent$entryName$padding = $($entries[$entryName])")
+        $lines += "            $($entryName.PadRight($longestName)) = $($entries[$entryName])"
     }
+    $lines += @(
+        '        }'
+        '    }'
+    )
 
-    return $builder.ToString().TrimEnd()
+    return ($lines -join "`r`n")
 }
 
 <#

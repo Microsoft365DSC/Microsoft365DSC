@@ -34,23 +34,23 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -188,14 +188,10 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             $updateParameters.Remove('Id') | Out-Null
 
             # replace group Displayname with group id
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.companionAppAllowedState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.companionAppAllowedState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayAppInformationRequiredState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayAppInformationRequiredState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayLocationInformationRequiredState.includeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.featureSettings.displayLocationInformationRequiredState.excludeTarget
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.ExcludeTargets
-            Update-M365DSCAuthenticationTargets -Targets $updateParameters.IncludeTargets
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.companionAppAllowedState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.displayAppInformationRequiredState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters.featureSettings.displayLocationInformationRequiredState
+            Update-M365DSCAuthenticationTargets -Settings $updateParameters
 
             #region resource generator code
             Write-Verbose -Message "Parameters:`r`n$(ConvertTo-Json $updateParameters -Depth 10)"
@@ -219,75 +215,16 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftGraph'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration `
-                -AuthenticationMethodConfigurationId MicrosoftAuthenticator `
-                -ErrorAction Stop | Where-Object -FilterScript { $null -ne $_.Id }
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.Id)" -DeferWrite
-                $params = @{
-                    Id     = $config.Id
-                    Ensure = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration `
+            -AuthenticationMethodConfigurationId MicrosoftAuthenticator `
+            -ErrorAction Stop | Where-Object -FilterScript { $null -ne $_.Id }
     }
 
     # Returns the target of a feature with the display name of the group, or $null if the group does not exist.

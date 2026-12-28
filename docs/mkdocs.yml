@@ -55,6 +55,7 @@ nav:
           - 'Get-M365DSCAllResources': 'user-guide/cmdlets/Get-M365DSCAllResources.md'
           - 'Get-M365DSCCompiledPermissionList': 'user-guide/cmdlets/Get-M365DSCCompiledPermissionList.md'
           - 'Get-M365DSCConfigurationConflict': 'user-guide/cmdlets/Get-M365DSCConfigurationConflict.md'
+          - 'Get-M365DSCEvaluationRulesForConfiguration': 'user-guide/cmdlets/Get-M365DSCEvaluationRulesForConfiguration.md'
           - 'Get-M365DSCLoggingOption': 'user-guide/cmdlets/Get-M365DSCLoggingOption.md'
           - 'Get-M365DSCNotificationEndpointRegistration': 'user-guide/cmdlets/Get-M365DSCNotificationEndpointRegistration.md'
           - 'Get-M365DSCResourceDifferences': 'user-guide/cmdlets/Get-M365DSCResourceDifferences.md'
@@ -92,42 +93,46 @@ nav:
       - 'Personas': 'concepts/personas.md'
   - Resources:
       - 'Overview': 'resources/overview.md'
-      - 'Azure': 'resources/azure'
-      - 'Azure AD': 'resources/azure-ad'
-      - 'Azure DevOps': 'resources/azure-devops'
-      - 'Commerce': 'resources/commerce'
-      - 'Defender': 'resources/defender'
-      - 'Exchange': 'resources/exchange'
-      - 'Fabric': 'resources/fabric'
-      - 'General': 'resources/general'
-      - 'Intune': 'resources/intune'
-      - 'Office365': 'resources/office365'
-      - 'OneDrive': 'resources/onedrive'
-      - 'Places': 'resources/places'
-      - 'Planner': 'resources/planner'
-      - 'Power Platform': 'resources/power-platform'
-      - 'Security & Compliance': 'resources/security-compliance'
-      - 'Sentinel': 'resources/sentinel'
-      - 'Services Hub': 'resources/services-hub'
-      - 'SharePoint': 'resources/sharepoint'
-      - 'Teams': 'resources/teams'
-      - 'Viva': 'resources/viva'
+      - 'Azure': 'resources/azure/'
+      - 'Azure AD': 'resources/azure-ad/'
+      - 'Azure DevOps': 'resources/azure-devops/'
+      - 'Commerce': 'resources/commerce/'
+      - 'Defender': 'resources/defender/'
+      - 'Exchange': 'resources/exchange/'
+      - 'Fabric': 'resources/fabric/'
+      - 'General': 'resources/general/'
+      - 'Intune': 'resources/intune/'
+      - 'Office365': 'resources/office365/'
+      - 'OneDrive': 'resources/onedrive/'
+      - 'Places': 'resources/places/'
+      - 'Planner': 'resources/planner/'
+      - 'Power Platform': 'resources/power-platform/'
+      - 'Security & Compliance': 'resources/security-compliance/'
+      - 'Sentinel': 'resources/sentinel/'
+      - 'Services Hub': 'resources/services-hub/'
+      - 'SharePoint': 'resources/sharepoint/'
+      - 'Teams': 'resources/teams/'
+      - 'Viva': 'resources/viva/'
   - About:
       - 'Why Microsoft365DSC': 'about/why.md'
       - 'Changelog': https://github.com/microsoft/Microsoft365DSC/blob/Master/CHANGELOG.md" target="_blank
       - 'License': 'about/license.md'
       - 'Community Resources': 'about/community-resources.md'
+validation:
+  links:
+    anchors: warn
 plugins:
   - search
-  - include_dir_to_nav
+  - literate-nav
   - rss:
-      match_path: 'blog/(?!index\.md).*'
+      match_path: 'blog/(\d{4}/|.+-release).*'
       use_git: false
       date_from_meta:
         as_creation: date
       abstract_chars_count: 160
 theme:
   name: material
+  variant: classic
   custom_dir: docs/overrides
   logo: Images/SmallLogo.png
   favicon: Images/favicon.ico

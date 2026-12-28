@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneTrustedRootCertificateIOS : M365DSCResourceBase
+class IntuneTrustedRootCertificateIOS : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Id of the Intune policy.')]
@@ -37,23 +37,23 @@ class IntuneTrustedRootCertificateIOS : M365DSCResourceBase
     [MSFT_DeviceManagementConfigurationPolicyAssignments[]] $Assignments
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -230,84 +230,11 @@ class IntuneTrustedRootCertificateIOS : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.iosTrustedRootCertificate' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if (-not $this.SkipIntuneExport($_))
-            {
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.iosTrustedRootCertificate' `
+            -Filter $this.Filter
     }
 }
 

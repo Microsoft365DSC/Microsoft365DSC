@@ -34,23 +34,23 @@ class O365Group : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Name of the Azure Active Directory tenant used for authentication. Format contoso.onmicrosoft.com')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -196,8 +196,17 @@ class O365Group : M365DSCResourceBase
                 {
                     if (-not [System.String]::IsNullOrEmpty($owner))
                     {
-                        $ownerReferences += $directoryObjectsUrl + (Get-MgUser -UserId $owner -ErrorAction Stop).Id
+                        $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $owner
+                        if ($null -ne $userId)
+                        {
+                            $ownerReferences += $directoryObjectsUrl + $userId
+                        }
                     }
+                }
+
+                if ($this.ManagedBy.Count -gt 0 -and $ownerReferences.Count -eq 0)
+                {
+                    throw "No owner of the group {$($this.DisplayName)} exists."
                 }
 
                 $memberReferences = @()
@@ -205,7 +214,11 @@ class O365Group : M365DSCResourceBase
                 {
                     if (-not [System.String]::IsNullOrEmpty($member))
                     {
-                        $memberReferences += $directoryObjectsUrl + (Get-MgUser -UserId $member -ErrorAction Stop).Id
+                        $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $member
+                        if ($null -ne $userId)
+                        {
+                            $memberReferences += $directoryObjectsUrl + $userId
+                        }
                     }
                 }
 
@@ -331,7 +344,11 @@ class O365Group : M365DSCResourceBase
                     foreach ($member in $membersToAdd)
                     {
                         Write-Verbose -Message "Adding members {$member}"
-                        $userId = (Get-MgUser -UserId $member).Id
+                        $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $member
+                        if ($null -eq $userId)
+                        {
+                            continue
+                        }
                         New-MgGroupMemberByRef -GroupId $ADGroup[0].Id -BodyParameter @{
                             '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$userId"
                         } | Out-Null
@@ -340,7 +357,11 @@ class O365Group : M365DSCResourceBase
                     foreach ($member in $membersToRemove)
                     {
                         Write-Verbose -Message "Removing members {$member}"
-                        $userId = (Get-MgUser -UserId $member).Id
+                        $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $member
+                        if ($null -eq $userId)
+                        {
+                            continue
+                        }
 
                         # There are no cmldet to remove members from group available at the time of writing this resource (March 8th 2022)
                         $url = "/v1.0/groups/$($ADGroup[0].Id)/members/$userId/`$ref"
@@ -387,7 +408,11 @@ class O365Group : M365DSCResourceBase
                     foreach ($owner in $ownersToAdd)
                     {
                         Write-Verbose -Message "Adding Owner {$owner}"
-                        $userId = (Get-MgUser -UserId $owner).Id
+                        $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $owner
+                        if ($null -eq $userId)
+                        {
+                            continue
+                        }
                         $newGroupOwner = @{
                             '@odata.id' = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)v1.0/directoryObjects/$userId"
                         }
@@ -398,7 +423,11 @@ class O365Group : M365DSCResourceBase
                     foreach ($owner in $ownersToRemove)
                     {
                         Write-Verbose -Message "Removing owner {$owner}"
-                        $userId = (Get-MgUser -UserId $owner).Id
+                        $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $owner
+                        if ($null -eq $userId)
+                        {
+                            continue
+                        }
 
                         # There are no cmldet to remove members from group available at the time of writing this resource (March 8th 2022)
                         $url = "/v1.0/groups/$($ADGroup[0].Id)/owners/$userId/`$ref"
@@ -480,11 +509,6 @@ class O365Group : M365DSCResourceBase
             Write-M365DSCHost -Message "`r`n" -DeferWrite
             foreach ($group in $groups)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($groups.Length)] $($group.DisplayName)" -DeferWrite
                 $Params = @{
                     DisplayName  = $group.DisplayName

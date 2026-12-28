@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
+class IntuneMobileAppsSystemAppAndroid : M365DSCIntuneResourceBase
 {
     [DscProperty(Mandatory)]
     [System.ComponentModel.Description('The app identifier. Cannot be changed after creation.')]
@@ -65,23 +65,23 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -132,7 +132,7 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
@@ -155,11 +155,11 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
                     return $this.AsResult($nullResult)
                 }
 
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'assignments'
             }
             else
             {
-                $getValue = $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id -ExpandProperty 'assignments'
             }
             $resolvedId = $getValue.Id
             Write-Verbose -Message "Found the Intune Mobile Apps System App for Android with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
@@ -182,7 +182,7 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
                 Ensure                = 'Present'
                 #endregion
             }
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
@@ -282,81 +282,23 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.androidManagedStoreApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop | Where-Object -Property isSystemApp -EQ $true
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "isof('microsoft.graph.androidManagedStoreApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceAppManagementMobileApp `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop | Where-Object -Property isSystemApp -EQ $true
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id            = $config.Id
-                    DisplayName   = $config.DisplayName
-                    AppIdentifier = $config.appIdentifier
-                    Publisher     = $config.Publisher
-                    Ensure        = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id            = $Instance.Id
+            DisplayName   = $Instance.DisplayName
+            AppIdentifier = $Instance.appIdentifier
+            Publisher     = $Instance.Publisher
+            Ensure        = 'Present'
         }
     }
 }

@@ -40,8 +40,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             $Global:PartialExportFileName = 'c:\TestPath'
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
 
             function New-HashFromTenantName
             {
@@ -102,7 +100,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         properties = @{
                             tenantId       = '12345678-1234-1234-1234-123456789012'
@@ -123,7 +121,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should enable the isolation settings and create a rule in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPTenantIsolationSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1 -ParameterFilter { $Method -eq 'PUT' }
+                Should -Invoke -CommandName 'Invoke-M365DSCRestRequest' -Exactly 1 -ParameterFilter { $Method -eq 'PUT' }
             }
         }
 
@@ -154,7 +152,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         properties = @{
                             tenantId       = '12345678-1234-1234-1234-123456789012'
@@ -212,7 +210,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         properties = @{
                             tenantId       = '12345678-1234-1234-1234-123456789012'
@@ -245,7 +243,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $global:M365DSCTenantId = ''
             It 'Should enable the isolation settings and create a rule in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPTenantIsolationSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1 -ParameterFilter { $Method -eq 'PUT' }
+                Should -Invoke -CommandName 'Invoke-M365DSCRestRequest' -Exactly 1 -ParameterFilter { $Method -eq 'PUT' }
             }
         }
 
@@ -275,7 +273,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         properties = @{
                             tenantId       = '12345678-1234-1234-1234-123456789012'
@@ -308,7 +306,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $global:M365DSCTenantIds = ''
             It 'Should add a rule in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPTenantIsolationSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName 'Invoke-M365DSCRestRequest' -Exactly 1 -ParameterFilter {
                     $Method -eq 'PUT' -and $Body.properties.isDisabled -eq $false -and $Body.properties.allowedTenants.Count -eq 2
                 }
             }
@@ -341,7 +339,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         properties = @{
                             tenantId       = '12345678-1234-1234-1234-123456789012'
@@ -403,7 +401,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         properties = @{
                             tenantId       = '12345678-1234-1234-1234-123456789012'
@@ -445,7 +443,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should remove a rule in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'PPTenantIsolationSettings' -Property $testParams).Set()
                 $global:M365DSCTenantIds.Count | Should -Be 1
-                Should -Invoke -CommandName 'Invoke-M365DSCPowerPlatformRESTWebRequest' -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName 'Invoke-M365DSCRestRequest' -Exactly 1 -ParameterFilter {
                     $Method -eq 'PUT' -and $Body.properties.allowedTenants.Count -eq 0
                 }
             }
@@ -478,7 +476,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         properties = @{
                             tenantId       = '12345678-1234-1234-1234-123456789012'
@@ -530,7 +528,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         properties = @{
                             tenantId       = '12345678-1234-1234-1234-123456789012'

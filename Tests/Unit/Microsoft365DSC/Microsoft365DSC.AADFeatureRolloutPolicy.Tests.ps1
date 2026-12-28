@@ -38,7 +38,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName New-MgBetaPolicyFeatureRolloutPolicy -MockWith {
-                return $null
+                return @{
+                    Id = "NewPolicyId"
+                }
+            }
+
+            Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                foreach ($request in $Requests)
+                {
+                    @{
+                        id   = $request.id
+                        body = @{
+                            value = @(
+                                @{
+                                    id = "Id of $($request.id)"
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             Mock -CommandName New-MgBetaPolicyFeatureRolloutPolicyApplyToByRef -MockWith {
@@ -78,6 +96,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The AADFeatureRolloutPolicy should exist but it DOES NOT" -Fixture {
             BeforeAll {
                 $testParams = @{
+                    AppliesTo = @("Pilot Group")
                     Description = "FakeStringValue"
                     DisplayName = "FakeStringValue"
                     Feature = "passthroughAuthentication"
@@ -101,6 +120,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Create the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADFeatureRolloutPolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaPolicyFeatureRolloutPolicy -Exactly 1
+                Should -Invoke -CommandName New-MgBetaPolicyFeatureRolloutPolicyApplyToByRef -Exactly 1 -ParameterFilter {
+                    $FeatureRolloutPolicyId -eq "NewPolicyId" -and $BodyParameter.'@odata.id' -like "*/Id of Pilot Group"
+                }
             }
         }
 
@@ -128,6 +150,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Remove the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADFeatureRolloutPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaPolicyFeatureRolloutPolicy -Exactly 1 -ParameterFilter {
+                    $BodyParameter.IsEnabled -eq $false
+                }
                 Should -Invoke -CommandName Remove-MgBetaPolicyFeatureRolloutPolicy -Exactly 1
             }
         }
@@ -153,6 +178,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The AADFeatureRolloutPolicy exists and values are NOT in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
+                    AppliesTo = @("Pilot Group") # Drift
                     Description = "FakeStringValue"
                     DisplayName = "FakeStringValue"
                     Feature = "passthroughAuthentication"
@@ -175,6 +201,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADFeatureRolloutPolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaPolicyFeatureRolloutPolicy -Exactly 1
+                Should -Invoke -CommandName New-MgBetaPolicyFeatureRolloutPolicyApplyToByRef -Exactly 1 -ParameterFilter {
+                    $FeatureRolloutPolicyId -eq "FakeStringValue"
+                }
             }
         }
 

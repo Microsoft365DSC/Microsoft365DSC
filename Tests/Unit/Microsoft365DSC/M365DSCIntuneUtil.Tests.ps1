@@ -203,7 +203,7 @@ Describe 'Wait-M365DSCIntuneMobileAppPublished' {
 
 Describe 'Get-M365DSCIntuneGroup lookup errors' {
     Context 'When the group does not exist' {
-        It 'Should return nothing for a <Name>' -ForEach @(
+        It 'Shouldn''t return anything for a <Name>' -ForEach @(
             @{ Name = 'Request_ResourceNotFound error'; ErrorId = 'Request_ResourceNotFound'; StatusCode = 0 }
             @{ Name = 'malformed id'; ErrorId = 'Request_BadRequest'; StatusCode = 0 }
             @{ Name = '404 response'; ErrorId = 'HttpError'; StatusCode = 404 }
@@ -329,6 +329,23 @@ Describe 'Intune assignment filter cache' {
         $null = ConvertFrom-IntuneMobileAppAssignment -Assignments @(@{ intent = 'required'; Target = $assignments[0].Target })
 
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementAssignmentFilter -Exactly -Times 1
+    }
+
+    It 'Should read the filters and role scope tags again for another tenant' {
+        $Script:Tenant = 'a'
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MSCloudLoginConnectionProfile -MockWith { return @{ TenantId = $Script:Tenant } }
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementAssignmentFilter -MockWith { return @(@{ Id = "filter-$($Script:Tenant)"; DisplayName = 'Filter 1' }) }
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementRoleScopeTag -MockWith { return @(@{ Id = "tag-$($Script:Tenant)"; DisplayName = 'Helpdesk' }) }
+
+        foreach ($tenant in @('a', 'a', 'b'))
+        {
+            $Script:Tenant = $tenant
+            (ConvertTo-IntunePolicyAssignment -Assignments $Script:FilteredAssignments)[0].target.deviceAndAppManagementAssignmentFilterId | Should -Be "filter-$tenant"
+            Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds @('Helpdesk') | Should -Be "tag-$tenant"
+        }
+
+        Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementRoleScopeTag -Exactly -Times 2
+        [Microsoft365DSC.Intune.RoleScopeTagCache]::Reset()
     }
 
     It 'Should read the filters again after a failed read' {

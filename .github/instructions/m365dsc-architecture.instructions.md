@@ -11,7 +11,7 @@ This guide gives AI agents a deep understanding of how DSC resources inside the 
 
 Each DSC resource has the following files:
 
-- `MSFT_<ResourceName>.psm1` - Resource implementation. One `[DscResource()]` class deriving from `M365DSCResourceBase`, plus its complex type classes.
+- `MSFT_<ResourceName>.psm1` - Resource implementation. One `[DscResource()]` class deriving from `M365DSCResourceBase`, or from `M365DSCIntuneResourceBase` for an Intune resource, plus its complex type classes.
 - `MSFT_<ResourceName>/readme.md` - Short plain-language description of what the resource manages. **Must only describe what the resource does, not how to use it.** Do not include usage instructions, parameter details, examples, or configuration snippets. A single sentence or short paragraph is sufficient.
 - `Examples/Resources/<ResourceName>/` - Example DSC configuration
 - `docs/<Workload>/<ResourceName>.md` - Documentation. Auto-generated during build time.
@@ -51,7 +51,8 @@ class AADExample : M365DSCResourceBase
     [AADExample] Get() { }
     [void] Set() { }
     [bool] Test() { }
-    [string] Export() { }
+    hidden [System.String] GetWorkload() { }
+    hidden [System.Object[]] GetExportInstances() { }
 }
 ```
 
@@ -59,13 +60,12 @@ class AADExample : M365DSCResourceBase
 
 - **Properties are the schema.** Declare each one with `[DscProperty()]` and a `[System.ComponentModel.Description('...')]` ending with a period. Descriptions drive the generated documentation.
 - **`Modules/Microsoft365DSC/SchemaDefinition.json` is auto-generated** by reflection over the classes and must never be edited manually.
-- **Increment build version** when changing the properties of a resource that has not yet been merged to `dev` or `main`.
 - Use `[System.Nullable[System.Boolean]]` for optional booleans so "unset" stays distinguishable from `$false`.
 - Properties not part of the schema (such as `$Filter`) are declared without `[DscProperty()]`.
 - `Get()` returns an instance of the resource class. **Do not** output the result to log or console.
 - `Test()` returns strictly `$true` or `$false`. **Do not** output status messages for the result.
 - `Set()` performs the actual configuration changes. **Never call `Test()` inside `Set()`** - the DSC engine handles the Test -> Set flow automatically.
-- `Export()` returns the configuration as a string and supports reverse-DSC generation. **Must always include `$Filter` support.**
+- `Export()` returns the configuration as a string and supports reverse-DSC generation. **Must pass `$Filter` to the list call when that call supports a filter.**
 - **`Ensure` or `IsSingleInstance` must be present.** Singleton resources need `[DscProperty(Key)] [ValidateSet('Yes')] [System.String] $IsSingleInstance`. Multi-instance resources need `[ValidateSet('Present', 'Absent')] [System.String] $Ensure`. Rare exceptions (e.g. `AzureRoleEligibilityScheduleSettings`) must be explicitly justified.
 
 ## Base Class API
@@ -84,8 +84,19 @@ class AADExample : M365DSCResourceBase
 | `$this.LogError($_, '<Message>')` | Standard error logging |
 | `$this.ToHashtable()` / `$this.FromHashtable()` | Conversion between the class and a hashtable |
 | `$this.GetForExport($Values)` | Populates the instance and runs `Get()` during export |
+| `$this.Export()` | Default export. It needs `GetWorkload()` and `GetExportInstances()`, `GetExportKey()` and `GetOmittedEmptyProperties()` are optional |
 | `$this.GetCompareParameters()` | Override to customise drift comparison |
 | `$this.RequiresPowerShellCore()` / `$this.InvokeInPowerShellCore()` | Edition bridge, first lines of every method |
+
+`M365DSCIntuneResourceBase` derives from `M365DSCResourceBase`. Every Intune resource derives from it. It adds:
+
+| Member | Use |
+| --- | --- |
+| `$this.GetExportKey($Instance)` | `Id`, `DisplayName` and `Ensure` of a policy for the default export |
+| `$this.GetSettingsCatalogPolicies('<TemplateId>')` | All settings catalog policies of one template, filtered by `$Filter` |
+| `$this.GetMergedFilter('<BaseFilter>')` | The filter that the resource needs, combined with `$Filter` |
+| `$this.GetSettingsCatalogCompareParameters()` | Standard drift comparison of settings catalog resources |
+| `$this.SkipFailedExport($_)` | Skips the export when the tenant is not registered for Intune |
 
 ## Class Method Scope
 
@@ -123,12 +134,12 @@ Dependency notes:
 
 - Document minimum required versions in each resource's module settings (`Modules/<ModuleName>/settings.json`) under `requiredModules`.
 - Prefer Microsoft Graph APIs when they cover the scenario; use workload-specific modules only when required functionality is not available in Graph.
-- **Prefer non-beta (GA) modules and REST endpoints.** Use GA PowerShell modules (e.g., `Microsoft.Graph.Users`) and GA REST endpoints (e.g., `/v1.0/`) whenever the required functionality is available. Only use beta modules (e.g., `Microsoft.Graph.Beta.Users`) or beta REST endpoints (e.g., `/beta/`) when the functionality is new, not yet released to GA, or only available in preview.
+- **Use Microsoft Graph beta by default.** Only use the v1.0 cmdlets and endpoints when they support every property of the resource.
 
 When generating new code, the agent should:
 
 - Prefer Graph where available
-- Prefer GA (non-beta) modules and endpoints over beta
+- Use Graph beta unless v1.0 supports every property
 - Use existing helper modules
 - Follow Microsoft365DSC logging and exception patterns
 

@@ -210,23 +210,23 @@ class PPTenantSettings : M365DSCResourceBase
     [System.Nullable[System.UInt32]] $ShareWithColleaguesUserLimit
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Power Platform Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -242,7 +242,7 @@ class PPTenantSettings : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $ManagedIdentity
 
     [DscProperty()]
-    [System.ComponentModel.Description('Access tokens used for authentication in scenarios requiring multiple tokens.')]
+    [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
     [PPTenantSettings] Get()
@@ -269,7 +269,7 @@ class PPTenantSettings : M365DSCResourceBase
 
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 '/providers/Microsoft.BusinessAppPlatform/listTenantSettings?api-version=2016-11-01'
-            $PPTenantSettings = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST'
+            $PPTenantSettings = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'POST'
             Write-Verbose -Message 'Found the Power Platform Tenant Settings'
             $result = @{
                 IsSingleInstance                                   = 'Yes'
@@ -389,7 +389,7 @@ class PPTenantSettings : M365DSCResourceBase
 
         $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
             '/providers/Microsoft.BusinessAppPlatform/scopes/admin/updateTenantSettings?api-version=2016-11-01'
-        Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST' -Body $RequestBody
+        Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'POST' -Body $RequestBody
     }
 
     [bool] Test()
@@ -397,63 +397,9 @@ class PPTenantSettings : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('PowerPlatformREST')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
-                '/providers/Microsoft.BusinessAppPlatform/listTenantSettings?api-version=2016-11-01'
-            $settings = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST'
-
-            $dscContent = [System.Text.StringBuilder]::new()
-
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $Params = @{
-                IsSingleInstance = 'Yes'
-            }
-            $Results = $this.GetForExport($Params)
-            if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
-            {
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'PowerPlatformREST'
     }
 
     hidden [System.Collections.Hashtable] GetPowerPlatformTenantSettings([System.Collections.Hashtable] $Parameters)

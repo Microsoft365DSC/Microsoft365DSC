@@ -88,7 +88,7 @@ namespace Microsoft365DSC.Relations
         /// </summary>
         /// <param name="resourceName">The resource type the relation applies to.</param>
         /// <param name="propertyPath">The dotted property path to read.</param>
-        /// <param name="childProperty">The property holding the target key on each item, if any.</param>
+        /// <param name="childProperty">The property containing the target key on each item, if any.</param>
         /// <param name="targetResource">The resource type being referenced.</param>
         /// <param name="targetKeyProperty">The property on the target that the key matches.</param>
         /// <param name="condition">An expression each item must satisfy, or null.</param>

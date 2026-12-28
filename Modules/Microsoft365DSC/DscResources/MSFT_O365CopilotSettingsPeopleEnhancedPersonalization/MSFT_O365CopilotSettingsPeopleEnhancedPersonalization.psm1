@@ -17,23 +17,23 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
     [System.String] $disabledForGroup
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -75,7 +75,9 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
             $this.AddTelemetry('Get')
             #endregion
 
-            $nullResult = $this.GetBoundParameters()
+            $nullResult = @{
+                IsSingleInstance = 'Yes'
+            }
 
             $uri = '/beta/copilot/settings/people/enhancedpersonalization'
             $instance = Invoke-M365DSCGraphRequest -Uri $uri -Method Get
@@ -86,23 +88,17 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
             }
 
             # Convert GroupId toDisplayName if needed
-            if ($null -ne $instance.disabledForGroup)
+            $disabledForGroupName = $null
+            if (-not [System.String]::IsNullOrEmpty($instance.disabledForGroup))
             {
-                $currdisabledForGroup = Get-MgGroup -GroupId $instance.disabledForGroup -Property DisplayName
+                $disabledForGroupName = Get-M365DSCGroupDisplayNameById -GroupId $instance.disabledForGroup
             }
 
             Write-Verbose -Message 'Found the Microsoft 365 Copilot Settings People Enhanced Personalization'
             $results = @{
                 IsSingleInstance        = 'Yes'
                 isEnabledInOrganization = $instance.isEnabledInOrganization
-                disabledForGroup        = if ($null -ne $currdisabledForGroup)
-                {
-                    $currdisabledForGroup.displayName
-                }
-                else
-                {
-                    $null
-                }
+                disabledForGroup        = $disabledForGroupName
             }
             return $this.AsResult($results)
         }
@@ -136,14 +132,10 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
         {
             if (-not ([System.Guid]::TryParse($disabledForGroupId, [ref][System.Guid]::Empty)))
             {
-                $group = Get-MgGroup -Filter "displayName eq '$disabledForGroupId'" -Property Id -Top 1
-                if ($null -ne $group)
+                $disabledForGroupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.disabledForGroup
+                if ($null -eq $disabledForGroupId)
                 {
-                    $disabledForGroupId = $group.Id
-                }
-                else
-                {
-                    throw "Group with display name '$disabledForGroupId' not found."
+                    throw "Could not resolve the group {$($this.disabledForGroup)} in disabledForGroup."
                 }
             }
         }
@@ -170,49 +162,8 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $params = @{
-                ISSingleInstance = 'Yes'
-            }
-
-            $Results = $this.GetForExport($Params)
-
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential
-            [void]$dscContent.Append($currentDSCBlock)
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'MicrosoftGraph'
     }
 }

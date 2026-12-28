@@ -54,7 +54,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Teams Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
@@ -62,12 +62,20 @@ class TeamsOnlineSchedule : M365DSCResourceBase
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Entra ID tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
     [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Username can be made up to anything but password will be used for CertificatePassword')]
+    [System.Management.Automation.PSCredential] $CertificatePassword
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Path to certificate used in service principal usually a PFX file.')]
+    [System.String] $CertificatePath
 
     [DscProperty()]
     [System.ComponentModel.Description('Managed ID being used for authentication.')]
@@ -237,7 +245,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
 
                 if ($null -eq $schedule.FixedSchedule -and $this.DateTimeRanges.Count -gt 0)
                 {
-                    throw "The Teams Online Schedule {$($this.Name)} is a weekly recurrent schedule and cannot hold DateTimeRanges."
+                    throw "The Teams Online Schedule {$($this.Name)} is a weekly recurrent schedule and cannot contain DateTimeRanges."
                 }
 
                 if ($null -eq $schedule.WeeklyRecurrentSchedule)
@@ -246,7 +254,7 @@ class TeamsOnlineSchedule : M365DSCResourceBase
                     {
                         if ($this.$day.Count -gt 0)
                         {
-                            throw "The Teams Online Schedule {$($this.Name)} is a fixed schedule and cannot hold $day."
+                            throw "The Teams Online Schedule {$($this.Name)} is a fixed schedule and cannot contain $day."
                         }
                     }
                 }
@@ -343,11 +351,6 @@ class TeamsOnlineSchedule : M365DSCResourceBase
 
             foreach ($exportedInstance in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.Name)" -DeferWrite
 
                 $Params = @{

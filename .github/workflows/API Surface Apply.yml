@@ -123,7 +123,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          # The weekly run and this request can be days apart. The last successful check holds the
+          # The weekly run and this request can be days apart. The last successful check contains the
           # report the approved ids belong to.
           $runs = gh run list --workflow 'API Surface Check.yml' --status success --limit 1 --json databaseId | ConvertFrom-Json
           if ($runs.Count -eq 0)

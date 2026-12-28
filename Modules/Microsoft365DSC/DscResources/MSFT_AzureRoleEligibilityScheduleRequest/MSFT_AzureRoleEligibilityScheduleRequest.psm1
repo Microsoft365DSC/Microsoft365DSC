@@ -46,23 +46,23 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
     [System.String] $SubscriptionId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -451,11 +451,11 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 param([System.String]$Scope)
                 if ([System.String]::IsNullOrWhiteSpace($this.Filter))
                 {
-                    Get-AzRoleEligibilitySchedule -Scope $Scope -ErrorAction SilentlyContinue
+                    Get-AzRoleEligibilitySchedule -Scope $Scope -ErrorAction Stop
                 }
                 else
                 {
-                    Get-AzRoleEligibilitySchedule -Scope $Scope -Filter $this.Filter -ErrorAction SilentlyContinue
+                    Get-AzRoleEligibilitySchedule -Scope $Scope -Filter $this.Filter -ErrorAction Stop
                 }
             }
 
@@ -463,7 +463,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             $CollectSchedules = {
                 param([System.String]$Scope)
                 Write-Verbose -Message "Enumerating role eligibility schedules for scope: $Scope"
-                $ScopeSchedules = & $GetSchedules -Scope $Scope
+                $ScopeSchedules = Invoke-M365DSCAzureScopeRead -Scope $Scope -ScriptBlock { & $GetSchedules -Scope $Scope }
                 foreach ($Schedule in $ScopeSchedules)
                 {
                     if ($SeenScheduleNames.Add($Schedule.Name))
@@ -487,7 +487,9 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             if (-not [System.String]::IsNullOrWhiteSpace($TenantRootGroupId))
             {
                 Write-Verbose -Message "Enumerating management groups recursively from root: $TenantRootGroupId"
-                $RootMg = Get-AzManagementGroup -GroupName $TenantRootGroupId -Expand -Recurse -ErrorAction SilentlyContinue
+                $RootMg = Invoke-M365DSCAzureScopeRead -Scope "/providers/Microsoft.Management/managementGroups/$TenantRootGroupId" -ScriptBlock {
+                    Get-AzManagementGroup -GroupName $TenantRootGroupId -Expand -Recurse -ErrorAction Stop
+                }
                 if ($null -ne $RootMg)
                 {
                     # Flatten management group tree recursively
@@ -509,7 +511,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             {
                 # Fallback: enumerate all management groups without recursive expansion
                 Write-Verbose -Message 'Tenant root management group ID not available; falling back to flat management group enumeration.'
-                $ManagementGroups = Get-AzManagementGroup -ErrorAction SilentlyContinue
+                $ManagementGroups = Invoke-M365DSCAzureScopeRead -Scope '/providers/Microsoft.Management/managementGroups' -ScriptBlock { Get-AzManagementGroup -ErrorAction Stop }
                 foreach ($ManagementGroup in $ManagementGroups)
                 {
                     $ManagementGroupIds.Add($ManagementGroup.Name)
@@ -524,26 +526,20 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             }
 
             # Subscriptions and their Resource Groups
-            $Subscriptions = Get-AzSubscription -ErrorAction SilentlyContinue
+            $Subscriptions = Get-AzSubscription -ErrorAction Stop
             foreach ($Subscription in $Subscriptions)
             {
                 $SubScope = "/subscriptions/$($Subscription.Id)"
                 & $CollectSchedules -Scope $SubScope
 
-                $response = Invoke-AzRestMethod -Path "$SubScope/resourcegroups?api-version=2021-04-01" -Method GET -ErrorAction SilentlyContinue
-                while ($null -ne $response -and $response.StatusCode -eq 200)
+                $ResourceGroups = Invoke-M365DSCAzureScopeRead -Scope "$SubScope/resourceGroups" -ScriptBlock {
+                    $response = Invoke-AzRestMethod -Path "$SubScope/resourcegroups?api-version=2021-04-01" -Method GET
+                    Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the resource groups of subscription {$($Subscription.Id)}"
+                }
+                foreach ($ResourceGroup in $ResourceGroups)
                 {
-                    $page = ConvertFrom-Json -InputObject $response.Content
-                    foreach ($ResourceGroup in $page.value)
-                    {
-                        $RgScope = "$SubScope/resourceGroups/$($ResourceGroup.name)"
-                        & $CollectSchedules -Scope $RgScope
-                    }
-                    $response = $null
-                    if (-not [System.String]::IsNullOrEmpty($page.nextLink))
-                    {
-                        $response = Invoke-AzRestMethod -Uri $page.nextLink -Method GET -ErrorAction SilentlyContinue
-                    }
+                    $RgScope = "$SubScope/resourceGroups/$($ResourceGroup.name)"
+                    & $CollectSchedules -Scope $RgScope
                 }
             }
 
@@ -571,11 +567,6 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             $this.ResourceCache['PrincipalByIdCache'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
             foreach ($request in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($request.Name)" -DeferWrite
 
                 # Find the Principal Type

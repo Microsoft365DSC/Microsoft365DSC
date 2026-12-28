@@ -58,19 +58,19 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -206,8 +206,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
             elseif ($roleAssignment.RoleAssigneeType -eq 'User')
             {
                 $null = $this.Connect('MicrosoftGraph')
-                $userInfo = Get-MgUser -UserId ($roleAssignment.RoleAssignee)
-                $result.Add('User', $userInfo.UserPrincipalName)
+                $result.Add('User', (Get-M365DSCUserPrincipalNameById -UserId $roleAssignment.RoleAssignee))
             }
 
             Write-Verbose -Message "Found the Exchange Online Management Role Assignment with Name {$($this.Name)} and Role {$($this.Role)}"
@@ -248,6 +247,10 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
             if ($null -eq $adminUnit)
             {
                 $adminUnit = Get-MgDirectoryAdministrativeUnit -Filter "DisplayName eq '$($this.RecipientAdministrativeUnitScope -replace "'", "''")'"
+            }
+            if ($null -eq $adminUnit -and $this.Ensure -eq 'Present')
+            {
+                throw "Could not find an administrative unit with id or display name {$($this.RecipientAdministrativeUnitScope)}."
             }
             $newManagementRoleParams.RecipientAdministrativeUnitScope = $adminUnit.Id
         }
@@ -305,71 +308,16 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $exportedInstances = Get-ManagementRoleAssignment | Where-Object -FilterScript { $_.RoleAssigneeType -eq 'ServicePrincipal' -or `
-                    $_.RoleAssigneeType -eq 'User' -or $_.RoleAssigneeType -eq 'RoleAssignmentPolicy' -or $_.RoleAssigneeType -eq 'SecurityGroup' `
-                    -or $_.RoleAssigneeType -eq 'RoleGroup' }
-
-            $dscContent = [System.Text.StringBuilder]::new()
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            $i = 1
-            foreach ($assignment in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($assignment.Name)" -DeferWrite
-
-                $Params = @{
-                    Name = $assignment.Name
-                    Role = $assignment.Role
-                }
-                $this.ExportedInstance = $assignment
-                $Results = $this.GetForExport($Params)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-ManagementRoleAssignment | Where-Object -FilterScript { $_.RoleAssigneeType -eq 'ServicePrincipal' -or `
+                $_.RoleAssigneeType -eq 'User' -or $_.RoleAssigneeType -eq 'RoleAssignmentPolicy' -or $_.RoleAssigneeType -eq 'SecurityGroup' `
+                -or $_.RoleAssigneeType -eq 'RoleGroup' }
     }
 
     hidden static [System.String] GetOrganizationalUnitName([System.String] $Value)

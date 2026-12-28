@@ -72,7 +72,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
                     -CertificateThumbprint 'ABC' } | Should -Throw '*domain name*'
         }
 
-        It 'returns nothing when the set is incomplete' {
+        It 'doesn''t return anything when the set is incomplete' {
             New-ConnectionParameter -ApplicationId 'app' -TenantId 'contoso.onmicrosoft.com' | Should -BeNullOrEmpty
         }
     }
@@ -92,7 +92,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
             @(Resolve-ConnectedSource -ConnectedModule $map).Workload | Should -Be @('ExchangeOnline')
         }
 
-        It 'returns nothing for an empty map' {
+        It 'doesn''t return anything for an empty map' {
             Resolve-ConnectedSource -ConnectedModule @{} | Should -HaveCount 0
         }
     }
@@ -257,7 +257,7 @@ InModuleScope -ModuleName 'M365DSCApiSurface' {
             }
         }
 
-        It 'Names a workload the baseline holds and the run could not see' {
+        It 'Names a workload the baseline contains and the run could not see' {
             $lost = @(Get-BaselineRegression `
                     -Baseline (New-CompletenessSnapshot) `
                     -Current (New-CompletenessSnapshot -Skipped @('ExchangeOnline', 'settingsCatalog')))

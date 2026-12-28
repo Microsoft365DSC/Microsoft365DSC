@@ -29,19 +29,19 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -96,6 +96,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
 
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($resourceGroupInstance.ResourceId)/providers/Microsoft.VerifiedId/authorities/$($this.VerifiedIdAuthorityId)?api-version=2024-01-26-preview"
             $response = Invoke-AzRestMethod -Uri $uri -Method Get
+            Assert-M365DSCAzureResponse -Response $response -Operation "Reading FaceCheck of Verified ID Authority {$($this.VerifiedIdAuthorityId)}" -AllowNotFound
             $authorities = ConvertFrom-Json $response.Content
 
             $EnabledValue = $false
@@ -198,10 +199,6 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
             $j = 1
             foreach ($resourceGroup in $resourceGroups)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 Write-M365DSCHost -Message "    |---[$j/$($resourceGroups.Length)] $($resourceGroup.ResourceGroupName)" -DeferWrite
 
                 if ($authorities.Length -eq 0)
@@ -218,8 +215,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
                 {
                     $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($resourceGroup.ResourceId)/providers/Microsoft.VerifiedId/authorities/$($authority.id)?api-version=2024-01-26-preview"
                     $response = Invoke-AzRestMethod -Uri $uri -Method Get
-
-                    $Global:M365DSCExportResourceInstancesCount++
+                    Assert-M365DSCAzureResponse -Response $response -Operation "Reading FaceCheck of Verified ID Authority {$($authority.id)}" -AllowNotFound
 
                     Write-M365DSCHost -Message "        |---[$i/$($authorities.value.Length)] $($authority.name)" -DeferWrite
 

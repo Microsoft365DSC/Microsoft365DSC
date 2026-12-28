@@ -214,19 +214,19 @@ class EXOGroupSettings : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $WelcomeMessageEnabled
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -521,7 +521,7 @@ class EXOGroupSettings : M365DSCResourceBase
             {
                 $filterSplat.Add('Filter', $this.Filter)
             }
-            [array] $exportedInstances = Get-UnifiedGroup -ResultSize Unlimited @displayNameProperties @filterSplat -ErrorAction SilentlyContinue
+            [array] $exportedInstances = Get-UnifiedGroup -ResultSize Unlimited @displayNameProperties @filterSplat -ErrorAction Stop
 
             $i = 1
             if ($exportedInstances.Length -eq 0)
@@ -539,11 +539,6 @@ class EXOGroupSettings : M365DSCResourceBase
                 $groupName = $group.DisplayName
                 if (-not [System.String]::IsNullOrEmpty($groupName))
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     $Params = @{
                         DisplayName = $groupName
                         Id          = $group.Id

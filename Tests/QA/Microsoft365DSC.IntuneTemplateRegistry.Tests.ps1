@@ -24,7 +24,7 @@ Describe 'IntuneTemplateRegistry' {
         }
     }
 
-    Context 'The registry holds nothing else' {
+    Context 'The registry contains nothing else' {
         BeforeAll {
             $repositoryRoot = Join-Path -Path $PSScriptRoot -ChildPath '../..' -Resolve
             . (Join-Path -Path $repositoryRoot -ChildPath 'Utilities/Get-M365DSCIntuneTemplateBinding.ps1')

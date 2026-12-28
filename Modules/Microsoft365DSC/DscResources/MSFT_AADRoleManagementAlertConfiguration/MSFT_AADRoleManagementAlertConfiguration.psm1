@@ -33,7 +33,7 @@ class AADRoleManagementAlertConfiguration : M365DSCResourceBase
     [System.String] $TimeIntervalBetweenActivations
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials for the Microsoft Graph delegated permissions.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
@@ -41,7 +41,7 @@ class AADRoleManagementAlertConfiguration : M365DSCResourceBase
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Entra ID tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
@@ -184,82 +184,23 @@ class AADRoleManagementAlertConfiguration : M365DSCResourceBase
         }
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftGraph'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration `
+            -Filter $this.GetMergedFilter("scopeId eq '/' and scopeType eq 'DirectoryRole'") `
+            -All `
+            -ErrorAction Stop
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $alertFilter = "scopeId eq '/' and scopeType eq 'DirectoryRole'"
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $alertFilter = "($alertFilter) and ($($this.Filter))"
-            }
-
-            [array] $exportedInstances = Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration -Filter $alertFilter `
-                -All `
-                -ErrorAction Stop
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                $exportedAlertName = $exportedInstance.Id.Split('_')[-1]
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $exportedAlertName" -DeferWrite
-
-                $Params = @{
-                    AlertName = $exportedAlertName
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            Write-M365DSCHost -Message $Global:M365DSCEmojiRedX
-
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            AlertName = $Instance.Id.Split('_')[-1]
         }
     }
 

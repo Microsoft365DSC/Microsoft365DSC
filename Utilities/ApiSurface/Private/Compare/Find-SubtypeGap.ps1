@@ -9,7 +9,7 @@
     Specifies the parsed coverage-ignore.json.
 
 .PARAMETER BaselineSubtype
-    Specifies the subtype names the committed coverage file holds.
+    Specifies the subtype names the committed coverage file contains.
 
 .OUTPUTS
     The candidates, ranked.
@@ -150,7 +150,7 @@ function New-SubtypeCandidate
     Specifies the ranked candidates.
 
 .PARAMETER BaselineSubtype
-    Specifies the subtype names the committed coverage file holds.
+    Specifies the subtype names the committed coverage file contains.
 
 .OUTPUTS
     The findings.

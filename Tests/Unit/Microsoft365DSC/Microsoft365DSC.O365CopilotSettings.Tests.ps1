@@ -63,14 +63,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {
                 return @{}
             }
 
-            Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+            Mock -ModuleName '_Shared' -CommandName Get-M365DSCExportContentForResource -MockWith {
                 return "O365CopilotSettings 'TestInstance' {}`r`n"
             }
 
@@ -192,7 +189,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 { (New-M365DSCResourceInstance -ResourceName 'O365CopilotSettings' -Property $testParams).Get() } | Should -Throw -ExpectedMessage "*'Frontier' failed with status '403'. The service message.*"
             }
 
-            It 'Should throw from the Get method when the batch request returns nothing' {
+            It 'Should throw from the Get method when the batch request doesn''t return anything' {
                 Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
                 }
                 { (New-M365DSCResourceInstance -ResourceName 'O365CopilotSettings' -Property $testParams).Get() } | Should -Throw -ExpectedMessage "*'AllowConnectedOfficeExperiences' failed*"
@@ -211,7 +208,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should reverse engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'O365CopilotSettings' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
-                Should -Invoke -CommandName 'Get-M365DSCExportContentForResource' -Exactly 1 -ParameterFilter {
+                Should -Invoke -ModuleName '_Shared' -CommandName 'Get-M365DSCExportContentForResource' -Exactly 1 -ParameterFilter {
                     $Results.IsSingleInstance -eq 'Yes' -and
                     $Results.AllowWebSearch -eq '1' -and
                     $Results.PowerPointDesigner -eq '1'

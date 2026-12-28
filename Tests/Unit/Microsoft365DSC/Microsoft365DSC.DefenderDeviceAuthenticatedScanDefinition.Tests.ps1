@@ -35,7 +35,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return "Credentials"
             }
 
-            Mock -CommandName Invoke-M365DSCDefenderREST -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                 return @{
                     value = @(
                         @{
@@ -87,7 +87,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential          = $Credential;
                 }
 
-                Mock -CommandName Invoke-M365DSCDefenderREST -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return $null
                 }
             }
@@ -100,7 +100,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'DefenderDeviceAuthenticatedScanDefinition' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCDefenderREST -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
             }
         }
 
@@ -134,7 +134,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should remove the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'DefenderDeviceAuthenticatedScanDefinition' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCDefenderREST -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
             }
         }
 
@@ -197,7 +197,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'DefenderDeviceAuthenticatedScanDefinition' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCDefenderREST -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
             }
         }
 

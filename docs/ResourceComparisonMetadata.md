@@ -62,7 +62,7 @@ The resource's own `Test()` splats the result:
 * `CompareRules` (object[]): Declarative rules applied before `PostProcessing`, see [Compare Rules](#compare-rules)
 * `ReportPostProcessing` (bool): `$true` when `PostProcessing` also changes values in a report, see [Integration with New-M365DSCDeltaReport](#4-integration-with-new-m365dscdeltareport). The base `Test()` removes it before splatting.
 
-The base class also provides `GetSettingsCatalogCompareParameters()`, which the settings-catalog resources delegate to instead of writing their own body.
+`M365DSCIntuneResourceBase` also provides `GetSettingsCatalogCompareParameters()`, which the settings-catalog resources delegate to instead of writing their own body.
 
 ### 2. Helper Functions
 
@@ -74,7 +74,7 @@ The base class also provides `GetSettingsCatalogCompareParameters()`, which the 
 
 This lives with the other class entry points because PowerShell classes do not cross module boundaries: `M365DSCUtil.psm1` cannot write `[AADGroup]::new()`.
 
-**`Get-M365DSCResourceComparisonParameters`** (in `M365DSCUtil.psm1`)
+**`Get-M365DSCResourceComparisonParameters`** (in `M365DSCResourceSchema.psm1`)
 
 * Caches the result per resource for the lifetime of the session
 * Delegates to `Get-M365DSCResourceCompareParameters`
@@ -275,7 +275,7 @@ Note that the report path constructs the instance with no properties set, so any
 
 * **Base Class:** `Modules/Microsoft365DSC/DscResources/_Base/M365DSCResourceBase.psm1`
 * **Class Entry Points:** `Modules/Microsoft365DSC/DscResources/_Base/M365DSCResourceFactory.psm1`
-* **Helper Functions:** `Modules/Microsoft365DSC/Modules/M365DSCUtil.psm1`
+* **Helper Functions:** `Modules/Microsoft365DSC/Modules/M365DSCUtil.psm1`, `Modules/Microsoft365DSC/Modules/M365DSCResourceSchema.psm1`
 * **Comparison Engine:** `Modules/Microsoft365DSC/Modules/M365DSCCompare.psm1`, `src/Microsoft365DSC.Compare/ConfigurationComparer.cs`
 * **Offline Comparison Data:** `Modules/Microsoft365DSC/SchemaDefinition.json` (generated), read by `src/Microsoft365DSC.Compare/SchemaIndex.cs`
 * **Offline Data Generator:** `Utilities/New-M365DSCSchemaFromClasses.ps1`

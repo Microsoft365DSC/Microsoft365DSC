@@ -41,19 +41,19 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -100,7 +100,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instances = (Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
+                $instances = (Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
                         -Method GET).value
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
@@ -253,7 +253,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
-            $response = Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
+            $response = Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
                 -Method POST `
                 -Body $instanceParams
             Write-Verbose -Message "Response:`r`n$($response.Content)"
@@ -262,7 +262,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
-            $response = Invoke-M365DSCDefenderREST -Uri "https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/$($currentInstance.Id)" `
+            $response = Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri "https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/$($currentInstance.Id)" `
                 -Method PATCH `
                 -Body $instanceParams
             Write-Verbose -Message "Response:`r`n$($response.Content)"
@@ -275,7 +275,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 ScanDefinitionIds = @($currentInstance.Id)
             }
             Write-Verbose -Message "Deleting device authenticated scan definition {$($this.Name)} with payload:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
-            $response = Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/BatchDelete' `
+            $response = Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/BatchDelete' `
                 -Method POST `
                 -Body $instanceParams
             Write-Verbose -Message "Response:`r`n$($response.Content)"
@@ -287,72 +287,21 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'DefenderForEndpoint'
+    }
 
-        $ConnectionMode = $this.Connect('DefenderForEndpoint')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return (Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' -Method GET).value
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $this.ResourceCache['exportedInstances'] = (Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
-                    -Method GET).value
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($this.ResourceCache['exportedInstances'].Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $this.ResourceCache['exportedInstances'])
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.scanName)" -DeferWrite
-                $params = @{
-                    Name = $config.scanName
-                    id   = $config.id
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Name = $Instance.scanName
+            Id   = $Instance.id
         }
     }
 

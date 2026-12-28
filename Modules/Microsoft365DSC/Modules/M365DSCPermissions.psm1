@@ -304,7 +304,7 @@ function Get-M365DSCPermissionsMatrixKeySet
 .DESCRIPTION
     This function updates the inputted permissions matrix.
     It is generic code used in the Get-M365DSCCompiledPermissionList function.
-    PermissionKeys holds the permissions already in the matrix, keyed 'AccessType|Source|PermissionType|Name'.
+    PermissionKeys contains the permissions already in the matrix, keyed 'AccessType|Source|PermissionType|Name'.
     When omitted, it is built from the current matrix content.
 
 .FUNCTIONALITY
@@ -478,7 +478,7 @@ function Update-M365DSCAllowedGraphScopes
     Name of the API as written in the settings file or passed by the caller.
 
 .PARAMETER Cache
-    Hashtable holding the service principals already resolved during the current call.
+    Hashtable containing the service principals already resolved during the current call.
 
 .FUNCTIONALITY
     Internal, Hidden
@@ -560,7 +560,7 @@ function Get-M365DSCApiServicePrincipal
     Hashtable with the Api and PermissionName of the permission.
 
 .PARAMETER Cache
-    Hashtable holding the service principals already resolved during the current call.
+    Hashtable containing the service principals already resolved during the current call.
 
 .FUNCTIONALITY
     Internal, Hidden

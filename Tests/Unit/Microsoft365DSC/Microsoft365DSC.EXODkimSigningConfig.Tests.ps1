@@ -164,7 +164,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential = $Credential
                 }
 
-                Mock -CommandName Confirm-ImportedCmdletIsAvailable -MockWith {
+                Mock -ModuleName '_Shared' -CommandName Confirm-ImportedCmdletIsAvailable -MockWith {
                     return $true
                 }
             }
@@ -172,6 +172,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXODkimSigningConfig' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+            }
+
+            It 'Should skip the export when the command is missing' {
+                Mock -ModuleName '_Shared' -CommandName Confirm-ImportedCmdletIsAvailable -MockWith {
+                    return $false
+                }
+
+                try
+                {
+                    $result = Invoke-M365DSCResourceMethod -ResourceName 'EXODkimSigningConfig' -MethodName 'Export' -Parameters $testParams
+                    $result | Should -BeNullOrEmpty
+                    $Global:M365DSCExportResourceSkipMessage | Should -Be 'The current tenant is not registered to allow for DKIM Signing Config'
+                    Should -Invoke -CommandName Get-DkimSigningConfig -Exactly 0
+                }
+                finally
+                {
+                    $Global:M365DSCExportResourceSkipMessage = $null
+                    $Global:M365DSCExportResourceSkipReason = $null
+                }
             }
         }
     }

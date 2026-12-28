@@ -58,6 +58,7 @@ function New-M365DscUnitTestHelper
     }
 
     $Global:IsTestEnvironment = $true
+    $Global:M365DSCSkipDependenciesValidation = $true
 
     # Only the sub-module case has a file of its own to load; a DSC resource is already in memory.
     if (-not [System.String]::IsNullOrEmpty($moduleToLoad))
@@ -65,17 +66,44 @@ function New-M365DscUnitTestHelper
         Import-Module -Name $moduleToLoad -Global -Force
     }
 
+    & (Get-Module -Name M365DSCTelemetryEngine -All | Select-Object -First 1) { $Script:TelemetryEnabled = $false }
+
     $resourceImport = ''
     if (-not [System.String]::IsNullOrEmpty($moduleToLoad))
     {
         $resourceImport = "Import-Module -Name `"$moduleToLoad`""
     }
 
+    $resourceMocks = ''
+    if ($PSBoundParameters.ContainsKey('DscResource'))
+    {
+        $resourceMocks = @"
+                foreach (`$mockModule in @('$moduleName', '_Shared'))
+                {
+                    Mock -CommandName Save-M365DSCPartialExport -ModuleName `$mockModule -MockWith {
+                    }
+                }
+                foreach (`$mockModule in @('$moduleName', 'M365DSCErrorHandler'))
+                {
+                    Mock -CommandName Start-Sleep -ModuleName `$mockModule -MockWith {
+                    }
+                }
+"@
+    }
+
     $initScript = @"
             Remove-Module -Name "AzureAD" -Force -ErrorAction SilentlyContinue
             Import-Module -Name "$StubModule" -WarningAction SilentlyContinue -Global
             Import-Module -Name "$GenericStubModule" -WarningAction SilentlyContinue
+            # The shared modules only see global stubs
+            Import-Module -Name "$GenericStubModule" -Function 'Get-MSCloudLoginConnectionProfile' -WarningAction SilentlyContinue -Global
             $resourceImport
+            BeforeAll {
+                # The Export() method of the base class writes the progress from this module
+                Mock -CommandName Write-M365DSCHost -ModuleName '_Shared' -MockWith {
+                }
+$resourceMocks
+            }
 "@
 
     return @{

@@ -24,7 +24,7 @@
     Specifies where the tracking Issue body is written. Omitted means no body is written.
 
 .PARAMETER CurrentIssueBodyPath
-    Specifies the body the tracking Issue holds right now. Its ticks are carried into the new
+    Specifies the body the tracking Issue contains right now. Its ticks are carried into the new
     body. A missing file means nothing was ticked.
 
 .PARAMETER SchemaCachePath
@@ -37,7 +37,7 @@
     Specifies an already-taken snapshot, which skips the acquire step.
 
 .PARAMETER Force
-    Indicates that the baseline is written even when this run saw less than it holds.
+    Indicates that the baseline is written even when this run saw less than it contains.
 
 .PARAMETER UpdateBaseline
     Indicates that the current snapshot replaces the committed baseline.
@@ -429,7 +429,7 @@ function Add-FindingClrType
 
 <#
 .SYNOPSIS
-    Names the workloads the committed baseline holds and this run could not see.
+    Names the workloads the committed baseline contains and this run could not see.
 
 .DESCRIPTION
     A downgraded run writes a smaller snapshot. Overwriting the baseline with it drops the
@@ -470,7 +470,7 @@ function Get-BaselineRegression
     Reads the DSC property names of the named resources.
 
 .PARAMETER ResourcePath
-    Specifies the folder holding the MSFT_<Name> resource folders.
+    Specifies the folder containing the MSFT_<Name> resource folders.
 
 .PARAMETER Resource
     Specifies the resources to read.
@@ -515,7 +515,7 @@ function Get-DeclaredPropertyMap
     Reads the excludedProperties array of every resource.
 
 .PARAMETER ResourcePath
-    Specifies the folder holding the MSFT_<Name> resource folders.
+    Specifies the folder containing the MSFT_<Name> resource folders.
 
 .OUTPUTS
     A map of resource name to its excludedProperties entries.
@@ -592,7 +592,7 @@ function Get-SchemaKeywordMap
 
 <#
 .SYNOPSIS
-    Builds the coverage candidates and reads the nouns the committed file already holds.
+    Builds the coverage candidates and reads the nouns the committed file already contains.
 
 .DESCRIPTION
     The inventory comes from the installed Graph SDK and is not committed. Only the derived
@@ -676,7 +676,7 @@ function Get-CoverageReport
 
 <#
 .SYNOPSIS
-    Builds the OData subtype candidates and reads the subtypes the committed file holds.
+    Builds the OData subtype candidates and reads the subtypes the committed file contains.
 
 .PARAMETER RepositoryRoot
     Specifies the root of the Microsoft365DSC repository.

@@ -79,7 +79,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
                 return @{}
             }
-            Mock -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
             }
 
             # Mock Write-M365DSCHost to hide output during the tests
@@ -88,21 +88,21 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $Script:exportedInstances =$null
             $Script:ExportMode = $false
 
-            Mock -CommandName Get-MgUser -ParameterFilter { $UserId -eq '12345678-1234-1234-1234-123456789012' -or $UserId -eq 'John.smith@contoso.com' } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -ParameterFilter { $Filter -eq "userPrincipalName eq 'John.smith@contoso.com'" } -MockWith {
                 return @{
                     Id = '12345678-1234-1234-1234-123456789012'
                     UserPrincipalName = 'John.smith@contoso.com'
                 }
             }
 
-            Mock -CommandName Get-MgUser -ParameterFilter { $UserId -eq '12345678-1234-1234-1234-12345678903' -or $UserId -eq 'John.Snow@contoso.com' } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -ParameterFilter { $Filter -eq "userPrincipalName eq 'John.Snow@contoso.com'" } -MockWith {
                 return @{
                     Id = '12345678-1234-1234-1234-12345678903'
                     UserPrincipalName = 'John.Snow@contoso.com'
                 }
             }
 
-            Mock -CommandName Get-MgUser -ParameterFilter { $UserId -eq '12345678-1234-1234-1234-234567890123' -or $UserId -eq 'John.Doe@contoso.com' } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -ParameterFilter { $Filter -eq "userPrincipalName eq 'John.Doe@contoso.com'" } -MockWith {
                 return @{
                     Id = '12345678-1234-1234-1234-234567890123'
                     UserPrincipalName = 'John.Doe@contoso.com'
@@ -167,7 +167,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential       = $Credential
                 }
 
-                Mock -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     if ($Filter -eq "displayName eq 'Contoso''s Sponsors'")
                     {
                         return @{

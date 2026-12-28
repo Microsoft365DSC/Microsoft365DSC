@@ -41,27 +41,27 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials for the Microsoft Graph delegated permissions.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
-    [System.ComponentModel.Description('Username can be made up to anything but password will be used for CertificatePassword.')]
+    [System.ComponentModel.Description('Username can be made up to anything but password will be used for CertificatePassword')]
     [System.Management.Automation.PSCredential] $CertificatePassword
 
     [DscProperty()]
@@ -103,34 +103,21 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 $application = $null
-                try
+                if (-not [System.String]::IsNullOrEmpty($this.ApplicationObjectId))
                 {
-                    if (-not [System.String]::IsNullOrEmpty($this.ApplicationObjectId))
-                    {
-                        [array]$application = Get-MgApplication `
-                            -ApplicationId $this.ApplicationObjectId `
-                            -Property @('id', 'displayName') `
-                            -ErrorAction Stop
-                    }
-                }
-                catch
-                {
-                    Write-Verbose -Message "Could not retrieve Azure AD application by ID {$($this.ApplicationObjectId)}"
+                    [array]$application = Get-MgApplication `
+                        -ApplicationId $this.ApplicationObjectId `
+                        -Property @('id', 'displayName') `
+                        -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $application)
                 {
-                    try
-                    {
-                        [array]$application = Get-MgApplication `
-                            -Filter "DisplayName eq '$($this.ApplicationDisplayName -replace "'", "''")'" `
-                            -Property @('id', 'displayName') `
-                            -ErrorAction Stop
-                    }
-                    catch
-                    {
-                        $this.LogError($_, 'Error retrieving application data:')
-                    }
+                    Write-Verbose -Message "Could not retrieve Azure AD application by ID {$($this.ApplicationObjectId)}"
+                    [array]$application = Get-MgApplication `
+                        -Filter "DisplayName eq '$($this.ApplicationDisplayName -replace "'", "''")'" `
+                        -Property @('id', 'displayName') `
+                        -ErrorAction Stop
                 }
 
                 if ($null -eq $application)
@@ -149,34 +136,21 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 $nullReturn.ApplicationDisplayName = $applicationDisplayNameValue
 
                 $federatedIdentityCredential = $null
-                try
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    if (-not [System.String]::IsNullOrEmpty($this.Id))
-                    {
-                        [array]$federatedIdentityCredential = Get-MgApplicationFederatedIdentityCredential `
-                            -ApplicationId $applicationObjectIdValue `
-                            -FederatedIdentityCredentialId $this.Id `
-                            -ErrorAction Stop
-                    }
-                }
-                catch
-                {
-                    Write-Verbose -Message "Could not retrieve federated identity credential by ID {$($this.Id)}"
+                    [array]$federatedIdentityCredential = Get-MgApplicationFederatedIdentityCredential `
+                        -ApplicationId $applicationObjectIdValue `
+                        -FederatedIdentityCredentialId $this.Id `
+                        -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $federatedIdentityCredential)
                 {
-                    try
-                    {
-                        [array]$federatedIdentityCredential = Get-MgApplicationFederatedIdentityCredential `
-                            -ApplicationId $applicationObjectIdValue `
-                            -Filter "name eq '$($this.Name -replace "'", "''")'" `
-                            -ErrorAction Stop
-                    }
-                    catch
-                    {
-                        $this.LogError($_, 'Error retrieving data:')
-                    }
+                    Write-Verbose -Message "Could not retrieve federated identity credential by ID {$($this.Id)}"
+                    [array]$federatedIdentityCredential = Get-MgApplicationFederatedIdentityCredential `
+                        -ApplicationId $applicationObjectIdValue `
+                        -Filter "name eq '$($this.Name -replace "'", "''")'" `
+                        -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $federatedIdentityCredential)
@@ -334,11 +308,6 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
                 $i = 1
                 foreach ($federatedIdentityCredential in $federatedIdentityCredentials)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    |---[$i/$($federatedIdentityCredentials.Count)] $($application.DisplayName) - $($federatedIdentityCredential.Name)" -DeferWrite
                     $params = @{
                         ApplicationDisplayName = $application.DisplayName

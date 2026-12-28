@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
+class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Indicates whether the uninstall is supported from the company portal for the Win32 app with an available assignment. When TRUE, indicates that uninstall is supported from the company portal for the Windows app (Win32) with an available assignment. When FALSE, indicates that uninstall is not supported for the Windows app (Win32) with an Available assignment. Default value is FALSE.')]
@@ -134,7 +134,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
@@ -142,7 +142,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Entra ID tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
@@ -220,12 +220,12 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
                 }
 
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id `
-                    -ExpandProperty 'categories'
+                    -ExpandProperty 'categories', 'assignments'
             }
             else
             {
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories'
+                    -ExpandProperty 'categories', 'assignments'
             }
 
             Write-Verbose -Message "Found the Intune Mobile Apps Win32 Catalog App for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
@@ -309,7 +309,7 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
                 Ensure                         = 'Present'
             }
 
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $getValue.Id
             }
             $result.Add('Assignments', $assignmentResult)
@@ -435,83 +435,14 @@ class IntuneMobileAppsWin32CatalogAppWindows10 : M365DSCResourceBase
         }
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $baseFilter = "isof('microsoft.graph.win32CatalogApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($baseFilter) and ($($this.Filter))"
-            }
-            [array] $exportedInstances = Get-MgBetaDeviceAppManagementMobileApp -All -ExpandProperty 'assignments' -Filter $mergedFilter `
-                -ErrorAction Stop
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.DisplayName)" -DeferWrite
-
-                $Params = @{
-                    Id          = $exportedInstance.Id
-                    DisplayName = $exportedInstance.DisplayName
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.win32CatalogApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ExpandProperty 'assignments' `
+            -ErrorAction Stop
     }
 }
 

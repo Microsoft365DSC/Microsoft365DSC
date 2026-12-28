@@ -25,19 +25,19 @@ class SPOTheme : M365DSCResourceBase
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Name of the Azure Active Directory tenant used for authentication. Format contoso.onmicrosoft.com')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -94,7 +94,14 @@ class SPOTheme : M365DSCResourceBase
                 Write-Verbose -Message "Could not find the SharePoint Online Theme with Name {$($this.Name)}"
                 return $this.AsResult($nullReturn)
             }
-            $convertedPalette = $this.ConvertExistingThemePaletteToArray([System.Collections.Hashtable]$theme.Palette)
+            $convertedPalette = @()
+            foreach ($entry in ([System.Collections.Hashtable]$theme.Palette).GetEnumerator())
+            {
+                $convertedPalette += [ordered]@{
+                    Property = $entry.Key
+                    Value    = $entry.Value
+                }
+            }
 
             Write-Verbose -Message "Found the SharePoint Online Theme with Name {$($this.Name)}"
             $result = @{
@@ -186,84 +193,14 @@ class SPOTheme : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        try
-        {
-            $ConnectionMode = $this.Connect('PNP')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Export')
-            #endregion
-
-            [array]$themes = Get-PnPTenantTheme -ErrorAction Stop
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($themes.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($theme in $themes)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($themes.Length)] $($theme.Name)" -DeferWrite
-                $Params = @{
-                    Name = $theme.Name
-                }
-
-                $this.ExportedInstance = $theme
-                $Results = $this.GetForExport($Params)
-                $complexProperties = $this.ConvertComplexProperties($Results)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'PNP'
     }
 
-    hidden [System.Object[]] ConvertExistingThemePaletteToArray([System.Collections.Hashtable] $Palette)
+    hidden [System.Object[]] GetExportInstances()
     {
-        $themes = @()
-        foreach ($entry in $Palette.GetEnumerator())
-        {
-            $themes += [ordered]@{
-                Property = $entry.Key
-                Value    = $entry.Value
-            }
-        }
-        return $themes
+        return Get-PnPTenantTheme -ErrorAction Stop
     }
 }
 

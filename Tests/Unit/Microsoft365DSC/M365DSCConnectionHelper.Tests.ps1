@@ -173,7 +173,7 @@ Describe 'Get-M365DSCComponentsWithMostSecureAuthenticationType' {
         ($components | Where-Object -FilterScript { $_.Resource -eq 'MinimalThing' }).AuthMethod | Should -Be 'AccessTokens'
     }
 
-    It 'Returns nothing for unknown resources and throws when the schema contains no exported resource' {
+    It 'Doesn''t return anything for unknown resources and throws when the schema contains no exported resource' {
         @(Get-M365DSCComponentsWithMostSecureAuthenticationType -AuthenticationMethod $Script:AllAuthenticationMethods -Resources @('Unknown')).Count |
             Should -Be 0
 

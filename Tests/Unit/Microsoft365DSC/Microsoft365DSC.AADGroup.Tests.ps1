@@ -37,7 +37,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PSSession -MockWith {
             }
 
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
             }
 
             Mock -CommandName Get-MgBetaGroupMember -MockWith {
@@ -137,7 +137,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     })
                     GroupLifecyclePolicySelectedEnabled = $false
                     Owners                 = @('john.smith@contoso.com')
-                    Members                = @('john.smith@contoso.com', 'jane.doe@contoso.com')
+                    Members                = @('john.smith@contoso.com', 'jane.doe@contoso.com', 'CI/CD Deploy')
                     Ensure                 = 'Present'
                     Credential             = $Credential
                 }
@@ -153,6 +153,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = "id-$UserId"
+                    }
+                }
+
+                Mock -CommandName Get-MgServicePrincipal -MockWith {
+                    return @{
+                        Id = 'id-service-principal'
                     }
                 }
 
@@ -176,7 +182,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName 'New-MgBetaGroup' -Exactly 1 -ParameterFilter {
                     -not $BodyParameter.ContainsKey('GroupLifecyclePolicySelectedEnabled') -and
                     $BodyParameter.'owners@odata.bind'.Count -eq 1 -and $BodyParameter.'owners@odata.bind'[0] -like '*/directoryObjects/id-john.smith@contoso.com' -and
-                    $BodyParameter.'members@odata.bind'.Count -eq 2 -and $BodyParameter.'members@odata.bind'[1] -like '*/directoryObjects/id-jane.doe@contoso.com'
+                    $BodyParameter.'members@odata.bind'.Count -eq 3 -and $BodyParameter.'members@odata.bind'[1] -like '*/directoryObjects/id-jane.doe@contoso.com' -and
+                    $BodyParameter.'members@odata.bind'[2] -like '*/directoryObjects/id-service-principal'
                 }
                 Should -Invoke -CommandName 'New-MgGroupOwnerByRef' -Exactly 0
                 Should -Invoke -CommandName 'New-MgBetaGroupMemberByRef' -Exactly 0
@@ -281,6 +288,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should return Values from the Get method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property $testParams).Get().ToHashtable()
                 Should -Invoke -CommandName 'Get-MgBetaGroup' -Exactly 1
+                Should -Invoke -CommandName 'Get-MgBetaRoleManagementDirectoryRoleDefinition' -Exactly 0
             }
 
             It 'Should return true from the Test method' {

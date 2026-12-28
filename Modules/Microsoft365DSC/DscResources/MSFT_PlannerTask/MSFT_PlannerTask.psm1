@@ -76,19 +76,19 @@ class PlannerTask : M365DSCResourceBase
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -122,25 +122,35 @@ class PlannerTask : M365DSCResourceBase
 
         try
         {
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullReturn = $this.GetBoundParameters()
-            $nullReturn.Ensure = 'Absent'
-
-            $null = $this.Connect('MicrosoftGraph')
-
-            # If no Id were passed, automatically assume that this is a new task;
-            if ([System.String]::IsNullOrEmpty($this.Id))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
             {
-                return $this.AsResult($nullReturn)
+                $null = $this.Connect('MicrosoftGraph')
+
+                Confirm-M365DSCDependencies
+
+                $this.AddTelemetry('Get')
+
+                $nullReturn = $this.GetBoundParameters()
+                $nullReturn.Ensure = 'Absent'
+
+                # If no Id were passed, automatically assume that this is a new task;
+                if ([System.String]::IsNullOrEmpty($this.Id))
+                {
+                    return $this.AsResult($nullReturn)
+                }
+
+                $taskResponse = Get-MgPlannerTask -PlannerTaskId $this.Id
+                if ($null -eq $taskResponse)
+                {
+                    Write-Verbose -Message "Could not find the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
+                    return $this.AsResult($nullReturn)
+                }
+            }
+            else
+            {
+                $taskResponse = $this.ExportedInstance
             }
 
-            $taskResponse = Get-MgPlannerTask -PlannerTaskId $this.Id
             $taskDetailsResponse = Get-MgPlannerTaskDetail -PlannerTaskId $taskResponse.Id
 
             #region Assignments
@@ -149,14 +159,13 @@ class PlannerTask : M365DSCResourceBase
             {
                 foreach ($assignmentKey in $taskResponse.Assignments.Keys)
                 {
-                    $assignedUser = Get-MgUser -UserId $assignmentKey -ErrorAction SilentlyContinue
-                    if ($null -eq $assignedUser)
+                    $assignedUserName = Get-M365DSCUserPrincipalNameById -UserId $assignmentKey
+                    if ($null -ne $assignedUserName)
                     {
-                        Write-Warning -Message "Skipping user with Id [$assignmentKey] because it could not be found."
-                        continue
+                        $assignmentsValue += $assignedUserName
                     }
-                    $assignmentsValue += $assignedUser.UserPrincipalName
                 }
+                $assignmentsValue = @($assignmentsValue | Sort-Object)
             }
             #endregion
 
@@ -174,6 +183,7 @@ class PlannerTask : M365DSCResourceBase
                     }
                     $attachmentsValue += $hashEntry
                 }
+                $attachmentsValue = @($attachmentsValue | Sort-Object -Property { $_.Uri })
             }
             #endregion
 
@@ -192,10 +202,11 @@ class PlannerTask : M365DSCResourceBase
                     $categoryValue = $this.ResourceCache[$categoryLabelsKey].$category
                     if ([String]::IsNullOrEmpty($categoryValue))
                     {
-                        $categoryValue = $this.GetTaskColorNameByCategory($category)
+                        $categoryValue = ($this.GetTaskCategories().GetEnumerator() | Where-Object -Property Value -EQ $category).Key
                     }
                     $categoriesValue += $categoryValue
                 }
+                $categoriesValue = @($categoriesValue | Sort-Object)
             }
             #endregion
 
@@ -211,53 +222,40 @@ class PlannerTask : M365DSCResourceBase
                     }
                     $checklistValue += $hashEntry
                 }
+                $checklistValue = @($checklistValue | Sort-Object -Property { $_.Title }, { $_.Completed })
             }
             #endregion
 
-            if ($null -eq $taskResponse)
+            $StartDateTimeValue = $null
+            if ($null -ne $taskResponse.StartDateTime)
             {
-                Write-Verbose -Message "Could not find the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
-                return $this.AsResult($nullReturn)
+                $StartDateTimeValue = $taskResponse.StartDateTime
             }
-            else
+            $DueDateTimeValue = $null
+            if ($null -ne $taskResponse.DueDateTime)
             {
-                $NotesValue = ''
-                if (-not [System.String]::IsNullOrEmpty($taskResponse))
-                {
-                    $NotesValue = $taskDetailsResponse.Description
-                }
-
-                $StartDateTimeValue = $null
-                if ($null -ne $taskResponse.StartDateTime)
-                {
-                    $StartDateTimeValue = $taskResponse.StartDateTime
-                }
-                $DueDateTimeValue = $null
-                if ($null -ne $taskResponse.DueDateTime)
-                {
-                    $DueDateTimeValue = $taskResponse.DueDateTime
-                }
-                Write-Verbose -Message "Found the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
-                $results = @{
-                    PlanId               = $this.PlanId
-                    Title                = $this.Title
-                    Assignments          = $assignmentsValue
-                    Id                   = $taskResponse.Id
-                    Categories           = $categoriesValue
-                    Attachments          = $attachmentsValue
-                    Checklist            = $checklistValue
-                    BucketId             = $taskResponse.BucketId
-                    Priority             = $taskResponse.Priority
-                    ConversationThreadId = $taskResponse.ConversationThreadId
-                    PercentComplete      = $taskResponse.PercentComplete
-                    StartDateTime        = $StartDateTimeValue
-                    DueDateTime          = $DueDateTimeValue
-                    Description          = $NotesValue
-                    PreviewType          = $taskDetailsResponse.PreviewType
-                    Ensure               = 'Present'
-                }
-                return $this.AsResult($results)
+                $DueDateTimeValue = $taskResponse.DueDateTime
             }
+            Write-Verbose -Message "Found the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
+            $results = @{
+                PlanId               = $this.PlanId
+                Title                = $this.Title
+                Assignments          = $assignmentsValue
+                Id                   = $taskResponse.Id
+                Categories           = $categoriesValue
+                Attachments          = $attachmentsValue
+                Checklist            = $checklistValue
+                BucketId             = $taskResponse.BucketId
+                Priority             = $taskResponse.Priority
+                ConversationThreadId = $taskResponse.ConversationThreadId
+                PercentComplete      = $taskResponse.PercentComplete
+                StartDateTime        = $StartDateTimeValue
+                DueDateTime          = $DueDateTimeValue
+                Description          = $taskDetailsResponse.Description
+                PreviewType          = $taskDetailsResponse.PreviewType
+                Ensure               = 'Present'
+            }
+            return $this.AsResult($results)
         }
         catch
         {
@@ -290,11 +288,11 @@ class PlannerTask : M365DSCResourceBase
         $assignmentsValue = @{}
         foreach ($assignment in $setParams.Assignments)
         {
-            $user = Get-MgUser -UserId $assignment -ErrorAction SilentlyContinue
+            $userId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment
 
-            if ($null -ne $user)
+            if ($null -ne $userId)
             {
-                $assignmentsValue.Add($user.Id, @{
+                $assignmentsValue.Add($userId, @{
                         '@odata.type' = '#microsoft.graph.plannerAssignment'
                         orderHint     = ' !'
                     })
@@ -389,7 +387,7 @@ class PlannerTask : M365DSCResourceBase
             $categoryName = $appliedCategoriesInverse.PSObject.Properties | Where-Object { $_.Value -eq $category } | Select-Object -ExpandProperty Name
             if ([String]::IsNullOrEmpty($categoryName))
             {
-                $categoryName = $this.GetTaskCategoryNameByColor($category)
+                $categoryName = $this.GetTaskCategories()[$category]
             }
             $categoriesValue.$categoryName = $true
         }
@@ -516,11 +514,6 @@ class PlannerTask : M365DSCResourceBase
                         $k = 1
                         foreach ($task in $tasks)
                         {
-                            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                            {
-                                $Global:M365DSCExportResourceInstancesCount++
-                            }
-
                             Write-M365DSCHost -Message "            |---[$k/$($tasks.Length)] $($task.Title)" -DeferWrite
                             $currentDSCBlock = ''
 
@@ -530,6 +523,7 @@ class PlannerTask : M365DSCResourceBase
                                 Title  = $task.Title
                             }
 
+                            $this.ExportedInstance = $task
                             $result = $this.GetForExport($params)
 
                             if ($null -ne $result)
@@ -650,16 +644,6 @@ class PlannerTask : M365DSCResourceBase
             'Light gray'  = 'category24'
             'Dark gray'   = 'category25'
         }
-    }
-
-    hidden [System.String] GetTaskCategoryNameByColor([System.String] $ColorName)
-    {
-        return $this.GetTaskCategories()[$ColorName]
-    }
-
-    hidden [System.String] GetTaskColorNameByCategory([System.String] $CategoryName)
-    {
-        return ($this.GetTaskCategories().GetEnumerator() | Where-Object -Property Value -EQ $CategoryName).Key
     }
 }
 

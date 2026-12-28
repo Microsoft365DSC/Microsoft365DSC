@@ -37,19 +37,19 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
     [System.String] $SubscriptionId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -97,9 +97,10 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
 
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/policies/default?api-version=2024-04-01"
             $response = Invoke-AzRestMethod -Uri $uri -Method GET
-            $instance = (ConvertFrom-Json ($response.Content)).value
+            Assert-M365DSCAzureResponse -Response $response -Operation "Reading the billing account policy for {$($this.BillingAccount)}" -AllowNotFound
+            $instance = ConvertFrom-Json $response.Content
 
-            if ($null -eq $instance)
+            if ($null -eq $instance.properties)
             {
                 Write-Verbose -Message "Could not find the Azure Billing Account Policy with BillingAccount {$($this.BillingAccount)}"
                 return $this.AsResult($nullResult)
@@ -192,12 +193,12 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
 
         try
         {
-            # Get all billing account
-            $accounts = Get-M365DSCAzureBillingAccount
+            # Only billing accounts with an Enterprise Agreement have this policy
+            $accounts = @((Get-M365DSCAzureBillingAccount).value | Where-Object -FilterScript { $_.properties.agreementType -eq 'EnterpriseAgreement' })
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
-            if ($accounts.Length -eq 0)
+            if ($accounts.Count -eq 0)
             {
                 Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
             }
@@ -205,14 +206,10 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             {
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
             }
-            foreach ($account in $accounts.value)
+            foreach ($account in $accounts)
             {
-                Write-M365DSCHost -Message "    |---[$i/$($accounts.value.Length)] $($account.properties.displayName)" -DeferWrite
+                Write-M365DSCHost -Message "    |---[$i/$($accounts.Count)] $($account.properties.displayName)" -DeferWrite
 
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 $params = @{
                     BillingAccount = $account.name
                     SubscriptionId = $this.SubscriptionId

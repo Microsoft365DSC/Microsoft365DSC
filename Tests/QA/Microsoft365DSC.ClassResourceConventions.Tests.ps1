@@ -18,7 +18,7 @@ BeforeDiscovery {
 
     # $Global: names the export/report framework legitimately shares with resources.
     $sanctionedGlobals = @(
-        'M365DSCExportResourceInstancesCount', 'PartialExportFileName', 'CurrentModeIsExport',
+        'PartialExportFileName', 'CurrentModeIsExport',
         'AllDrifts', 'PotentialDrifts', 'MaximumFunctionCount', 'ConfigurationData',
         'M365DSCEmojiGreenCheckMark', 'M365DSCEmojiRedX', 'M365DSCEmojiYellowCircle',
         'M365DSCEmojiHourglass', 'M365DSCEmojiInformation',
@@ -159,6 +159,18 @@ BeforeDiscovery {
     $reportDeclarations    = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $exportMissingPlumbing = [System.Collections.Generic.List[string]]::new()
     $dscTypeNameConflicts  = [System.Collections.Generic.List[string]]::new()
+    $unmaskedSecrets       = [System.Collections.Generic.List[string]]::new()
+    $hiddenMissingState    = [System.Collections.Generic.List[string]]::new()
+    $authenticationTexts   = [System.Collections.Generic.List[string]]::new()
+
+    . (Join-Path -Path $PSScriptRoot -ChildPath '../../ResourceGenerator/Private/Model/Get-M365DSCAuthPropertySet.ps1')
+
+    $utilitiesSource = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath '../../src/Microsoft365DSC.Utilities/Utilities.cs') -Raw
+    $secretList = [regex]::Match($utilitiesSource, '(?s)SecretPropertyNames \{ get; \} =\s*\[(.*?)\]').Groups[1].Value
+    $secretNames = [regex]::Matches($secretList, '"(\w+)"').ForEach({ $_.Groups[1].Value })
+
+    # The security namespace token of Azure DevOps, not a secret.
+    $publicProperties = @('ADOPermission.Token')
 
     foreach ($file in (Get-ChildItem -Path $resourcesPath -Filter 'MSFT_*.psm1' -File -Recurse))
     {
@@ -174,6 +186,40 @@ BeforeDiscovery {
         $mainClass = $classes | Where-Object { $_.Name -eq ($resourceName -replace '^MSFT_', '') } | Select-Object -First 1
         if ($null -eq $mainClass) { continue }
 
+        #region text properties with the name of a secret
+        foreach ($class in $classes)
+        {
+            foreach ($property in ($class.Members | Where-Object {
+                        $_ -is [System.Management.Automation.Language.PropertyMemberAst] }))
+            {
+                $propertyPath = '{0}.{1}' -f ($class.Name -replace '^MSFT_', ''), $property.Name
+                if ($property.PropertyType.TypeName.Name -in @('System.String', 'String') -and
+                    $property.Name -match '(password|passphrase|secret|sharedkey|workspacekey|communitystring|token)$' -and
+                    $property.Name -notin $secretNames -and $propertyPath -notin $publicProperties)
+                {
+                    $unmaskedSecrets.Add($propertyPath)
+                }
+            }
+        }
+        #endregion
+
+        #region texts of the authentication properties
+        foreach ($property in ($mainClass.Members | Where-Object {
+                    $_ -is [System.Management.Automation.Language.PropertyMemberAst] }))
+        {
+            if (-not $script:M365DSCAuthParameterDefinitions.ContainsKey($property.Name) -or
+                $property.Attributes.TypeName.Name -notcontains 'DscProperty')
+            {
+                continue
+            }
+
+            $description = $property.Attributes | Where-Object { $_.TypeName.Name -eq 'System.ComponentModel.Description' }
+            if ($description.PositionalArguments.Value -cne $script:M365DSCAuthParameterDefinitions[$property.Name].Description)
+            {
+                $authenticationTexts.Add(('{0}: {1}' -f $resourceName, $property.Name))
+            }
+        }
+        #endregion
         #region nested class names the DSC v1.1 compiler mistakes for a CIM type
         foreach ($class in $classes)
         {
@@ -196,6 +242,24 @@ BeforeDiscovery {
         $isSingleInstance = @($mainClass.Members | Where-Object {
                 $_ -is [System.Management.Automation.Language.PropertyMemberAst] -and $_.Name -eq 'IsSingleInstance' }).Count -gt 0
 
+        #region desired values returned for a missing object
+        $hasEnsure = @($mainClass.Members | Where-Object {
+                $_ -is [System.Management.Automation.Language.PropertyMemberAst] -and $_.Name -eq 'Ensure' }).Count -gt 0
+        $getText = $methods['Get'].Body.Extent.Text
+        foreach ($name in [regex]::Matches($getText, '\$(\w+)\s*=\s*\$this\.GetBoundParameters\(\)').ForEach({ $_.Groups[1].Value }))
+        {
+            if ($getText -match "AsResult\(\`$$name\)" -and
+                (-not $hasEnsure -or $getText -notmatch "\`$$name(\.Ensure|\['Ensure'\])\s*=\s*'Absent'"))
+            {
+                $hiddenMissingState.Add(('{0}: ${1}' -f $resourceName, $name))
+            }
+        }
+        if ($getText -match 'AsResult\(\$this\.GetBoundParameters\(\)\)')
+        {
+            $hiddenMissingState.Add(('{0}: $this.GetBoundParameters()' -f $resourceName))
+        }
+        #endregion
+
         #region writes to $this
         foreach ($assignment in $mainClass.FindAll({
                     param($a) $a -is [System.Management.Automation.Language.AssignmentStatementAst] }, $true))
@@ -208,7 +272,7 @@ BeforeDiscovery {
             }
 
             # $this.GetBoundParameters().Foo = ... assigns into a hashtable that is rebuilt on every
-            # call, so the write is discarded. It reads like state mutation and does nothing.
+            # call, so the write is discarded. It reads like state mutation but has no effect.
             if ($lhs -is [System.Management.Automation.Language.MemberExpressionAst] -and
                 $lhs.Expression -is [System.Management.Automation.Language.InvokeMemberExpressionAst])
             {
@@ -491,9 +555,13 @@ BeforeDiscovery {
         #endregion
 
         #region Export() plumbing
-        # Single-instance resources may legitimately call $this.Get() directly, or splat parameters
-        # and use $this.ExportedInstance. Either shape is fine for a resource with one instance.
-        if (-not $isMeta -and $methods.ContainsKey('Export'))
+        # The base class exports a single-instance resource that has neither method. A single-instance
+        # resource with its own Export() may call $this.Get() directly.
+        if (-not $isMeta -and -not $isSingleInstance -and -not $methods.ContainsKey('Export') -and -not $methods.ContainsKey('GetExportInstances'))
+        {
+            $exportMissingPlumbing.Add(('{0}: missing Export() or GetExportInstances()' -f $resourceName))
+        }
+        elseif (-not $isMeta -and $methods.ContainsKey('Export'))
         {
             $exportText = $methods['Export'].Body.Extent.Text
             $missing = @()
@@ -578,7 +646,7 @@ BeforeDiscovery {
             Name      = 'has no method that declares a return type but never returns'
             Offenders = @($methodsWithoutReturn)
             Because   = 'a class method discards pipeline output - only an explicit return produces a value. A ' +
-                        'helper converted from a function that emitted its result now returns nothing'
+                        'helper converted from a function that emitted its result no longer returns anything'
         }
         @{
             Name      = 'declares non-key value-typed properties as Nullable[T]'
@@ -630,6 +698,24 @@ BeforeDiscovery {
             Because   = 'Windows PowerShell compiles a configuration with PSDesiredStateConfiguration v1.1, which ' +
                         'converts a property whose type name contains "datetime" to [datetime] and one containing ' +
                         '"Array" to an array, so the embedded instance fails to compile'
+        }
+        @{
+            Name      = 'masks its text properties with the name of a secret'
+            Offenders = @($unmaskedSecrets)
+            Because   = 'events, notifications and verbose output show the value otherwise. Add the name to ' +
+                        'SecretPropertyNames in src/Microsoft365DSC.Utilities/Utilities.cs'
+        }
+        @{
+            Name      = 'does not return the desired values from Get() when the object is missing'
+            Offenders = @($hiddenMissingState)
+            Because   = 'Test() compares the configuration with itself and reports no drift otherwise. Return the ' +
+                        'key properties only, or set Ensure to Absent when the resource has the property'
+        }
+        @{
+            Name      = 'describes its authentication properties with the common texts'
+            Offenders = @($authenticationTexts)
+            Because   = 'the documentation shows them for every resource. Use the texts from ' +
+                        'ResourceGenerator/Private/Model/Get-M365DSCAuthPropertySet.ps1'
         }
     )
 }

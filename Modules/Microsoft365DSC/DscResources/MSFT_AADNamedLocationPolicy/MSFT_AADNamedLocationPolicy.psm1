@@ -47,23 +47,23 @@ class AADNamedLocationPolicy : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials for the Microsoft Graph delegated permissions.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -116,19 +116,10 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
                 if ($null -eq $NamedLocation)
                 {
-                    try
+                    $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -ErrorAction Stop | Where-Object -Property DisplayName -EQ $this.DisplayName
+                    if ($NamedLocation.Length -gt 1)
                     {
-                        $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -ErrorAction Stop | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
-                        if ($NamedLocation.Length -gt 1)
-                        {
-                            throw "More than one instance of a Named Location Policy with name {$($this.DisplayName)} was found. Please provide the ID parameter."
-                        }
-                    }
-                    catch
-                    {
-                        $this.LogError($_, 'Error retrieving data:')
-
-                        return $this.AsResult($nullReturn)
+                        throw "More than one instance of a Named Location Policy with name {$($this.DisplayName)} was found. Please provide the ID parameter."
                     }
                 }
                 if ($null -eq $NamedLocation)
@@ -180,16 +171,9 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        try
+        if ($this.Id)
         {
-            if ($this.Id)
-            {
-                $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -NamedLocationId $this.Id -ErrorAction Stop
-            }
-        }
-        catch
-        {
-            Write-Verbose -Message "Could not retrieve AAD Named Location by ID {$($this.Id)}"
+            $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -NamedLocationId $this.Id -ErrorAction SilentlyContinue
         }
         if ($null -eq $NamedLocation)
         {
@@ -295,68 +279,13 @@ class AADNamedLocationPolicy : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'MicrosoftGraph'
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        $dscContent = [System.Text.StringBuilder]::new()
-        $i = 1
-
-        try
-        {
-            [array] $AADNamedLocations = @(Get-MgBetaIdentityConditionalAccessNamedLocation -Filter $this.Filter -All -ErrorAction Stop)
-            if ($AADNamedLocations.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($AADNamedLocation in $AADNamedLocations)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($AADNamedLocations.Count)] $($AADNamedLocation.DisplayName)" -DeferWrite
-                $Params = @{
-                    DisplayName = $AADNamedLocation.DisplayName
-                    ID          = $AADNamedLocation.ID
-                }
-                $this.ExportedInstance = $AADNamedLocation
-                $Results = $this.GetForExport($Params)
-                if ($Results.Ensure -eq 'Present')
-                {
-                    $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                        -ConnectionMode $ConnectionMode `
-                        -ModulePath $this.GetModulePath() `
-                        -Results $Results `
-                        -Credential $this.Credential
-                    [void]$dscContent.Append($currentDSCBlock)
-                    Save-M365DSCPartialExport -Content $currentDSCBlock `
-                        -FileName $Global:PartialExportFileName
-                }
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaIdentityConditionalAccessNamedLocation -Filter $this.Filter -All -ErrorAction Stop
     }
 }

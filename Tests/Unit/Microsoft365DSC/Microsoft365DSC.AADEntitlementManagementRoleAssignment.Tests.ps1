@@ -64,20 +64,60 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         DisplayName = "Catalog creator"
                         Id          = "12345-12345-12345-12345-12345"
                     }
+                    @{
+                        DisplayName = 'Connected organization administrator'
+                        Id          = 'e65cf63f-9cc2-4b48-8871-cb667e9d90fb'
+                    }
                 )
             }
 
-            Mock -CommandName Get-MgBetaRoleManagementEntitlementManagementRoleAssignment -MockWith {
+            Mock -CommandName Get-MgGroup -MockWith {
                 return @{
-                    AppScopeId       = "/"
-                    PrincipalId      = '12345-12345-12345-12345-12345'
-                    Principal        = @{
-                        '@odata.type' = '#microsoft.graph.user'
-                        userPrincipalName = "John.Smith@contoso.com"
-                    }
-                    RoleDefinitionId = '12345-12345-12345-12345-12345'
-                    DirectoryScopeId = ''
+                    DisplayName = 'Identity Governance Team'
+                    Id          = '54321-54321-54321-54321-54321'
                 }
+            }
+
+            Mock -CommandName Get-MgBetaRoleManagementEntitlementManagementRoleAssignment -MockWith {
+                return @(
+                    @{
+                        AppScopeId       = "/"
+                        PrincipalId      = '12345-12345-12345-12345-12345'
+                        Principal        = @{
+                            '@odata.type' = '#microsoft.graph.user'
+                            userPrincipalName = "John.Smith@contoso.com"
+                        }
+                        RoleDefinitionId = '12345-12345-12345-12345-12345'
+                        DirectoryScopeId = ''
+                    }
+                    @{
+                        AppScopeId       = '/AccessPackageCatalog/98765-98765-98765-98765-98765'
+                        PrincipalId      = '12345-12345-12345-12345-12345'
+                        Principal        = @{
+                            '@odata.type'     = '#microsoft.graph.user'
+                            userPrincipalName = 'John.Smith@contoso.com'
+                        }
+                        RoleDefinitionId = '12345-12345-12345-12345-12345'
+                        DirectoryScopeId = ''
+                    }
+                    @{
+                        AppScopeId       = '/AccessPackageCatalog/98765-98765-98765-98765-98765'
+                        PrincipalId      = '67890-67890-67890-67890-67890'
+                        Principal        = @{
+                            '@odata.type' = '#microsoft.graph.group'
+                            displayName   = 'Catalog Owners'
+                        }
+                        RoleDefinitionId = '12345-12345-12345-12345-12345'
+                        DirectoryScopeId = ''
+                    }
+                    @{
+                        AppScopeId       = '/'
+                        PrincipalId      = '54321-54321-54321-54321-54321'
+                        Principal        = @{}
+                        RoleDefinitionId = 'e65cf63f-9cc2-4b48-8871-cb667e9d90fb'
+                        DirectoryScopeId = ''
+                    }
+                )
             }
 
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
@@ -130,12 +170,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     RoleDefinition = "Catalog creator";
                     Credential     = $Credential
                 }
+                $groupParams = @{
+                    AppScopeId     = '/'
+                    Ensure         = 'Present'
+                    Principal      = 'Identity Governance Team'
+                    RoleDefinition = 'Connected organization administrator'
+                    Credential     = $Credential
+                }
             }
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
             }
             It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $testParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $groupParams).Test() | Should -Be $true
             }
         }
 
@@ -152,6 +200,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADEntitlementManagementRoleAssignment' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'RoleDefinition\s+= "Connected organization administrator"'
+                $result | Should -Match 'Principal\s+= "Catalog Owners"'
             }
         }
     }

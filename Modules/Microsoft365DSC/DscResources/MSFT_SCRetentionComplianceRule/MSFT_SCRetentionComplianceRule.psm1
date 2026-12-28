@@ -52,19 +52,19 @@ class SCRetentionComplianceRule : M365DSCResourceBase
     [System.String] $PublishComplianceTag
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -267,34 +267,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
 
             Write-Verbose -Message "Updating RetentionComplianceRule with values:`r`n$(Convert-M365DscHashtableToString -Hashtable $CreationParams)"
 
-            $success = $false
-            $retries = 1
-            while (!$success -and $retries -le 10)
-            {
-                try
-                {
-                    Set-RetentionComplianceRule @CreationParams -ErrorAction Stop
-                    $success = $true
-                }
-                catch
-                {
-                    if ($_.Exception.Message -like '*failed to be deployed*')
-                    {
-                        Write-Warning -Message "The update succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                        $success = $true
-                    }
-                    elseif ($_.Exception.Message -like '*are being deployed. Once deployed, additional actions can be performed*' -and $retries -lt 10)
-                    {
-                        Write-Verbose -Message "The associated policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($retries * 30) seconds}"
-                        Start-Sleep -Seconds 30
-                    }
-                    else
-                    {
-                        throw
-                    }
-                }
-                $retries++
-            }
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Set-RetentionComplianceRule @CreationParams -ErrorAction Stop }
         }
         elseif ($this.Ensure -eq 'Absent' -and $CurrentRule.Ensure -eq 'Present')
         {
@@ -314,7 +287,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                 Write-Warning -Message "The removal succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
             }
 
-            $this.CompleteDeletion($CurrentRule.Name)
+            Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-RetentionComplianceRule -Identity $CurrentRule.Name -ForceDeletion -Confirm:$false -ErrorAction Stop }
         }
     }
 
@@ -367,11 +340,6 @@ class SCRetentionComplianceRule : M365DSCResourceBase
 
                 foreach ($rule in $rules)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$i/$($rules.Length)] $($rule.Name)" -DeferWrite
 
                     $this.ExportedInstance = $rule
@@ -416,34 +384,6 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    hidden [void] CompleteDeletion([System.String] $Identity)
-    {
-        for ($attempt = 1; $attempt -le 10; $attempt++)
-        {
-            try
-            {
-                Remove-RetentionComplianceRule -Identity $Identity -ForceDeletion -Confirm:$false -ErrorAction Stop
-                return
-            }
-            catch
-            {
-                if ($_.Exception.Message -like '*failed to be deployed*')
-                {
-                    Write-Warning -Message "The deletion succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                    return
-                }
-
-                if ($_.Exception.Message -notlike '*are being deployed. Once deployed, additional actions can be performed*' -or $attempt -eq 10)
-                {
-                    throw
-                }
-
-                Write-Verbose -Message "The policy has pending changes being deployed. Waiting 30 seconds for a maximum of 300 seconds (5 minutes). Total time waited so far {$($attempt * 30) seconds}"
-                Start-Sleep -Seconds 30
-            }
         }
     }
 }

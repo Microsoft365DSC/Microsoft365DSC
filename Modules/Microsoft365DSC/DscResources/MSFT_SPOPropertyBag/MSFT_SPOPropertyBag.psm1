@@ -21,23 +21,23 @@ class SPOPropertyBag : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Name of the Azure Active Directory tenant used for authentication. Format contoso.onmicrosoft.com')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -90,7 +90,6 @@ class SPOPropertyBag : M365DSCResourceBase
                 }
                 catch
                 {
-                    Write-Verbose -Message "Credential or service principal specified does not have admin access to site {$($this.Url)}"
                     if ($_.Exception -like '*Unable to cast object of type*')
                     {
                         [array]$property = (Get-PnPPropertyBag | Where-Object -Property Key -CEQ $this.Key).Value
@@ -100,12 +99,11 @@ class SPOPropertyBag : M365DSCResourceBase
                         $null = $this.Connect('PnP', $this.Url)
 
                         Write-Verbose -Message "Obtaining all properties from the Get method for url {$($this.Url)}"
-                        [array]$property = (Get-PnPPropertyBag -ErrorAction 'SilentlyContinue' | Where-Object -Property Key -CEQ $this.Key).Value
+                        [array]$property = (Get-PnPPropertyBag -ErrorAction 'Stop' | Where-Object -Property Key -CEQ $this.Key).Value
                     }
                     else
                     {
-                        $this.LogError($_, "Couldn't get Property Bag for {$($this.Url)}")
-                        Write-Verbose -Message "Credential specified does not have admin access to site {$($this.Url)}"
+                        throw
                     }
                 }
             }
@@ -241,11 +239,6 @@ class SPOPropertyBag : M365DSCResourceBase
                     }
                     foreach ($property in $properties)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         Write-M365DSCHost -Message "        |---[$j/$($properties.Length)] $($property.Key)" -DeferWrite
                         $Params = @{
                             Url   = $siteUrl

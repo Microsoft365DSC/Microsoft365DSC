@@ -37,7 +37,7 @@
     Overrides the code table default.
 
 .OUTPUTS
-    An ordered dictionary holding the finding.
+    An ordered dictionary containing the finding.
 #>
 function New-M365DSCApiSurfaceFinding
 {

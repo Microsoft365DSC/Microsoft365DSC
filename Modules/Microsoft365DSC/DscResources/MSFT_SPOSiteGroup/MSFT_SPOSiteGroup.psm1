@@ -25,23 +25,23 @@ class SPOSiteGroup : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Office365 Tenant Admin.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Name of the Azure Active Directory tenant used for authentication. Format contoso.onmicrosoft.com')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -97,24 +97,13 @@ class SPOSiteGroup : M365DSCResourceBase
                     $Message = "The specified site collection doesn't exist."
                     $this.LogError($_, $Message)
                     throw $Message
-                    return $this.AsResult($nullReturn)
                 }
-                try
-                {
-                    $null = $this.Connect('PNP', $this.Url)
-                    $siteGroup = Get-PnPGroup -Identity $this.Identity `
-                        -ErrorAction Stop
-                }
-                catch
-                {
-                    if ($Error[0].Exception.Message -eq 'Group cannot be found.')
-                    {
-                        Write-Verbose -Message "Could not find the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
 
-                    }
-                }
+                $null = $this.Connect('PNP', $this.Url)
+                $siteGroup = Invoke-M365DSCCommand -ScriptBlock { Get-PnPGroup -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $siteGroup)
                 {
+                    Write-Verbose -Message "Could not find the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
                     return $this.AsResult($nullReturn)
                 }
 
@@ -134,9 +123,9 @@ class SPOSiteGroup : M365DSCResourceBase
             {
                 if ($_.Exception -like '*Access denied*')
                 {
-                    Write-Warning -Message 'The specified account does not have access to the permissions list'
-                    return $this.AsResult($nullReturn)
+                    throw
                 }
+                Write-Verbose -Message "Could not read the permissions of the SharePoint Online Site Group with Identity {$($this.Identity)}: $($_.Exception.Message)"
             }
             $permissions = @()
             foreach ($entry in $sitePermissions.Name)
@@ -286,11 +275,6 @@ class SPOSiteGroup : M365DSCResourceBase
             Write-M365DSCHost -Message "`r`n" -DeferWrite
             foreach ($site in $sites)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($sites.Length)] SPOSite groups for {$($site.Url)}" -DeferWrite
                 $siteGroups = $null
                 try

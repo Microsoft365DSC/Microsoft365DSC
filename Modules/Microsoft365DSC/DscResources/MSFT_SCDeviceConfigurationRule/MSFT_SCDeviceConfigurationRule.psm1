@@ -210,19 +210,19 @@ class SCDeviceConfigurationRule : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -300,25 +300,10 @@ class SCDeviceConfigurationRule : M365DSCResourceBase
             $groupNames = @()
             foreach ($group in $instance.TargetGroups)
             {
-                $groupValue = ''
-                $entry = Get-MgGroup -GroupId $group.Guid -ErrorAction SilentlyContinue
-                if ($null -eq $entry)
+                $groupName = Get-M365DSCPrincipalNameById -PrincipalId $group
+                if ($null -ne $groupName)
                 {
-                    $entry = Get-MgUser -UserId $group.Guid -ErrorAction SilentlyContinue
-                    $groupValue = $entry.UserPrincipalName
-                }
-                else
-                {
-                    $groupValue = $entry.DisplayName
-                }
-
-                if ($null -eq $entry)
-                {
-                    Write-Warning -Message "Could not find group or user identified with id {$group}. Skipping it."
-                }
-                else
-                {
-                    $groupNames += $groupValue
+                    $groupNames += $groupName
                 }
             }
 
@@ -409,26 +394,15 @@ class SCDeviceConfigurationRule : M365DSCResourceBase
             $targetGroupsValue = @()
             foreach ($group in $this.TargetGroups)
             {
-                $groupValue = ''
-                $entry = Get-MgGroup -Filter "DisplayName eq '$($group -replace "'", "''")'" -ErrorAction SilentlyContinue
-                if ($null -eq $entry)
+                $principal = Get-M365DSCPrincipalByName -Name $group -Type @('Group', 'User')
+                if ($null -ne $principal)
                 {
-                    $entry = Get-MgUser -UserId $group -ErrorAction SilentlyContinue
-                    $groupValue = $entry.Id
+                    $targetGroupsValue += $principal.Id
                 }
-                else
-                {
-                    $groupValue = $entry.Id
-                }
-
-                if ($null -eq $entry)
-                {
-                    throw "Could not find group or user identified with id {$group}"
-                }
-                else
-                {
-                    $targetGroupsValue += $groupValue
-                }
+            }
+            if ($this.TargetGroups.Count -gt 0 -and $targetGroupsValue.Count -eq 0)
+            {
+                throw "None of the target groups of the rule {$($this.Name)} exist."
             }
             $setParameters.TargetGroups = $targetGroupsValue
         }
@@ -490,11 +464,6 @@ class SCDeviceConfigurationRule : M365DSCResourceBase
             }
             foreach ($config in $this.ResourceCache['exportedInstances'])
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Name         = $config.Name

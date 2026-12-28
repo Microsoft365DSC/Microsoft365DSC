@@ -22,19 +22,19 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -87,7 +87,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
             else
             {
                 $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Licensing').HostUrl + "/v1/policies/AllowSelfServicePurchase/products/$($this.ProductId)"
-                $instance = Invoke-M365DSCLicensingWebRequest -Uri $uri -Method 'GET'
+                $instance = Invoke-M365DSCRestRequest -Workload 'Licensing' -Uri $uri -Method 'GET'
             }
 
             if ($null -eq $instance)
@@ -139,7 +139,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
             policyValue = $this.PolicyValue
         }
         Write-Verbose -Message "Updating Policy for {$($this.ProductName)} to value {$($this.PolicyValue)}"
-        Invoke-M365DSCLicensingWebRequest -Uri $uri -Method 'PUT' -Body $body | Out-Null
+        Invoke-M365DSCRestRequest -Workload 'Licensing' -Uri $uri -Method 'PUT' -Body $body | Out-Null
     }
 
     [bool] Test()
@@ -164,7 +164,7 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
             $uri = (Get-MSCloudLoginConnectionProfile -Workload 'Licensing').HostUrl + '/v1/policies/AllowSelfServicePurchase/products'
-            [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCLicensingWebRequest -Uri $uri -Method 'GET'
+            [array] $this.ResourceCache['exportedInstances'] = Invoke-M365DSCRestRequest -Workload 'Licensing' -Uri $uri -Method 'GET'
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -178,11 +178,6 @@ class CommerceSelfServicePurchase : M365DSCResourceBase
             }
             foreach ($config in $this.ResourceCache['exportedInstances'].items)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($this.ResourceCache['exportedInstances'].items.Count)] $($config.ProductName)" -DeferWrite
                 $params = @{
                     ProductId   = $config.productId

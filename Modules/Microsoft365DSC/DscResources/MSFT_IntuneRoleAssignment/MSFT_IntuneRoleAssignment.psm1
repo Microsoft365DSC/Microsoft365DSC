@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneRoleAssignment : M365DSCResourceBase
+class IntuneRoleAssignment : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
@@ -53,23 +53,23 @@ class IntuneRoleAssignment : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -146,7 +146,7 @@ class IntuneRoleAssignment : M365DSCResourceBase
             # Get Roledefinition first, loop through all roledefinitions and find the assignment that matches the Id
             $currentRoleDefinitionId = $null
             $currentRoleDefinitionDisplayName = $null
-            $tempRoleDefinitions = Get-MgDeviceManagementRoleDefinition
+            $tempRoleDefinitions = Get-MgDeviceManagementRoleDefinition -All
             foreach ($tempRoleDefinition in $tempRoleDefinitions)
             {
                 $item = Get-MgDeviceManagementRoleDefinitionRoleAssignment -RoleDefinitionId $tempRoleDefinition.Id | Where-Object { $_.Id -eq $getValue.Id }
@@ -253,13 +253,13 @@ class IntuneRoleAssignment : M365DSCResourceBase
         $membersValue = $this.Members
         if ($this.GetBoundParameters().ContainsKey('MembersDisplayNames'))
         {
-            $membersValue = $this.GetGroupIds($this.MembersDisplayNames, 'member')
+            $membersValue = $this.GetGroupIds($this.MembersDisplayNames)
         }
 
         $resourceScopesValue = $this.ResourceScopes
         if ($this.GetBoundParameters().ContainsKey('ResourceScopesDisplayNames'))
         {
-            $resourceScopesValue = $this.GetGroupIds($this.ResourceScopesDisplayNames, 'resource scope')
+            $resourceScopesValue = $this.GetGroupIds($this.ResourceScopesDisplayNames)
         }
 
         $scopeTypeValue = $this.ScopeType
@@ -317,87 +317,17 @@ class IntuneRoleAssignment : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.deviceAndAppManagementRoleAssignment')")
+        $roleAssignments = Get-MgBetaDeviceManagementRoleAssignment -Filter $mergedFilter -All -ErrorAction Stop
+        if (-not $roleAssignments)
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $roleAssignments = Get-MgBetaDeviceManagementRoleAssignment `
+                -ErrorAction Stop
         }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $baseFilter = "isof('microsoft.graph.deviceAndAppManagementRoleAssignment')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($baseFilter) and ($($this.Filter))"
-            }
-            [array]$getValue = Get-MgBetaDeviceManagementRoleAssignment -Filter $mergedFilter -All -ErrorAction Stop
-
-            if (-not $getValue)
-            {
-                [array]$getValue = Get-MgBetaDeviceManagementRoleAssignment `
-                    -ErrorAction Stop
-            }
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.displayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.displayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if (-not $this.SkipIntuneExport($_))
-            {
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return $roleAssignments
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
@@ -411,20 +341,15 @@ class IntuneRoleAssignment : M365DSCResourceBase
         }
     }
 
-    hidden [System.String[]] GetGroupIds([System.String[]] $DisplayNames, [System.String] $Description)
+    hidden [System.String[]] GetGroupIds([System.String[]] $DisplayNames)
     {
         $groupIds = @()
         foreach ($displayName in $DisplayNames)
         {
-            $group = Get-MgGroup -All -Filter "DisplayName eq '$($displayName -replace "'", "''")'" -ErrorAction SilentlyContinue
-            if ($null -eq $group)
+            $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $displayName
+            if ($null -ne $groupId -and $groupId -notin $groupIds)
             {
-                Write-Warning -Message "No $Description of type group with DisplayName {$displayName} was found"
-                continue
-            }
-            if ($groupIds -notcontains $group.Id)
-            {
-                $groupIds += $group.Id
+                $groupIds += $groupId
             }
         }
 

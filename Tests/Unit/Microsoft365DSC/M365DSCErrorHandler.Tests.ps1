@@ -639,6 +639,12 @@ Describe 'Save-M365DSCPartialExport' {
 
             Close-M365DSCPartialExport -FileName $fileName
             $locks.ContainsKey($filePath) | Should -BeFalse
+            $filePath | Should -Exist
+            Close-M365DSCPartialExport -FileName $fileName -RemoveFile
+            $filePath | Should -Not -Exist
+
+            $null = New-Item -Path $filePath -ItemType Directory
+            { Save-M365DSCPartialExport -Content 'instance' -FileName $fileName -WarningAction SilentlyContinue } | Should -Not -Throw
         }
         finally
         {

@@ -44,18 +44,23 @@ jobs:
           Update-M365DSCResourceDocumentationPage -SourcePath ./Modules/Microsoft365DSC
           New-M365DSCCmdletDocumentation
 
-      - name: Upload documentation for mdl check
+      - name: Upload documentation for the website build
         uses: actions/upload-artifact@v7
         with:
           name: generated-docs
           path: ./docs
 
-  CheckMarkdownLint:
+  BuildWebsite:
     needs: CheckDocs
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+
+      - name: Install Zensical
+        run: pip install zensical==0.1.8
 
       - name: Download generated docs
         uses: actions/download-artifact@v8
@@ -63,17 +68,20 @@ jobs:
           name: generated-docs
           path: ./docs
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.0'
-
-      - name: Install mdl
-        run: gem install mdl
-
-      - name: Run mdl on documentation
-        continue-on-error: true
+      # Zensical does not report menu entries without a page
+      - name: Check menu entries
+        shell: pwsh
+        working-directory: ./docs/docs
         run: |
-          echo "Running markdownlint on documentation files..."
-          mdl ./docs --style ./.mdlrc || true
-          echo "Markdown lint check completed. See output above for any issues."
+          $navigation = Get-Content -Path ../mkdocs.yml -Raw
+          $menuEntries = [regex]::Matches($navigation, "'([\w/-]+(?:\.md|/))'").ForEach({ $_.Groups[1].Value })
+          $missingPages = $menuEntries | Where-Object -FilterScript { -not (Test-Path -Path $_) }
+          if ($missingPages)
+          {
+              throw "Menu entries without a page: $($missingPages -join ', ')"
+          }
+
+      # Fails on broken links
+      - name: Build website
+        working-directory: ./docs
+        run: zensical build --strict

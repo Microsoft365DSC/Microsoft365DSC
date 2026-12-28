@@ -121,23 +121,23 @@ class AADServicePrincipal : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Azure AD Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -284,7 +284,7 @@ class AADServicePrincipal : M365DSCResourceBase
             $batchResponse = @()
             if ($batchRequests.Count -gt 0)
             {
-                $batchResponse = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -ErrorAction SilentlyContinue
+                $batchResponse = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheckForUrl '*/claimsPolicy'
             }
 
             $AppRoleAssignedToValues = @()
@@ -300,16 +300,16 @@ class AADServicePrincipal : M365DSCResourceBase
                 }
                 if ($principal.PrincipalType -eq 'User')
                 {
-                    $user = Get-MgUser -UserId $principal.PrincipalId
                     $currentAssignment.PrincipalType = 'User'
-                    $currentAssignment.Identity = $user.UserPrincipalName
-                    $AppRoleAssignedToValues += $currentAssignment
+                    $currentAssignment.Identity = Get-M365DSCUserPrincipalNameById -UserId $principal.PrincipalId
                 }
                 elseif ($principal.PrincipalType -eq 'Group')
                 {
-                    $group = Get-MgGroup -GroupId $principal.PrincipalId
                     $currentAssignment.PrincipalType = 'Group'
-                    $currentAssignment.Identity = $group.DisplayName
+                    $currentAssignment.Identity = Get-M365DSCGroupDisplayNameById -GroupId $principal.PrincipalId
+                }
+                if ($null -ne $currentAssignment.Identity)
+                {
                     $AppRoleAssignedToValues += $currentAssignment
                 }
             }
@@ -425,11 +425,7 @@ class AADServicePrincipal : M365DSCResourceBase
                 }
             }
 
-            $complexCustomSecurityAttributes = [Array]($this.GetCustomSecurityAttributes($AADServicePrincipal))
-            if ($null -eq $complexCustomSecurityAttributes)
-            {
-                $complexCustomSecurityAttributes = @()
-            }
+            $complexCustomSecurityAttributes = ConvertFrom-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $AADServicePrincipal.customSecurityAttributes
 
             # If the App Id was passed in as a Guid, return it as a GUID. Otherwise return it as text.
             if (-not [System.String]::IsNullOrEmpty($this.AppId) -and [System.Guid]::TryParse($this.AppId, [ref][System.Guid]::Empty))
@@ -556,7 +552,7 @@ class AADServicePrincipal : M365DSCResourceBase
         # update the custom security attributes to be cmdlet comsumable
         if ($null -ne $currentParameters.CustomSecurityAttributes -and $currentParameters.CustomSecurityAttributes.Count -gt 0)
         {
-            $currentSCAValue = $this.GetCustomSecurityAttributesAsCmdletHashtable($currentParameters.CustomSecurityAttributes)
+            $currentSCAValue = ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $currentParameters.CustomSecurityAttributes
             $currentParameters.Remove('CustomSecurityAttributes') | Out-Null
             $currentParameters.Add('customSecurityAttributes', $currentSCAValue)
         }
@@ -600,14 +596,10 @@ class AADServicePrincipal : M365DSCResourceBase
             # Assign Owners
             foreach ($owner in $this.Owners)
             {
-                $ownerInfo = Get-MgUser -UserId $owner -ErrorAction SilentlyContinue
+                $ownerInfo = Get-M365DSCPrincipalByName -Name $owner -Type @('User', 'ServicePrincipal')
                 if ($null -eq $ownerInfo)
                 {
-                    $ownerInfo = Get-MgBetaServicePrincipal -Filter "displayName eq '$($owner -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    if ($null -eq $ownerInfo)
-                    {
-                        throw "Owner {$owner} was not found as a user or service principal in the tenant."
-                    }
+                    throw "Owner {$owner} was not found as a user or service principal in the tenant."
                 }
                 $body = @{
                     '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$($ownerInfo.Id)"
@@ -638,14 +630,16 @@ class AADServicePrincipal : M365DSCResourceBase
                     if ($assignment.PrincipalType -eq 'User')
                     {
                         Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                        $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
-                        $PrincipalIdValue = $user.Id
+                        $PrincipalIdValue = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment.Identity
                     }
                     else
                     {
                         Write-Verbose -Message "Retrieving group {$($assignment.Identity)}"
-                        $group = Get-MgGroup -Filter "DisplayName eq '$($assignment.Identity -replace "'", "''")'"
-                        $PrincipalIdValue = $group.Id
+                        $PrincipalIdValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $assignment.Identity
+                    }
+                    if ($null -eq $PrincipalIdValue)
+                    {
+                        continue
                     }
 
                     $appRoleId = $this.GetAppRoleId($newSP.AppRoles, $assignment.PrincipalType)
@@ -689,7 +683,7 @@ class AADServicePrincipal : M365DSCResourceBase
             #removing the current custom security attributes
             if ($currentAADServicePrincipal.CustomSecurityAttributes.Count -gt 0)
             {
-                $currentAADServicePrincipal.CustomSecurityAttributes = $this.GetCustomSecurityAttributesAsCmdletHashtable($currentAADServicePrincipal.CustomSecurityAttributes, $true)
+                $currentAADServicePrincipal.CustomSecurityAttributes = ConvertTo-M365DSCCustomSecurityAttributeBody -CustomSecurityAttributes $currentAADServicePrincipal.CustomSecurityAttributes -ForDelete
                 $CSAParams = @{
                     customSecurityAttributes = $currentAADServicePrincipal.CustomSecurityAttributes
                 }
@@ -760,14 +754,16 @@ class AADServicePrincipal : M365DSCResourceBase
                             if ($assignment.PrincipalType -eq 'User')
                             {
                                 Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                                $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
-                                $PrincipalIdValue = $user.Id
+                                $PrincipalIdValue = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment.Identity
                             }
                             else
                             {
                                 Write-Verbose -Message "Retrieving group {$($assignment.Identity)}"
-                                $group = Get-MgGroup -Filter "DisplayName eq '$($assignment.Identity -replace "'", "''")'"
-                                $PrincipalIdValue = $group.Id
+                                $PrincipalIdValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $assignment.Identity
+                            }
+                            if ($null -eq $PrincipalIdValue)
+                            {
+                                continue
                             }
 
                             if ($null -eq $servicePrincipalDetails)
@@ -803,14 +799,16 @@ class AADServicePrincipal : M365DSCResourceBase
                             if ($assignment.PrincipalType -eq 'User')
                             {
                                 Write-Verbose -Message "Retrieving user {$($assignment.Identity)}"
-                                $user = Get-MgUser -Filter "UserPrincipalName eq '$($assignment.Identity -replace "'", "''")'"
-                                $PrincipalIdValue = $user.Id
+                                $PrincipalIdValue = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $assignment.Identity
                             }
                             else
                             {
                                 Write-Verbose -Message "Retrieving group {$($assignment.Identity)}"
-                                $group = Get-MgGroup -Filter "DisplayName eq '$($assignment.Identity -replace "'", "''")'"
-                                $PrincipalIdValue = $group.Id
+                                $PrincipalIdValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $assignment.Identity
+                            }
+                            if ($null -eq $PrincipalIdValue)
+                            {
+                                continue
                             }
                             Write-Verbose -Message "PrincipalID Value = '$PrincipalIdValue'"
                             Write-Verbose -Message "ServicePrincipalId = '$($currentAADServicePrincipal.ObjectID)'"
@@ -832,14 +830,10 @@ class AADServicePrincipal : M365DSCResourceBase
             }
             foreach ($diff in $diffOwners)
             {
-                $ownerInfo = Get-MgUser -UserId $diff.InputObject -ErrorAction SilentlyContinue
+                $ownerInfo = Get-M365DSCPrincipalByName -Name $diff.InputObject -Type @('User', 'ServicePrincipal')
                 if ($null -eq $ownerInfo)
                 {
-                    $ownerInfo = Get-MgBetaServicePrincipal -Filter "displayName eq '$($diff.InputObject -replace "'", "''")'" -ErrorAction SilentlyContinue
-                    if ($null -eq $ownerInfo)
-                    {
-                        throw "Owner {$($diff.InputObject)} was not found as a user or service principal in the tenant."
-                    }
+                    throw "Owner {$($diff.InputObject)} was not found as a user or service principal in the tenant."
                 }
                 if ($diff.SideIndicator -eq '=>')
                 {
@@ -948,7 +942,7 @@ class AADServicePrincipal : M365DSCResourceBase
             }
             if ($navigationRequests.Count -gt 0)
             {
-                $navigationResponses = Invoke-M365DSCGraphBatchRequest -Requests $navigationRequests -ErrorAction SilentlyContinue
+                $navigationResponses = Invoke-M365DSCGraphBatchRequest -Requests $navigationRequests -SkipErrorCheckForUrl '*/claimsPolicy'
                 foreach ($navigationResponse in $navigationResponses)
                 {
                     if ($navigationResponse.status -ne 200 -or $null -eq $navigationResponse.body)
@@ -987,11 +981,6 @@ class AADServicePrincipal : M365DSCResourceBase
 
             foreach ($AADServicePrincipal in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 $appIdValue = $AADServicePrincipal.DisplayName
                 if ($duplicateDisplayNames -contains $AADServicePrincipal.DisplayName)
                 {
@@ -1049,140 +1038,6 @@ class AADServicePrincipal : M365DSCResourceBase
         }
 
         return $appRoleId
-    }
-
-    hidden [System.Collections.Hashtable] NewAttributeValue([System.String] $AttributeName, [System.Object] $Value)
-    {
-        $attributeValue = @{
-            AttributeName    = $AttributeName
-            StringArrayValue = $null
-            IntArrayValue    = $null
-            StringValue      = $null
-            IntValue         = $null
-            BoolValue        = $null
-        }
-
-        # Handle different types of values
-        if ($Value -is [string])
-        {
-            $attributeValue.StringValue = $Value
-        }
-        elseif ($Value -is [System.Int32] -or $Value -is [System.Int64])
-        {
-            $attributeValue.IntValue = $Value
-        }
-        elseif ($Value -is [bool])
-        {
-            $attributeValue.BoolValue = $Value
-        }
-        elseif ($Value -is [array])
-        {
-            if ($Value[0] -is [string])
-            {
-                $attributeValue.StringArrayValue = $Value
-            }
-            elseif ($Value[0] -is [System.Int32] -or $Value[0] -is [System.Int64])
-            {
-                $attributeValue.IntArrayValue = $Value
-            }
-        }
-
-        return $attributeValue
-    }
-
-    hidden [System.Collections.Hashtable] GetCustomSecurityAttributesAsCmdletHashtable([System.Object] $CustomSecurityAttributes)
-    {
-        return $this.GetCustomSecurityAttributesAsCmdletHashtable($CustomSecurityAttributes, $false)
-    }
-
-    hidden [System.Collections.Hashtable] GetCustomSecurityAttributesAsCmdletHashtable([System.Object] $CustomSecurityAttributes, [System.Boolean] $GetForDelete)
-    {
-        $attributeValue = $null
-
-        # logic to update the custom security attributes to be cmdlet comsumable
-        $updatedCustomSecurityAttributes = @{}
-        foreach ($attributeSet in $CustomSecurityAttributes)
-        {
-            $attributeSetKey = $attributeSet.AttributeSetName
-
-            $valuesHashtable = @{}
-            $valuesHashtable.Add('@odata.type', '#Microsoft.DirectoryServices.CustomSecurityAttributeValue')
-            foreach ($attribute in $attributeSet.AttributeValues)
-            {
-                $attributeKey = $attribute.AttributeName
-                # supply attributeName = $null in the body, if you want to delete this attribute
-                if ($GetForDelete -eq $true)
-                {
-                    $valuesHashtable.Add($attributeKey, $null)
-                    continue
-                }
-
-                $odataKey = $attributeKey + '@odata.type'
-
-                if ($null -ne $attribute.StringArrayValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Collection(String)')
-                    $attributeValue = $attribute.StringArrayValue
-                }
-                elseif ($null -ne $attribute.IntArrayValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Collection(Int32)')
-                    $attributeValue = $attribute.IntArrayValue
-                }
-                elseif ($null -ne $attribute.StringValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#String')
-                    $attributeValue = $attribute.StringValue
-                }
-                elseif ($null -ne $attribute.IntValue)
-                {
-                    $valuesHashtable.Add($odataKey, '#Int32')
-                    $attributeValue = $attribute.IntValue
-                }
-                elseif ($null -ne $attribute.BoolValue)
-                {
-                    $attributeValue = $attribute.BoolValue
-                }
-
-                $valuesHashtable.Add($attributeKey, $attributeValue)
-            }
-            $updatedCustomSecurityAttributes.Add($attributeSetKey, $valuesHashtable)
-        }
-        return $updatedCustomSecurityAttributes
-    }
-
-    hidden [System.Object[]] GetCustomSecurityAttributes([System.Object] $ServicePrincipal)
-    {
-        $existingAttributes = $ServicePrincipal.customSecurityAttributes
-        $newCustomSecurityAttributes = @()
-
-        foreach ($key in $existingAttributes.Keys)
-        {
-            $attributeSet = @{
-                AttributeSetName = $key
-                AttributeValues  = @()
-            }
-
-            foreach ($attribute in $existingAttributes[$key].Keys)
-            {
-                # Skip properties that end with '@odata.type'
-                if ($attribute -like '*@odata.type')
-                {
-                    continue
-                }
-
-                $value = $existingAttributes[$key][$attribute]
-                $attributeName = $attribute # Keep the attribute name as it is
-
-                # Create the attribute value and add it to the set
-                $attributeSet.AttributeValues += $this.NewAttributeValue($attributeName, $value)
-            }
-
-            #Add the attribute set to the final structure
-            $newCustomSecurityAttributes += $attributeSet
-        }
-
-        return $newCustomSecurityAttributes
     }
 }
 

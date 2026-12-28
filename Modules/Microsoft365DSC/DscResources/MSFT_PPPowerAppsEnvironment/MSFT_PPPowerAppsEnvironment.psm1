@@ -41,23 +41,23 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Power Platform Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -73,7 +73,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $ManagedIdentity
 
     [DscProperty()]
-    [System.ComponentModel.Description('Access tokens used for authentication in scenarios requiring multiple tokens.')]
+    [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
     [PPPowerAppsEnvironment] Get()
@@ -208,7 +208,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
                 {
                     throw 'Developer environments must always include Dataverse provisioning parameters.'
                 }
-                Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST' -Body $newParameters
+                Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'POST' -Body $newParameters
             }
             catch
             {
@@ -228,8 +228,8 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
             $environmentUri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/Microsoft.BusinessAppPlatform/scopes/admin/environments/$($environment.name)"
 
-            Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$environmentUri/validateDelete?api-version=2018-01-01" -Method 'POST'
-            Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$environmentUri`?api-version=2018-01-01" -Method 'DELETE'
+            Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri "$environmentUri/validateDelete?api-version=2018-01-01" -Method 'POST'
+            Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri "$environmentUri`?api-version=2018-01-01" -Method 'DELETE'
         }
     }
 
@@ -256,7 +256,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/Microsoft.BusinessAppPlatform/scopes/admin/environments?`$expand=permissions&api-version=2016-11-01"
 
-            [array]$environments = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET'
+            [array]$environments = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'GET'
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
 
@@ -272,11 +272,6 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
             {
                 if ($environment.properties.environmentType -ne 'Default')
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "    |---[$i/$($environments.value.Count)] $($environment.properties.displayName)" -DeferWrite
                     $environmentTypeValue = $environment.properties.environmentType
                     if ($environmentTypeValue -eq 'Notspecified')
@@ -332,7 +327,7 @@ class PPPowerAppsEnvironment : M365DSCResourceBase
         $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
             "/providers/Microsoft.BusinessAppPlatform/scopes/admin/environments?`$expand=permissions&api-version=2016-11-01"
 
-        $environments = (Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET').value
+        $environments = (Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'GET').value
         foreach ($environmentInfo in $environments)
         {
             if ($environmentInfo.properties.displayName -eq $this.DisplayName)

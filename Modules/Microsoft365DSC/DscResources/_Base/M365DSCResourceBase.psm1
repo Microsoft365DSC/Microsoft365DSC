@@ -1025,6 +1025,35 @@ class M365DSCResourceBase
         }
     }
 
+    # A dot separates the names of nested properties. Nothing is checked while $DependsOn has no value.
+    hidden [void] AssertPropertyAllowed([System.String[]] $Names, [System.String] $DependsOn, [System.String[]] $AllowedValues)
+    {
+        $currentValue = $this.GetValueByPath($DependsOn)
+        if ($this.Ensure -eq 'Absent' -or [System.String]::IsNullOrEmpty($currentValue) -or $currentValue -in $AllowedValues)
+        {
+            return
+        }
+
+        foreach ($name in $Names)
+        {
+            if (-not [System.String]::IsNullOrEmpty($this.GetValueByPath($name)))
+            {
+                throw "The property '$name' is only supported when '$DependsOn' is '$($AllowedValues -join "' or '")', but it is '$currentValue'."
+            }
+        }
+    }
+
+    hidden [System.Object] GetValueByPath([System.String] $Path)
+    {
+        $value = $this
+        foreach ($name in $Path.Split('.'))
+        {
+            $value = $value.$name
+        }
+
+        return $value
+    }
+
     [System.String] DecodeTextPayload([System.Object] $Value)
     {
         if ($null -eq $Value -or $Value -isnot [System.String] -or [System.String]::IsNullOrEmpty($Value))
@@ -1073,42 +1102,6 @@ class M365DSCResourceBase
         return [System.Convert]::ToString($Value, [System.Globalization.CultureInfo]::InvariantCulture)
     }
 
-    [void] RemoveForeignSubtypeProperties([System.Object] $Node, [System.Collections.Hashtable] $AllowedByType)
-    {
-        if ($Node -is [System.Collections.IDictionary])
-        {
-            $odataType = $Node['@odata.type']
-            if ($null -ne $odataType -and $AllowedByType.ContainsKey($odataType))
-            {
-                foreach ($key in @($Node.Keys))
-                {
-                    if ($key -eq '@odata.type')
-                    {
-                        continue
-                    }
-
-                    if ($key -notin $AllowedByType.$odataType -or
-                        ($Node.$key -is [System.String] -and [System.String]::IsNullOrWhiteSpace($Node.$key)))
-                    {
-                        $Node.Remove($key)
-                    }
-                }
-            }
-
-            foreach ($value in @($Node.Values))
-            {
-                $this.RemoveForeignSubtypeProperties($value, $AllowedByType)
-            }
-        }
-        elseif ($Node -is [System.Collections.IEnumerable] -and $Node -isnot [System.String])
-        {
-            foreach ($item in $Node)
-            {
-                $this.RemoveForeignSubtypeProperties($item, $AllowedByType)
-            }
-        }
-    }
-
     #endregion
 
     #region Default DSC method implementations
@@ -1122,9 +1115,14 @@ class M365DSCResourceBase
         $previousVerbosePreference = Set-M365DSCVerboseScope
         try
         {
-            $this.AddTelemetry('Test')
-
             $compareParameters = $this.GetCompareParameters()
+            if ($null -ne $compareParameters.PostProcessing -and $this.RequiresPowerShellCore())
+            {
+                # The post processing calls service commands that only exist in the PowerShell 7 session
+                return $this.InvokeInPowerShellCore('Test')
+            }
+
+            $this.AddTelemetry('Test')
             $compareParameters.Remove('ReportPostProcessing')
             return (Test-M365DSCTargetResource -DesiredValues $this.GetBoundParameters() `
                     -ResourceName $this.GetResourceName() `
@@ -1326,20 +1324,6 @@ class M365DSCResourceBase
         return $propertyInfo.PropertyType
     }
 
-    # Returns the values of a settings object such as DeviceSettings that the resource knows, or $null if it has none.
-    # The settings object is removed from PolicySettings.
-    hidden [System.Collections.Hashtable] ConvertSettingsCatalogObject([System.Collections.Hashtable] $PolicySettings, [System.String] $PropertyName)
-    {
-        $values = [M365DSCResourceBase]::GetComplexTypeValues($PolicySettings.$PropertyName, $this.GetSchemaPropertyType($PropertyName), $false)
-        $PolicySettings.Remove($PropertyName)
-        if ($values.Count -eq 0)
-        {
-            return $null
-        }
-
-        return $values
-    }
-
     # Returns the value of a complex property from a Microsoft Graph object, or $null if a single object has no values.
     # Lists are never $null, also the ones in a complex value.
     hidden [System.Object] GetComplexValue([System.Object] $Instance, [System.String] $PropertyName)
@@ -1411,30 +1395,6 @@ class M365DSCResourceBase
         }
 
         return $values
-    }
-
-    [Hashtable] GetSettingsCatalogCompareParameters()
-    {
-        return $this.GetSettingsCatalogCompareParameters(@())
-    }
-
-    # Shared comparison shim for the settings-catalog resources.
-    [Hashtable] GetSettingsCatalogCompareParameters([System.String[]] $ExcludedProperties)
-    {
-        $result = @{
-            CompareRules = @(
-                @{ Type = 'CheckAllSchemaProperties' }
-                @{ Type = 'RemoveWhen'; Properties = @('Description'); When = @{ Property = 'Description'; Equals = $null } }
-                @{ Type = 'RemoveWhen'; Properties = @('RoleScopeTagIds'); When = @{ Property = 'RoleScopeTagIds'; Equals = $null } }
-            )
-        }
-
-        if ($ExcludedProperties.Count -gt 0)
-        {
-            $result.ExcludedProperties = $ExcludedProperties
-        }
-
-        return $result
     }
 
     # During Export-M365DSCConfiguration, returns $null for an instance whose Get() failed,
@@ -1608,25 +1568,174 @@ class M365DSCResourceBase
         $Global:M365DSCExportResourceSkipReason = Get-M365DSCExportSkipReason -Message $Message
     }
 
-    hidden [System.Boolean] SkipIntuneExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    hidden [System.Boolean] SkipMissingCommand([System.String] $CommandName, [System.String] $Message)
     {
-        return $this.SkipIntuneExport($ErrorRecord, $null)
-    }
-
-    # Skips the export when the tenant is not registered for Intune. Any other error is logged.
-    hidden [System.Boolean] SkipIntuneExport([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $AdditionalPattern)
-    {
-        if ($ErrorRecord.Exception -like '*401*' -or $ErrorRecord.ErrorDetails.Message -like "*`"ErrorCode`":`"Forbidden`"*" -or `
-                $ErrorRecord.Exception -like '*Request not applicable to target tenant*' -or `
-                (-not [System.String]::IsNullOrEmpty($AdditionalPattern) -and $ErrorRecord.Exception -like $AdditionalPattern))
+        if (Confirm-ImportedCmdletIsAvailable -CmdletName $CommandName)
         {
-            Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
-            $this.SkipExport($ErrorRecord)
-            return $true
+            return $false
         }
 
+        Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) $Message" -CommitWrite
+        $this.SkipExport($Message)
+        return $true
+    }
+
+    # Skips the export when the text of the error matches $Pattern. Every other error lets it fail.
+    hidden [System.Boolean] SkipMatchingError([System.Management.Automation.ErrorRecord] $ErrorRecord, [System.String] $Pattern, [System.String] $Message)
+    {
+        if ("$($ErrorRecord.Exception) $($ErrorRecord.ErrorDetails.Message)" -notlike $Pattern)
+        {
+            $this.LogError($ErrorRecord, 'Error during Export:')
+            return $false
+        }
+
+        Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) $Message" -CommitWrite
+        $this.SkipExport($ErrorRecord)
+        return $true
+    }
+
+    [System.String] Export()
+    {
+        if ($this.RequiresPowerShellCore())
+        {
+            return $this.InvokeInPowerShellCore('Export')
+        }
+
+        $connectionMode = $this.Connect($this.GetWorkload())
+
+        Confirm-M365DSCDependencies
+
+        $this.AddTelemetry('Export')
+
+        try
+        {
+            return $this.ExportInstances($this.GetExportInstances(), $connectionMode)
+        }
+        catch
+        {
+            if (-not $this.SkipFailedExport($_))
+            {
+                throw
+            }
+        }
+
+        return ''
+    }
+
+    # Returns the name of the connection that the export uses.
+    hidden [System.String] GetWorkload()
+    {
+        throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetWorkload() or Export().")
+    }
+
+    # Returns the objects to export. Get() reads a single instance resource that does not override this method.
+    hidden [System.Object[]] GetExportInstances()
+    {
+        if ($this._info.Meta.ContainsKey('IsSingleInstance'))
+        {
+            return @($null)
+        }
+
+        throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetExportInstances() or Export().")
+    }
+
+    # Combines the filter that the resource needs with the export filter of the user.
+    hidden [System.String] GetMergedFilter([System.String] $BaseFilter)
+    {
+        if ([System.String]::IsNullOrEmpty($this.Filter))
+        {
+            return $BaseFilter
+        }
+
+        return "($($this.Filter)) and ($BaseFilter)"
+    }
+
+    # Returns the values that Get() needs to read one exported object.
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        $exportKey = @{}
+        foreach ($propertyName in $this._info.RequiredProperties)
+        {
+            $exportKey.$propertyName = $Instance.$propertyName
+        }
+        if ($this._info.Properties.ContainsKey('Id'))
+        {
+            $exportKey.Id = $Instance.Id
+        }
+
+        return $exportKey
+    }
+
+    # Returns the complex properties that the export leaves out when they are empty.
+    hidden [System.String[]] GetOmittedEmptyProperties()
+    {
+        return @()
+    }
+
+    # Returns $true if the export of the resource is skipped after the error, and $false if it fails.
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
         $this.LogError($ErrorRecord, 'Error during Export:')
         return $false
+    }
+
+    hidden [System.String] ExportInstances([System.Object[]] $Instances, [System.String] $ConnectionMode)
+    {
+        if ($Instances.Count -eq 0)
+        {
+            if ([System.String]::IsNullOrEmpty($Global:M365DSCExportResourceSkipMessage))
+            {
+                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+            }
+
+            return ''
+        }
+
+        $isSingleInstance = $this._info.Meta.ContainsKey('IsSingleInstance')
+        if (-not $isSingleInstance)
+        {
+            Write-M365DSCHost -Message "`r`n" -DeferWrite
+        }
+
+        $dscContent = [System.Text.StringBuilder]::new()
+        $position = 1
+        foreach ($instance in $Instances)
+        {
+            $exportKey = @{ IsSingleInstance = 'Yes' }
+            if (-not $isSingleInstance)
+            {
+                $exportKey = $this.GetExportKey($instance)
+                $instanceName = $exportKey.DisplayName
+                if ([System.String]::IsNullOrEmpty($instanceName))
+                {
+                    $instanceName = $instance.displayName
+                }
+                if ([System.String]::IsNullOrEmpty($instanceName))
+                {
+                    $instanceName = $exportKey.($this._info.RequiredProperties[0])
+                }
+                Write-M365DSCHost -Message "    |---[$position/$($Instances.Count)] $instanceName" -DeferWrite
+            }
+
+            $this.ExportedInstance = $instance
+            $results = $this.GetForExport($exportKey)
+            $complexProperties = $this.ConvertComplexProperties($results, $this.GetOmittedEmptyProperties())
+            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
+                -ConnectionMode $ConnectionMode `
+                -ModulePath $this.GetModulePath() `
+                -Results $results `
+                -Credential $this._GetProperty('Credential') `
+                -NoEscape $complexProperties `
+                -RawResults $this.RawExportResults
+            [void] $dscContent.Append($currentDSCBlock)
+            Save-M365DSCPartialExport -Content $currentDSCBlock `
+                -FileName $Global:PartialExportFileName
+
+            $position++
+            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+        }
+
+        return $dscContent.ToString()
     }
 
     #endregion
@@ -1675,4 +1784,141 @@ class M365DSCResourceBase
     }
 
     #endregion
+}
+
+class M365DSCIntuneResourceBase : M365DSCResourceBase
+{
+    hidden [System.String] GetWorkload()
+    {
+        return 'MicrosoftGraph'
+    }
+
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        $displayName = $Instance.displayName
+        if ([System.String]::IsNullOrEmpty($displayName))
+        {
+            $displayName = $Instance.name
+        }
+
+        $exportKey = @{
+            DisplayName = $displayName
+        }
+        foreach ($propertyName in @('Id', 'Identity'))
+        {
+            if ($this._info.Properties.ContainsKey($propertyName))
+            {
+                $exportKey.$propertyName = $Instance.id
+            }
+        }
+        if ($this._info.Properties.ContainsKey('Ensure'))
+        {
+            $exportKey.Ensure = 'Present'
+        }
+
+        return $exportKey
+    }
+
+    hidden [System.Object[]] GetSettingsCatalogPolicies([System.String] $TemplateId)
+    {
+        $mergedFilter = $this.GetMergedFilter("templateReference/templateId eq '$TemplateId'")
+
+        return Get-M365DSCExportCachedConfigurationPolicies -TemplateId $TemplateId -Filter $mergedFilter
+    }
+
+    # Skips the export when the tenant is not registered for Intune.
+    hidden [System.Boolean] SkipFailedExport([System.Management.Automation.ErrorRecord] $ErrorRecord)
+    {
+        $errorPatterns = @(
+            '* Unauthorized*',
+            '*Request not applicable to target tenant*',
+            '*Unable to perform redirect as Location Header is not set in response*',
+            '*Message: Location header not present in redirection response.*'
+        )
+        $matchingPatterns = @($errorPatterns | Where-Object -FilterScript { $ErrorRecord.Exception -like $_ })
+        if ($matchingPatterns.Count -eq 0 -and
+            (Get-M365DSCErrorStatusCode -ErrorRecord $ErrorRecord) -ne 401 -and
+            $ErrorRecord.ErrorDetails.Message -notlike '*"ErrorCode":"Forbidden"*')
+        {
+            return ([M365DSCResourceBase] $this).SkipFailedExport($ErrorRecord)
+        }
+
+        Write-M365DSCHost -Message "`r`n    $($Global:M365DSCEmojiYellowCircle) The current tenant is not registered for Intune."
+        $this.SkipExport($ErrorRecord)
+        return $true
+    }
+
+    # Returns the values of a settings object such as DeviceSettings that the resource knows, or $null if it has none.
+    # The settings object is removed from PolicySettings.
+    hidden [System.Collections.Hashtable] ConvertSettingsCatalogObject([System.Collections.Hashtable] $PolicySettings, [System.String] $PropertyName)
+    {
+        $values = [M365DSCResourceBase]::GetComplexTypeValues($PolicySettings.$PropertyName, $this.GetSchemaPropertyType($PropertyName), $false)
+        $PolicySettings.Remove($PropertyName)
+        if ($values.Count -eq 0)
+        {
+            return $null
+        }
+
+        return $values
+    }
+
+    [void] RemoveForeignSubtypeProperties([System.Object] $Node, [System.Collections.Hashtable] $AllowedByType)
+    {
+        if ($Node -is [System.Collections.IDictionary])
+        {
+            $odataType = $Node['@odata.type']
+            if ($null -ne $odataType -and $AllowedByType.ContainsKey($odataType))
+            {
+                foreach ($key in @($Node.Keys))
+                {
+                    if ($key -eq '@odata.type')
+                    {
+                        continue
+                    }
+
+                    if ($key -notin $AllowedByType.$odataType -or
+                        ($Node.$key -is [System.String] -and [System.String]::IsNullOrWhiteSpace($Node.$key)))
+                    {
+                        $Node.Remove($key)
+                    }
+                }
+            }
+
+            foreach ($value in @($Node.Values))
+            {
+                $this.RemoveForeignSubtypeProperties($value, $AllowedByType)
+            }
+        }
+        elseif ($Node -is [System.Collections.IEnumerable] -and $Node -isnot [System.String])
+        {
+            foreach ($item in $Node)
+            {
+                $this.RemoveForeignSubtypeProperties($item, $AllowedByType)
+            }
+        }
+    }
+
+    [Hashtable] GetSettingsCatalogCompareParameters()
+    {
+        return $this.GetSettingsCatalogCompareParameters(@())
+    }
+
+    # Shared comparison shim for the settings-catalog resources.
+    [Hashtable] GetSettingsCatalogCompareParameters([System.String[]] $ExcludedProperties)
+    {
+        $result = @{
+            CompareRules = @(
+                @{ Type = 'CheckAllSchemaProperties' }
+                @{ Type = 'RemoveWhen'; Properties = @('Description'); When = @{ Property = 'Description'; Equals = $null } }
+                @{ Type = 'RemoveWhen'; Properties = @('RoleScopeTagIds'); When = @{ Property = 'RoleScopeTagIds'; Equals = $null } }
+            )
+        }
+
+        if ($ExcludedProperties.Count -gt 0)
+        {
+            $result.ExcludedProperties = $ExcludedProperties
+        }
+
+        return $result
+    }
 }

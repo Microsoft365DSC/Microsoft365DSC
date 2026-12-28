@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Microsoft365DSC.Intune
 {
     /// <summary>
-    /// Process-wide cache of the tenant's Intune role scope tags, holding the display name of every
-    /// tag id and the ids behind every display name.
+    /// Process-wide cache of the Intune role scope tags of one tenant, containing the display name of
+    /// every tag id and the ids behind every display name.
     /// </summary>
     public static class RoleScopeTagCache
     {
@@ -14,6 +14,7 @@ namespace Microsoft365DSC.Intune
         private static readonly object _lock = new();
         private static bool _isPopulated;
         private static bool _isAvailable = true;
+        private static string _tenantId = string.Empty;
 
         /// <summary>Whether a load has already been attempted, successfully or not.</summary>
         public static bool IsPopulated
@@ -25,6 +26,12 @@ namespace Microsoft365DSC.Intune
         public static bool IsAvailable
         {
             get { lock (_lock) { return _isAvailable; } }
+        }
+
+        /// <summary>The tenant that the cached tags belong to. Empty when it is not known.</summary>
+        public static string TenantId
+        {
+            get { lock (_lock) { return _tenantId; } }
         }
 
         /// <summary>Number of cached tags.</summary>
@@ -40,10 +47,12 @@ namespace Microsoft365DSC.Intune
         /// <param name="tags">The role scope tags as Graph returned them.</param>
         /// <param name="idSelector">Reads the id off one tag.</param>
         /// <param name="nameSelector">Reads the display name off one tag.</param>
+        /// <param name="tenantId">The tenant that the tags belong to.</param>
         public static void Populate(
             IEnumerable<object>? tags,
             Func<object, string> idSelector,
-            Func<object, string> nameSelector)
+            Func<object, string> nameSelector,
+            string? tenantId = null)
         {
             if (idSelector is null)
             {
@@ -64,6 +73,7 @@ namespace Microsoft365DSC.Intune
 
                 _isPopulated = true;
                 _isAvailable = true;
+                _tenantId = tenantId ?? string.Empty;
 
                 if (tags is null)
                 {
@@ -101,12 +111,14 @@ namespace Microsoft365DSC.Intune
         /// Records that the tags could not be read, so the rest of the run passes values through
         /// instead of repeating a call that has already failed.
         /// </summary>
-        public static void MarkUnavailable()
+        /// <param name="tenantId">The tenant whose tags could not be read.</param>
+        public static void MarkUnavailable(string? tenantId = null)
         {
             lock (_lock)
             {
                 _isPopulated = true;
                 _isAvailable = false;
+                _tenantId = tenantId ?? string.Empty;
                 _byId.Clear();
                 _byName.Clear();
             }
@@ -157,6 +169,7 @@ namespace Microsoft365DSC.Intune
                 _byName.Clear();
                 _isPopulated = false;
                 _isAvailable = true;
+                _tenantId = string.Empty;
             }
         }
     }

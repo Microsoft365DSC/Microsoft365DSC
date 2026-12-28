@@ -44,19 +44,19 @@ class ADOSecurityPolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $AllowRequestAccessToken
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -106,7 +106,7 @@ class ADOSecurityPolicy : M365DSCResourceBase
             foreach ($policy in $this.GetPolicyDefaults().GetEnumerator())
             {
                 $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/OrganizationPolicy/Policies/Policy.$($policy.Key)?defaultValue"
-                $value = (Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri).Value
+                $value = (Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri).Value
                 if ([System.String]::IsNullOrEmpty($value))
                 {
                     $value = $policy.Value
@@ -152,7 +152,7 @@ class ADOSecurityPolicy : M365DSCResourceBase
             $body = "[{`"from`":`"`",`"op`":2,`"path`":`"/Value`",`"value`":`"$($this.$policyName.ToString().ToLower())`"}]"
             Write-Verbose -Message "Updating $policyName policy with values: $($body)"
 
-            Invoke-M365DSCAzureDevOPSWebRequest -Uri $uri -Method 'PATCH' -Body $body
+            Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri -Method 'PATCH' -Body $body -ContentType 'application/json-patch+json'
         }
     }
 
@@ -176,8 +176,8 @@ class ADOSecurityPolicy : M365DSCResourceBase
 
         try
         {
-            $devOpsProfile = Invoke-M365DSCAzureDevOPSWebRequest -Uri 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=5.1'
-            $accounts = Invoke-M365DSCAzureDevOPSWebRequest -Uri "https://app.vssps.visualstudio.com/_apis/accounts?api-version=7.1-preview.1&memberId=$($devOpsProfile.id)"
+            $devOpsProfile = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=5.1'
+            $accounts = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri "https://app.vssps.visualstudio.com/_apis/accounts?api-version=7.1-preview.1&memberId=$($devOpsProfile.id)"
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -192,10 +192,6 @@ class ADOSecurityPolicy : M365DSCResourceBase
             foreach ($account in $accounts.Value)
             {
                 $organization = $account.accountName
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
 
                 Write-M365DSCHost -Message "    |---[$i/$($accounts.Value.Count)] $organization" -DeferWrite
                 $params = @{

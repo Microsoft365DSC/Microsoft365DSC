@@ -21,19 +21,19 @@ class PlannerPlan : M365DSCResourceBase
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -68,48 +68,45 @@ class PlannerPlan : M365DSCResourceBase
 
         try
         {
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $null = $this.Connect('MicrosoftGraph')
-
-            $nullReturn = $this.GetBoundParameters()
-            $nullReturn.Ensure = 'Absent'
-
-            $UsedID = $false
-            $AllGroups = Get-MgGroup -GroupId $this.OwnerGroup -ErrorAction 'SilentlyContinue'
-            if ($null -eq $AllGroups)
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Title -ne $this.Title)
             {
-                Write-Verbose -Message "Could not get Azure AD Group {$($this.OwnerGroup)} by ID. `
-                Trying by Name."
-                [Array]$AllGroups = Get-MgGroup -Filter "displayName eq '$($this.OwnerGroup -replace "'", "''")'"
-            }
-            else
-            {
-                Write-Verbose -Message "Found group {$($this.OwnerGroup)} by ID"
-                $UsedID = $true
-            }
+                $null = $this.Connect('MicrosoftGraph')
 
-            if ($null -eq $AllGroups)
-            {
-                Write-Verbose -Message "No Azure AD Group found for {$($this.OwnerGroup)}"
-            }
-            elseif ($AllGroups.Length -gt 1)
-            {
-                Write-Verbose -Message "Multiple Groups with name {$($this.OwnerGroup)} found."
-            }
+                Confirm-M365DSCDependencies
 
-            $plan = $null
-            foreach ($group in $AllGroups)
-            {
-                try
+                $this.AddTelemetry('Get')
+
+                $nullReturn = $this.GetBoundParameters()
+                $nullReturn.Ensure = 'Absent'
+
+                $UsedID = $false
+                $AllGroups = Get-MgGroup -GroupId $this.OwnerGroup -ErrorAction 'SilentlyContinue'
+                if ($null -eq $AllGroups)
+                {
+                    Write-Verbose -Message "Could not get Azure AD Group {$($this.OwnerGroup)} by ID. `
+                    Trying by Name."
+                    [Array]$AllGroups = Get-MgGroup -Filter "displayName eq '$($this.OwnerGroup -replace "'", "''")'"
+                }
+                else
+                {
+                    Write-Verbose -Message "Found group {$($this.OwnerGroup)} by ID"
+                    $UsedID = $true
+                }
+
+                if ($null -eq $AllGroups)
+                {
+                    Write-Verbose -Message "No Azure AD Group found for {$($this.OwnerGroup)}"
+                }
+                elseif ($AllGroups.Length -gt 1)
+                {
+                    Write-Verbose -Message "Multiple Groups with name {$($this.OwnerGroup)} found."
+                }
+
+                $plan = $null
+                foreach ($group in $AllGroups)
                 {
                     Write-Verbose -Message "Scanning Group {$($group.DisplayName)} for plan {$($this.Title)}"
-                    $plan = Get-MgGroupPlannerPlan -GroupId $group.Id | Where-Object -FilterScript { $_.Title -eq $this.Title }
+                    $plan = Get-MgGroupPlannerPlan -GroupId $group.Id | Where-Object -Property Title -EQ $this.Title
                     if ($null -ne $plan)
                     {
                         Write-Verbose -Message 'Found Plan.'
@@ -124,25 +121,23 @@ class PlannerPlan : M365DSCResourceBase
                         break
                     }
                 }
-                catch
-                {
-                    $this.LogError($_, 'Error retrieving data:')
-                }
-            }
 
-            if ($null -eq $plan)
-            {
-                Write-Verbose -Message "Could not find the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
-                return $this.AsResult($nullReturn)
+                if ($null -eq $plan)
+                {
+                    Write-Verbose -Message "Could not find the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
+                    return $this.AsResult($nullReturn)
+                }
             }
             else
             {
-                Write-Verbose -Message "Found the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
-                $results = @{
-                    Title      = $this.Title
-                    OwnerGroup = $OwnerGroupValue
-                    Ensure     = 'Present'
-                }
+                $OwnerGroupValue = $this.OwnerGroup
+            }
+
+            Write-Verbose -Message "Found the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
+            $results = @{
+                Title      = $this.Title
+                OwnerGroup = $OwnerGroupValue
+                Ensure     = 'Present'
             }
             return $this.AsResult($results)
         }
@@ -248,17 +243,13 @@ class PlannerPlan : M365DSCResourceBase
                     $j = 1
                     foreach ($plan in $plans)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         $params = @{
                             Title      = $plan.Title
                             OwnerGroup = $group.Id
                         }
 
                         Write-M365DSCHost -Message "        [$j/$($plans.Length)] $($plan.Title)" -DeferWrite
+                        $this.ExportedInstance = $plan
                         $results = $this.GetForExport($params)
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `

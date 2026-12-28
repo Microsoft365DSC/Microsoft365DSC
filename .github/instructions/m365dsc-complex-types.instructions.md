@@ -332,14 +332,14 @@ $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetRe
 - Pass the returned names to `-NoEscape`. Without it, the export escapes the converted text and corrupts the output.
 - A single complex property without content is removed from `$Results`.
 - An empty list stays in the export, for example `UnallowedApp = @()`.
-- Use `ConvertComplexProperties($Results, @('KeyCredentials'))` to leave out the listed properties when they are empty. Use it only for secrets and for lists that `Set()` cannot clear.
+- Use `ConvertComplexProperties($Results, @('KeyCredentials'))` to leave out the listed properties when they are empty. Use it only for secrets and for lists that `Set()` cannot clear. A resource without its own `Export()` returns these names from `GetOmittedEmptyProperties()`.
 - Existing resources that call `Get-M365DSCDRGComplexTypeToString` with a `$complexMapping` array keep working. Do not use that pattern in new resources.
 
 ## ID-to-DisplayName Resolution
 
 Resources should use display names in DSC configuration for readability. Resolve IDs from the API to display names in `Get()`, and resolve display names back to IDs in `Set()`.
 
-**Helper functions (from `M365DSCUtil.psm1`):**
+**Helper functions (from `M365DSCPrincipalUtil.psm1`):**
 
 - `Get-M365DSCGroupDisplayNameById` — Resolves a group ID to its display name.
 - `Get-M365DSCGroupIdByDisplayName` — Resolves a group display name to its ID.

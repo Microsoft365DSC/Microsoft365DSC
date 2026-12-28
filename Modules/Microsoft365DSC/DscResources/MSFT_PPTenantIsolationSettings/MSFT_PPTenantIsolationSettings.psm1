@@ -25,23 +25,23 @@ class PPTenantIsolationSettings : M365DSCResourceBase
     [MSFT_PPTenantRule[]] $RulesToExclude
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Power Platform Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -57,7 +57,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $ManagedIdentity
 
     [DscProperty()]
-    [System.ComponentModel.Description('Access tokens used for authentication in scenarios requiring multiple tokens.')]
+    [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
     PPTenantIsolationSettings() : base()
@@ -67,7 +67,6 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
     [PPTenantIsolationSettings] Get()
     {
-        $RequestBody = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [PPTenantIsolationSettings]::new()
@@ -104,7 +103,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/PowerPlatform.Governance/v1/tenants/$($graphTenantId)/tenantIsolationPolicy?api-version=2016-11-01"
-            $tenantIsolationPolicy = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET' -Body $RequestBody
+            $tenantIsolationPolicy = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'GET'
 
             [Array]$allowedTenants = $tenantIsolationPolicy.properties.allowedTenants | ForEach-Object {
                 $directions = $_.direction
@@ -183,7 +182,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
         $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
             "/providers/PowerPlatform.Governance/v1/tenants/$($tenantinfo)/tenantIsolationPolicy"
-        $currentPolicy = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$($uri)?api-version=2016-11-01" -Method 'GET'
+        $currentPolicy = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri "$($uri)?api-version=2016-11-01" -Method 'GET'
 
         $tenantIsolationPolicy = @{
             properties = @{
@@ -254,7 +253,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
             $tenantIsolationPolicy.Properties.allowedTenants = $newRules
         }
         Write-Verbose -Message "Updating with payload:`r`n$(ConvertTo-Json $tenantIsolationPolicy -Depth 20)"
-        Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$($uri)?api-version=2020-06-01" -Method 'PUT' -Body $tenantIsolationPolicy
+        Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri "$($uri)?api-version=2020-06-01" -Method 'PUT' -Body $tenantIsolationPolicy
     }
 
     [bool] Test()
@@ -263,63 +262,9 @@ class PPTenantIsolationSettings : M365DSCResourceBase
     }
 
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $ConnectionMode = $this.Connect('PowerPlatformREST')
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $dscContent = [System.Text.StringBuilder]::new()
-
-            $Params = @{
-                IsSingleInstance = 'Yes'
-            }
-
-            $Results = $this.GetForExport($Params)
-
-            if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
-            {
-                $complexProperties = $this.ConvertComplexProperties($Results)
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-
-                [void]$dscContent.Append($currentDSCBlock)
-
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiRedX -CommitWrite
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'PowerPlatformREST'
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

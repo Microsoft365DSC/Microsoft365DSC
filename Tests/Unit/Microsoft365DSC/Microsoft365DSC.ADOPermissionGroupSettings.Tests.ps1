@@ -35,7 +35,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return "Credentials"
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -ParameterFilter { $Uri -like "*groups*" } -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like "*groups*" } -MockWith {
                 return @{
                     value = @(
                         @{
@@ -46,7 +46,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -ParameterFilter { $Uri -like "*identities*" } -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like "*identities*" } -MockWith {
                 return @{
                     value = @{
                         id = "FakeStringValue"
@@ -56,7 +56,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -ParameterFilter { $Uri -like "*securitynamespaces*" } -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like "*securitynamespaces*" } -MockWith {
                 return @{
                     value = @{
                         namespaceId = "5a27515b-ccd7-42c9-84f1-54c998f03866"
@@ -80,7 +80,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -ParameterFilter { $Uri -like "*accesscontrollists*" } -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like "*accesscontrollists*" } -MockWith {
                 return @{
                     value = @(
                         @{
@@ -97,14 +97,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -ParameterFilter { $Uri -like "*profiles/me*" } -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like "*profiles/me*" } -MockWith {
                 return @{
                     id = "FakeStringValue"
                     displayName = "My Test Group"
                 }
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -ParameterFilter { $Uri -like "*&memberId=FakeStringValue*" } -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like "*&memberId=FakeStringValue*" } -MockWith {
                 return @{
                     value = @(
                         @{
@@ -114,7 +114,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Invoke-M365DSCAzureDevOPSWebRequest -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
             }
 
             # Mock Write-M365DSCHost to hide output during the tests

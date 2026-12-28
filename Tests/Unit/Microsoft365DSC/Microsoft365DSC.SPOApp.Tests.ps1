@@ -167,6 +167,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SPOApp' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+
+                $secretParams = @{
+                    ApplicationId     = 'app-id'
+                    TenantId          = 'contoso.onmicrosoft.com'
+                    ApplicationSecret = $Credential
+                }
+                Invoke-M365DSCResourceMethod -ResourceName 'SPOApp' -MethodName 'Export' -Parameters $secretParams | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-AllSPOPackages -Exactly 1 -ParameterFilter { $null -ne $ApplicationSecret -and $ApplicationId -eq 'app-id' }
+            }
+
+            It 'Shouldn''t return anything without an app catalog' {
+                Mock -CommandName Get-PnPTenantAppCatalogUrl -MockWith { return $null }
+                Invoke-M365DSCResourceMethod -ResourceName 'SPOApp' -MethodName 'Export' -Parameters $testParams | Should -BeNullOrEmpty
             }
         }
     }

@@ -43,7 +43,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PSSession -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Start-Sleep -MockWith {
             }
 
             Mock -CommandName New-AppRetentionCompliancePolicy -MockWith {
@@ -78,14 +78,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {
                 return @{}
             }
 
-            Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+            Mock -ModuleName '_Shared' -CommandName Get-M365DSCExportContentForResource -MockWith {
                 return "SCAppRetentionCompliancePolicy 'TestInstance' {}`r`n"
             }
 
@@ -322,7 +319,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should wait and retry the update from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCAppRetentionCompliancePolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Set-AppRetentionCompliancePolicy' -Exactly 2
-                Should -Invoke -CommandName 'Start-Sleep' -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName 'Start-Sleep' -Exactly 1
             }
         }
 

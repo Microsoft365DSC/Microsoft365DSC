@@ -41,19 +41,19 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
     [System.String] $SubscriptionId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -101,6 +101,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
 
                 $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings?api-version=2017-04-01-preview" `
                     -Method Get
+                Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the diagnostic settings of custom security attributes' -AllowNotFound
                 $instances = (ConvertFrom-Json $response.Content).value
                 $instance = $instances | Where-Object -FilterScript { $_.name -eq $this.Name }
             }
@@ -187,11 +188,11 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
         }
         if (-not [System.String]::IsNullOrEmpty($this.ServiceBusRuleId))
         {
-            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
+            $instanceParams.properties.Add('serviceBusRuleId', $this.ServiceBusRuleId)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubName))
         {
-            $instanceParams.properties.Add('workspaceId', $this.WorkspaceId)
+            $instanceParams.properties.Add('eventHubName', $this.EventHubName)
         }
         if (-not [System.String]::IsNullOrEmpty($this.EventHubAuthorizationRuleId))
         {
@@ -248,6 +249,7 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
         {
             $response = Invoke-AzRestMethod -Uri "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/microsoft.AadCustomSecurityAttributesDiagnosticSettings/diagnosticsettings?api-version=2017-04-01-preview" `
                 -Method Get
+            Assert-M365DSCAzureResponse -Response $response -Operation 'Reading the diagnostic settings of custom security attributes'
             [array] $exportedInstances = (ConvertFrom-Json $response.Content).value
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -261,11 +263,6 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($config.Name)" -DeferWrite
                 $params = @{
                     Name           = $config.Name

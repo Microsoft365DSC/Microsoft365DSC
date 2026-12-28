@@ -50,7 +50,7 @@ namespace Microsoft365DSC.Converter
                 return ComplexObjectConverter.ToHashtable(obj);
 
             // Complex values that are neither dictionaries nor CIM instances: a PowerShell class
-            // instance (what a class-based resource holds in a complex property) or a Graph SDK
+            // instance (what a class-based resource has in a complex property) or a Graph SDK
             // model. Both decompose by reflection. The test is deliberately narrow rather than
             // "any object with properties", so Uri, Version, PSCredential and the like keep their
             // leaf behaviour.

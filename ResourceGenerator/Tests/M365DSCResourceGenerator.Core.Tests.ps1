@@ -167,7 +167,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $models.Name | Should -Contain 'ApplicationSecret'
             $models.Name | Should -Contain 'AccessTokens'
             ($models | Where-Object { $_.Name -eq 'Credential' }).Description |
-                Should -Be 'Credentials for the Microsoft Graph delegated permissions.'
+                Should -Be 'Credentials of the account to authenticate with.'
         }
 
         It 'omits ApplicationSecret for <_>' -ForEach @('ExchangeOnline', 'MicrosoftPlaces') {

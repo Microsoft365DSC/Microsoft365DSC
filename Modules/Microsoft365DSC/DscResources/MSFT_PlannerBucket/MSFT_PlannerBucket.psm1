@@ -25,19 +25,19 @@ class PlannerBucket : M365DSCResourceBase
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -71,37 +71,41 @@ class PlannerBucket : M365DSCResourceBase
 
         try
         {
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $null = $this.Connect('MicrosoftGraph')
-
-            $nullReturn = $this.GetBoundParameters()
-            $nullReturn.Ensure = 'Absent'
-
-            if (-not [System.String]::IsNullOrEmpty($this.Id))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
             {
-                [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Id -eq $this.Id }
+                $null = $this.Connect('MicrosoftGraph')
+
+                Confirm-M365DSCDependencies
+
+                $this.AddTelemetry('Get')
+
+                $nullReturn = $this.GetBoundParameters()
+                $nullReturn.Ensure = 'Absent'
+
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
+                {
+                    [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Id -eq $this.Id }
+                }
+                else
+                {
+                    [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Name -eq $this.Name }
+
+                    if ($bucket.Length -gt 1)
+                    {
+                        throw ("Multiple Buckets with Name {$($this.Name)} were found for Plan with ID {$($this.PlanID)}." + `
+                                ' Please use the Id property to identify the exact bucket.')
+                    }
+                }
+
+                if ($null -eq $bucket)
+                {
+                    Write-Verbose -Message "Could not find the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
+                    return $this.AsResult($nullReturn)
+                }
             }
             else
             {
-                [Array]$bucket = Get-MgPlannerPlanBucket -PlannerPlanId $this.PlanId | Where-Object -FilterScript { $_.Name -eq $this.Name }
-
-                if ($bucket.Length -gt 1)
-                {
-                    throw ("Multiple Buckets with Name {$($this.Name)} were found for Plan with ID {$($this.PlanID)}." + `
-                            ' Please use the Id property to identify the exact bucket.')
-                }
-            }
-
-            if ($null -eq $bucket)
-            {
-                Write-Verbose -Message "Could not find the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
-                return $this.AsResult($nullReturn)
+                [Array]$bucket = $this.ExportedInstance
             }
 
             Write-Verbose -Message "Found the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
@@ -199,17 +203,13 @@ class PlannerBucket : M365DSCResourceBase
                         $k = 1
                         foreach ($bucket in $buckets)
                         {
-                            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                            {
-                                $Global:M365DSCExportResourceInstancesCount++
-                            }
-
                             Write-M365DSCHost -Message "            |---[$k/$($buckets.Length)] $($bucket.Name)" -DeferWrite
                             $params = @{
                                 Name   = $bucket.Name
                                 PlanId = $plan.Id
                                 Id     = $bucket.Id
                             }
+                            $this.ExportedInstance = $bucket
                             $results = $this.GetForExport($params)
                             $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                                 -ConnectionMode $ConnectionMode `

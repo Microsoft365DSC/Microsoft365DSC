@@ -75,9 +75,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PnPTenantCdnOrigin -MockWith {
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
-            }
-
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
             }

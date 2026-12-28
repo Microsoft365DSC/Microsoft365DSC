@@ -21,19 +21,19 @@ class SHSpaceUser : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -81,7 +81,7 @@ class SHSpaceUser : M365DSCResourceBase
 
             Write-Verbose -Message "Retrieving space by name {$($this.SpaceName)}"
             $spacesUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces'
-            $response = Invoke-M365DSCServicesHubWebRequest -Uri $spacesUri -Method GET
+            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $spacesUri -Method GET
             $space = $response.value | Where-Object -FilterScript { $_.name -eq $this.SpaceName }
 
             if ($space.Length -gt 1)
@@ -94,7 +94,7 @@ class SHSpaceUser : M365DSCResourceBase
             }
 
             $usersUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/users'
-            $response = Invoke-M365DSCServicesHubWebRequest -Uri $usersUri -Method GET
+            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $usersUri -Method GET
             $instance = $response.value | Where-Object -FilterScript { $_.email -eq $this.Email }
 
             if ($instance.Length -gt 1)
@@ -142,13 +142,13 @@ class SHSpaceUser : M365DSCResourceBase
 
         Write-Verbose -Message "Retrieving space by name {$($this.SpaceName)}"
         $spacesUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces'
-        $response = Invoke-M365DSCServicesHubWebRequest -Uri $spacesUri -Method GET
+        $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $spacesUri -Method GET
         $space = $response.value | Where-Object -FilterScript { $_.name -eq $this.SpaceName }
 
         if ($currentInstance.Ensure -eq 'Present')
         {
             $usersUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/users'
-            $response = Invoke-M365DSCServicesHubWebRequest -Uri $usersUri -Method GET
+            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $usersUri -Method GET
             $user = $response.value | Where-Object -FilterScript { $_.email -eq $this.Email }
         }
 
@@ -163,7 +163,7 @@ class SHSpaceUser : M365DSCResourceBase
 
             $uri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/users'
             Write-Verbose -Message "POST request to {$uri}:`r`n$(ConvertTo-Json $body -Depth 5)"
-            Invoke-M365DSCServicesHubWebRequest -Uri $uri `
+            Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $uri `
                 -Method POST `
                 -Body $body
         }
@@ -178,7 +178,7 @@ class SHSpaceUser : M365DSCResourceBase
 
             $uri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/users/' + $user.id
             Write-Verbose -Message "PATCH request to {$uri}:`r`n$(ConvertTo-Json $body -Depth 5)"
-            Invoke-M365DSCServicesHubWebRequest -Uri $uri `
+            Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $uri `
                 -Method PATCH `
                 -Body $body
         }
@@ -187,7 +187,7 @@ class SHSpaceUser : M365DSCResourceBase
         {
             Write-Verbose -Message "Removing the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
             $uri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/users/' + $user.id
-            Invoke-M365DSCServicesHubWebRequest -Uri $uri `
+            Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $uri `
                 -Method DELETE
         }
     }
@@ -213,7 +213,7 @@ class SHSpaceUser : M365DSCResourceBase
         try
         {
             $spacesUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces'
-            $response = Invoke-M365DSCServicesHubWebRequest -Uri $spacesUri -Method GET
+            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $spacesUri -Method GET
             $spaces = $response.value
 
             $dscContent = [System.Text.StringBuilder]::new()
@@ -232,7 +232,7 @@ class SHSpaceUser : M365DSCResourceBase
                 Write-M365DSCHost -Message "    |---[$j/$($spaces.Count)] $($space.name)" -DeferWrite
 
                 $usersUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/users'
-                $response = Invoke-M365DSCServicesHubWebRequest -Uri $usersUri -Method GET
+                $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $usersUri -Method GET
                 $users = $response.value
 
                 if ($users.Length -eq 0)
@@ -247,11 +247,6 @@ class SHSpaceUser : M365DSCResourceBase
                 $i = 1
                 foreach ($user in $users)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$i/$($users.Count)] $($user.email)" -DeferWrite
                     $params = @{
                         SpaceName = $space.name

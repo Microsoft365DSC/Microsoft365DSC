@@ -17,23 +17,23 @@ class SPOUserProfileProperty : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Global Admin.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Name of the Azure Active Directory tenant used for authentication. Format contoso.onmicrosoft.com')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -91,7 +91,6 @@ class SPOUserProfileProperty : M365DSCResourceBase
             $currentProperties.Remove('DirectReports') | Out-Null
             $currentProperties.Remove('DisplayName') | Out-Null
             $currentProperties.Remove('Email') | Out-Null
-            $currentProperties.Remove('DirectReports') | Out-Null
             $currentProperties.Remove('ExtendedManagers') | Out-Null
             $currentProperties.Remove('ExtendedReports') | Out-Null
             $currentProperties.Remove('IsFollowed') | Out-Null
@@ -144,10 +143,21 @@ class SPOUserProfileProperty : M365DSCResourceBase
         $this.AddTelemetry('Set')
 
         $currentProperties = $this.Get().ToHashtable()
+        $currentPropertyMap = @{}
+        if ($null -ne $currentProperties.Properties)
+        {
+            foreach ($currentProperty in $currentProperties.Properties)
+            {
+                if (-not [System.String]::IsNullOrEmpty($currentProperty.Key))
+                {
+                    $currentPropertyMap[$currentProperty.Key] = $currentProperty.Value
+                }
+            }
+        }
 
         foreach ($property in $this.Properties)
         {
-            if ($currentProperties.Properties[$property.Key] -ne $property.Value)
+            if (-not $currentPropertyMap.ContainsKey($property.Key) -or $currentPropertyMap[$property.Key] -ne $property.Value)
             {
                 Write-Verbose -Message "Setting Profile Property {$($property.Key)} as {$($property.Value)}"
                 try
@@ -203,11 +213,6 @@ class SPOUserProfileProperty : M365DSCResourceBase
                 {
                     if ($Results.Properties)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         $complexProperties = $this.ConvertComplexProperties($Results)
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `

@@ -221,7 +221,7 @@ function Get-M365DSCGenericCmdletInfo
         }
     }
 
-    # Whether Export() can pass the -Filters entry the reverse engine collected. Also decides
+    # Whether GetExportInstances() can pass the -Filters entry the reverse engine collected. Also decides
     # whether the class declares the export-only $Filter property that the engine probes for.
     $getCommand = Get-Command -Name "Get-$CmdLetNoun" -ErrorAction SilentlyContinue
     $result.FilterParameterName = $null

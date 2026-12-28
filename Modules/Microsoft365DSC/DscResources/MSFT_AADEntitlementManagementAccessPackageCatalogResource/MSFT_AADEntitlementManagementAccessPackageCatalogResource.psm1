@@ -57,23 +57,23 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -131,9 +131,12 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                     $CatalogIdValue = $catalogInstance.DisplayName
                 }
 
-                $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                    -AccessPackageCatalogId $resolvedCatalogId `
-                    -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                if ([System.Guid]::TryParse($this.Id, [ref][System.Guid]::Empty))
+                {
+                    $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
+                        -AccessPackageCatalogId $resolvedCatalogId `
+                        -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                }
 
                 if ($null -eq $getValue)
                 {
@@ -258,10 +261,14 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                 -not [System.Guid]::TryParse($this.OriginId, [ref][System.Guid]::Empty))
         {
             Write-Verbose -Message "The Group reference was provided by name {$($this.OriginId)}. Retrieving associated id."
-            $groupInfo = Get-MgGroup -Filter "DisplayName eq '$($this.OriginId -replace "'", "''")'" -All
-            if ($null -ne $groupInfo)
+            $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.OriginId
+            if ($null -ne $groupId)
             {
-                $resource.OriginId = $groupInfo.Id
+                $resource.OriginId = $groupId
+            }
+            elseif ($this.Ensure -eq 'Present')
+            {
+                throw "Could not find a group with display name {$($this.OriginId)}."
             }
         }
         if ($this.OriginSystem -eq 'AadApplication' -and `
@@ -272,6 +279,10 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             if ($null -ne $appInfo)
             {
                 $resource.OriginId = $appInfo.Id
+            }
+            elseif ($this.Ensure -eq 'Present')
+            {
+                throw "Could not find an application with display name {$($this.OriginId)}."
             }
         }
 
@@ -402,7 +413,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
             {
                 Write-M365DSCHost -Message "    |---[$i/$($catalogs.Count)] $($catalog.displayName)" -DeferWrite
 
-                [array]$resources = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -AccessPackageCatalogId $catalog.Id -ErrorAction Stop
+                [array]$resources = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource -AccessPackageCatalogId $catalog.Id -All -ErrorAction Stop
 
                 $j = 1
 
@@ -417,11 +428,6 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
                 foreach ($resource in $resources)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$j/$($resources.Count)] $($resource.DisplayName)" -DeferWrite
 
                     $params = @{

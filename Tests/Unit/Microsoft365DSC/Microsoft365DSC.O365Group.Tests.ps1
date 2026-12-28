@@ -65,7 +65,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = $UserId.Split('@')[0]
                     }
@@ -136,7 +136,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                 return @{
                     Id = '12345-12345-12345-12345-12345'
                 }
@@ -198,7 +198,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                 }
 
-                Mock -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = '12345-12345-12345-12345-12345'
                     }
@@ -300,7 +300,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                     return @{
                         Id = '12345-12345-12345-12345-12345'
                     }

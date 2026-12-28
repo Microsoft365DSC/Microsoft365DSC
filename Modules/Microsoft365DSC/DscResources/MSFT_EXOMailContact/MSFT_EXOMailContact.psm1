@@ -288,19 +288,19 @@ class EXOMailContact : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -387,7 +387,7 @@ class EXOMailContact : M365DSCResourceBase
             {
                 if (-not $mailTipTranslation.StartsWith('default:'))
                 {
-                    $mailTipTranslationsValue += [EXOMailContact]::RemoveMailTipHtml($mailTipTranslation)
+                    $mailTipTranslationsValue += Remove-M365DSCMailTipHtml -Value $mailTipTranslation
                 }
             }
 
@@ -407,7 +407,7 @@ class EXOMailContact : M365DSCResourceBase
                 OrganizationalUnit                     = $contact.OrganizationalUnit
                 SendModerationNotifications            = $contact.SendModerationNotifications
                 UsePreferMessageFormat                 = $contact.UsePreferMessageFormat
-                AcceptMessagesOnlyFromSendersOrMembers = $this.GetRecipientAddresses($contact.AcceptMessagesOnlyFromSendersOrMembers)
+                AcceptMessagesOnlyFromSendersOrMembers = Get-M365DSCRecipientAddress -Identity $contact.AcceptMessagesOnlyFromSendersOrMembers -Cache $this.ResourceCache['RecipientAddresses']
                 AssistantName                          = $contactDetails.AssistantName
                 City                                   = $contactDetails.City
                 Company                                = $contactDetails.Company
@@ -415,12 +415,12 @@ class EXOMailContact : M365DSCResourceBase
                 Department                             = $contactDetails.Department
                 Fax                                    = $contactDetails.Fax
                 GeoCoordinates                         = $contactDetails.GeoCoordinates
-                GrantSendOnBehalfTo                    = $this.GetRecipientAddresses($contact.GrantSendOnBehalfTo)
+                GrantSendOnBehalfTo                    = Get-M365DSCRecipientAddress -Identity $contact.GrantSendOnBehalfTo -Cache $this.ResourceCache['RecipientAddresses']
                 HiddenFromAddressListsEnabled          = $contact.HiddenFromAddressListsEnabled
                 HomePhone                              = $contactDetails.HomePhone
-                MailTip                                = [EXOMailContact]::RemoveMailTipHtml($contact.MailTip)
+                MailTip                                = Remove-M365DSCMailTipHtml -Value $contact.MailTip
                 MailTipTranslations                    = $mailTipTranslationsValue
-                Manager                                = [System.String]$this.GetRecipientAddresses($contactDetails.Manager)
+                Manager                                = [System.String](Get-M365DSCRecipientAddress -Identity $contactDetails.Manager -Cache $this.ResourceCache['RecipientAddresses'])
                 MobilePhone                            = $contactDetails.MobilePhone
                 Notes                                  = $contactDetails.Notes
                 Office                                 = $contactDetails.Office
@@ -597,11 +597,6 @@ class EXOMailContact : M365DSCResourceBase
 
             foreach ($contact in $contactList)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($contactList.Count)] $($contact.Name)" -DeferWrite
                 $params = @{
                     Name                 = $contact.Name
@@ -655,30 +650,5 @@ class EXOMailContact : M365DSCResourceBase
         }
 
         return $contactParameters
-    }
-
-    hidden [System.String[]] GetRecipientAddresses([System.String[]] $Identities)
-    {
-        $addresses = @()
-        foreach ($identity in $Identities)
-        {
-            if (-not $this.ResourceCache['RecipientAddresses'].ContainsKey($identity))
-            {
-                $this.ResourceCache['RecipientAddresses'][$identity] = (Get-Recipient -Identity $identity).PrimarySmtpAddress
-            }
-            $addresses += $this.ResourceCache['RecipientAddresses'][$identity]
-        }
-
-        return $addresses
-    }
-
-    hidden static [System.String] RemoveMailTipHtml([System.String] $Value)
-    {
-        if ([System.String]::IsNullOrEmpty($Value))
-        {
-            return $Value
-        }
-
-        return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
     }
 }

@@ -179,19 +179,19 @@ class AADApplication : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials for the Microsoft Graph delegated permissions.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
@@ -199,7 +199,7 @@ class AADApplication : M365DSCResourceBase
     [MSFT_AADApplicationPermission[]] $RequiredResourceAccess
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -491,45 +491,43 @@ class AADApplication : M365DSCResourceBase
 
             #region OnPremisesPublishing & TokenLifetimePolicies
             $onPremisesPublishingValue = [ordered]@{}
-            $oppInfo = $null
-
-            try
+            $batchRequests = @(
+                @{
+                    id     = 'onPremisesPublishing'
+                    method = 'GET'
+                    url    = "/applications/$($AADApp.Id)/onPremisesPublishing"
+                }
+                @{
+                    id     = 'tokenLifetimePolicies'
+                    method = 'GET'
+                    url    = "/applications/$($AADApp.Id)/tokenLifetimePolicies"
+                }
+            )
+            $batchResponses = $null
+            $navigationCache = $this.ResourceCache['NavigationCache']
+            if ($null -ne $navigationCache -and $navigationCache.ContainsKey([System.String]$AADApp.Id))
             {
-                $batchRequests = @(
-                    @{
-                        id     = 'onPremisesPublishing'
-                        method = 'GET'
-                        url    = "/applications/$($AADApp.Id)/onPremisesPublishing"
-                    }
-                    @{
-                        id     = 'tokenLifetimePolicies'
-                        method = 'GET'
-                        url    = "/applications/$($AADApp.Id)/tokenLifetimePolicies"
-                    }
-                )
-                $batchResponses = $null
-                $navigationCache = $this.ResourceCache['NavigationCache']
-                if ($null -ne $navigationCache -and $navigationCache.ContainsKey([System.String]$AADApp.Id))
-                {
-                    $batchResponses = $navigationCache[[System.String]$AADApp.Id]
-                }
-                if ($null -eq $batchResponses)
-                {
-                    $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-                }
+                $batchResponses = $navigationCache[[System.String]$AADApp.Id]
+            }
+            if ($null -eq $batchResponses)
+            {
+                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheckForUrl '*/onPremisesPublishing'
+            }
 
-                $oppInfo = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'onPremisesPublishing' }).body.value
-                $lifetimePolicy = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'tokenLifetimePolicies' }).body.value | Select-Object -First 1
+            $oppInfo = ($batchResponses | Where-Object -Property id -EQ 'onPremisesPublishing').body.value
+            $lifetimePolicy = ($batchResponses | Where-Object -Property id -EQ 'tokenLifetimePolicies').body.value | Select-Object -First 1
 
-                if (-not [System.String]::IsNullOrEmpty($AADApp.Info.LogoUrl))
+            if (-not [System.String]::IsNullOrEmpty($AADApp.Info.LogoUrl))
+            {
+                try
                 {
                     $logoResponse = Invoke-WebRequest -Uri $AADApp.Info.LogoUrl -Method Get -UseBasicParsing -TimeoutSec 10 -ErrorAction SilentlyContinue
                     $logoResponse = [System.Convert]::ToBase64String($logoResponse.Content)
                 }
-            }
-            catch
-            {
-                Write-Verbose -Message "On-premises publishing is not enabled for App {$($AADApp.DisplayName)}"
+                catch
+                {
+                    Write-Verbose -Message "Could not read the logo of App {$($AADApp.DisplayName)}"
+                }
             }
 
             if ($null -ne $oppInfo)
@@ -1152,7 +1150,11 @@ class AADApplication : M365DSCResourceBase
                     {
                         if ($diff.InputObject.Contains('@'))
                         {
-                            $ownerObjectId = $(Get-MgUser -UserId $diff.InputObject -ErrorAction Stop).Id
+                            $ownerObjectId = Get-M365DSCUserIdByPrincipalName -UserPrincipalName $diff.InputObject
+                            if ($null -eq $ownerObjectId)
+                            {
+                                continue
+                            }
                         }
                         else
                         {
@@ -1261,6 +1263,22 @@ class AADApplication : M365DSCResourceBase
             # Even if the property is named ApplicationId, we need to pass in the ObjectId
             Update-MgBetaApplication -ApplicationId ($currentAADApp.ObjectId) `
                 -RequiredResourceAccess $allRequiredAccess | Out-Null
+
+            $permissionsWithOtherConsent = @()
+            foreach ($permission in $this.RequiredResourceAccess)
+            {
+                $currentPermission = $currentAADApp.RequiredResourceAccess | Where-Object -FilterScript {
+                    $_.SourceAPI -eq $permission.SourceAPI -and $_.Type -eq $permission.Type -and $_.Name -eq $permission.Name
+                }
+                if ($null -ne $permission.AdminConsentGranted -and $permission.AdminConsentGranted -ne [System.Boolean]$currentPermission.AdminConsentGranted)
+                {
+                    $permissionsWithOtherConsent += "$($permission.SourceAPI)/$($permission.Name)"
+                }
+            }
+            if ($permissionsWithOtherConsent.Count -gt 0)
+            {
+                Write-Warning -Message "The admin consent of the application {$($this.DisplayName)} differs for the permissions {$($permissionsWithOtherConsent -join ', ')}. This resource cannot change it, an administrator must grant or revoke the consent."
+            }
         }
 
         if ($this.GetBoundParameters().ContainsKey('AuthenticationBehaviors'))
@@ -1399,7 +1417,7 @@ class AADApplication : M365DSCResourceBase
                 $policyToAdd = $null
             }
 
-            $allTokenLifetimePolicies = Get-MgBetaPolicyTokenLifetimePolicy
+            $allTokenLifetimePolicies = Get-MgBetaPolicyTokenLifetimePolicy -All
             if ($null -ne $policyToRemove)
             {
                 Write-Verbose -Message "Removing Token Lifetime Policy with DisplayName [$policyToRemove] from Application [$($currentAADApp.DisplayName)]"
@@ -1461,11 +1479,6 @@ class AADApplication : M365DSCResourceBase
                 }
                 $windowIndex++
 
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($AADApp.DisplayName)" -DeferWrite
                 $Params = @{
                     AppId       = $AADApp.AppId
@@ -1526,7 +1539,7 @@ class AADApplication : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            ExcludedProperties = @('AppId', 'ObjectId', 'ApplicationTemplateId', 'AdminConsentGranted', 'PasswordCredentials')
+            ExcludedProperties = @('AppId', 'ObjectId', 'ApplicationTemplateId', 'PasswordCredentials')
             CompareRules       = @(
                 @{ Type = 'IgnoreNested'; Paths = @('KeyCredentials[].StartDateTime', 'KeyCredentials[].EndDateTime', 'KeyCredentials[].KeyId', 'KeyCredentials[].Key') }
             )
@@ -1596,11 +1609,14 @@ class AADApplication : M365DSCResourceBase
         {
             $instance = $Instances[$index]
             $applicationKey = [System.String]$instance.Id
-            $requests.Add(@{
-                    id     = "$applicationKey|onPremisesPublishing"
-                    method = 'GET'
-                    url    = "/applications/$applicationKey/onPremisesPublishing"
-                })
+            if (-not $this.ResourceCache['IsPublishingRefused'])
+            {
+                $requests.Add(@{
+                        id     = "$applicationKey|onPremisesPublishing"
+                        method = 'GET'
+                        url    = "/applications/$applicationKey/onPremisesPublishing"
+                    })
+            }
             $requests.Add(@{
                     id     = "$applicationKey|tokenLifetimePolicies"
                     method = 'GET'
@@ -1632,7 +1648,7 @@ class AADApplication : M365DSCResourceBase
         $responses = $null
         try
         {
-            $responses = Invoke-M365DSCGraphBatchRequest -Requests $requests.ToArray()
+            $responses = Invoke-M365DSCGraphBatchRequest -Requests $requests.ToArray() -SkipErrorCheck
         }
         catch
         {
@@ -1640,16 +1656,29 @@ class AADApplication : M365DSCResourceBase
             return
         }
 
-        $cache = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
+        $responsesById = @{}
         foreach ($response in $responses)
         {
-            $responseId = [System.String]$response.id
-            $separator = $responseId.LastIndexOf('|')
-            if ($separator -lt 0)
+            $responsesById[[System.String]$response.id] = $response
+        }
+
+        $cache = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
+        $failedApplicationKeys = @()
+        foreach ($request in $requests)
+        {
+            $applicationKey, $propertyName = $request.id.Split('|')
+            $response = $responsesById[$request.id]
+            $isPublishingRefused = $propertyName -eq 'onPremisesPublishing' -and $response.status -eq 403
+            if ($isPublishingRefused -and -not $this.ResourceCache['IsPublishingRefused'])
             {
-                continue
+                Write-Warning -Message "The OnPremisesPublishing settings of the applications are not exported. $($response.body.error.message)"
+                $this.ResourceCache['IsPublishingRefused'] = $true
             }
-            $applicationKey = $responseId.Substring(0, $separator)
+            if ($null -eq $response -or ($response.status -ge 400 -and $response.status -ne 404 -and -not $isPublishingRefused))
+            {
+                $failedApplicationKeys += $applicationKey
+            }
+
             $entry = $null
             if (-not $cache.TryGetValue($applicationKey, [ref] $entry))
             {
@@ -1657,10 +1686,16 @@ class AADApplication : M365DSCResourceBase
                 $cache[$applicationKey] = $entry
             }
             $entry.Add(@{
-                    id     = $responseId.Substring($separator + 1)
+                    id     = $propertyName
                     status = $response.status
                     body   = $response.body
                 })
+        }
+
+        # Get() reads these applications again and reports the error
+        foreach ($applicationKey in $failedApplicationKeys)
+        {
+            $null = $cache.Remove($applicationKey)
         }
         $this.ResourceCache['NavigationCache'] = $cache
     }
@@ -1698,10 +1733,12 @@ class AADApplication : M365DSCResourceBase
 
         if ($null -eq $this.ResourceCache['SourceApiNames'])
         {
+            $this.ResourceCache['SourceApiIds'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
             $this.ResourceCache['SourceApiNames'] = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
             $this.ResourceCache['SourceApiScopes'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
             $this.ResourceCache['SourceApiRoles'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
         }
+        $apiIds = $this.ResourceCache['SourceApiIds']
         $apiNames = $this.ResourceCache['SourceApiNames']
         $apiScopes = $this.ResourceCache['SourceApiScopes']
         $apiRoles = $this.ResourceCache['SourceApiRoles']
@@ -1737,7 +1774,7 @@ class AADApplication : M365DSCResourceBase
                 $batchRequests.Add(@{
                         id     = "SourceAPI|$sourceApiKey"
                         method = 'GET'
-                        url    = "/servicePrincipals?`$filter=appId eq '$sourceApiKey'&`$select=displayName,appRoles,publishedPermissionScopes"
+                        url    = "/servicePrincipals?`$filter=appId eq '$sourceApiKey'&`$select=id,displayName,appRoles,publishedPermissionScopes"
                     })
             }
 
@@ -1746,12 +1783,12 @@ class AADApplication : M365DSCResourceBase
                 $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests.ToArray()
                 if (-not $resolvedOwnServicePrincipal)
                 {
-                    $appServicePrincipal = ($batchResponses | Where-Object -FilterScript { $_.id -eq 'AppServicePrincipal' }).body.value
+                    $appServicePrincipal = ($batchResponses | Where-Object -Property id -EQ 'AppServicePrincipal').body.value | Select-Object -First 1
                 }
 
                 foreach ($pendingApiId in $pendingApiIds)
                 {
-                    $sourceApi = ($batchResponses | Where-Object -FilterScript { $_.id -eq "SourceAPI|$pendingApiId" }).body.value
+                    $sourceApi = ($batchResponses | Where-Object -Property id -EQ "SourceAPI|$pendingApiId").body.value
                     if ([System.String]::IsNullOrEmpty($sourceApi))
                     {
                         Write-Warning -Message "Could not find the Service Principal for API with AppId {$pendingApiId}. Using ResourceAppId as the identifier in the exported configuration."
@@ -1762,6 +1799,7 @@ class AADApplication : M365DSCResourceBase
                         }
                     }
 
+                    $apiIds[$pendingApiId] = [System.String]$sourceApi.Id
                     $apiNames[$pendingApiId] = [System.String]$sourceApi.DisplayName
 
                     $scopesById = [System.Collections.Generic.Dictionary[System.String, System.String]]::new()
@@ -1828,6 +1866,7 @@ class AADApplication : M365DSCResourceBase
             $sourceApiName = $apiNames[$sourceApiKey]
             $scopesById = $apiScopes[$sourceApiKey]
             $rolesById = $apiRoles[$sourceApiKey]
+            $adminConsents = @($oAuth2grant | Where-Object -FilterScript { $_.consentType -eq 'AllPrincipals' -and $_.resourceId -eq $apiIds[$sourceApiKey] })
 
             foreach ($resourceAccess in $requiredAccess.ResourceAccess)
             {
@@ -1850,9 +1889,9 @@ class AADApplication : M365DSCResourceBase
 
                     if ($null -ne $appServicePrincipal)
                     {
-                        if ($oAuth2grant.Count -gt 0)
+                        if ($adminConsents.Count -gt 0)
                         {
-                            $scopes = ($oAuth2grant.Scope -join ' ').Split(' ')
+                            $scopes = ($adminConsents.scope -join ' ').Split(' ')
                             if ($scopes.Contains($scopeInfoValue))
                             {
                                 $currentPermission.AdminConsentGranted = $true

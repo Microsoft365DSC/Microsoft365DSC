@@ -41,19 +41,19 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
     [System.String] $SubscriptionId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -101,7 +101,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
             $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
             $response = Invoke-AzRestMethod -Uri $uri -Method GET
-            $actions = (ConvertFrom-Json ($response.Content)).value
+            $actions = Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the scheduled actions of {$($this.BillingAccount)}" -AllowNotFound
 
             $instance = $actions | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
 
@@ -285,7 +285,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
                 $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($account.name)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
                 $response = Invoke-AzRestMethod -Uri $uri -Method GET
-                $actions = (ConvertFrom-Json ($response.Content)).value
+                [array]$actions = Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the scheduled actions of {$($account.name)}"
                 $j = 1
                 if ($actions.Length -eq 0)
                 {
@@ -297,11 +297,6 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
                 }
                 foreach ($config in $actions)
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     Write-M365DSCHost -Message "        |---[$j/$($actions.Count)] $($config.properties.displayName)" -DeferWrite
                     $params = @{
                         DisplayName    = $config.properties.displayName

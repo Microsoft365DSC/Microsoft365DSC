@@ -50,6 +50,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
             }
 
+            Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+            }
+
             Mock -CommandName Get-MgBetaPolicyTokenLifetimePolicy -MockWith {
             }
 
@@ -76,9 +79,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                 return 'Credentials'
-            }
-
-            Mock -CommandName Start-Sleep -MockWith {
             }
 
             # Mock Write-M365DSCHost to hide output during the tests
@@ -837,6 +837,71 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $testParams).Set()
                 Should -Invoke -CommandName 'New-MgBetaApplication' -Exactly 1
             }
+
+            It 'Should compare the admin consent and warn in the set method' {
+                $Script:roleAssignments = @(@{ AppRoleId = '3' })
+                Mock -CommandName Write-Warning -MockWith {
+                }
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                    return @{
+                        Id                     = '5dcb2237-c61b-4258-9c85-eae2aaeba9d6'
+                        AppId                  = '12345-12345-12345-12345-12345'
+                        DisplayName            = 'App1'
+                        RequiredResourceAccess = @(
+                            @{
+                                ResourceAppId  = 'GraphAppId'
+                                ResourceAccess = @(
+                                    @{ Id = '1'; Type = 'Scope' }
+                                    @{ Id = '2'; Type = 'Scope' }
+                                    @{ Id = '3'; Type = 'Role' }
+                                )
+                            }
+                        )
+                    }
+                }
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    return @(
+                        @{ id = 'AppServicePrincipal'; body = @{ value = @(@{ id = 'AppPrincipalId' }) } }
+                        @{
+                            id   = 'SourceAPI|GraphAppId'
+                            body = @{
+                                value = @(
+                                    @{
+                                        id                        = 'GraphPrincipalId'
+                                        displayName               = 'Microsoft Graph'
+                                        publishedPermissionScopes = @(@{ id = '1'; value = 'User.Read' }, @{ id = '2'; value = 'User.ReadWrite.All' })
+                                        appRoles                  = @(@{ id = '3'; value = 'User.Read.All' })
+                                    }
+                                )
+                            }
+                        }
+                        @{
+                            id   = 'oAuth2grant'
+                            body = @{
+                                value = @(
+                                    @{ consentType = 'AllPrincipals'; resourceId = 'GraphPrincipalId'; scope = 'User.ReadWrite.All' }
+                                    @{ consentType = 'Principal'; resourceId = 'GraphPrincipalId'; scope = 'User.Read' }
+                                    @{ consentType = 'AllPrincipals'; resourceId = 'OtherPrincipalId'; scope = 'User.Read' }
+                                )
+                            }
+                        }
+                        @{ id = 'roleAssignments'; body = @{ value = $Script:roleAssignments } }
+                    )
+                }
+                $params = @{
+                    DisplayName            = 'App1'
+                    RequiredResourceAccess = $testParams.RequiredResourceAccess
+                    Ensure                 = 'Present'
+                    Credential             = $Credential
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Test() | Should -Be $true
+
+                $Script:roleAssignments = @()
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Set()
+                Should -Invoke -CommandName Write-Warning -Exactly 1 -ParameterFilter { $Message -like '*{Microsoft Graph/User.Read.All}*' }
+            }
         }
 
         Context -Name 'ReverseDSC Tests' -Fixture {
@@ -876,7 +941,37 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADApplication' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
             }
-        }
+
+            It 'Should write one warning and only read the failed application again when the policies are refused' {
+                Mock -CommandName Write-Warning -MockWith {
+                }
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    $responses = foreach ($request in $Requests)
+                    {
+                        $responseStatus = 200
+                        if ($request.url -like '*/onPremisesPublishing' -or $request.url -like '*22222222*/tokenLifetimePolicies')
+                        {
+                            $responseStatus = 403
+                        }
+                        @{ id = $request.id; status = $responseStatus; body = @{ value = @() } }
+                    }
+                    if (-not $SkipErrorCheck)
+                    {
+                        throw 'Insufficient privileges to complete the operation.'
+                    }
+                    return $responses
+                }
+                $applications = @(
+                    @{ Id = '11111111-1111-1111-1111-111111111111' }
+                    @{ Id = '22222222-2222-2222-2222-222222222222' }
+                )
+
+                $instance = New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $testParams
+                $instance.PrefetchNavigationWindow($applications, 0, 250)
+
+                Should -Invoke -CommandName Write-Warning -Exactly 1
+                $instance.ResourceCache['NavigationCache'].Keys | Should -Be '11111111-1111-1111-1111-111111111111'
+            }        }
     }
 }
 

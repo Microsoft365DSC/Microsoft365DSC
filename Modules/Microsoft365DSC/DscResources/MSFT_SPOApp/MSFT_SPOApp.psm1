@@ -29,19 +29,19 @@ class SPOApp : M365DSCResourceBase
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Name of the Azure Active Directory tenant used for authentication. Format contoso.onmicrosoft.com')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -173,26 +173,18 @@ class SPOApp : M365DSCResourceBase
             $this.AddTelemetry('Export')
             #endregion
 
+            $dscContent = [System.Text.StringBuilder]::new()
             $tenantAppCatalogUrl = Get-PnPTenantAppCatalogUrl -ErrorAction Stop
 
             if (-not [string]::IsNullOrEmpty($tenantAppCatalogUrl))
             {
                 $ConnectionMode = $this.Connect('PnP', $tenantAppCatalogUrl)
 
-                if ($ConnectionMode -eq 'Credentials')
-                {
-                    [array]$filesToDownload = Get-AllSPOPackages -Credential $this.Credential
-                }
-                else
-                {
-                    # mlh
-                    [array]$filesToDownload = Get-AllSPOPackages -ApplicationId $this.ApplicationId -CertificateThumbprint $this.CertificateThumbprint `
-                        -CertificatePassword $this.CertificatePassword -TenantId $this.TenantId -CertificatePath $this.CertificatePath -ManagedIdentity:$this.ManagedIdentity
-                }
+                $authenticationParameters = Get-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+                [array]$filesToDownload = Get-AllSPOPackages @authenticationParameters
                 $tenantAppCatalogPath = $tenantAppCatalogUrl.Replace('https://', '')
                 $tenantAppCatalogPath = $tenantAppCatalogPath.Replace($tenantAppCatalogPath.Split('/')[0], '')
 
-                $dscContent = [System.Text.StringBuilder]::new()
                 $i = 1
 
                 if ($filesToDownload.Count -eq 0)
@@ -217,11 +209,6 @@ class SPOApp : M365DSCResourceBase
                     }
                     if ($null -ne $app)
                     {
-                        if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                        {
-                            $Global:M365DSCExportResourceInstancesCount++
-                        }
-
                         $Params = @{
                             Identity = $identityValue
                             Path     = ("`$PSScriptRoot\" + $file.Name)

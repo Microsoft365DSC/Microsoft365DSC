@@ -39,11 +39,23 @@
         "read": [
           {
             "name": "AccessReview.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "User.Read.All"
           }
         ],
         "update": [
           {
             "name": "AccessReview.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "User.Read.All"
           }
         ]
       },
@@ -51,11 +63,23 @@
         "read": [
           {
             "name": "AccessReview.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "User.Read.All"
           }
         ],
         "update": [
           {
             "name": "AccessReview.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "User.Read.All"
           }
         ]
       }

@@ -24,6 +24,12 @@
           },
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "DeviceManagementApps.Read.All"
+          },
+          {
+            "name": "DeviceManagementScripts.Read.All"
           }
         ],
         "update": [
@@ -35,6 +41,12 @@
           },
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "DeviceManagementApps.Read.All"
+          },
+          {
+            "name": "DeviceManagementScripts.Read.All"
           }
         ]
       },
@@ -48,6 +60,12 @@
           },
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "DeviceManagementApps.Read.All"
+          },
+          {
+            "name": "DeviceManagementScripts.Read.All"
           }
         ],
         "update": [
@@ -59,6 +77,12 @@
           },
           {
             "name": "DeviceManagementRBAC.Read.All"
+          },
+          {
+            "name": "DeviceManagementApps.Read.All"
+          },
+          {
+            "name": "DeviceManagementScripts.Read.All"
           }
         ]
       }

@@ -29,9 +29,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -CommandName Set-PnPTenantSite -MockWith {
             }
 
@@ -41,8 +38,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                 return 'Credentials'
             }
-
-            Mock -CommandName Start-Sleep -MockWith { }
 
             Mock -CommandName Get-PnPContext -MockWith {
                 $context = @{} | Add-Member -MemberType ScriptMethod -Name ExecuteQuery -Value {

@@ -11,10 +11,10 @@ Describe 'Export-M365DSCConfiguration' {
         $parameters['Parallel'].ParameterSets['ExportParallel'].IsMandatory | Should -BeTrue
     }
 
-    It 'defaults ThrottleLimit to 5' {
+    It 'defaults ThrottleLimit to 3' {
         $parameter = (Get-Command -Name Export-M365DSCConfiguration).ScriptBlock.Ast.Body.ParamBlock.Parameters |
             Where-Object -FilterScript { $_.Name.VariablePath.UserPath -eq 'ThrottleLimit' }
-        $parameter.DefaultValue.Value | Should -Be 5
+        $parameter.DefaultValue.Value | Should -Be 3
     }
 
     It 'rejects a ThrottleLimit below 1' {
@@ -33,15 +33,15 @@ Describe 'Export-M365DSCConfiguration' {
     }
 
     It 'validates the auth parameters before setting up the export state' {
-        Mock -ModuleName M365DSCExportUtil -CommandName Initialize-M365DSCExportCollectionCache
-        Mock -ModuleName M365DSCExportUtil -CommandName New-M365DSCExportRelationSession
+        Mock -ModuleName M365DSCReverse -CommandName Initialize-M365DSCExportCollectionCache
+        Mock -ModuleName M365DSCReverse -CommandName New-M365DSCExportRelationSession
 
         { Export-M365DSCConfiguration -Components 'AADUser' -ApplicationId 'app' -TenantId 'contoso.onmicrosoft.com' `
                 -CertificatePath 'C:\cert.pfx' -IncludeDependencies -WarningAction SilentlyContinue } |
             Should -Throw -ExpectedMessage 'You have to specify CertificatePassword when you specify CertificatePath'
 
-        Should -Invoke -ModuleName M365DSCExportUtil -CommandName Initialize-M365DSCExportCollectionCache -Times 0 -Exactly
-        Should -Invoke -ModuleName M365DSCExportUtil -CommandName New-M365DSCExportRelationSession -Times 0 -Exactly
+        Should -Invoke -ModuleName M365DSCReverse -CommandName Initialize-M365DSCExportCollectionCache -Times 0 -Exactly
+        Should -Invoke -ModuleName M365DSCReverse -CommandName New-M365DSCExportRelationSession -Times 0 -Exactly
     }
 
     Context 'when the extract fails' {
@@ -50,15 +50,15 @@ Describe 'Export-M365DSCConfiguration' {
             $Global:ProgressPreference = 'Continue'
             $Global:M365DSCExportInProgress = $false
 
-            Mock -ModuleName M365DSCExportUtil -CommandName Confirm-M365DSCDependencies
-            Mock -ModuleName M365DSCExportUtil -CommandName Confirm-M365DSCLoadedModule -MockWith { throw 'not loaded' }
-            Mock -ModuleName M365DSCExportUtil -CommandName Get-M365DSCTenantNameFromParameterSet -MockWith { 'contoso.onmicrosoft.com' }
-            Mock -ModuleName M365DSCExportUtil -CommandName Get-M365DSCTelemetryConnectionParameter -MockWith { @{ TenantId = 'contoso' } }
-            Mock -ModuleName M365DSCExportUtil -CommandName Add-M365DSCTelemetryEvent
-            Mock -ModuleName M365DSCExportUtil -CommandName Initialize-M365DSCResourcesDictionary
+            Mock -ModuleName M365DSCReverse -CommandName Confirm-M365DSCDependencies
+            Mock -ModuleName M365DSCReverse -CommandName Confirm-M365DSCLoadedModule -MockWith { throw 'not loaded' }
+            Mock -ModuleName M365DSCReverse -CommandName Get-M365DSCTenantNameFromParameterSet -MockWith { 'contoso.onmicrosoft.com' }
+            Mock -ModuleName M365DSCReverse -CommandName Set-M365DSCTelemetryConnectionParameter
+            Mock -ModuleName M365DSCReverse -CommandName Add-M365DSCTelemetryEvent
+            Mock -ModuleName M365DSCReverse -CommandName Initialize-M365DSCResourcesDictionary
             Mock -ModuleName M365DSCExportUtil -CommandName Get-M365DSCResourceSettings
-            Mock -ModuleName M365DSCExportUtil -CommandName Write-M365DSCHost
-            Mock -ModuleName M365DSCExportUtil -CommandName Start-M365DSCConfigurationExtract -MockWith {
+            Mock -ModuleName M365DSCReverse -CommandName Write-M365DSCHost
+            Mock -ModuleName M365DSCReverse -CommandName Start-M365DSCConfigurationExtract -MockWith {
                 if (-not $Global:M365DSCExportInProgress -or $Global:ProgressPreference -ne 'SilentlyContinue')
                 {
                     throw 'export state was not set'
@@ -197,22 +197,22 @@ Describe 'Get-M365DSCResourceSetting' {
 
 Describe 'Write-M365DSCHost' {
     AfterEach {
-        InModuleScope -ModuleName 'M365DSCUtil' -ScriptBlock { Clear-M365DSCHostMessageCache }
+        InModuleScope -ModuleName 'M365DSCHostOutput' -ScriptBlock { Clear-M365DSCHostMessageCache }
         $Global:M365DSCHostBufferOutput = $null
         $Global:M365DSCTestHostOutput = $null
     }
 
     It 'writes the deferred messages and the commit with one Write-Host call when buffered' {
         $Global:M365DSCHostBufferOutput = $true
-        Mock -CommandName Write-Host -ModuleName 'M365DSCUtil' -MockWith { }
+        Mock -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -MockWith { }
 
         Write-M365DSCHost -Message '[1/1] Extracting [' -DeferWrite
         Write-M365DSCHost -Message 'AADGroup' -ForegroundColor Green -DeferWrite
         Write-M365DSCHost -Message ']...' -DeferWrite
         Write-M365DSCHost -Message 'done' -CommitWrite
 
-        Should -Invoke -CommandName Write-Host -ModuleName 'M365DSCUtil' -Exactly 1 -Scope It
-        Should -Invoke -CommandName Write-Host -ModuleName 'M365DSCUtil' -Exactly 1 -Scope It -ParameterFilter {
+        Should -Invoke -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -Exactly 1 -Scope It
+        Should -Invoke -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -Exactly 1 -Scope It -ParameterFilter {
             ($Object -replace '\x1b\[[0-9;]*m', '') -eq '[1/1] Extracting [AADGroup]...done'
         }
     }
@@ -220,7 +220,7 @@ Describe 'Write-M365DSCHost' {
     It 'writes the queued line with a message that has no commit and again with the commit when buffered' {
         $Global:M365DSCHostBufferOutput = $true
         $Global:M365DSCTestHostOutput = @()
-        Mock -CommandName Write-Host -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += ($Object -replace '\x1b\[[0-9;]*m', '') }
+        Mock -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += ($Object -replace '\x1b\[[0-9;]*m', '') }
 
         Write-M365DSCHost -Message '[1/1] Extracting [SPOSite]...' -DeferWrite
         Write-M365DSCHost -Message "`r`n" -DeferWrite
@@ -237,7 +237,7 @@ Describe 'Write-M365DSCHost' {
     It 'completes a queued line that no commit completed' {
         $Global:M365DSCHostBufferOutput = $true
         $Global:M365DSCTestHostOutput = @()
-        Mock -CommandName Write-Host -ModuleName 'M365DSCUtil' -MockWith { $Global:M365DSCTestHostOutput += ($Object -replace '\x1b\[[0-9;]*m', '') }
+        Mock -CommandName Write-Host -ModuleName 'M365DSCHostOutput' -MockWith { $Global:M365DSCTestHostOutput += ($Object -replace '\x1b\[[0-9;]*m', '') }
 
         Write-M365DSCHost -Message '[1/2] Extracting [IntuneA]...' -DeferWrite
         Complete-M365DSCHostLine
@@ -252,7 +252,7 @@ Describe 'Write-M365DSCHost' {
     }
 
     It 'joins segments without escape sequences for plain text rendering' {
-        InModuleScope -ModuleName 'M365DSCUtil' -ScriptBlock {
+        InModuleScope -ModuleName 'M365DSCHostOutput' -ScriptBlock {
             $rendering = $PSStyle.OutputRendering
             try
             {
@@ -278,23 +278,23 @@ Describe 'Export-M365DSCConfiguration dispatch' {
 
     BeforeEach {
         $script:telemetryEvents = @()
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Start-M365DSCConfigurationExtract -MockWith {}
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Confirm-M365DSCDependencies -MockWith {}
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Confirm-M365DSCLoadedModule -MockWith { throw 'not loaded' }
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Get-M365DSCTenantNameFromParameterSet -MockWith { 'contoso.onmicrosoft.com' }
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Get-M365DSCTelemetryConnectionParameter -MockWith { @{ Credential = $null } }
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Add-M365DSCTelemetryEvent -MockWith {
+        Mock -ModuleName 'M365DSCReverse' -CommandName Start-M365DSCConfigurationExtract -MockWith {}
+        Mock -ModuleName 'M365DSCReverse' -CommandName Confirm-M365DSCDependencies -MockWith {}
+        Mock -ModuleName 'M365DSCReverse' -CommandName Confirm-M365DSCLoadedModule -MockWith { throw 'not loaded' }
+        Mock -ModuleName 'M365DSCReverse' -CommandName Get-M365DSCTenantNameFromParameterSet -MockWith { 'contoso.onmicrosoft.com' }
+        Mock -ModuleName 'M365DSCReverse' -CommandName Set-M365DSCTelemetryConnectionParameter
+        Mock -ModuleName 'M365DSCReverse' -CommandName Add-M365DSCTelemetryEvent -MockWith {
             $script:telemetryEvents += @{ Type = $Type; Data = $Data }
         }
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Initialize-M365DSCResourcesDictionary -MockWith {}
+        Mock -ModuleName 'M365DSCReverse' -CommandName Initialize-M365DSCResourcesDictionary -MockWith {}
         Mock -ModuleName 'M365DSCExportUtil' -CommandName Get-M365DSCResourceSettings -MockWith { $null }
-        Mock -ModuleName 'M365DSCExportUtil' -CommandName Write-M365DSCHost -MockWith {}
+        Mock -ModuleName 'M365DSCReverse' -CommandName Write-M365DSCHost -MockWith {}
     }
 
     It 'passes Components and Mode in a single extract call' {
         Export-M365DSCConfiguration -Components 'AADGroup' -Mode 'Full' -Credential $script:exportCredential
 
-        Should -Invoke -ModuleName 'M365DSCExportUtil' -CommandName Start-M365DSCConfigurationExtract -Times 1 -Exactly -ParameterFilter {
+        Should -Invoke -ModuleName 'M365DSCReverse' -CommandName Start-M365DSCConfigurationExtract -Times 1 -Exactly -ParameterFilter {
             $Components -contains 'AADGroup' -and $Mode -eq 'Full' -and -not $AllComponents -and $null -eq $Workloads
         }
     }

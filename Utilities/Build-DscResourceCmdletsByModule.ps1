@@ -162,9 +162,22 @@ foreach ($file in $resourceFiles)
     {
         $resourceCmdlets += 'Invoke-MgGraphRequest'
     }
-    if ($content -like '*Get-M365DSCGroupDisplayNameById*')
+    if ($content -like '*Get-M365DSCRecipientAddress*')
+    {
+        $resourceCmdlets += 'Get-Recipient'
+    }
+    if ($content -match 'Get-M365DSC(GroupDisplayNameById|GroupIdByDisplayName|PrincipalNameById|PrincipalByName)')
     {
         $resourceCmdlets += 'Get-MgGroup'
+    }
+    if ($content -match 'Get-M365DSC(UserPrincipalNameById|UserIdByPrincipalName|PrincipalNameById|PrincipalByName)')
+    {
+        $resourceCmdlets += 'Get-MgUser'
+    }
+    if ($content -match 'Get-M365DSCPrincipalByName' -and $content -match "'ServicePrincipal'" -and
+        $content -notmatch 'Get-MgBetaServicePrincipal\b')
+    {
+        $resourceCmdlets += 'Get-MgServicePrincipal'
     }
     if ($content -like "*-Workload 'Azure'*" -or $content -like "*Connect('Azure')*")
     {

@@ -45,11 +45,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return $null
             }
 
-            Mock -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                 return $null
             }
 
-            Mock -CommandName Get-MgGroup -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                 return $null
             }
 
@@ -403,6 +403,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
                 }
                 { (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleSettings' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*BadRequest Rejected*'
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"Refused"}}' }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleSettings' -Property $testParams).Get() } | Should -Throw -ExpectedMessage '*AuthorizationFailed Refused*'
             }
         }
 
@@ -653,7 +658,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                     if ($Filter -like "*approver@contoso.com*")
                     {
                         return @{ Id = '11111111-1111-1111-1111-111111111111'; UserPrincipalName = 'approver@contoso.com' }
@@ -770,7 +775,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -CommandName Get-MgUser -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                     if ($Filter -like "*approver@contoso.com*")
                     {
                         return @{ Id = '22222222-2222-2222-2222-222222222222'; UserPrincipalName = 'approver@contoso.com' }
@@ -778,7 +783,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 } -ParameterFilter { $Filter }
 
-                Mock -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     if ($Filter -like "*PIM Approvers*")
                     {
                         return @{ Id = '33333333-3333-3333-3333-333333333333'; DisplayName = 'PIM Approvers' }
@@ -830,9 +835,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     displayName = "TestSubscription"
                                 }
                             )
+                            nextLink = "https://management.azure.com/nextpage"
                         }) -Depth 10
                     }
                 } -ParameterFilter { $Uri -like "*subscriptions?*" }
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    subscriptionId = "00000000-0000-0000-0000-000000000002"
+                                    displayName = "SubscriptionOnSecondPage"
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -eq "https://management.azure.com/nextpage" }
 
                 Mock -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
@@ -846,9 +865,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         Content = ConvertTo-Json (@{
                             value = @()
+                            "@nextLink" = "https://management.azure.com/nextgroups"
                         }) -Depth 10
                     }
-                } -ParameterFilter { $Uri -like "*managementGroups*" }
+                } -ParameterFilter { $Uri -like "*managementGroups?*" }
+
+                Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    name = "GroupOnSecondPage"
+                                    properties = @{
+                                        displayName = "GroupOnSecondPage"
+                                    }
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -eq "https://management.azure.com/nextgroups" }
 
                 Mock -CommandName Invoke-AzRestMethod -MockWith {
                     return @{
@@ -897,14 +932,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
                     return "AzureRoleEligibilityScheduleSettings 'Owner' {}`r`n"
                 }
-
-                Mock -CommandName Save-M365DSCPartialExport -MockWith {
-                }
             }
 
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleEligibilityScheduleSettings' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-M365DSCExportContentForResource -Exactly 3
             }
         }
 
@@ -1073,9 +1106,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
                     return "AzureRoleEligibilityScheduleSettings 'Owner' {}`r`n"
                 }
-
-                Mock -CommandName Save-M365DSCPartialExport -MockWith {
-                }
             }
 
             It 'Should export unmodified policies when no filter is specified' {
@@ -1219,9 +1249,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
                     return "AzureRoleEligibilityScheduleSettings 'Role' {}`r`n"
-                }
-
-                Mock -CommandName Save-M365DSCPartialExport -MockWith {
                 }
             }
 

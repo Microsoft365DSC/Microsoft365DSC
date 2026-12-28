@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsStoreApp : M365DSCResourceBase
+class IntuneMobileAppsStoreApp : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('The unique identifier for an entity. Read-only.')]
@@ -86,23 +86,23 @@ class IntuneMobileAppsStoreApp : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -165,7 +165,7 @@ class IntuneMobileAppsStoreApp : M365DSCResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories' -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
@@ -186,12 +186,12 @@ class IntuneMobileAppsStoreApp : M365DSCResourceBase
                     return $this.AsResult($nullResult)
                 }
 
-                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'categories'
+                $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $getValue.Id -ExpandProperty 'categories', 'assignments'
             }
             else
             {
                 $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.ExportedInstance.Id `
-                    -ExpandProperty 'categories'
+                    -ExpandProperty 'categories', 'assignments'
             }
             $resolvedId = $getValue.Id
             Write-Verbose -Message "Found the Intune Mobile Apps Store App with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
@@ -219,7 +219,7 @@ class IntuneMobileAppsStoreApp : M365DSCResourceBase
                 Ensure                          = 'Present'
                 #endregion
             }
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             foreach ($assignment in $assignmentResult)
@@ -363,80 +363,35 @@ class IntuneMobileAppsStoreApp : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [void] ValidateBoundParameters()
     {
-        if ($this.RequiresPowerShellCore())
+        $this.AssertPropertyAllowed(@('ApplicableDeviceType', 'BundleId'), 'TargetPlatform', @('iOS'))
+        foreach ($version in $this.ResourceCache['iOSExclusive'])
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $this.AssertPropertyAllowed("MinimumSupportedOperatingSystem.$version", 'TargetPlatform', @('iOS'))
         }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
+        foreach ($version in $this.ResourceCache['androidExclusive'])
         {
-            #region resource generator code
-            $baseFilter = "isof('microsoft.graph.androidStoreApp') or isof('microsoft.graph.iosStoreApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceAppManagementMobileApp `
-                -Filter $mergedFilter `
-                -All `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id             = $config.Id
-                    DisplayName    = $config.DisplayName
-                    TargetPlatform = $config.'@odata.type'.Replace('#microsoft.graph.', '').Replace('StoreApp', '')
-                    Ensure         = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
+            $this.AssertPropertyAllowed("MinimumSupportedOperatingSystem.$version", 'TargetPlatform', @('Android'))
         }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
+    }
 
-            throw
+    hidden [System.Object[]] GetExportInstances()
+    {
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.androidStoreApp') or isof('microsoft.graph.iosStoreApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ErrorAction Stop
+    }
+
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id             = $Instance.Id
+            DisplayName    = $Instance.DisplayName
+            TargetPlatform = $Instance.'@odata.type'.Replace('#microsoft.graph.', '').Replace('StoreApp', '')
+            Ensure         = 'Present'
         }
     }
 
@@ -456,35 +411,6 @@ class IntuneMobileAppsStoreApp : M365DSCResourceBase
         }
 
         return $odataTypes[$this.TargetPlatform]
-    }
-
-    hidden [void] ValidateBoundParameters()
-    {
-        $boundParameters = $this.GetBoundParameters()
-        if ($boundParameters.ContainsKey('ApplicableDeviceType') -and $boundParameters.TargetPlatform -ne 'iOS')
-        {
-            throw 'ApplicableDeviceType is only applicable for iOS Store Apps.'
-        }
-
-        if ($boundParameters.ContainsKey('BundleId') -and $boundParameters.TargetPlatform -ne 'iOS')
-        {
-            throw 'BundleId is only applicable for iOS Store Apps.'
-        }
-
-        if ($boundParameters.ContainsKey('MinimumSupportedOperatingSystem'))
-        {
-            foreach ($property in $boundParameters.MinimumSupportedOperatingSystem.PSObject.Properties | Where-Object -Property Value -NE $null)
-            {
-                if ($property.Name -in $this.ResourceCache['androidExclusive'] -and $this.TargetPlatform -ne 'Android')
-                {
-                    throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for Android Store Apps."
-                }
-                if ($property.Name -in $this.ResourceCache['iOSExclusive'] -and $this.TargetPlatform -ne 'IOS')
-                {
-                    throw "MinimumSupportedOperatingSystem.$($property.Name) is only applicable for iOS Store Apps."
-                }
-            }
-        }
     }
 }
 

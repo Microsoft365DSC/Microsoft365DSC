@@ -62,23 +62,23 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -160,18 +160,18 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                 {
                     if ($target.TargetType -ne 'user')
                     {
-                        $group = [System.Array](Get-MgGroup -GroupId $target.Target -ErrorAction SilentlyContinue)
-                        if ($null -ne $group -and $group.Length -eq 1)
+                        $targetName = Get-M365DSCGroupDisplayNameById -GroupId $target.Target
+                        if ($null -ne $targetName)
                         {
-                            $target.Target = $group.DisplayName
+                            $target.Target = $targetName
                         }
                     }
                     elseif ($target.Target -ne 'AllUsers')
                     {
-                        $user = Get-MgUser -UserId $target.Target -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
+                        $targetName = Get-M365DSCUserPrincipalNameById -UserId $target.Target
+                        if ($null -ne $targetName)
                         {
-                            $target.Target = $user.UserPrincipalName
+                            $target.Target = $targetName
                         }
                     }
                 }
@@ -227,35 +227,41 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                 {
                     'appServiceConnectInbound'
                     {
-                        $settingValue = $this.GetAppServiceConnectSetting($OperationParams.$settingName)
+                        $settingValue = Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'applications'
                     }
                     'automaticUserConsentSettings'
                     {
-                        $settingValue = $this.GetAutomaticUserConsentSettings($OperationParams.$settingName)
+                        $settingValue = @{
+                            inboundAllowed  = $OperationParams.$settingName.InboundAllowed
+                            outboundAllowed = $OperationParams.$settingName.OutboundAllowed
+                        }
                     }
                     'inboundTrust'
                     {
-                        $settingValue = $this.GetInboundTrust($OperationParams.$settingName)
+                        $settingValue = @{
+                            isCompliantDeviceAccepted           = $OperationParams.$settingName.isCompliantDeviceAccepted
+                            isHybridAzureADJoinedDeviceAccepted = $OperationParams.$settingName.isHybridAzureADJoinedDeviceAccepted
+                            isMfaAccepted                       = $OperationParams.$settingName.isMfaAccepted
+                        }
                     }
                     'invitationRedemptionIdentityProviderConfiguration'
                     {
-                        $settingValue = $this.GetDefaultInvitationRedemptionIdentityProviderConfiguration($OperationParams.$settingName)
+                        $settingValue = @{
+                            fallbackIdentityProvider               = $OperationParams.$settingName.FallbackIdentityProvider
+                            primaryIdentityProviderPrecedenceOrder = $OperationParams.$settingName.PrimaryIdentityProviderPrecedenceOrder
+                        }
                     }
                     'm365CollaborationInbound'
                     {
-                        $settingValue = $this.GetM365CollaborationInboundSetting($OperationParams.$settingName)
+                        $settingValue = Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'users'
                     }
                     'm365CollaborationOutbound'
                     {
-                        $settingValue = $this.UpdateSettingUserIdFromUPN($this.GetM365CollaborationOutboundSetting($OperationParams.$settingName))
-                    }
-                    'tenantRestrictions'
-                    {
-                        $settingValue = $this.UpdateSettingUserIdFromUPN($this.GetTenantRestrictions($OperationParams.$settingName))
+                        $settingValue = Resolve-M365DSCCrossTenantTarget -Setting (Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName -Property 'usersAndGroups')
                     }
                     default
                     {
-                        $settingValue = $this.UpdateSettingUserIdFromUPN($this.GetB2BSetting($OperationParams.$settingName))
+                        $settingValue = Resolve-M365DSCCrossTenantTarget -Setting (Get-M365DSCCrossTenantSetting -Setting $OperationParams.$settingName)
                     }
                 }
                 $OperationParams.Remove($settingName)
@@ -298,11 +304,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
         try
         {
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
             $dscContent = [System.Text.StringBuilder]::new()
             $Params = @{
                 IsSingleInstance = 'Yes'
@@ -335,198 +336,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
             throw
         }
-    }
-
-    hidden [System.Collections.Hashtable] GetAutomaticUserConsentSettings([System.Object] $Setting)
-    {
-        $result = @{
-            inboundAllowed  = $Setting.InboundAllowed
-            outboundAllowed = $Setting.OutboundAllowed
-        }
-
-        return $result
-    }
-
-    hidden [System.Collections.Hashtable] GetB2BSetting([System.Object] $Setting)
-    {
-        #region Applications
-        $applications = @{
-            accessType = $Setting.applications.accessType
-        }
-
-        if ($null -ne $Setting.applications.targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.applications.targets)
-            {
-                $targets += @{
-                    target     = $currentTarget.target
-                    targetType = $currentTarget.targetType
-                }
-            }
-            $applications.Add('targets', $targets)
-        }
-        #endregion
-
-        #region UsersAndGroups
-        $usersAndGroups = @{
-            accessType = $Setting.usersAndGroups.accessType
-        }
-
-        if ($null -ne $Setting.usersAndGroups.targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.usersAndGroups.targets)
-            {
-                $user = $null
-                $group = $null
-                if ($currentTarget.targetType -eq 'User')
-                {
-                    $user = Get-MgUser -UserId $currentTarget.target -ErrorAction SilentlyContinue
-                }
-                elseif ($currentTarget.targetType -eq 'Group')
-                {
-                    $group = Get-MgGroup -GroupId $currentTarget.target -ErrorAction SilentlyContinue
-                }
-
-                $targetValue = $currentTarget.target
-                if ($null -ne $user)
-                {
-                    $targetValue = $user.UserPrincipalName
-                }
-                elseif ($null -ne $group)
-                {
-                    $targetValue = $group.DisplayName
-                }
-                $targets += @{
-                    target     = $targetValue
-                    targetType = $currentTarget.targetType
-                }
-            }
-            $usersAndGroups.Add('targets', $targets)
-        }
-        #endregion
-        $results = @{
-            applications   = $applications
-            usersAndGroups = $usersAndGroups
-        }
-
-        return $results
-    }
-
-    hidden [System.Collections.Hashtable] GetAppServiceConnectSetting([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        $body.Remove('usersAndGroups')
-
-        return $body
-    }
-
-    hidden [System.Collections.Hashtable] GetM365CollaborationInboundSetting([System.Object] $Setting)
-    {
-        # Targets are external principals that do not exist in the local tenant.
-        $users = @{
-            accessType = $Setting.Users.AccessType
-        }
-
-        if ($null -ne $Setting.Users.Targets)
-        {
-            $targets = @()
-            foreach ($currentTarget in $Setting.Users.Targets)
-            {
-                $targets += @{
-                    target     = $currentTarget.Target
-                    targetType = $currentTarget.TargetType
-                }
-            }
-            $users.Add('targets', $targets)
-        }
-
-        return @{
-            users = $users
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetM365CollaborationOutboundSetting([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        $body.Remove('applications')
-
-        return $body
-    }
-
-    hidden [System.Collections.Hashtable] GetDefaultInvitationRedemptionIdentityProviderConfiguration([System.Object] $Setting)
-    {
-        return @{
-            fallbackIdentityProvider               = $Setting.FallbackIdentityProvider
-            primaryIdentityProviderPrecedenceOrder = $Setting.PrimaryIdentityProviderPrecedenceOrder
-        }
-    }
-
-    hidden [System.Collections.Hashtable] GetTenantRestrictions([System.Object] $Setting)
-    {
-        $body = $this.GetB2BSetting($Setting)
-        <#
-        $body.Add('devices', @{
-            mode = $Setting.Devices.Mode
-            rule = $Setting.Devices.Rule
-        })
-        #>
-
-        return $body
-    }
-
-    hidden [System.Collections.Hashtable] UpdateSettingUserIdFromUPN([System.Collections.Hashtable] $Setting)
-    {
-        if ($null -ne $Setting.UsersAndGroups -and $null -ne $Setting.UsersAndGroups.Targets)
-        {
-            for ($i = 0; $i -lt $Setting.UsersAndGroups.Targets.Length; $i++)
-            {
-                $user = $Setting.UsersAndGroups.Targets[$i]
-                $userValue = $user.Target
-                if ($null -ne $userValue)
-                {
-                    if ($user.TargetType -eq 'user')
-                    {
-                        Write-Verbose -Message "Detected User type with UPN {$($user.Target)}"
-                        $user = Get-MgUser -UserId $user.Target -ErrorAction SilentlyContinue
-                        if ($null -ne $user)
-                        {
-                            $userValue = $user.Id
-                        }
-                    }
-                    elseif ($user.TargetType -eq 'group')
-                    {
-                        Write-Verbose -Message "Detected Group type with Name {$($user.Target)}"
-                        $group = Get-MgGroup -Filter "DisplayName eq '$($user.Target -replace "'", "''")'" -ErrorAction SilentlyContinue
-                        if ($null -ne $group)
-                        {
-                            $userValue = $group.Id
-                        }
-                    }
-                }
-                if ($null -ne $userValue)
-                {
-                    Write-Verbose -Message "Updating principal to Id {$userValue}"
-                }
-                if ($null -ne $Setting.UsersAndGroups.Targets[$i].Target)
-                {
-                    $Setting.UsersAndGroups.Targets[$i].Target = $userValue
-                }
-            }
-        }
-        return $Setting
-    }
-
-    hidden [System.Collections.Hashtable] GetInboundTrust([System.Object] $Setting)
-    {
-        $result = @{
-            isCompliantDeviceAccepted           = $Setting.isCompliantDeviceAccepted
-            isHybridAzureADJoinedDeviceAccepted = $Setting.isHybridAzureADJoinedDeviceAccepted
-            isMfaAccepted                       = $Setting.isMfaAccepted
-        }
-
-        return $result
     }
 }
 

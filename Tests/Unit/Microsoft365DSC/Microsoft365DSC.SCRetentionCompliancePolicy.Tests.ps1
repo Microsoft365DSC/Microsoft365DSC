@@ -46,7 +46,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Start-Sleep -MockWith {
+            Mock -ModuleName M365DSCUtil -CommandName Start-Sleep -MockWith {
             }
 
             Mock -CommandName Set-RetentionCompliancePolicy -MockWith {

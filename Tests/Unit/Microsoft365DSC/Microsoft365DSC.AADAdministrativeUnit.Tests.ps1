@@ -343,6 +343,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Description                   = 'DSCAU New Description'
                     DisplayName                   = 'DSCAU'
                     Id                            = 'DSCAU'
+                    Visibility                    = 'HiddenMembership'
                     Ensure                        = 'Present'
                     Credential                    = $Credential
                 }
@@ -394,6 +395,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADAdministrativeUnit' -Property $testParams).Set()
                 Should -Not -Invoke -CommandName Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef
                 Should -Not -Invoke -CommandName Remove-MgDirectoryAdministrativeUnitScopedRoleMember
+                Should -Invoke -CommandName Update-MgDirectoryAdministrativeUnit -Exactly 1 -ParameterFilter { -not $BodyParameter.ContainsKey('Visibility') }
             }
 
         }

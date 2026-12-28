@@ -15,6 +15,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
     [System.ComponentModel.Description('Identifier of the unifiedRoleDefinition the assignment is for.')]
     [System.String] $RoleDefinition
 
+    # TODO: Mark as Key during next breaking change
     [DscProperty()]
     [System.ComponentModel.Description('Identifier of the app specific scope when the assignment scope is app specific. The scope of an assignment determines the set of resources for which the principal has been granted access. App scopes are scopes that are defined and understood by a resource application only.')]
     [System.String] $AppScopeId
@@ -29,23 +30,23 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -112,16 +113,26 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                     if ($null -eq $this.ResourceCache['AllRoleDefinitions'])
                     {
                         [array]$this.ResourceCache['AllRoleDefinitions'] = Get-MgBetaRoleManagementEntitlementManagementRoleDefinition -All -Top 50
-                        $this.ResourceCache['AllRoleDefinitions'] += @{
-                            Id          = 'e65cf63f-9cc2-4b48-8871-cb667e9d90fb'
-                            DisplayName = 'Connected organization administrator'
-                        }
                     }
 
                     Write-Verbose -Message "Getting role assignment for Principal {$($this.Principal)}"
-                    $getValue = $this.ResourceCache['AllRoleAssignments'] | Where-Object {
-                        ($_.Principal.displayName -eq $this.Principal -or $_.Principal.userPrincipalName -eq $this.Principal -or $_.Principal.Id -eq $this.Principal) `
-                            -and ($_.RoleDefinitionId -eq $($this.ResourceCache['AllRoleDefinitions'] | Where-Object { $_.DisplayName -eq $this.RoleDefinition }).Id)
+                    $roleInfo = $this.ResourceCache['AllRoleDefinitions'] | Where-Object -Property DisplayName -EQ $this.RoleDefinition
+                    $roleAssignments = $this.ResourceCache['AllRoleAssignments'] | Where-Object -Property RoleDefinitionId -EQ $roleInfo.Id
+                    $getValue = $roleAssignments | Where-Object -FilterScript {
+                        $_.Principal.displayName -eq $this.Principal -or $_.Principal.userPrincipalName -eq $this.Principal -or $_.PrincipalId -eq $this.Principal
+                    }
+
+                    # Graph does not expand the principal of a group
+                    $groupAssignments = $roleAssignments | Where-Object -FilterScript { $null -eq $_.Principal.'@odata.type' }
+                    if ($null -eq $getValue -and $null -ne $groupAssignments)
+                    {
+                        $groups = Get-MgGroup -Filter "displayName eq '$($this.Principal -replace "'", "''")'" -All
+                        $getValue = $groupAssignments | Where-Object -FilterScript { $_.PrincipalId -in $groups.Id }
+                    }
+
+                    if (-not [System.String]::IsNullOrEmpty($this.AppScopeId))
+                    {
+                        $getValue = $getValue | Where-Object -Property AppScopeId -EQ $this.AppScopeId
                     }
                 }
             }
@@ -146,9 +157,17 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 {
                     $principalName = $getValue.Principal.displayName
                 }
+                '#microsoft.graph.group'
+                {
+                    $principalName = $getValue.Principal.displayName
+                }
                 $null
                 {
-                    $principalName = (Get-MgGroup -GroupId $getValue.PrincipalId).displayName
+                    $principalName = Get-M365DSCGroupDisplayNameById -GroupId $getValue.PrincipalId
+                    if ($null -eq $principalName)
+                    {
+                        $principalName = $getValue.PrincipalId
+                    }
                 }
             }
 
@@ -195,20 +214,20 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             @{
                 id     = 'user'
                 method = 'GET'
-                url    = "/users/$($this.Principal)?`$select=id,userPrincipalName,displayName"
+                url    = "/users/$([System.Uri]::EscapeDataString($this.Principal))?`$select=id,userPrincipalName,displayName"
             }
             @{
                 id     = 'group'
                 method = 'GET'
-                url    = "/groups?`$filter=displayName eq '$($this.Principal -replace "'", "''")'&`$select=id,displayName"
+                url    = "/groups?`$filter=displayName eq '$([System.Uri]::EscapeDataString($this.Principal.Replace("'", "''")))'&`$select=id,displayName"
             }
             @{
                 id     = 'servicePrincipal'
                 method = 'GET'
-                url    = "/servicePrincipals?`$filter=displayName eq '$($this.Principal -replace "'", "''")'&`$select=id,displayName"
+                url    = "/servicePrincipals?`$filter=displayName eq '$([System.Uri]::EscapeDataString($this.Principal.Replace("'", "''")))'&`$select=id,displayName"
             }
         )
-        $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
+        $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests -SkipErrorCheck
 
         $objectId = $null
         foreach ($response in $batchResponses)
@@ -303,18 +322,9 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
             }
             foreach ($config in $getValue)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 if ($null -eq $this.ResourceCache['AllRoleDefinitions'])
                 {
                     [array]$this.ResourceCache['AllRoleDefinitions'] = Get-MgBetaRoleManagementEntitlementManagementRoleDefinition -All -Top 50
-                    $this.ResourceCache['AllRoleDefinitions'] += @{
-                        Id          = 'e65cf63f-9cc2-4b48-8871-cb667e9d90fb'
-                        DisplayName = 'Connected organization administrator'
-                    }
                 }
 
                 Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.id)" -DeferWrite
@@ -329,9 +339,17 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                     {
                         $principalName = $config.Principal.displayName
                     }
+                    '#microsoft.graph.group'
+                    {
+                        $principalName = $config.Principal.displayName
+                    }
                     $null
                     {
-                        $principalName = (Get-MgGroup -GroupId $config.PrincipalId).displayName
+                        $principalName = Get-M365DSCGroupDisplayNameById -GroupId $config.PrincipalId
+                        if ($null -eq $principalName)
+                        {
+                            $principalName = $config.PrincipalId
+                        }
                     }
                 }
                 $params = @{

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneMobileAppsWebLink : M365DSCResourceBase
+class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
 {
     [DscProperty(Key)]
     [System.ComponentModel.Description('The admin provided or imported title of the app.')]
@@ -65,23 +65,23 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -131,34 +131,6 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
 
     [System.String] $Filter
 
-    IntuneMobileAppsWebLink() : base()
-    {
-        $this.ResourceCache['customProperties'] = @(
-            'UseManagedBrowser'
-            'FullScreenEnabled'
-            'PreComposedIconEnabled'
-            'IgnoreManifestScope'
-            'TargetApplicationBundleIdentifier'
-        )
-        $this.ResourceCache['odataToPropertiesMap'] = @{
-            'iosiPadOSWebClip' = @(
-                'UseManagedBrowser'
-                'FullScreenEnabled'
-                'PreComposedIconEnabled'
-                'IgnoreManifestScope'
-                'TargetApplicationBundleIdentifier'
-            )
-            'macOSWebClip'     = @(
-                'FullScreenEnabled'
-                'PreComposedIconEnabled'
-            )
-            'webApp'           = @(
-                'UseManagedBrowser'
-            )
-            'windowsWebApp'    = @()
-        }
-    }
-
     [IntuneMobileAppsWebLink] Get()
     {
         if ($this.RequiresPowerShellCore())
@@ -172,14 +144,6 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
 
         try
         {
-            foreach ($property in $this.ResourceCache['customProperties'])
-            {
-                if ($this.GetBoundParameters().ContainsKey($property) -and $this.ResourceCache['odataToPropertiesMap'].($this.TargetType) -notcontains $property)
-                {
-                    throw "Property '$property' is not supported for the target type '$($this.TargetType)'."
-                }
-            }
-
             if (-not $this.ExportedInstance -or $this.ExportedInstance.DisplayName -ne $this.DisplayName)
             {
 
@@ -197,7 +161,7 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
                 #region resource generator code
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
-                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories' -ErrorAction SilentlyContinue
+                    $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $this.Id -ExpandProperty 'categories', 'assignments' -ErrorAction SilentlyContinue
                 }
 
                 if ($null -eq $getValue)
@@ -227,7 +191,7 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
             }
 
             $getValue = Get-MgBetaDeviceAppManagementMobileApp -MobileAppId $resolvedId `
-                -ExpandProperty 'categories'
+                -ExpandProperty 'categories', 'assignments'
 
             Write-Verbose -Message "Found the Intune Mobile Apps Web Link with Id {$resolvedId} and DisplayName {$($this.DisplayName)}"
 
@@ -256,7 +220,7 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
                 Ensure                            = 'Present'
                 #endregion
             }
-            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -ScriptBlock {
+            $assignmentResult = Get-M365DSCIntuneAssignments -MobileApp -Instance $getValue -ScriptBlock {
                 Get-MgBetaDeviceAppManagementMobileAppAssignment -MobileAppId $resolvedId
             }
             $results.Add('Assignments', $assignmentResult)
@@ -281,6 +245,8 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Web Link with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
+        $this.ValidateBoundParameters()
+
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -291,14 +257,6 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
         if ($boundParameters.ContainsKey('RoleScopeTagIds'))
         {
             $boundParameters.RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
-        }
-
-        foreach ($property in $this.ResourceCache['customProperties'])
-        {
-            if ($boundParameters.ContainsKey($property) -and $this.ResourceCache['odataToPropertiesMap'].($this.TargetType) -notcontains $property)
-            {
-                throw "Property '$property' is not supported for the target type '$($this.TargetType)'."
-            }
         }
 
         $boundParameters.Remove('Categories') | Out-Null
@@ -372,84 +330,35 @@ class IntuneMobileAppsWebLink : M365DSCResourceBase
 
     [bool] Test()
     {
+        $this.ValidateBoundParameters()
+
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [void] ValidateBoundParameters()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        $this.AssertPropertyAllowed(@('IgnoreManifestScope', 'TargetApplicationBundleIdentifier'), 'TargetType', @('iosiPadOSWebClip'))
+        $this.AssertPropertyAllowed(@('FullScreenEnabled', 'PreComposedIconEnabled'), 'TargetType', @('iosiPadOSWebClip', 'macOSWebClip'))
+        $this.AssertPropertyAllowed('UseManagedBrowser', 'TargetType', @('iosiPadOSWebClip', 'webApp'))
+    }
 
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
+    hidden [System.Object[]] GetExportInstances()
+    {
+        $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.iosiPadOSWebClip') or isof('microsoft.graph.macOSWebClip') or isof('microsoft.graph.windowsWebApp') or isof('microsoft.graph.webApp')")
+        return Get-MgBetaDeviceAppManagementMobileApp `
+            -Filter $mergedFilter `
+            -All `
+            -ExpandProperty 'categories' `
+            -ErrorAction Stop
+    }
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            $baseFilter = "isof('microsoft.graph.iosiPadOSWebClip') or isof('microsoft.graph.macOSWebClip') or isof('microsoft.graph.windowsWebApp') or isof('microsoft.graph.webApp')"
-            $mergedFilter = $baseFilter
-            if (-not [System.String]::IsNullOrEmpty($this.Filter))
-            {
-                $mergedFilter = "($($this.Filter)) and ($baseFilter)"
-            }
-            [array]$getValue = Get-MgBetaDeviceAppManagementMobileApp `
-                -Filter $mergedFilter `
-                -All `
-                -ExpandProperty 'categories' `
-                -ErrorAction Stop
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    TargetType  = $config.'@odata.type'.Replace('#microsoft.graph.', '')
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id          = $Instance.Id
+            DisplayName = $Instance.DisplayName
+            TargetType  = $Instance.'@odata.type'.Replace('#microsoft.graph.', '')
+            Ensure      = 'Present'
         }
     }
 

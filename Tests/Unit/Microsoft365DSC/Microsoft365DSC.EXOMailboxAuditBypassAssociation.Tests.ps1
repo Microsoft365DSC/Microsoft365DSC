@@ -99,6 +99,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOMailboxAuditBypassAssociation' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-MailboxAuditBypassAssociation -Exactly 1 -ParameterFilter { $ResultSize -eq 'Unlimited' }
             }
         }
     }

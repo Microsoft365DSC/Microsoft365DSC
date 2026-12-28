@@ -125,19 +125,19 @@ class SentinelAlertRule : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -194,11 +194,23 @@ class SentinelAlertRule : M365DSCResourceBase
 
             if (-not [System.String]::IsNullOrEmpty($this.Id))
             {
-                $instance = $this.GetAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $this.Id)
+                $instance = Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                    -ResourceGroupName $this.ResourceGroupName `
+                    -WorkspaceName $this.WorkspaceName `
+                    -TenantId $tenantIdValue `
+                    -Path "alertrules/$($this.Id)?api-version=2023-12-01-preview" `
+                    -Operation "Reading the alert rule {$($this.Id)}" `
+                    -Source $this.GetResourceName()
             }
             if ($null -eq $instance)
             {
-                $instances = $this.GetAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $null)
+                $instances = (Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                    -ResourceGroupName $this.ResourceGroupName `
+                    -WorkspaceName $this.WorkspaceName `
+                    -TenantId $tenantIdValue `
+                    -Path 'alertrules?api-version=2023-12-01-preview' `
+                    -Operation "Reading the alert rules of {$($this.WorkspaceName)}" `
+                    -Source $this.GetResourceName()).value
                 $instance = $instances | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
             }
             if ($null -eq $instance)
@@ -496,19 +508,40 @@ class SentinelAlertRule : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
-            $this.NewAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $instance, $null)
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "alertrules/$(New-Guid)?api-version=2024-04-01-preview" `
+                -Operation "Saving the alert rule {$($this.DisplayName)}" `
+                -Source $this.GetResourceName() `
+                -Method 'PUT' -Body $instance
         }
         # UPDATE
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
-            $this.NewAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $instance, $currentInstance.Id)
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "alertrules/$($currentInstance.Id)?api-version=2024-04-01-preview" `
+                -Operation "Saving the alert rule {$($this.DisplayName)}" `
+                -Source $this.GetResourceName() `
+                -Method 'PUT' -Body $instance
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
-            $this.RemoveAlertRule($this.SubscriptionId, $this.ResourceGroupName, $this.WorkspaceName, $tenantIdValue, $currentInstance.Id)
+            Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                -ResourceGroupName $this.ResourceGroupName `
+                -WorkspaceName $this.WorkspaceName `
+                -TenantId $tenantIdValue `
+                -Path "alertRules/$($currentInstance.Id)?api-version=2024-04-01-preview" `
+                -Operation "Removing the alert rule {$($currentInstance.Id)}" `
+                -Source $this.GetResourceName() `
+                -Method 'DELETE'
         }
     }
 
@@ -557,17 +590,18 @@ class SentinelAlertRule : M365DSCResourceBase
             }
             foreach ($workspace in $workspaces)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($workspaces.Length)] $($workspace.Name)" -DeferWrite
                 $subscriptionIdValue = $workspace.ResourceId.Split('/')[2]
                 $resourceGroupNameValue = $workspace.ResourceGroupName
                 $workspaceNameValue = $workspace.Name
 
-                $rules = $this.GetAlertRule($subscriptionIdValue, $resourceGroupNameValue, $workspaceNameValue, $tenantIdValue, $null)
+                $rules = (Invoke-M365DSCSentinelRequest -SubscriptionId $subscriptionIdValue `
+                    -ResourceGroupName $resourceGroupNameValue `
+                    -WorkspaceName $workspaceNameValue `
+                    -TenantId $tenantIdValue `
+                    -Path 'alertrules?api-version=2023-12-01-preview' `
+                    -Operation "Reading the alert rules of {$workspaceNameValue}" `
+                    -Source $this.GetResourceName()).value
 
                 $j = 1
                 if ($rules.Length -eq 0)
@@ -616,92 +650,6 @@ class SentinelAlertRule : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
-        }
-    }
-
-    hidden [void] NewAlertRule([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.Collections.Hashtable] $Body, [System.String] $Id)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-
-            if ([System.String]::IsNullOrEmpty($Id))
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules/$((New-Guid).ToString())?api-version=2024-04-01-preview"
-            }
-            else
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules/$($Id)?api-version=2024-04-01-preview"
-            }
-            $payload = ConvertTo-Json $Body -Depth 10 -Compress
-            Write-Verbose -Message "Creating new rule against URL:`r`n$($uri)`r`nWith payload:`r`n$payload"
-            $response = Invoke-AzRestMethod -Uri $uri -Method 'PUT' -Payload $payload
-            Assert-M365DSCAzureResponse -Response $response -Operation "Saving the alert rule {$($Body.properties.displayName)}"
-            Write-Verbose -Message $response.Content
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [System.Object] GetAlertRule([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.String] $Id)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-            if (-not [System.String]::IsNullOrEmpty($Id))
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules/$($Id)?api-version=2023-12-01-preview"
-                $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
-                $result = ConvertFrom-Json $response.Content
-                return $result
-            }
-            else
-            {
-                $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertrules?api-version=2023-12-01-preview"
-                $response = Invoke-AzRestMethod -Uri $uri -Method 'GET'
-                $result = ConvertFrom-Json $response.Content
-                return $result.value
-            }
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
-        }
-    }
-
-    hidden [void] RemoveAlertRule([System.String] $SubscriptionId, [System.String] $ResourceGroupName, [System.String] $WorkspaceName, [System.String] $TenantId, [System.String] $Id)
-    {
-        try
-        {
-            $hostUrl = Get-M365DSCAPIEndpoint -TenantId $TenantId
-            $uri = $hostUrl.AzureManagement + "/subscriptions/$($SubscriptionId)/resourceGroups/$($ResourceGroupName)/"
-
-            $uri += "providers/Microsoft.OperationalInsights/workspaces/$($WorkspaceName)/providers/Microsoft.SecurityInsights/alertRules/$($Id)?api-version=2024-04-01-preview"
-            $response = Invoke-AzRestMethod -Uri $uri -Method 'DELETE'
-            Assert-M365DSCAzureResponse -Response $response -Operation "Removing the alert rule {$Id}"
-        }
-        catch
-        {
-            Write-Verbose -Message $_
-            New-M365DSCLogEntry -Message 'Error retrieving data:' `
-                -Exception $_ `
-                -Source $this.GetResourceName() `
-                -TenantId $TenantId
-            throw $_
         }
     }
 }

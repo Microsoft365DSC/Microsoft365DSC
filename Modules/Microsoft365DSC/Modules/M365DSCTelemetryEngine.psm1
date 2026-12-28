@@ -1,6 +1,8 @@
+﻿[System.Collections.Hashtable]$Script:M365DSCTelemetryConnectionToGraphParams = @{}
+
 <#
 .SYNOPSIS
-    Returns the path of the per-user telemetry settings file used outside Windows.
+    Returns the path of the per-user telemetry settings file.
 
 .FUNCTIONALITY
     Internal, Hidden
@@ -24,8 +26,8 @@ function Get-M365DSCTelemetrySettingsFilePath
 
 .DESCRIPTION
     On Windows, reads the machine environment variable. On other platforms, where machine
-    environment variables cannot be stored, reads the process environment variable and falls back
-    to the per-user telemetry settings file.
+    environment variables cannot be stored, reads the process environment variable. When the
+    variable is not set, reads the per-user telemetry settings file.
 
 .PARAMETER Name
     Specifies the name of the setting, such as M365DSCTelemetryEnabled.
@@ -47,12 +49,13 @@ function Get-M365DSCTelemetrySetting
         $Name
     )
 
-    if ($IsWindows)
+    $target = [System.EnvironmentVariableTarget]::Process
+    if ($PSEdition -eq 'Desktop' -or $IsWindows)
     {
-        return [System.Environment]::GetEnvironmentVariable($Name, [System.EnvironmentVariableTarget]::Machine)
+        $target = [System.EnvironmentVariableTarget]::Machine
     }
 
-    $value = [System.Environment]::GetEnvironmentVariable($Name, [System.EnvironmentVariableTarget]::Process)
+    $value = [System.Environment]::GetEnvironmentVariable($Name, $target)
     if (-not [System.String]::IsNullOrEmpty($value))
     {
         return $value
@@ -66,11 +69,7 @@ function Get-M365DSCTelemetrySetting
 
     try
     {
-        $settings = [System.IO.File]::ReadAllText($settingsFilePath) | ConvertFrom-Json -AsHashtable
-        if ($null -ne $settings -and $settings.ContainsKey($Name))
-        {
-            return [System.String]$settings[$Name]
-        }
+        return ([System.IO.File]::ReadAllText($settingsFilePath) | ConvertFrom-Json).$Name
     }
     catch
     {
@@ -114,7 +113,7 @@ function Set-M365DSCTelemetrySetting
         $Value
     )
 
-    if ($IsWindows)
+    if ($PSEdition -eq 'Desktop' -or $IsWindows)
     {
         try
         {
@@ -157,6 +156,7 @@ function Set-M365DSCTelemetrySetting
 $Script:TelemetryEnabled = Get-M365DSCTelemetrySetting -Name 'M365DSCTelemetryEnabled'
 
 $Script:M365DSCCurrentRolesResolved = $false
+$Script:M365DSCCurrentRolesTenant = ''
 $Script:M365DSCCurrentRoles = @()
 
 # Telemetry workload names, keyed by resource name prefix.
@@ -211,6 +211,31 @@ function Test-IsM365DSCTelemetryEnabled
     }
 }
 
+<#
+.SYNOPSIS
+    Tests whether the telemetry goes to an Application Insights account of the organization.
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.Boolean
+#>
+function Test-IsM365DSCCustomTelemetryStore
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param()
+
+    if (-not [System.String]::IsNullOrEmpty((Get-M365DSCTelemetrySetting -Name 'M365DSCTelemetryConnectionString')))
+    {
+        return $true
+    }
+
+    $instrumentationKey = Get-M365DSCTelemetrySetting -Name 'M365DSCTelemetryInstrumentationKey'
+    return -not [System.String]::IsNullOrEmpty($instrumentationKey) -and
+        $instrumentationKey -notin @('bc5aa204-0b1e-4499-a955-d6a639bdb4fa', 'e670af5d-fd30-4407-a796-8ad30491ea7a')
+}
 <#
 .DESCRIPTION
     This function gets the Application Insights key to be used for storing telemetry
@@ -375,22 +400,23 @@ function Add-M365DSCTelemetryEvent
             try
             {
                 $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
-                if ($null -eq $telemetryParameters -or $telemetryParameters.Count -eq 0)
-                {
-                    $null = New-M365DSCConnection -Workload 'MicrosoftGraph' -InboundParameters $Data.PSBoundParameters
-                }
-
-                if ($null -ne $dataNew.ConnectionMode -and `
+                if ($telemetryParameters.Count -gt 0 -and $null -ne $dataNew.ConnectionMode -and `
                     ($dataNew.ConnectionMode.StartsWith('Credential') -or $dataNew.ConnectionMode.StartsWith('ServicePrincipal')))
                 {
-                    if (-not $Script:M365DSCCurrentRolesResolved)
+                    $currentTenant = $telemetryParameters.TenantId
+                    if ([System.String]::IsNullOrEmpty($currentTenant) -and $null -ne $telemetryParameters.Credential)
+                    {
+                        $currentTenant = $telemetryParameters.Credential.UserName.Split('@')[1]
+                    }
+
+                    if (-not $Script:M365DSCCurrentRolesResolved -or $Script:M365DSCCurrentRolesTenant -ne $currentTenant)
                     {
                         $Script:M365DSCCurrentRoles = @()
                         $Script:M365DSCCurrentRolesResolved = $true
+                        $Script:M365DSCCurrentRolesTenant = $currentTenant
 
                         try
                         {
-                            $telemetryParameters = Get-M365DSCTelemetryConnectionParameter
                             Connect-M365Tenant -Workload 'MicrosoftGraph' @telemetryParameters -ErrorAction Stop
 
                             if ($dataNew.ConnectionMode.StartsWith('Credential'))
@@ -693,6 +719,7 @@ function Get-M365DSCTelemetryContext
 
     return @{
         CurrentRolesResolved    = $Script:M365DSCCurrentRolesResolved
+        CurrentRolesTenant      = $Script:M365DSCCurrentRolesTenant
         CurrentRoles            = $Script:M365DSCCurrentRoles
         OSInfo                  = $Script:M365DSCOSInfo
         CurrentPrincipalIsAdmin = $Script:M365DSCCurrentPrincipalIsAdmin
@@ -717,6 +744,7 @@ function Set-M365DSCTelemetryContext
     )
 
     $Script:M365DSCCurrentRolesResolved = [System.Boolean]$Context.CurrentRolesResolved
+    $Script:M365DSCCurrentRolesTenant = $Context.CurrentRolesTenant
     $Script:M365DSCCurrentRoles = @($Context.CurrentRoles)
     $Script:M365DSCOSInfo = $Context.OSInfo
     $Script:M365DSCCurrentPrincipalIsAdmin = $Context.CurrentPrincipalIsAdmin
@@ -901,6 +929,144 @@ function Format-M365DSCTelemetryParameters
     return $data
 }
 
+<#
+.SYNOPSIS
+    Retrieves the telemetry connection parameters for the current session.
+
+.DESCRIPTION
+    This function retrieves the telemetry connection parameters for the current session.
+
+.FUNCTIONALITY
+    Internal.
+#>
+function Get-M365DSCTelemetryConnectionParameter
+{
+    [CmdletBinding()]
+    param ()
+
+    $Script:M365DSCTelemetryConnectionToGraphParams.Clone()
+}
+
+<#
+.SYNOPSIS
+    Sets the telemetry connection parameters for the current session.
+
+.DESCRIPTION
+    This function sets the telemetry connection parameters for the current session.
+
+.PARAMETER Parameters
+    Specifies a hashtable of parameters to set for the telemetry connection. The keys and values in the hashtable should match the parameters of the Connect-M365Tenant function.
+
+.FUNCTIONALITY
+    Internal.
+#>
+function Set-M365DSCTelemetryConnectionParameter
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [hashtable]$Parameters
+    )
+
+    $Script:M365DSCTelemetryConnectionToGraphParams = $Parameters.Clone()
+}
+
+<#
+.SYNOPSIS
+    Maps a localized LCM state detail to the operation it describes.
+
+.DESCRIPTION
+    Returns ConsistencyCheck, ManualTestDSCConfiguration or Initial for the known LCMStateDetail
+    values of the Local Configuration Manager, and $null for any other value.
+
+.PARAMETER LCMStateDetail
+    Specifies the LCMStateDetail value returned by Get-DscLocalConfigurationManager.
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.String
+#>
+function ConvertTo-M365DSCLCMStateName
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter()]
+        [AllowNull()]
+        [AllowEmptyString()]
+        [System.String]
+        $LCMStateDetail
+    )
+
+    $stateMap = @{
+        'LCM is performing a consistency check.'             = 'ConsistencyCheck'
+        'LCM exécute une vérification de cohérence.'         = 'ConsistencyCheck'
+        'LCM führt gerade eine Konsistenzüberprüfung durch.' = 'ConsistencyCheck'
+        'LCM is testing node against the configuration.'     = 'ManualTestDSCConfiguration'
+        'LCM is applying a new configuration.'               = 'Initial'
+        'LCM applique une nouvelle configuration.'           = 'Initial'
+    }
+
+    if (-not [System.String]::IsNullOrEmpty($LCMStateDetail) -and $stateMap.ContainsKey($LCMStateDetail))
+    {
+        return $stateMap[$LCMStateDetail]
+    }
+
+    return $null
+}
+
+<#
+.SYNOPSIS
+    Returns the current LCM state used in drift event payloads.
+
+.DESCRIPTION
+    Queries the Local Configuration Manager on every call and maps its localized LCMStateDetail
+    to ConsistencyCheck, ManualTestDSCConfiguration or Initial. Returns Unauthorized when the
+    current user is not an administrator and $null on non-Windows platforms or on failure.
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCLCMState
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param()
+
+    if ($PSEdition -eq 'Core' -and -not $IsWindows)
+    {
+        return $null
+    }
+
+    try
+    {
+        if (-not (Test-M365DSCCurrentUserIsAdministrator))
+        {
+            return 'Unauthorized'
+        }
+
+        $lcmInfo = Get-DscLocalConfigurationManager -ErrorAction Stop
+        $stateName = ConvertTo-M365DSCLCMStateName -LCMStateDetail $lcmInfo.LCMStateDetail
+        if ($null -ne $stateName)
+        {
+            return $stateName
+        }
+    }
+    catch
+    {
+        Write-Verbose -Message $_.Exception
+    }
+
+    return $null
+}
+
 Export-ModuleMember -Function @(
     'Add-M365DSCTelemetryEvent',
     'Format-M365DSCTelemetryParameters',
@@ -909,5 +1075,10 @@ Export-ModuleMember -Function @(
     'Set-M365DSCTelemetryContext',
     'Set-M365DSCTelemetryOption',
     'Set-M365DSCLCMConfiguration',
-    'Test-IsM365DSCTelemetryEnabled'
+    'Test-IsM365DSCCustomTelemetryStore',
+    'Test-IsM365DSCTelemetryEnabled',
+    'Get-M365DSCTelemetryConnectionParameter',
+    'Set-M365DSCTelemetryConnectionParameter',
+    'ConvertTo-M365DSCLCMStateName',
+    'Get-M365DSCLCMState'
 )

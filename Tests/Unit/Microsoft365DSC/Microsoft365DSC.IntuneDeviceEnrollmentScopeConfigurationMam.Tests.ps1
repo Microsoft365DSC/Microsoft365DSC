@@ -64,14 +64,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgGroup -ParameterFilter { $Filter -eq "displayName eq 'FakeGroup1'" } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -ParameterFilter { $Filter -eq "displayName eq 'FakeGroup1'" } -MockWith {
                 return @{
                     DisplayName = "FakeGroup1"
                     Id = "FakeId1"
                 }
             }
 
-            Mock -CommandName Get-MgGroup -ParameterFilter { $Filter -eq "displayName eq 'FakeGroup2'" } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -ParameterFilter { $Filter -eq "displayName eq 'FakeGroup2'" } -MockWith {
                 return @{
                     DisplayName = "FakeGroup2"
                     Id = "FakeId2"

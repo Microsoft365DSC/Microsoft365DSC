@@ -76,10 +76,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Script:uploadedFiles[$Uri.Split('/')[-1]] = $Body.Length
             }
 
-            Mock -ModuleName M365DSCUtil -CommandName Start-Sleep -MockWith {
-            }
-
-            Mock -CommandName Start-Sleep -MockWith {
+            Mock -ModuleName M365DSCGraphUtil -CommandName Start-Sleep -MockWith {
             }
 
             Mock -CommandName Get-MgOrganizationBrandingLocalization -MockWith {
@@ -131,14 +128,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {
                 return @{}
             }
 
-            Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+            Mock -ModuleName '_Shared' -CommandName Get-M365DSCExportContentForResource -MockWith {
                 return "AADOrganizationalBranding 'TestInstance' {}`r`n"
             }
 

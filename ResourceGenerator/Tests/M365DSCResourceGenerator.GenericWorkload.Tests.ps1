@@ -430,7 +430,7 @@ function Set-MgFakePartnerSync
             @($info.Warnings | Where-Object -FilterScript { $_ -like "Cmdlet 'New-MgFakePartnerSync'*" }).Count | Should -Be 1
         }
 
-        It 'Warns that Export() must enumerate the parent collection when the Get cmdlet cannot list' {
+        It 'Warns that GetExportInstances() must enumerate the parent collection when the Get cmdlet cannot list' {
             $info = Get-M365DSCGraphCmdletInfo -CmdLetNoun 'MgFakePartnerSync' -AllowPrompt $false -WarningAction SilentlyContinue
             @($info.Warnings | Where-Object -FilterScript { $_ -like "Cmdlet 'Get-MgFakePartnerSync' cannot list instances*" }).Count | Should -Be 1
         }
@@ -597,7 +597,7 @@ function Set-MgFakePartnerSync
         It 'Reports the desired Identity and compares the exported one without its Tag prefix' {
             $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Identity    = $this.Identity'))
             $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("if (-not `$this.ExportedInstance -or `$this.ExportedInstance.Identity.Replace('Tag:', '') -ne `$this.Identity)"))
-            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("Identity = `$exportedInstance.Identity.Replace('Tag:', '')"))
+            $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("Identity = `$Instance.Identity.Replace('Tag:', '')"))
             $script:policyModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('return $this.AsResult($result)'))
         }
 
@@ -617,7 +617,7 @@ function Set-MgFakePartnerSync
         It 'Reads, updates and exports the Global instance of a singleton' {
             $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("`$getValue = Get-CsM365DSCFakeConfiguration -Identity 'Global' -ErrorAction SilentlyContinue"))
             $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("`r`n            `$updateParameters.Identity = 'Global'`r`n"))
-            $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("[array] `$exportedInstances = Get-CsM365DSCFakeConfiguration -Identity 'Global' ``"))
+            $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("return Get-CsM365DSCFakeConfiguration -Identity 'Global' -ErrorAction Stop"))
             $script:configurationModule | Should -Not -Match '\$Filter|enumIsSingleInstance'
             @(Get-ParseError -Content $script:configurationModule | Where-Object -FilterScript { $_.Message -notlike '*M365DSCResourceBase*' }) | Should -BeNullOrEmpty
         }

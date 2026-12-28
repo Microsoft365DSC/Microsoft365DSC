@@ -13,7 +13,7 @@
     Root of the Microsoft365DSC repository. Defaults to the parent of this script's folder.
 
 .PARAMETER ResourcePath
-    Folder holding the MSFT_<Name> resource folders. Defaults to Modules/Microsoft365DSC/DscResources.
+    Folder containing the MSFT_<Name> resource folders. Defaults to Modules/Microsoft365DSC/DscResources.
 
 .PARAMETER CmdletMappingPath
     Path to cmdlet-mapping.json. Defaults to Utilities/cmdlet-mapping.json.

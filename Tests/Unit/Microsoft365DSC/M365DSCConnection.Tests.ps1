@@ -2,10 +2,10 @@ BeforeAll {
     Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCDllLoader.psm1" -Force -Global
     Initialize-M365DSCDllLoader
     Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCConnection.psm1" -Force
-    $Script:UtilModule = $null
+    $Script:SchemaModule = $null
     if ($null -eq (Get-Module -Name 'Microsoft365DSC'))
     {
-        $Script:UtilModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCUtil.psm1" -DisableNameChecking -PassThru
+        $Script:SchemaModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCResourceSchema.psm1" -DisableNameChecking -PassThru
     }
 
     function global:Test-IsM365DSCRequiredModulesLoaded
@@ -16,6 +16,11 @@ BeforeAll {
     function global:Add-M365DSCTelemetryEvent
     {
         param ($Data, $Type)
+    }
+
+    function global:Set-M365DSCTelemetryConnectionParameter
+    {
+        param ($Parameters)
     }
 
     function global:Initialize-M365DSCIdentityClient
@@ -52,6 +57,7 @@ Describe 'New-M365DSCConnection' {
         Reset-M365DSCConnectionFailureCache
         Mock -ModuleName M365DSCConnection -CommandName Test-IsM365DSCRequiredModulesLoaded -MockWith { $true }
         Mock -ModuleName M365DSCConnection -CommandName Add-M365DSCTelemetryEvent
+        Mock -ModuleName M365DSCConnection -CommandName Set-M365DSCTelemetryConnectionParameter
         Mock -ModuleName M365DSCConnection -CommandName Connect-M365Tenant
         Mock -ModuleName M365DSCConnection -CommandName Initialize-M365DSCIdentityClient
         Mock -ModuleName M365DSCConnection -CommandName Confirm-M365DSCWorkloadModule
@@ -61,9 +67,9 @@ Describe 'New-M365DSCConnection' {
         $Global:M365DSCExportInProgress = $false
         Reset-M365DSCConnectionFailureCache
         Remove-Module -Name M365DSCConnection -Force -ErrorAction SilentlyContinue
-        if ($null -ne $Script:UtilModule)
+        if ($null -ne $Script:SchemaModule)
         {
-            Remove-Module -ModuleInfo $Script:UtilModule -Force -ErrorAction SilentlyContinue
+            Remove-Module -ModuleInfo $Script:SchemaModule -Force -ErrorAction SilentlyContinue
         }
     }
 
@@ -155,6 +161,11 @@ Describe 'New-M365DSCConnection' {
             { New-M365DSCConnection -Workload 'ExchangeOnline' -InboundParameters $Script:SpThumbprint.Clone() } |
                 Should -Throw -ExpectedMessage '*failed earlier in this session: AADSTS700016*'
             Should -Invoke -ModuleName M365DSCConnection -CommandName Connect-M365Tenant -Exactly -Times 1
+
+            Mock -ModuleName M365DSCConnection -CommandName Start-Sleep
+            Mock -ModuleName M365DSCConnection -CommandName Connect-M365Tenant -MockWith { throw 'The request timed out.' } -ParameterFilter { $Workload -eq 'MicrosoftTeams' }
+            { New-M365DSCConnection -Workload 'MicrosoftTeams' -InboundParameters $Script:SpThumbprint.Clone() } | Should -Throw -ExpectedMessage '*timed out*'
+            Should -Invoke -ModuleName M365DSCConnection -CommandName Connect-M365Tenant -Exactly -Times 2 -ParameterFilter { $Workload -eq 'MicrosoftTeams' }
         }
     }
 }

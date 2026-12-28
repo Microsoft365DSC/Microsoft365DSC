@@ -40,7 +40,7 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
@@ -48,7 +48,7 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Entra ID tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
@@ -62,6 +62,10 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('Path to certificate used in service principal usually a PFX file.')]
     [System.String] $CertificatePath
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Managed ID being used for authentication.')]
+    [System.Nullable[System.Boolean]] $ManagedIdentity
 
     [DscProperty()]
     [System.ComponentModel.Description('Access token used for authentication.')]
@@ -169,7 +173,7 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
             {
                 Write-Verbose -Message "Creating the Purview App Retention Compliance Rule with Name {$($this.Name)}"
 
-                [SCAppRetentionComplianceRule]::InvokeWithDeploymentRetry('New-AppRetentionComplianceRule', $boundParameters)
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { New-AppRetentionComplianceRule @boundParameters -ErrorAction Stop }
             }
             elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
             {
@@ -185,13 +189,14 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
                 $updateParameters.Remove('Policy') | Out-Null
                 $updateParameters.Identity = $this.Name
 
-                [SCAppRetentionComplianceRule]::InvokeWithDeploymentRetry('Set-AppRetentionComplianceRule', $updateParameters)
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { Set-AppRetentionComplianceRule @updateParameters -ErrorAction Stop }
             }
             elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
             {
                 Write-Verbose -Message "Removing the Purview App Retention Compliance Rule with Name {$($this.Name)}"
 
-                [SCAppRetentionComplianceRule]::InvokeWithDeploymentRetry('Remove-AppRetentionComplianceRule', @{ Identity = $this.Name; Confirm = $false })
+                $identity = $this.Name
+                Invoke-M365DSCDeploymentCommand -ScriptBlock { Remove-AppRetentionComplianceRule -Identity $identity -Confirm:$false -ErrorAction Stop }
             }
         }
         catch
@@ -207,103 +212,21 @@ class SCAppRetentionComplianceRule : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('SecurityComplianceCenter')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            [array] $exportedInstances = @(Get-AppRetentionComplianceRule -ErrorAction Stop | Where-Object -FilterScript {
-                    $_.Mode -ne 'PendingDeletion'
-                })
-
-            $dscContent = [System.Text.StringBuilder]::new()
-            $i = 1
-
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-
-            foreach ($exportedInstance in $exportedInstances)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($exportedInstance.Name)" -DeferWrite
-
-                $Params = @{
-                    Name   = $exportedInstance.Name
-                    Policy = [System.String] $exportedInstance.Policy
-                }
-
-                $this.ExportedInstance = $exportedInstance
-                $Results = $this.GetForExport($Params)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                $i++
-            }
-
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+        return 'SecurityComplianceCenter'
     }
 
-    # Runs a rule cmdlet, waiting while changes to the policy are still being deployed.
-    hidden static [void] InvokeWithDeploymentRetry([System.String] $CommandName, [System.Collections.Hashtable] $Parameters)
+    hidden [System.Object[]] GetExportInstances()
     {
-        for ($attempt = 1; $attempt -le 10; $attempt++)
-        {
-            try
-            {
-                & $CommandName @Parameters -ErrorAction Stop | Out-Null
-                return
-            }
-            catch
-            {
-                if ($_.Exception.Message -like '*failed to be deployed*')
-                {
-                    Write-Warning -Message "{$CommandName} succeeded, but the policy failed to be deployed. The service retries the deployment later. $($_.Exception.Message)"
-                    return
-                }
+        return Get-AppRetentionComplianceRule -ErrorAction Stop | Where-Object -Property Mode -NE 'PendingDeletion'
+    }
 
-                if ($attempt -eq 10 -or $_.Exception.Message -notlike '*are being deployed. Once deployed, additional actions can be performed*')
-                {
-                    throw
-                }
-
-                Write-Verbose -Message "Changes to the policy are still being deployed. Retrying {$CommandName} in 30 seconds (attempt $attempt of 10)."
-                Start-Sleep -Seconds 30
-            }
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Name   = $Instance.Name
+            Policy = [System.String] $Instance.Policy
         }
     }
 }

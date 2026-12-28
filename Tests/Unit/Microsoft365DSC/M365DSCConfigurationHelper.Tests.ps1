@@ -57,7 +57,7 @@ Describe 'Get-M365DSCEvaluationRulesForConfiguration' {
             $result | Should -Match 'CertificatePassword\s+= \$CredsCertificatePassword'
         }
 
-        It 'writes a parseable configuration for <ConnectionMode>' -ForEach @(
+        It 'writes the parameters of the configuration for <ConnectionMode>' -ForEach @(
             @{ ConnectionMode = 'ServicePrincipalWithThumbprint'; ParameterName = $null }
             @{ ConnectionMode = 'ServicePrincipalWithSecret'; ParameterName = $null }
             @{ ConnectionMode = 'ServicePrincipalWithPath'; ParameterName = 'CertificatePassword' }
@@ -70,13 +70,11 @@ Describe 'Get-M365DSCEvaluationRulesForConfiguration' {
 
             Get-M365DSCEvaluationRulesForConfiguration -ConfigurationPath $script:ConfigurationPath -ConnectionMode $ConnectionMode -OutputPath $outputPath
 
-            $tokens = $null
-            $parseErrors = $null
-            $ast = [System.Management.Automation.Language.Parser]::ParseFile($outputPath, [ref]$tokens, [ref]$parseErrors)
-            # The parser validates the resource schema when Microsoft365DSC is resolvable; tolerate only its absence.
-            $parseErrors | Where-Object -FilterScript { $_.ErrorId -ne 'ModuleNotFoundDuringParse' } | Should -BeNullOrEmpty
-
             $content = Get-Content -Path $outputPath -Raw
+            # Without the import, the parser does not load the resources
+            $parseErrors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseInput(($content -replace '(?m)^\s*Import-Dsc.*$'), [ref] $null, [ref] $parseErrors)
+            $parseErrors | Where-Object -FilterScript { $_.ErrorId -ne 'ResourceNotDefined' } | Should -BeNullOrEmpty
             if ($ParameterName)
             {
                 $ast.ParamBlock.Parameters.Name.VariablePath.UserPath | Should -Be $ParameterName
@@ -88,6 +86,23 @@ Describe 'Get-M365DSCEvaluationRulesForConfiguration' {
                 $ast.ParamBlock.Parameters | Should -BeNullOrEmpty
                 $content | Should -Not -Match 'Get-Credential'
             }
+        }
+
+        It 'writes rules that match the resource schema for all connection modes' {
+            $connectionModes = @('ServicePrincipalWithThumbprint', 'ServicePrincipalWithSecret', 'ServicePrincipalWithPath', 'CredentialsWithTenantId', 'CredentialsWithApplicationId', 'Credentials', 'ManagedIdentity')
+            $rules = @(foreach ($connectionMode in $connectionModes)
+                {
+                    Get-M365DSCEvaluationRulesForConfiguration -ConfigurationPath $script:ConfigurationPath -ConnectionMode $connectionMode
+                })
+            $outputPath = Join-Path $TestDrive 'AllModes.ps1'
+            Get-M365DSCEvaluationRulesForConfiguration -ConfigurationPath $script:ConfigurationPath -ConnectionMode $connectionModes[0] -OutputPath $outputPath
+            $content = (Get-Content -Path $outputPath -Raw).Replace($rules[0], ($rules -join "`n"))
+            [regex]::Matches($content, "M365DSCRuleEvaluation 'AADGroup'").Count | Should -Be $connectionModes.Count
+
+            $parseErrors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseInput($content, [ref] $null, [ref] $parseErrors)
+            # The parser validates the resource schema when Microsoft365DSC is resolvable; tolerate only its absence.
+            $parseErrors | Where-Object -FilterScript { $_.ErrorId -ne 'ModuleNotFoundDuringParse' } | Should -BeNullOrEmpty
         }
     }
 }

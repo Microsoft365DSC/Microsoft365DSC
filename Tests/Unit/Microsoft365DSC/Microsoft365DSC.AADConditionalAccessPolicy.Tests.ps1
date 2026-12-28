@@ -38,19 +38,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return 'Credentials'
             }
 
-            Mock -CommandName Get-MgUser -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith {
                 return @{
                     Id                = '76d3c3f6-8269-462b-9385-37435cb33f1e'
                     UserPrincipalName = 'alexw@contoso.com'
                 }
             }
-            Mock -CommandName Get-MgGroup -ParameterFilter { $GroupId -eq 'f1eb1a09-c0c2-4df4-9e69-fee01f00db31' } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -ParameterFilter { $GroupId -eq 'f1eb1a09-c0c2-4df4-9e69-fee01f00db31' } -MockWith {
                 return @{
                     Id          = 'f1eb1a09-c0c2-4df4-9e69-fee01f00db31'
                     DisplayName = 'Group 01'
                 }
             }
-            Mock -CommandName Get-MgGroup -ParameterFilter { $Filter -eq "DisplayName eq 'Group 01'" } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -ParameterFilter { $Filter -eq "DisplayName eq 'Group 01'" } -MockWith {
                 return @(@{
                     Id          = 'f1eb1a09-c0c2-4df4-9e69-fee01f00db31'
                     DisplayName = 'Group 01'
@@ -883,7 +883,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
-        Context -Name 'Terms of use that the tenant does not hold' -Fixture {
+        Context -Name 'Terms of use that the tenant does not have' -Fixture {
             BeforeAll {
                 $testParams = @{
                     DisplayName          = 'Allin'
@@ -931,6 +931,54 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Service principals are configured by display name and by ID' -Fixture {
+            BeforeAll {
+                $namedId = '11111111-1111-1111-1111-111111111111'
+                $declaredId = '22222222-2222-2222-2222-222222222222'
+                $missingId = '33333333-3333-3333-3333-333333333333'
+                $testParams = @{
+                    DisplayName              = 'Allin'
+                    Ensure                   = 'Present'
+                    Credential               = $Credential
+                    IncludeServicePrincipals = @('App 01', $declaredId)
+                    ExcludeServicePrincipals = @('App 01')
+                }
+
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessPolicy -MockWith {
+                    return @{
+                        Id          = 'bcc0cf19-ee89-46f0-8e12-4b89123ee6f9'
+                        DisplayName = 'Allin'
+                        Conditions  = @{
+                            ClientApplications = @{ IncludeServicePrincipals = @($namedId, $declaredId); ExcludeServicePrincipals = @($namedId, $missingId) }
+                        }
+                    }
+                }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith { }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -ParameterFilter { $ServicePrincipalId -in @($namedId, $declaredId) -or $Filter -eq "displayName eq 'App 01'" } -MockWith {
+                    return @{ Id = $namedId; DisplayName = 'App 01' }
+                }
+            }
+
+            It 'Should return names, declared IDs and IDs that do not exist from the Get method' {
+                $result = (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Get()
+                $result.IncludeServicePrincipals | Should -Be @('App 01', $declaredId)
+                $result.ExcludeServicePrincipals | Should -Be @('App 01', $missingId)
+            }
+
+            It 'Should send IDs from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -ParameterFilter {
+                    $clientApplications = $BodyParameter.conditions.clientApplications
+                    "$($clientApplications.includeServicePrincipals)" -eq "$namedId $declaredId" -and "$($clientApplications.excludeServicePrincipals)" -eq $namedId
+                }
+            }
+
+            It 'Should throw when a display name cannot be resolved' {
+                $params = @{ DisplayName = 'Allin'; Ensure = 'Present'; Credential = $Credential; IncludeServicePrincipals = @('App 02') }
+                { (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $params).Set() } | Should -Throw '*service principal {App 02}*'
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true
@@ -938,11 +986,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     Credential = $Credential
                 }
+
+                $Script:exportedPolicy = Get-MgBetaIdentityConditionalAccessPolicy
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessPolicy -MockWith {
+                    return @($Script:exportedPolicy, $Script:exportedPolicy)
+                }
             }
 
             It 'Should Reverse Engineer resource from the Export method' {
+                $Global:M365DSCExportInProgress = $true
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADConditionalAccessPolicy' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -Exactly 1
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -Exactly 1
+                Should -Invoke -CommandName Get-MgDirectoryRoleTemplate -Exactly 1
+                Should -Invoke -CommandName Get-MgBetaIdentityConditionalAccessNamedLocation -Exactly 1
+            }
+
+            AfterAll {
+                $Global:M365DSCExportInProgress = $false
+                Clear-M365DSCDirectoryNameCache
             }
         }
     }

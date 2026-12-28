@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
+class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Specify the duration for which automatic authentication attempts will be blocked from occurring after a failed authentication attempt.')]
@@ -162,23 +162,23 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Secret of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Secret of the Entra ID application to authenticate with.')]
     [System.Management.Automation.PSCredential] $ApplicationSecret
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -359,7 +359,18 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
-        $certificateTypes = $this.GetCertificateTypes()
+        $rootCertificateTypes = @('#microsoft.graph.windows81TrustedRootCertificate')
+        $clientCertificateTypes = @(
+            '#microsoft.graph.windows81SCEPCertificateProfile'
+            '#microsoft.graph.windows81TrustedRootCertificate'
+            '#microsoft.graph.windows10PkcsCertificateProfile'
+        )
+        $certificateTypes = [ordered]@{
+            identityCertificateForClientAuthentication          = $clientCertificateTypes
+            secondaryIdentityCertificateForClientAuthentication = $clientCertificateTypes
+            rootCertificateForClientValidation                  = $rootCertificateTypes
+            secondaryRootCertificateForClientValidation         = $rootCertificateTypes
+        }
         foreach ($certificateType in @('RootCertificatesForServerValidation') + $certificateTypes.Keys)
         {
             foreach ($suffix in @('Id', 'DisplayName', 'Ids', 'DisplayNames'))
@@ -447,7 +458,14 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
 
                 if ($certsToRemove.Count -gt 0)
                 {
-                    $this.RemoveDeviceConfigurationPolicyCertificateId($currentInstance.Id, $certsToRemove, 'rootCertificatesForServerValidation')
+                    foreach ($certificateId in $certsToRemove)
+                    {
+                        $uri = "/beta/deviceManagement/deviceConfigurations('$($currentInstance.Id)')/microsoft.graph.windowsWiredNetworkConfiguration/rootCertificatesForServerValidation/$certificateId/`$ref"
+                        $reference = @{
+                            '@odata.id' = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
+                        }
+                        $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri $uri -Body ($reference | ConvertTo-Json) -ErrorAction Stop 4>$null
+                    }
                 }
             }
 
@@ -475,82 +493,11 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.Object[]] GetExportInstances()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
-        $ConnectionMode = $this.Connect('MicrosoftGraph')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            #region resource generator code
-            [array]$getValue = Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
-                -ODataType 'microsoft.graph.windowsWiredNetworkConfiguration' `
-                -Filter $this.Filter
-            #endregion
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($getValue.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            else
-            {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $getValue)
-            {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
-                Write-M365DSCHost -Message "    |---[$i/$($getValue.Count)] $($config.DisplayName)" -DeferWrite
-                $params = @{
-                    Id          = $config.Id
-                    DisplayName = $config.DisplayName
-                    Ensure      = 'Present'
-                }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties `
-                    -RawResults $this.RawExportResults
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            }
-            return $dscContent.ToString()
-        }
-        catch
-        {
-            if (-not $this.SkipIntuneExport($_, '*Message: Location header not present in redirection response.*'))
-            {
-                throw
-            }
-        }
-
-        # Every code path must return in a method with a declared return type.
-        return ''
+        return Get-M365DSCExportCachedCollection -Collection 'deviceConfigurations' `
+            -ODataType 'microsoft.graph.windowsWiredNetworkConfiguration' `
+            -Filter $this.Filter
     }
 
     [System.Collections.Hashtable] GetCompareParameters()
@@ -622,18 +569,6 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
         }
     }
 
-    hidden [void] RemoveDeviceConfigurationPolicyCertificateId([System.String] $DeviceConfigurationPolicyId, [System.String[]] $CertificateIds, [System.String] $CertificateName)
-    {
-        foreach ($certificateId in $CertificateIds)
-        {
-            $uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windowsWiredNetworkConfiguration/$CertificateName/$certificateId/`$ref"
-            $ref = @{
-                '@odata.id' = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
-            }
-            $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri $uri -Body ($ref | ConvertTo-Json) -ErrorAction Stop 4>$null
-        }
-    }
-
     hidden [void] UpdateDeviceConfigurationPolicyCertificateId([System.String] $DeviceConfigurationPolicyId, [System.String[]] $CertificateIds, [System.String] $CertificateName)
     {
         if ($CertificateName -eq 'rootCertificatesForServerValidation')
@@ -653,24 +588,6 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCResourceBase
 
             $uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windowsWiredNetworkConfiguration/$CertificateName/`$ref"
             $null = Invoke-M365DSCGraphRequest -Method $method -Uri $uri -Body ($ref | ConvertTo-Json) -ErrorAction Stop 4>$null
-        }
-    }
-
-    # Returns the policy types that are allowed for each single certificate of the policy.
-    hidden [System.Collections.Specialized.OrderedDictionary] GetCertificateTypes()
-    {
-        $rootCertificate = @('#microsoft.graph.windows81TrustedRootCertificate')
-        $clientCertificate = @(
-            '#microsoft.graph.windows81SCEPCertificateProfile'
-            '#microsoft.graph.windows81TrustedRootCertificate'
-            '#microsoft.graph.windows10PkcsCertificateProfile'
-        )
-
-        return [ordered]@{
-            identityCertificateForClientAuthentication          = $clientCertificate
-            secondaryIdentityCertificateForClientAuthentication = $clientCertificate
-            rootCertificateForClientValidation                  = $rootCertificate
-            secondaryRootCertificateForClientValidation         = $rootCertificate
         }
     }
 

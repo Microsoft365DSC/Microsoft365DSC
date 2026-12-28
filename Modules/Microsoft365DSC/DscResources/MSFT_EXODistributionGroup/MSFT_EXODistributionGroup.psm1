@@ -225,19 +225,19 @@ class EXODistributionGroup : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -372,7 +372,7 @@ class EXODistributionGroup : M365DSCResourceBase
             {
                 if ($mailTipTranslation -notlike 'default:*')
                 {
-                    $mailTipTranslationsValue += [EXODistributionGroup]::RemoveMailTipHtml($mailTipTranslation)
+                    $mailTipTranslationsValue += Remove-M365DSCMailTipHtml -Value $mailTipTranslation
                 }
             }
 
@@ -423,7 +423,7 @@ class EXODistributionGroup : M365DSCResourceBase
                 ExtensionCustomAttribute5              = $distributionGroup.ExtensionCustomAttribute5
                 GrantSendOnBehalfTo                    = $grantSendOnBehalfToValue
                 HiddenFromAddressListsEnabled          = [Boolean]$distributionGroup.HiddenFromAddressListsEnabled
-                MailTip                                = [EXODistributionGroup]::RemoveMailTipHtml($distributionGroup.MailTip)
+                MailTip                                = Remove-M365DSCMailTipHtml -Value $distributionGroup.MailTip
                 MailTipTranslations                    = $mailTipTranslationsValue
                 ReportToManagerEnabled                 = $distributionGroup.ReportToManagerEnabled
                 ReportToOriginatorEnabled              = $distributionGroup.ReportToOriginatorEnabled
@@ -632,11 +632,6 @@ class EXODistributionGroup : M365DSCResourceBase
             $dscContent = [System.Text.StringBuilder]::new()
             foreach ($distributionGroup in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $($distributionGroup.Identity)" -DeferWrite
                 $params = @{
                     Identity           = $distributionGroup.Identity
@@ -724,16 +719,6 @@ class EXODistributionGroup : M365DSCResourceBase
             # Prevent array unrolling
             PostProcessingArgs = @(, [System.String[]] $this.ResourceCache['displayNameProperties'].Keys)
         }
-    }
-
-    hidden static [System.String] RemoveMailTipHtml([System.String] $Value)
-    {
-        if ([System.String]::IsNullOrEmpty($Value))
-        {
-            return $Value
-        }
-
-        return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
     }
 
     hidden [System.String[]] GetDisplayNameSimplified([System.String[]] $DisplayNames)

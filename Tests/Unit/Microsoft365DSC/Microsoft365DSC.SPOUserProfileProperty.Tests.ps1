@@ -102,6 +102,54 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Update the settings from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SPOUserProfileProperty' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-PnPUserProfileProperty -Exactly 1 -ParameterFilter {
+                    $PropertyName -eq 'MyNewKey' -and $Value -eq 'MyValue'
+                }
+            }
+        }
+
+        Context -Name 'Only drifted properties should be updated in Set' -Fixture {
+            BeforeAll {
+                Mock -CommandName Get-PnPUserProfileProperty -MockWith {
+                    return @{
+                        AccountName    = 'john.smith@contoso.com'
+                        MyUnchangedKey = 'SameValue'
+                        MyDriftedKey   = 'OldValue'
+                        MyClearedKey   = 'ToClear'
+                    }
+                }
+
+                $testParams = @{
+                    UserName   = 'john.smith@contoso.com'
+                    Properties = @(
+                        ([MSFT_SPOUserProfilePropertyInstance] @{
+                            Key   = 'MyUnchangedKey'
+                            Value = 'SameValue'
+                        }),
+                        ([MSFT_SPOUserProfilePropertyInstance] @{
+                            Key   = 'MyDriftedKey'
+                            Value = 'NewValue'
+                        }),
+                        ([MSFT_SPOUserProfilePropertyInstance] @{
+                            Key = 'MyClearedKey'
+                        })
+                    )
+                    Credential = $Credential
+                    Ensure     = 'Present'
+                }
+            }
+
+            It 'Should only update changed or cleared properties and skip unchanged properties' {
+                (New-M365DSCResourceInstance -ResourceName 'SPOUserProfileProperty' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-PnPUserProfileProperty -Exactly 0 -ParameterFilter {
+                    $PropertyName -eq 'MyUnchangedKey'
+                }
+                Should -Invoke -CommandName Set-PnPUserProfileProperty -Exactly 1 -ParameterFilter {
+                    $PropertyName -eq 'MyDriftedKey' -and $Value -eq 'NewValue'
+                }
+                Should -Invoke -CommandName Set-PnPUserProfileProperty -Exactly 1 -ParameterFilter {
+                    $PropertyName -eq 'MyClearedKey' -and [System.String]::IsNullOrEmpty($Value)
+                }
             }
         }
 

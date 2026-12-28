@@ -42,19 +42,39 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Invoke-AzRestMethod -MockWith {
+            }
+
+            Mock -CommandName Get-M365DSCAzureBillingAccount -MockWith {
                 return @{
-                    Content = ConvertTo-Json (@{
-                        value = @(
-                            @{
-                                name = (New-Guid).ToString()
-                                properties = @{
-                                    displayName = 'Test'
-                                    status      = 'Active'
-                                    invoiceSectionId = "/providers/Microsoft.Billing/billingAccounts/0b32abd9-f0e6-4fc9-8b2f-404350313179:0b32abd9-f0e6-4fc9-8b2f-404350313179_2019-05-31/billingProfiles/OHZY-JSSA-BG7-M77W-XXX/invoiceSections/E6RO-KYS7-P2D-MAOR-SGB"
-                                }
+                    value = @(
+                        @{ name = 'customer'; properties = @{ agreementType = 'MicrosoftCustomerAgreement' } }
+                        @{ name = 'enterprise'; properties = @{ agreementType = 'EnterpriseAgreement' } }
+                    )
+                }
+            }
+
+            Mock -CommandName Get-M365DSCAzureBillingProfile -MockWith {
+                return @{
+                    value = @(
+                        @{ id = '/providers/Microsoft.Billing/billingAccounts/customer/billingProfiles/first' }
+                        @{ id = '/providers/Microsoft.Billing/billingAccounts/customer/billingProfiles/second' }
+                    )
+                }
+            }
+
+            Mock -CommandName Get-M365DSCAzureBillingSubscription -MockWith {
+                $suffix = if ($ScopeId -like '*/second') { ' 2' } else { '' }
+                return @{
+                    value = @(
+                        [PSCustomObject]@{
+                            name       = "11111111-1111-1111-1111-111111111111$suffix"
+                            properties = @{
+                                displayName      = "Test$suffix"
+                                status           = 'Active'
+                                invoiceSectionId = "/providers/Microsoft.Billing/billingAccounts/0b32abd9-f0e6-4fc9-8b2f-404350313179:0b32abd9-f0e6-4fc9-8b2f-404350313179_2019-05-31/billingProfiles/OHZY-JSSA-BG7-M77W-XXX/invoiceSections/E6RO-KYS7-P2D-MAOR-SGB"
                             }
-                        )
-                    }) -Depth 10
+                        }
+                    )
                 }
             }
 
@@ -75,10 +95,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential          = $Credential;
                 }
 
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
-                    return @{
-                        Content = "{}"
-                    }
+                Mock -CommandName Get-M365DSCAzureBillingSubscription -MockWith {
+                    return @{ value = @() }
                 }
             }
 
@@ -91,6 +109,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     DisplayName         = "Test"
+                    Id                  = "11111111-1111-1111-1111-111111111111"
                     InvoiceSectionId    = "/providers/Microsoft.Billing/billingAccounts/0b32abd9-f0e6-4fc9-8b2f-404350313179:0b32abd9-f0e6-4fc9-8b2f-404350313179_2019-05-31/billingProfiles/OHZY-JSSA-BG7-M77W-XXX/invoiceSections/E6RO-KYS7-P2D-MAOR-SGB"
                     Status              = "Active"
                     Ensure              = 'Present'
@@ -104,7 +123,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AzureSubscription' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1
+                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 0
+
+                $withoutStatusParams = $testParams.Clone()
+                $withoutStatusParams.Remove('Status')
+                (New-M365DSCResourceInstance -ResourceName 'AzureSubscription' -Property $withoutStatusParams).Set()
+                Should -Invoke -CommandName Disable-AzSubscription -Exactly 0
 
                 Mock -CommandName Invoke-AzRestMethod -ParameterFilter { $Method -ne 'GET' } -MockWith {
                     return @{ StatusCode = 400; Content = '{"error":{"code":"BadRequest","message":"Rejected"}}' }
@@ -128,6 +152,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'AzureSubscription' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+
+                Mock -CommandName Get-M365DSCAzureBillingSubscription -MockWith {
+                    return @{
+                        value = @(
+                            [PSCustomObject]@{ name = 'first'; properties = @{ displayName = 'Test' } }
+                            [PSCustomObject]@{ name = 'second'; properties = @{ displayName = 'Test' } }
+                        )
+                    }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AzureSubscription' -Property $testParams).Get() } | Should -Throw -ExpectedMessage 'Multiple subscriptions*'
             }
 
             It 'Should return false from the Test method' {
@@ -150,7 +184,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AzureSubscription' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'Test 2'
             }
         }
     }

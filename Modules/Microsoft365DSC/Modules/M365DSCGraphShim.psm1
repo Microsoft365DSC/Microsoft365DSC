@@ -15,6 +15,40 @@ $Script:IsPowerShell76OrGreater = $PSVersionTable.PSVersion -ge [Version]'7.6'
 
 <#
 .SYNOPSIS
+    Determines whether a failed request means that the requested object does not exist.
+
+.DESCRIPTION
+    Graph answers 404 for a missing object. Some Intune collections answer 400 with the code
+    ResourceNotFound. A name passed as the id of a single object also returns 400.
+#>
+function Test-M365DSCGraphShimNotFound
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [System.Object]
+        $StatusCode,
+
+        [Parameter()]
+        [System.String]
+        $Message,
+
+        [Parameter()]
+        [switch]
+        $SingleItem
+    )
+
+    if ($StatusCode -eq 400)
+    {
+        return ($SingleItem.IsPresent -or $Message -like '*ResourceNotFound*')
+    }
+    return ($StatusCode -eq 404)
+}
+
+<#
+.SYNOPSIS
     Centralized wrapper around Invoke-MgGraphRequest with retry logic.
 #>
 function Invoke-M365DSCGraphShimRequest
@@ -43,8 +77,16 @@ function Invoke-M365DSCGraphShimRequest
 
         [Parameter()]
         [Switch]
-        $PassThru
+        $PassThru,
+
+        [Parameter()]
+        [switch]
+        $SingleItem
     )
+
+    # SilentlyContinue also suppresses throw
+    $ignoreNotFound = $ErrorActionPreference -eq 'SilentlyContinue'
+    $ErrorActionPreference = 'Stop'
 
     $invokeParams = @{
         Method = $Method
@@ -68,10 +110,6 @@ function Invoke-M365DSCGraphShimRequest
     {
         $invokeParams['OutputType'] = $OutputType
     }
-    if ($ErrorActionPreference -eq 'SilentlyContinue')
-    {
-        $invokeParams['SkipHttpErrorCheck'] = $true
-    }
 
     $maxRetries = 5
     for ($attempt = 1; $attempt -le $maxRetries; $attempt++)
@@ -83,10 +121,6 @@ function Invoke-M365DSCGraphShimRequest
             {
                 $returnValue = $returnValue.value
             }
-            elseif ($null -ne $returnValue -and $returnValue.ContainsKey('error'))
-            {
-                $returnValue = $null
-            }
             return $returnValue
         }
         catch
@@ -96,7 +130,7 @@ function Invoke-M365DSCGraphShimRequest
             {
                 $statusCode = [int]$_.Exception.Response.StatusCode
             }
-            elseif ($_.Exception.Message -match '(\d{3})')
+            elseif ($_.Exception.Message -match '\b([45]\d{2})\b')
             {
                 $statusCode = [int]$Matches[1]
             }
@@ -115,6 +149,11 @@ function Invoke-M365DSCGraphShimRequest
             elseif ($statusCode -eq 400 -and $_.ErrorDetails.Message -match 'Header ''x-msft-approval-justification'' is required to request approval')
             {
                 throw [System.InvalidOperationException] 'Multi Admin Approval (MAA) is enabled for this resource type. Microsoft365DSC does not support running with MAA enabled. Please exclude the app registration from MAA or disable MAA for this resource type.'
+            }
+            elseif ($ignoreNotFound -and
+                (Test-M365DSCGraphShimNotFound -StatusCode $statusCode -Message "$($_.Exception.Message) $($_.ErrorDetails.Message)" -SingleItem:$SingleItem))
+            {
+                return $null
             }
             else
             {
@@ -166,8 +205,16 @@ function Invoke-M365DSCGraphShimRequestV76
 
         [Parameter()]
         [switch]
-        $All
+        $All,
+
+        [Parameter()]
+        [switch]
+        $SingleItem
     )
+
+    # SilentlyContinue also suppresses throw
+    $ignoreNotFound = $ErrorActionPreference -eq 'SilentlyContinue'
+    $ErrorActionPreference = 'Stop'
 
     if ($PSBoundParameters.ContainsKey('OutputType') -and -not [System.String]::IsNullOrEmpty($OutputType))
     {
@@ -215,11 +262,9 @@ function Invoke-M365DSCGraphShimRequestV76
     {
         $invokeParams['Headers'] = $Headers
     }
-    if ($ErrorActionPreference -eq 'SilentlyContinue')
+    if ($ignoreNotFound)
     {
-        $invokeParams['SkipForbidden'] = $true
         $invokeParams['SkipNotFound'] = $true
-        $invokeParams['ErrorAction'] = 'SilentlyContinue'
     }
 
     $pageSizeLimitPattern = "The limit of '(\d+)' for Top query has been exceeded"
@@ -243,12 +288,7 @@ function Invoke-M365DSCGraphShimRequestV76
 
     try
     {
-        $response = Invoke-MgxRequest @invokeParams -ErrorVariable mgxErrors
-        if ($All -and $mgxErrors.Count -gt 0 -and "$($mgxErrors[0])" -match $pageSizeLimitPattern)
-        {
-            $response = & $invokeWithPageSizeLimit ([System.Int32]$Matches[1])
-        }
-        return $response
+        return Invoke-MgxRequest @invokeParams
     }
     catch
     {
@@ -262,7 +302,7 @@ function Invoke-M365DSCGraphShimRequestV76
         {
             $statusCode = [int]$_.Exception.StatusCode
         }
-        elseif ($_.Exception.Message -match '(\d{3})')
+        elseif ($_.Exception.Message -match '\b([45]\d{2})\b')
         {
             $statusCode = [int]$Matches[1]
         }
@@ -270,6 +310,11 @@ function Invoke-M365DSCGraphShimRequestV76
         if ($statusCode -eq 400 -and $_.Exception.Message -match 'Header ''x-msft-approval-justification'' is required to request approval')
         {
             throw [System.InvalidOperationException] 'Multi Admin Approval (MAA) is enabled for this resource type. Microsoft365DSC does not support running with MAA enabled. Please exclude the app registration from MAA or disable MAA for this resource type.'
+        }
+        elseif ($ignoreNotFound -and
+            (Test-M365DSCGraphShimNotFound -StatusCode $statusCode -Message $_.Exception.Message -SingleItem:$SingleItem))
+        {
+            return $null
         }
         else
         {
@@ -728,9 +773,9 @@ function Invoke-M365DSCGraphShimGetResource
 
         if ($Script:IsPowerShell76OrGreater)
         {
-            return Invoke-M365DSCGraphShimRequestV76 -Method GET -Uri $uri -Headers $requestHeaders -ErrorAction $ErrorActionPreference
+            return Invoke-M365DSCGraphShimRequestV76 -Method GET -Uri $uri -Headers $requestHeaders -SingleItem -ErrorAction $ErrorActionPreference
         }
-        return Invoke-M365DSCGraphShimRequest -Method GET -Uri $uri -Headers $requestHeaders -ErrorAction $ErrorActionPreference
+        return Invoke-M365DSCGraphShimRequest -Method GET -Uri $uri -Headers $requestHeaders -SingleItem -ErrorAction $ErrorActionPreference
     }
 
     # Collection retrieval

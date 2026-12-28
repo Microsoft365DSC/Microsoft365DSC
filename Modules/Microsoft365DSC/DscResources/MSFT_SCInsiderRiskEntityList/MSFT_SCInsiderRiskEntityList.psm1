@@ -85,19 +85,19 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -380,7 +380,27 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
                 $propertyName = $exclusionList.Key
                 if ($this.$propertyName.Length -gt 0)
                 {
-                    $this.SetInsiderRiskExclusionGroup($currentInstance.$propertyName, $this.$propertyName, $exclusionList.Value)
+                    $entitiesToAdd = @()
+                    $entitiesToRemove = @()
+                    $differences = Compare-Object -ReferenceObject $currentInstance.$propertyName -DifferenceObject $this.$propertyName
+                    foreach ($diff in $differences)
+                    {
+                        if ($diff.SideIndicator -eq '=>')
+                        {
+                            $entitiesToAdd += "{`"GroupId`":`"$($diff.InputObject)`"}"
+                        }
+                        else
+                        {
+                            $entitiesToRemove += "{`"GroupId`":`"$($diff.InputObject)`"}"
+                        }
+                    }
+
+                    Write-Verbose -Message "Updating Group Exclusions for {$($exclusionList.Value)}"
+                    Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
+                    Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
+                    Set-InsiderRiskEntityList -Identity $exclusionList.Value `
+                        -AddEntities $entitiesToAdd `
+                        -RemoveEntities $entitiesToRemove | Out-Null
                     break
                 }
             }
@@ -436,10 +456,6 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
             }
             foreach ($config in $exportedInstances)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
                 $displayedKey = $config.ListType + ' - ' + $config.Name
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
                 $params = @{
@@ -489,32 +505,6 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
         }
 
         return $typeIds
-    }
-
-    hidden [void] SetInsiderRiskExclusionGroup([System.String[]] $CurrentValues, [System.String[]] $DesiredValues, [System.String] $Name)
-    {
-        $entitiesToAdd = @()
-        $entitiesToRemove = @()
-        $differences = Compare-Object -ReferenceObject $CurrentValues -DifferenceObject $DesiredValues
-        foreach ($diff in $differences)
-        {
-            if ($diff.SideIndicator -eq '=>')
-            {
-                $entitiesToAdd += "{`"GroupId`":`"$($diff.InputObject)`"}"
-            }
-            else
-            {
-                $entitiesToRemove += "{`"GroupId`":`"$($diff.InputObject)`"}"
-            }
-        }
-
-        Write-Verbose -Message "Updating Group Exclusions for {$Name}"
-        Write-Verbose -Message "Adding entities: $($entitiesToAdd -join ',')"
-        Write-Verbose -Message "Removing entities: $($entitiesToRemove -join ',')"
-
-        Set-InsiderRiskEntityList -Identity $Name `
-            -AddEntities $entitiesToAdd `
-            -RemoveEntities $entitiesToRemove | Out-Null
     }
 
     # Returns the name of the property that contains the entities of a list, or $null for lists without own entities.

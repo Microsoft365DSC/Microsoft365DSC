@@ -3,7 +3,7 @@
 Purpose: concise, enforceable rules for AI coding agents editing this repository.
 
 - Default branch target: feature branch according to naming standards. Start from `dev` and never modify `master`.
-- Workflow: open a todo via `manage_todo_list`, mark `in-progress`, apply focused patches, rethink your changes, present to the user for approval, mark `completed`.
+- Workflow: open a todo, mark it in progress, apply focused patches, rethink your changes, present to the user for approval, mark it completed.
 - Always present the changes to the user before marking work completed.
 - Never add secrets or credentials to commits. If a change requires secrets, create a placeholder and document required manual steps in the PR.
 
@@ -14,7 +14,7 @@ Generated files (do not edit):
 
 Resource definitions (manually authored):
 
-- Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods.
+- Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods. Intune resources derive from `M365DSCIntuneResourceBase`. A resource that overrides `GetExportInstances()` inherits `Export()`.
 - A resource's parameter set is the list of `[DscProperty()]` declarations on that class. Add, remove or change a parameter by editing those declarations directly.
 - Complex types are plain `class MSFT_*` declarations further down the same file. They carry no version attribute.
 - The repository ships no MOF schema. `.github/workflows/Validation Checks.yml` fails the build when any `.schema.mof` file is present, when a resource does not declare `[DscResource()]`, or when a resource still declares a `Get-`, `Set-`, `Test-` or `Export-TargetResource` function.
@@ -35,21 +35,17 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
 
 ## Coding Rules for DSC Resources
 
-1. **No helper/debug methods.** Do not add helper functions for debugging. Use existing utilities (`Write-Verbose`, `New-M365DSCLogEntry`, etc.).
+1. **No helper/debug methods.** Do not add helper functions for debugging. Use existing utilities (`Write-Verbose`, `$this.LogError()`, etc.).
 2. **No status output from `Test()`.** `Test()` must return only `$true` or `$false`. Do not output status messages or results from it.
 3. **No logging `Get()` results.** Do not write the result of `Get()` to the log or console. The caller handles result inspection.
-4. **`Export()` must honour `$Filter`.** Every resource declares `[DscProperty()] [System.String] $Filter`, and `Export()` passes `$this.Filter` through to the underlying list call so filtering happens client-side. See `Modules/Microsoft365DSC/DscResources/MSFT_AADGroup/MSFT_AADGroup.psm1` for the pattern.
+4. **`Export()` must honour `$Filter`.** A resource whose list call supports a filter declares `[System.String] $Filter` without `[DscProperty()]`, and `Export()` or `GetExportInstances()` passes `$this.Filter` through to the underlying list call so filtering happens client-side. See `Modules/Microsoft365DSC/DscResources/MSFT_AADGroup/MSFT_AADGroup.psm1` for the pattern.
 5. **When creating a new hashtable, create it fresh rather than clearing an existing one.** Do not reuse a hashtable by removing all items. Just instantiate a new `@{}`.
-6. **Standard error handling in catch blocks.** Do not add extra `Write-Verbose` in catch blocks. Use the standard `New-M365DSCLogEntry` + `throw` pattern aligned with other resources.
+6. **Standard error handling in catch blocks.** Do not add extra `Write-Verbose` in catch blocks. Use the standard `$this.LogError()` + `throw` pattern aligned with other resources.
 
    ```powershell
    catch
    {
-       New-M365DSCLogEntry -Message 'Error retrieving data:' `
-           -Exception $_ `
-           -Source $($MyInvocation.MyCommand.Source) `
-           -TenantId $TenantId `
-           -Credential $Credential
+       $this.LogError($_, 'Error retrieving data:')
        throw
    }
    ```
@@ -58,7 +54,7 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
 8. **Never hardcode Microsoft endpoint URLs.** Use `Get-MSCloudLoginConnectionProfile` or equivalent helpers to obtain base URLs at runtime, ensuring cloud-agnostic behaviour (GCC, GCC-High, DoD, China, etc.).
 9. **`Ensure` or `IsSingleInstance` must be present.** A resource that manages a singleton configuration declares `[DscProperty(Key)]` with `[ValidateSet('Yes')]` on `[System.String] $IsSingleInstance`. A resource that manages multiple instances declares an `Ensure` property with `[ValidateSet('Present', 'Absent')]`. Rare exceptions exist (e.g. `AzureRoleEligibilityScheduleSettings`) but must be explicitly justified.
 10. **Unit tests: mock all external functions and add stubs.** When writing unit tests, mock all functions from other modules. Add mock stubs to the correct file under `Tests/Unit/Stubs/` (typically `Microsoft365.psm1`). Place each stub in the correct `#region` that matches the source module name. Regions must be in **alphabetical order**. If a region for the module does not yet exist, create one and insert it in alphabetical order. Stubs within each region should also be in alphabetical order.
-11. **Prefer non-beta modules and endpoints.** Use GA (non-beta) PowerShell modules and REST API endpoints whenever possible. Only use beta modules (e.g., `Microsoft.Graph.Beta.*`) or beta REST endpoints (e.g., `/beta/`) when the required functionality is new, not yet released to GA, or only available in preview.
+11. **Use Microsoft Graph beta by default.** Only use the v1.0 cmdlets and endpoints when they support every property of the resource. Compare the entity types in the `$metadata` of both versions first. Don't mix both versions of the same cmdlet in one resource.
 12. **`Get()` must always return the key properties and `Ensure` in all code paths.** Even on the not-found path, the identity key (e.g. `Identity`, `GroupID`) must be populated and `Ensure` must be set to `'Absent'`.
 13. **Check for `$null` explicitly before accessing properties.** Use `if ($null -ne $object)` rather than letting the `catch` block handle null references. Provide a graceful, descriptive error message.
 14. **Use `elseif` for mutually exclusive `Ensure` branches in `Set()`.** Pattern: `if ($this.Ensure -eq 'Present' -and ...) { } elseif ($this.Ensure -eq 'Absent' -and ...) { }`. Only enter the `Absent` branch when the resource currently exists.
@@ -118,7 +114,7 @@ Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$
 Quick checklist:
 
 1. Add a todo and mark `in-progress`.
-2. Make minimal `apply_patch` edits.
+2. Make minimal edits.
 3. Rethink changes and present to the user.
 4. If accepted, mark todo `completed` and summarize results.
 

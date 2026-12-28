@@ -136,6 +136,9 @@
           },
           {
             "name": "User.Read.All"
+          },
+          {
+            "name": "Policy.Read.All"
           }
         ],
         "update": [
@@ -147,6 +150,9 @@
           },
           {
             "name": "User.Read.All"
+          },
+          {
+            "name": "Policy.ReadWrite.ApplicationConfiguration"
           }
         ]
       },
@@ -160,6 +166,9 @@
           },
           {
             "name": "User.Read.All"
+          },
+          {
+            "name": "Policy.Read.All"
           }
         ],
         "update": [
@@ -171,6 +180,9 @@
           },
           {
             "name": "User.Read.All"
+          },
+          {
+            "name": "Policy.ReadWrite.ApplicationConfiguration"
           }
         ]
       }

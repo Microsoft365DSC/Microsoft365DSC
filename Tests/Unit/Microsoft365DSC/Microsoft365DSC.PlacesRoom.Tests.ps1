@@ -114,14 +114,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
 
-            Mock -CommandName Save-M365DSCPartialExport -MockWith {
-            }
-
             Mock -CommandName Update-M365DSCExportAuthenticationResults -MockWith {
                 return @{}
             }
 
-            Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
+            Mock -ModuleName '_Shared' -CommandName Get-M365DSCExportContentForResource -MockWith {
                 return "PlacesRoom 'TestInstance' {}`r`n"
             }
 
@@ -498,7 +495,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'PlacesRoom' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName 'Get-MgBetaPlaceAsRoom'
-                Should -Invoke -CommandName 'Get-M365DSCExportContentForResource' -Exactly 1 -ParameterFilter {
+                Should -Invoke -ModuleName '_Shared' -CommandName 'Get-M365DSCExportContentForResource' -Exactly 1 -ParameterFilter {
                     $Results.ParentSection -eq 'FakeSection' -and $Results.GeoCoordinates -like '*MSFT_MicrosoftGraphOutlookGeoCoordinates*'
                 }
             }

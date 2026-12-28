@@ -4,19 +4,19 @@ using module ..\_Base\M365DSCResourceBase.psm1
 class EXOPhishSimOverrideRule : M365DSCResourceBase
 {
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -175,12 +175,12 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
 
             if ($boundParameters.ContainsKey('Domains'))
             {
-                [EXOPhishSimOverrideRule]::AddDeltaParameters($setParameters, 'Domains', $this.Domains, $currentInstance.Domains)
+                Add-M365DSCDeltaParameter -Parameters $setParameters -Name 'Domains' -Desired $this.Domains -Current $currentInstance.Domains
             }
 
             if ($boundParameters.ContainsKey('SenderIpRanges'))
             {
-                [EXOPhishSimOverrideRule]::AddDeltaParameters($setParameters, 'SenderIpRanges', $this.SenderIpRanges, $currentInstance.SenderIpRanges)
+                Add-M365DSCDeltaParameter -Parameters $setParameters -Name 'SenderIpRanges' -Desired $this.SenderIpRanges -Current $currentInstance.SenderIpRanges
             }
 
             if ($setParameters.Count -gt 1)
@@ -201,54 +201,14 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
+        return 'ExchangeOnline'
+    }
 
-        $ConnectionMode = $this.Connect('ExchangeOnline')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
-        {
-            $rule = [EXOPhishSimOverrideRule]::GetActiveInstance('Get-ExoPhishSimOverrideRule')
-            if ($null -eq $rule)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-                return ''
-            }
-
-            if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-            {
-                $Global:M365DSCExportResourceInstancesCount++
-            }
-
-            $params = @{
-                IsSingleInstance = 'Yes'
-            }
-            $this.ExportedInstance = $rule
-            $Results = $this.GetForExport($params)
-            $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                -ConnectionMode $ConnectionMode `
-                -ModulePath $this.GetModulePath() `
-                -Results $Results `
-                -Credential $this.Credential
-            Save-M365DSCPartialExport -Content $currentDSCBlock `
-                -FileName $Global:PartialExportFileName
-            Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
-            return $currentDSCBlock
-        }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
-
-            throw
-        }
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return [EXOPhishSimOverrideRule]::GetActiveInstance('Get-ExoPhishSimOverrideRule')
     }
 
     hidden static [System.Object[]] InvokeExchangeCommand([System.String] $CommandName, [System.Collections.Hashtable] $Parameters)
@@ -267,19 +227,5 @@ class EXOPhishSimOverrideRule : M365DSCResourceBase
     {
         $instances = [EXOPhishSimOverrideRule]::InvokeExchangeCommand($CommandName, @{})
         return $instances | Where-Object -Property Mode -NE 'PendingDeletion' | Select-Object -First 1
-    }
-
-    hidden static [void] AddDeltaParameters([System.Collections.Hashtable] $Parameters, [System.String] $Name, [System.String[]] $Desired, [System.String[]] $Current)
-    {
-        $toAdd = @($Desired | Where-Object -FilterScript { $_ -notin $Current })
-        $toRemove = @($Current | Where-Object -FilterScript { $_ -notin $Desired })
-        if ($toAdd.Count -gt 0)
-        {
-            $Parameters["Add$Name"] = $toAdd
-        }
-        if ($toRemove.Count -gt 0)
-        {
-            $Parameters["Remove$Name"] = $toRemove
-        }
     }
 }

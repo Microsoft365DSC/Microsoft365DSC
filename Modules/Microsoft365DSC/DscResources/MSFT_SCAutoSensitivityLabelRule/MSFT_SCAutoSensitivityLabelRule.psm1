@@ -220,19 +220,19 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -318,7 +318,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
                 AnyOfRecipientAddressContainsWords           = $anyOfRecipientAddressContainsWordsValue
                 AnyOfRecipientAddressMatchesPatterns         = $anyOfRecipientAddressMatchesPatternsValue
                 Comment                                      = $PolicyRule.Comment
-                ContentContainsSensitiveInformation          = $this.ConvertToContainsSensitiveInformation($PolicyRule.ContentContainsSensitiveInformation)
+                ContentContainsSensitiveInformation          = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ContentContainsSensitiveInformation
                 ContentExtensionMatchesWords                 = $contentExtensionMatchesWordsValue
                 ContentPropertyContainsWords                 = $PolicyRule.ContentPropertyContainsWords
                 Disabled                                     = $PolicyRule.Disabled
@@ -329,7 +329,7 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
                 ExceptIfAccessScope                          = $PolicyRule.ExceptIfAccessScope
                 ExceptIfAnyOfRecipientAddressContainsWords   = $PolicyRule.ExceptIfAnyOfRecipientAddressContainsWords
                 ExceptIfAnyOfRecipientAddressMatchesPatterns = $PolicyRule.ExceptIfAnyOfRecipientAddressMatchesPatterns
-                ExceptIfContentContainsSensitiveInformation  = $this.ConvertToContainsSensitiveInformation($PolicyRule.ExceptIfContentContainsSensitiveInformation)
+                ExceptIfContentContainsSensitiveInformation  = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ExceptIfContentContainsSensitiveInformation
                 ExceptIfContentExtensionMatchesWords         = $exceptIfContentExtensionMatchesWordsValue
                 ExceptIfContentPropertyContainsWords         = $PolicyRule.ExceptIfContentPropertyContainsWords
                 ExceptIfDocumentIsPasswordProtected          = $PolicyRule.ExceptIfDocumentIsPasswordProtected
@@ -516,11 +516,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
             foreach ($rule in $rules)
             {
-                if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                {
-                    $Global:M365DSCExportResourceInstancesCount++
-                }
-
                 Write-M365DSCHost -Message "    |---[$i/$($rules.Length)] $($rule.Name)" -DeferWrite
                 $this.ExportedInstance = $rule
                 $Results = $this.GetForExport(@{ Name = $rule.name; Policy = $rule.ParentPolicyName; Workload = $rule.LogicalWorkload })
@@ -565,78 +560,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         return ''
     }
 
-    hidden [System.Collections.Hashtable] ConvertToContainsSensitiveInformation([System.Object] $SensitiveInformation)
-    {
-        if ($null -eq $SensitiveInformation)
-        {
-            return $null
-        }
-
-        if ($null -ne $SensitiveInformation.groups)
-        {
-            $shapedGroups = @()
-            foreach ($group in $SensitiveInformation.groups)
-            {
-                $shapedGroup = @{}
-                foreach ($key in $group.Keys)
-                {
-                    $shapedGroup[$key] = $group[$key]
-                }
-
-                $shapedTypes = @()
-                foreach ($sensitiveType in $group.sensitivetypes)
-                {
-                    $shapedType = @{}
-                    foreach ($key in $sensitiveType.Keys)
-                    {
-                        if ($key -in @('confidencelevel', 'rulePackId'))
-                        {
-                            continue
-                        }
-                        $shapedType[$key] = $sensitiveType[$key]
-                    }
-                    $shapedTypes += $shapedType
-                }
-
-                $shapedGroup.Remove('sensitivetypes') | Out-Null
-                if ($shapedTypes.Count -gt 0)
-                {
-                    $shapedGroup.SensitiveInformation = [array]$shapedTypes
-                }
-                $shapedGroups += $shapedGroup
-            }
-
-            return @{
-                Groups   = [array]$shapedGroups
-                Operator = $SensitiveInformation.operator
-            }
-        }
-
-        $shapedInformation = @()
-        foreach ($item in $SensitiveInformation)
-        {
-            $shapedItem = @{}
-            foreach ($key in $item.Keys)
-            {
-                if ($key -in @('confidencelevel', 'rulePackId'))
-                {
-                    continue
-                }
-                $shapedItem[$key] = $item[$key]
-            }
-            $shapedInformation += $shapedItem
-        }
-
-        if ($shapedInformation.Count -eq 0)
-        {
-            return $null
-        }
-
-        return @{
-            SensitiveInformation = [array]$shapedInformation
-        }
-    }
-
     hidden static [System.Collections.Hashtable] GetHeaderPattern([System.Object] $Patterns)
     {
         if ($null -eq $Patterns -or $null -eq $Patterns.Keys)
@@ -665,17 +588,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         return @{
             $Pattern.Name = $Pattern.Value
         }
-    }
-
-    hidden static [System.Object[]] GetSCDLPSensitiveInformation([System.Object[]] $SensitiveInformationItems)
-    {
-        $returnValue = @()
-
-        foreach ($item in $SensitiveInformationItems.SensitiveInformation)
-        {
-            $returnValue += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($item)
-        }
-        return $returnValue
     }
 
     hidden static [System.Object[]] GetSCDLPSensitiveInformationGroups([System.Object[]] $SensitiveInformationGroups)
@@ -763,7 +675,10 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
             }
             else
             {
-                $values += [SCAutoSensitivityLabelRule]::GetSCDLPSensitiveInformation($item)
+                foreach ($sensitiveType in $item.SensitiveInformation)
+                {
+                    $values += [SCAutoSensitivityLabelRule]::GetSensitiveInformationType($sensitiveType)
+                }
             }
         }
 

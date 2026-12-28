@@ -1,4 +1,3 @@
-[hashtable]$Script:M365DSCTelemetryConnectionToGraphParams = @{}
 [hashtable]$Script:M365DSCConnectionFailures = @{}
 
 <#
@@ -261,7 +260,8 @@ function New-M365DSCConnection
     $data.Add('Source', 'M365DSCUtil')
     $data.Add('Workload', $Workload)
 
-    $Script:M365DSCTelemetryConnectionToGraphParams = @{}
+    $telemetryConnectionParameters = @{}
+    Set-M365DSCTelemetryConnectionParameter -Parameters $telemetryConnectionParameters
 
     # Keep track of workloads we already connected so that we don't send additional Telemetry events.
     if ($null -eq $Script:M365ConnectedToWorkloads)
@@ -399,14 +399,27 @@ function New-M365DSCConnection
     }
     Confirm-M365DSCWorkloadModule -Workload $Workload
 
-    try
+    $maxAttempts = 2
+    $longWaitPattern = 'Login timed out|connection lock'
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++)
     {
-        Connect-M365Tenant @connectParams
-    }
-    catch
-    {
-        Register-M365DSCConnectionFailure -FailureKey $failureKey -Message $_.Exception.Message
-        throw
+        try
+        {
+            Connect-M365Tenant @connectParams
+            break
+        }
+        catch
+        {
+            if ($attempt -lt $maxAttempts -and $_.Exception.Message -notmatch $longWaitPattern -and (Test-M365DSCTransientError -ErrorRecord $_))
+            {
+                Write-Verbose -Message "Could not connect to $Workload. Trying again: $($_.Exception.Message)"
+                Start-Sleep -Seconds 5
+                continue
+            }
+
+            Register-M365DSCConnectionFailure -FailureKey $failureKey -Message $_.Exception.Message
+            throw
+        }
     }
 
     #region Update telemetry cache
@@ -424,34 +437,35 @@ function New-M365DSCConnection
 
     foreach ($key in $telemetryCacheKeys)
     {
-        if (-not $Script:M365DSCTelemetryConnectionToGraphParams.ContainsKey($key) -and
+        if (-not $telemetryConnectionParameters.ContainsKey($key) -and
             $null -ne $InboundParameters[$key])
         {
-            $Script:M365DSCTelemetryConnectionToGraphParams.Add($key, $InboundParameters[$key])
+            $telemetryConnectionParameters.Add($key, $InboundParameters[$key])
         }
     }
 
     # Handle special telemetry cache values not directly from InboundParameters.
     if ($connectionMode -eq 'ManagedIdentity' -and
-        -not $Script:M365DSCTelemetryConnectionToGraphParams.ContainsKey('Identity'))
+        -not $telemetryConnectionParameters.ContainsKey('Identity'))
     {
-        $Script:M365DSCTelemetryConnectionToGraphParams.Add('Identity', $true)
+        $telemetryConnectionParameters.Add('Identity', $true)
     }
     if ($connectionMode -eq 'ServicePrincipalWithSecret' -and $null -ne $applicationSecretPlain)
     {
-        $Script:M365DSCTelemetryConnectionToGraphParams.ApplicationSecret = $applicationSecretPlain
+        $telemetryConnectionParameters.ApplicationSecret = $applicationSecretPlain
     }
     if ($connectionMode -eq 'ServicePrincipalWithPath' -and
-        -not $Script:M365DSCTelemetryConnectionToGraphParams.ContainsKey('CertificatePassword'))
+        -not $telemetryConnectionParameters.ContainsKey('CertificatePassword'))
     {
-        $Script:M365DSCTelemetryConnectionToGraphParams.Add('CertificatePassword', $InboundParameters.CertificatePassword.Password)
+        $telemetryConnectionParameters.Add('CertificatePassword', $InboundParameters.CertificatePassword.Password)
     }
+    Set-M365DSCTelemetryConnectionParameter -Parameters $telemetryConnectionParameters
     #endregion
 
     #region Emit connection telemetry
     # The Credentials mode uses 'Credential' (no trailing 's') as tracking key for backward compatibility.
     $trackingKey = if ($connectionMode -eq 'Credentials') { 'Credential' } else { $connectionMode }
-    $workloadTrackingKey = "$Workload-$trackingKey"
+    $workloadTrackingKey = "$Workload-$trackingKey-$($InboundParameters.TenantId)-$($InboundParameters.Credential.UserName)"
 
     if (-not ($Script:M365ConnectedToWorkloads -contains $workloadTrackingKey))
     {
@@ -469,9 +483,10 @@ function New-M365DSCConnection
                 {
                     $tenantId = $InboundParameters.Credential.Username.Split('@')[1]
                     $data.Add('Tenant', $tenantId)
-                    if (-not $Script:M365DSCTelemetryConnectionToGraphParams.ContainsKey('TenantId'))
+                    if (-not $telemetryConnectionParameters.ContainsKey('TenantId'))
                     {
-                        $Script:M365DSCTelemetryConnectionToGraphParams.Add('TenantId', $tenantId)
+                        $telemetryConnectionParameters.Add('TenantId', $tenantId)
+                        Set-M365DSCTelemetryConnectionParameter -Parameters $telemetryConnectionParameters
                     }
                 }
                 catch
@@ -487,124 +502,6 @@ function New-M365DSCConnection
     #endregion
 
     return $connectionMode
-}
-
-<#
-.SYNOPSIS
-    Gets the authentication mode based on the specified parameters.
-
-.DESCRIPTION
-    This function gets the used authentication mode based on the specified parameters
-
-.PARAMETER Parameters
-    Specifies a hashtable of parameters to use for determining the authentication mode. The keys and values in the hashtable should match the parameters of the Connect-M365Tenant function.
-
-.FUNCTIONALITY
-    Internal
-#>
-function Get-M365DSCAuthenticationMode
-{
-    [CmdletBinding()]
-    [OutputType([System.String])]
-    param
-    (
-        [Parameter(Mandatory = $true)]
-        [System.Collections.Hashtable]
-        $Parameters
-    )
-
-    # Cache frequently accessed values to reduce hashtable lookups
-    $applicationId = $Parameters.ApplicationId
-    $tenantId = $Parameters.TenantId
-    $credential = $Parameters.Credential
-
-    # Check service principal authentication modes first (most common in automation)
-    if ($applicationId -and $tenantId)
-    {
-        if ($Parameters.CertificateThumbprint)
-        {
-            return 'ServicePrincipalWithThumbprint'
-        }
-        if ($Parameters.ApplicationSecret)
-        {
-            return 'ServicePrincipalWithSecret'
-        }
-        if ($Parameters.CertificatePath -and $Parameters.CertificatePassword)
-        {
-            return 'ServicePrincipalWithPath'
-        }
-    }
-
-    # Check credential-based authentication
-    if ($credential)
-    {
-        if ($applicationId)
-        {
-            return 'CredentialsWithApplicationId'
-        }
-        if ($tenantId)
-        {
-            return 'CredentialsWithTenantId'
-        }
-        return 'Credentials'
-    }
-
-    # Check other authentication modes
-    if ($Parameters.ManagedIdentity)
-    {
-        return 'ManagedIdentity'
-    }
-
-    if ($Parameters.AccessTokens)
-    {
-        return 'AccessTokens'
-    }
-
-    # Default to interactive
-    return 'Interactive'
-}
-
-<#
-.SYNOPSIS
-    Retrieves the telemetry connection parameters for the current session.
-
-.DESCRIPTION
-    This function retrieves the telemetry connection parameters for the current session.
-
-.FUNCTIONALITY
-    Internal.
-#>
-function Get-M365DSCTelemetryConnectionParameter
-{
-    [CmdletBinding()]
-    param ()
-
-    $Script:M365DSCTelemetryConnectionToGraphParams.Clone()
-}
-
-<#
-.SYNOPSIS
-    Sets the telemetry connection parameters for the current session.
-
-.DESCRIPTION
-    This function sets the telemetry connection parameters for the current session.
-
-.PARAMETER Parameters
-    Specifies a hashtable of parameters to set for the telemetry connection. The keys and values in the hashtable should match the parameters of the Connect-M365Tenant function.
-
-.FUNCTIONALITY
-    Internal.
-#>
-function Set-M365DSCTelemetryConnectionParameter
-{
-    [CmdletBinding()]
-    param
-    (
-        [Parameter(Mandatory = $true)]
-        [hashtable]$Parameters
-    )
-
-    $Script:M365DSCTelemetryConnectionToGraphParams = $Parameters.Clone()
 }
 
 <#
@@ -657,11 +554,8 @@ function Reset-M365DSCConnectionFailureCache
 }
 
 Export-ModuleMember -Function @(
-    'Get-M365DSCAuthenticationMode',
     'Get-M365DSCComponentsWithMostSecureAuthenticationType',
     'Get-M365DSCResourcePropertyNameMap',
-    'Get-M365DSCTelemetryConnectionParameter',
     'New-M365DSCConnection',
-    'Reset-M365DSCConnectionFailureCache',
-    'Set-M365DSCTelemetryConnectionParameter'
+    'Reset-M365DSCConnectionFailureCache'
 )

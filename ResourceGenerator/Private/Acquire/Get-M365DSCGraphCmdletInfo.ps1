@@ -144,7 +144,7 @@ function Get-M365DSCGraphCmdletInfo
     $result.SupportsFilter = @($listParameterSet.Parameters.Name) -contains 'Filter'
     if ($null -eq $listParameterSet -and @($result.GetKeyParameters).Count -gt 0)
     {
-        $message = "Cmdlet '$getCmdletName' cannot list instances. Write Export() to enumerate the parent collection, see AADCrossTenantIdentitySyncPolicyPartner."
+        $message = "Cmdlet '$getCmdletName' cannot list instances. Write GetExportInstances() to enumerate the parent collection, see AADCrossTenantIdentitySyncPolicyPartner."
         Write-Warning -Message $message
         $result.Warnings += $message
     }

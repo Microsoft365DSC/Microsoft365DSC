@@ -35,7 +35,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return "Credentials"
             }
 
-            Mock -CommandName Invoke-M365DSCLicensingWebRequest -MockWith {
+            Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                 return @{
                     policyValue = "Enabled"
                     productId   = "CFQ7TTC0LH2H";
@@ -60,7 +60,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential            = $Credential;
                 }
 
-                Mock -CommandName Invoke-M365DSCLicensingWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return $null
                 }
             }
@@ -109,7 +109,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'CommerceSelfServicePurchase' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCLicensingWebRequest -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
             }
         }
 
@@ -121,7 +121,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential  = $Credential;
                 }
 
-                Mock -CommandName Invoke-M365DSCLicensingWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         items = @(
                             @{

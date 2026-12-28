@@ -251,19 +251,19 @@ class EXOMailboxSettings : M365DSCResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Exchange Global Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory application to authenticate with.')]
+    [System.ComponentModel.Description('Id of the Entra ID application to authenticate with.')]
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Thumbprint of the Azure Active Directory application''s authentication certificate to use for authentication.')]
+    [System.ComponentModel.Description('Thumbprint of the Entra ID application''s authentication certificate to use for authentication.')]
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
@@ -354,7 +354,7 @@ class EXOMailboxSettings : M365DSCResourceBase
             {
                 if (-not $mailTipTranslation.StartsWith('default:'))
                 {
-                    $mailTipTranslationsValue += [EXOMailboxSettings]::RemoveMailTipHtml($mailTipTranslation)
+                    $mailTipTranslationsValue += Remove-M365DSCMailTipHtml -Value $mailTipTranslation
                 }
             }
 
@@ -372,11 +372,11 @@ class EXOMailboxSettings : M365DSCResourceBase
                 DateFormat                                = $mailboxSettings.DateFormat
                 DeliverToMailboxAndForward                = $mailboxInfo.DeliverToMailboxAndForward
                 ExternalOofOptions                        = $mailboxInfo.ExternalOofOptions
-                ForwardingAddress                         = [System.String]$this.GetRecipientAddresses($mailboxInfo.ForwardingAddress)
+                ForwardingAddress                         = [System.String](Get-M365DSCRecipientAddress -Identity $mailboxInfo.ForwardingAddress -Cache $this.ResourceCache['RecipientAddresses'])
                 ForwardingSmtpAddress                     = $mailboxInfo.ForwardingSmtpAddress -replace '^smtp:'
-                GrantSendOnBehalfTo                       = $this.GetRecipientAddresses($mailboxInfo.GrantSendOnBehalfTo)
+                GrantSendOnBehalfTo                       = Get-M365DSCRecipientAddress -Identity $mailboxInfo.GrantSendOnBehalfTo -Cache $this.ResourceCache['RecipientAddresses']
                 HiddenFromAddressListsEnabled             = $mailboxInfo.HiddenFromAddressListsEnabled
-                MailTip                                   = [EXOMailboxSettings]::RemoveMailTipHtml($mailboxInfo.MailTip)
+                MailTip                                   = Remove-M365DSCMailTipHtml -Value $mailboxInfo.MailTip
                 MaxReceiveSize                            = $mailboxInfo.MaxReceiveSize
                 MaxSendSize                               = $mailboxInfo.MaxSendSize
                 MessageCopyForSendOnBehalfEnabled         = $mailboxInfo.MessageCopyForSendOnBehalfEnabled
@@ -388,10 +388,10 @@ class EXOMailboxSettings : M365DSCResourceBase
                 RetentionHoldEnabled                      = $mailboxInfo.RetentionHoldEnabled
                 SingleItemRecoveryEnabled                 = $mailboxInfo.SingleItemRecoveryEnabled
                 TimeFormat                                = $mailboxSettings.TimeFormat
-                AcceptMessagesOnlyFromSendersOrMembers    = $this.GetRecipientAddresses($mailboxInfo.AcceptMessagesOnlyFromSendersOrMembers)
+                AcceptMessagesOnlyFromSendersOrMembers    = Get-M365DSCRecipientAddress -Identity $mailboxInfo.AcceptMessagesOnlyFromSendersOrMembers -Cache $this.ResourceCache['RecipientAddresses']
                 EmailAddresses                            = $emailAddressesValue
                 MailTipTranslations                       = $mailTipTranslationsValue
-                ModeratedBy                               = $this.GetRecipientAddresses($mailboxInfo.ModeratedBy)
+                ModeratedBy                               = Get-M365DSCRecipientAddress -Identity $mailboxInfo.ModeratedBy -Cache $this.ResourceCache['RecipientAddresses']
                 CalendarRepairDisabled                    = $mailboxInfo.CalendarRepairDisabled
                 CalendarVersionStoreDisabled              = $mailboxInfo.CalendarVersionStoreDisabled
                 ElcProcessingDisabled                     = $mailboxInfo.ElcProcessingDisabled
@@ -578,11 +578,6 @@ class EXOMailboxSettings : M365DSCResourceBase
 
                 if (-not [System.String]::IsNullOrEmpty($DisplayNameValue))
                 {
-                    if ($null -ne $Global:M365DSCExportResourceInstancesCount)
-                    {
-                        $Global:M365DSCExportResourceInstancesCount++
-                    }
-
                     $Params = @{
                         DisplayName = $DisplayNameValue
                     }
@@ -628,30 +623,5 @@ class EXOMailboxSettings : M365DSCResourceBase
                 @{ Type = 'Normalize'; Paths = @('MaxReceiveSize', 'MaxSendSize', 'RulesQuota'); Using = 'FormatSize' }
             )
         }
-    }
-
-    hidden [System.String[]] GetRecipientAddresses([System.String[]] $Identities)
-    {
-        $addresses = @()
-        foreach ($identity in $Identities)
-        {
-            if (-not $this.ResourceCache['RecipientAddresses'].ContainsKey($identity))
-            {
-                $this.ResourceCache['RecipientAddresses'][$identity] = (Get-Recipient -Identity $identity).PrimarySmtpAddress
-            }
-            $addresses += $this.ResourceCache['RecipientAddresses'][$identity]
-        }
-
-        return $addresses
-    }
-
-    hidden static [System.String] RemoveMailTipHtml([System.String] $Value)
-    {
-        if ([System.String]::IsNullOrEmpty($Value))
-        {
-            return $Value
-        }
-
-        return $Value -replace '(?is)<html>\s*<body>\s*(.*?)\s*</body>\s*</html>\s*', '$1'
     }
 }
