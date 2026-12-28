@@ -506,6 +506,8 @@
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsPhoneNumberTenantConfiguration
   * Added property `AssignmentBlockedForever`.
+* TeamsTenantDialPlan
+  * Fixed an issue where `Priority` of a normalization rule was always reported as drift.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of

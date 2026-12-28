@@ -264,6 +264,16 @@ class TeamsTenantDialPlan : M365DSCResourceBase
         return Get-CsTenantDialPlan -Filter $this.Filter -ErrorAction Stop
     }
 
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        # Teams does not return the priority of a rule.
+        return @{
+            CompareRules = @(
+                @{ Type = 'IgnoreNested'; Paths = @('NormalizationRules[].Priority') }
+            )
+        }
+    }
+
     hidden [System.Collections.Hashtable] GetVoiceNormalizationRulesDifference([System.Object[]] $CurrentRules, [System.Object[]] $DesiredRules)
     {
         $differences = @{}
