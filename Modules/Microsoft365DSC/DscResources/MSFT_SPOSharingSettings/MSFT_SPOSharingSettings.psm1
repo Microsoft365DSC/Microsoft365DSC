@@ -549,7 +549,50 @@ class SPOSharingSettings : M365DSCResourceBase
             $CurrentParameters['DefaultLinkPermission'] = 'Edit'
         }
 
+        # SharePoint returns -1 for links that never expire, but accepts only 0
+        if ($CurrentParameters['RequireAnonymousLinksExpireInDays'] -eq -1)
+        {
+            $CurrentParameters['RequireAnonymousLinksExpireInDays'] = 0
+        }
+
+        $dependentParameters = @(
+            'AllowGuestUserShareToUsersNotInSiteCollection'
+            'CoreLoopSharingCapability'
+            'OneDriveLoopSharingCapability'
+        )
+        $dependentParametersSplat = @{}
+        foreach ($param in $dependentParameters)
+        {
+            if ($CurrentParameters.ContainsKey($param))
+            {
+                $dependentParametersSplat.Add($param, $CurrentParameters[$param])
+                $CurrentParameters.Remove($param) | Out-Null
+            }
+        }
+
         Set-PnPTenant @CurrentParameters -Force | Out-Null
+
+        # A disabled feature makes these parameters fail together with all others in the same call
+        $dependencyMessages = 'Loop sharing capability settings are disabled|is not supported by your version of the service'
+        foreach ($param in $dependentParametersSplat.Keys)
+        {
+            $dependentParameter = @{
+                $param = $dependentParametersSplat[$param]
+            }
+
+            try
+            {
+                $null = Set-PnPTenant @dependentParameter -Force -ErrorAction Stop
+            }
+            catch
+            {
+                if ($_.Exception.Message -notmatch $dependencyMessages)
+                {
+                    throw
+                }
+                Write-Warning -Message "The setting $param was not updated. $($_.Exception.Message)"
+            }
+        }
         if ($SetMySharingCapability)
         {
             $mysite = Get-PnPTenantSite -Filter "Url -like '-my.sharepoint.'" | Where-Object -FilterScript { $_.Template -notmatch '^RedirectSite#' }

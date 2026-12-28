@@ -96374,6 +96374,18 @@ function Set-PnPTenant
         $RequireAnonymousLinksExpireInDays,
 
         [Parameter()]
+        [System.Boolean]
+        $AllowGuestUserShareToUsersNotInSiteCollection,
+
+        [Parameter()]
+        [PSObject]
+        $CoreLoopSharingCapability,
+
+        [Parameter()]
+        [PSObject]
+        $OneDriveLoopSharingCapability,
+
+        [Parameter()]
         [PSObject]
         $FolderAnonymousLinkType,
 

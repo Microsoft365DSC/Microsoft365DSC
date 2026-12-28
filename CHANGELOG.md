@@ -495,6 +495,12 @@
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
+* SPOSharingSettings
+  * Fixed an issue where all settings failed when `CoreLoopSharingCapability`,
+    `OneDriveLoopSharingCapability` or `AllowGuestUserShareToUsersNotInSiteCollection`
+    is not available in the tenant.
+  * Fixed an issue where the value `-1` of `RequireAnonymousLinksExpireInDays` was
+    rejected.
 * SPOSite
   * Added properties `AllowEditing`, `AuthenticationContextName`,
     `BlockDownloadLinksFileType`, `ConditionalAccessPolicy`,
@@ -522,6 +528,7 @@
   * Fixed an issue where `Set()` compared properties by indexing an array with a string key,
     causing unchanged properties to always be updated and properties cleared to `$null` to be
     skipped.
+  * Fixed an issue where unspecified profile properties were reported as drift.
 * TeamsApplicationInstance
   * Fixed an issue where a failed creation or update was reported as success.
 * TeamsAutoAttendant

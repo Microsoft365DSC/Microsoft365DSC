@@ -177,6 +177,33 @@ class SPOUserProfileProperty : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            PostProcessing = {
+                param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
+
+                if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs))
+                {
+                    return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+                }
+
+                # Set() changes only the profile properties that are given
+                $managedProperties = @()
+                foreach ($property in $CurrentValues.Properties)
+                {
+                    if ($DesiredValues.Properties.Key -contains $property.Key)
+                    {
+                        $managedProperties += $property
+                    }
+                }
+                $CurrentValues.Properties = $managedProperties
+
+                return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+            }
+        }
+    }
+
     [string] Export()
     {
         if ($this.RequiresPowerShellCore())
