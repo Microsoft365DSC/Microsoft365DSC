@@ -35,6 +35,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName New-Mailbox -MockWith {
+                return @{
+                    PrimarySmtpAddress = 'MyRoom@contoso.com'
+                }
             }
 
             Mock -CommandName Remove-Mailbox -MockWith {
@@ -166,7 +169,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName New-Mailbox -Exactly 1 -ParameterFilter {
                     $Room -eq $true -and $Name -eq 'Conference Room 1' -and $PrimarySmtpAddress -eq 'MyRoom@contoso.com'
                 }
-                Should -Invoke -CommandName Set-Place -Exactly 1
+                Should -Invoke -CommandName Set-Place -Exactly 1 -ParameterFilter {
+                    $Identity -eq 'MyRoom@contoso.com'
+                }
             }
         }
 
@@ -212,6 +217,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             Identity    = "new-tenant-room@new.contoso.com";
                         }
                     )
+                }
+
+                Mock -CommandName Get-Place -ParameterFilter { $Identity -eq "new-tenant-room@new.contoso.com" } -MockWith {
+                    return @{
+                        DisplayName = "Conference Room 1";
+                        Identity    = "new-tenant-room@new.contoso.com";
+                    }
                 }
             }
 

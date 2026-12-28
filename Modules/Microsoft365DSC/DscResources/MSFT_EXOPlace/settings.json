@@ -41,6 +41,7 @@
           "View-Only Configuration"
         ],
         "update": [
+          "Mail Recipient Creation",
           "TenantPlacesManagement"
         ]
       },
@@ -49,7 +50,8 @@
           "View-Only Organization Management"
         ],
         "update": [
-          "Places Administrator"
+          "Places Administrator",
+          "Recipient Management"
         ]
       }
     }

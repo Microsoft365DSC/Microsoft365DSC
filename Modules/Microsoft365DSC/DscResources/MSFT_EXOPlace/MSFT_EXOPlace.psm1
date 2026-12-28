@@ -163,6 +163,10 @@ class EXOPlace : M365DSCResourceBase
                     {
                         Write-Verbose -Message "Couldn't retrieve place by Id {$($this.Identity)}. Trying by DisplayName"
                         $place = Get-Place -ResultSize 'Unlimited' | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
+                        if ($null -ne $place)
+                        {
+                            $place = Get-Place -Identity $place.Identity -ErrorAction SilentlyContinue
+                        }
                     }
 
                     if ($null -eq $place)
@@ -277,10 +281,11 @@ class EXOPlace : M365DSCResourceBase
                 $newMailboxParameters.PrimarySmtpAddress = $this.Identity
             }
 
-            New-Mailbox @newMailboxParameters | Out-Null
+            $mailbox = New-Mailbox @newMailboxParameters
 
             if ($updateParameters.Count -gt 1)
             {
+                $updateParameters.Identity = $mailbox.PrimarySmtpAddress
                 Set-Place @updateParameters
             }
         }
