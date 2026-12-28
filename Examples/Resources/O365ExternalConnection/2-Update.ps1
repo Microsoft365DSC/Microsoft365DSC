@@ -38,7 +38,7 @@ Configuration Example
                     }
                 )
             };
-            AuthorizedAppIds          = @("Contoso HR Connector", "Contoso Knowledge Indexer"); # Updated Property
+            AuthorizedAppIds          = @("Contoso HR Connector", "Contoso Knowledge Indexer", "Graph Connector Service"); # Updated Property
             ContentCategory           = "knowledgeBase";
             Description               = "Indexes employee handbooks and policies from the Contoso HR system";
             EnabledContentExperiences = @("search", "compliance"); # Updated Property

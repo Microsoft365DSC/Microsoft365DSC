@@ -102,7 +102,7 @@ Configuration Example
             ExceptIfFrom                                 = @("AlexW@$TenantId")
             ExceptIfFromAddressContainsWords             = @("noreply")
             ExceptIfFromAddressMatchesPatterns           = @("^alerts@")
-            ExceptIfFromMemberOf                         = @("Legal@$TenantId")
+            ExceptIfFromMemberOf                         = @("Retail@$TenantId")
             ExceptIfFromScope                            = @("NotInOrganization")
             ExceptIfHasSenderOverride                    = $false
             ExceptIfHeaderContainsWords                  = @("X-Classification:Public")
@@ -118,7 +118,7 @@ Configuration Example
             ExceptIfSenderDomainIs                       = @("supplier.fabrikam.com")
             ExceptIfSenderIPRanges                       = @("192.168.10.0/24")
             ExceptIfSentTo                               = @("AlexW@$TenantId")
-            ExceptIfSentToMemberOf                       = @("Legal@$TenantId")
+            ExceptIfSentToMemberOf                       = @("Retail@$TenantId")
             ExceptIfSubjectContainsWords                 = @("approved exception")
             ExceptIfSubjectMatchesPatterns               = @("^RE:")
             ExceptIfSubjectOrBodyContainsWords           = @("public price list")
@@ -143,7 +143,6 @@ Configuration Example
                 ReplaceStrategy = "Replace"
                 SubjectText     = "[card number removed]"
             }
-            NonBifurcatingAccessScope                    = "HasExternal"
             NotifyAllowOverride                          = @("WithJustification")
             NotifyEmailCustomSubject                     = "Payment card data found in your message"
             NotifyEmailCustomText                        = "This message contains payment card data. Remove the card numbers or ask the compliance team to record an exception."

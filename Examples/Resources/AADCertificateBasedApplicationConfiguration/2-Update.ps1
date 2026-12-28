@@ -34,7 +34,7 @@ Configuration Example
                     IsRootAuthority = $true
                 }
                 MSFT_AADCertificateBasedApplicationConfigurationTrustedCertificateAuthority{
-                    Certificate     = "<base64-encoded-certificate>"
+                    Certificate     = "<base64-encoded-certificate-2>"
                     IsRootAuthority = $false
                 }
             );
