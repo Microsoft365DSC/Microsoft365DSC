@@ -117,6 +117,9 @@
     principal name.
   * Fixed an issue where a custom security attribute without a value received the value of the
     attribute before it.
+  * Fixed an issue where a service principal was created although one of its `Owners` does
+    not exist.
+  * Fixed an issue where the creation failed right after its application was created.
 * AADSocialIdentityProvider
   * Fixed an issue where an identity provider could not be read, created, updated or
     removed.
