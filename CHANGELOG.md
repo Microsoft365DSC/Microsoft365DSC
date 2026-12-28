@@ -473,6 +473,9 @@
   * Fixed the URL of
     `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef` and
     `Remove-MgBetaEntitlementManagementAccessPackageIncompatibleGroupByRef`.
+* M365DSCLogEngine
+  * Fixed an issue where registered notification endpoints were not contacted from Windows
+    PowerShell.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
   * Fixed the resource generator leaving out the content of nested complex types in
@@ -499,7 +502,7 @@
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
   * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.16.
-  * Updated MSCloudLoginAssistant to version 1.2.14.
+  * Updated MSCloudLoginAssistant to version 1.2.15.
 * MISC
   * Added the workload `PLACES` to the export and the reports.
   * Fixed an issue where changes of mandatory arrays and complex values in array elements

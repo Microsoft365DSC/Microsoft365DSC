@@ -778,13 +778,12 @@ function Send-M365DSCNotificationEndPointMessage
     }
 
     $Parameters = @{
-        Method                   = 'POST'
-        Uri                      = ''
-        Body                     = ($messageBody | ConvertTo-Json)
-        Headers                  = $null
-        ContentType              = 'application/json'
-        ConnectionTimeoutSeconds = 10
-        OperationTimeoutSeconds  = 30
+        Method      = 'POST'
+        Uri         = ''
+        Body        = ($messageBody | ConvertTo-Json)
+        Headers     = $null
+        ContentType = 'application/json; charset=utf-8'
+        TimeoutSec  = 30
     }
 
     foreach ($endpoint in $endpointsToContact)
