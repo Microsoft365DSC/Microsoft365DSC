@@ -26,7 +26,16 @@ Configuration Example
     {
         IntuneAntivirusExclusionsPolicyMacOS 'IntuneAntivirusExclusionsPolicyMacOS-Example'
         {
-            Assignments           = @();
+            Assignments           = @(
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.groupAssignmentTarget'
+                    groupDisplayName = 'Intune Pilot Devices'
+                }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
+            );
             Description           = "";
             DisplayName           = "Mac Endpoints - Antivirus Exclusions";
             Ensure                = "Present";

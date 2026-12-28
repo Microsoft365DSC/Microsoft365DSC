@@ -26,7 +26,16 @@ Configuration Example
     {
         IntuneVPNConfigurationPolicyAndroidDeviceOwner "IntuneVPNConfigurationPolicyAndroidDeviceOwner-Example"
         {
-            Assignments           = @();
+            Assignments           = @(
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.groupAssignmentTarget'
+                    groupDisplayName = 'Intune Pilot Devices'
+                }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
+            );
             alwaysOn              = $true;
             alwaysOnLockdown      = $false;
             authenticationMethod  = "azureAD";

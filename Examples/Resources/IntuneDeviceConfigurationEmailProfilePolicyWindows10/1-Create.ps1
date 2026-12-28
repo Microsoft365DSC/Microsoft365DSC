@@ -33,6 +33,10 @@ Configuration Example
                     deviceAndAppManagementAssignmentFilterType = 'none'
                     groupDisplayName                           = 'Intune Pilot Users'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Users'
+                }
             );
             Description                                = "Configures the built-in Windows mail app for Exchange Online";
             DeviceManagementApplicabilityRuleDeviceMode = MSFT_DeviceManagementApplicabilityRuleDeviceMode{

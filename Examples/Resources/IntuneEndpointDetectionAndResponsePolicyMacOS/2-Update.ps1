@@ -35,6 +35,10 @@ Configuration Example
                     dataType                                   = '#microsoft.graph.groupAssignmentTarget'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             )
             Description           = 'Tags macOS pilot devices reporting to Microsoft Defender for Endpoint' # Updated Property
             RoleScopeTagIds       = @('0')
