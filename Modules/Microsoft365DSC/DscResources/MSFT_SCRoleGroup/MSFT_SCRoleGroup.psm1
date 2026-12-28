@@ -205,6 +205,6 @@ class SCRoleGroup : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-RoleGroup
+        return Get-RoleGroup -ResultSize 'Unlimited'
     }
 }

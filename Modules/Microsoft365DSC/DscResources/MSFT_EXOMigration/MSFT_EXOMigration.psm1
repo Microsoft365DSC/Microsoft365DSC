@@ -297,6 +297,6 @@ class EXOMigration : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-MigrationBatch -ErrorAction Stop
+        return Get-MigrationBatch -ResultSize 'Unlimited' -ErrorAction Stop
     }
 }

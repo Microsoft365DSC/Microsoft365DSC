@@ -250,6 +250,6 @@ class EXOInboundConnector : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-InboundConnector -ErrorAction Stop
+        return Get-InboundConnector -ResultSize 'Unlimited' -ErrorAction Stop
     }
 }

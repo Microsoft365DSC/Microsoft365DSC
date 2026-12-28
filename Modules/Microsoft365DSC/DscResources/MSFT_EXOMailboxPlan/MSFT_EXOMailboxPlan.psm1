@@ -200,7 +200,7 @@ class EXOMailboxPlan : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-MailboxPlan -ErrorAction Stop
+        return Get-MailboxPlan -ResultSize 'Unlimited' -ErrorAction Stop
     }
 
     hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)

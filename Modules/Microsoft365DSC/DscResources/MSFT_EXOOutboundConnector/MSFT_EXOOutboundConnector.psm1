@@ -257,6 +257,6 @@ class EXOOutboundConnector : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-OutboundConnector -IncludeTestModeConnectors:$true -ErrorAction Stop
+        return Get-OutboundConnector -IncludeTestModeConnectors:$true -ResultSize 'Unlimited' -ErrorAction Stop
     }
 }
