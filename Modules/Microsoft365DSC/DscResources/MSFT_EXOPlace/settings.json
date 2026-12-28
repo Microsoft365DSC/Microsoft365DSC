@@ -41,6 +41,7 @@
           "View-Only Configuration"
         ],
         "update": [
+          "Mail Recipient Creation",
           "TenantPlacesManagement"
         ]
       },
@@ -49,7 +50,8 @@
           "View-Only Organization Management"
         ],
         "update": [
-          "Places Administrator"
+          "Places Administrator",
+          "Recipient Management"
         ]
       }
     }
@@ -65,6 +67,8 @@
       "module": "ExchangeOnlineManagement",
       "cmdlets": [
         "Get-Place",
+        "New-Mailbox",
+        "Remove-Mailbox",
         "Set-Place"
       ]
     }
