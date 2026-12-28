@@ -50,6 +50,9 @@
   * Fixed an issue where a failed change of a certificate authority was reported as
     success.
 * AADConditionalAccessPolicy
+  * Added support for display names in `IncludeServicePrincipals` and
+    `ExcludeServicePrincipals`.
+    FIXES [#7846](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7846)
   * Fixed an issue where unknown entries in `AuthenticationContexts` were skipped.
 * AADCrossTenantAccessPolicyConfigurationPartner
   * Fixed an issue where a group target listed after a user target was sent as that user.

@@ -90,11 +90,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
     [System.String[]] $ExcludeExternalTenantsMembers
 
     [DscProperty()]
-    [System.ComponentModel.Description('Service Principals in scope of the Policy. ''Attribute Definition Reader'' role is needed.')]
+    [System.ComponentModel.Description('Service Principals in scope of the Policy. Accepts object ids, display names or ''ServicePrincipalsInMyTenant''. ''Attribute Definition Reader'' role is needed.')]
     [System.String[]] $IncludeServicePrincipals
 
     [DscProperty()]
-    [System.ComponentModel.Description('Service Principals out of scope of the Policy. ''Attribute Definition Reader'' role is needed.')]
+    [System.ComponentModel.Description('Service Principals out of scope of the Policy. Accepts object ids or display names. ''Attribute Definition Reader'' role is needed.')]
     [System.String[]] $ExcludeServicePrincipals
 
     [DscProperty()]
@@ -716,8 +716,8 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 ExcludeExternalTenantsMembershipKind     = [System.String]$Policy.Conditions.Users.ExcludeGuestsOrExternalUsers.ExternalTenants.MembershipKind
                 ExcludeExternalTenantsMembers            = Get-M365DSCArrayFromProperty -PropertyValue $Policy.Conditions.Users.ExcludeGuestsOrExternalUsers.ExternalTenants.members -ElementType ([System.String])
 
-                IncludeServicePrincipals                 = $Policy.Conditions.ClientApplications.IncludeServicePrincipals
-                ExcludeServicePrincipals                 = $Policy.Conditions.ClientApplications.ExcludeServicePrincipals
+                IncludeServicePrincipals                 = $this.GetServicePrincipalNames($Policy.Conditions.ClientApplications.IncludeServicePrincipals, $this.IncludeServicePrincipals)
+                ExcludeServicePrincipals                 = $this.GetServicePrincipalNames($Policy.Conditions.ClientApplications.ExcludeServicePrincipals, $this.ExcludeServicePrincipals)
                 ServicePrincipalFilterMode               = $Policy.Conditions.ClientApplications.ServicePrincipalFilter.Mode
                 ServicePrincipalFilterRule               = $Policy.Conditions.ClientApplications.ServicePrincipalFilter.Rule
 
@@ -797,6 +797,55 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
         }
 
         return $this.ResourceCache[$Key]
+    }
+
+    # Returns display names. Ids that are declared or cannot be found stay as they are.
+    hidden [System.String[]] GetServicePrincipalNames([System.String[]] $ServicePrincipals, [System.String[]] $DeclaredValues)
+    {
+        if ($null -eq $ServicePrincipals)
+        {
+            return $null
+        }
+
+        $names = @()
+        foreach ($servicePrincipal in $ServicePrincipals)
+        {
+            $name = $null
+            if ($servicePrincipal -ne 'ServicePrincipalsInMyTenant' -and $servicePrincipal -notin $DeclaredValues)
+            {
+                $name = Get-M365DSCPrincipalNameById -PrincipalId $servicePrincipal -Type 'ServicePrincipal'
+            }
+
+            if ([System.String]::IsNullOrEmpty($name))
+            {
+                $name = $servicePrincipal
+            }
+            $names += $name
+        }
+
+        return $names
+    }
+
+    hidden [System.String[]] GetServicePrincipalIds([System.String] $PropertyName)
+    {
+        $ids = @()
+        foreach ($servicePrincipal in $this.$PropertyName)
+        {
+            if ($servicePrincipal -eq 'ServicePrincipalsInMyTenant' -or [System.Guid]::TryParse($servicePrincipal, [ref][System.Guid]::Empty))
+            {
+                $ids += $servicePrincipal
+                continue
+            }
+
+            $principal = Get-M365DSCPrincipalByName -Name $servicePrincipal -Type 'ServicePrincipal'
+            if ($null -eq $principal)
+            {
+                throw "Could not resolve the service principal {$servicePrincipal} in $PropertyName of policy {$($this.DisplayName)}."
+            }
+            $ids += $principal.Id
+        }
+
+        return $ids
     }
 
     [void] Set()
@@ -1216,7 +1265,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     $conditions.Add('clientApplications', @{})
                 }
-                $conditions.clientApplications.Add('includeServicePrincipals', $this.IncludeServicePrincipals)
+                $conditions.clientApplications.Add('includeServicePrincipals', $this.GetServicePrincipalIds('IncludeServicePrincipals'))
             }
 
             Write-Verbose -Message 'Set(): process excludeServicePrincipals'
@@ -1226,7 +1275,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     $conditions.Add('clientApplications', @{})
                 }
-                $conditions.clientApplications.Add('excludeServicePrincipals', $this.ExcludeServicePrincipals)
+                $conditions.clientApplications.Add('excludeServicePrincipals', $this.GetServicePrincipalIds('ExcludeServicePrincipals'))
             }
 
             Write-Verbose -Message 'Set(): process servicePrincipalFilter'
