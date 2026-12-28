@@ -129,7 +129,6 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
     [void] Set()
     {
         $PolicyNameValue = $null
-        $actionRules = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -172,7 +171,7 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 }
 
                 $ruleValues = @()
-                foreach ($rule in $actionRules)
+                foreach ($rule in $action.actionRules)
                 {
                     $ruleValues += @{
                         actionId = $rule.actionId

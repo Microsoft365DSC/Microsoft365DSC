@@ -357,6 +357,8 @@
 * PlannerTask
   * Fixed an issue where assignments, attachments, categories and the checklist were exported
     in a different order on each run.
+* PPDLPPolicyConnectorConfigurations
+  * Fixed an issue where `ActionRules` was not applied.
 * SCAdaptiveScope
   * Added support for the `ManagedIdentity` property and authentication method.
 * SCAppRetentionCompliancePolicy

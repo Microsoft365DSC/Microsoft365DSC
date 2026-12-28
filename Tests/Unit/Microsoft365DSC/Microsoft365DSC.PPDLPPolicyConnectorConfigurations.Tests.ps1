@@ -291,6 +291,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $Global:count = 1
                 (New-M365DSCResourceInstance -ResourceName 'PPDLPPolicyConnectorConfigurations' -Property $testParams).Set()
                 Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 2
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'POST' -and $Body.connectorActionConfigurations[0].actionRules[0].behavior -eq 'Block'
+                }
             }
         }
 
