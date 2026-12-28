@@ -30,11 +30,11 @@ class IntuneDeviceEnrollmentScopeConfigurationMam : M365DSCIntuneResourceBase
     [System.String[]] $IncludedGroups
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Azure Active Directory tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]

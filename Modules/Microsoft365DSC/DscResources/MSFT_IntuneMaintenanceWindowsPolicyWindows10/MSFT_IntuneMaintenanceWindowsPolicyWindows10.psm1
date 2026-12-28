@@ -89,7 +89,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCIntuneResourceBase
     [System.String] $Ensure
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the Intune Admin')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
@@ -97,7 +97,7 @@ class IntuneMaintenanceWindowsPolicyWindows10 : M365DSCIntuneResourceBase
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Entra ID tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]

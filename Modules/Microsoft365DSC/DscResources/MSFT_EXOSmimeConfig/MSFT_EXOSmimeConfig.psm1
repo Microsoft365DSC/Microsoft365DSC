@@ -105,7 +105,7 @@ class EXOSmimeConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $OWAUseSecondaryProxiesWhenFindingCertificates
 
     [DscProperty()]
-    [System.ComponentModel.Description('Credentials of the workload''s Admin.')]
+    [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
     [DscProperty()]
@@ -113,7 +113,7 @@ class EXOSmimeConfig : M365DSCResourceBase
     [System.String] $ApplicationId
 
     [DscProperty()]
-    [System.ComponentModel.Description('Id of the Entra ID tenant used for authentication.')]
+    [System.ComponentModel.Description('Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com')]
     [System.String] $TenantId
 
     [DscProperty()]
@@ -121,7 +121,7 @@ class EXOSmimeConfig : M365DSCResourceBase
     [System.String] $CertificateThumbprint
 
     [DscProperty()]
-    [System.ComponentModel.Description('Username can be made up to anything but password will be used for CertificatePassword.')]
+    [System.ComponentModel.Description('Username can be made up to anything but password will be used for CertificatePassword')]
     [System.Management.Automation.PSCredential] $CertificatePassword
 
     [DscProperty()]
