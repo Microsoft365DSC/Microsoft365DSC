@@ -115,6 +115,11 @@
   * Fixed an issue where the password of a new user was written to the verbose output.
   * Fixed an issue where guest users were missing in the export and were returned without
     licenses, groups, manager and sponsors.
+* ADOPermissionGroup
+  * Fixed an issue where a changed `Description` of an existing group was not applied.
+  * Fixed an issue where an update failed when `Members` was not specified.
+  * Fixed an issue where a group with a quotation mark or a backslash in `DisplayName` or
+    `Description` could not be created.
 * ADOSecurityPolicy
   * Fixed an issue where retrieving the policies failed when `DisallowAadGuestUserAccess`
     was never configured.
@@ -544,6 +549,10 @@
     were not reported by `Set()`.
   * Fixed an issue where changes that Azure, Microsoft Graph or Microsoft Sentinel rejected
     were not reported by `Set()`.
+  * Fixed an issue where the error message of several resources did not contain the reason
+    of the service.
+  * Changed several resources to repeat a failed read request after a temporary error and to
+    read all pages of a list.
   * Fixed an issue where the removal or deactivation of Exchange Online and Security and
     Compliance objects failed in a non-interactive session.
   * Changed the minimum version of `DscResource.Authoring` for the adapted resource

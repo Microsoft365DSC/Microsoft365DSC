@@ -269,7 +269,7 @@ class PPTenantSettings : M365DSCResourceBase
 
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 '/providers/Microsoft.BusinessAppPlatform/listTenantSettings?api-version=2016-11-01'
-            $PPTenantSettings = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST'
+            $PPTenantSettings = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'POST'
             Write-Verbose -Message 'Found the Power Platform Tenant Settings'
             $result = @{
                 IsSingleInstance                                   = 'Yes'
@@ -389,7 +389,7 @@ class PPTenantSettings : M365DSCResourceBase
 
         $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
             '/providers/Microsoft.BusinessAppPlatform/scopes/admin/updateTenantSettings?api-version=2016-11-01'
-        Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'POST' -Body $RequestBody
+        Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'POST' -Body $RequestBody
     }
 
     [bool] Test()

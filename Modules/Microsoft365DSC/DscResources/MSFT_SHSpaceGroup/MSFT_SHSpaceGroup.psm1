@@ -81,7 +81,7 @@ class SHSpaceGroup : M365DSCResourceBase
 
             Write-Verbose -Message "Retrieving space by name {$($this.SpaceName)}"
             $spacesUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces'
-            $response = Invoke-M365DSCServicesHubWebRequest -Uri $spacesUri -Method GET
+            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $spacesUri -Method GET
             $space = $response.value | Where-Object -FilterScript { $_.name -eq $this.SpaceName }
 
             if ($space.Length -gt 1)
@@ -94,7 +94,7 @@ class SHSpaceGroup : M365DSCResourceBase
             }
 
             $groupsUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups'
-            $response = Invoke-M365DSCServicesHubWebRequest -Uri $groupsUri -Method GET
+            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $groupsUri -Method GET
             $instance = $response.value | Where-Object -FilterScript { $_.groupName -eq $this.GroupName }
 
             if ($instance.Length -gt 1)
@@ -142,13 +142,13 @@ class SHSpaceGroup : M365DSCResourceBase
 
         Write-Verbose -Message "Retrieving space by name {$($this.SpaceName)}"
         $spacesUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces'
-        $response = Invoke-M365DSCServicesHubWebRequest -Uri $spacesUri -Method GET
+        $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $spacesUri -Method GET
         $space = $response.value | Where-Object -FilterScript { $_.name -eq $this.SpaceName }
 
         if ($currentInstance.Ensure -eq 'Present')
         {
             $groupsUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups'
-            $response = Invoke-M365DSCServicesHubWebRequest -Uri $groupsUri -Method GET
+            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $groupsUri -Method GET
             $group = $response.value | Where-Object -FilterScript { $_.groupName -eq $this.GroupName }
         }
 
@@ -175,7 +175,7 @@ class SHSpaceGroup : M365DSCResourceBase
 
             $uri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups'
             Write-Verbose -Message "POST request to {$uri}`r`n$(ConvertTo-Json $body -Depth 5)"
-            Invoke-M365DSCServicesHubWebRequest -Uri $uri `
+            Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $uri `
                 -Method POST `
                 -Body $body
         }
@@ -189,7 +189,7 @@ class SHSpaceGroup : M365DSCResourceBase
 
             $uri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups/' + $group.groupId
             Write-Verbose -Message "PATCH request to {$uri}`r`n$(ConvertTo-Json $body -Depth 5)"
-            Invoke-M365DSCServicesHubWebRequest -Uri $uri `
+            Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $uri `
                 -Method PATCH `
                 -Body $body
         }
@@ -198,7 +198,7 @@ class SHSpaceGroup : M365DSCResourceBase
         {
             Write-Verbose -Message "Removing the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
             $uri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups/' + $group.groupId
-            Invoke-M365DSCServicesHubWebRequest -Uri $uri `
+            Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $uri `
                 -Method DELETE
         }
     }
@@ -224,7 +224,7 @@ class SHSpaceGroup : M365DSCResourceBase
         try
         {
             $spacesUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces'
-            $response = Invoke-M365DSCServicesHubWebRequest -Uri $spacesUri -Method GET
+            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $spacesUri -Method GET
             $spaces = $response.value
 
             $dscContent = [System.Text.StringBuilder]::new()
@@ -243,7 +243,7 @@ class SHSpaceGroup : M365DSCResourceBase
                 Write-M365DSCHost -Message "    |---[$j/$($spaces.Count)] $($space.name)" -DeferWrite
 
                 $groupsUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups'
-                $response = Invoke-M365DSCServicesHubWebRequest -Uri $groupsUri -Method GET
+                $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $groupsUri -Method GET
                 $groups = $response.value
 
                 if ($groups.Length -eq 0)

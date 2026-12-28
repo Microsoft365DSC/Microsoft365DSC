@@ -67,7 +67,6 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
     [PPTenantIsolationSettings] Get()
     {
-        $RequestBody = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [PPTenantIsolationSettings]::new()
@@ -104,7 +103,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
             $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
                 "/providers/PowerPlatform.Governance/v1/tenants/$($graphTenantId)/tenantIsolationPolicy?api-version=2016-11-01"
-            $tenantIsolationPolicy = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri $uri -Method 'GET' -Body $RequestBody
+            $tenantIsolationPolicy = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri $uri -Method 'GET'
 
             [Array]$allowedTenants = $tenantIsolationPolicy.properties.allowedTenants | ForEach-Object {
                 $directions = $_.direction
@@ -183,7 +182,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
         $uri = 'https://' + (Get-MSCloudLoginConnectionProfile -Workload 'PowerPlatformREST').BapEndpoint + `
             "/providers/PowerPlatform.Governance/v1/tenants/$($tenantinfo)/tenantIsolationPolicy"
-        $currentPolicy = Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$($uri)?api-version=2016-11-01" -Method 'GET'
+        $currentPolicy = Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri "$($uri)?api-version=2016-11-01" -Method 'GET'
 
         $tenantIsolationPolicy = @{
             properties = @{
@@ -254,7 +253,7 @@ class PPTenantIsolationSettings : M365DSCResourceBase
             $tenantIsolationPolicy.Properties.allowedTenants = $newRules
         }
         Write-Verbose -Message "Updating with payload:`r`n$(ConvertTo-Json $tenantIsolationPolicy -Depth 20)"
-        Invoke-M365DSCPowerPlatformRESTWebRequest -Uri "$($uri)?api-version=2020-06-01" -Method 'PUT' -Body $tenantIsolationPolicy
+        Invoke-M365DSCRestRequest -Workload 'PowerPlatformREST' -Uri "$($uri)?api-version=2020-06-01" -Method 'PUT' -Body $tenantIsolationPolicy
     }
 
     [bool] Test()

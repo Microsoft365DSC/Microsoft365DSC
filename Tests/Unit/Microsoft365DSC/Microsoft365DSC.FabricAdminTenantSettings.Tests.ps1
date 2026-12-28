@@ -67,7 +67,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     CertificateThumbprint = (New-GUID).ToString()
                 }
 
-                Mock -CommandName Invoke-M365DSCFabricWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         tenantSettings = @(
                             @{
@@ -132,7 +132,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     CertificateThumbprint = (New-GUID).ToString()
                 }
 
-                Mock -CommandName Invoke-M365DSCFabricWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         tenantSettings = @(
                             @{
@@ -180,7 +180,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     CertificateThumbprint = (New-GUID).ToString()
                 }
 
-                Mock -CommandName Invoke-M365DSCFabricWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         tenantSettings = @(
                             @{

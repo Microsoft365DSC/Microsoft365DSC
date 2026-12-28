@@ -62,7 +62,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                                     = $Credential
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         TenantSettings = @{
                             WalkMeOptOut                                   = $testParams.WalkMeOptOut
@@ -118,7 +118,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential = $Credential
                 }
 
-                Mock -CommandName Invoke-M365DSCPowerPlatformRESTWebRequest -MockWith {
+                Mock -CommandName Invoke-M365DSCRestRequest -MockWith {
                     return @{
                         WalkMeOptOut                                   = $false
                         DisableNPSCommentsReachout                     = $false

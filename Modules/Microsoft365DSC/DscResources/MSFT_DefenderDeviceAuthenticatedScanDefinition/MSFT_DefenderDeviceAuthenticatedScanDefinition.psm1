@@ -100,7 +100,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instances = (Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
+                $instances = (Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
                         -Method GET).value
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
@@ -253,7 +253,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
-            $response = Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
+            $response = Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' `
                 -Method POST `
                 -Body $instanceParams
             Write-Verbose -Message "Response:`r`n$($response.Content)"
@@ -262,7 +262,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Defender Device Authenticated Scan Definition with Name {$($this.Name)}"
-            $response = Invoke-M365DSCDefenderREST -Uri "https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/$($currentInstance.Id)" `
+            $response = Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri "https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/$($currentInstance.Id)" `
                 -Method PATCH `
                 -Body $instanceParams
             Write-Verbose -Message "Response:`r`n$($response.Content)"
@@ -275,7 +275,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
                 ScanDefinitionIds = @($currentInstance.Id)
             }
             Write-Verbose -Message "Deleting device authenticated scan definition {$($this.Name)} with payload:`r`n$(ConvertTo-Json $instanceParams -Depth 10)"
-            $response = Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/BatchDelete' `
+            $response = Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions/BatchDelete' `
                 -Method POST `
                 -Body $instanceParams
             Write-Verbose -Message "Response:`r`n$($response.Content)"
@@ -294,7 +294,7 @@ class DefenderDeviceAuthenticatedScanDefinition : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return (Invoke-M365DSCDefenderREST -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' -Method GET).value
+        return (Invoke-M365DSCRestRequest -Workload 'DefenderForEndpoint' -Uri 'https://api.securitycenter.microsoft.com/api/DeviceAuthenticatedScanDefinitions' -Method GET).value
     }
 
     hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)

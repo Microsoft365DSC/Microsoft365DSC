@@ -96,7 +96,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             else
             {
                 $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-                $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
+                $response = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'GET'
                 $instances = $response.value
             }
             if ($null -eq $instances)
@@ -168,7 +168,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             Write-Verbose -Message "Creating VerifiedId Authority with body $($body | ConvertTo-Json -Depth 5)"
 
             $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'POST' -Body $body
+            $null = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'POST' -Body $body
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
@@ -178,14 +178,14 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
             $body = @{
                 name = $this.Name
             }
-            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'PATCH' -Body $body
+            $null = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'PATCH' -Body $body
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Entra ID Verified ID Authority with Id {$($currentInstance.Id)} and LinkedDomainUrl {$($this.LinkedDomainUrl)}"
 
             $uri = 'https://verifiedid.did.msidentity.com/beta/verifiableCredentials/authorities/' + $currentInstance.Id
-            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'DELETE'
+            $null = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'DELETE'
         }
     }
 
@@ -214,7 +214,7 @@ class AADVerifiedIdAuthority : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
             $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-            $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
+            $response = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'GET'
             [array] $this.ResourceCache['exportedInstances'] = $response.value
 
             foreach ($authority in $this.ResourceCache['exportedInstances'])

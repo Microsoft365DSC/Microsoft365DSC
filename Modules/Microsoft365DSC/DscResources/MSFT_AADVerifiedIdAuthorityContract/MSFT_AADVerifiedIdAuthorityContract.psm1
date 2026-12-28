@@ -101,7 +101,7 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
             else
             {
                 $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-                $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
+                $response = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'GET'
                 $authorities = $response.value
                 if ($null -eq $authorities)
                 {
@@ -115,7 +115,7 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
                 }
 
                 $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($authority.Id)/contracts"
-                $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
+                $response = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'GET'
                 $contracts = $response.value
             }
             if ($null -eq $contracts)
@@ -193,21 +193,21 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-            $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
+            $response = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'GET'
             $authorities = $response.value
             $authority = Get-M365DSCVerifiedIdAuthorityValue -Authority ($authorities | Where-Object -FilterScript { $_.didModel.linkedDomainUrls[0] -eq $this.linkedDomainUrl })
 
             Write-Verbose -Message "Creating the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
             $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($authority.Id)/contracts"
-            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'POST' -Body $body
+            $null = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'POST' -Body $body
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Entra ID Verified ID Authority Contract with Id {$($currentInstance.authorityId)}, linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
             $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($currentInstance.authorityId)/contracts/$($currentInstance.id)"
             $body.Remove('name') | Out-Null
-            $null = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'PATCH' -Body $body
+            $null = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'PATCH' -Body $body
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
@@ -241,14 +241,14 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
         {
             $this.ResourceCache['ExportMode'] = $true
             $uri = 'https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities'
-            $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
+            $response = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'GET'
             [array] $authorities = $response.value
             [array] $this.ResourceCache['exportedInstances'] = $()
 
             foreach ($authority in $authorities)
             {
                 $uri = "https://verifiedid.did.msidentity.com/v1.0/verifiableCredentials/authorities/$($authority.Id)/contracts"
-                $response = Invoke-M365DSCVerifiedIdRequest -Uri $uri -Method 'GET'
+                $response = Invoke-M365DSCRestRequest -Workload 'AdminAPI' -Uri $uri -Method 'GET'
                 $contracts = $response.value
 
                 foreach ($contract in $contracts)
