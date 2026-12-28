@@ -91,6 +91,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         DirectoryScopeId = ''
                     }
                     @{
+                        AppScopeId       = '/AccessPackageCatalog/98765-98765-98765-98765-98765'
+                        PrincipalId      = '12345-12345-12345-12345-12345'
+                        Principal        = @{
+                            '@odata.type'     = '#microsoft.graph.user'
+                            userPrincipalName = 'John.Smith@contoso.com'
+                        }
+                        RoleDefinitionId = '12345-12345-12345-12345-12345'
+                        DirectoryScopeId = ''
+                    }
+                    @{
+                        AppScopeId       = '/AccessPackageCatalog/98765-98765-98765-98765-98765'
+                        PrincipalId      = '67890-67890-67890-67890-67890'
+                        Principal        = @{
+                            '@odata.type' = '#microsoft.graph.group'
+                            displayName   = 'Catalog Owners'
+                        }
+                        RoleDefinitionId = '12345-12345-12345-12345-12345'
+                        DirectoryScopeId = ''
+                    }
+                    @{
                         AppScopeId       = '/'
                         PrincipalId      = '54321-54321-54321-54321-54321'
                         Principal        = @{}
@@ -181,6 +201,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADEntitlementManagementRoleAssignment' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
                 $result | Should -Match 'RoleDefinition\s+= "Connected organization administrator"'
+                $result | Should -Match 'Principal\s+= "Catalog Owners"'
             }
         }
     }

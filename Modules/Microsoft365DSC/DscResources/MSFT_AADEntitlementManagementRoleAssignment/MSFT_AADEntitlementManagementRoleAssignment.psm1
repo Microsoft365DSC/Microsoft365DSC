@@ -15,6 +15,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
     [System.ComponentModel.Description('Identifier of the unifiedRoleDefinition the assignment is for.')]
     [System.String] $RoleDefinition
 
+    # TODO: Mark as Key during next breaking change
     [DscProperty()]
     [System.ComponentModel.Description('Identifier of the app specific scope when the assignment scope is app specific. The scope of an assignment determines the set of resources for which the principal has been granted access. App scopes are scopes that are defined and understood by a resource application only.')]
     [System.String] $AppScopeId
@@ -128,6 +129,11 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                         $groups = Get-MgGroup -Filter "displayName eq '$($this.Principal -replace "'", "''")'" -All
                         $getValue = $groupAssignments | Where-Object -FilterScript { $_.PrincipalId -in $groups.Id }
                     }
+
+                    if (-not [System.String]::IsNullOrEmpty($this.AppScopeId))
+                    {
+                        $getValue = $getValue | Where-Object -Property AppScopeId -EQ $this.AppScopeId
+                    }
                 }
             }
             else
@@ -148,6 +154,10 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                     $principalName = $getValue.Principal.userPrincipalName
                 }
                 '#microsoft.graph.servicePrincipal'
+                {
+                    $principalName = $getValue.Principal.displayName
+                }
+                '#microsoft.graph.group'
                 {
                     $principalName = $getValue.Principal.displayName
                 }
@@ -326,6 +336,10 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                         $principalName = $config.Principal.userPrincipalName
                     }
                     '#microsoft.graph.servicePrincipal'
+                    {
+                        $principalName = $config.Principal.displayName
+                    }
+                    '#microsoft.graph.group'
                     {
                         $principalName = $config.Principal.displayName
                     }
