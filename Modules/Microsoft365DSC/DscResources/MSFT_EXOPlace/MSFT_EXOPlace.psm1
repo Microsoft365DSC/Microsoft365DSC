@@ -285,7 +285,10 @@ class EXOPlace : M365DSCResourceBase
 
             if ($updateParameters.Count -gt 1)
             {
-                $updateParameters.Identity = $mailbox.PrimarySmtpAddress
+                if (-not [System.String]::IsNullOrEmpty($mailbox.PrimarySmtpAddress))
+                {
+                    $updateParameters.Identity = $mailbox.PrimarySmtpAddress
+                }
                 Set-Place @updateParameters
             }
         }
