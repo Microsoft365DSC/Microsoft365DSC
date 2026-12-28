@@ -72,7 +72,7 @@ Configuration Example
             SettingsDefaultVolume                       = 45;
             SettingsScreenTimeoutInMinutes              = 10;
             SettingsSessionTimeoutInMinutes             = 5;
-            SettingsSleepTimeoutInMinutes               = 20;
+            SettingsSleepTimeoutInMinutes               = 30;
             WelcomeScreenBackgroundImageUrl             = "https://www.contoso.com/branding/meeting-room-welcome.png";
             WelcomeScreenBlockAutomaticWakeUp           = $True;
             WelcomeScreenMeetingInformation             = "showOrganizerAndTimeOnly";

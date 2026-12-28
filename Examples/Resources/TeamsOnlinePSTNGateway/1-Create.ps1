@@ -35,7 +35,7 @@ Configuration Example
             ForwardCallHistory                  = $true
             ForwardPai                          = $false
             GatewayLbrEnabledUserOverride       = $false
-            GatewaySiteId                       = "Zurich"
+            GatewaySiteId                       = "Amsterdam"
             GatewaySiteLbrEnabled               = $true
             InboundPstnNumberTranslationRules   = @("AddPlusPrefix")
             InboundTeamsNumberTranslationRules  = @("StripCountryCode")

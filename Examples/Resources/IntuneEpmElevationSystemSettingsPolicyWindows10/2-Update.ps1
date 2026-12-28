@@ -32,6 +32,10 @@ Configuration Example
                     deviceAndAppManagementAssignmentFilterType = "none"
                     groupDisplayName                           = "Intune Pilot Devices"
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             Description           = "Lets standard users change network settings after justification"; # Updated Property
             DisplayName           = "Network Settings Elevation";

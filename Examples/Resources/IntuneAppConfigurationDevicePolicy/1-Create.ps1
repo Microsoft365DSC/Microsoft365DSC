@@ -25,7 +25,16 @@ Configuration Example
     {
         IntuneAppConfigurationDevicePolicy "IntuneAppConfigurationDevicePolicy-Example"
         {
-            Assignments                 = @();
+            Assignments                 = @(
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.groupAssignmentTarget'
+                    groupDisplayName = 'Intune Pilot Devices'
+                }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
+            );
             Description                 = "";
             DisplayName                 = "Outlook for Android - Managed Configuration";
             Ensure                      = "Present";

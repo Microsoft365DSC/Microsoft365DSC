@@ -32,6 +32,10 @@ Configuration Example
                     dataType                                   = '#microsoft.graph.groupAssignmentTarget'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             AllowCameraMicrophoneRedirection       = 0; # Updated Property
             AllowPersistence                       = 0;

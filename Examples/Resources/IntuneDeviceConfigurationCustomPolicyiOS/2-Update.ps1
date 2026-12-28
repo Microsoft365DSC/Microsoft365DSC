@@ -31,6 +31,10 @@ Configuration Example
                     deviceAndAppManagementAssignmentFilterType = "none"
                     groupDisplayName                           = "Intune Pilot Devices"
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             );
             Description           = "Delivers the corporate Wi-Fi profile to company owned iPhones and iPads"; # Updated Property
             DisplayName           = "iOS Wi-Fi Payload";

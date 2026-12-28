@@ -51,6 +51,7 @@ Configuration Example
                 )
             }
             ContentExtensionMatchesWords                 = 'xlsx'
+            ContentPropertyContainsWords                 = @('Department:Finance')
             Disabled                                     = $False
             DocumentIsPasswordProtected                  = $False
             DocumentIsUnsupported                        = $False
@@ -74,8 +75,11 @@ Configuration Example
                 )
             }
             ExceptIfContentExtensionMatchesWords         = @('pdf', 'png')
+            ExceptIfContentPropertyContainsWords         = @('Department:Marketing')
             ExceptIfDocumentIsPasswordProtected          = $False
             ExceptIfDocumentIsUnsupported                = $False
+            ExceptIfDocumentNameMatchesWords             = @('template')
+            ExceptIfDocumentSizeOver                     = '50MB'
             ExceptIfFrom                                 = @("PattiF@$TenantId")
             ExceptIfFromAddressContainsWords             = 'no-reply'
             ExceptIfFromAddressMatchesPatterns           = '^billing[0-9]+@contoso\.com'

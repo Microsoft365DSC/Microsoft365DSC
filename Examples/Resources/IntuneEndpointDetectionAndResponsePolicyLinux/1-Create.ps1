@@ -35,6 +35,10 @@ Configuration Example
                     dataType                                   = '#microsoft.graph.groupAssignmentTarget'
                     groupDisplayName                           = 'Intune Pilot Devices'
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             )
             Description           = 'Tags Linux servers reporting to Microsoft Defender for Endpoint'
             RoleScopeTagIds       = @('0')

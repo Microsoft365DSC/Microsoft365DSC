@@ -45,6 +45,7 @@ Configuration Example
             OWAIncludeCertificateChainWithoutRootCertificate = $true
             OWAIncludeSMIMECapabilitiesInMessage             = $true
             OWAOnlyUseSmartCard                              = $false
+            OWASenderCertificateAttributesToDisplay          = '2.5.4.3,1.2.840.113549.1.9.1'
             OWASignedEmailCertificateInclusion               = $true
             OWASigningAlgorithms                             = '800C'
             OWATripleWrapSignedEncryptedMail                 = $false

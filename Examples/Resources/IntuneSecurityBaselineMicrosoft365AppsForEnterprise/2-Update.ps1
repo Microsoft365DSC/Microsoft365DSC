@@ -484,6 +484,10 @@ Configuration Example
                     groupDisplayName                           = "Intune Pilot Devices"
                     deviceAndAppManagementAssignmentFilterType = "none"
                 }
+                MSFT_DeviceManagementConfigurationPolicyAssignments{
+                    dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                    groupDisplayName = 'Intune Excluded Devices'
+                }
             )
             Ensure                = 'Present'
             ApplicationId         = $ApplicationId
