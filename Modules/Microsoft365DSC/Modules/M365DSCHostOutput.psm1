@@ -1,3 +1,11 @@
+$Global:M365DSCEmojiGreenCheckmark = [char]::ConvertFromUtf32(0x2705)
+$Global:M365DSCEmojiHourglass = [char]::ConvertFromUtf32(0x231B)
+$Global:M365DSCEmojiInformation = [char]::ConvertFromUtf32(0x2139)
+$Global:M365DSCMagnifyingGlass = [char]::ConvertFromUtf32(0x1f50d)
+$Global:M365DSCEmojiRedX = [char]::ConvertFromUtf32(0x274C)
+$Global:M365DSCEmojiWarningSign = [char]::ConvertFromUtf32(0x26A0)
+$Global:M365DSCEmojiYellowCircle = [char]::ConvertFromUtf32(0x1F7E1)
+
 <#
 .SYNOPSIS
     Tests whether the current Windows identity is a local administrator.
