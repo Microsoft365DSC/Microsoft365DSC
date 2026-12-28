@@ -1,6 +1,10 @@
 @{
     Dependencies = @(
         @{
+            ModuleName      = 'DscResource.Authoring'
+            RequiredVersion = '0.3.0'
+        },
+        @{
             ModuleName      = 'Microsoft.Graph.Applications'
             RequiredVersion = '2.42.0'
         },

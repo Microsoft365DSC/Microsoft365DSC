@@ -566,7 +566,7 @@
   * Fixed an issue where the removal or deactivation of Exchange Online and Security and
     Compliance objects failed in a non-interactive session.
   * Changed the minimum version of `DscResource.Authoring` for the adapted resource
-    manifests to 0.2.0.
+    manifests to 0.3.0.
   * Fixed an issue where an error during retrieval was reported as a missing instance in
     Exchange Online, Intune, SharePoint Online and Teams resources.
   * Fixed an issue where several resources reported no drift when the object did not exist.
