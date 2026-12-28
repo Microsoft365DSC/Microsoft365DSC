@@ -149,7 +149,7 @@ class IntuneRoleAssignment : M365DSCIntuneResourceBase
             $tempRoleDefinitions = Get-MgDeviceManagementRoleDefinition -All
             foreach ($tempRoleDefinition in $tempRoleDefinitions)
             {
-                $item = Get-MgDeviceManagementRoleDefinitionRoleAssignment -RoleDefinitionId $tempRoleDefinition.Id | Where-Object { $_.Id -eq $getValue.Id }
+                $item = Get-MgDeviceManagementRoleDefinitionRoleAssignment -RoleDefinitionId $tempRoleDefinition.Id -All | Where-Object { $_.Id -eq $getValue.Id }
                 if ($null -ne $item)
                 {
                     $currentRoleDefinitionId = $tempRoleDefinition.Id

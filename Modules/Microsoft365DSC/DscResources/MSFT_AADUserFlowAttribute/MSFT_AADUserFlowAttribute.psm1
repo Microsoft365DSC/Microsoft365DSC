@@ -203,6 +203,6 @@ class AADUserFlowAttribute : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-MgBetaIdentityUserFlowAttribute -Filter "userFlowAttributeType ne 'builtIn'" -Sort DisplayName -ErrorAction Stop
+        return Get-MgBetaIdentityUserFlowAttribute -All -Filter "userFlowAttributeType ne 'builtIn'" -Sort DisplayName -ErrorAction Stop
     }
 }
