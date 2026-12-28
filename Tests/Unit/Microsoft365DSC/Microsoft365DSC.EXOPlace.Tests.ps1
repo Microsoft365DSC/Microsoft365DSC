@@ -165,11 +165,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should create the room mailbox and apply place properties from the Set method' {
+                Mock -CommandName Start-Sleep -ModuleName 'M365DSCErrorHandler' -MockWith {
+                }
+                $Script:setPlaceCalls = 0
+                Mock -CommandName Set-Place -MockWith {
+                    $Script:setPlaceCalls++
+                    if ($Script:setPlaceCalls -eq 1)
+                    {
+                        throw 'PlaceNotFoundInDirectory'
+                    }
+                }
+
                 (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Set()
                 Should -Invoke -CommandName New-Mailbox -Exactly 1 -ParameterFilter {
                     $Room -eq $true -and $Name -eq 'Conference Room 1' -and $PrimarySmtpAddress -eq 'MyRoom@contoso.com'
                 }
-                Should -Invoke -CommandName Set-Place -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName Set-Place -Exactly 2 -ParameterFilter {
                     $Identity -eq 'MyRoom@contoso.com'
                 }
             }

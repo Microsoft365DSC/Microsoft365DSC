@@ -289,7 +289,7 @@ class EXOPlace : M365DSCResourceBase
                 {
                     $updateParameters.Identity = $mailbox.PrimarySmtpAddress
                 }
-                Set-Place @updateParameters
+                Invoke-M365DSCCommand -ScriptBlock { Set-Place @updateParameters -ErrorAction Stop } -RetryOnNotFoundError -MaxRetries 5
             }
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')

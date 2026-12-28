@@ -78,6 +78,39 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 { (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $params).Set() } |
                     Should -Throw '*requires CurrencyName and LanguageName*'
             }
+
+            It 'Should create the environment in a macro region' {
+                Mock -CommandName Invoke-M365DSCRestRequest -ParameterFilter { $Uri -like '*/locations?*' } -MockWith {
+                    return @{
+                        tenantProvisioningMode = 'macroRegion'
+                    }
+                }
+                $params = $testParams.Clone()
+                $params.Remove('Location')
+                $params.MacroRegion = 'eu-efta'
+
+                (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $params).Set()
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'POST' -and $Body.macroRegion -eq 'eu-efta' -and -not $Body.ContainsKey('location')
+                }
+            }
+
+            It 'Should throw when the tenant selects environments by location' {
+                $params = $testParams.Clone()
+                $params.Remove('Location')
+                $params.MacroRegion = 'eu-efta'
+
+                { (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $params).Set() } |
+                    Should -Throw '*Specify Location instead of MacroRegion*'
+            }
+
+            It 'Should throw when Location and MacroRegion are both specified' {
+                $params = $testParams.Clone()
+                $params.MacroRegion = 'eu-efta'
+
+                { (New-M365DSCResourceInstance -ResourceName 'PPPowerAppsEnvironment' -Property $params).Set() } |
+                    Should -Throw '*requires either Location or MacroRegion*'
+            }
         }
 
         Context -Name 'Environment already exists but IS ALREADY in the Desired State' -Fixture {

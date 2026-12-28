@@ -364,6 +364,10 @@
   * Fixed an issue where a removed configuration was still reported as present.
 * PPPowerAppPolicyUrlPatterns
   * Fixed an issue where a removed configuration was still reported as present.
+* PPPowerAppsEnvironment
+  * Added support for the `MacroRegion` property.
+  * Added support for the `Location` values `sweden`, `italy` and `poland`.
+  * Changed `Location` to an optional property.
 * SCAdaptiveScope
   * Added support for the `ManagedIdentity` property and authentication method.
 * SCAppRetentionCompliancePolicy
