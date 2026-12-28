@@ -552,6 +552,7 @@
   * Fixed an issue where long drift events contained incomplete XML.
   * Fixed an issue where `Export-M365DSCDiagnosticData`, `Update-M365DSCDependencies` and the removal
     of modules did not check for administrator rights in Windows PowerShell.
+  * Changed the descriptions of the authentication properties to the same texts in all resources.
   * Fixed an issue in several resources where only the first page of a list was read.
   * Fixed an issue where several resources ignored users, groups and applications that do not
     exist without a warning. An excluded or required one that does not exist is an error.

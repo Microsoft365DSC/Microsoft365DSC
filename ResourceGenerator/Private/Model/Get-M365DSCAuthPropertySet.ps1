@@ -17,27 +17,15 @@ $script:M365DSCWorkloadAuthParameters = @{
 }
 
 $script:M365DSCAuthParameterDefinitions = @{
-    Credential            = @{ Type = 'System.Management.Automation.PSCredential'; Description = 'Credentials of the workload''s Admin' }
+    Credential            = @{ Type = 'System.Management.Automation.PSCredential'; Description = 'Credentials of the account to authenticate with.' }
     ApplicationId         = @{ Type = 'System.String'; Description = 'Id of the Entra ID application to authenticate with.' }
-    TenantId              = @{ Type = 'System.String'; Description = 'Id of the Entra ID tenant used for authentication.' }
+    TenantId              = @{ Type = 'System.String'; Description = 'Name of the Entra ID tenant used for authentication. Format contoso.onmicrosoft.com' }
     ApplicationSecret     = @{ Type = 'System.Management.Automation.PSCredential'; Description = 'Secret of the Entra ID application to authenticate with.' }
     CertificateThumbprint = @{ Type = 'System.String'; Description = 'Thumbprint of the Entra ID application''s authentication certificate to use for authentication.' }
     CertificatePassword   = @{ Type = 'System.Management.Automation.PSCredential'; Description = 'Username can be made up to anything but password will be used for CertificatePassword' }
     CertificatePath       = @{ Type = 'System.String'; Description = 'Path to certificate used in service principal usually a PFX file.' }
     ManagedIdentity       = @{ Type = 'System.Boolean'; Description = 'Managed ID being used for authentication.' }
     AccessTokens          = @{ Type = 'System.String'; Description = 'Access token used for authentication.'; IsArray = $true }
-}
-
-# Workload-specific Credential wording, matching the shipped resources.
-$script:M365DSCCredentialDescriptions = @{
-    MicrosoftGraph           = 'Credentials for the Microsoft Graph delegated permissions.'
-    Intune                   = 'Credentials of the Intune Admin'
-    ExchangeOnline           = 'Credentials of the Exchange Global Admin'
-    SecurityComplianceCenter = 'Credentials of the Global Admin'
-    MicrosoftPlaces          = 'Credentials of the Places Admin'
-    MicrosoftTeams           = 'Credentials of the Teams Admin'
-    PnP                      = 'Credentials of the SharePoint Global Admin'
-    PowerPlatforms           = 'Credentials of the Power Platform Admin'
 }
 
 <#
@@ -61,12 +49,6 @@ function Get-M365DSCAuthPropertySet
     {
         $definition = $script:M365DSCAuthParameterDefinitions[$parameterName]
 
-        $description = $definition.Description
-        if ($parameterName -eq 'Credential')
-        {
-            $description = $script:M365DSCCredentialDescriptions[$Workload]
-        }
-
         $isArray = $false
         if ($definition.ContainsKey('IsArray'))
         {
@@ -75,7 +57,7 @@ function Get-M365DSCAuthPropertySet
 
         $models += New-M365DSCPropertyModel -Name $parameterName `
             -Type $definition.Type `
-            -Description $description `
+            -Description $definition.Description `
             -IsArray $isArray `
             -IsAuth $true
     }

@@ -161,6 +161,9 @@ BeforeDiscovery {
     $dscTypeNameConflicts  = [System.Collections.Generic.List[string]]::new()
     $unmaskedSecrets       = [System.Collections.Generic.List[string]]::new()
     $hiddenMissingState    = [System.Collections.Generic.List[string]]::new()
+    $authenticationTexts   = [System.Collections.Generic.List[string]]::new()
+
+    . (Join-Path -Path $PSScriptRoot -ChildPath '../../ResourceGenerator/Private/Model/Get-M365DSCAuthPropertySet.ps1')
 
     $utilitiesSource = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath '../../src/Microsoft365DSC.Utilities/Utilities.cs') -Raw
     $secretList = [regex]::Match($utilitiesSource, '(?s)SecretPropertyNames \{ get; \} =\s*\[(.*?)\]').Groups[1].Value
@@ -200,6 +203,23 @@ BeforeDiscovery {
         }
         #endregion
 
+        #region texts of the authentication properties
+        foreach ($property in ($mainClass.Members | Where-Object {
+                    $_ -is [System.Management.Automation.Language.PropertyMemberAst] }))
+        {
+            if (-not $script:M365DSCAuthParameterDefinitions.ContainsKey($property.Name) -or
+                $property.Attributes.TypeName.Name -notcontains 'DscProperty')
+            {
+                continue
+            }
+
+            $description = $property.Attributes | Where-Object { $_.TypeName.Name -eq 'System.ComponentModel.Description' }
+            if ($description.PositionalArguments.Value -cne $script:M365DSCAuthParameterDefinitions[$property.Name].Description)
+            {
+                $authenticationTexts.Add(('{0}: {1}' -f $resourceName, $property.Name))
+            }
+        }
+        #endregion
         #region nested class names the DSC v1.1 compiler mistakes for a CIM type
         foreach ($class in $classes)
         {
@@ -690,6 +710,12 @@ BeforeDiscovery {
             Offenders = @($hiddenMissingState)
             Because   = 'Test() compares the configuration with itself and reports no drift otherwise. Return the ' +
                         'key properties only, or set Ensure to Absent when the resource has the property'
+        }
+        @{
+            Name      = 'describes its authentication properties with the common texts'
+            Offenders = @($authenticationTexts)
+            Because   = 'the documentation shows them for every resource. Use the texts from ' +
+                        'ResourceGenerator/Private/Model/Get-M365DSCAuthPropertySet.ps1'
         }
     )
 }
