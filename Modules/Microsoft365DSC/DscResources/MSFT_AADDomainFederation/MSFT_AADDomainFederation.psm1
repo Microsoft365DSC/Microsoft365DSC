@@ -333,7 +333,7 @@ class AADDomainFederation : M365DSCResourceBase
 
         try
         {
-            [array] $domains = Get-MgBetaDomain -ErrorAction Stop |
+            [array] $domains = Get-MgBetaDomain -All -ErrorAction Stop |
                 Where-Object { $_.AuthenticationType -eq 'Federated' }
             [array] $exportedInstances = @()
 

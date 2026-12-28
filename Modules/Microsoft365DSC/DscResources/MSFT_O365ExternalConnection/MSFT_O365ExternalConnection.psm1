@@ -302,7 +302,7 @@ class O365ExternalConnection : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-MgBetaExternalConnection -ErrorAction Stop
+        return Get-MgBetaExternalConnection -All -ErrorAction Stop
     }
 }
 
