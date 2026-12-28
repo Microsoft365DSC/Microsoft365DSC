@@ -66,6 +66,8 @@ function New-M365DscUnitTestHelper
         Import-Module -Name $moduleToLoad -Global -Force
     }
 
+    & (Get-Module -Name M365DSCTelemetryEngine -All | Select-Object -First 1) { $Script:TelemetryEnabled = $false }
+
     $resourceImport = ''
     if (-not [System.String]::IsNullOrEmpty($moduleToLoad))
     {

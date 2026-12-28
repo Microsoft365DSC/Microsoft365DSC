@@ -12,7 +12,8 @@
   * Fixed an issue where a configuration without any timeout was silently ignored. It
     now returns an error.
 * AADAdministrativeUnit
-  * Fixed an issue where a different `Visibility` was not reported as drift.
+  * Fixed an issue where a different `Visibility` was not reported as drift and let every
+    update fail.
 * AADApplication
   * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to

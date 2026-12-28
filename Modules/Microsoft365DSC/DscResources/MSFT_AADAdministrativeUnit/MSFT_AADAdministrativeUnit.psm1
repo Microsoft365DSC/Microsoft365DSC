@@ -442,6 +442,17 @@ class AADAdministrativeUnit : M365DSCResourceBase
             $updateParameters = Rename-M365DSCCimInstanceParameter -Properties $updateParameters
             $updateParameters.Remove('Id') | Out-Null
             $updateParameters.Remove('IsMemberManagementRestricted') | Out-Null
+            $updateParameters.Remove('Visibility') | Out-Null
+
+            $currentVisibility = 'Public'
+            if (-not [System.String]::IsNullOrEmpty($currentInstance.Visibility))
+            {
+                $currentVisibility = $currentInstance.Visibility
+            }
+            if (-not [System.String]::IsNullOrEmpty($this.Visibility) -and $this.Visibility -ne $currentVisibility)
+            {
+                Write-Warning -Message "Property {Visibility} of the Administrative Unit {$($this.DisplayName)} can only be set at creation. Remove and re-create the administrative unit to change it."
+            }
 
             $requestedMembers = $updateParameters.Members
             $updateParameters.Remove('Members') | Out-Null
