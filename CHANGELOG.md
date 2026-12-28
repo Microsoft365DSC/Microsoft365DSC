@@ -356,9 +356,18 @@
   * Initial release.
 * PlacesWorkspace
   * Initial release.
+* PlannerBucket
+  * Fixed an issue where a bucket was not removed.
+* PlannerPlan
+  * Fixed an issue where a plan was not removed.
 * PlannerTask
   * Fixed an issue where assignments, attachments, categories and the checklist were exported
     in a different order on each run.
+  * Fixed an issue where a task could not be created with attachments, updated or removed.
+  * Fixed an issue where `StartDateTime` and `DueDateTime` always reported drift and were
+    exported in the date format of the computer.
+  * Fixed an issue where a task without `DueDateTime` could not be updated.
+  * Fixed an issue where reading a deleted task returned an error.
 * PPDLPPolicyConnectorConfigurations
   * Fixed an issue where `ActionRules` was not applied.
   * Fixed an issue where a removed configuration was still reported as present.

@@ -139,7 +139,7 @@ class PlannerTask : M365DSCResourceBase
                     return $this.AsResult($nullReturn)
                 }
 
-                $taskResponse = Get-MgPlannerTask -PlannerTaskId $this.Id
+                $taskResponse = Get-MgPlannerTask -PlannerTaskId $this.Id -ErrorAction SilentlyContinue
                 if ($null -eq $taskResponse)
                 {
                     Write-Verbose -Message "Could not find the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
@@ -177,7 +177,7 @@ class PlannerTask : M365DSCResourceBase
                 {
                     $entry = $taskDetailsResponse.References."$attachment"
                     $hashEntry = @{
-                        Uri   = $attachment
+                        Uri   = [System.Uri]::UnescapeDataString($attachment)
                         Alias = $entry.alias
                         Type  = $entry.type
                     }
@@ -226,16 +226,6 @@ class PlannerTask : M365DSCResourceBase
             }
             #endregion
 
-            $StartDateTimeValue = $null
-            if ($null -ne $taskResponse.StartDateTime)
-            {
-                $StartDateTimeValue = $taskResponse.StartDateTime
-            }
-            $DueDateTimeValue = $null
-            if ($null -ne $taskResponse.DueDateTime)
-            {
-                $DueDateTimeValue = $taskResponse.DueDateTime
-            }
             Write-Verbose -Message "Found the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
             $results = @{
                 PlanId               = $this.PlanId
@@ -249,8 +239,8 @@ class PlannerTask : M365DSCResourceBase
                 Priority             = $taskResponse.Priority
                 ConversationThreadId = $taskResponse.ConversationThreadId
                 PercentComplete      = $taskResponse.PercentComplete
-                StartDateTime        = $StartDateTimeValue
-                DueDateTime          = $DueDateTimeValue
+                StartDateTime        = [M365DSCResourceBase]::FormatDateTime($taskResponse.StartDateTime)
+                DueDateTime          = [M365DSCResourceBase]::FormatDateTime($taskResponse.DueDateTime)
                 Description          = $taskDetailsResponse.Description
                 PreviewType          = $taskDetailsResponse.PreviewType
                 Ensure               = 'Present'
@@ -332,7 +322,9 @@ class PlannerTask : M365DSCResourceBase
                 alias         = $attachment.Alias
                 type          = $attachment.Type
             }
-            $attachmentsValues.Add($attachment.Uri, $currentValue)
+            # Planner refuses these characters in the name of a reference
+            $encodedUri = $attachment.Uri.Replace('%', '%25').Replace('.', '%2E').Replace(':', '%3A').Replace('@', '%40').Replace('#', '%23')
+            $attachmentsValues.Add($encodedUri, $currentValue)
         }
         $DetailsValue.references = $attachmentsValues
         $setParams.Remove('Attachments') | Out-Null
@@ -407,9 +399,9 @@ class PlannerTask : M365DSCResourceBase
             Write-Verbose -Message "Planner Task {$($this.Title)} doesn't already exist. Creating it with`r`n:$(Convert-M365DscHashtableToString -Hashtable $setParams)"
             $newTask = New-MgPlannerTask -BodyParameter $setParams
 
-            $newTaskDetails = Get-MgPlannerTaskDetail -PlannerTaskId $newTask.Id
-            $Headers = @{}
-            $Headers.Add('If-Match', $newTaskDetails.'@odata.etag')
+            $Headers = @{
+                'If-Match' = $this.GetETag("$($newTask.Id)/details")
+            }
             $details.Remove('id') | Out-Null
             Write-Verbose -Message "Updating Task's details with:`r`n$(ConvertTo-Json $details)"
             Update-MgPlannerTaskDetail -PlannerTaskId $newTask.Id `
@@ -429,32 +421,30 @@ class PlannerTask : M365DSCResourceBase
             $setParams.Remove('Details') | Out-Null
             $setParams.Remove('Verbose') | Out-Null
 
-            $setParams.dueDateTime = [DateTime]::Parse($setParams.dueDateTime).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffK')
             $setParams.Remove('PlanId') | Out-Null
 
-            if ($null -ne $setParams.StartDateTime)
+            foreach ($name in @('StartDateTime', 'DueDateTime'))
             {
-                $startDateTimeValue = [DateTime]::Parse($setParams.StartDateTime).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffK')
-                $setParams.Remove('StartDateTime') | Out-Null
-                $setParams.Add('startDateTime', $startDateTimeValue)
+                if ($setParams.ContainsKey($name))
+                {
+                    $setParams[$name] = [M365DSCResourceBase]::FormatDateTime($setParams[$name])
+                }
             }
 
             Write-Verbose -Message "Planner Task {$($this.Title)} already exists, but is not in the `
             Desired State. Updating it."
-            $currentTask = Get-MgPlannerTask -PlannerTaskId $taskIdValue
-            $Headers = @{}
-            $etag = $currentTask.'@odata.etag'
-
-            $Headers.Add('If-Match', $etag)
+            $Headers = @{
+                'If-Match' = $this.GetETag($taskIdValue)
+            }
             Write-Verbose -Message "Updating Task with:`r`n$(ConvertTo-Json $setParams)"
             Update-MgPlannerTask -PlannerTaskId $taskIdValue `
                 -Headers $Headers `
                 -BodyParameter $setParams
 
             # Update Details
-            $Headers = @{}
-            $currentTaskDetails = Get-MgPlannerTaskDetail -PlannerTaskId $taskIdValue
-            $Headers.Add('If-Match', $currentTaskDetails.'@odata.etag')
+            $Headers = @{
+                'If-Match' = $this.GetETag("$taskIdValue/details")
+            }
             $details.Remove('id') | Out-Null
             Write-Verbose -Message "Updating Task's details with:`r`n$(ConvertTo-Json $details)"
             Update-MgPlannerTaskDetail -PlannerTaskId $taskIdValue `
@@ -468,7 +458,7 @@ class PlannerTask : M365DSCResourceBase
             Write-Verbose -Message "Removing the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
             Write-Verbose -Message "Planner Task {$($this.Title)} exists, but is should not. `
             Removing it."
-            Remove-MgPlannerTask -PlannerTaskId $setParams.Id
+            Remove-MgPlannerTask -PlannerTaskId $setParams.Id -IfMatch $this.GetETag($setParams.Id)
         }
     }
 
@@ -610,9 +600,17 @@ class PlannerTask : M365DSCResourceBase
     {
         return @{
             CompareRules = @(
+                @{ Type = 'SameInstant'; Path = 'StartDateTime' }
+                @{ Type = 'SameInstant'; Path = 'DueDateTime' }
                 @{ Type = 'CheckWhen'; Property = 'BucketId'; When = @{ All = @(@{ Property = 'BucketId'; IsNullOrEmpty = $true }; @{ Side = 'Current'; Property = 'BucketId'; NotNullOrEmpty = $true }) } }
             )
         }
+    }
+
+    hidden [System.String] GetETag([System.String] $TaskPath)
+    {
+        $uri = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)v1.0/planner/tasks/$TaskPath"
+        return (Invoke-MgGraphRequest -Method GET -Uri $uri -ErrorAction Stop).'@odata.etag'
     }
 
     hidden [System.Collections.Hashtable] GetTaskCategories()

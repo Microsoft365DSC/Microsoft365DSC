@@ -159,7 +159,9 @@ class PlannerBucket : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
-            # TODO - Implement when available in the MSGraph PowerShell SDK
+            $bucketUri = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)v1.0/planner/buckets/$($currentValues.Id)"
+            $etag = (Invoke-MgGraphRequest -Method GET -Uri $bucketUri -ErrorAction Stop).'@odata.etag'
+            Remove-MgPlannerBucket -PlannerBucketId $currentValues.Id -IfMatch $etag
         }
     }
 
