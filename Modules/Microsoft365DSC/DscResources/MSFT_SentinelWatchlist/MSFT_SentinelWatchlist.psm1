@@ -28,7 +28,7 @@ class SentinelWatchlist : M365DSCResourceBase
     [System.String] $DisplayName
 
     [DscProperty()]
-    [System.ComponentModel.Description('The source of the watchlist. Only accepts ''Local file'' and ''Remote storage''. And it must included in the request.')]
+    [System.ComponentModel.Description('The sourceType of the watchlist. Possible values are: Local, AzureStorage.')]
     [System.String] $SourceType
 
     [DscProperty()]
@@ -183,7 +183,7 @@ class SentinelWatchlist : M365DSCResourceBase
                 Description         = $instance.properties.description
                 DefaultDuration     = $instance.properties.defaultDuration
                 Alias               = $instance.properties.watchListAlias
-                NumberOfLinesToSkip = $instance.properties.numberOfLinesToSkip
+                NumberOfLinesToSkip = $this.NumberOfLinesToSkip
                 RawContent          = $this.RawContent
                 Ensure              = 'Present'
                 TenantId            = $tenantIdValue

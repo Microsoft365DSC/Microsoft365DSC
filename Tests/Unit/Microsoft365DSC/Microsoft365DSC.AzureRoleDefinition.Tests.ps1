@@ -38,10 +38,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-AzRoleDefinition -MockWith {
             }
 
-            Mock -CommandName New-AzRoleDefinition -MockWith {
-            }
-
-            Mock -CommandName Set-AzRoleDefinition -MockWith {
+            Mock -CommandName Invoke-AzRestMethod -MockWith {
+                return @{
+                    StatusCode = 201
+                }
             }
 
             Mock -CommandName Remove-AzRoleDefinition -MockWith {
@@ -82,23 +82,25 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AzureRoleDefinition' -Property $testParams).Test() | Should -Be $false
             }
 
-            It 'Should call New-AzRoleDefinition from the Set method' {
+            It 'Should create the role from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AzureRoleDefinition' -Property $testParams).Set()
-                Should -Invoke -CommandName New-AzRoleDefinition -Exactly 1
+                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+                    $properties = ($Payload | ConvertFrom-Json).properties
+                    $Method -eq 'PUT' -and
+                    $Path -like '/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/*' -and
+                    $properties.roleName -eq 'My Custom Role' -and
+                    $properties.description -eq 'A custom role for testing.' -and
+                    $properties.permissions[0].actions -contains 'Microsoft.Compute/virtualMachines/read'
+                }
             }
 
-            It 'Should create a role without a description through the REST API' {
-                Mock -CommandName Invoke-AzRestMethod -MockWith {
-                    return @{ StatusCode = 201 }
-                }
+            It 'Should create a role without a description' {
                 $params = $testParams.Clone()
                 $params.Description = ''
 
                 (New-M365DSCResourceInstance -ResourceName 'AzureRoleDefinition' -Property $params).Set()
-                Should -Invoke -CommandName New-AzRoleDefinition -Exactly 0
                 Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
-                    $Method -eq 'PUT' -and $Path -like '/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/*' -and
-                    ($Payload | ConvertFrom-Json).properties.roleName -eq 'My Custom Role'
+                    ($Payload | ConvertFrom-Json).properties.description -eq ''
                 }
             }
         }
@@ -123,10 +125,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         Name             = "My Custom Role"
                         Id               = "00000000-0000-0000-0000-000000000001"
                         Description      = "A custom role for testing."
-                        Actions          = @("Microsoft.Compute/virtualMachines/read")
-                        NotActions       = @()
-                        DataActions      = @()
-                        NotDataActions   = @()
+                        Permissions      = @(
+                            @{
+                                Actions        = @("Microsoft.Compute/virtualMachines/read")
+                                NotActions     = @()
+                                DataActions    = @()
+                                NotDataActions = @()
+                            }
+                        )
                         AssignableScopes = @("/subscriptions/00000000-0000-0000-0000-000000000000")
                         IsCustom         = $true
                     }
@@ -167,10 +173,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         Name             = "My Custom Role"
                         Id               = "00000000-0000-0000-0000-000000000001"
                         Description      = "A custom role for testing."
-                        Actions          = @("Microsoft.Compute/virtualMachines/read")
-                        NotActions       = @()
-                        DataActions      = @()
-                        NotDataActions   = @()
+                        Permissions      = @(
+                            @{
+                                Actions        = @("Microsoft.Compute/virtualMachines/read")
+                                NotActions     = @()
+                                DataActions    = @()
+                                NotDataActions = @()
+                            }
+                        )
                         AssignableScopes = @("/subscriptions/00000000-0000-0000-0000-000000000000")
                         IsCustom         = $true
                     }
@@ -202,10 +212,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         Name             = "My Custom Role"
                         Id               = "00000000-0000-0000-0000-000000000001"
                         Description      = "A DIFFERENT description with drift."
-                        Actions          = @("Microsoft.Compute/virtualMachines/read")
-                        NotActions       = @()
-                        DataActions      = @()
-                        NotDataActions   = @()
+                        Permissions      = @(
+                            @{
+                                Actions        = @("Microsoft.Compute/virtualMachines/read")
+                                NotActions     = @()
+                                DataActions    = @()
+                                NotDataActions = @()
+                            }
+                        )
                         AssignableScopes = @("/subscriptions/00000000-0000-0000-0000-000000000000")
                         IsCustom         = $true
                     }
@@ -216,9 +230,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AzureRoleDefinition' -Property $testParams).Test() | Should -Be $false
             }
 
-            It 'Should call Set-AzRoleDefinition from the Set method' {
+            It 'Should update the role from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AzureRoleDefinition' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-AzRoleDefinition -Exactly 1
+                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PUT' -and $Path -like '*/roleDefinitions/00000000-0000-0000-0000-000000000001?*'
+                }
             }
         }
 
@@ -237,10 +253,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             Name             = "My Custom Role"
                             Id               = "00000000-0000-0000-0000-000000000001"
                             Description      = "A custom role for testing."
-                            Actions          = @("Microsoft.Compute/virtualMachines/read")
-                            NotActions       = @()
-                            DataActions      = @()
-                            NotDataActions   = @()
+                            Permissions      = @(
+                                @{
+                                    Actions        = @("Microsoft.Compute/virtualMachines/read")
+                                    NotActions     = @()
+                                    DataActions    = @()
+                                    NotDataActions = @()
+                                }
+                            )
                             AssignableScopes = @("/subscriptions/00000000-0000-0000-0000-000000000000")
                             IsCustom         = $true
                         }

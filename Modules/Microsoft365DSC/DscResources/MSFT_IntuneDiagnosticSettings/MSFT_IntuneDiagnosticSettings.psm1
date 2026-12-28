@@ -227,6 +227,33 @@ class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            PostProcessing = {
+                param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
+
+                if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs))
+                {
+                    return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+                }
+
+                # Azure returns every category, also the disabled ones that are not given
+                $relevantCategories = @()
+                foreach ($category in $CurrentValues.Categories)
+                {
+                    if ($category.enabled -or $DesiredValues.Categories.Category -contains $category.category)
+                    {
+                        $relevantCategories += $category
+                    }
+                }
+                $CurrentValues.Categories = $relevantCategories
+
+                return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+            }
+        }
+    }
+
     hidden [System.String] GetWorkload()
     {
         return 'Azure'

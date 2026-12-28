@@ -145,6 +145,8 @@
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureRoleDefinition
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
+  * Fixed an issue where a role could not be created or updated and its actions were not
+    returned with the current version of `Az.Resources`.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
 * AzureRoleEligibilityScheduleSettings
@@ -292,6 +294,8 @@
 * IntuneDiagnosticSettings
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
   * Fixed an issue where a rejected change was reported as success.
+  * Fixed an issue where disabled categories that were not specified were reported as
+    drift.
 * IntuneExploitProtectionPolicyWindows10SettingCatalog
   * Fixed an issue where a changed `DisplayName` was not applied.
 * IntuneSecurityBaselineDefenderForEndpoint
@@ -487,6 +491,8 @@
   * Fixed an issue where `SeveritiesFilter` was not applied.
 * SentinelWatchlist
   * Fixed an issue where a watchlist was not found when `Alias` was different from `Name`.
+  * Changed the possible values of `SourceType` to `Local` and `AzureStorage`.
+  * Fixed an issue where `NumberOfLinesToSkip` was always reported as drift.
 * SPOAccessControlSettings
   * Fixed an issue where the reason of a failed update of
     `EnableRestrictedAccessControl` was hidden.

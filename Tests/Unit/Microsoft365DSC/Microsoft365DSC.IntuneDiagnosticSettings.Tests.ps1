@@ -57,6 +57,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                         @{
                                             category = 'SignInLogs'
                                             enabled = $true
+                                        },
+                                        @{
+                                            category = 'Devices'
+                                            enabled = $false
                                         }
                                     )
                                 }
