@@ -820,7 +820,7 @@ class AADApplication : M365DSCResourceBase
             {
                 if ($preAuthApp.AppId -notmatch "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
                 {
-                    $servicePrincipal = Get-MgServicePrincipal -Filter "DisplayName eq '$($preAuthApp.AppId)'" -Property "appId"
+                    $servicePrincipal = Get-MgServicePrincipal -Filter "DisplayName eq '$($preAuthApp.AppId -replace "'", "''")'" -Property "appId"
                     if ($null -eq $servicePrincipal)
                     {
                         throw "Could not find service principal with DisplayName {$($preAuthApp.AppId)} for pre-authorized application. Please make sure the app exists and the DisplayName is correct."
