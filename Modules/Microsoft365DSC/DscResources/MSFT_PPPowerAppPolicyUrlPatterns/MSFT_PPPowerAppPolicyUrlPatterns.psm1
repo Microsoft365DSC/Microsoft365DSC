@@ -125,6 +125,13 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
                 RuleSet    = $RulesValue
                 Ensure     = 'Present'
             }
+
+            # If the desired state is 'Absent' and there are no URL patterns,
+            # mark the result as 'Absent' because it has the same effect.
+            if ($this.Ensure -eq 'Absent' -and $results.RuleSet.Count -eq 0)
+            {
+                $results.Ensure = 'Absent'
+            }
             return $this.AsResult($results)
         }
         catch

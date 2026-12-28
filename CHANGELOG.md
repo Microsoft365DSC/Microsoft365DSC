@@ -359,6 +359,9 @@
     in a different order on each run.
 * PPDLPPolicyConnectorConfigurations
   * Fixed an issue where `ActionRules` was not applied.
+  * Fixed an issue where a removed configuration was still reported as present.
+* PPPowerAppPolicyUrlPatterns
+  * Fixed an issue where a removed configuration was still reported as present.
 * SCAdaptiveScope
   * Added support for the `ManagedIdentity` property and authentication method.
 * SCAppRetentionCompliancePolicy

@@ -116,6 +116,13 @@ class PPDLPPolicyConnectorConfigurations : M365DSCResourceBase
                 ConnectorActionConfigurations = $this.GetComplexValue($ActionList, 'ConnectorActionConfigurations')
                 Ensure                        = 'Present'
             }
+
+            # If the desired state is 'Absent' and there are no connector action configurations,
+            # mark the result as 'Absent' because it has the same effect.
+            if ($this.Ensure -eq 'Absent' -and $results.ConnectorActionConfigurations.Count -eq 0)
+            {
+                $results.Ensure = 'Absent'
+            }
             return $this.AsResult($results)
         }
         catch
