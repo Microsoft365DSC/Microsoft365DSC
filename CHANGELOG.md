@@ -126,6 +126,8 @@
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureDiagnosticSettingsCustomSecurityAttribute
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
+* AzureRoleDefinition
+  * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
 * AzureRoleEligibilityScheduleSettings
@@ -331,6 +333,12 @@
 * PlannerTask
   * Fixed an issue where assignments, attachments, categories and the checklist were exported
     in a different order on each run.
+* SCAdaptiveScope
+  * Added support for the `ManagedIdentity` property and authentication method.
+* SCAppRetentionCompliancePolicy
+  * Added support for the `ManagedIdentity` property and authentication method.
+* SCAppRetentionComplianceRule
+  * Added support for the `ManagedIdentity` property and authentication method.
 * SCAuditConfigurationPolicy
   * Fixed an issue where the removal failed in a non-interactive session.
   * Fixed an issue where a policy that is pending deletion was returned as present.
@@ -380,6 +388,8 @@
   * Conditions that are part of `AdvancedRule` are no longer exported separately.
 * SCDLPKeywordDictionary
   * Initial release.
+* SCDLPSensitiveInformationTypeRulePackage
+  * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * SCInsiderRiskEntityList
   * Fixed an issue where lists of trainable classifiers could not be created or updated.
   * Fixed an issue where sensitive information types were stored by name instead of their
@@ -467,8 +477,12 @@
     skipped.
 * TeamsApplicationInstance
   * Fixed an issue where a failed creation or update was reported as success.
+* TeamsAutoAttendant
+  * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsComplianceRecordingPolicy
   * Added property `CustomBanner`.
+* TeamsOnlineSchedule
+  * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsPhoneNumberTenantConfiguration
   * Added property `AssignmentBlockedForever`.
 * M365DSCGraphShim

@@ -72,6 +72,10 @@ class SCAdaptiveScope : M365DSCResourceBase
     [System.String] $CertificatePath
 
     [DscProperty()]
+    [System.ComponentModel.Description('Managed ID being used for authentication.')]
+    [System.Nullable[System.Boolean]] $ManagedIdentity
+
+    [DscProperty()]
     [System.ComponentModel.Description('Access token used for authentication.')]
     [System.String[]] $AccessTokens
 
