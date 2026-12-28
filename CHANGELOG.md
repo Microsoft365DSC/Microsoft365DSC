@@ -164,6 +164,9 @@
   * Fixed an issue where passwords were written to the verbose output.
 * EXOAcceptedDomain
   * Added properties `SendingFromDomainDisabled` and `SendingToDomainDisabled`.
+* EXOArcConfig
+  * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
+    rejected.
 * EXODistributionGroup
   * Added properties `ExtensionCustomAttribute1` to `ExtensionCustomAttribute5`,
     `MailTip`, `MailTipTranslations`, `ReportToManagerEnabled`,
@@ -535,6 +538,9 @@
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsComplianceRecordingPolicy
   * Added property `CustomBanner`.
+* TeamsMeetingBroadcastConfiguration
+  * Fixed an issue where the settings could not be applied when one of the SDN
+    properties was empty.
 * TeamsOnlineSchedule
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsPhoneNumberTenantConfiguration
