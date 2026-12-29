@@ -260,11 +260,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Alias                 = "MyAlias";
                     DefaultDuration       = "P1DT3H";
                     Description           = "My description";
-                    DisplayName           = "My Display Name";
+                    DisplayName           = "My New Display Name"; # Drift
                     Ensure                = "Present";
                     ItemsSearchKey        = "Test";
                     Name                  = "MyWatchList";
-                    NumberOfLinesToSkip   = 0; # Drift
+                    NumberOfLinesToSkip   = 1;
                     RawContent            = 'MyContent'
                     ResourceGroupName     = "MyResourceGroup";
                     SourceType            = "Local";

@@ -9,6 +9,7 @@
     AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
     AADRoleSetting = @{ Service = @{ RoleDefinitionId = 'ContractRoleDefinitionId' } }
     AADUser = @{ Value = @{ EmployeeHireDate = '2030-07-07T07:07:07.0000000Z'; EmployeeLeaveDateTime = '2030-07-07T07:07:07.0000000Z' } }
+    AzureRoleDefinition = @{ Map = @{ Actions = 'Permissions.Actions'; NotActions = 'Permissions.NotActions'; DataActions = 'Permissions.DataActions'; NotDataActions = 'Permissions.NotDataActions' } }
     AzureSubscription = @{ Map = @{ Id = 'name'; DisplayName = 'properties.displayName'; Status = 'properties.status'; InvoiceSectionId = 'properties.invoiceSectionId' } }
     DefenderSubscriptionPlan = @{ Map = @{ SubPlanName = 'SubPlan'; SubscriptionId = 'Subscription.Id'; SubscriptionName = 'Subscription.Name' } }
     EXOAntiPhishPolicy = @{ Map = @{ MakeDefault = 'IsDefault' }; Skip = 'MakeDefault' }
@@ -24,6 +25,7 @@
     IntuneWifiConfigurationPolicyAndroidForWork = @{ Service = @{ '@odata.type' = '#microsoft.graph.androidForWorkWifiConfiguration' } }
     IntuneWifiConfigurationPolicyMacOS = @{ Skip = 'ForcePreSharedKeyUpdate', 'PreSharedKey'; Value = @{ ProxySettings = 'automatic'; ProxyManualAddress = ''; ProxyManualPort = 0 }; Service = @{ '@odata.type' = '#microsoft.graph.macOSWiFiConfiguration' } }
     O365ExternalConnection = @{ Skip = 'AuthorizedAppIds' }
+    PlannerTask = @{ Value = @{ StartDateTime = '2030-07-07T07:07:07.0000000Z'; DueDateTime = '2030-07-07T07:07:07.0000000Z' } }
     PPPowerAppsEnvironment = @{ Skip = 'MacroRegion' }
     SCComplianceSearch = @{ Value = @{ Language = 'de-DE' }; Map = @{ Language = 'Language.Name' }; Skip = 'Case' }
     SCComplianceTag = @{ Skip = 'EventType' }

@@ -142,14 +142,26 @@ class AzureRoleDefinition : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
+            $actionsValue = @()
+            $notActionsValue = @()
+            $dataActionsValue = @()
+            $notDataActionsValue = @()
+            foreach ($permission in $AzureRoleDefinition.Permissions)
+            {
+                $actionsValue += $permission.Actions
+                $notActionsValue += $permission.NotActions
+                $dataActionsValue += $permission.DataActions
+                $notDataActionsValue += $permission.NotDataActions
+            }
+
             $result = @{
                 CustomRoleName   = $AzureRoleDefinition.Name
                 Id               = $AzureRoleDefinition.Id
                 Description      = $AzureRoleDefinition.Description
-                Actions          = [Array]$AzureRoleDefinition.Actions
-                NotActions       = [Array]$AzureRoleDefinition.NotActions
-                DataActions      = [Array]$AzureRoleDefinition.DataActions
-                NotDataActions   = [Array]$AzureRoleDefinition.NotDataActions
+                Actions          = $actionsValue
+                NotActions       = $notActionsValue
+                DataActions      = $dataActionsValue
+                NotDataActions   = $notDataActionsValue
                 AssignableScopes = [Array]$AzureRoleDefinition.AssignableScopes
                 IsCustom         = $AzureRoleDefinition.IsCustom
                 Ensure           = 'Present'
@@ -186,46 +198,13 @@ class AzureRoleDefinition : M365DSCResourceBase
         {
             Write-Verbose -Message "Creating the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
 
-            # Create role definition through the REST API if description is empty
-            if ([System.String]::IsNullOrWhiteSpace($this.Description))
-            {
-                $this.PutRoleDefinition([System.Guid]::NewGuid().ToString())
-                return
-            }
-
-            $roleObject = @{
-                Name             = $this.CustomRoleName
-                Description      = $this.Description
-                Actions          = $this.Actions
-                NotActions       = $this.NotActions
-                DataActions      = $this.DataActions
-                NotDataActions   = $this.NotDataActions
-                AssignableScopes = $this.AssignableScopes
-            }
-            New-AzRoleDefinition -Role $roleObject
+            $this.PutRoleDefinition([System.Guid]::NewGuid().ToString())
         }
         # Role definition exists and will be configured to desired state
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
-
-            if ([System.String]::IsNullOrWhiteSpace($this.Description))
-            {
-                $this.PutRoleDefinition($currentInstance.Id)
-                return
-            }
-
-            $roleObject = @{
-                Id               = $currentInstance.Id
-                Name             = $this.CustomRoleName
-                Description      = $this.Description
-                Actions          = $this.Actions
-                NotActions       = $this.NotActions
-                DataActions      = $this.DataActions
-                NotDataActions   = $this.NotDataActions
-                AssignableScopes = $this.AssignableScopes
-            }
-            Set-AzRoleDefinition -Role $roleObject
+            $this.PutRoleDefinition($currentInstance.Id)
         }
         # Role definition exists but should not
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
@@ -316,7 +295,7 @@ class AzureRoleDefinition : M365DSCResourceBase
         $body = @{
             properties = @{
                 roleName         = $this.CustomRoleName
-                description      = ''
+                description      = "$($this.Description)"
                 type             = 'CustomRole'
                 permissions      = @(
                     @{

@@ -33,6 +33,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName New-MGPlannerPlan -MockWith {
             }
 
+            Mock -CommandName Remove-MgPlannerPlan -MockWith {
+            }
+
+            Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                return @{
+                    '@odata.etag' = 'W/"Plan"'
+                }
+            }
+
             Mock -CommandName Update-MGPlannerPlan -MockWith {
             }
 
@@ -188,8 +197,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 ((New-M365DSCResourceInstance -ResourceName 'PlannerPlan' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
             }
 
-            It 'Should return false from the Set method' {
+            It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlannerPlan' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should remove the Plan in the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'PlannerPlan' -Property $testParams).Set()
+                Should -Invoke -CommandName Remove-MgPlannerPlan -Exactly 1 -ParameterFilter {
+                    $PlannerPlanId -eq '1234567890' -and $IfMatch -eq 'W/"Plan"'
+                }
             }
         }
 

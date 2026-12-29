@@ -492,7 +492,10 @@ class SCPolicyConfig : M365DSCResourceBase
             if ($null -ne $currentGroup)
             {
                 $entry.Add('Id', $currentGroup.Id)
-                $entry.Add('Description', $currentGroup.Description)
+                if ($null -ne $currentGroup.Description)
+                {
+                    $entry.Add('Description', $currentGroup.Description)
+                }
             }
 
             $addressesValue = @()
@@ -511,8 +514,9 @@ class SCPolicyConfig : M365DSCResourceBase
         }
 
         # Set-PolicyConfig replaces the whole list
+        $currentSettings = ConvertFrom-Json $currentPolicyConfig.EndpointDlpGlobalSettings
         $EndpointDlpGlobalSettingsValue = @()
-        foreach ($setting in (ConvertFrom-Json $currentPolicyConfig.EndpointDlpGlobalSettings))
+        foreach ($setting in $currentSettings)
         {
             if (-not $boundParameters.ContainsKey($setting.Setting))
             {
@@ -562,10 +566,15 @@ class SCPolicyConfig : M365DSCResourceBase
             $justifications = @()
             foreach ($justification in $this.BusinessJustificationList)
             {
+                $justificationTexts = @()
+                if (-not [System.String]::IsNullOrEmpty($justification.justificationText))
+                {
+                    $justificationTexts += $justification.justificationText
+                }
                 $justifications += @{
                     Id                = $justification.Id
                     Enable            = $justification.Enable
-                    justificationText = @($justification.justificationText)
+                    justificationText = $justificationTexts
                 }
             }
             $jsonSettings.BusinessJustificationList = ConvertTo-Json $justifications -Depth 10 -Compress
@@ -624,6 +633,14 @@ class SCPolicyConfig : M365DSCResourceBase
                 {
                     $entry.Value = $settingValue.Value
                     $entry.Add('Executable', "$($settingValue.Executable)")
+
+                    $currentApp = $currentSettings | Where-Object -FilterScript {
+                        $_.Setting -eq $settingName -and $_.Executable -eq $settingValue.Executable
+                    } | Select-Object -First 1
+                    if ($null -ne $currentApp.FfeEnabled)
+                    {
+                        $entry.Add('FfeEnabled', $currentApp.FfeEnabled)
+                    }
                 }
                 elseif ($settingValue -is [System.Boolean] -and $settingName -ne 'IncludePredefinedUnallowedBluetoothApps')
                 {

@@ -233,6 +233,7 @@ Describe 'Test-M365DSCNotFoundError' {
         It 'Should return $true for the status code <StatusCode> with the message "<Message>"' -ForEach @(
             @{ StatusCode = 404; Message = 'The request failed.' }
             @{ StatusCode = 400; Message = 'ResourceNotFound: An error has occurred' }
+            @{ StatusCode = 400; Message = 'The appId ''12345'' of the service principal does not reference a valid application object.' }
         ) {
             $responseException = [System.Exception]::new($Message)
             $responseException | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = $StatusCode })

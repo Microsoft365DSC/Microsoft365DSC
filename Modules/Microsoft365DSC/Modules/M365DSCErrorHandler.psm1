@@ -347,7 +347,8 @@ function Test-M365DSCNotFoundError
         # Graph answers 400 for some missing objects and for every invalid request
         $notFoundPatterns = @(
             '*ResourceNotFound*',
-            '*does not exist*'
+            '*does not exist*',
+            '*does not reference a valid application object*'
         )
     }
 

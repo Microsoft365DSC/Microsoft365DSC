@@ -57,6 +57,7 @@
       "module": "Az.Accounts",
       "cmdlets": [
         "Connect-AzAccount",
+        "Invoke-AzRestMethod",
         "Register-AzModule"
       ]
     },
@@ -64,9 +65,7 @@
       "module": "Az.Resources",
       "cmdlets": [
         "Get-AzRoleDefinition",
-        "New-AzRoleDefinition",
-        "Remove-AzRoleDefinition",
-        "Set-AzRoleDefinition"
+        "Remove-AzRoleDefinition"
       ]
     }
   ]

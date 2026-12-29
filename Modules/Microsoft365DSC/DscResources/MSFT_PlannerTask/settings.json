@@ -148,6 +148,12 @@
   "mode": "Data",
   "commands": [
     {
+      "module": "Microsoft.Graph.Authentication",
+      "cmdlets": [
+        "Invoke-MgGraphRequest"
+      ]
+    },
+    {
       "module": "Microsoft.Graph.Groups",
       "cmdlets": [
         "Get-MgGroup"

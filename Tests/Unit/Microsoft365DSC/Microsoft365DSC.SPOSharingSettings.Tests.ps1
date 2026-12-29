@@ -51,7 +51,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     Credential                                           = $Credential
                     IsSingleInstance                                     = 'Yes'
-                    SharingCapability                                    = 'ExternalUserSharingOnly'
+                    SharingCapability                                    = 'ExternalUserAndGuestSharing'
+                    CoreLoopSharingCapability                            = 'ExternalUserAndGuestSharing'
                     ShowEveryoneClaim                                    = $false
                     ShowAllUsersClaim                                    = $false
                     ShowEveryoneExceptExternalUsersClaim                 = $true
@@ -59,7 +60,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EnableGuestSignInAcceleration                        = $false
                     BccExternalSharingInvitations                        = $false
                     BccExternalSharingInvitationsList                    = ''
-                    RequireAnonymousLinksExpireInDays                    = 730
+                    RequireAnonymousLinksExpireInDays                    = -1
                     SharingAllowedDomainList                             = @('contoso.com')
                     SharingBlockedDomainList                             = @('contoso.com')
                     SharingDomainRestrictionMode                         = 'None'
@@ -102,6 +103,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         DefaultLinkPermission                      = 'View'
                         RequireAcceptingAccountMatchInvitedAccount = $false
                     }
+                }
+
+                Mock -CommandName Set-PnPTenant -ParameterFilter { $PesterBoundParameters.ContainsKey('CoreLoopSharingCapability') } -MockWith {
+                    throw 'Loop sharing capability settings are disabled.'
                 }
 
                 Mock -CommandName Get-PnPTenant -MockWith {
@@ -154,12 +159,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Sets the tenant sharing settings in Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SPOSharingSettings' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-PnPTenant -Times 1 -Exactly -ParameterFilter {
+                    $RequireAnonymousLinksExpireInDays -eq 0 -and
                     $CoreAnyoneSharingLinkRecommendedExpirationInDays -eq 7 -and
                     $OneDriveAnyoneSharingLinkRecommendedExpirationInDays -eq 7 -and
                     $BlockDownloadLinksFileType -eq 'ServerRenderedFilesOnly' -and
                     "$WhoCanShareAnonymousAllowList" -eq '56ae142c-f960-4436-a445-6b371fc8338b' -and
                     "$WhoCanShareAuthenticatedGuestAllowList" -eq '56ae142c-f960-4436-a445-6b371fc8338b'
                 }
+                Should -Invoke -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*CoreLoopSharingCapability*' }
+                Should -Invoke -CommandName Set-PnPTenant -Times 1 -Exactly -ParameterFilter { $PesterBoundParameters.ContainsKey('EnableGuestSignInAcceleration') }
             }
         }
 

@@ -6355,6 +6355,28 @@
       }
     ]
   },
+  "Remove-MgPlannerBucket": {
+    "SourceModule": "Microsoft.Graph.Planner",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/planner/buckets/{plannerBucket-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Remove-MgPlannerPlan": {
+    "SourceModule": "Microsoft.Graph.Planner",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/planner/plans/{plannerPlan-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Remove-MgPlannerTask": {
     "SourceModule": "Microsoft.Graph.Planner",
     "ApiVersion": "v1.0",
@@ -7869,6 +7891,17 @@
       {
         "Method": "PATCH",
         "URI": "/organization/{organization-id}/branding/localizations/{organizationalBrandingLocalization-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgPlannerBucket": {
+    "SourceModule": "Microsoft.Graph.Planner",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/planner/buckets/{plannerBucket-id}",
         "ApiVersion": "v1.0"
       }
     ]

@@ -110,7 +110,7 @@ class PlannerBucket : M365DSCResourceBase
 
             Write-Verbose -Message "Found the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
             $results = @{
-                Name   = $this.Name
+                Name   = $bucket[0].Name
                 PlanId = $this.PlanId
                 Id     = $bucket[0].Id
                 Ensure = 'Present'
@@ -127,7 +127,6 @@ class PlannerBucket : M365DSCResourceBase
 
     [void] Set()
     {
-        $Bucket = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -141,7 +140,6 @@ class PlannerBucket : M365DSCResourceBase
         $this.AddTelemetry('Set')
 
         $currentValues = $this.Get().ToHashtable()
-        $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Absent')
         {
@@ -151,15 +149,12 @@ class PlannerBucket : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentValues.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
-            Write-Verbose -Message ("Planner Bucket {$Bucket} already exists, but is not in the " + `
-                    'Desired State. Updating it.')
-            $SetParams.Remove('PlanId') | Out-Null
-            Update-MgPlannerPlan -PlannerPlanId $currentValues.PlanId -BodyParameter $SetParams
+            Update-MgPlannerBucket -PlannerBucketId $currentValues.Id -IfMatch $this.GetETag($currentValues.Id) -BodyParameter @{ name = $this.Name }
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Planner Bucket with Name {$($this.Name)} and PlanId {$($this.PlanId)}"
-            # TODO - Implement when available in the MSGraph PowerShell SDK
+            Remove-MgPlannerBucket -PlannerBucketId $currentValues.Id -IfMatch $this.GetETag($currentValues.Id)
         }
     }
 
@@ -243,5 +238,18 @@ class PlannerBucket : M365DSCResourceBase
 
             throw
         }
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            IncludedProperties = @('Name')
+        }
+    }
+
+    hidden [System.String] GetETag([System.String] $BucketId)
+    {
+        $uri = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)v1.0/planner/buckets/$BucketId"
+        return (Invoke-MgGraphRequest -Method GET -Uri $uri -ErrorAction Stop).'@odata.etag'
     }
 }

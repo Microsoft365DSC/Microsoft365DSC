@@ -142,7 +142,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCDLPSensitiveInformationTypeRulePackage' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-DLPSensitiveInformationTypeRulePackage -Exactly 1
+                Should -Invoke -CommandName Set-DLPSensitiveInformationTypeRulePackage -Exactly 1 -ParameterFilter { $Confirm -eq $false }
             }
         }
 

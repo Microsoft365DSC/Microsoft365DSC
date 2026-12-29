@@ -36,7 +36,7 @@ Configuration Example
             NumberOfLinesToSkip   = 1;
             RawContent            = "High value assets reviewed by the security operations team`nIPAddress,AssetName,Owner`n10.10.20.15,Finance database server,Finance Operations`n10.10.20.16,Payroll application server,Human Resources";
             ResourceGroupName     = "<resource-group-name>";
-            SourceType            = "Local file";
+            SourceType            = "Local";
             SubscriptionId        = "<subscription-id>";
             WorkspaceName         = "<log-analytics-workspace-name>";
             ApplicationId         = $ApplicationId;

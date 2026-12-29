@@ -129,6 +129,16 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
         $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $SetParams.Add('Identity', 'Global')
         $SetParams.Remove('IsSingleInstance') | Out-Null
+
+        foreach ($name in @('SdnProviderName', 'SdnLicenseId', 'SdnApiTemplateUrl', 'SdnApiToken'))
+        {
+            if ($SetParams.ContainsKey($name) -and [System.String]::IsNullOrEmpty($SetParams[$name]))
+            {
+                Write-Warning -Message "The setting $name was not updated. Teams does not accept an empty value for it."
+                $SetParams.Remove($name) | Out-Null
+            }
+        }
+
         Set-CsTeamsMeetingBroadcastConfiguration @SetParams
     }
 
