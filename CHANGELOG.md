@@ -594,6 +594,8 @@
   * Fixed an issue where the policy could not be assigned.
   * Deprecated the property `MigrateMeetingsToTeams`.
   * Deprecated resource. Replaced with `TeamsUserPolicyAssignment`.
+* M365DSCConnection
+  * Fixed an issue where parallel exports failed while the workers loaded modules.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of
