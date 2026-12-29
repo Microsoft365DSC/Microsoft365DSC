@@ -29,12 +29,12 @@ Configuration Example
             Categories                  = @(
                 MSFT_AzureDiagnosticSettingsCustomSecurityAttributeCategory{
                     category = 'CustomSecurityAttributeAuditLogs'
-                    enabled  = $False # Updated Property
+                    enabled  = $True
                 }
             );
             Ensure                      = "Present";
             EventHubAuthorizationRuleId = "<event-hub-authorization-rule-id>";
-            EventHubName                = "custom-security-attribute-audit";
+            EventHubName                = "custom-security-attribute-logs"; # Updated Property
             Name                        = "Data Classification";
             ServiceBusRuleId            = "<service-bus-rule-id>";
             StorageAccountId            = "<storage-account-resource-id>";
