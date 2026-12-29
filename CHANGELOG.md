@@ -564,6 +564,8 @@
   * Updated all images to .NET 11.
   * Avoided warning message in Windows images about importing `PSDesiredStateConfiguration`
     module in compatibility mode by importing `M365DSC.PSDSC` instead.
+  * Swapped installation mode of dependencies to manual instead of `Update-M365DSCDependencies`
+    to avoid consuming too much memory which might break the builds.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of

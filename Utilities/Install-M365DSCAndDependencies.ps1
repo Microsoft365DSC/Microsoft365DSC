@@ -30,13 +30,37 @@ try
     }
     Write-Output $message
 
+    Write-Output "Installing Microsoft365DSC module dependencies in PowerShell 7"
+    $dependencies = @()
+    $manifestPath = Join-Path -Path $PWD -ChildPath "Modules/Microsoft365DSC/Dependencies/Manifest.psd1"
+    $manifest = Import-PowerShellDataFile -Path $manifestPath
+    $dependencies += $manifest.Dependencies
+    if ($IsSDK.IsPresent)
+    {
+        $devManifestPath = Join-Path -Path $PWD -ChildPath "Modules/Microsoft365DSC/Dependencies/DevManifest.psd1"
+        $devManifest = Import-PowerShellDataFile -Path $devManifestPath
+        $dependencies += $devManifest.Dependencies
+    }
+    $Parameters = @{
+        Repository          = 'PSGallery'
+        Scope               = 'AllUsers'
+        SkipDependencyCheck = $true
+        TrustRepository     = $true
+        AcceptLicense       = $true
+        ErrorAction         = 'Stop'
+    }
+    foreach ($dependency in $dependencies)
+    {
+        $Parameters['Name'] = $dependency.ModuleName
+        $Parameters['Version'] = $dependency.RequiredVersion
+        Write-Output "Using Install-PSResource to install $($dependency.ModuleName) {$($dependency.RequiredVersion)}"
+        Install-PSResource @Parameters
+    }
+
     if ($isWindowsPlatform)
     {
-        Write-Output "Installing Microsoft365DSC module dependencies in PowerShell 7"
         if ($IsSDK.IsPresent)
         {
-            Update-M365DSCDependencies -Development
-
             Write-Output "Configuring PowerShell 7 environment"
             Write-Output "Copying pwrshplugin.dll to PowerShell 7 module path"
             $PSVersion = [System.String]$PSVersionTable.PSVersion
@@ -62,8 +86,6 @@ CORECLRDIR=C:\Program Files\PowerShell\7
         }
         else
         {
-            Update-M365DSCDependencies
-
             $null = Enable-PSRemoting -Force -SkipNetworkProfileCheck
         }
 
@@ -110,16 +132,6 @@ Import-Module M365DSC.PSDesiredStateConfiguration -Force
     }
     else
     {
-        Write-Output "Installing Microsoft365DSC module dependencies"
-        if ($IsSDK.IsPresent)
-        {
-            Update-M365DSCDependencies -Development
-        }
-        else
-        {
-            Update-M365DSCDependencies
-        }
-
         Write-Output "Configuring OS environment"
         [System.Environment]::SetEnvironmentVariable('M365DSCTelemetryEnabled', $false, [System.EnvironmentVariableTarget]::Process)
     }
