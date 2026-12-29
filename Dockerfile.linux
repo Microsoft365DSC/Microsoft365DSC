@@ -25,9 +25,9 @@ RUN wget -q https://github.com/microsoft/PowerShell-DSC-for-Linux/releases/downl
     dpkg -i ./dsc-1.2.4-0.ssl_110.x64.deb && \
     rm ./dsc-1.2.4-0.ssl_110.x64.deb
 
-RUN wget https://archive.ubuntu.com/ubuntu/pool/main/n/nano/nano_9.2-1_amd64.deb && \
-    dpkg -i ./nano_9.2-1_amd64.deb && \
-    rm nano_9.2-1_amd64.deb
+RUN wget https://archive.ubuntu.com/ubuntu/pool/main/n/nano/nano_9.3-1_amd64.deb && \
+    dpkg -i ./nano_9.3-1_amd64.deb && \
+    rm nano_9.3-1_amd64.deb
 
 RUN mv /etc/opt/omi/conf/dsc/configuration/baseregistration /etc/opt/omi/conf/dsc/configuration/BaseRegistration && \
     mv /etc/opt/omi/conf/dsc/configuration/BaseRegistration/baseresource.schema.mof /etc/opt/omi/conf/dsc/configuration/BaseRegistration/BaseResource.schema.mof
