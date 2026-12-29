@@ -33,6 +33,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName New-MGPlannerBucket -MockWith {
             }
 
+            Mock -CommandName Remove-MgPlannerBucket -MockWith {
+            }
+
+            Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                return @{
+                    '@odata.etag' = 'W/"Bucket"'
+                }
+            }
+
             Mock -CommandName Update-MGPlannerBucket -MockWith {
             }
 
@@ -148,8 +157,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 ((New-M365DSCResourceInstance -ResourceName 'PlannerBucket' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
             }
 
-            It 'Should return false from the Set method' {
+            It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlannerBucket' -Property $testParams).Test() | Should -Be $False
+            }
+
+            It 'Should remove the Bucket in the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'PlannerBucket' -Property $testParams).Set()
+                Should -Invoke -CommandName Remove-MgPlannerBucket -Exactly 1 -ParameterFilter {
+                    $PlannerBucketId -eq '12345' -and $IfMatch -eq 'W/"Bucket"'
+                }
             }
         }
 

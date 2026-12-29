@@ -83,7 +83,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     AllowSdnProviderForBroadcastMeeting = $True
                     IsSingleInstance                    = 'Yes'
-                    SdnApiTemplateUrl                   = 'https://api.contosoprovider.com/v1/Template'
+                    SdnApiTemplateUrl                   = ''
                     SdnApiToken                         = $ConfigurationData.Settings.SdnApiToken
                     SdnLicenseId                        = '123456-111111-111111-123456'; #Variant
                     SdnProviderName                     = 'ContosoProvider'
@@ -97,7 +97,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Updates the settings in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'TeamsMeetingBroadcastConfiguration' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-CsTeamsMeetingBroadcastConfiguration
+                Should -Invoke -CommandName Set-CsTeamsMeetingBroadcastConfiguration -Exactly 1 -ParameterFilter {
+                    $SdnLicenseId -eq '123456-111111-111111-123456' -and -not $PesterBoundParameters.ContainsKey('SdnApiTemplateUrl')
+                }
             }
         }
 

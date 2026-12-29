@@ -117,6 +117,9 @@
     principal name.
   * Fixed an issue where a custom security attribute without a value received the value of the
     attribute before it.
+  * Fixed an issue where a service principal was created although one of its `Owners` does
+    not exist.
+  * Fixed an issue where the creation failed right after its application was created.
 * AADSocialIdentityProvider
   * Fixed an issue where an identity provider could not be read, created, updated or
     removed.
@@ -145,6 +148,8 @@
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureRoleDefinition
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
+  * Fixed an issue where a role could not be created or updated and its actions were not
+    returned with the current version of `Az.Resources`.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
 * AzureRoleEligibilityScheduleSettings
@@ -164,6 +169,9 @@
   * Fixed an issue where passwords were written to the verbose output.
 * EXOAcceptedDomain
   * Added properties `SendingFromDomainDisabled` and `SendingToDomainDisabled`.
+* EXOArcConfig
+  * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
+    rejected.
 * EXODistributionGroup
   * Added properties `ExtensionCustomAttribute1` to `ExtensionCustomAttribute5`,
     `MailTip`, `MailTipTranslations`, `ReportToManagerEnabled`,
@@ -289,6 +297,8 @@
 * IntuneDiagnosticSettings
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
   * Fixed an issue where a rejected change was reported as success.
+  * Fixed an issue where disabled categories that were not specified were reported as
+    drift.
 * IntuneExploitProtectionPolicyWindows10SettingCatalog
   * Fixed an issue where a changed `DisplayName` was not applied.
 * IntuneSecurityBaselineDefenderForEndpoint
@@ -356,9 +366,18 @@
   * Initial release.
 * PlacesWorkspace
   * Initial release.
+* PlannerBucket
+  * Fixed an issue where a bucket was not removed.
+* PlannerPlan
+  * Fixed an issue where a plan was not removed.
 * PlannerTask
   * Fixed an issue where assignments, attachments, categories and the checklist were exported
     in a different order on each run.
+  * Fixed an issue where a task could not be created with attachments, updated or removed.
+  * Fixed an issue where `StartDateTime` and `DueDateTime` always reported drift and were
+    exported in the date format of the computer.
+  * Fixed an issue where a task without `DueDateTime` could not be updated.
+  * Fixed an issue where reading a deleted task returned an error.
 * PPDLPPolicyConnectorConfigurations
   * Fixed an issue where `ActionRules` was not applied.
   * Fixed an issue where a removed configuration was still reported as present.
@@ -425,6 +444,7 @@
   * Initial release.
 * SCDLPSensitiveInformationTypeRulePackage
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
+  * Fixed an issue where an update waited for a confirmation.
 * SCInsiderRiskEntityList
   * Fixed an issue where lists of trainable classifiers could not be created or updated.
   * Fixed an issue where sensitive information types were stored by name instead of their
@@ -447,6 +467,8 @@
   * Fixed an issue where `usbPrinter` and `FileCopiedToCloudFullUrlEnabled` were not
     applied.
   * Fixed an issue where disabled printer options were returned as enabled.
+  * Fixed an issue where empty justification texts, the description of `SiteGroups` and
+    the settings of unallowed apps were changed with every update.
 * SCRetentionCompliancePolicy
   * Fixed an issue where locations missing in the configuration were removed from the
     policy. Use an empty list to remove them.
@@ -472,6 +494,8 @@
   * Fixed an issue where `SeveritiesFilter` was not applied.
 * SentinelWatchlist
   * Fixed an issue where a watchlist was not found when `Alias` was different from `Name`.
+  * Changed the possible values of `SourceType` to `Local` and `AzureStorage`.
+  * Fixed an issue where `NumberOfLinesToSkip` was always reported as drift.
 * SPOAccessControlSettings
   * Fixed an issue where the reason of a failed update of
     `EnableRestrictedAccessControl` was hidden.
@@ -483,6 +507,12 @@
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
+* SPOSharingSettings
+  * Fixed an issue where all settings failed when `CoreLoopSharingCapability`,
+    `OneDriveLoopSharingCapability` or `AllowGuestUserShareToUsersNotInSiteCollection`
+    is not available in the tenant.
+  * Fixed an issue where the value `-1` of `RequireAnonymousLinksExpireInDays` was
+    rejected.
 * SPOSite
   * Added properties `AllowEditing`, `AuthenticationContextName`,
     `BlockDownloadLinksFileType`, `ConditionalAccessPolicy`,
@@ -510,12 +540,16 @@
   * Fixed an issue where `Set()` compared properties by indexing an array with a string key,
     causing unchanged properties to always be updated and properties cleared to `$null` to be
     skipped.
+  * Fixed an issue where unspecified profile properties were reported as drift.
 * TeamsApplicationInstance
   * Fixed an issue where a failed creation or update was reported as success.
 * TeamsAutoAttendant
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsComplianceRecordingPolicy
   * Added property `CustomBanner`.
+* TeamsMeetingBroadcastConfiguration
+  * Fixed an issue where the settings could not be applied when one of the SDN
+    properties was empty.
 * TeamsOnlineSchedule
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsPhoneNumberTenantConfiguration

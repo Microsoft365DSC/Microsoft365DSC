@@ -77,6 +77,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName New-MgPlannerTask -MockWith {
             }
 
+            Mock -CommandName Remove-MgPlannerTask -MockWith {
+            }
+
+            Mock -CommandName Invoke-MgGraphRequest -MockWith {
+                return @{
+                    '@odata.etag' = 'W/"Task"'
+                }
+            }
+
             Mock -CommandName Get-MgPlannerTaskDetail -MockWith {
                 return @{
                     CheckList   = @()
@@ -123,7 +132,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -CommandName Get-MgPlannerTaskDetail -MockWith {
+                Mock -CommandName Invoke-MgGraphRequest -ParameterFilter { $Uri -like '*planner/tasks/NewTask12345/details' } -MockWith {
                     return @{
                         '@odata.etag' = 'W/"NewTaskDetails"'
                     }
@@ -161,8 +170,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName Update-MgPlannerTaskDetail -Exactly 1 -ParameterFilter {
                     $PlannerTaskId -eq 'NewTask12345' -and
                     $Headers.'If-Match' -eq 'W/"NewTaskDetails"' -and
-                    $BodyParameter.references.Keys -contains 'https://contoso.com/doc.docx' -and
-                    $BodyParameter.references.'https://contoso.com/doc.docx'.alias -eq 'Contoso Document' -and
+                    $BodyParameter.references.'https%3A//contoso%2Ecom/doc%2Edocx'.alias -eq 'Contoso Document' -and
                     $BodyParameter.description -eq 'Contoso Task Description'
                 }
             }
@@ -286,8 +294,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 ((New-M365DSCResourceInstance -ResourceName 'PlannerTask' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
             }
 
-            It 'Should return false from the Set method' {
+            It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'PlannerTask' -Property $testParams).Test() | Should -Be $False
+            }
+
+            It 'Should remove the Task in the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'PlannerTask' -Property $testParams).Set()
+                Should -Invoke -CommandName Remove-MgPlannerTask -Exactly 1 -ParameterFilter {
+                    $PlannerTaskId -eq '12345' -and $IfMatch -eq 'W/"Task"'
+                }
             }
         }
 

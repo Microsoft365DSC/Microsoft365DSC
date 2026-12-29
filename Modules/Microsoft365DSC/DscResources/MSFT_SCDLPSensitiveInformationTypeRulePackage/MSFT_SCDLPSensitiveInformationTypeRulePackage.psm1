@@ -137,7 +137,7 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Updating the Purview DLP Sensitive Information Type Rule Package with Name {$($this.Name)}"
-            Set-DLPSensitiveInformationTypeRulePackage -FileData ([System.Text.Encoding]::Unicode.GetBytes($this.XmlFileData))
+            Set-DLPSensitiveInformationTypeRulePackage -FileData ([System.Text.Encoding]::Unicode.GetBytes($this.XmlFileData)) -Confirm:$false
         }
         # REMOVE
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')

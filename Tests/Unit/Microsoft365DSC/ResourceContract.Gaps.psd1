@@ -1374,13 +1374,12 @@
         Get    = 'OwnerGroup'
         Create = '*'
         Update = 'OwnerGroup'
-        Remove = '*'
         Export = 'OwnerGroup'
     }
     PlannerTask = @{
         Get    = @('Assignments', 'Categories')
         Create = @('Assignments', 'Categories')
-        Update = @('Assignments', 'Categories', 'DueDateTime', 'PlanId', 'StartDateTime')
+        Update = @('Assignments', 'Categories', 'PlanId')
         Export = @('Assignments', 'Categories', 'PlanId')
     }
     PPAdminDLPPolicy = @{

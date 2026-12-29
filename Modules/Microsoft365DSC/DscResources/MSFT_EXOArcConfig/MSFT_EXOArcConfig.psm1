@@ -85,9 +85,15 @@ class EXOArcConfig : M365DSCResourceBase
 
             Write-Verbose -Message 'Found the Exchange Online Arc Config'
 
+            $arcTrustedSealersValue = @()
+            if (-not [System.String]::IsNullOrEmpty($ArcConfigSettings.ArcTrustedSealers))
+            {
+                $arcTrustedSealersValue = $ArcConfigSettings.ArcTrustedSealers -split ','
+            }
+
             $result = @{
                 IsSingleInstance  = 'Yes'
-                ArcTrustedSealers = $ArcConfigSettings.ArcTrustedSealers -split ','
+                ArcTrustedSealers = $arcTrustedSealersValue
             }
 
             return $this.AsResult($result)
@@ -118,7 +124,11 @@ class EXOArcConfig : M365DSCResourceBase
         $ArcConfigParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $ArcConfigParams.Remove('IsSingleInstance') | Out-Null
 
-        if ($null -ne $ArcConfigParams)
+        if ($this.ArcTrustedSealers.Count -eq 0)
+        {
+            Write-Warning -Message 'The setting ArcTrustedSealers was not updated. Exchange Online does not accept an empty list for it.'
+        }
+        else
         {
             Write-Verbose -Message "Setting Arc Config with values: $(Convert-M365DscHashtableToString -Hashtable $ArcConfigParams)"
             Set-ArcConfig -Identity Default @ArcConfigParams

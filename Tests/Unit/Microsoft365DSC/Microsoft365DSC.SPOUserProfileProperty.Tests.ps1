@@ -44,7 +44,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-PnPUserProfileProperty -MockWith {
                 return @{
                     AccountName = 'john.smith@contoso.com'
-                    MyOldKey = 'MyValue'
+                    MyOldKey    = 'MyValue'
+                    OtherKey    = 'OtherValue'
                 }
             }
 
@@ -70,7 +71,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     UserName   = 'john.smith@contoso.com'
                     Properties = ([MSFT_SPOUserProfilePropertyInstance] @{
-                            Key   = 'MyKey'
+                            Key   = 'MyOldKey'
                             Value = 'MyValue'
                         })
                     Credential = $Credential
@@ -80,6 +81,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'SPOUserProfileProperty' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+            }
+
+            It 'Should return true from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'SPOUserProfileProperty' -Property $testParams).Test() | Should -Be $true
             }
         }
 

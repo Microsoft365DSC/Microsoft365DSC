@@ -84,6 +84,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOArcConfig' -Property $testParams).Test() | Should -Be $true
             }
+
+            It 'Should not send an empty list of trusted sealers' {
+                Mock -CommandName Write-Warning -MockWith {
+                }
+                Mock -CommandName Get-ArcConfig -MockWith {
+                    return @{
+                        ArcTrustedSealers = ''
+                    }
+                }
+                $params = $testParams.Clone()
+                $params.ArcTrustedSealers = @()
+                $instance = New-M365DSCResourceInstance -ResourceName 'EXOArcConfig' -Property $params
+
+                $instance.Get().ToHashtable().ArcTrustedSealers | Should -BeNullOrEmpty
+                $instance.Set()
+                Should -Invoke -CommandName Set-ArcConfig -Exactly 0
+            }
         }
 
         Context -Name 'ReverseDSC Tests' -Fixture {

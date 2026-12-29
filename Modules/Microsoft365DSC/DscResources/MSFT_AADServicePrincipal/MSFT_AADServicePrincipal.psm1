@@ -589,11 +589,7 @@ class AADServicePrincipal : M365DSCResourceBase
             }
 
             $currentParameters.AppId = $resolvedAppId
-            Write-Verbose -Message "Creating the Entra ID Service Principal with AppId {$($this.AppId)}"
-            $newSP = New-MgBetaServicePrincipal -BodyParameter $currentParameters
-            Start-Sleep -Seconds 4
-
-            # Assign Owners
+            $ownerIds = @()
             foreach ($owner in $this.Owners)
             {
                 $ownerInfo = Get-M365DSCPrincipalByName -Name $owner -Type @('User', 'ServicePrincipal')
@@ -601,10 +597,20 @@ class AADServicePrincipal : M365DSCResourceBase
                 {
                     throw "Owner {$owner} was not found as a user or service principal in the tenant."
                 }
+                $ownerIds += $ownerInfo.Id
+            }
+
+            Write-Verbose -Message "Creating the Entra ID Service Principal with AppId {$($this.AppId)}"
+            $newSP = Invoke-M365DSCCommand -ScriptBlock { New-MgBetaServicePrincipal -BodyParameter $currentParameters -ErrorAction Stop } -RetryOnNotFoundError -MaxRetries 4
+            Start-Sleep -Seconds 4
+
+            # Assign Owners
+            foreach ($ownerId in $ownerIds)
+            {
                 $body = @{
-                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$($ownerInfo.Id)"
+                    '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$ownerId"
                 }
-                Write-Verbose -Message "Adding new owner {$owner}"
+                Write-Verbose -Message "Adding new owner {$ownerId}"
                 Invoke-M365DSCCommand -ScriptBlock { New-MgBetaServicePrincipalOwnerByRef -ServicePrincipalId $newSP.Id -BodyParameter $body -ErrorAction Stop } -RetryOnNotFoundError -MaxRetries 4
             }
 
