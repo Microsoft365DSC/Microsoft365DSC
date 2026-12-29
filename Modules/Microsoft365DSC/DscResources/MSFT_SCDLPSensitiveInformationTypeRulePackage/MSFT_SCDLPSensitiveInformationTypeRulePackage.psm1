@@ -67,7 +67,7 @@ class SCDLPSensitiveInformationTypeRulePackage : M365DSCResourceBase
 
         try
         {
-            if (-not $this.ExportedInstance -or $this.ExportedInstance.Name -ne $this.Name)
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.RuleCollectionName -ne $this.Name)
             {
                 $null = $this.Connect('SecurityComplianceCenter')
 
