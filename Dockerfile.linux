@@ -32,11 +32,11 @@ RUN wget https://archive.ubuntu.com/ubuntu/pool/main/n/nano/nano_9.3-1_amd64.deb
 RUN mv /etc/opt/omi/conf/dsc/configuration/baseregistration /etc/opt/omi/conf/dsc/configuration/BaseRegistration && \
     mv /etc/opt/omi/conf/dsc/configuration/BaseRegistration/baseresource.schema.mof /etc/opt/omi/conf/dsc/configuration/BaseRegistration/BaseResource.schema.mof
 
-RUN pwsh -Command 'Install-Module -Name "Microsoft.PowerShell.PSResourceGet" -Repository "PSGallery" -Scope "AllUsers" -Force -SkipPublisherCheck'
-RUN pwsh -Command 'Save-PSResource -Name "Microsoft365Dsc" -Repository "PSGallery" -Path "/usr/local/share/powershell/Modules" -SkipDependencyCheck -TrustRepository -AcceptLicense'
-RUN pwsh -Command 'Install-PSResource -Name "Pester" -Repository "PSGallery" -Scope "AllUsers" -SkipDependencyCheck -TrustRepository -AcceptLicense'
-RUN pwsh -Command 'Install-PSResource -Name "M365DSC.PSDesiredStateConfiguration" -Repository "PSGallery" -Scope "AllUsers" -SkipDependencyCheck -TrustRepository -AcceptLicense'
+SHELL ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
-RUN pwsh -Command ./Install-M365DSCAndDependencies.ps1
+RUN Install-Module -Name "Microsoft.PowerShell.PSResourceGet" -Repository "PSGallery" -Scope "AllUsers" -Force -SkipPublisherCheck
+RUN Save-PSResource -Name "Microsoft365Dsc" -Repository "PSGallery" -Path "/usr/local/share/powershell/Modules" -SkipDependencyCheck -TrustRepository -AcceptLicense
+
+RUN ./Install-M365DSCAndDependencies.ps1
 
 ENTRYPOINT ["pwsh", "-NoLogo"]

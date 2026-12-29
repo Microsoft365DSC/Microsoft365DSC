@@ -5,19 +5,15 @@ WORKDIR /DSC
 COPY ./Utilities/Install-M365DSCAndDependencies.ps1 /DSC/Install-M365DSCAndDependencies.ps1
 COPY ./Utilities/Install-PowerShell.ps1 /DSC/Install-PowerShell.ps1
 
-SHELL ["powershell", "-NoLogo"]
+SHELL ["powershell", "-NoLogo", "-NoProfile", "-Command"]
 
 RUN ./Install-PowerShell.ps1
 
 RUN Install-PackageProvider -Name "NuGet" -Force
 RUN Install-Module -Name "Microsoft.PowerShell.PSResourceGet" -Repository "PSGallery" -Scope "AllUsers" -Force -SkipPublisherCheck
 RUN Install-Module -Name "Microsoft365Dsc" -Repository "PSGallery" -Scope "AllUsers" -Force -SkipPublisherCheck
-RUN Install-PSResource -Name "Pester" -Repository "PSGallery" -Scope "AllUsers" -SkipDependencyCheck -TrustRepository -AcceptLicense
-RUN Install-PSResource -Name "M365DSC.PSDesiredStateConfiguration" -Repository "PSGallery" -Scope "AllUsers" -SkipDependencyCheck -TrustRepository -AcceptLicense
 
-RUN Import-Module Microsoft365DSC; Update-M365DSCDependencies
-
-SHELL ["pwsh", "-NoLogo"]
+SHELL ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
 RUN ./Install-M365DSCAndDependencies.ps1
 

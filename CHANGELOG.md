@@ -566,6 +566,11 @@
     module in compatibility mode by importing `M365DSC.PSDSC` instead.
   * Swapped installation mode of dependencies to manual instead of `Update-M365DSCDependencies`
     to avoid consuming too much memory which might break the builds.
+  * Changed the dependencies to be all installed under PS7 both on Windows and Linux images,
+    on Windows `M365DSC` still gets installed under PS5.1 to have a working LCM.
+  * Added/Changed SHELL statements in Dockerfiles to avoid calling RUN always with `pwsh -Command`.
+  * Added `-NoProfile` to the SHELL statements to speed up launching `PowerShell` in the
+    RUN statements.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of
