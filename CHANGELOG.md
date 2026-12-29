@@ -590,6 +590,10 @@
   * Added property `AssignmentBlockedForever`.
 * TeamsTenantDialPlan
   * Fixed an issue where `Priority` of a normalization rule was always reported as drift.
+* TeamsUpgradePolicy
+  * Fixed an issue where the policy could not be assigned.
+  * Deprecated the property `MigrateMeetingsToTeams`.
+  * Deprecated resource. Replaced with `TeamsUserPolicyAssignment`.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of

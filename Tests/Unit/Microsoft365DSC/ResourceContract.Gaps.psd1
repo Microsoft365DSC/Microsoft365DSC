@@ -1923,6 +1923,7 @@
     }
     TeamsUpgradePolicy = @{
         Get    = 'Users'
+        Update = 'MigrateMeetingsToTeams'
         Export = @('MigrateMeetingsToTeams', 'Users')
     }
     TeamsUser = @{
