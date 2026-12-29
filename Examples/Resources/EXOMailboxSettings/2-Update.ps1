@@ -48,9 +48,6 @@ Configuration Example
             CalendarVersionStoreDisabled              = $false
             ElcProcessingDisabled                     = $false
             GrantSendOnBehalfTo                       = @("AdeleV@$TenantId")
-            MessageCopyForSendOnBehalfEnabled         = $true
-            MessageCopyForSentAsEnabled               = $true
-            MessageCopyForSMTPClientSubmissionEnabled = $true
             MessageTrackingReadStatusEnabled          = $true
             ModeratedBy                               = @("AdeleV@$TenantId")
             ModerationEnabled                         = $false

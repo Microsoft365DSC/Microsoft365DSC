@@ -301,12 +301,6 @@
             Properties = @('AdvancedThreatProtectionOnboardingBlob', 'ConfigurationBlob')
         }
         @{
-            Name       = '<offboarding-blob>'
-            Meaning    = 'Defender for Endpoint offboarding blob, taken from the Defender portal.'
-            Sample     = '<EncryptedMessage xmlns="http://schemas.datacontract.org/2004/07/Microsoft.Management.Services.Common.Cryptography">...</EncryptedMessage>'
-            Properties = @('AdvancedThreatProtectionOffboardingBlob')
-        }
-        @{
             Name       = '<planner-plan-id>'
             Meaning    = 'Graph ID of a Planner plan; buckets and tasks can only address a plan by this ID.'
             Sample     = 'xqQg5FS2LkCp935s-FIFm2QAFkHM'

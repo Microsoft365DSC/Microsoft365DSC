@@ -61,7 +61,7 @@ Configuration Example
                     ProductVersion         = "2.0.0.0"
                     ProductCode            = "{00000000-0000-0000-0000-000000000000}"
                     OdataType              = "ProductCode"
-                    RuleType               = "requirement"
+                    RuleType               = "detection"
                 }
                 MSFT_MicrosoftGraphWin32LobAppRule{
                     Script                        = "Write-Output 'Hello World'"

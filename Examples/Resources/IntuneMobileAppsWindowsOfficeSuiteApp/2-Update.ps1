@@ -43,8 +43,6 @@ Configuration Example
             LocalesToInstall                     = @("en-us", "fr-fr");
             InstallProgressDisplayLevel          = "none";
             ShouldUninstallOlderVersionsOfOffice = $true;
-            TargetVersion                        = "16.0.17928.20216";
-            UpdateVersion                        = "16.0.17928.20216";
             ExcludedApps                         = MSFT_DeviceManagementMobileAppExcludedApp{
                 Access             = $true
                 Bing               = $true

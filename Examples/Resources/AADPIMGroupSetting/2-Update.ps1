@@ -26,7 +26,7 @@ Configuration Example
     {
         AADPIMGroupSetting "AADPIMGroupSetting-Example"
         {
-            ActivateApprover                                          = @();
+            ActivateApprover                                          = @("MeganB@$TenantId");
             ActivationMaxDuration                                     = "PT8H";
             ActivationReqJustification                                = $True;
             ActivationReqMFA                                          = $False;

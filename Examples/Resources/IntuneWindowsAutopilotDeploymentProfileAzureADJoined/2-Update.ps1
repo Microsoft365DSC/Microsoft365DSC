@@ -36,20 +36,11 @@ Configuration Example
                     groupDisplayName = "Intune Excluded Devices"
                 }
             );
-            Description                    = "User-driven provisioning for Entra joined laptops";
+            Description                    = "User driven provisioning for Entra joined laptops";
             DeviceNameTemplate             = "CONTOSO-%RAND:6%";
             DeviceType                     = "windowsPc";
             DisplayName                    = "AAD";
             PreprovisioningAllowed         = $false; # Updated Property
-            EnrollmentStatusScreenSettings = MSFT_MicrosoftGraphwindowsEnrollmentStatusScreenSettings{
-                AllowDeviceUseBeforeProfileAndAppInstallComplete = $false
-                AllowDeviceUseOnInstallFailure                   = $true
-                AllowLogCollectionOnInstallFailure               = $true
-                BlockDeviceSetupRetryByUser                      = $false
-                CustomErrorMessage                               = "Setup could not be completed. Please contact the service desk on extension 4500."
-                HideInstallationProgress                         = $false
-                InstallProgressTimeoutInMinutes                  = 60
-            };
             Ensure                         = "Present";
             HardwareHashExtractionEnabled  = $true;
             Locale                         = "en-US";
