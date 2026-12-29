@@ -1828,6 +1828,10 @@
         Remove  = '*'
         Export  = @('ChannelName', 'TeamId', 'TeamName', 'TeamsApp')
     }
+    TeamsDialInConferencingTenantSettings = @{
+        Update   = '*'
+        SetError = '*'
+    }
     TeamsEmergencyCallingPolicy = @{
         Get     = '*'
         Present = '*'

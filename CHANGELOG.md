@@ -579,6 +579,8 @@
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsComplianceRecordingPolicy
   * Added property `CustomBanner`.
+* TeamsDialInConferencingTenantSettings
+  * Changed the update to only send the settings that are different.
 * TeamsMeetingBroadcastConfiguration
   * Fixed an issue where the settings could not be applied when one of the SDN
     properties was empty.
