@@ -144,7 +144,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName 'Update-MgBetaAdminPeopleNamePronunciation' -Exactly 1 -ParameterFilter { $BodyParameter.isEnabledInOrganization -eq $true }
                 Should -Invoke -CommandName 'Update-MgBetaAdminPeoplePhotoUpdateSetting' -Exactly 1 -ParameterFilter {
                     $BodyParameter.allowedRoles.Count -eq 0 -and
-                    -not $BodyParameter.ContainsKey('source')
+                    $BodyParameter.source -eq 'cloud'
                 }
             }
 

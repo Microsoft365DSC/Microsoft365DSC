@@ -124,7 +124,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 importedDeviceIdentifier   = 'ABC123456'
                                 importedDeviceIdentityType = 'serialNumber'
                                 description                = 'Corporate laptop'
-                                platform                   = 'windows'
+                                platform                   = 'unknown'
                                 enrollmentState            = 'notContacted'
                                 lastModifiedDateTime       = '2024-01-01T00:00:00Z'
                                 createdDateTime            = '2024-01-01T00:00:00Z'

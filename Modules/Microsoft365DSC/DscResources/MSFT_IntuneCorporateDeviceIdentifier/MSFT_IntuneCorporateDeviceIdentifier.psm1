@@ -379,6 +379,15 @@ class IntuneCorporateDeviceIdentifier : M365DSCIntuneResourceBase
         }
     }
 
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            CompareRules = @(
+                @{ Type = 'IgnoreNested'; Paths = @('Devices[].Id', 'Devices[].Platform') }
+            )
+        }
+    }
+
     hidden [System.Boolean] CompareDeviceIdentifier([System.Collections.Hashtable] $Device1, [System.Collections.Hashtable] $Device2)
     {
         # Match on importedDeviceIdentifier and importedDeviceIdentityType if both have them

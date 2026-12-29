@@ -286,6 +286,9 @@
 * EXOTransportRule
   * Fixed an issue where `HeaderContainsMessageHeader` and `HeaderContainsWords` could not
     be added to an existing rule and were removed when not specified.
+* IntuneCorporateDeviceIdentifier
+  * Fixed an issue where `Id` and `Platform` of the devices were always reported as
+    drift.
 * IntuneDeviceConfigurationPolicyAndroidDeviceOwner
   * Fixed an issue where policies with `KioskModeAppPositions` or
     `KioskModeManagedFolders` could not be retrieved.
@@ -315,6 +318,8 @@
 * IntuneDeviceFeaturesConfigurationPolicyMacOS
   * Fixed an issue where `Configurations` in `MacOSSingleSignOnExtension` and
     `SingleSignOnExtension` were exported incorrectly.
+* IntuneDeviceManagementDeviceDiagnosticSettings
+  * Fixed an issue where the settings were not applied.
 * IntuneDeviceRemediation
   * Fixed an issue where the names in `RoleScopeTagIds` were not resolved to ids.
 * IntuneDiagnosticSettings
