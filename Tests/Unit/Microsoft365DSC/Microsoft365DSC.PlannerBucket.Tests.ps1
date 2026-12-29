@@ -42,7 +42,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Update-MGPlannerBucket -MockWith {
+            Mock -CommandName Update-MgPlannerBucket -MockWith {
             }
 
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
@@ -89,6 +89,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             BeforeAll {
                 $testParams = @{
                     PlanId     = '1234567890'
+                    Id         = '12345'
                     Name       = 'Contoso Bucket'
                     Ensure     = 'Present'
                     Credential = $Credential
@@ -98,13 +99,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         PlanId = '1234567890'
                         Id     = '12345'
-                        Name   = 'Contoso Bucket'
+                        Name   = 'Old Bucket'
                     }
                 }
             }
 
             It 'Should return Present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'PlannerBucket' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'PlannerBucket' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should rename the Bucket in the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'PlannerBucket' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgPlannerBucket -Exactly 1 -ParameterFilter {
+                    $PlannerBucketId -eq '12345' -and $IfMatch -eq 'W/"Bucket"' -and $BodyParameter.name -eq 'Contoso Bucket'
+                }
             }
         }
 

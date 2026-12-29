@@ -1367,7 +1367,7 @@
         Export = @('ParentBuilding', 'ParentFloor', 'ParentSection')
     }
     PlannerBucket = @{
-        Remove = '*'
+        Update = 'PlanId'
         Export = 'PlanId'
     }
     PlannerPlan = @{

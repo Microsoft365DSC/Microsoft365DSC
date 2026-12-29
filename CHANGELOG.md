@@ -368,6 +368,7 @@
   * Initial release.
 * PlannerBucket
   * Fixed an issue where a bucket was not removed.
+  * Fixed an issue where a new `Name` was not applied when the `Id` was specified.
 * PlannerPlan
   * Fixed an issue where a plan was not removed.
 * PlannerTask

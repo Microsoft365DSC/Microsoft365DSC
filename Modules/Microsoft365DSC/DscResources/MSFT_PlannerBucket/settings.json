@@ -71,7 +71,7 @@
         "Get-MgPlannerPlanBucket",
         "New-MgPlannerBucket",
         "Remove-MgPlannerBucket",
-        "Update-MgPlannerPlan"
+        "Update-MgPlannerBucket"
       ]
     }
   ]
