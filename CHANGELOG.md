@@ -199,6 +199,11 @@
     filters.
 * EXOInboundConnector
   * Added property `TrustedOrganizations`.
+* EXOMailboxCalendarConfiguration
+  * Fixed an issue where the update failed with an empty `WeatherLocations`.
+* EXOMailboxPermission
+  * Fixed an issue where a permission with a different `Deny` or `InheritanceType` was
+    returned.
 * EXOMailboxSettings
   * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AuditLogAgeLimit`,
     `CalendarRepairDisabled`, `CalendarVersionStoreDisabled`, `CustomAttribute1`,

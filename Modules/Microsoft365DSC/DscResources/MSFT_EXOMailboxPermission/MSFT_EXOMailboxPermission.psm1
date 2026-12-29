@@ -94,7 +94,12 @@ class EXOMailboxPermission : M365DSCResourceBase
                 }
 
                 [Array]$permissions = Get-MailboxPermission -Identity $this.Identity -ErrorAction SilentlyContinue
-                $permission = $permissions | Where-Object -FilterScript { $_.User -eq $this.User -and (Compare-Object -ReferenceObject $_.AccessRights.Replace(' ', '').Split(',') -DifferenceObject $this.AccessRights).Count -eq 0 }
+                $permission = $permissions | Where-Object -FilterScript {
+                    $_.User -eq $this.User -and
+                    $_.InheritanceType -eq $this.InheritanceType -and
+                    ($null -eq $this.Deny -or $_.Deny -eq $this.Deny) -and
+                    (Compare-Object -ReferenceObject $_.AccessRights.Replace(' ', '').Split(',') -DifferenceObject $this.AccessRights).Count -eq 0
+                } | Select-Object -First 1
 
                 if ($null -eq $permission)
                 {
