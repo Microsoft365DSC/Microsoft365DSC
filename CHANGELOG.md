@@ -148,6 +148,9 @@
   * Fixed an issue where an update failed when `Members` was not specified.
   * Fixed an issue where a group with a quotation mark or a backslash in `DisplayName` or
     `Description` could not be created.
+* ADOPermissionGroupSettings
+  * Fixed an issue where the permissions of several tokens in one namespace were added up
+    and applied to the first token only.
 * ADOSecurityPolicy
   * Fixed an issue where retrieving the policies failed when `DisallowAadGuestUserAccess`
     was never configured.

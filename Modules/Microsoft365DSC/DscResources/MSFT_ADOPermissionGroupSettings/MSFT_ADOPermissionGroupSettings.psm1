@@ -161,34 +161,22 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
         $info = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
         $identityDescriptor = $info.value.descriptor
 
-        # Get all Namespaces from the Allow and Deny
-        $namespacesToUpdate = @()
-        foreach ($namespace in $this.AllowPermissions)
-        {
-            if ($namespacesToUpdate.Length -eq 0 -or -not $namespacesToUpdate.NameSpaceId.Contains($namespace.namespaceId))
-            {
-                $namespacesToUpdate += $namespace
-            }
-        }
-        foreach ($namespace in $this.DenyPermissions)
-        {
-            if ($namespacesToUpdate.Length -eq 0 -or -not $namespacesToUpdate.NameSpaceId.Contains($namespace.namespaceId))
-            {
-                $namespacesToUpdate += $namespace
-            }
-        }
+        # Every token has its own access control list
+        $targets = @($this.AllowPermissions) + @($this.DenyPermissions) | Group-Object -Property 'NamespaceId', 'Token'
 
-        foreach ($namespace in $namespacesToUpdate)
+        foreach ($target in $targets)
         {
+            $namespaceId = $target.Group[0].NamespaceId
+            $token = $target.Group[0].Token
             $allowPermissionValue = 0
             $denyPermissionValue = 0
-            $allowPermissionsEntries = $this.AllowPermissions | Where-Object -FilterScript { $_.NamespaceId -eq $namespace.namespaceId }
+            $allowPermissionsEntries = $this.AllowPermissions | Where-Object -FilterScript { $_.NamespaceId -eq $namespaceId -and $_.Token -eq $token }
             foreach ($entry in $allowPermissionsEntries)
             {
                 $allowPermissionValue += [Uint32]::Parse($entry.Bit)
             }
 
-            $denyPermissionsEntries = $this.DenyPermissions | Where-Object -FilterScript { $_.NamespaceId -eq $namespace.namespaceId }
+            $denyPermissionsEntries = $this.DenyPermissions | Where-Object -FilterScript { $_.NamespaceId -eq $namespaceId -and $_.Token -eq $token }
             foreach ($entry in $denyPermissionsEntries)
             {
                 $denyPermissionValue += [Uint32]::Parse($entry.Bit)
@@ -196,7 +184,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
 
             $updateParams = @{
                 merge                = $false
-                token                = $namespace.token
+                token                = $token
                 accessControlEntries = @(
                     @{
                         descriptor   = $identityDescriptor
@@ -206,7 +194,7 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
                     }
                 )
             }
-            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/accesscontrolentries/$($namespace.namespaceId)?api-version=7.1"
+            $uri = "https://dev.azure.com/$($this.OrganizationName)/_apis/accesscontrolentries/$($namespaceId)?api-version=7.1"
             $body = ConvertTo-Json $updateParams -Depth 10 -Compress
             Write-Verbose -Message "Updating with payload:`r`n$body"
             Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Method POST `

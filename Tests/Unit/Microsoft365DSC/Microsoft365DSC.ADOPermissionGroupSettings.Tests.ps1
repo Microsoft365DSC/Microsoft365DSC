@@ -159,6 +159,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             Bit         = 8 # Drift
                             Token       = 'f6492b10-7ae8-4641-8208-ff5c364a6154\dbe6034e-8fbe-4d6e-a7f3-07a7e70816c9'
                         })
+                        ([MSFT_ADOPermission] @{
+                            NamespaceId = '5a27515b-ccd7-42c9-84f1-54c998f03866'
+                            DisplayName = 'Edit identity information'
+                            Bit         = 8
+                            Token       = 'f6492b10-7ae8-4641-8208-ff5c364a6154\11111111-1111-1111-1111-111111111111'
+                        })
                     );
                     Credential           = $Credential;
                     DenyPermissions      = @();
@@ -174,6 +180,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'ADOPermissionGroupSettings' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -ParameterFilter {
+                    $Uri -like '*accesscontrolentries*' -and ($Body | ConvertFrom-Json).accessControlEntries[0].allow -eq 8
+                } -Exactly 2
             }
         }
 
