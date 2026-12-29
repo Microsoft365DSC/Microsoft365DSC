@@ -154,14 +154,28 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        $null = $this.Connect('MicrosoftTeams')
+        $currentValues = $this.Get().ToHashtable()
 
         $SetParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $SetParameters.Remove('IsSingleInstance') | Out-Null
 
+        # Teams refuses the whole call when one of the unchanged settings is not allowed
+        foreach ($name in @($SetParameters.Keys))
+        {
+            if ($SetParameters[$name] -eq $currentValues[$name])
+            {
+                $SetParameters.Remove($name) | Out-Null
+            }
+        }
+
+        if ($SetParameters.Count -eq 0)
+        {
+            return
+        }
+
         try
         {
-            Set-CsOnlineDialInConferencingTenantSettings @SetParameters
+            Set-CsOnlineDialInConferencingTenantSettings @SetParameters -ErrorAction Stop
         }
         catch
         {

@@ -577,6 +577,11 @@ class AADPIMGroupSetting : M365DSCResourceBase
                     {
                         $ruleValues[$name] = if ($name -in $configuredValues) { $boundParameters[$properties[$name]] } else { $role.$name }
                     }
+                    # Graph turns the time limit of the activation off when this value is missing
+                    if ($role.Id -eq 'Expiration_EndUser_Assignment')
+                    {
+                        $ruleValues.isExpirationRequired = $true
+                    }
                 }
             }
             elseif ($role.Id -eq 'Approval_EndUser_Assignment')

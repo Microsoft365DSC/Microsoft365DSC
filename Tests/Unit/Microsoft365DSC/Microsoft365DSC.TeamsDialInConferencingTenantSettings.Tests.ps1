@@ -108,7 +108,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should update the settings from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'TeamsDialInConferencingTenantSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-CsOnlineDialInConferencingTenantSettings -Exactly 1
+                Should -Invoke -CommandName Set-CsOnlineDialInConferencingTenantSettings -Exactly 1 -ParameterFilter { $AutomaticallyMigrateUserMeetings -eq $false -and $null -eq $EnableEntryExitNotifications }
+
+                Mock -CommandName Set-CsOnlineDialInConferencingTenantSettings -MockWith {
+                    throw 'Bad Input'
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'TeamsDialInConferencingTenantSettings' -Property $testParams).Set() } | Should -Throw '*Bad Input*'
             }
         }
 

@@ -327,6 +327,12 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
         $this.AddTelemetry('Set')
 
         $setParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+        if ($setParameters.ContainsKey('WeatherLocations') -and $this.WeatherLocations.Count -eq 0)
+        {
+            Write-Warning -Message 'The setting WeatherLocations was not updated. Exchange Online does not accept an empty list for it.'
+            $setParameters.Remove('WeatherLocations') | Out-Null
+        }
+
         Set-MailboxCalendarConfiguration @SetParameters
     }
 

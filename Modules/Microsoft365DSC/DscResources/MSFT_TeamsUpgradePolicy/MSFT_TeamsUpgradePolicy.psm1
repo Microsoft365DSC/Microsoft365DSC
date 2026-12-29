@@ -11,8 +11,9 @@ class TeamsUpgradePolicy : M365DSCResourceBase
     [System.ComponentModel.Description('DEPRECATED. Use the TeamsUserPolicyAssignment resource instead.')]
     [System.String[]] $Users
 
+    #TODO: Remove during the next breaking change
     [DscProperty()]
-    [System.ComponentModel.Description('Specifies whether to move existing Skype for Business meetings organized by the user to Teams. This parameter can only be true if the mode of the specified policy instance is either TeamsOnly or SfBWithTeamsCollabAndMeetings, and if the policy instance is being granted to a specific user. It not possible to trigger meeting migration when granting TeamsUpgradePolicy to the entire tenant.')]
+    [System.ComponentModel.Description('Specifies whether to move existing Skype for Business meetings organized by the user to Teams. This parameter can only be true if the mode of the specified policy instance is either TeamsOnly or SfBWithTeamsCollabAndMeetings, and if the policy instance is being granted to a specific user. It not possible to trigger meeting migration when granting TeamsUpgradePolicy to the entire tenant. Deprecated, this property has no effect.')]
     [System.Nullable[System.Boolean]] $MigrateMeetingsToTeams
 
     [DscProperty()]
@@ -109,6 +110,8 @@ class TeamsUpgradePolicy : M365DSCResourceBase
             return
         }
 
+        $this.WarnResourceDeprecated("'TeamsUserPolicyAssignment'", '')
+
         Write-Verbose -Message "Setting configuration of the Teams Upgrade Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
@@ -118,27 +121,31 @@ class TeamsUpgradePolicy : M365DSCResourceBase
 
         $null = $this.Connect('MicrosoftTeams')
 
+        #TODO: Remove during the next breaking change
+        if ($null -ne $this.MigrateMeetingsToTeams)
+        {
+            Write-Warning -Message "The property 'MigrateMeetingsToTeams' is deprecated and will be ignored. It will be removed in a future release."
+        }
+
         if ($this.Identity -eq 'Global' -and $this.Users.Length -eq 1 -and $this.Users[0] -eq '*')
         {
-            Write-Verbose -Message "Granting TeamsUpgradePolicy {$($this.Identity)} to all Users with MigrateMeetingsToTeams=$($this.MigrateMeetingsToTeams)"
-            Grant-CsTeamsUpgradePolicy -PolicyName $this.Identity `
-                -MigrateMeetingsToTeams:$this.MigrateMeetingsToTeams `
-                -Global
+            Write-Verbose -Message "Granting TeamsUpgradePolicy {$($this.Identity)} to all Users"
+            Grant-CsTeamsUpgradePolicy -PolicyName $this.Identity -Global -ErrorAction Stop
         }
         else
         {
             foreach ($user in $this.Users)
             {
-                Write-Verbose -Message "Granting TeamsUpgradePolicy {$($this.Identity)} to User {$user} with MigrateMeetingsToTeams=$($this.MigrateMeetingsToTeams)"
-                Grant-CsTeamsUpgradePolicy -PolicyName $this.Identity `
-                    -Identity $user `
-                    -MigrateMeetingsToTeams:$this.MigrateMeetingsToTeams
+                Write-Verbose -Message "Granting TeamsUpgradePolicy {$($this.Identity)} to User {$user}"
+                Grant-CsTeamsUpgradePolicy -PolicyName $this.Identity -Identity $user -ErrorAction Stop
             }
         }
     }
 
     [bool] Test()
     {
+        $this.WarnResourceDeprecated("'TeamsUserPolicyAssignment'", '')
+
         return ([M365DSCResourceBase] $this).Test()
     }
 
@@ -149,6 +156,8 @@ class TeamsUpgradePolicy : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
+        $this.WarnResourceDeprecated("'TeamsUserPolicyAssignment'", '')
+
         return Get-CsTeamsUpgradePolicy -ErrorAction Stop
     }
 

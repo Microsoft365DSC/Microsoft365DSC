@@ -100,7 +100,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Update cmdlet from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceManagementDeviceDiagnosticSettings' -Property $testParams).Set()
-                Should -Invoke -CommandName Update-MgBetaDeviceManagement -Exactly 1
+                Should -Invoke -CommandName Update-MgBetaDeviceManagement -Exactly 1 -ParameterFilter { $BodyParameter.settings.enableLogCollection -eq $false }
             }
         }
 

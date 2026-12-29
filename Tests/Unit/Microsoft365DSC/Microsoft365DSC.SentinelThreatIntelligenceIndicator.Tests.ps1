@@ -164,8 +164,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
         Context -Name "The instance exists and values are already in the desired state" -Fixture {
             BeforeAll {
-                # The Azure REST payload is JSON, so ConvertFrom-Json materialises the timestamps as DateTime.
-                $timestampValue = (ConvertFrom-Json '"2024-10-21T19:03:57.24Z"').ToString()
                 $testParams = @{
                     DisplayName            = "MyIndicator";
                     Labels                 = @("Tag1", "Tag2");
@@ -175,8 +173,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Source                 = "Microsoft Sentinel";
                     SubscriptionId         = "12345-12345-12345-12345-12345";
                     ThreatIntelligenceTags = @();
-                    ValidFrom              = $timestampValue;
-                    ValidUntil             = $timestampValue;
+                    ValidFrom              = "2024-10-21T19:03:57.24Z";
+                    ValidUntil             = "2024-10-21T19:03:57.24Z";
                     WorkspaceName          = "SentinelWorkspace";
                     Ensure                 = 'Present'
                     Credential             = $Credential;

@@ -150,8 +150,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'EXOMailboxPermission' -Property $testParams).Test() | Should -Be $false
             }
 
-            It 'Should return present from the Get Method' {
-                ((New-M365DSCResourceInstance -ResourceName 'EXOMailboxPermission' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+            It 'Should return absent from the Get Method' {
+                ((New-M365DSCResourceInstance -ResourceName 'EXOMailboxPermission' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+            }
+
+            It 'Should add the permission in the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOMailboxPermission' -Property $testParams).Set()
+                Should -Invoke -CommandName Add-MailboxPermission -Exactly 1 -ParameterFilter { $Deny -eq $true }
             }
         }
 

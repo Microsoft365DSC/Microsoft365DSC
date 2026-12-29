@@ -33,7 +33,7 @@ Configuration Example
             ActivationReqTicket                               = $True
             ActivationReqMFA                                  = $False
             ApprovaltoActivate                                = $True
-            ActivateApprover                                  = @()
+            ActivateApprover                                  = @("MeganB@$TenantId")
             PermanentEligibleAssignmentisExpirationRequired   = $True
             ExpireEligibleAssignment                          = "P180D"
             PermanentActiveAssignmentisExpirationRequired     = $True

@@ -154,19 +154,19 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
         if (($this.Ensure -eq 'Present' -and $currentPolicy.Ensure -eq 'Present') -or $needToUpdate)
         {
 
-            [string]$blockedWordsValue = $null
+            $boundParameters = $this.GetBoundParameters()
             $blockedWordsValue = $this.CustomBlockedWordsList -join ','
 
             $index = 0
             foreach ($property in $Policy.Values)
             {
-                if ($property.Name -eq 'CustomBlockedWordsList')
+                if ($property.Name -eq 'CustomBlockedWordsList' -and $boundParameters.ContainsKey('CustomBlockedWordsList'))
                 {
                     $Policy.Values[$index].Value = $blockedWordsValue
                 }
-                elseif ($property.Name -eq 'PrefixSuffixNamingRequirement')
+                elseif ($property.Name -eq 'PrefixSuffixNamingRequirement' -and $boundParameters.ContainsKey('PrefixSuffixNamingRequirement'))
                 {
-                    $Policy.Values[$index].Value = $this.PrefixSuffixNamingRequirement
+                    $Policy.Values[$index].Value = "$($this.PrefixSuffixNamingRequirement)"
                 }
                 $index++
             }
