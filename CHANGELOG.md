@@ -514,6 +514,7 @@
     is not available in the tenant.
   * Fixed an issue where the value `-1` of `RequireAnonymousLinksExpireInDays` was
     rejected.
+  * Fixed an issue where `EnableGuestSignInAcceleration` was ignored.
 * SPOSite
   * Added properties `AllowEditing`, `AuthenticationContextName`,
     `BlockDownloadLinksFileType`, `ConditionalAccessPolicy`,

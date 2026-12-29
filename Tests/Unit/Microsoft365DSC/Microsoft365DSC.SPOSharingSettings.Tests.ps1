@@ -167,6 +167,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     "$WhoCanShareAuthenticatedGuestAllowList" -eq '56ae142c-f960-4436-a445-6b371fc8338b'
                 }
                 Should -Invoke -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*CoreLoopSharingCapability*' }
+                Should -Invoke -CommandName Set-PnPTenant -Times 1 -Exactly -ParameterFilter { $PesterBoundParameters.ContainsKey('EnableGuestSignInAcceleration') }
             }
         }
 
