@@ -133,7 +133,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             ActionValue    = 'bypass'
                             RuleType       = 'ipSubnet'
                             Protocol       = 'tcp'
-                            Ports          = @('80', '443')
+                            Ports          = @('443')
                             Destinations   = @('192.164.0.0/28') # Drift
                         }
                     )
@@ -153,6 +153,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADNetworkAccessForwardingPolicy' -Property $testParams).Set()
                 Should -Invoke -CommandName Remove-MgBetaNetworkAccessForwardingPolicyRule
                 Should -Invoke -CommandName New-MgBetaNetworkAccessForwardingPolicyRule
+                Should -Invoke -CommandName New-MgBetaNetworkAccessForwardingPolicyRule -Exactly 1 -ParameterFilter { $BodyParameter.ports -is [System.Array] -and $BodyParameter.ports.Count -eq 1 }
             }
         }
 

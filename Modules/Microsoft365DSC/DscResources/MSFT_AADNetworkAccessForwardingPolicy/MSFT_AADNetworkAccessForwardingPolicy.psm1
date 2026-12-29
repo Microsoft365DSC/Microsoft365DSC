@@ -140,7 +140,7 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
                     name          = $rule.Name
                     action        = $rule.ActionValue
                     ruleType      = $rule.RuleType
-                    ports         = ($rule.Ports | ForEach-Object { $_.ToString() })
+                    ports         = @($rule.Ports)
                     protocol      = $rule.Protocol
                     destinations  = $complexDestinations
                 }

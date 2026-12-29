@@ -181,6 +181,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             DisplayName = 'Contoso Group'
                             Type        = 'Owner'
                         })
+                        ([MSFT_AADAccessReviewDefinitionReviewer] @{
+                            Type = 'Owner'
+                        })
                     )
                     Ensure = 'Present'
                     Credential = $Credential;
@@ -209,7 +212,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADAccessReviewDefinition' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-MgBetaIdentityGovernanceAccessReviewDefinition -Exactly 1 -ParameterFilter {
-                    $BodyParameter.reviewers.query -eq '/v1.0/groups/12345678-1234-1234-1234-123456789012/owners'
+                    $BodyParameter.reviewers[0].query -eq '/v1.0/groups/12345678-1234-1234-1234-123456789012/owners' -and
+                    $BodyParameter.reviewers[1].query -eq './owners'
                 }
             }
         }

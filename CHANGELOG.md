@@ -8,6 +8,10 @@
   * Fixed an issue where reviewers of type `Owner` were set to the group members.
   * Fixed an issue where a review with `StageSettings` was created again instead of
     removed.
+  * Fixed an issue where reviewers of type `Owner` without `DisplayName` were
+    ignored.
+  * Fixed an issue where an exported `EndDate` or an exported review of all group
+    members was rejected when it was applied.
 * AADActivityBasedTimeoutPolicy
   * Fixed an issue where a configuration without any timeout was silently ignored. It
     now returns an error.
@@ -88,6 +92,10 @@
 * AADFeatureRolloutPolicy
   * Fixed an issue where the groups in `AppliesTo` were not added to a new policy.
   * Fixed an issue where an enabled policy could not be removed.
+* AADGroupsNamingPolicy
+  * Fixed an issue where the policy could not be updated with an empty
+    `PrefixSuffixNamingRequirement`.
+  * Fixed an issue where settings that were not specified were cleared.
 * AADGroupsSettings
   * Fixed an issue where the setting was created without the specified values.
   * Fixed an issue where properties that were not specified were reset or caused an error.
@@ -97,6 +105,7 @@
   * Initial release.
 * AADNetworkAccessForwardingPolicy
   * Fixed an issue where rules of the Microsoft 365 forwarding policy were not updated.
+  * Fixed an issue where a rule with a single port could not be created.
 * AADNetworkAccessThreatIntelligencePolicy
   * Initial release.
 * AADOrganizationalBranding

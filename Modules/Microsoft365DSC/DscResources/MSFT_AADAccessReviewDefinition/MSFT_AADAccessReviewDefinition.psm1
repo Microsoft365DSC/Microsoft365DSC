@@ -298,7 +298,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
             $complexRange = [ordered]@{}
             if ($null -ne $getValue.settings.recurrence.range.endDate -and $getValue.settings.recurrence.range.type -eq 'endDate')
             {
-                $complexRange.Add('EndDate', ([DateTime]$getValue.settings.recurrence.range.endDate).ToString('o'))
+                $complexRange.Add('EndDate', ([DateTime]$getValue.settings.recurrence.range.endDate).ToString('o') + 'Z')
             }
             $complexRange.Add('NumberOfOccurrences', $getValue.settings.recurrence.range.numberOfOccurrences)
             $complexRange.Add('RecurrenceTimeZone', $getValue.settings.recurrence.range.recurrenceTimeZone)
@@ -606,6 +606,13 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                         queryRoot = 'decisions'
                     }
                 }
+                elseif ($reviewer.Type -eq 'Owner')
+                {
+                    $newReviewers += @{
+                        queryType = 'MicrosoftGraph'
+                        query     = './owners'
+                    }
+                }
             }
             $boundParameters.Remove('Reviewers') | Out-Null
             $boundParameters.Add('reviewers', $newReviewers)
@@ -613,10 +620,11 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($boundParameters.ScopeValue.odataType -eq '#microsoft.graph.accessReviewQueryScope')
         {
+            # Graph returns the query with the type of the members but rejects it when it is sent
             $boundParameters.ScopeValue = @{
                 '@odata.type' = '#microsoft.graph.accessReviewQueryScope'
-                query     = $boundParameters.ScopeValue.Query
-                queryType = $boundParameters.ScopeValue.QueryType
+                query         = $boundParameters.ScopeValue.Query -replace '/transitiveMembers/microsoft\.graph\.user$', '/transitiveMembers'
+                queryType     = $boundParameters.ScopeValue.QueryType
             }
         }
 
