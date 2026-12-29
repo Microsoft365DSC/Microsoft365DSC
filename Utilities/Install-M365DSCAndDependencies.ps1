@@ -75,7 +75,7 @@ if (Get-Alias gacfg -ErrorAction SilentlyContinue) {
 if (Get-Alias sacfg -ErrorAction SilentlyContinue) {
     Remove-Item Alias:sacfg -Force
 }
-Import-Module PSDesiredStateConfiguration -Force
+Import-Module M365DSC.PSDesiredStateConfiguration -Force
 "@
 
         $profileFolderPath = "C:\Users\ContainerAdministrator\Documents\PowerShell"
