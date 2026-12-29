@@ -596,6 +596,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADRoleSetting' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Update-MgBetaPolicyRoleManagementPolicyRule' -Exactly 15
                 Should -Invoke -CommandName 'Update-MgBetaPolicyRoleManagementPolicyRule' -Exactly 1 -ParameterFilter {
+                    $UnifiedRoleManagementPolicyRuleId -eq 'Expiration_EndUser_Assignment' -and
+                    $BodyParameter.isExpirationRequired -eq $true
+                }
+                Should -Invoke -CommandName 'Update-MgBetaPolicyRoleManagementPolicyRule' -Exactly 1 -ParameterFilter {
                     $UnifiedRoleManagementPolicyRuleId -eq 'Enablement_EndUser_Assignment' -and
                     ($BodyParameter.enabledRules -join ',') -eq 'MultiFactorAuthentication'
                 }

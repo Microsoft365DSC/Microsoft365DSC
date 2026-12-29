@@ -104,6 +104,8 @@
 * AADPIMGroupSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
+  * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
+    the activation.
 * AADPublicKeyInfrastructureCertificateBasedAuthConfiguration
   * Initial release.
 * AADRoleManagementAlertConfiguration
@@ -111,6 +113,8 @@
 * AADRoleSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
+  * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
+    the activation.
 * AADServicePrincipal
   * Fixed an issue where creation failed when `Owners` contained a service principal.
   * Fixed an issue where a user in `AppRoleAssignedTo` was not found by the complete user
@@ -158,6 +162,8 @@
     properties were specified.
   * Fixed an issue where `ActivationAuthContextId` was ignored without
     `ActivationReqAuthContext`.
+  * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
+    the activation.
 * AzureSubscription
   * Added an error when several subscriptions have the same `DisplayName`.
   * Fixed an issue where a subscription was not found by `Id`.

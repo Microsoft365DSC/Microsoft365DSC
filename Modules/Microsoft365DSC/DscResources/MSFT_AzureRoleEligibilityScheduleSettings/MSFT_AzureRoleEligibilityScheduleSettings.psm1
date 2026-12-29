@@ -634,6 +634,11 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                     if ($isConfigured)
                     {
                         $params = $ruleValues
+                        # Azure turns the time limit of the activation off when this value is missing
+                        if ($currentRule.id -eq 'Expiration_EndUser_Assignment')
+                        {
+                            $params.isExpirationRequired = $true
+                        }
                     }
                 }
                 elseif ($currentRule.id -eq 'Approval_EndUser_Assignment')
