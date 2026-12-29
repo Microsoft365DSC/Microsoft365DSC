@@ -254,7 +254,6 @@ function Initialize-PowerShellCoreSession
     {
         $script:PSCoreSession = New-PSSession -ComputerName localhost -ConfigurationName PowerShell.7 -EnableNetworkAccess `
             -SessionOption (New-PSSessionOption -IdleTimeout $script:M365DSCSessionIdleTimeoutMilliseconds) -ErrorAction Stop
-        $lcmConfig = Get-DscLocalConfigurationManager
         Invoke-Command -Session $script:PSCoreSession -ArgumentList $script:M365DSCModuleManifestPath -ErrorAction Stop -ScriptBlock {
             param ($ModuleManifestPath)
 
@@ -279,10 +278,6 @@ function Initialize-PowerShellCoreSession
             finally
             {
                 $global:VerbosePreference = $previousVerbosePreference
-            }
-            if ($null -ne $using:lcmConfig)
-            {
-                Set-M365DSCLCMConfiguration -LCMConfig $using:lcmConfig
             }
         }
         $script:PSCoreSessionInitialized = $true

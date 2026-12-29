@@ -1835,7 +1835,7 @@ function Export-M365DSCLCMCertificate
     {
         if (Test-M365DSCCurrentUserIsAdministrator)
         {
-            $LCMConfig = Get-DscLocalConfigurationManager
+            $LCMConfig = Get-M365DSCLCMConfiguration
             if ($null -ne $LCMConfig.CertificateID)
             {
                 try
