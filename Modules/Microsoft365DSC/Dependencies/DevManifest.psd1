@@ -95,6 +95,10 @@
         @{
             ModuleName      = 'Microsoft.Graph.Users.Actions'
             RequiredVersion = '2.42.0'
+        },
+        @{
+            ModuleName      = 'Pester'
+            RequiredVersion = '6.3.0'
         }
     )
 }

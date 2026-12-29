@@ -702,6 +702,8 @@
   * Fixed an issue where failed reads and batch requests to Microsoft Graph and failed reads
     of Azure and Microsoft Sentinel, for example because of missing permissions, were treated
     as missing objects.
+  * Added `Pester` as dependency in `DevManifest` which also gets installed in the Docker
+    dev images.
 
 # 2.26.1223.1
 
