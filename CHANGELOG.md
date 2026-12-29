@@ -368,6 +368,7 @@
   * Initial release.
 * PlannerBucket
   * Fixed an issue where a bucket was not removed.
+  * Fixed an issue where a new `Name` was not applied when the `Id` was specified.
 * PlannerPlan
   * Fixed an issue where a plan was not removed.
 * PlannerTask
@@ -513,6 +514,7 @@
     is not available in the tenant.
   * Fixed an issue where the value `-1` of `RequireAnonymousLinksExpireInDays` was
     rejected.
+  * Fixed an issue where `EnableGuestSignInAcceleration` was ignored.
 * SPOSite
   * Added properties `AllowEditing`, `AuthenticationContextName`,
     `BlockDownloadLinksFileType`, `ConditionalAccessPolicy`,

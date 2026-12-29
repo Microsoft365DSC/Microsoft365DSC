@@ -1341,24 +1341,6 @@ function New-MgPlannerBucket
     )
 }
 
-function Update-MgPlannerBucket
-{
-    [CmdletBinding()]
-    Param(
-        [Parameter()]
-        [System.String]
-        $PlanId,
-
-        [Parameter()]
-        [System.String]
-        $Name,
-
-        [Parameter()]
-        [System.String]
-        $BucketId
-    )
-}
-
 function Get-EOPProtectionPolicyRule
 {
     [CmdletBinding()]

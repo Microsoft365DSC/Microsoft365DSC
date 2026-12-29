@@ -449,7 +449,6 @@ class SPOSharingSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        $SignInAccelerationDomain = $null
         $allowed = $null
         $blocked = $null
         if ($this.RequiresPowerShellCore())
@@ -476,11 +475,6 @@ class SPOSharingSettings : M365DSCResourceBase
         }
         $CurrentParameters.Remove('MySiteSharingCapability') | Out-Null
 
-        if ($null -eq $SignInAccelerationDomain)
-        {
-            $CurrentParameters.Remove('SignInAccelerationDomain') | Out-Null
-            $CurrentParameters.Remove('EnableGuestSignInAcceleration') | Out-Null #removing EnableGuestSignInAcceleration since it can only be configured with a configured SignINAccerlation domain
-        }
         if ($this.SharingCapability -ne 'ExternalUserAndGuestSharing')
         {
             Write-Warning -Message 'The sharing capabilities for the tenant are not configured to be ExternalUserAndGuestSharing for that the RequireAnonymousLinksExpireInDays property cannot be configured'
@@ -558,6 +552,7 @@ class SPOSharingSettings : M365DSCResourceBase
         $dependentParameters = @(
             'AllowGuestUserShareToUsersNotInSiteCollection'
             'CoreLoopSharingCapability'
+            'EnableGuestSignInAcceleration'
             'OneDriveLoopSharingCapability'
         )
         $dependentParametersSplat = @{}
@@ -573,7 +568,7 @@ class SPOSharingSettings : M365DSCResourceBase
         Set-PnPTenant @CurrentParameters -Force | Out-Null
 
         # A disabled feature makes these parameters fail together with all others in the same call
-        $dependencyMessages = 'Loop sharing capability settings are disabled|is not supported by your version of the service'
+        $dependencyMessages = 'Loop sharing capability settings are disabled|is not supported by your version of the service|until you set the SignInAcceleration Domain'
         foreach ($param in $dependentParametersSplat.Keys)
         {
             $dependentParameter = @{
@@ -658,7 +653,6 @@ class SPOSharingSettings : M365DSCResourceBase
         return @{
             CompareRules = @(
                 @{ Type = 'SetWhen'; Property = 'DefaultLinkPermission'; Value = 'Edit'; When = @{ Property = 'DefaultLinkPermission'; Equals = 'None' } }
-                @{ Type = 'RemoveWhen'; Properties = @('SignInAccelerationDomain', 'EnableGuestSignInAcceleration'); When = @{ Property = 'SignInAccelerationDomain'; IsNullOrEmpty = $true }; AlsoFromDesired = $true }
                 @{ Type = 'RemoveWhen'; Properties = @('RequireAnonymousLinksExpireInDays'); When = @{ Property = 'SharingCapability'; NotEquals = 'ExternalUserAndGuestSharing' }; AlsoFromDesired = $true }
                 @{ Type = 'RemoveWhen'; Properties = @('ExternalUserExpireInDays'); When = @{ All = @(@{ Property = 'ExternalUserExpireInDays'; Truthy = $true }; @{ Property = 'ExternalUserExpirationRequired'; Equals = $false }) }; AlsoFromDesired = $true }
                 @{ Type = 'RemoveWhen'; Properties = @('FolderAnonymousLinkType', 'FileAnonymousLinkType'); When = @{ All = @(@{ Property = 'SharingCapability'; NotEquals = 'ExternalUserAndGuestSharing' }; @{ Any = @(@{ Property = 'FileAnonymousLinkType'; NotNullOrEmpty = $true }; @{ Property = 'FolderAnonymousLinkType'; NotNullOrEmpty = $true }) }) }; AlsoFromDesired = $true }

@@ -7895,6 +7895,17 @@
       }
     ]
   },
+  "Update-MgPlannerBucket": {
+    "SourceModule": "Microsoft.Graph.Planner",
+    "ApiVersion": "v1.0",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/planner/buckets/{plannerBucket-id}",
+        "ApiVersion": "v1.0"
+      }
+    ]
+  },
   "Update-MgPlannerPlan": {
     "SourceModule": "Microsoft.Graph.Planner",
     "ApiVersion": "v1.0",
