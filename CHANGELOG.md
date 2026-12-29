@@ -559,7 +559,8 @@
 * TeamsTenantDialPlan
   * Fixed an issue where `Priority` of a normalization rule was always reported as drift.
 * Docker
-  * Updated `nano` editor to `9.3` in Linux images
+  * Updated `nano` editor to `9.3` in Linux images.
+  * Updated `PowerShell` to `7.7.1` in all images.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of
