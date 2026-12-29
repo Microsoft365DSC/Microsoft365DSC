@@ -218,6 +218,41 @@ function Close-M365DSCPowerShellSessions
 }
 
 <#
+.SYNOPSIS
+    Writes a warning when several versions of Microsoft365DSC are installed side by side.
+
+.DESCRIPTION
+    The Local Configuration Manager reads every installed version for each resource type of a
+    configuration before the first resource runs.
+
+.PARAMETER ModuleManifestPath
+    Specifies the manifest of the loaded version.
+
+.EXAMPLE
+    Write-M365DSCInstalledVersionWarning -ModuleManifestPath $script:M365DSCModuleManifestPath
+
+.FUNCTIONALITY
+    Private
+#>
+function Write-M365DSCInstalledVersionWarning
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ModuleManifestPath
+    )
+
+    $moduleFolder = Split-Path -Path (Split-Path -Path $ModuleManifestPath -Parent) -Parent
+    $manifests = @(Get-Item -Path (Join-Path -Path $moduleFolder -ChildPath '*/Microsoft365DSC.psd1') -ErrorAction SilentlyContinue)
+    if ($manifests.Count -gt 1)
+    {
+        Write-Warning -Message "$($manifests.Count) versions of Microsoft365DSC are installed in '$moduleFolder'. Run Uninstall-M365DSCOutdatedDependencies to remove the outdated versions."
+    }
+}
+
+<#
 .DESCRIPTION
     Initializes a PowerShell Core session for use with Invoke-M365DSCClassResourceInPowerShellCore.
 
@@ -249,6 +284,8 @@ function Initialize-PowerShellCoreSession
     {
         throw "The function 'Initialize-PowerShellCoreSession' requires administrative privileges. Either run the current session with administrative privileges or run the command directly in PowerShell Core."
     }
+
+    Write-M365DSCInstalledVersionWarning -ModuleManifestPath $script:M365DSCModuleManifestPath
 
     try
     {

@@ -626,6 +626,8 @@
     folders instead of the error text. A custom telemetry store receives the text as before.
   * Fixed an issue where registered notification endpoints were not contacted from Windows
     PowerShell.
+* M365DSCPowerShellCore
+  * Added a warning when several versions of Microsoft365DSC are installed.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
   * Fixed the resource generator leaving out the content of nested complex types in
