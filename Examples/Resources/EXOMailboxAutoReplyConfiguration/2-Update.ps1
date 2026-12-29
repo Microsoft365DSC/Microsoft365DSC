@@ -27,19 +27,19 @@ Configuration Example
         EXOMailboxAutoReplyConfiguration "EXOMailboxAutoReplyConfiguration-Example"
         {
             AutoDeclineFutureRequestsWhenOOF = $False;
-            AutoReplyState                   = "Disabled";
+            AutoReplyState                   = "Scheduled";
             CreateOOFEvent                   = $False;
             DeclineAllEventsForScheduledOOF  = $False;
             DeclineEventsForScheduledOOF     = $False;
             DeclineMeetingMessage            = "";
-            EndTime                          = "1/23/2024 3:00:00 PM";
+            EndTime                          = "2030-01-23T15:00:00";
             Ensure                           = "Present";
             ExternalAudience                 = "All";
-            ExternalMessage                  = (New-Guid).ToString(); # Updated Property
+            ExternalMessage                  = "<html>`n<body>`nI am out of the office until 23 January.`n</body>`n</html>`n"; # Updated Property
             Identity                         = "AdeleV@$TenantId";
             InternalMessage                  = "";
             OOFEventSubject                  = "";
-            StartTime                        = "1/22/2024 3:00:00 PM";
+            StartTime                        = "2030-01-22T15:00:00";
             ApplicationId                    = $ApplicationId
             TenantId                         = $TenantId
             CertificateThumbprint            = $CertificateThumbprint

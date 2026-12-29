@@ -24,45 +24,13 @@ Configuration Example
 
     Node localhost
     {
-        SCComplianceSearchAction 'SCComplianceSearchAction-Example1'
-        {
-            Action                              = "Export"
-            ActionScope                         = "BothIndexedAndUnindexedItems"
-            EnableDedupe                        = $True
-            FileTypeExclusionsForUnindexedItems = @("exe", "dll", "iso")
-            IncludeCredential                   = $False
-            IncludeSharePointDocumentVersions   = $True
-            RetryOnError                        = $False
-            SearchName                          = "Budget Mailbox Search"
-            Ensure                              = "Present"
-            ApplicationId                       = $ApplicationId
-            TenantId                            = $TenantId
-            CertificateThumbprint               = $CertificateThumbprint
-        }
-
-        SCComplianceSearchAction 'SCComplianceSearchAction-Example2'
+        SCComplianceSearchAction 'SCComplianceSearchAction-Example'
         {
             Action            = "Preview"
             IncludeCredential = $False
             RetryOnError      = $False
             SearchName        = "Budget Mailbox Search"
             Ensure            = "Present"
-            ApplicationId         = $ApplicationId
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
-        }
-
-        SCComplianceSearchAction 'SCComplianceSearchAction-Example3'
-        {
-            Action                              = "Retention"
-            ActionScope                         = "IndexedItemsOnly"
-            EnableDedupe                        = $False
-            FileTypeExclusionsForUnindexedItems = @("exe", "dll")
-            IncludeCredential                   = $False
-            IncludeSharePointDocumentVersions   = $False
-            RetryOnError                        = $False
-            SearchName                          = "Budget Mailbox Search"
-            Ensure                              = "Present"
             ApplicationId         = $ApplicationId
             TenantId              = $TenantId
             CertificateThumbprint = $CertificateThumbprint

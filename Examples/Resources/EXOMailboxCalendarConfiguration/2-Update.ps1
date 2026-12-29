@@ -57,7 +57,7 @@ Configuration Example
             UseBrightCalendarColorThemeInOwa         = $False;
             WeatherEnabled                           = "FirstRun";
             WeatherLocationBookmark                  = 0;
-            WeatherLocations                         = @();
+            WeatherLocations                         = @("LocationId:105808079;Name:Redmond, WA;Latitude:47.67;Longitude:-122.12");
             WeatherUnit                              = "Default";
             WeekStartDay                             = "Sunday";
             WorkDays                                 = "Monday, Tuesday";
