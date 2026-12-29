@@ -77,21 +77,16 @@ Configuration Example
                         odataType                      = "#microsoft.graph.userLastSignInRecommendationInsightSetting"
                     }
                 )
-                RecommendationLookBackDuration       = "30.00:00:00"
+                RecommendationLookBackDuration       = "P30D"
                 RecommendationsEnabled               = $True
                 Recurrence                           = MSFT_MicrosoftGraphPatternedRecurrence{
                     Pattern = MSFT_MicrosoftGraphRecurrencePattern{
-                        DayOfMonth     = 0
-                        FirstDayOfWeek = "sunday"
-                        Index          = "first"
-                        Interval       = 1
-                        Month          = 0
-                        Type           = "absoluteMonthly"
+                        Interval = 1
+                        Type     = "absoluteMonthly"
                     }
                     Range   = MSFT_MicrosoftGraphRecurrenceRange{
-                        EndDate             = "12/31/9999 12:00:00 AM"
                         NumberOfOccurrences = 0
-                        StartDate           = "9/30/2025 12:00:00 AM"
+                        StartDate           = "2026-01-01T00:00:00.0000000Z"
                         Type                = "noEnd"
                     }
                 }
