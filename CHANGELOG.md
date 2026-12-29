@@ -179,6 +179,8 @@
     `ActivationReqAuthContext`.
   * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
     the activation.
+  * Fixed an issue where an update of the approver notification during activation was
+    refused.
 * AzureSubscription
   * Added an error when several subscriptions have the same `DisplayName`.
   * Fixed an issue where a subscription was not found by `Id`.
