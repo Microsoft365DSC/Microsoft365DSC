@@ -159,12 +159,15 @@
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureDiagnosticSettingsCustomSecurityAttribute
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
+* AzureRoleAssignmentScheduleRequest
+  * Fixed an issue where a failed request was reported as success.
 * AzureRoleDefinition
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
   * Fixed an issue where a role could not be created or updated and its actions were not
     returned with the current version of `Az.Resources`.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
+  * Fixed an issue where a failed request was reported as success.
 * AzureRoleEligibilityScheduleSettings
   * Added a warning to the export when the management groups cannot be read.
   * Fixed an issue where the approval and expiration rules were skipped unless all their
@@ -508,6 +511,8 @@
   * Fixed an issue where properties that were not specified were cleared or caused an
     error during an update.
   * Fixed an issue where `SeveritiesFilter` was not applied.
+* SentinelThreatIntelligenceIndicator
+  * Fixed an issue where `ValidFrom` and `ValidUntil` were always reported as drift.
 * SentinelWatchlist
   * Fixed an issue where a watchlist was not found when `Alias` was different from `Name`.
   * Changed the possible values of `SourceType` to `Local` and `AzureStorage`.
