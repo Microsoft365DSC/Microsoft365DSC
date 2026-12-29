@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-resolute
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute
 
 WORKDIR /DSC
 

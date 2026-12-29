@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/runtime:10.0-windowsservercore-ltsc2025
+FROM mcr.microsoft.com/dotnet/runtime:11.0-windowsservercore-ltsc2025
 
 WORKDIR /DSC
 
