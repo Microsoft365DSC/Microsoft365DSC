@@ -23,20 +23,46 @@ try
     if ($IsSDK.IsPresent)
     {
         $message += " (.NET SDK)"
+        $modulePath = Join-Path -Path $PWD -ChildPath "Modules/Microsoft365DSC"
     }
     else
     {
         $message += " (.NET Runtime)"
+        $modulePath = (Get-Module -Name "Microsoft365DSC" -ListAvailable | Select-Object -First 1).ModuleBase
     }
     Write-Output $message
 
+    Write-Output "Installing Microsoft365DSC module dependencies in PowerShell 7"
+    $dependencies = @()
+    $manifestPath = Join-Path -Path $modulePath -ChildPath "Dependencies/Manifest.psd1"
+    $manifest = Import-PowerShellDataFile -Path $manifestPath -ErrorAction Stop
+    $dependencies += $manifest.Dependencies
+    if ($IsSDK.IsPresent)
+    {
+        $devManifestPath = Join-Path -Path $modulePath -ChildPath "Dependencies/DevManifest.psd1"
+        $devManifest = Import-PowerShellDataFile -Path $devManifestPath -ErrorAction Stop
+        $dependencies += $devManifest.Dependencies
+    }
+    $Parameters = @{
+        Repository          = 'PSGallery'
+        Scope               = 'AllUsers'
+        SkipDependencyCheck = $true
+        TrustRepository     = $true
+        AcceptLicense       = $true
+        ErrorAction         = 'Stop'
+    }
+    foreach ($dependency in $dependencies)
+    {
+        $Parameters['Name'] = $dependency.ModuleName
+        $Parameters['Version'] = $dependency.RequiredVersion
+        Write-Output "Using Install-PSResource to install $($dependency.ModuleName) {$($dependency.RequiredVersion)}"
+        Install-PSResource @Parameters
+    }
+
     if ($isWindowsPlatform)
     {
-        Write-Output "Installing Microsoft365DSC module dependencies in PowerShell 7"
         if ($IsSDK.IsPresent)
         {
-            Update-M365DSCDependencies -Development
-
             Write-Output "Configuring PowerShell 7 environment"
             Write-Output "Copying pwrshplugin.dll to PowerShell 7 module path"
             $PSVersion = [System.String]$PSVersionTable.PSVersion
@@ -62,8 +88,6 @@ CORECLRDIR=C:\Program Files\PowerShell\7
         }
         else
         {
-            Update-M365DSCDependencies
-
             $null = Enable-PSRemoting -Force -SkipNetworkProfileCheck
         }
 
@@ -75,7 +99,7 @@ if (Get-Alias gacfg -ErrorAction SilentlyContinue) {
 if (Get-Alias sacfg -ErrorAction SilentlyContinue) {
     Remove-Item Alias:sacfg -Force
 }
-Import-Module PSDesiredStateConfiguration -Force
+Import-Module M365DSC.PSDesiredStateConfiguration -Force
 "@
 
         $profileFolderPath = "C:\Users\ContainerAdministrator\Documents\PowerShell"
@@ -110,16 +134,6 @@ Import-Module PSDesiredStateConfiguration -Force
     }
     else
     {
-        Write-Output "Installing Microsoft365DSC module dependencies"
-        if ($IsSDK.IsPresent)
-        {
-            Update-M365DSCDependencies -Development
-        }
-        else
-        {
-            Update-M365DSCDependencies
-        }
-
         Write-Output "Configuring OS environment"
         [System.Environment]::SetEnvironmentVariable('M365DSCTelemetryEnabled', $false, [System.EnvironmentVariableTarget]::Process)
     }

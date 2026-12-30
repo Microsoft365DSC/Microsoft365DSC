@@ -5,7 +5,7 @@ Param(
     $IsSDK
 )
 
-$PSVersion = "7.6.11"
+$PSVersion = "7.7.1"
 $isWindowsPlatform = [System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform(
     [System.Runtime.InteropServices.OSPlatform]::Windows)
 

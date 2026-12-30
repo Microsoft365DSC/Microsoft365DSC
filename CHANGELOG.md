@@ -601,6 +601,21 @@
   * Deprecated resource. Replaced with `TeamsUserPolicyAssignment`.
 * M365DSCConnection
   * Fixed an issue where parallel exports failed while the workers loaded modules.
+* Docker
+  * Updated `nano` editor to `9.3` in Linux images.
+  * Updated `PowerShell` to `7.7.1` in all images.
+  * Updated all images to .NET 11.
+  * Avoided warning message in Windows images about importing `PSDesiredStateConfiguration`
+    module in compatibility mode by importing `M365DSC.PSDSC` instead.
+  * Swapped installation mode of dependencies to manual instead of `Update-M365DSCDependencies`
+    to avoid consuming too much memory which might break the builds.
+  * Changed the dependencies to be all installed under PS7 both on Windows and Linux images,
+    on Windows `M365DSC` still gets installed under PS5.1 to have a working LCM.
+  * Added/Changed SHELL statements in Dockerfiles to avoid calling RUN always with `pwsh -Command`.
+  * Added `-NoProfile` to the SHELL statements to speed up launching `PowerShell` in the
+    RUN statements.
+* M365DSCConnection
+  * Fixed an issue where parallel exports failed while the workers loaded modules.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of
@@ -745,6 +760,8 @@
   * Fixed an issue where failed reads and batch requests to Microsoft Graph and failed reads
     of Azure and Microsoft Sentinel, for example because of missing permissions, were treated
     as missing objects.
+  * Added `Pester` as dependency in `DevManifest` which also gets installed in the Docker
+    dev images.
 
 # 2.26.1223.1
 

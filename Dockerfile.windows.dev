@@ -1,24 +1,16 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-windowsservercore-ltsc2025
+FROM mcr.microsoft.com/dotnet/sdk:11.0-windowsservercore-ltsc2025
 
 WORKDIR /DSC
 
 COPY . .
 
-SHELL ["powershell", "-NoLogo"]
+SHELL ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
-RUN Install-PackageProvider -Name "NuGet" -Force
 RUN Install-Module -Name "Microsoft.PowerShell.PSResourceGet" -Repository "PSGallery" -Scope "AllUsers" -Force -SkipPublisherCheck
-RUN Install-PSResource -Name "Pester" -Repository "PSGallery" -Scope "AllUsers" -SkipDependencyCheck -TrustRepository -AcceptLicense
-RUN Install-PSResource -Name "DSCParser" -Repository "PSGallery" -Scope "AllUsers" -SkipDependencyCheck -TrustRepository -AcceptLicense
-RUN Install-PSResource -Name "M365DSC.PSDesiredStateConfiguration" -Repository "PSGallery" -Scope "AllUsers" -SkipDependencyCheck -TrustRepository -AcceptLicense
 
 RUN ./Utilities/Install-PowerShell.ps1 -IsSDK
+RUN ./Utilities/Install-M365DSCAndDependencies.ps1 -IsSDK
 RUN ./Utilities/Build-Microsoft365DSC.ps1
 RUN ./Utilities/Build-DllFiles.ps1 -Configuration Release
-RUN Import-Module ./Modules/Microsoft365DSC/Microsoft365DSC.psd1; Update-M365DSCDependencies -Development
-
-SHELL ["pwsh", "-NoLogo"]
-
-RUN ./Utilities/Install-M365DSCAndDependencies.ps1 -IsSDK
 
 ENTRYPOINT ["pwsh", "-NoLogo"]
