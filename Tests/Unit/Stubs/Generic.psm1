@@ -1497,16 +1497,3 @@ function Export-Certificate
     )
 }
 #endregion
-
-#region PSDesiredStateConfiguration
-function Get-DscLocalConfigurationManager
-{
-    [CmdletBinding()]
-    param
-    (
-        [Parameter()]
-        [System.Object]
-        $CimSession
-    )
-}
-#endregion

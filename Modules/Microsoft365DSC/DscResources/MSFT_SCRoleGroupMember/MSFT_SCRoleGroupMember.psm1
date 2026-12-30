@@ -77,8 +77,8 @@ class SCRoleGroupMember : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $AllRoleGroups = Get-RoleGroup -ErrorAction Stop
-                $RoleGroup = $AllRoleGroups | Where-Object -FilterScript { $_.Name -eq $this.Name }
+                $allRoleGroups = Get-M365DSCExportCachedCollection -Collection 'purviewRoleGroups'
+                $RoleGroup = $allRoleGroups | Where-Object -Property Name -EQ -Value $this.Name
 
                 if ($null -eq $RoleGroup)
                 {
@@ -202,7 +202,7 @@ class SCRoleGroupMember : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-RoleGroup -ResultSize 'Unlimited'
+        return Get-M365DSCExportCachedCollection -Collection 'purviewRoleGroups'
     }
 
     [System.Collections.Hashtable] GetCompareParameters()

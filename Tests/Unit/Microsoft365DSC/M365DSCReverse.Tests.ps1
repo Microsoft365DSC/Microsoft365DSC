@@ -3,10 +3,9 @@ BeforeAll {
     Initialize-M365DSCDllLoader
     Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Microsoft365DSC.psd1" -Global -WarningAction SilentlyContinue
 
-    $missingFunctions = @(@('Export-Certificate', 'Get-DscLocalConfigurationManager') | Where-Object -FilterScript { -not (Test-Path -Path "Function:\$_") })
-    if ($missingFunctions.Count -gt 0)
+    if (-not (Test-Path -Path 'Function:\Export-Certificate'))
     {
-        Import-Module -Name "$PSScriptRoot/../Stubs/Generic.psm1" -Function $missingFunctions -Global -WarningAction SilentlyContinue
+        Import-Module -Name "$PSScriptRoot/../Stubs/Generic.psm1" -Function 'Export-Certificate' -Global -WarningAction SilentlyContinue
     }
 
     $Script:Password = ConvertTo-SecureString -String 'Pass@word1' -AsPlainText -Force
@@ -37,10 +36,7 @@ Describe 'Start-M365DSCConfigurationExtract' {
         Mock -ModuleName M365DSCReverse -CommandName New-M365DSCConnection -MockWith { throw 'No tenant connection in unit tests' }
         Mock -ModuleName M365DSCReverse -CommandName Get-M365DSCResourceDefinition -MockWith { $null }
         Mock -ModuleName M365DSCReverse -CommandName Invoke-RestMethod -MockWith { throw 'No network in unit tests' }
-        if (Get-Command -Name Get-DscLocalConfigurationManager -ErrorAction SilentlyContinue)
-        {
-            Mock -ModuleName M365DSCReverse -CommandName Get-DscLocalConfigurationManager -MockWith { [PSCustomObject]@{ CertificateID = $null } }
-        }
+        Mock -ModuleName M365DSCReverse -CommandName Get-M365DSCLCMConfiguration -MockWith { [PSCustomObject]@{ CertificateID = $null } }
         Mock -ModuleName M365DSCReverse -CommandName Get-M365DSCComponentsWithMostSecureAuthenticationType -MockWith {
             foreach ($resource in $Resources)
             {
@@ -323,7 +319,7 @@ Describe 'Start-M365DSCConfigurationExtract' {
         It 'writes the configuration even when the validation and the certificate export fail' {
             Mock -ModuleName M365DSCReverse -CommandName Get-M365DSCConfigurationConflict -MockWith { throw 'validation broke' }
             Mock -ModuleName M365DSCReverse -CommandName Test-M365DSCCurrentUserIsAdministrator -MockWith { $true }
-            Mock -ModuleName M365DSCReverse -CommandName Get-DscLocalConfigurationManager -MockWith { [PSCustomObject]@{ CertificateID = 'ABCDEF' } }
+            Mock -ModuleName M365DSCReverse -CommandName Get-M365DSCLCMConfiguration -MockWith { [PSCustomObject]@{ CertificateID = 'ABCDEF' } }
             Mock -ModuleName M365DSCReverse -CommandName Export-Certificate -MockWith { throw 'certificate export failed' }
             Mock -ModuleName M365DSCReverse -CommandName New-M365DSCLogEntry
 

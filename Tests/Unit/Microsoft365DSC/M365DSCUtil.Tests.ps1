@@ -5,7 +5,7 @@ BeforeAll {
 
     $stubFunctions = @{
         'Microsoft365.psm1' = @('Get-MgGroup', 'Get-MgUser', 'Get-Team')
-        'Generic.psm1'      = @('New-M365DSCLogEntry', 'Get-DscLocalConfigurationManager')
+        'Generic.psm1'      = @('New-M365DSCLogEntry')
     }
     foreach ($stubModule in $stubFunctions.Keys)
     {
@@ -76,7 +76,7 @@ Describe 'Test-M365DSCParameterState drift event' {
 
     It 'queries the LCM state for every drift' -Skip:(-not $IsWindows) {
         Mock -ModuleName M365DSCTelemetryEngine -CommandName Test-M365DSCCurrentUserIsAdministrator -MockWith { $true }
-        Mock -ModuleName M365DSCTelemetryEngine -CommandName Get-DscLocalConfigurationManager -MockWith {
+        Mock -ModuleName M365DSCTelemetryEngine -CommandName Get-M365DSCLCMConfiguration -MockWith {
             [PSCustomObject]@{ LCMStateDetail = 'LCM is performing a consistency check.' }
         }
         $desired = @{ Identity = 'Policy'; Description = 'new' }
@@ -93,7 +93,7 @@ Describe 'Test-M365DSCParameterState drift event' {
         {
             ([System.Xml.XmlDocument] $message).M365DSCEvent.ConfigurationDrift.LCMState | Should -Be 'ConsistencyCheck'
         }
-        Should -Invoke -ModuleName M365DSCTelemetryEngine -CommandName Get-DscLocalConfigurationManager -Exactly -Times 2
+        Should -Invoke -ModuleName M365DSCTelemetryEngine -CommandName Get-M365DSCLCMConfiguration -Exactly -Times 2
     }
 
     It 'reports the number of checked parameters in the ResourceTesting telemetry event' {

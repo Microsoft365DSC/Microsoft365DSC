@@ -53,7 +53,8 @@ function Get-M365DSCEvaluationRulesForConfiguration
         $ConnectionMode
     )
 
-    $configurationAsObject = ConvertTo-DSCObject -Content (Get-Content -LiteralPath $ConfigurationPath -Raw)
+    $schemaCachePath = Join-Path -Path $PSScriptRoot -ChildPath '../DscSchemaCache.json'
+    $configurationAsObject = ConvertTo-DSCObject -Content (Get-Content -LiteralPath $ConfigurationPath -Raw) -SchemaCachePath $schemaCachePath
 
     $groupCondition = {
         $_.ResourceName

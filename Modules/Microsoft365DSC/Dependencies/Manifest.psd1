@@ -26,7 +26,7 @@
         },
         @{
             ModuleName      = 'DSCParser'
-            RequiredVersion = '3.1.0.9'
+            RequiredVersion = '3.1.0.10'
         },
         @{
             ModuleName      = 'ExchangeOnlineManagement'
@@ -39,7 +39,7 @@
         },
         @{
             ModuleName      = 'M365DSC.PSDesiredStateConfiguration'
-            RequiredVersion = '3.1.17'
+            RequiredVersion = '3.1.18'
         },
         @{
             ModuleName      = 'Microsoft.Graph.Authentication'
@@ -56,7 +56,7 @@
         },
         @{
             ModuleName      = "MSCloudLoginAssistant"
-            RequiredVersion = "1.2.15"
+            RequiredVersion = "1.2.16"
         },
         @{
             ModuleName      = 'PnP.PowerShell'

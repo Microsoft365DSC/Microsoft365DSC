@@ -304,6 +304,37 @@ function Set-M365DSCLCMConfiguration
 
 <#
 .SYNOPSIS
+    Returns the settings and the state of the Local Configuration Manager.
+
+.DESCRIPTION
+    Calls the CIM method behind Get-DscLocalConfigurationManager without loading the
+    PSDesiredStateConfiguration module. Requires administrative privileges.
+
+.EXAMPLE
+    Get-M365DSCLCMConfiguration
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    Microsoft.Management.Infrastructure.CimInstance
+#>
+function Get-M365DSCLCMConfiguration
+{
+    [CmdletBinding()]
+    param ()
+
+    $result = Invoke-CimMethod -Namespace 'root/Microsoft/Windows/DesiredStateConfiguration' `
+        -ClassName 'MSFT_DSCLocalConfigurationManager' `
+        -MethodName 'GetMetaConfiguration' `
+        -Verbose:$false `
+        -ErrorAction Stop
+
+    return $result.MetaConfiguration
+}
+
+<#
+.SYNOPSIS
     Sends a telemetry event to Application Insights.
 
 .DESCRIPTION
@@ -611,7 +642,7 @@ function Add-M365DSCTelemetryEvent
                 {
                     if ($null -eq $Script:LCMInfo -or -not $Global:M365DSCExportInProgress)
                     {
-                        $Script:LCMInfo = Get-DscLocalConfigurationManager -ErrorAction Stop
+                        $Script:LCMInfo = Get-M365DSCLCMConfiguration
                     }
 
                     $certificateConfigured = $false
@@ -981,7 +1012,7 @@ function Set-M365DSCTelemetryConnectionParameter
     values of the Local Configuration Manager, and $null for any other value.
 
 .PARAMETER LCMStateDetail
-    Specifies the LCMStateDetail value returned by Get-DscLocalConfigurationManager.
+    Specifies the LCMStateDetail value returned by Get-M365DSCLCMConfiguration.
 
 .FUNCTIONALITY
     Internal
@@ -1052,7 +1083,7 @@ function Get-M365DSCLCMState
             return 'Unauthorized'
         }
 
-        $lcmInfo = Get-DscLocalConfigurationManager -ErrorAction Stop
+        $lcmInfo = Get-M365DSCLCMConfiguration
         $stateName = ConvertTo-M365DSCLCMStateName -LCMStateDetail $lcmInfo.LCMStateDetail
         if ($null -ne $stateName)
         {
@@ -1080,5 +1111,6 @@ Export-ModuleMember -Function @(
     'Get-M365DSCTelemetryConnectionParameter',
     'Set-M365DSCTelemetryConnectionParameter',
     'ConvertTo-M365DSCLCMStateName',
+    'Get-M365DSCLCMConfiguration',
     'Get-M365DSCLCMState'
 )

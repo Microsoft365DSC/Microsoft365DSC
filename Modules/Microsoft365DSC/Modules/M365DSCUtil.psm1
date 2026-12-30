@@ -927,7 +927,8 @@ function Update-M365DSCAuthenticationConfiguration
     }
 
     $sourceContent = Get-Content -LiteralPath $SourceFile -Raw
-    [System.Array]$parsedContent = ConvertTo-DSCObject -Content $sourceContent
+    $schemaCachePath = Join-Path -Path $PSScriptRoot -ChildPath '../DscSchemaCache.json'
+    [System.Array]$parsedContent = ConvertTo-DSCObject -Content $sourceContent -SchemaCachePath $schemaCachePath
     if ($parsedContent.Count -eq 0)
     {
         throw "No DSC resource instances could be found in the file {$SourceFile}."

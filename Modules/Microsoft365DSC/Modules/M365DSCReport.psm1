@@ -2021,7 +2021,8 @@ function Initialize-M365DSCReporting
     }
 
     $params = @{
-        Content = $fileContent
+        Content         = $fileContent
+        SchemaCachePath = Join-Path -Path $PSScriptRoot -ChildPath '../DscSchemaCache.json'
     }
 
     if ($IncludeComments)
@@ -2391,7 +2392,8 @@ function Assert-M365DSCBlueprint
 
         try
         {
-            $parsedBluePrint = ConvertTo-DSCObject -Content $fileContent
+            $schemaCachePath = Join-Path -Path $PSScriptRoot -ChildPath '../DscSchemaCache.json'
+            $parsedBluePrint = ConvertTo-DSCObject -Content $fileContent -SchemaCachePath $schemaCachePath
         }
         catch
         {

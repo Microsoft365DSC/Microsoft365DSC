@@ -490,10 +490,11 @@ function Join-M365DSCConfiguration
     $ConfigurationFilePath = Join-Path -Path $ConfigurationPath -ChildPath $ConfigurationFile
 
     $content = Get-Content -LiteralPath $ConfigurationFilePath -Raw
-    $baseConfiguration = ConvertTo-DSCObject -Content $content
+    $schemaCachePath = Join-Path -Path $PSScriptRoot -ChildPath '../DscSchemaCache.json'
+    $baseConfiguration = ConvertTo-DSCObject -Content $content -SchemaCachePath $schemaCachePath
     $additionalConfigurations = Get-ChildItem -LiteralPath $ConfigurationPath -Filter '*.ps1' -File |
         Where-Object -Property Name -NE $ConfigurationFile |
-        ForEach-Object -Process { ConvertTo-DSCObject -Content (Get-Content -LiteralPath $_.FullName -Raw) }
+        ForEach-Object -Process { ConvertTo-DSCObject -Content (Get-Content -LiteralPath $_.FullName -Raw) -SchemaCachePath $schemaCachePath }
 
     $combinedArray = @($baseConfiguration) + @($additionalConfigurations)
     $combinedConfiguration = ConvertFrom-DSCObject -DSCResources $combinedArray
@@ -1329,6 +1330,10 @@ function Get-M365DSCExportCollectionConsumerMap
             'AADGroupEligibilityScheduleSettings',
             'AADPIMGroupSetting'
         )
+        purviewRoleGroups              = @(
+            'SCRoleGroup',
+            'SCRoleGroupMember'
+        )
         reusablePolicySettings         = @(
             'IntuneDeviceComplianceScriptLinux',
             'IntuneDeviceControlPolicySetting',
@@ -1487,7 +1492,7 @@ function Get-M365DSCExportCachedCollection
     [OutputType([System.Object[]])]
     param (
         [Parameter(Mandatory = $true)]
-        [ValidateSet('deviceConfigurations', 'deviceCompliancePolicies', 'deviceEnrollmentConfigurations', 'reusablePolicySettings', 'exoMailboxes', 'exoUsers', 'pimGroups')]
+        [ValidateSet('deviceConfigurations', 'deviceCompliancePolicies', 'deviceEnrollmentConfigurations', 'reusablePolicySettings', 'exoMailboxes', 'exoUsers', 'pimGroups', 'purviewRoleGroups')]
         [System.String]
         $Collection,
 
@@ -1526,6 +1531,7 @@ function Get-M365DSCExportCachedCollection
             FilteredFetch = { param($OpathFilter) Get-User -Filter $OpathFilter -ResultSize 'Unlimited' -ErrorAction Stop }
         }
         pimGroups                      = @{ Fetch = { Get-M365DSCPIMEnabledGroup } }
+        purviewRoleGroups              = @{ Fetch = { Get-RoleGroup -ResultSize 'Unlimited' -ErrorAction Stop } }
     }
     $descriptor = $descriptors[$Collection]
 

@@ -20,4 +20,22 @@ Describe 'M365DSCPowerShellSession' {
         $manifestPath | Should -Be $expectedPath
         Test-Path -Path $manifestPath | Should -BeTrue
     }
+
+    It 'Warns about <Count> installed version(s): <ShouldWarn>' -ForEach @(
+        @{ Count = 1; ShouldWarn = $false }
+        @{ Count = 2; ShouldWarn = $true }
+    ) {
+        $moduleFolder = Join-Path -Path $TestDrive -ChildPath "$Count/Microsoft365DSC"
+        foreach ($i in 1..$Count)
+        {
+            $null = New-Item -Path (Join-Path -Path $moduleFolder -ChildPath "2.26.$i.1/Microsoft365DSC.psd1") -ItemType File -Force
+        }
+
+        $warnings = & $Script:PowerShellCoreModule {
+            param ($ManifestPath)
+            Write-M365DSCInstalledVersionWarning -ModuleManifestPath $ManifestPath 3>&1
+        } (Join-Path -Path $moduleFolder -ChildPath '2.26.1.1/Microsoft365DSC.psd1')
+
+        @($warnings).Count -gt 0 | Should -Be $ShouldWarn
+    }
 }

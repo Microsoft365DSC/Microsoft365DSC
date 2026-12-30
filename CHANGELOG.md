@@ -509,6 +509,10 @@
   * Fixed an issue where a Teams policy without `Enabled` or `RestrictiveRetention`
     failed with a conversion error.
   * Updated the descriptions of `TeamsChannelLocation` and `TeamsChatLocation`.
+* SCRoleGroup
+  * Changed the LCM runs to reuse the list of role groups for up to one minute.
+* SCRoleGroupMember
+  * Changed the LCM runs to reuse the list of role groups for up to one minute.
 * SCSecurityFilter
   * Fixed an issue where a rejected change was not reported by `Set()`.
   * Fixed an issue where an error during retrieval was reported as a missing instance.
@@ -626,6 +630,8 @@
     folders instead of the error text. A custom telemetry store receives the text as before.
   * Fixed an issue where registered notification endpoints were not contacted from Windows
     PowerShell.
+* M365DSCPowerShellCore
+  * Added a warning when several versions of Microsoft365DSC are installed.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
   * Fixed the resource generator leaving out the content of nested complex types in
@@ -651,8 +657,9 @@
     assembly `System.IO.Pipelines` on PowerShell 7.6.7 and later.
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
-  * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.17.
-  * Updated MSCloudLoginAssistant to version 1.2.15.
+  * Updated DSCParser to version 3.1.0.10.
+  * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.18.
+  * Updated MSCloudLoginAssistant to version 1.2.16.
 * MISC
   * Added the workload `PLACES` to the export and the reports.
   * Added the error details of the service to the error log, the event log and the verbose
