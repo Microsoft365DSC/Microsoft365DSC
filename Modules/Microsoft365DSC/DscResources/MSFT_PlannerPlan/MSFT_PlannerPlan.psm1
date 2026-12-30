@@ -203,7 +203,7 @@ class PlannerPlan : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentValues.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
-            $plan = Get-MgGroupPlannerPlan -GroupId $ownerGroupId | Where-Object -Property Title -EQ $this.Title
+            $plan = Get-MgGroupPlannerPlan -GroupId $ownerGroupId -All | Where-Object -Property Title -EQ $this.Title
             $planUri = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)v1.0/planner/plans/$($plan.Id)"
             $etag = (Invoke-MgGraphRequest -Method GET -Uri $planUri -ErrorAction Stop).'@odata.etag'
             Remove-MgPlannerPlan -PlannerPlanId $plan.Id -IfMatch $etag
