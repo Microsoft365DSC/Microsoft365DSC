@@ -369,6 +369,9 @@
     only a part of the baseline.
   * Fixed an issue where policies with `MinDevicePasswordComplexCharacters` could not be
     retrieved or updated.
+* IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled
+  * Fixed an issue where `Certificate` of `DataRecoveryCertificate` was always reported as
+    drift.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings

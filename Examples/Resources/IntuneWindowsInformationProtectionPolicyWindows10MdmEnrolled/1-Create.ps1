@@ -29,8 +29,9 @@ Configuration Example
             DisplayName                            = "WIP";
             Assignments                            = @(
                 MSFT_IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolledPolicyAssignments{
-                    dataType                                   = "#microsoft.graph.allLicensedUsersAssignmentTarget"
+                    dataType                                   = "#microsoft.graph.groupAssignmentTarget"
                     deviceAndAppManagementAssignmentFilterType = "none"
+                    groupDisplayName                           = "Intune Pilot Users"
                 }
                 MSFT_IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolledPolicyAssignments{
                     dataType         = "#microsoft.graph.exclusionGroupAssignmentTarget"
@@ -39,10 +40,8 @@ Configuration Example
             );
             AzureRightsManagementServicesAllowed   = $true;
             DataRecoveryCertificate                = MSFT_MicrosoftGraphwindowsInformationProtectionDataRecoveryCertificate{
-                Certificate        = "<base64-encoded-certificate>"
-                Description        = "Data recovery agent for encrypted corporate files"
-                ExpirationDateTime = "2028-01-01T00:00:00.0000000Z"
-                SubjectName        = "CN=Contoso Data Recovery Agent"
+                Certificate = "<base64-encoded-certificate>"
+                Description = "Data recovery agent for encrypted corporate files"
             };
             Description                            = "Protects corporate data on managed Windows 10 devices";
             EnforcementLevel                       = "encryptAndAuditOnly";
@@ -74,7 +73,7 @@ Configuration Example
             );
             EnterpriseProtectedDomainNames         = @(
                 MSFT_MicrosoftGraphwindowsInformationProtectionResourceCollection{
-                    DisplayName = "Protected corporate domains"
+                    DisplayName = "Default"
                     Resources   = @("contoso.com", "finance.contoso.com")
                 }
             );
@@ -99,10 +98,10 @@ Configuration Example
             ExemptApps                             = @(
                 MSFT_MicrosoftGraphwindowsInformationProtectionApp{
                     BinaryName        = "notepad.exe"
-                    BinaryVersionHigh = "65535.65535.65535.65535"
-                    BinaryVersionLow  = "0.0.0.0"
+                    BinaryVersionHigh = "*"
+                    BinaryVersionLow  = "*"
                     Denied            = $false
-                    Description       = "Plain text editor that cannot handle encrypted content"
+                    Description       = "notepad.exe"
                     DisplayName       = "Notepad"
                     ProductName       = "notepad.exe"
                     PublisherName     = "O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
@@ -120,7 +119,7 @@ Configuration Example
             ProtectedApps                          = @(
                 MSFT_MicrosoftGraphwindowsInformationProtectionApp{
                     Denied        = $false
-                    Description   = "Corporate browser"
+                    Description   = "Microsoft.MicrosoftEdge"
                     DisplayName   = "Microsoft Edge"
                     ProductName   = "Microsoft.MicrosoftEdge"
                     PublisherName = "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
