@@ -588,6 +588,7 @@
     SharePoint admin center.
     FIXES [#2880](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/2880)
 * SPOSharingSettings
+  * Added property `CoreSharingCapability`.
   * Fixed an issue where all settings failed when `CoreLoopSharingCapability`,
     `OneDriveLoopSharingCapability` or `AllowGuestUserShareToUsersNotInSiteCollection`
     is not available in the tenant.

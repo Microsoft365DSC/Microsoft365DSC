@@ -96706,6 +96706,10 @@ function Set-PnPTenant
 
         [Parameter()]
         [PSObject]
+        $CoreSharingCapability,
+
+        [Parameter()]
+        [PSObject]
         $OneDriveLoopSharingCapability,
 
         [Parameter()]
