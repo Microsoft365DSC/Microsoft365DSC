@@ -44,6 +44,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Update-MgBetaOrganizationSettingPersonInsight -MockWith {
             }
 
+            Mock -CommandName Update-MgBetaOrganizationSettingContactInsight -MockWith {
+            }
+
+            Mock -CommandName Update-MgBetaOrganizationSettingMicrosoftApplicationDataAccess -MockWith {
+            }
+
             Mock -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
                 return '12345-12345-12345-12345-12345'
             }
@@ -69,6 +75,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
+            Mock -CommandName Get-MgBetaOrganizationSettingContactInsight -MockWith {
+                return @{
+                    IsEnabledInOrganization = $True
+                    DisabledForGroup        = "12345-12345-12345-12345-12345"
+                }
+            }
+
+            Mock -CommandName Get-MgBetaOrganizationSettingMicrosoftApplicationDataAccess -MockWith {
+                return @{
+                    IsEnabledForAllMicrosoftApplications = $True
+                    DisabledForGroup                     = ""
+                }
+            }
+
             Mock -CommandName Get-MeetingInsightsSettings -MockWith {
                 return "Meeting Insights setting enabled: false"
             }
@@ -81,12 +101,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'When Org Settings are already in the Desired State' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    IsSingleInstance                       = 'Yes'
-                    ItemInsightsIsEnabledInOrganization    = $True;
-                    ItemInsightsDisabledForGroup           = "TestGroup"
-                    PersonInsightsIsEnabledInOrganization  = $True;
-                    MeetingInsightsIsEnabledInOrganization = $false;
-                    Credential                             = $Credential
+                    IsSingleInstance                                                   = 'Yes'
+                    ItemInsightsIsEnabledInOrganization                                = $True;
+                    ItemInsightsDisabledForGroup                                       = "TestGroup"
+                    PersonInsightsIsEnabledInOrganization                              = $True;
+                    MeetingInsightsIsEnabledInOrganization                             = $false;
+                    ContactInsightsIsEnabledInOrganization                             = $True;
+                    ContactInsightsDisabledForGroup                                    = "TestGroup"
+                    MicrosoftApplicationDataAccessIsEnabledForAllMicrosoftApplications = $True;
+                    MicrosoftApplicationDataAccessDisabledForGroup                     = ""
+                    Credential                                                         = $Credential
                 }
             }
 
@@ -103,11 +127,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'When Org Settings are NOT in the Desired State' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    IsSingleInstance                      = 'Yes'
-                    ItemInsightsIsEnabledInOrganization   = $False; # Drift
-                    ItemInsightsDisabledForGroup          = "TestGroup"
-                    PersonInsightsIsEnabledInOrganization = $True;
-                    Credential                            = $Credential
+                    IsSingleInstance                                                   = 'Yes'
+                    ItemInsightsIsEnabledInOrganization                                = $False; # Drift
+                    ItemInsightsDisabledForGroup                                       = "TestGroup"
+                    PersonInsightsIsEnabledInOrganization                              = $True;
+                    ContactInsightsIsEnabledInOrganization                             = $False; # Drift
+                    ContactInsightsDisabledForGroup                                    = "TestGroup"
+                    MicrosoftApplicationDataAccessIsEnabledForAllMicrosoftApplications = $True;
+                    MicrosoftApplicationDataAccessDisabledForGroup                     = ""
+                    Credential                                                         = $Credential
                 }
             }
 
@@ -117,6 +145,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return false from the Test method' {
                 ((New-M365DSCResourceInstance -ResourceName 'O365SearchAndIntelligenceConfigurations' -Property $testParams).Test()) | Should -Be $false
+            }
+
+            It 'Should only update the specified values from the Set method' {
+                $testParams.Remove('PersonInsightsIsEnabledInOrganization')
+                (New-M365DSCResourceInstance -ResourceName 'O365SearchAndIntelligenceConfigurations' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaOrganizationSettingItemInsight -Exactly 1
+                Should -Invoke -CommandName Update-MgBetaOrganizationSettingPersonInsight -Exactly 0
+                Should -Invoke -CommandName Update-MgBetaOrganizationSettingContactInsight -Exactly 1 -ParameterFilter {
+                    $BodyParameter.IsEnabledInOrganization -eq $false -and $BodyParameter.DisabledForGroup -eq '12345-12345-12345-12345-12345'
+                }
+                Should -Invoke -CommandName Update-MgBetaOrganizationSettingMicrosoftApplicationDataAccess -Exactly 1 -ParameterFilter {
+                    $BodyParameter.ContainsKey('DisabledForGroup') -and $null -eq $BodyParameter.DisabledForGroup
+                }
             }
         }
 

@@ -10,7 +10,13 @@
     "includeNavigationProperties": false,
     "generatorVersion": "2.0.0"
   },
-  "excludedProperties": [],
+  "excludedProperties": [
+    {
+      "name": "InformationBarrierMode",
+      "reason": "Deferred",
+      "note": "The mode Legacy cannot be selected again after a change."
+    }
+  ],
   "description": "Configures the Data Loss Prevention settings in Purview.",
   "roles": {
     "read": [

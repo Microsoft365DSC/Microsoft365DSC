@@ -52,6 +52,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential                                           = $Credential
                     IsSingleInstance                                     = 'Yes'
                     SharingCapability                                    = 'ExternalUserAndGuestSharing'
+                    CoreSharingCapability                                = 'ExternalUserSharingOnly'
                     CoreLoopSharingCapability                            = 'ExternalUserAndGuestSharing'
                     ShowEveryoneClaim                                    = $false
                     ShowAllUsersClaim                                    = $false
@@ -168,6 +169,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
                 Should -Invoke -CommandName Write-Warning -Times 1 -Exactly -ParameterFilter { $Message -like '*CoreLoopSharingCapability*' }
                 Should -Invoke -CommandName Set-PnPTenant -Times 1 -Exactly -ParameterFilter { $PesterBoundParameters.ContainsKey('EnableGuestSignInAcceleration') }
+                Should -Invoke -CommandName Set-PnPTenant -Times 1 -Exactly -ParameterFilter {
+                    $CoreSharingCapability -eq 'ExternalUserSharingOnly' -and -not $PesterBoundParameters.ContainsKey('SharingCapability')
+                }
             }
         }
 

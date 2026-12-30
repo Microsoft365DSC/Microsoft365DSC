@@ -30,6 +30,7 @@ Configuration Example
             AllowGuestUserShareToUsersNotInSiteCollection              = $false
             AllowSharingOutsideRestrictedAccessControlGroups           = $true
             SharingCapability                                          = "ExternalUserSharingOnly"
+            CoreSharingCapability                                      = "ExistingExternalUserSharingOnly"
             MySiteSharingCapability                                    = "ExistingExternalUserSharingOnly"
             CoreDefaultShareLinkScope                                  = "SpecificPeople"
             CoreDefaultShareLinkRole                                   = "View"

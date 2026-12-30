@@ -83,9 +83,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Update-MgBetaAdminReportSetting -MockWith {
             }
 
+            Mock -CommandName Get-M365DSCGroupIdByDisplayName -MockWith {
+                return '12345-12345-12345-12345-12345'
+            }
+
             Mock -CommandName Invoke-RestMethod -MockWith {
                 return @{
-                    allowCalendarSharing = $false
+                    allowCalendarSharing             = $false
+                    allowRosterCreation              = $true
+                    allowTeamsChannelContainerAccess = $true
+                    plannerCopilotAllowedGroupId     = '00000000-0000-0000-0000-000000000000'
                 }
             }
         }
@@ -105,6 +112,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     VivaInsightsOutlookAddInAndInlineSuggestions = $true
                     VivaInsightsScheduleSendSuggestions          = $true
                     PlannerAllowCalendarSharing                = $False
+                    PlannerAllowRosterCreation                 = $True
+                    PlannerCopilotAllowedGroup                 = ''
                     Credential                                 = $Credential
                 }
 
@@ -148,6 +157,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     InstallationOptionsUpdateChannel             = 'monthlyEnterprise'
                     M365WebEnableUsersToOpenFilesFrom3PStorage   = $True
                     PlannerAllowCalendarSharing                  = $true
+                    PlannerAllowRosterCreation                   = $false
+                    PlannerAllowTeamsChannelContainerAccess      = $true
+                    PlannerCopilotAllowedGroup                   = 'TestGroup'
                     VivaInsightsWebExperience                    = $true
                     VivaInsightsDigestEmail                      = $true
                     VivaInsightsOutlookAddInAndInlineSuggestions = $true
@@ -191,7 +203,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $Method -eq 'PATCH' -and $Uri -like '*installationOptions*'
                 }
                 Should -Invoke -CommandName Invoke-RestMethod -Exactly 1 -ParameterFilter {
-                    $Method -eq 'PATCH' -and $Body -like '*allowCalendarSharing*' -and $Body -notlike '*allowPlannerCopilot*'
+                    $Method -eq 'PATCH' -and $Body -like '*"allowCalendarSharing": true*' -and $Body -like '*"allowRosterCreation": false*' -and
+                    $Body -like '*"plannerCopilotAllowedGroupId": "12345-12345-12345-12345-12345"*' -and
+                    $Body -notlike '*allowPlannerCopilot*' -and $Body -notlike '*allowTeamsChannelContainerAccess*'
                 }
             }
         }

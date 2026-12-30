@@ -2184,6 +2184,17 @@
       }
     ]
   },
+  "Get-MgBetaNetworkAccessSettingCustomBlockPage": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/settings/customBlockPage",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaNetworkAccessThreatIntelligencePolicy": {
     "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
     "ApiVersion": "beta",
@@ -2264,6 +2275,17 @@
       }
     ]
   },
+  "Get-MgBetaOrganizationSettingContactInsight": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/organization/{organization-id}/settings/contactInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaOrganizationSettingItemInsight": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -2271,6 +2293,17 @@
       {
         "Method": "GET",
         "URI": "/organization/{organization-id}/settings/itemInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaOrganizationSettingMicrosoftApplicationDataAccess": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/organization/{organization-id}/settings/microsoftApplicationDataAccess",
         "ApiVersion": "beta"
       }
     ]
@@ -7400,6 +7433,17 @@
       }
     ]
   },
+  "Update-MgBetaNetworkAccessSettingCustomBlockPage": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/settings/customBlockPage",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Update-MgBetaNetworkAccessThreatIntelligencePolicy": {
     "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
     "ApiVersion": "beta",
@@ -7444,6 +7488,17 @@
       }
     ]
   },
+  "Update-MgBetaOrganizationSettingContactInsight": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/organization/{organization-id}/settings/contactInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Update-MgBetaOrganizationSettingItemInsight": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -7451,6 +7506,17 @@
       {
         "Method": "PATCH",
         "URI": "/organization/{organization-id}/settings/itemInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaOrganizationSettingMicrosoftApplicationDataAccess": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/organization/{organization-id}/settings/microsoftApplicationDataAccess",
         "ApiVersion": "beta"
       }
     ]

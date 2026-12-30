@@ -58,6 +58,9 @@
           },
           {
             "name": "OrgSettings-DynamicsVoice.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
@@ -81,6 +84,9 @@
           },
           {
             "name": "OrgSettings-AppsAndServices.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       },
@@ -109,6 +115,9 @@
           },
           {
             "name": "Tasks.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ],
         "update": [
@@ -135,6 +144,9 @@
           },
           {
             "name": "Tasks.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
           }
         ]
       }

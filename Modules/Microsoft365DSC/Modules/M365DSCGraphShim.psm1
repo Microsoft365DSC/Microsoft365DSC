@@ -14015,6 +14015,54 @@ function Get-MgBetaNetworkAccessSettingCrossTenantAccess
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/settings/crossTenantAccess" -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaNetworkAccessSettingCustomBlockPage
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/settings/customBlockPage" -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaNetworkAccessThreatIntelligencePolicy
 {
     [CmdletBinding()]
@@ -14500,6 +14548,63 @@ function Get-MgBetaOrganizationCertificateBasedAuthConfiguration
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/organization/$($OrganizationId)/certificateBasedAuthConfiguration" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaOrganizationSettingContactInsight
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/organization/$($OrganizationId)/settings/contactInsights" -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaOrganizationSettingItemInsight
 {
     [CmdletBinding()]
@@ -14555,6 +14660,63 @@ function Get-MgBetaOrganizationSettingItemInsight
 
     if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/organization/$($OrganizationId)/settings/itemInsights" -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaOrganizationSettingMicrosoftApplicationDataAccess
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/organization/$($OrganizationId)/settings/microsoftApplicationDataAccess" -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgBetaOrganizationSettingPersonInsight
@@ -15460,6 +15622,54 @@ function Get-MgBetaPolicyAppManagementPolicy
     if ($PSBoundParameters.ContainsKey('AppManagementPolicyId') -and [System.String]::IsNullOrEmpty($AppManagementPolicyId)) { Write-Error -Message "Cannot bind argument to parameter 'AppManagementPolicyId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     $singleItemUri = if ($PSBoundParameters.ContainsKey('AppManagementPolicyId') -and -not [System.String]::IsNullOrEmpty($AppManagementPolicyId)) { "/beta/policies/appManagementPolicies/$($AppManagementPolicyId)" } else { $null }
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/policies/appManagementPolicies" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaPolicyAuthenticationFeatureTogglePolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/policies/authenticationFeatureTogglePolicy" -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgBetaPolicyAuthenticationFlowPolicy
@@ -54820,6 +55030,66 @@ function Update-MgBetaNetworkAccessSettingCrossTenantAccess
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/settings/crossTenantAccess" -Method 'PATCH' -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaNetworkAccessSettingCustomBlockPage
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $Configuration,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $State,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/settings/customBlockPage" -Method 'PATCH' -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaNetworkAccessThreatIntelligencePolicy
 {
     [CmdletBinding()]
@@ -55266,6 +55536,75 @@ function Update-MgBetaOrganization
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/organization/$($OrganizationId)" -Method 'PATCH' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaOrganizationSettingContactInsight
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $DisabledForGroup,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabledInOrganization,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/organization/$($OrganizationId)/settings/contactInsights" -Method 'PATCH' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaOrganizationSettingItemInsight
 {
     [CmdletBinding()]
@@ -55333,6 +55672,75 @@ function Update-MgBetaOrganizationSettingItemInsight
 
     if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/organization/$($OrganizationId)/settings/itemInsights" -Method 'PATCH' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaOrganizationSettingMicrosoftApplicationDataAccess
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $OrganizationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $DisabledForGroup,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsEnabledForAllMicrosoftApplications,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('OrganizationId') -and [System.String]::IsNullOrEmpty($OrganizationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'OrganizationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/organization/$($OrganizationId)/settings/microsoftApplicationDataAccess" -Method 'PATCH' -ExtraExcludeParams @('OrganizationId') -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgBetaOrganizationSettingPersonInsight
@@ -55737,6 +56145,62 @@ function Update-MgBetaPolicyAppManagementPolicy
 
     if ($PSBoundParameters.ContainsKey('AppManagementPolicyId') -and [System.String]::IsNullOrEmpty($AppManagementPolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AppManagementPolicyId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/policies/appManagementPolicies/$($AppManagementPolicyId)" -Method 'PATCH' -ExtraExcludeParams @('AppManagementPolicyId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaPolicyAuthenticationFeatureTogglePolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $KerberosChannelBinding,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/policies/authenticationFeatureTogglePolicy" -Method 'PATCH' -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgBetaPolicyAuthenticationFlowPolicy
@@ -60579,12 +61043,15 @@ Export-ModuleMember -Function @(
     'Get-MgBetaNetworkAccessForwardingProfilePolicy',
     'Get-MgBetaNetworkAccessSettingConditionalAccess',
     'Get-MgBetaNetworkAccessSettingCrossTenantAccess',
+    'Get-MgBetaNetworkAccessSettingCustomBlockPage',
     'Get-MgBetaNetworkAccessThreatIntelligencePolicy',
     'Get-MgBetaNetworkAccessThreatIntelligencePolicyRule',
     'Get-MgBetaOnPremisePublishingProfileConnectorGroup',
     'Get-MgBetaOrganization',
     'Get-MgBetaOrganizationCertificateBasedAuthConfiguration',
+    'Get-MgBetaOrganizationSettingContactInsight',
     'Get-MgBetaOrganizationSettingItemInsight',
+    'Get-MgBetaOrganizationSettingMicrosoftApplicationDataAccess',
     'Get-MgBetaOrganizationSettingPersonInsight',
     'Get-MgBetaPlaceAsBuilding',
     'Get-MgBetaPlaceAsDesk',
@@ -60596,6 +61063,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaPolicyActivityBasedTimeoutPolicy',
     'Get-MgBetaPolicyAdminConsentRequestPolicy',
     'Get-MgBetaPolicyAppManagementPolicy',
+    'Get-MgBetaPolicyAuthenticationFeatureTogglePolicy',
     'Get-MgBetaPolicyAuthenticationFlowPolicy',
     'Get-MgBetaPolicyAuthenticationMethodPolicy',
     'Get-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration',
@@ -60930,6 +61398,8 @@ Export-ModuleMember -Function @(
     'Remove-MgGroupMemberDirectoryObjectByRef',
     'Remove-MgGroupOwnerDirectoryObjectByRef',
     'Remove-MgOrganizationBrandingLocalization',
+    'Remove-MgPlannerBucket',
+    'Remove-MgPlannerPlan',
     'Remove-MgPlannerTask',
     'Remove-MgUser',
     'Restore-MgBetaDirectoryDeletedItem',
@@ -61024,16 +61494,20 @@ Export-ModuleMember -Function @(
     'Update-MgBetaNetworkAccessForwardingProfilePolicy',
     'Update-MgBetaNetworkAccessSettingConditionalAccess',
     'Update-MgBetaNetworkAccessSettingCrossTenantAccess',
+    'Update-MgBetaNetworkAccessSettingCustomBlockPage',
     'Update-MgBetaNetworkAccessThreatIntelligencePolicy',
     'Update-MgBetaNetworkAccessThreatIntelligencePolicyRule',
     'Update-MgBetaOnPremisePublishingProfileConnectorGroup',
     'Update-MgBetaOrganization',
+    'Update-MgBetaOrganizationSettingContactInsight',
     'Update-MgBetaOrganizationSettingItemInsight',
+    'Update-MgBetaOrganizationSettingMicrosoftApplicationDataAccess',
     'Update-MgBetaOrganizationSettingPersonInsight',
     'Update-MgBetaPlace',
     'Update-MgBetaPolicyAccessReviewPolicy',
     'Update-MgBetaPolicyActivityBasedTimeoutPolicy',
     'Update-MgBetaPolicyAppManagementPolicy',
+    'Update-MgBetaPolicyAuthenticationFeatureTogglePolicy',
     'Update-MgBetaPolicyAuthenticationFlowPolicy',
     'Update-MgBetaPolicyAuthenticationMethodPolicy',
     'Update-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration',
@@ -61069,6 +61543,7 @@ Export-ModuleMember -Function @(
     'Update-MgDirectoryPublicKeyInfrastructureCertificateBasedAuthConfigurationCertificateAuthority',
     'Update-MgGroupLifecyclePolicy',
     'Update-MgOrganizationBrandingLocalization',
+    'Update-MgPlannerBucket',
     'Update-MgPlannerPlan',
     'Update-MgPlannerTask',
     'Update-MgPlannerTaskDetail',

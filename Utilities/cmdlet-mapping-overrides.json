@@ -129,6 +129,34 @@
       }
     ]
   },
+  "Get-MgBetaPolicyAuthenticationFeatureTogglePolicy": {
+    "Reason": "The Graph SDK has no cmdlet for the authentication feature toggle policy, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "Policy.Read.AuthFeatureToggle"
+    ],
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/policies/authenticationFeatureTogglePolicy",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "ExpandProperty", "Type": "System.String[]" },
+      { "Name": "Property", "Type": "System.String[]" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
   "Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef": {
     "Reason": "Find-MgGraphCommand reports /incompatibleAccessPackages/$ref, but the endpoint needs the id of the object in the path.",
     "Variants": [
@@ -173,6 +201,36 @@
       { "Name": "PolicyId", "Type": "System.String" },
       { "Name": "Value", "Type": "System.String" },
       { "Name": "ValueObject", "Type": "System.Object" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
+  "Update-MgBetaPolicyAuthenticationFeatureTogglePolicy": {
+    "Reason": "The Graph SDK has no cmdlet for the authentication feature toggle policy, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "Policy.ReadWrite.AuthFeatureToggle"
+    ],
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/policies/authenticationFeatureTogglePolicy",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "Id", "Type": "System.String" },
+      { "Name": "KerberosChannelBinding", "Type": "System.String" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
       { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
       { "Name": "Headers", "Type": "System.Collections.IDictionary" },
       { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },

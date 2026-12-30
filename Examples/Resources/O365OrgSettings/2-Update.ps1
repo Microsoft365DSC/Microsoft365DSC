@@ -28,6 +28,7 @@ Configuration Example
         {
             AdminCenterReportDisplayConcealedNames                = $true;
             AllowPlannerCopilot                                   = $true;
+            AllowPlannerMobilePushNotifications                   = $false;
             AppsAndServicesIsAppAndServicesTrialEnabled           = $false;
             AppsAndServicesIsOfficeStoreEnabled                   = $false;
             CortanaEnabled                                        = $false;
@@ -44,9 +45,15 @@ Configuration Example
             InstallationOptionsAppsForMac                         = @("isMicrosoft365AppsEnabled");
             InstallationOptionsAppsForWindows                     = @("isVisioEnabled", "isProjectEnabled", "isMicrosoft365AppsEnabled");
             InstallationOptionsUpdateChannel                      = "monthlyEnterprise";
+            IsPlannerAllowed                                      = $true;
             IsSingleInstance                                      = "Yes";
             M365WebEnableUsersToOpenFilesFrom3PStorage            = $false;
             PlannerAllowCalendarSharing                           = $false;
+            PlannerAllowRosterCreation                            = $false;
+            PlannerAllowTeamsChannelContainerAccess               = $false;
+            PlannerAllowTenantMoveWithDataLoss                    = $false;
+            PlannerAllowTenantMoveWithDataMigration               = $false;
+            PlannerCopilotAllowedGroup                            = "Executives";
             ToDoIsExternalJoinEnabled                             = $false;
             ToDoIsExternalShareEnabled                            = $false;
             ToDoIsPushNotificationEnabled                         = $true;

@@ -1,0 +1,71 @@
+{
+  "resourceName": "AADAuthenticationFeatureTogglePolicy",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "authenticationFeatureTogglePolicy",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaPolicyAuthenticationFeatureTogglePolicy",
+    "cmdletVerb": "Update",
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Id",
+      "reason": "ReadOnly",
+      "note": "Service-assigned. The resource keys on IsSingleInstance."
+    }
+  ],
+  "description": "Configures the tenant-wide policy for authentication feature settings, including Kerberos channel-binding enforcement, in Entra ID.",
+  "roles": {
+    "read": [],
+    "update": [
+      "Authentication Policy Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Policy.Read.AuthFeatureToggle"
+          }
+        ],
+        "update": [
+          {
+            "name": "Policy.ReadWrite.AuthFeatureToggle"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Policy.Read.AuthFeatureToggle"
+          }
+        ],
+        "update": [
+          {
+            "name": "Policy.ReadWrite.AuthFeatureToggle"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Identity.SignIns"
+  ],
+  "supportedEnvironments": [
+    "Global"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Identity.SignIns",
+      "cmdlets": [
+        "Get-MgBetaPolicyAuthenticationFeatureTogglePolicy",
+        "Update-MgBetaPolicyAuthenticationFeatureTogglePolicy"
+      ]
+    }
+  ]
+}

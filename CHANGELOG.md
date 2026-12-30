@@ -32,6 +32,8 @@
   * Fixed an issue where restoring a deleted application failed.
   * Fixed an issue where a new application could not be created when a behavior in
     `AuthenticationBehaviors` was set to `Null`.
+* AADAuthenticationFeatureTogglePolicy
+  * Initial release.
 * AADAuthenticationFlowPolicy
   * Fixed an issue where a failed update was reported as success.
 * AADAuthenticationMethodPolicy
@@ -106,6 +108,8 @@
 * AADNetworkAccessForwardingPolicy
   * Fixed an issue where rules of the Microsoft 365 forwarding policy were not updated.
   * Fixed an issue where a rule with a single port could not be created.
+* AADNetworkAccessSettingCustomBlockPage
+  * Initial release.
 * AADNetworkAccessThreatIntelligencePolicy
   * Initial release.
 * AADOrganizationalBranding
@@ -391,6 +395,10 @@
   * Changed the export to only include Microsoft 365 groups. Security groups and
     distribution groups are exported by `AADGroup`.
 * O365OrgSettings
+  * Added properties `AllowPlannerMobilePushNotifications`, `IsPlannerAllowed`,
+    `PlannerAllowRosterCreation`, `PlannerAllowTeamsChannelContainerAccess`,
+    `PlannerAllowTenantMoveWithDataLoss`, `PlannerAllowTenantMoveWithDataMigration` and
+    `PlannerCopilotAllowedGroup`.
   * Fixed an issue where `InstallationOptionsUpdateChannel` was only applied together with
     the apps for Windows or Mac.
   * Fixed an issue where setting only one of `PlannerAllowCalendarSharing` and
@@ -399,6 +407,12 @@
     enabled.
 * O365PeopleSettings
   * Initial release.
+* O365SearchAndIntelligenceConfigurations
+  * Added properties `ContactInsightsDisabledForGroup`,
+    `ContactInsightsIsEnabledInOrganization`,
+    `MicrosoftApplicationDataAccessDisabledForGroup` and
+    `MicrosoftApplicationDataAccessIsEnabledForAllMicrosoftApplications`.
+  * Fixed an issue where item and person insights that were not specified were updated.
 * PlacesBuilding
   * Initial release.
 * PlacesDesk
@@ -509,6 +523,8 @@
   * Fixed an issue where `Domains` or `Sites` could not be updated from or to an
     empty list.
 * SCPolicyConfig
+  * Added properties `ExtendTeamsDlpPoliciesToSharePointOneDrive`, `RuleErrorAction` and
+    `SenderAddressLocation`.
   * Fixed an issue where `DLPNetworkShareGroups` and `VPNSettings` were not applied.
   * Fixed an issue where `EvidenceStoreSettings` could not be applied together with
     `SiteGroups`.
@@ -576,6 +592,7 @@
     SharePoint admin center.
     FIXES [#2880](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/2880)
 * SPOSharingSettings
+  * Added property `CoreSharingCapability`.
   * Fixed an issue where all settings failed when `CoreLoopSharingCapability`,
     `OneDriveLoopSharingCapability` or `AllowGuestUserShareToUsersNotInSiteCollection`
     is not available in the tenant.

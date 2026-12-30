@@ -32,6 +32,11 @@ class SPOSharingSettings : M365DSCResourceBase
     [System.String] $SharingCapability
 
     [DscProperty()]
+    [System.ComponentModel.Description('Determines what level of sharing is available for SharePoint sites (not including OneDrive sites). The valid values are: ExternalUserAndGuestSharing (default) - External user sharing (share by email) and guest link sharing are both enabled. Disabled - External user sharing (share by email) and guest link sharing are both disabled. ExternalUserSharingOnly - External user sharing (share by email) is enabled, but guest link sharing is disabled. ExistingExternalUserSharingOnly - Only guests already in your organization''s directory.')]
+    [ValidateSet('ExistingExternalUserSharingOnly', 'ExternalUserAndGuestSharing', 'Disabled', 'ExternalUserSharingOnly')]
+    [System.String] $CoreSharingCapability
+
+    [DscProperty()]
     [System.ComponentModel.Description('Configures sharing capability for mysite (onedrive)')]
     [ValidateSet('ExistingExternalUserSharingOnly', 'ExternalUserAndGuestSharing', 'Disabled', 'ExternalUserSharingOnly')]
     [System.String] $MySiteSharingCapability
@@ -388,6 +393,7 @@ class SPOSharingSettings : M365DSCResourceBase
                 CoreOrganizationSharingLinkMaxExpirationInDays             = $SPOSharingSettings.CoreOrganizationSharingLinkMaxExpirationInDays
                 CoreOrganizationSharingLinkRecommendedExpirationInDays     = $SPOSharingSettings.CoreOrganizationSharingLinkRecommendedExpirationInDays
                 SharingCapability                                          = $SPOSharingSettings.SharingCapability
+                CoreSharingCapability                                      = $SPOSharingSettings.CoreSharingCapability
                 ShowEveryoneClaim                                          = $SPOSharingSettings.ShowEveryoneClaim
                 ShowAllUsersClaim                                          = $SPOSharingSettings.ShowAllUsersClaim
                 ShowEveryoneExceptExternalUsersClaim                       = $SPOSharingSettings.ShowEveryoneExceptExternalUsersClaim
@@ -549,9 +555,11 @@ class SPOSharingSettings : M365DSCResourceBase
             $CurrentParameters['RequireAnonymousLinksExpireInDays'] = 0
         }
 
+        # SharingCapability also changes CoreSharingCapability, which needs its own call afterwards
         $dependentParameters = @(
             'AllowGuestUserShareToUsersNotInSiteCollection'
             'CoreLoopSharingCapability'
+            'CoreSharingCapability'
             'EnableGuestSignInAcceleration'
             'OneDriveLoopSharingCapability'
         )

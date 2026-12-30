@@ -89,6 +89,34 @@ class O365OrgSettings : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $AllowPlannerCopilot
 
     [DscProperty()]
+    [System.ComponentModel.Description('Display name of the security group whose members have access to Planner Agent when AllowPlannerCopilot is enabled. An empty value gives access to all users.')]
+    [System.String] $PlannerCopilotAllowedGroup
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allows configuring if Microsoft Planner is enabled on the tenant.')]
+    [System.Nullable[System.Boolean]] $IsPlannerAllowed
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allows configuring whether the direct push notifications are enabled where contents of the push notification are being sent directly through Apple''s or Google''s services to get to the iOS or Android client.')]
+    [System.Nullable[System.Boolean]] $AllowPlannerMobilePushNotifications
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allows configuring whether the creation of Roster containers (Planner plans without Microsoft 365 Groups) is allowed.')]
+    [System.Nullable[System.Boolean]] $PlannerAllowRosterCreation
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether the Planner tab in shared and private channels is enabled.')]
+    [System.Nullable[System.Boolean]] $PlannerAllowTeamsChannelContainerAccess
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allows configuring whether a tenant move into a new region is currently authorized.')]
+    [System.Nullable[System.Boolean]] $PlannerAllowTenantMoveWithDataLoss
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Allows configuring whether a tenant move with data migration is authorized.')]
+    [System.Nullable[System.Boolean]] $PlannerAllowTenantMoveWithDataMigration
+
+    [DscProperty()]
     [System.ComponentModel.Description('To Do - Allow external users to join.')]
     [System.Nullable[System.Boolean]] $ToDoIsExternalJoinEnabled
 
@@ -206,17 +234,27 @@ class O365OrgSettings : M365DSCResourceBase
                 }
             }
 
-            # Planner iCal settings
-            if ($this.GetBoundParameters().ContainsKey('PlannerAllowCalendarSharing') -or `
-                    $this.GetBoundParameters().ContainsKey('AllowPlannerCopilot') -or `
-                    $this.ExportedInstance)
+            # Planner settings
+            $plannerSettingNames = $this.GetPlannerSettingNames()
+            if ($this.ExportedInstance -or ($this.GetBoundParameters().Keys | Where-Object -FilterScript { $_ -in $plannerSettingNames.Keys }))
             {
                 $PlannerSettings = Invoke-M365DSCCommand -ScriptBlock { $this.GetPlannerConfig() } -RetryOnNotFoundError
                 if ($null -ne $PlannerSettings)
                 {
-                    $results += @{
-                        PlannerAllowCalendarSharing = $PlannerSettings.allowCalendarSharing
-                        AllowPlannerCopilot         = $PlannerSettings.allowPlannerCopilot
+                    foreach ($propertyName in $plannerSettingNames.Keys)
+                    {
+                        $results.Add($propertyName, $PlannerSettings.($plannerSettingNames[$propertyName]))
+                    }
+
+                    $results.Remove('PlannerCopilotAllowedGroup')
+                    if ($this.GetBoundParameters().ContainsKey('PlannerCopilotAllowedGroup') -or $this.ExportedInstance)
+                    {
+                        $groupName = ''
+                        if ($PlannerSettings.plannerCopilotAllowedGroupId -notin @($null, [System.Guid]::Empty.ToString()))
+                        {
+                            $groupName = Get-M365DSCGroupDisplayNameById -GroupId $PlannerSettings.plannerCopilotAllowedGroupId
+                        }
+                        $results.Add('PlannerCopilotAllowedGroup', $groupName)
                     }
                 }
             }
@@ -400,14 +438,35 @@ class O365OrgSettings : M365DSCResourceBase
                 -BodyParameter @{ accountEnabled = $this.M365WebEnableUsersToOpenFilesFrom3PStorage }
             } -RetryOnNotFoundError
         }
-        if (($this.GetBoundParameters().ContainsKey('PlannerAllowCalendarSharing') -and `
-                ($this.PlannerAllowCalendarSharing -ne $currentValues.PlannerAllowCalendarSharing)) -or `
-            ($this.GetBoundParameters().ContainsKey('AllowPlannerCopilot') -and `
-                ($this.AllowPlannerCopilot -ne $currentValues.AllowPlannerCopilot)))
+
+        $plannerSettingNames = $this.GetPlannerSettingNames()
+        $plannerSettingsToUpdate = @{}
+        foreach ($propertyName in $plannerSettingNames.Keys)
         {
-            Write-Verbose -Message "Updating the Planner Allow Calendar Sharing setting to {$($this.PlannerAllowCalendarSharing)}"
+            if ($this.GetBoundParameters().ContainsKey($propertyName) -and $this.$propertyName -ne $currentValues.$propertyName)
+            {
+                $plannerSettingsToUpdate.Add($plannerSettingNames[$propertyName], $this.$propertyName)
+            }
+        }
+
+        if ($plannerSettingsToUpdate.ContainsKey('plannerCopilotAllowedGroupId'))
+        {
+            $plannerCopilotAllowedGroupId = [System.Guid]::Empty.ToString()
+            if (-not [System.String]::IsNullOrEmpty($this.PlannerCopilotAllowedGroup))
+            {
+                $plannerCopilotAllowedGroupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.PlannerCopilotAllowedGroup
+                if ($null -eq $plannerCopilotAllowedGroupId)
+                {
+                    throw "Could not resolve the group {$($this.PlannerCopilotAllowedGroup)} in PlannerCopilotAllowedGroup."
+                }
+            }
+            $plannerSettingsToUpdate.plannerCopilotAllowedGroupId = $plannerCopilotAllowedGroupId
+        }
+
+        if ($plannerSettingsToUpdate.Count -gt 0)
+        {
             Invoke-M365DSCCommand -ScriptBlock {
-                $this.SetPlannerConfig($this.PlannerAllowCalendarSharing, $this.AllowPlannerCopilot)
+                $this.SetPlannerConfig($plannerSettingsToUpdate)
             } -RetryOnNotFoundError
         }
 
@@ -620,30 +679,32 @@ class O365OrgSettings : M365DSCResourceBase
         }
     }
 
-    hidden [Void] SetPlannerConfig([System.Nullable[System.Boolean]] $AllowCalendarSharing, [System.Nullable[System.Boolean]] $AllowPlannerCopilot)
+    # Returns the name of the Planner setting for each property.
+    hidden [System.Collections.Hashtable] GetPlannerSettingNames()
     {
-        $flags = @{}
+        return @{
+            AllowPlannerCopilot                     = 'allowPlannerCopilot'
+            AllowPlannerMobilePushNotifications     = 'allowPlannerMobilePushNotifications'
+            IsPlannerAllowed                        = 'isPlannerAllowed'
+            PlannerAllowCalendarSharing             = 'allowCalendarSharing'
+            PlannerAllowRosterCreation              = 'allowRosterCreation'
+            PlannerAllowTeamsChannelContainerAccess = 'allowTeamsChannelContainerAccess'
+            PlannerAllowTenantMoveWithDataLoss      = 'allowTenantMoveWithDataLoss'
+            PlannerAllowTenantMoveWithDataMigration = 'allowTenantMoveWithDataMigration'
+            PlannerCopilotAllowedGroup              = 'plannerCopilotAllowedGroupId'
+        }
+    }
 
-        if ($null -ne $AllowCalendarSharing)
-        {
-            $flags.Add('allowCalendarSharing', $AllowCalendarSharing)
-        }
-        if ($null -ne $AllowPlannerCopilot)
-        {
-            $flags.Add('allowPlannerCopilot', $AllowPlannerCopilot)
-        }
-
-        if ($flags.Keys.Count -gt 0)
-        {
-            $requestBody = $flags | ConvertTo-Json
-            Write-Verbose -Message "Updating Planner settings with values:`r`n$($requestBody)"
-            $Uri = (Get-MSCloudLoginConnectionProfile -Workload Tasks).HostUrl + '/taskAPI/tenantAdminSettings/Settings'
-            $results = Invoke-RestMethod -ContentType 'application/json;odata.metadata=full' `
-                -Headers @{'Accept' = 'application/json'; 'Authorization' = (Get-MSCloudLoginConnectionProfile -Workload Tasks).AccessToken; 'Accept-Charset' = 'UTF-8'; 'OData-Version' = '4.0;NetFx'; 'OData-MaxVersion' = '4.0;NetFx' } `
-                -Method PATCH `
-                -Body $requestBody `
-                -Uri $Uri
-        }
+    hidden [Void] SetPlannerConfig([System.Collections.Hashtable] $Settings)
+    {
+        $requestBody = $Settings | ConvertTo-Json
+        Write-Verbose -Message "Updating Planner settings with values:`r`n$($requestBody)"
+        $Uri = (Get-MSCloudLoginConnectionProfile -Workload Tasks).HostUrl + '/taskAPI/tenantAdminSettings/Settings'
+        $results = Invoke-RestMethod -ContentType 'application/json;odata.metadata=full' `
+            -Headers @{'Accept' = 'application/json'; 'Authorization' = (Get-MSCloudLoginConnectionProfile -Workload Tasks).AccessToken; 'Accept-Charset' = 'UTF-8'; 'OData-Version' = '4.0;NetFx'; 'OData-MaxVersion' = '4.0;NetFx' } `
+            -Method PATCH `
+            -Body $requestBody `
+            -Uri $Uri
     }
 
     hidden [Void] UpdateOrgSettingsAdminCenterReport([System.Boolean] $DisplayConcealedNames)

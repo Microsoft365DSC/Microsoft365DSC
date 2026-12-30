@@ -26,14 +26,18 @@ Configuration Example
     {
         O365SearchAndIntelligenceConfigurations 'O365SearchAndIntelligenceConfigurations-Example'
         {
-            IsSingleInstance                       = "Yes";
-            ItemInsightsIsEnabledInOrganization    = $False;
-            MeetingInsightsIsEnabledInOrganization = $True;
-            ItemInsightsDisabledForGroup           = "Executives"
-            PersonInsightsIsEnabledInOrganization  = $True;
-            ApplicationId                          = $ApplicationId;
-            TenantId                               = $TenantId;
-            CertificateThumbprint                  = $CertificateThumbprint;
+            IsSingleInstance                                                   = "Yes";
+            ItemInsightsIsEnabledInOrganization                                = $False;
+            MeetingInsightsIsEnabledInOrganization                             = $True;
+            ItemInsightsDisabledForGroup                                       = "Executives"
+            PersonInsightsIsEnabledInOrganization                              = $True;
+            ContactInsightsIsEnabledInOrganization                             = $False;
+            ContactInsightsDisabledForGroup                                    = "Executives";
+            MicrosoftApplicationDataAccessIsEnabledForAllMicrosoftApplications = $True;
+            MicrosoftApplicationDataAccessDisabledForGroup                     = "Executives";
+            ApplicationId                                                      = $ApplicationId;
+            TenantId                                                           = $TenantId;
+            CertificateThumbprint                                              = $CertificateThumbprint;
         }
     }
 }
