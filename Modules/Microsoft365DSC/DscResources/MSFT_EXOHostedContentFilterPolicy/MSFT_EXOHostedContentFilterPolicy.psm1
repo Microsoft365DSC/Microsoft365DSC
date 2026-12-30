@@ -402,7 +402,6 @@ class EXOHostedContentFilterPolicy : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        Write-Verbose -Message (Get-HostedContentFilterPolicy | Out-String)
         $HostedContentFilterPolicy = Get-HostedContentFilterPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
         $HostedContentFilterPolicyParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 

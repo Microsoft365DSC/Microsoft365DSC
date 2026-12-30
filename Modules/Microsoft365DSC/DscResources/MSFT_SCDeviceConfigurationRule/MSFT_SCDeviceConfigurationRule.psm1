@@ -277,8 +277,7 @@ class SCDeviceConfigurationRule : M365DSCResourceBase
             $nullResult = $this.GetBoundParameters()
             $nullResult.Ensure = 'Absent'
 
-            $policyObj = Get-DeviceConfigurationPolicy -ErrorAction SilentlyContinue
-            $policyObj = $policyObj | Where-Object -Property Name -EQ $policyName
+            $policyObj = Invoke-M365DSCCommand -ScriptBlock { Get-DeviceConfigurationPolicy -Identity $policyName -ErrorAction Stop } -SuppressNotFoundError
             if ($null -ne $policyObj)
             {
                 Write-Verbose -Message "Found policy object {$policyName}"

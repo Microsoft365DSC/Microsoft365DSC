@@ -158,7 +158,6 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        $NamedLocation = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -170,19 +169,6 @@ class AADNamedLocationPolicy : M365DSCResourceBase
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
-
-        if ($this.Id)
-        {
-            $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -NamedLocationId $this.Id -ErrorAction SilentlyContinue
-        }
-        if ($null -eq $NamedLocation)
-        {
-            $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -All -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
-            if ($NamedLocation.Length -gt 1)
-            {
-                throw "More than one instance of a Named Location Policy with name {$($this.DisplayName)} was found. Please provide the ID parameter."
-            }
-        }
 
         $currentAADNamedLocation = $this.Get().ToHashtable()
 

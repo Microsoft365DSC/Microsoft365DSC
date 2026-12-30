@@ -280,7 +280,7 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $policyObj = Get-DeviceConditionalAccessPolicy | Where-Object -Property Name -EQ $policyName
+                $policyObj = Invoke-M365DSCCommand -ScriptBlock { Get-DeviceConditionalAccessPolicy -Identity $policyName -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -ne $policyObj)
                 {
                     Write-Verbose -Message "Found policy object {$policyName}"
@@ -295,7 +295,7 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
             else
             {
                 $instance = $this.ExportedInstance
-                $policyObj = Get-DeviceConditionalAccessPolicy | Where-Object -Property Name -EQ $policyName
+                $policyObj = Invoke-M365DSCCommand -ScriptBlock { Get-DeviceConditionalAccessPolicy -Identity $policyName -ErrorAction Stop } -SuppressNotFoundError
             }
 
             $groupNames = @()
