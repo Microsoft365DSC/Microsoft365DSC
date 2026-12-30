@@ -251,7 +251,8 @@ class IntuneEpmElevationRulesPolicyWindows10 : M365DSCIntuneResourceBase
             # Resolve certificate policy display name back to id
             if (-not [System.String]::IsNullOrEmpty($rule.CertificatePayloadWithReusableSetting))
             {
-                $certificatePolicy = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/reusablePolicySettings?`$filter=displayName eq '$($rule.CertificatePayloadWithReusableSetting -replace "'", "''")'").value
+                $certificateFilter = [System.Uri]::EscapeDataString("displayName eq '$($rule.CertificatePayloadWithReusableSetting -replace "'", "''")'")
+                $certificatePolicy = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/reusablePolicySettings?`$filter=$certificateFilter").value
                 if ($null -eq $certificatePolicy -or $certificatePolicy.Count -eq 0)
                 {
                     throw "Could not find a certificate policy with display name '$($rule.CertificatePayloadWithReusableSetting)'. Please create the certificate policy first and use its display name in the ElevationRuleName.CertificatePayloadWithReusableSetting property."

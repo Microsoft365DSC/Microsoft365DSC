@@ -117,7 +117,8 @@ class IntuneDeviceControlPolicySetting : M365DSCIntuneResourceBase
 
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
-                        $getValue = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/reusablePolicySettings?`$filter=DisplayName eq '$($this.DisplayName -replace "'", "''")' and settingDefinitionId eq 'device_vendor_msft_defender_configuration_devicecontrol_policygroups_{groupid}_groupdata'&select=$($this.ResourceCache['PropertiesToRetrieve'] -join ',')" `
+                        $settingFilter = [System.Uri]::EscapeDataString("DisplayName eq '$($this.DisplayName -replace "'", "''")' and settingDefinitionId eq 'device_vendor_msft_defender_configuration_devicecontrol_policygroups_{groupid}_groupdata'")
+                        $getValue = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/reusablePolicySettings?`$filter=$settingFilter&select=$($this.ResourceCache['PropertiesToRetrieve'] -join ',')" `
                             -Method GET `
                             -ErrorAction SilentlyContinue).value
                         if ($getValue -is [array] -and $getValue.Count -eq 0)

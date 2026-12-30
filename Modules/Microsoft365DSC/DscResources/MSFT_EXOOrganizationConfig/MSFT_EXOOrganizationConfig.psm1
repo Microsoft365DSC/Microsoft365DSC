@@ -761,12 +761,12 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 $results.Remove('EwsApplicationAccessPolicy')
             }
 
-            if ($null -eq $this.EwsAllowList)
+            if ($null -eq $this.EwsAllowList -and $ConfigSettings.EwsAllowList.Count -eq 0)
             {
                 $results.Remove('EwsAllowList')
             }
 
-            if ($null -eq $this.EwsBlockList)
+            if ($null -eq $this.EwsBlockList -and $ConfigSettings.EwsBlockList.Count -eq 0)
             {
                 $results.Remove('EwsBlockList')
             }

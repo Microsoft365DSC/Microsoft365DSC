@@ -337,7 +337,8 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCIntuneResourceBase
             $scriptName = $boundParameters.DeviceCompliancePolicyScript.DisplayName
             $scriptRulesContent = $boundParameters.DeviceCompliancePolicyScript.RulesContent
 
-            [array]$complianceScript = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/deviceComplianceScripts?`$filter=DisplayName eq '$($scriptName -replace "'", "''")' and platform eq 'macOS'" -Method GET).value
+            $scriptFilter = [System.Uri]::EscapeDataString("DisplayName eq '$($scriptName -replace "'", "''")' and platform eq 'macOS'")
+            [array]$complianceScript = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/deviceComplianceScripts?`$filter=$scriptFilter" -Method GET).value
             if ($complianceScript.Count -eq 0)
             {
                 throw "The referenced Intune Device Compliance Script with DisplayName {$scriptName} was not found"

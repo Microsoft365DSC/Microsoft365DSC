@@ -92,7 +92,8 @@ class DefenderRoleDefinition : M365DSCResourceBase
                 if ($null -eq $definition -or $definition.Length -eq 0)
                 {
                     Write-Verbose -Message "Could not find the Defender Role Definition with Id {$($this.Id)}"
-                    $uri = "/beta/roleManagement/defender/roleDefinitions/?`$filter=displayName eq '$($this.DisplayName -replace "'", "''")'"
+                    $roleFilter = [System.Uri]::EscapeDataString("displayName eq '$($this.DisplayName -replace "'", "''")'")
+                    $uri = "/beta/roleManagement/defender/roleDefinitions/?`$filter=$roleFilter"
                     $response = Invoke-M365DSCGraphRequest -Method GET -Uri $uri -ErrorAction SilentlyContinue
                     [Array]$definition = $response.value
                 }

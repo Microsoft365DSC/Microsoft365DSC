@@ -188,7 +188,7 @@ class EXOAuthenticationPolicyAssignment : M365DSCResourceBase
             foreach ($AuthenticationPolicy in $AllAuthenticationPolicies)
             {
                 Write-M365DSCHost -Message "    |---[$i/$($AllAuthenticationPolicies.Count)] $($AuthenticationPolicy.Identity)" -DeferWrite
-                $assignedUsers = Get-User -Filter "AuthenticationPolicy -eq '$($AuthenticationPolicy.DistinguishedName)'" -ResultSize unlimited
+                $assignedUsers = Get-User -Filter "AuthenticationPolicy -eq '$($AuthenticationPolicy.DistinguishedName -replace "'", "''")'" -ResultSize unlimited
 
                 foreach ($user in $assignedUsers)
                 {
