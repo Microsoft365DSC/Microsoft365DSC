@@ -415,6 +415,8 @@ The best option when using Microsoft365DSC with SharePoint and OneDrive is to us
 
 ![API Permissions](../../Images/APIPermissions.png 'SharePoint Permissions')
 
+> **Note**: If the SharePoint domain of the tenant was renamed, also grant the application permission `Sites.Read.All` of Microsoft Graph. Microsoft365DSC uses it to read the current SharePoint domain. Without this permission, the domain is taken from the `TenantId`.
+
 ### Configure AzureAD app for Microsoft365DSC
 
 The SharePoint PNP team created a cmdlet that simplifies the setup of AzureAD App called [Register-PnPAzureADApp](https://pnp.github.io/powershell/cmdlets/Register-PnPAzureADApp). The following script can be used to create the AzureAD app permissions needed for Microsoft365DSC
