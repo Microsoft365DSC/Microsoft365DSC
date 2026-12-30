@@ -45,6 +45,12 @@ BeforeAll {
         param ($Filter, $ResultSize)
     }
 
+    function global:Get-RoleGroup
+    {
+        [CmdletBinding()]
+        param ($ResultSize)
+    }
+
     $Script:Cache = [Microsoft365DSC.Cache.ExportCollectionCache]
 }
 
@@ -238,6 +244,52 @@ Describe 'M365DSCExportCollectionCache' {
             $users.Count | Should -Be 1
             [Microsoft365DSC.Cache.ExportCollectionCache]::ShouldPopulate('exoMailboxes') | Should -BeTrue
             [Microsoft365DSC.Cache.ExportCollectionCache]::ShouldPopulate('exoUsers') | Should -BeTrue
+        }
+    }
+
+    Context 'Update-M365DSCRelayCollectionCache' {
+        BeforeAll {
+            $Script:RelayParameters = @{ TenantId = 'contoso.onmicrosoft.com' }
+        }
+
+        BeforeEach {
+            Mock -ModuleName M365DSCExportUtil -CommandName Get-RoleGroup -MockWith {
+                return @(@{ Name = 'RoleGroup1' }, @{ Name = 'RoleGroup2' })
+            }
+            Update-M365DSCRelayCollectionCache -MethodName 'Set' -Parameters $Script:RelayParameters
+        }
+
+        AfterAll {
+            Update-M365DSCRelayCollectionCache -MethodName 'Set' -Parameters $Script:RelayParameters
+        }
+
+        It 'reads the role groups once for Get and Test calls with the same connection' {
+            foreach ($methodName in @('Test', 'Get', 'Test'))
+            {
+                Update-M365DSCRelayCollectionCache -MethodName $methodName -Parameters $Script:RelayParameters
+                $roleGroups = Get-M365DSCExportCachedCollection -Collection 'purviewRoleGroups'
+                $roleGroups.Count | Should -Be 2
+            }
+            Should -Invoke -ModuleName M365DSCExportUtil -CommandName Get-RoleGroup -Times 1 -Exactly
+        }
+
+        It 'reads the role groups again after <Reason>' -ForEach @(
+            @{ Reason = 'a Set call'; MethodName = 'Set'; TenantId = 'contoso.onmicrosoft.com'; IsExpired = $false }
+            @{ Reason = 'a change of the tenant'; MethodName = 'Test'; TenantId = 'fabrikam.onmicrosoft.com'; IsExpired = $false }
+            @{ Reason = 'one minute'; MethodName = 'Test'; TenantId = 'contoso.onmicrosoft.com'; IsExpired = $true }
+        ) {
+            Update-M365DSCRelayCollectionCache -MethodName 'Test' -Parameters $Script:RelayParameters
+            $null = Get-M365DSCExportCachedCollection -Collection 'purviewRoleGroups'
+            if ($IsExpired)
+            {
+                InModuleScope -ModuleName M365DSCPowerShellCore -ScriptBlock {
+                    $script:RelayCollectionCacheExpiry = $script:RelayCollectionCacheExpiry.AddMinutes(-1)
+                }
+            }
+
+            Update-M365DSCRelayCollectionCache -MethodName $MethodName -Parameters @{ TenantId = $TenantId }
+            $null = Get-M365DSCExportCachedCollection -Collection 'purviewRoleGroups'
+            Should -Invoke -ModuleName M365DSCExportUtil -CommandName Get-RoleGroup -Times 2 -Exactly
         }
     }
 

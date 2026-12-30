@@ -509,6 +509,10 @@
   * Fixed an issue where a Teams policy without `Enabled` or `RestrictiveRetention`
     failed with a conversion error.
   * Updated the descriptions of `TeamsChannelLocation` and `TeamsChatLocation`.
+* SCRoleGroup
+  * Changed the LCM runs to reuse the list of role groups for up to one minute.
+* SCRoleGroupMember
+  * Changed the LCM runs to reuse the list of role groups for up to one minute.
 * SCSecurityFilter
   * Fixed an issue where a rejected change was not reported by `Set()`.
   * Fixed an issue where an error during retrieval was reported as a missing instance.

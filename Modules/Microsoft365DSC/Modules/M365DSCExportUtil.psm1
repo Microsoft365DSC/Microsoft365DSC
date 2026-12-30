@@ -1329,6 +1329,10 @@ function Get-M365DSCExportCollectionConsumerMap
             'AADGroupEligibilityScheduleSettings',
             'AADPIMGroupSetting'
         )
+        purviewRoleGroups              = @(
+            'SCRoleGroup',
+            'SCRoleGroupMember'
+        )
         reusablePolicySettings         = @(
             'IntuneDeviceComplianceScriptLinux',
             'IntuneDeviceControlPolicySetting',
@@ -1487,7 +1491,7 @@ function Get-M365DSCExportCachedCollection
     [OutputType([System.Object[]])]
     param (
         [Parameter(Mandatory = $true)]
-        [ValidateSet('deviceConfigurations', 'deviceCompliancePolicies', 'deviceEnrollmentConfigurations', 'reusablePolicySettings', 'exoMailboxes', 'exoUsers', 'pimGroups')]
+        [ValidateSet('deviceConfigurations', 'deviceCompliancePolicies', 'deviceEnrollmentConfigurations', 'reusablePolicySettings', 'exoMailboxes', 'exoUsers', 'pimGroups', 'purviewRoleGroups')]
         [System.String]
         $Collection,
 
@@ -1526,6 +1530,7 @@ function Get-M365DSCExportCachedCollection
             FilteredFetch = { param($OpathFilter) Get-User -Filter $OpathFilter -ResultSize 'Unlimited' -ErrorAction Stop }
         }
         pimGroups                      = @{ Fetch = { Get-M365DSCPIMEnabledGroup } }
+        purviewRoleGroups              = @{ Fetch = { Get-RoleGroup -ResultSize 'Unlimited' -ErrorAction Stop } }
     }
     $descriptor = $descriptors[$Collection]
 

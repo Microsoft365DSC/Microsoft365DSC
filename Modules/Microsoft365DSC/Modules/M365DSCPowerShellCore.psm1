@@ -3,6 +3,8 @@ $script:M365DSCSessionIdleTimeoutMilliseconds = 600000
 $script:M365DSCModuleManifestPath = Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'Microsoft365DSC.psd1'
 $script:PSCoreSession = $null
 $script:PSCoreSessionInitialized = $false
+$script:RelayCollectionCacheConnection = $null
+$script:RelayCollectionCacheExpiry = [System.DateTime]::MinValue
 
 <#
 .SYNOPSIS
@@ -69,6 +71,7 @@ function Invoke-M365DSCClassResourceInPowerShellCore
         # Invoke-Command turns a terminating error of the method into a non-terminating one in the caller.
         try
         {
+            Update-M365DSCRelayCollectionCache -MethodName $using:MethodName -Parameters $using:Parameters
             Invoke-M365DSCResourceMethod -ResourceName $using:ClassName `
                 -MethodName $using:MethodName `
                 -Parameters $using:Parameters
@@ -105,6 +108,64 @@ function Invoke-M365DSCClassResourceInPowerShellCore
     }
 
     return $output
+}
+
+<#
+.SYNOPSIS
+    Prepares the collection cache of the relay session for the next method call.
+
+.DESCRIPTION
+    Get and Test calls with the same connection share the cached collections for up to one minute.
+    Every other method clears the cache and reads live data.
+
+.PARAMETER MethodName
+    Specifies the resource method that runs next.
+
+.PARAMETER Parameters
+    Specifies the bound parameters of the resource.
+
+.EXAMPLE
+    Update-M365DSCRelayCollectionCache -MethodName 'Test' -Parameters $parameters
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    None
+#>
+function Update-M365DSCRelayCollectionCache
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $MethodName,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Parameters
+    )
+
+    $connection = @($Parameters.TenantId, $Parameters.ApplicationId, $Parameters.Credential.UserName) -join '|'
+    $isReadOnlyMethod = $MethodName -in @('Get', 'Test')
+    $isCacheValid = $connection -eq $script:RelayCollectionCacheConnection -and
+        $script:RelayCollectionCacheExpiry -gt [System.DateTime]::UtcNow
+
+    if ($isReadOnlyMethod -and $isCacheValid)
+    {
+        return
+    }
+
+    Initialize-M365DSCDllLoader -ErrorAction Stop
+    [Microsoft365DSC.Cache.ExportCollectionCache]::Reset()
+    $script:RelayCollectionCacheExpiry = [System.DateTime]::MinValue
+    if ($isReadOnlyMethod)
+    {
+        [Microsoft365DSC.Cache.ExportCollectionCache]::Enable()
+        $script:RelayCollectionCacheConnection = $connection
+        $script:RelayCollectionCacheExpiry = [System.DateTime]::UtcNow.AddMinutes(1)
+    }
 }
 
 <#
@@ -334,7 +395,8 @@ function Initialize-PowerShellCoreSession
 Export-ModuleMember -Function @(
     'Close-M365DSCPowerShellSessions',
     'Initialize-PowerShellCoreSession',
-    'Invoke-M365DSCClassResourceInPowerShellCore'
+    'Invoke-M365DSCClassResourceInPowerShellCore',
+    'Update-M365DSCRelayCollectionCache'
 )
 
 $ExecutionContext.SessionState.Module.OnRemove = {
