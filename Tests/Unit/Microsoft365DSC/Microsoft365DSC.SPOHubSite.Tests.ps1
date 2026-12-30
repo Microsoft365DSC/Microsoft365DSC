@@ -351,8 +351,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
 
-                Mock -CommandName Get-MgGroup -MockWith {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                     return @{
+                        Id          = 'bfc75218-faac-4202-bf33-3a8ba2e2b4a7'
                         DisplayName = 'SecurityGroup'
                     }
                 }
@@ -403,13 +404,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Register-PnPHubSite -MockWith { }
                 Mock -CommandName Set-PnPHubSite -MockWith { }
 
-                Mock -CommandName Get-MgGroup -MockWith {
-                    return @(
-                        @{
-                            EmailAddress = 'group@contoso.onmicrosoft.com'
-                        }
-                    )
-                }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith { }
             }
 
             It 'Should throw exception the Set method' {

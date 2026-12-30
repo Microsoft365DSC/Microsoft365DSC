@@ -136,7 +136,6 @@ class SPOSiteScript : M365DSCResourceBase
 
     [void] Set()
     {
-        $UpdateParams = $null
         if ($this.RequiresPowerShellCore())
         {
             $null = $this.InvokeInPowerShellCore('Set')
@@ -192,28 +191,7 @@ class SPOSiteScript : M365DSCResourceBase
             Write-Verbose -Message "Removing the SharePoint Online Site Script with Title {$($this.Title)}"
             try
             {
-                # The Site Script exists and it shouldn't
-                [Array]$SiteScript = Get-PnPSiteScript | Where-Object -FilterScript { $_.Title -eq $this.Title } -ErrorAction SilentlyContinue
-
-                ##### Check to see if more than one site script is returned
-                if ($SiteScript.Count -gt 1)
-                {
-                    $SiteScript = Get-PnPSiteScript -Identity $SiteScript[0].Id
-                }
-                ##### End of Check
-            }
-            catch
-            {
-                if ($Error[0].Exception.Message -eq 'Site Script Not Found')
-                {
-                    $Message = "The Site Script, $($this.Title), does not exist."
-                    $this.LogError($_, $Message)
-                    throw $Message
-                }
-            }
-            try
-            {
-                Remove-PnPSiteScript -Identity $sitescript.Id -Force -ErrorAction Stop
+                Remove-PnPSiteScript -Identity $CurrentValues.Identity -Force -ErrorAction Stop
             }
             catch
             {
@@ -222,34 +200,20 @@ class SPOSiteScript : M365DSCResourceBase
                 throw
             }
         }
-        if ($this.Ensure -ne 'Absent')
+        elseif ($this.Ensure -eq 'Present' -and $CurrentValues.Ensure -eq 'Present')
         {
-            Write-Verbose -Message "Site Script, {$($this.Title)} already exists, updating its settings"
+            Write-Verbose -Message "Updating the SharePoint Online Site Script with Title {$($this.Title)}"
 
             try
             {
-                # The Site Script exists and it shouldn't
-                [Array]$SiteScripts = Get-PnPSiteScript | Where-Object -FilterScript { $_.Title -eq $this.Title } -ErrorAction SilentlyContinue
-
-                ##### Check to see if more than one site script is returned
-                if ($SiteScripts.Count -gt 0)
-                {
-                    #
-                    #the only way to get the $content is to query the site again, but this time with the ID and not the Title like above
-                    $UpdateParams = @{
-                        Identity    = $SiteScripts[0].Id
-                        Title       = $this.Title
-                        Content     = $this.Content
-                        Description = $this.Description
-                    }
+                $UpdateParams = @{
+                    Identity    = $CurrentValues.Identity
+                    Title       = $this.Title
+                    Content     = $this.Content
+                    Description = $this.Description
                 }
-
-                ##### End of Check
-                if ($null -ne $UpdateParams)
-                {
-                    $UpdateParams = Remove-NullEntriesFromHashtable -Hash $UpdateParams
-                    Set-PnPSiteScript @UpdateParams -ErrorAction Stop
-                }
+                $UpdateParams = Remove-NullEntriesFromHashtable -Hash $UpdateParams
+                Set-PnPSiteScript @UpdateParams -ErrorAction Stop
             }
             catch
             {
