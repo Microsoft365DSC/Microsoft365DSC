@@ -124,7 +124,7 @@ class EXOArcConfig : M365DSCResourceBase
         $ArcConfigParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $ArcConfigParams.Remove('IsSingleInstance') | Out-Null
 
-        if ($this.ArcTrustedSealers.Count -eq 0)
+        if ([System.String]::IsNullOrEmpty($this.ArcTrustedSealers -join ''))
         {
             Write-Warning -Message 'The setting ArcTrustedSealers was not updated. Exchange Online does not accept an empty list for it.'
         }
@@ -140,6 +140,27 @@ class EXOArcConfig : M365DSCResourceBase
     [bool] Test()
     {
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            ReportPostProcessing = $true
+            PostProcessing       = {
+                param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
+
+                # An empty text in the list equals an empty list
+                foreach ($values in @($DesiredValues, $CurrentValues))
+                {
+                    if ($values.ContainsKey('ArcTrustedSealers'))
+                    {
+                        $values.ArcTrustedSealers = @($values.ArcTrustedSealers | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) })
+                    }
+                }
+
+                return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+            }
+        }
     }
 
     hidden [System.String] GetWorkload()
