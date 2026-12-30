@@ -272,8 +272,7 @@ class SPOHubSite : M365DSCResourceBase
 
             if ($this.GetBoundParameters().ContainsKey('AllowedToJoin') -eq $true)
             {
-                $groups = Get-MgGroup -All
-                $this.AssertPrincipals($groups)
+                $this.AssertPrincipals()
                 Grant-PnPHubSiteRights -Identity $site.Url `
                     -Principals $this.AllowedToJoin | Out-Null
             }
@@ -322,14 +321,16 @@ class SPOHubSite : M365DSCResourceBase
 
                 if ($null -ne $differences)
                 {
-                    $groups = Get-MgGroup -All
+                    if ($differences.SideIndicator -contains '<=')
+                    {
+                        $this.AssertPrincipals()
+                    }
 
                     Write-Verbose -Message 'Updating Hub Site permissions'
                     foreach ($item in $differences)
                     {
                         if ($item.SideIndicator -eq '<=')
                         {
-                            $this.AssertPrincipals($groups)
                             Grant-PnPHubSiteRights -Identity $site.Url `
                                 -Principals $item.InputObject | Out-Null
                         }
@@ -445,7 +446,7 @@ class SPOHubSite : M365DSCResourceBase
     }
 
     # Throws if a group in AllowedToJoin does not exist or is not unique.
-    hidden [void] AssertPrincipals([System.Object[]] $Groups)
+    hidden [void] AssertPrincipals()
     {
         $regex = "^[a-zA-Z0-9.!£#$%&'^_`{}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
 
@@ -455,11 +456,11 @@ class SPOHubSite : M365DSCResourceBase
             Write-Verbose -Message "Processing $principal"
             if ($principal -notmatch $regex)
             {
-                $group = $Groups | Where-Object -Property DisplayName -EQ $principal
+                $group = Get-M365DSCPrincipalByName -Name $principal -Type 'Group'
 
-                if ($group.Count -ne 1)
+                if ($null -eq $group)
                 {
-                    throw "Error for principal $principal. Number of occurences: $($group.Count)"
+                    throw "Error for principal $principal. No single group with this display name was found."
                 }
             }
         }

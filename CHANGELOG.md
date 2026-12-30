@@ -192,6 +192,10 @@
   * Fixed an issue where passwords were written to the verbose output.
 * EXOAcceptedDomain
   * Added properties `SendingFromDomainDisabled` and `SendingToDomainDisabled`.
+* EXOAntiPhishRule
+  * Fixed an issue where `AntiPhishPolicy` was ignored without an error when another rule
+    already uses the policy.
+  * Fixed an issue where `Enabled = $false` was always reported as drift.
 * EXOArcConfig
   * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
     rejected.
@@ -553,6 +557,8 @@
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
+  * Fixed an issue where groups in `AllowedToJoin` were rejected when they were specified
+    by their display name.
 * SPOSharingSettings
   * Fixed an issue where all settings failed when `CoreLoopSharingCapability`,
     `OneDriveLoopSharingCapability` or `AllowGuestUserShareToUsersNotInSiteCollection`
@@ -570,6 +576,9 @@
   * Fixed an issue where `Set()` did not report an error when a site could not be deleted.
   * Fixed an issue where `Set()` failed when `HidePeoplePreviewingFiles`,
     `HidePeopleWhoHaveListsOpen` and `SocialBarOnSitePagesDisabled` were not configured.
+* SPOSiteScript
+  * Fixed an issue where a site script specified by `Identity` was not updated or removed
+    when `Title` was different.
 * SPOTenantSettings
   * Added properties `AIBuilderEnabled`, `AllowClassicPublishingSiteCreation`,
     `AllowEveryoneExceptExternalUsersClaimInPrivateSite`,

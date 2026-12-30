@@ -125,7 +125,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
                 Identity                  = $this.Identity
                 AntiPhishPolicy           = $AntiPhishRule.AntiPhishPolicy
                 Comments                  = $AntiPhishRule.Comments
-                Enabled                   = $AntiPhishRule.RuleEnabled
+                Enabled                   = $AntiPhishRule.State -eq 'Enabled'
                 ExceptIfRecipientDomainIs = $AntiPhishRule.ExceptIfRecipientDomainIs
                 ExceptIfSentTo            = $AntiPhishRule.ExceptIfSentTo
                 ExceptIfSentToMemberOf    = $AntiPhishRule.ExceptIfSentToMemberOf
@@ -134,12 +134,6 @@ class EXOAntiPhishRule : M365DSCResourceBase
                 SentTo                    = $AntiPhishRule.SentTo
                 SentToMemberOf            = $AntiPhishRule.SentToMemberOf
                 Ensure                    = 'Present'
-            }
-
-            if ('Enabled' -eq $AntiPhishRule.State)
-            {
-                # Accounts for Get-AntiPhishRule returning 'State' instead of 'Enabled' used by New/Set
-                $result.Enabled = $true
             }
 
             return $this.AsResult($result)
@@ -190,12 +184,8 @@ class EXOAntiPhishRule : M365DSCResourceBase
 
             [EXOAntiPhishRule]::WaitForAntiPhishPolicy($this.Identity, $this.AntiPhishPolicy)
 
-            # Check to see if the specified policy already has the rule assigned;
-            $existingRule = Get-AntiPhishRule | Where-Object -FilterScript { $_.AntiPhishPolicy -eq $this.AntiPhishPolicy }
-
-            if ($null -ne $existingRule)
+            if ($CurrentValues.AntiPhishPolicy -eq $this.AntiPhishPolicy)
             {
-                # The rule is already assigned to the policy, do try to update the AntiPhishPolicy parameter;
                 $updateParameters.Remove('AntiPhishPolicy') | Out-Null
             }
 

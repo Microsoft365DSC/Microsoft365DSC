@@ -181,9 +181,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
-        Context -Name 'The site script identified by Title already exist but is not in the desired state' -Fixture {
+        Context -Name 'The site script identified by Identity already exists but is not in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
+                    Identity    = '01234567-890a-bcde-f094-e8df5f9aa202'
                     Title       = 'Title One'
                     Content     = $script
                     Description = "This is the description for the Site Script: 'Test Title'"
@@ -192,18 +193,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 Mock -CommandName Get-PnPSiteScript -MockWith {
-                    return @(
+                    $siteScripts = @(
                         @{
-                            Identity    = '6c42cc50-7f90-45c2-9094-e8df5f9aa202'
-                            Title       = 'Title One'
-                            Description = "This is the first sitescript with title 'Title One'"
+                            Id          = '6c42cc50-7f90-45c2-9094-e8df5f9aa202'
+                            Title       = 'Title Two'
+                            Description = 'This is the first sitescript'
                         },
                         @{
-                            Identity    = '01234567-890a-bcde-f094-e8df5f9aa202'
-                            Title       = 'Title One'
-                            Description = "This is another sitescript with the same title"
+                            Id          = '01234567-890a-bcde-f094-e8df5f9aa202'
+                            Title       = 'Title Three'
+                            Description = 'This is the second sitescript'
                         }
                     )
+                    return $siteScripts | Where-Object -FilterScript { -not $Identity -or $_.Id -eq $Identity }
                 }
             }
 
