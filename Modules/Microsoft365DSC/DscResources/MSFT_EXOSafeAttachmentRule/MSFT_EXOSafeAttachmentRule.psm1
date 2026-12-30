@@ -171,8 +171,7 @@ class EXOSafeAttachmentRule : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $SafeAttachmentRules = Get-SafeAttachmentRule
-        $SafeAttachmentRule = $SafeAttachmentRules | Where-Object -FilterScript { $_.Identity -eq $this.Identity }
+        $SafeAttachmentRule = Get-SafeAttachmentRule -Identity $this.Identity -ErrorAction SilentlyContinue
         $SafeAttachmentRuleParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $null -eq $SafeAttachmentRule)
