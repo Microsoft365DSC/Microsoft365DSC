@@ -440,7 +440,7 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
         $entityLists = @()
         foreach ($availableType in $availableTypes)
         {
-            $entityLists += Get-InsiderRiskEntityList -Type $availableType -ErrorAction Stop
+            $entityLists += Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Type $availableType -ErrorAction Stop }
         }
         $this.ResourceCache['ExportedLists'] = $entityLists
 

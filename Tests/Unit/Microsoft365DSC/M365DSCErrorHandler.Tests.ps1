@@ -29,6 +29,7 @@ Describe 'Test-M365DSCTransientError' {
             @{ Message = 'Response status code does not indicate success: 503 (Service Unavailable).' }
             @{ Message = 'Response status code does not indicate success: 504 (Gateway Timeout).' }
             @{ Message = 'The remote server returned an error: (503) Service Unavailable.' }
+            @{ Message = 'A server side error has occurred because of which the operation could not be completed. Please try again after some time.' }
         ) {
             try
             {
