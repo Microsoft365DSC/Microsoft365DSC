@@ -142,14 +142,18 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
 
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
+
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
+
+                if ($null -eq $instance)
+                {
+                    Write-Verbose -Message "Could not find the Purview Insider Risk Entity List with Name {$($this.Name)}"
+                    return $this.AsResult($nullResult)
+                }
             }
-
-            $instance = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
-
-            if ($null -eq $instance)
+            else
             {
-                Write-Verbose -Message "Could not find the Purview Insider Risk Entity List with Name {$($this.Name)}"
-                return $this.AsResult($nullResult)
+                $instance = $this.ExportedInstance
             }
 
             Write-Verbose -Message "Found the Purview Insider Risk Entity List with Name {$($this.Name)}"
@@ -177,7 +181,11 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
                     foreach ($entityJson in $instance.Entities)
                     {
                         $entity = ConvertFrom-Json $entityJson
-                        $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
+                        $group = $this.ResourceCache['ExportedLists'] | Where-Object -Property Name -EQ -Value $entity.GroupId | Select-Object -First 1
+                        if ($null -eq $group)
+                        {
+                            $group = Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entity.GroupId -ErrorAction Stop } -SuppressNotFoundError
+                        }
                         if ($null -eq $group)
                         {
                             Write-Warning -Message "Could not find group with id $($entity.GroupId) of the exclusions in $($this.Name). Skipping group."
@@ -418,77 +426,46 @@ class SCInsiderRiskEntityList : M365DSCResourceBase
         return ([M365DSCResourceBase] $this).Test()
     }
 
-    [string] Export()
+    hidden [System.String] GetWorkload()
     {
-        if ($this.RequiresPowerShellCore())
+        return 'SecurityComplianceCenter'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        $availableTypes = @('HveLists', 'DomainLists', 'CriticalAssetLists', 'WindowsFilePathRegexLists', 'SensitiveTypeLists', 'SiteLists', 'KeywordLists', `
+                'CustomDomainLists', 'CustomSiteLists', 'CustomKeywordLists', 'CustomFileTypeLists', 'CustomFilePathRegexLists', `
+                'CustomSensitiveInformationTypeLists', 'CustomMLClassifierTypeLists', 'GlobalExclusionSGMapping', 'DlpPolicyLists')
+
+        $entityLists = @()
+        foreach ($availableType in $availableTypes)
         {
-            return [string] $this.InvokeInPowerShellCore('Export')
+            $entityLists += Get-InsiderRiskEntityList -Type $availableType -ErrorAction Stop
         }
+        $this.ResourceCache['ExportedLists'] = $entityLists
 
-        $ConnectionMode = $this.Connect('SecurityComplianceCenter')
-
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Export')
-
-        try
+        # The entities are only returned for a single list
+        $instances = @()
+        foreach ($entityList in $entityLists)
         {
-            [array] $exportedInstances = @()
-            $availableTypes = @('HveLists', 'DomainLists', 'CriticalAssetLists', 'WindowsFilePathRegexLists', 'SensitiveTypeLists', 'SiteLists', 'KeywordLists', `
-                    'CustomDomainLists', 'CustomSiteLists', 'CustomKeywordLists', 'CustomFileTypeLists', 'CustomFilePathRegexLists', `
-                    'CustomSensitiveInformationTypeLists', 'CustomMLClassifierTypeLists', 'GlobalExclusionSGMapping', 'DlpPolicyLists')
-
-            # Retrieve entries for each type
-            foreach ($listType in $availableTypes)
+            if ($entityList.EntitiesCount -eq 0)
             {
-                $exportedInstances += Get-InsiderRiskEntityList -Type $listType -ErrorAction Stop
-            }
-
-            $i = 1
-            $dscContent = [System.Text.StringBuilder]::new()
-            if ($exportedInstances.Length -eq 0)
-            {
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+                $instances += $entityList
             }
             else
             {
-                Write-M365DSCHost -Message "`r`n" -DeferWrite
-            }
-            foreach ($config in $exportedInstances)
-            {
-                $displayedKey = $config.ListType + ' - ' + $config.Name
-                Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
-                $params = @{
-                    DisplayName = $config.DisplayName
-                    Name        = $config.Name
-                    ListType    = $config.ListType
+                try
+                {
+                    $instances += Invoke-M365DSCCommand -ScriptBlock { Get-InsiderRiskEntityList -Identity $entityList.Name -ErrorAction Stop }
                 }
-
-                $this.ExportedInstance = $config
-                $Results = $this.GetForExport($Params)
-                $complexProperties = $this.ConvertComplexProperties($Results)
-
-                $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
-                    -ConnectionMode $ConnectionMode `
-                    -ModulePath $this.GetModulePath() `
-                    -Results $Results `
-                    -Credential $this.Credential `
-                    -NoEscape $complexProperties
-
-                [void]$dscContent.Append($currentDSCBlock)
-                Save-M365DSCPartialExport -Content $currentDSCBlock `
-                    -FileName $Global:PartialExportFileName
-                $i++
-                Write-M365DSCHost -Message $Global:M365DSCEmojiGreenCheckMark -CommitWrite
+                catch
+                {
+                    $this.AddExportInstanceFailure($_, $entityList.Name)
+                }
             }
-            return $dscContent.ToString()
         }
-        catch
-        {
-            $this.LogError($_, 'Error during Export:')
 
-            throw
-        }
+        return $instances
     }
 
     hidden [System.String[]] GetSensitiveInformationTypeIds()

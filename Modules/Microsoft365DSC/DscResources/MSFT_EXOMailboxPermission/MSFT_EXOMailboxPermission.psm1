@@ -205,11 +205,26 @@ class EXOMailboxPermission : M365DSCResourceBase
                     $this.ResourceCache['UsersCache'][$exoUser.Identity] = $exoUser.UserPrincipalName
                 }
             }
+
+            $permissionsByMailbox = @{}
+            if ($mailboxes.Count -gt 0)
+            {
+                $allPermissions = $mailboxes.UserPrincipalName | Get-EXOMailboxPermission -ErrorAction SilentlyContinue
+                foreach ($mailboxPermission in $allPermissions)
+                {
+                    $permissionsByMailbox[[System.String]$mailboxPermission.Identity] += @($mailboxPermission)
+                }
+            }
+
             foreach ($mailbox in $mailboxes)
             {
                 Write-M365DSCHost -Message "    |---[$i/$($mailboxes.Count)] $($mailbox.UserPrincipalName)" -DeferWrite
 
-                [Array]$permissions = Get-MailboxPermission -Identity $mailbox.UserPrincipalName
+                [Array]$permissions = $permissionsByMailbox[[System.String]$mailbox.Identity]
+                if ($permissions.Count -eq 0)
+                {
+                    [Array]$permissions = Get-MailboxPermission -Identity $mailbox.UserPrincipalName
+                }
 
                 $j = 1
                 Write-M365DSCHost -Message "`r`n" -DeferWrite
@@ -218,7 +233,7 @@ class EXOMailboxPermission : M365DSCResourceBase
                     Write-M365DSCHost -Message "        |---[$j/$($permissions.Count)] $($permission.Identity)" -DeferWrite
                     $Params = @{
                         Identity        = $mailbox.UserPrincipalName
-                        AccessRights    = [System.String[]]$permission.AccessRights.Replace(' ', '').Replace('SendAs,', '').Split(',') # ignore SendAs permissions since they are not supported by *-MailboxPermission cmdlets
+                        AccessRights    = [System.String[]]($permission.AccessRights.Replace(' ', '').Split(',') | Where-Object -FilterScript { $_ -ne 'SendAs' }) # ignore SendAs permissions since they are not supported by *-MailboxPermission cmdlets
                         InheritanceType = $permission.InheritanceType
                         User            = $permission.User
                     }

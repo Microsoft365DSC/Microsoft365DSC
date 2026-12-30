@@ -3856,6 +3856,44 @@ function Set-SweepRule
     )
 }
 
+function Get-EXOMailboxPermission
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $User,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Owner,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $SoftDeletedMailbox,
+
+        [Parameter(ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true)]
+        [System.String]
+        $Identity,
+
+        [Parameter()]
+        [System.Object]
+        $ExternalDirectoryObjectId,
+
+        [Parameter()]
+        [System.String]
+        $UserPrincipalName,
+
+        [Parameter()]
+        [System.String]
+        $PrimarySmtpAddress,
+
+        [Parameter()]
+        [System.Object]
+        $ResultSize
+    )
+}
+
 function Get-ExoPhishSimOverrideRule
 {
     [CmdletBinding()]

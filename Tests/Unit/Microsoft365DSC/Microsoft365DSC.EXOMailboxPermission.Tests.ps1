@@ -200,6 +200,51 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOMailboxPermission' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
             }
+
+            It 'Should only read single mailboxes that are missing in the list of all permissions' {
+                Mock -CommandName Get-Mailbox -MockWith {
+                    return @(
+                        @{
+                            Identity          = 'mailbox1'
+                            UserPrincipalName = 'john.smith@contoso.com'
+                        }
+                        @{
+                            Identity          = 'mailbox2'
+                            UserPrincipalName = 'jane.doe@contoso.com'
+                        }
+                    )
+                }
+                Mock -CommandName Get-User -MockWith {
+                    return @(Get-Mailbox)
+                }
+                Mock -CommandName Get-EXOMailboxPermission -MockWith {
+                    if ($Identity -eq 'john.smith@contoso.com')
+                    {
+                        return @{
+                            AccessRights    = @('FullAccess', 'ReadPermission')
+                            Deny            = [System.Management.Automation.SwitchParameter]::new($false)
+                            Identity        = 'mailbox1'
+                            InheritanceType = 'All'
+                            User            = 'NT AUTHORITY\SELF'
+                        }
+                    }
+                }
+                Mock -CommandName Get-MailboxPermission -MockWith {
+                    return @{
+                        AccessRights    = @('FullAccess, ReadPermission')
+                        Deny            = $false
+                        Identity        = 'mailbox2'
+                        InheritanceType = 'All'
+                        User            = 'NT AUTHORITY\SELF'
+                    }
+                }
+
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOMailboxPermission' -MethodName 'Export' -Parameters $testParams
+                [regex]::Matches($result, 'AccessRights\s+= @\("FullAccess", ?"ReadPermission"\)').Count | Should -Be 2
+                [regex]::Matches($result, 'Deny\s+= \$False').Count | Should -Be 2
+                Should -Invoke -CommandName Get-MailboxPermission -Exactly 1
+                Should -Invoke -CommandName Get-MailboxPermission -Exactly 1 -ParameterFilter { $Identity -eq 'jane.doe@contoso.com' }
+            }
         }
     }
 }

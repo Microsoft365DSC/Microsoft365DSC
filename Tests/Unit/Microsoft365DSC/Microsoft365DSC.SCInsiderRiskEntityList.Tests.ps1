@@ -243,6 +243,77 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SCInsiderRiskEntityList' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
             }
+
+            It 'Should only read lists with entities again in the Export method' {
+                Mock -CommandName Get-InsiderRiskEntityList -MockWith {
+                    if ($Type -eq 'CustomFileTypeLists')
+                    {
+                        return @{
+                            ListType      = 'CustomFileTypeLists'
+                            Name          = 'EmptyList'
+                            EntitiesCount = 0
+                        }
+                    }
+                    if ($Type -eq 'GlobalExclusionSGMapping')
+                    {
+                        return @{
+                            ListType      = 'GlobalExclusionSGMapping'
+                            Name          = 'IrmXSGFiletypes'
+                            EntitiesCount = 1
+                        }
+                    }
+                    if ($Identity -eq 'IrmXSGFiletypes')
+                    {
+                        return @{
+                            ListType      = 'GlobalExclusionSGMapping'
+                            Name          = 'IrmXSGFiletypes'
+                            EntitiesCount = 1
+                            Entities      = @('{"GroupId":"EmptyList"}')
+                        }
+                    }
+                }
+
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'SCInsiderRiskEntityList' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Match 'ExcludedFileTypeGroups\s+= @\("EmptyList"\)'
+                Should -Invoke -CommandName Get-InsiderRiskEntityList -Exactly 1 -ParameterFilter { $null -ne $Identity }
+            }
+
+            It 'Should export the other lists when one list cannot be read' {
+                Mock -CommandName Get-InsiderRiskEntityList -MockWith {
+                    if ($Type -eq 'CustomFileTypeLists')
+                    {
+                        return @(
+                            @{
+                                ListType      = 'CustomFileTypeLists'
+                                Name          = 'FailingList'
+                                EntitiesCount = 1
+                            }
+                            @{
+                                ListType      = 'CustomFileTypeLists'
+                                Name          = 'EmptyList'
+                                EntitiesCount = 0
+                            }
+                        )
+                    }
+                    if ($Identity -eq 'FailingList')
+                    {
+                        throw 'A server side error has occurred.'
+                    }
+                }
+
+                $Global:M365DSCExportInstanceErrors = [System.Collections.ArrayList]::new()
+                try
+                {
+                    $result = Invoke-M365DSCResourceMethod -ResourceName 'SCInsiderRiskEntityList' -MethodName 'Export' -Parameters $testParams
+                    $result | Should -Match 'EmptyList'
+                    $result | Should -Not -Match 'FailingList'
+                    $Global:M365DSCExportInstanceErrors.InstanceName | Should -Be 'FailingList'
+                }
+                finally
+                {
+                    $Global:M365DSCExportInstanceErrors = $null
+                }
+            }
         }
     }
 }
