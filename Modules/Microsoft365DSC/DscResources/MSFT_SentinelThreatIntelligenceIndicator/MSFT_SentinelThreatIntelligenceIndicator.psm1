@@ -124,51 +124,58 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('Azure')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
             $tenantIdValue = $this.TenantId
             if ([System.String]::IsNullOrEmpty($tenantIdValue) -and -not $null -eq $this.Credential)
             {
                 $tenantIdValue = $this.Credential.UserName.Split('@')[1]
             }
 
-            if (-not [System.String]::IsNullOrEmpty($this.Id))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.name -ne $this.Id)
             {
-                Write-Verbose -Message "Retrieving indicator by id {$($this.Id)}"
-                $instance = Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
-                    -ResourceGroupName $this.ResourceGroupName `
-                    -WorkspaceName $this.WorkspaceName `
-                    -TenantId $tenantIdValue `
-                    -Path "threatIntelligence/main/indicators/$($this.Id)?api-version=2024-03-01" `
-                    -Operation "Reading the indicator {$($this.Id)}" `
-                    -Source $this.GetResourceName()
+                $null = $this.Connect('Azure')
+
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
+                {
+                    Write-Verbose -Message "Retrieving indicator by id {$($this.Id)}"
+                    $instance = Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                        -ResourceGroupName $this.ResourceGroupName `
+                        -WorkspaceName $this.WorkspaceName `
+                        -TenantId $tenantIdValue `
+                        -Path "threatIntelligence/main/indicators/$($this.Id)?api-version=2024-03-01" `
+                        -Operation "Reading the indicator {$($this.Id)}" `
+                        -Source $this.GetResourceName()
+                }
+                if ($null -eq $instance)
+                {
+                    Write-Verbose -Message "Retrieving indicator by DisplayName {$($this.DisplayName)}"
+                    $instances = (Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                        -ResourceGroupName $this.ResourceGroupName `
+                        -WorkspaceName $this.WorkspaceName `
+                        -TenantId $tenantIdValue `
+                        -Path 'threatIntelligence/main/indicators?api-version=2024-03-01' `
+                        -Operation "Reading the indicators of {$($this.WorkspaceName)}" `
+                        -Source $this.GetResourceName()).value
+                    $instance = $instances | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
+                }
+                if ($null -eq $instance)
+                {
+                    Write-Verbose -Message "Could not find the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
+                    return $this.AsResult($nullResult)
+                }
             }
-            if ($null -eq $instance)
+            else
             {
-                Write-Verbose -Message "Retrieving indicator by DisplayName {$($this.DisplayName)}"
-                $instances = (Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
-                    -ResourceGroupName $this.ResourceGroupName `
-                    -WorkspaceName $this.WorkspaceName `
-                    -TenantId $tenantIdValue `
-                    -Path 'threatIntelligence/main/indicators?api-version=2024-03-01' `
-                    -Operation "Reading the indicators of {$($this.WorkspaceName)}" `
-                    -Source $this.GetResourceName()).value
-                $instance = $instances | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
-            }
-            if ($null -eq $instance)
-            {
-                Write-Verbose -Message "Could not find the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
-                return $this.AsResult($nullResult)
+                $instance = $this.ExportedInstance
             }
 
             Write-Verbose -Message "Found the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
@@ -377,6 +384,7 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
                         TenantId          = $tenantIdValue
                     }
 
+                    $this.ExportedInstance = $indicator
                     $Results = $this.GetForExport($Params)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `

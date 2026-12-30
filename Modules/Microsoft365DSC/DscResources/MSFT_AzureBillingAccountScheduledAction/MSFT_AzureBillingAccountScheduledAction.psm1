@@ -87,28 +87,35 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('Azure')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
-            $response = Invoke-AzRestMethod -Uri $uri -Method GET
-            $actions = Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the scheduled actions of {$($this.BillingAccount)}" -AllowNotFound
-
-            $instance = $actions | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
-
-            if ($null -eq $instance)
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.properties.displayName -ne $this.DisplayName)
             {
-                Write-Verbose -Message "Could not find the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
-                return $this.AsResult($nullResult)
+                $null = $this.Connect('Azure')
+
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)providers/Microsoft.Billing/billingAccounts/$($this.BillingAccount)/providers/Microsoft.CostManagement/scheduledActions?api-version=2023-11-01"
+                $response = Invoke-AzRestMethod -Uri $uri -Method GET
+                $actions = Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the scheduled actions of {$($this.BillingAccount)}" -AllowNotFound
+
+                $instance = $actions | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
+
+                if ($null -eq $instance)
+                {
+                    Write-Verbose -Message "Could not find the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
+                    return $this.AsResult($nullResult)
+                }
+            }
+            else
+            {
+                $instance = $this.ExportedInstance
             }
 
             $NotificationValue = $null
@@ -304,6 +311,7 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
                         SubscriptionId = $this.SubscriptionId
                     }
 
+                    $this.ExportedInstance = $config
                     $Results = $this.GetForExport($Params)
 
                     $complexProperties = $this.ConvertComplexProperties($Results)

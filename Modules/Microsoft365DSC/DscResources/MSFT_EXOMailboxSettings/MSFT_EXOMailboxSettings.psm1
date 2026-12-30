@@ -309,7 +309,8 @@ class EXOMailboxSettings : M365DSCResourceBase
 
         try
         {
-            if (-not $this.ExportedInstance -or $this.ExportedInstance.UserPrincipalName -ne $this.DisplayName)
+            $exportedNames = @($this.ExportedInstance.UserPrincipalName, $this.ExportedInstance.Name)
+            if (-not $this.ExportedInstance -or $this.DisplayName -notin $exportedNames)
             {
                 Write-Verbose -Message 'No cached instance found, retrieving from service.'
                 $null = $this.Connect('ExchangeOnline')
@@ -564,15 +565,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                 $DisplayNameValue = $mailbox.Name
                 if ([System.Guid]::TryParse($mailbox.Identity, [ref][System.Guid]::Empty))
                 {
-                    try
-                    {
-                        $user = Get-User -Identity $mailbox.Identity
-                        $DisplayNameValue = $user.UserPrincipalName
-                    }
-                    catch
-                    {
-                        Write-Verbose -Message "Could not retrieve user with id {$($mailbox.Identity)}"
-                    }
+                    $DisplayNameValue = $mailbox.UserPrincipalName
                 }
                 Write-M365DSCHost -Message "    |---[$i/$($mailboxes.Length)] $($DisplayNameValue)" -DeferWrite
 

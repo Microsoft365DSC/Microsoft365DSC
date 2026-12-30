@@ -137,7 +137,7 @@ class SPOSearchManagedProperty : M365DSCResourceBase
 
         try
         {
-            if (-not $this.ResourceCache['exportMode'])
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Value.Name -ne $this.Name)
             {
                 $null = $this.Connect('PnP')
 
@@ -153,18 +153,22 @@ class SPOSearchManagedProperty : M365DSCResourceBase
                     Ensure = 'Absent'
                 }
                 $this.ResourceCache['RecentMPExtract'] = [Xml] (Get-PnPSearchConfiguration -Scope Subscription)
+                $property = $this.ResourceCache['RecentMPExtract'].SearchConfigurationSettings.SearchSchemaConfigurationSettings.ManagedProperties.dictionary.KeyValueOfstringManagedPropertyInfoy6h3NzC8 `
+                | Where-Object -FilterScript { $_.Value.Name -eq $this.Name }
+
+                if ($null -eq $property)
+                {
+                    Write-Verbose -Message "Could not find the SharePoint Online Search Managed Property with Name {$($this.Name)}"
+                    return $this.AsResult($nullReturn)
+                }
             }
-            $property = $this.ResourceCache['RecentMPExtract'].SearchConfigurationSettings.SearchSchemaConfigurationSettings.ManagedProperties.dictionary.KeyValueOfstringManagedPropertyInfoy6h3NzC8 `
-            | Where-Object -FilterScript { $_.Value.Name -eq $this.Name }
+            else
+            {
+                $property = $this.ExportedInstance
+            }
 
             [System.Xml.XmlElement]$aliasesValue = $this.ResourceCache['RecentMPExtract'].SearchConfigurationSettings.SearchSchemaConfigurationSettings.Aliases.dictionary.KeyValueOfstringAliasInfoy6h3NzC8 `
             | Where-Object -FilterScript { $_.Value.ManagedPid -eq $property.Value.Pid }
-
-            if ($null -eq $property)
-            {
-                Write-Verbose -Message "Could not find the SharePoint Online Search Managed Property with Name {$($this.Name)}"
-                return $this.AsResult($nullReturn)
-            }
 
             $companyNameExtractionValue = $false
             if ($property.Value.EntityExtractorBitMap -eq '4161')
@@ -434,7 +438,6 @@ class SPOSearchManagedProperty : M365DSCResourceBase
             $SearchConfig = [Xml] (Get-PnPSearchConfiguration -Scope Subscription -ErrorAction Stop)
             [array]$properties = $SearchConfig.SearchConfigurationSettings.SearchSchemaConfigurationSettings.ManagedProperties.dictionary.KeyValueOfstringManagedPropertyInfoy6h3NzC8
             $this.ResourceCache['RecentMPExtract'] = $SearchConfig
-            $this.ResourceCache['exportMode'] = $true
 
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
@@ -455,6 +458,7 @@ class SPOSearchManagedProperty : M365DSCResourceBase
                     Type = $property.Value.ManagedType
                 }
 
+                $this.ExportedInstance = $property
                 $Results = $this.GetForExport($Params)
                 if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 2)
                 {

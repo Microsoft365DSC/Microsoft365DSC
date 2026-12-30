@@ -67,7 +67,6 @@
         "Get-Mailbox",
         "Get-MailboxRegionalConfiguration",
         "Get-Recipient",
-        "Get-User",
         "Set-Mailbox",
         "Set-MailboxRegionalConfiguration"
       ]

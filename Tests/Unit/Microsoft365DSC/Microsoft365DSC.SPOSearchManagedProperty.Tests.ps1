@@ -292,6 +292,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SPOSearchManagedProperty' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-PnPSearchConfiguration -Exactly 1
             }
         }
     }

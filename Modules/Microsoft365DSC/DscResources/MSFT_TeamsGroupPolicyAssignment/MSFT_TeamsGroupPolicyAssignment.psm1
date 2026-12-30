@@ -74,58 +74,69 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('MicrosoftTeams')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullReturn = $this.GetBoundParameters()
-            $nullReturn.Ensure = 'Absent'
-
-            Write-Verbose -Message "Getting Group with Id {$($this.GroupId)}"
-            if ($this.GroupId -match '\b[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}\b' -and $this.GroupId -ne '00000000-0000-0000-0000-000000000000')
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.GroupId -ne $this.GroupId -or $this.ExportedInstance.PolicyType -ne $this.PolicyType)
             {
-                $Group = Find-CsGroup -SearchQuery $this.GroupId -ExactMatchOnly $true -ErrorAction Stop
+                $null = $this.Connect('MicrosoftTeams')
+
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullReturn = $this.GetBoundParameters()
+                $nullReturn.Ensure = 'Absent'
+
+                Write-Verbose -Message "Getting Group with Id {$($this.GroupId)}"
+                if ($this.GroupId -match '\b[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}\b' -and $this.GroupId -ne '00000000-0000-0000-0000-000000000000')
+                {
+                    $Group = Find-CsGroup -SearchQuery $this.GroupId -ExactMatchOnly $true -ErrorAction Stop
+                }
+                else
+                {
+                    $Group = $null
+                }
+                if ($null -eq $Group)
+                {
+                    Write-Verbose -Message "Could not find Group with Id {$($this.GroupId)}, searching with DisplayName {$($this.GroupDisplayName)}"
+                    $Group = Find-CsGroup -SearchQuery $this.GroupDisplayName -ExactMatchOnly $true -ErrorAction Stop
+
+                    if ($null -eq $Group)
+                    {
+                        Write-Verbose -Message "Could not find Group with DisplayName {$($this.GroupDisplayName)}"
+                        return $this.AsResult($nullReturn)
+                    }
+
+                    if ($Group -and $Group.Count -gt 1)
+                    {
+                        Write-Verbose -Message "Found $($Group.Count) groups with DisplayName {$($this.GroupDisplayName)}"
+                        $Group = $Group | Where-Object -FilterScript { $_.DisplayName -eq $this.GroupDisplayName }
+                        if ($Group -and $Group.Count -gt 1)
+                        {
+                            Write-Verbose -Message "Still found $($Group.Count) groups with DisplayName {$($this.GroupDisplayName)}"
+                            return $this.AsResult($nullReturn)
+                        }
+                    }
+                }
+
+                Write-Verbose -Message "Getting GroupPolicyAssignment with PolicyType {$($this.PolicyType)} for Group {$($Group.DisplayName)}"
+                $AllGroupPolicyAssignment = Get-CsGroupPolicyAssignment -ErrorAction Stop
+                $GroupPolicyAssignment = $AllGroupPolicyAssignment | Where-Object { $_.GroupId -eq $Group.Id -and $_.PolicyType -eq $this.PolicyType }
+                if ($null -eq $GroupPolicyAssignment)
+                {
+                    Write-Verbose -Message "Could not find the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)}"
+                    $nullReturn.GroupId = $Group.Id
+                    return $this.AsResult($nullReturn)
+                }
             }
             else
             {
-                $Group = $null
-            }
-            if ($null -eq $Group)
-            {
-                Write-Verbose -Message "Could not find Group with Id {$($this.GroupId)}, searching with DisplayName {$($this.GroupDisplayName)}"
-                $Group = Find-CsGroup -SearchQuery $this.GroupDisplayName -ExactMatchOnly $true -ErrorAction Stop
-
-                if ($null -eq $Group)
-                {
-                    Write-Verbose -Message "Could not find Group with DisplayName {$($this.GroupDisplayName)}"
-                    return $this.AsResult($nullReturn)
+                $GroupPolicyAssignment = $this.ExportedInstance
+                $Group = @{
+                    Id          = $this.GroupId
+                    DisplayName = $this.GroupDisplayName
                 }
-
-                if ($Group -and $Group.Count -gt 1)
-                {
-                    Write-Verbose -Message "Found $($Group.Count) groups with DisplayName {$($this.GroupDisplayName)}"
-                    $Group = $Group | Where-Object -FilterScript { $_.DisplayName -eq $this.GroupDisplayName }
-                    if ($Group -and $Group.Count -gt 1)
-                    {
-                        Write-Verbose -Message "Still found $($Group.Count) groups with DisplayName {$($this.GroupDisplayName)}"
-                        return $this.AsResult($nullReturn)
-                    }
-                }
-            }
-
-            Write-Verbose -Message "Getting GroupPolicyAssignment with PolicyType {$($this.PolicyType)} for Group {$($Group.DisplayName)}"
-            $AllGroupPolicyAssignment = Get-CsGroupPolicyAssignment -ErrorAction Stop
-            $GroupPolicyAssignment = $AllGroupPolicyAssignment | Where-Object { $_.GroupId -eq $Group.Id -and $_.PolicyType -eq $this.PolicyType }
-            if ($null -eq $GroupPolicyAssignment)
-            {
-                Write-Verbose -Message "Could not find the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)}"
-                $nullReturn.GroupId = $Group.Id
-                return $this.AsResult($nullReturn)
             }
 
             $priorityValue = $null
@@ -267,6 +278,7 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
                     GroupId          = $item.GroupId
                     PolicyType       = $item.PolicyType
                 }
+                $this.ExportedInstance = $item
                 $Results = $this.GetForExport($Params)
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                     -ConnectionMode $ConnectionMode `

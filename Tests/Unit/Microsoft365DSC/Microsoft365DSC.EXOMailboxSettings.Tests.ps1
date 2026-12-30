@@ -192,6 +192,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOMailboxSettings' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-Mailbox -Exactly 1
+            }
+
+            It 'Should export the user principal name of a mailbox with a GUID as identity' {
+                Mock -CommandName Get-Mailbox -MockWith {
+                    return @(
+                        @{
+                            Name              = 'John.Smith'
+                            Identity          = 'd1c43071-85e2-4ade-a8eb-f92d322d83c0'
+                            UserPrincipalName = 'john.smith@contoso.com'
+                        }
+                    )
+                }
+
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOMailboxSettings' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Match "DisplayName\s+= `"john\.smith@contoso\.com`""
+                Should -Invoke -CommandName Get-Mailbox -Exactly 1
             }
         }
     }

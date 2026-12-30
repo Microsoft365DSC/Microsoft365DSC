@@ -476,6 +476,7 @@ class SCLabelPolicy : M365DSCResourceBase
     hidden [System.Object] ConvertCIMToAdvancedSettings([System.Object] $AdvancedSettings)
     {
         $entry = @{}
+        $allLabels = $null
         foreach ($obj in $AdvancedSettings)
         {
             $settingsValues = ''
@@ -483,7 +484,11 @@ class SCLabelPolicy : M365DSCResourceBase
             {
                 if ($obj.Value -ne 'None')
                 {
-                    $label = Get-Label | Where-Object -FilterScript { $_.DisplayName -eq $obj.Value }
+                    if ($null -eq $allLabels)
+                    {
+                        $allLabels = @(Get-Label)
+                    }
+                    $label = $allLabels | Where-Object -Property DisplayName -EQ $obj.Value
                     if ($null -eq $label)
                     {
                         throw "Label {$($obj.value)} doesn't exist. Please define the Sensitivy label first before trying to assign it to a policy."

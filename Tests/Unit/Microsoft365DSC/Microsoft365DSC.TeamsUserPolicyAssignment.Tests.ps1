@@ -291,9 +291,82 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            It 'Should Reverse Engineer resource from the Export method' {
+            It 'Should Reverse Engineer resource from the Export method when <Reason>' -TestCases @(
+                @{ Reason = 'the permission is missing'; Permissions = @('User.Read.All'); Requests = 0 }
+                @{ Reason = 'the list is not available'; Permissions = @('TeamsUserConfiguration.Read.All'); Requests = 1 }
+                @{ Reason = 'the permissions are unknown'; Permissions = $null; Requests = 1 }
+            ) {
+                param ($Permissions, $Requests)
+
+                Mock -CommandName Get-MgContext -MockWith {
+                    return @{
+                        Scopes = $Permissions
+                    }
+                }
+                Mock -CommandName Get-M365DSCRawGraphCollection -MockWith {
+                    throw 'Response status code does not indicate success: Forbidden (Forbidden).'
+                }
+
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'TeamsUserPolicyAssignment' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                Should -Invoke -CommandName Get-M365DSCRawGraphCollection -Exactly $Requests
+                Should -Invoke -CommandName Get-CsUserPolicyAssignment -Exactly 1
+            }
+
+            It 'Should only read single users that the list of all policy assignments does not cover' {
+                Mock -CommandName Get-MgUser -MockWith {
+                    return @(
+                        @{ UserPrincipalName = 'with.policy@contoso.com' }
+                        @{ UserPrincipalName = 'without.policy@contoso.com' }
+                        @{ UserPrincipalName = 'unknown.type@contoso.com' }
+                        @{ UserPrincipalName = 'not.listed@contoso.com' }
+                    )
+                }
+                Mock -CommandName Get-MgContext -MockWith {
+                    return @{
+                        Scopes = @('TeamsUserConfiguration.Read.All')
+                    }
+                }
+                Mock -CommandName Get-M365DSCRawGraphCollection -MockWith {
+                    return @(
+                        @{
+                            userPrincipalName          = 'With.Policy@contoso.com'
+                            effectivePolicyAssignments = @(
+                                @{
+                                    policyType       = 'TeamsMeetingPolicy'
+                                    policyAssignment = @{
+                                        displayName    = 'AllOn'
+                                        assignmentType = 'group'
+                                    }
+                                }
+                            )
+                        }
+                        @{
+                            userPrincipalName          = 'without.policy@contoso.com'
+                            effectivePolicyAssignments = @()
+                        }
+                        @{
+                            userPrincipalName          = 'unknown.type@contoso.com'
+                            effectivePolicyAssignments = @(
+                                @{
+                                    policyType       = 'TeamsNewPolicy'
+                                    policyAssignment = @{
+                                        displayName    = 'Test'
+                                        assignmentType = 'direct'
+                                    }
+                                }
+                            )
+                        }
+                    )
+                }
+
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'TeamsUserPolicyAssignment' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Match 'with\.policy@contoso\.com'
+                $result | Should -Match "TeamsMeetingPolicy\s+= `"AllOn`""
+                $result | Should -Not -Match 'without\.policy@contoso\.com'
+                Should -Invoke -CommandName Get-CsUserPolicyAssignment -Exactly 2
+                Should -Invoke -CommandName Get-CsUserPolicyAssignment -Exactly 1 -ParameterFilter { $Identity -eq 'unknown.type@contoso.com' }
+                Should -Invoke -CommandName Get-CsUserPolicyAssignment -Exactly 1 -ParameterFilter { $Identity -eq 'not.listed@contoso.com' }
             }
         }
     }

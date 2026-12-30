@@ -82,7 +82,7 @@ class SPOTheme : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 Write-Verbose -Message "Getting theme $($this.Name)"
-                $theme = Get-PnPTenantTheme -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.Name -eq $this.Name }
+                $theme = Get-PnPTenantTheme -Name $this.Name -ErrorAction SilentlyContinue
             }
             else
             {

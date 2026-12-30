@@ -109,7 +109,7 @@ class SPOSearchResultSource : M365DSCResourceBase
 
         try
         {
-            if (-not $this.ResourceCache['exportMode'])
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Name -ne $this.Name)
             {
                 $null = $this.Connect('PnP')
                 $null = $this.Connect('PnP', (Get-MSCloudLoginConnectionProfile -Workload PnP).AdminUrl)
@@ -124,14 +124,18 @@ class SPOSearchResultSource : M365DSCResourceBase
                     Ensure   = 'Absent'
                 }
                 $this.ResourceCache['RecentExtract'] = [Xml] (Get-PnPSearchConfiguration -Scope Subscription)
-            }
-            $source = $this.ResourceCache['RecentExtract'].SearchConfigurationSettings.SearchQueryConfigurationSettings.SearchQueryConfigurationSettings.Sources.Source `
-            | Where-Object -FilterScript { $_.Name -eq $this.Name }
+                $source = $this.ResourceCache['RecentExtract'].SearchConfigurationSettings.SearchQueryConfigurationSettings.SearchQueryConfigurationSettings.Sources.Source `
+                | Where-Object -FilterScript { $_.Name -eq $this.Name }
 
-            if ($null -eq $source)
+                if ($null -eq $source)
+                {
+                    Write-Verbose -Message "Could not find the SharePoint Online Search Result Source with Name {$($this.Name)}"
+                    return $this.AsResult($nullReturn)
+                }
+            }
+            else
             {
-                Write-Verbose -Message "Could not find the SharePoint Online Search Result Source with Name {$($this.Name)}"
-                return $this.AsResult($nullReturn)
+                $source = $this.ExportedInstance
             }
 
             $ExoSource = [string] $source.ConnectionUrlTemplate
@@ -382,8 +386,6 @@ class SPOSearchResultSource : M365DSCResourceBase
 
             $SearchConfig = [Xml] (Get-PnPSearchConfiguration -Scope Subscription -ErrorAction Stop)
             [array]$sources = $SearchConfig.SearchConfigurationSettings.SearchQueryConfigurationSettings.SearchQueryConfigurationSettings.Sources.Source
-            $this.ResourceCache['RecentExtract'] = $SearchConfig
-            $this.ResourceCache['exportMode'] = $true
 
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
@@ -414,6 +416,7 @@ class SPOSearchResultSource : M365DSCResourceBase
                     Name     = $source.Name
                     Protocol = $mapping.Protocol
                 }
+                $this.ExportedInstance = $source
                 $Results = $this.GetForExport($Params)
                 if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 2)
                 {

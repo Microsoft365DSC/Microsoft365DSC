@@ -158,6 +158,8 @@
     never configured.
 * AzureBillingAccountPolicy
   * Fixed an issue where the policy was always returned as missing.
+* AzureBillingAccountsRoleAssignment
+  * Fixed the exported role for principals with several roles on a billing account.
 * AzureDiagnosticSettings
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureDiagnosticSettingsCustomSecurityAttribute
@@ -192,6 +194,10 @@
   * Fixed an issue where passwords were written to the verbose output.
 * EXOAcceptedDomain
   * Added properties `SendingFromDomainDisabled` and `SendingToDomainDisabled`.
+* EXOAntiPhishRule
+  * Fixed an issue where `AntiPhishPolicy` was ignored without an error when another rule
+    already uses the policy.
+  * Fixed an issue where `Enabled = $false` was always reported as drift.
 * EXOArcConfig
   * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
     rejected.
@@ -438,6 +444,7 @@
     specified.
 * SCAutoSensitivityLabelPolicy
   * Added property `ExternalMailRightsManagementOwner`.
+  * Changed the LCM runs to reuse the list of policies for up to one minute.
 * SCAutoSensitivityLabelRule
   * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
     `DocumentSizeOver`, `ExceptIfContentPropertyContainsWords`,
@@ -445,6 +452,8 @@
 * SCCaseHoldPolicy
   * Fixed an issue where locations missing in the configuration were removed from the
     policy. Use an empty list to remove them.
+* SCDeviceConditionalAccessRule
+  * Fixed an issue where the groups in `TargetGroups` were not found.
 * SCDLPCompliancePolicy
   * Added properties `EnforcementPlanes` and `Locations`.
   * Fixed an issue where location exceptions were returned with their display name.
@@ -479,6 +488,10 @@
 * SCDLPSensitiveInformationTypeRulePackage
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
   * Fixed an issue where an update waited for a confirmation.
+* SCFilePlanPropertyCategory
+  * Changed the LCM runs to reuse the list of categories for up to one minute.
+* SCFilePlanPropertySubCategory
+  * Changed the LCM runs to reuse the lists of categories for up to one minute.
 * SCInsiderRiskEntityList
   * Fixed an issue where lists of trainable classifiers could not be created or updated.
   * Fixed an issue where sensitive information types were stored by name instead of their
@@ -520,6 +533,7 @@
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
     `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.
+  * Changed the LCM runs to reuse the list of labels for up to one minute.
 * SentinelAlertRule
   * Fixed an issue where `alertSeverityColumnName` and `alertTacticsColumnName` were not
     applied and not returned.
@@ -547,6 +561,8 @@
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
+  * Fixed an issue where groups in `AllowedToJoin` were rejected when they were specified
+    by their display name.
 * SPOSharingSettings
   * Fixed an issue where all settings failed when `CoreLoopSharingCapability`,
     `OneDriveLoopSharingCapability` or `AllowGuestUserShareToUsersNotInSiteCollection`
@@ -564,6 +580,9 @@
   * Fixed an issue where `Set()` did not report an error when a site could not be deleted.
   * Fixed an issue where `Set()` failed when `HidePeoplePreviewingFiles`,
     `HidePeopleWhoHaveListsOpen` and `SocialBarOnSitePagesDisabled` were not configured.
+* SPOSiteScript
+  * Fixed an issue where a site script specified by `Identity` was not updated or removed
+    when `Title` was different.
 * SPOTenantSettings
   * Added properties `AIBuilderEnabled`, `AllowClassicPublishingSiteCreation`,
     `AllowEveryoneExceptExternalUsersClaimInPrivateSite`,
@@ -603,6 +622,9 @@
   * Fixed an issue where the policy could not be assigned.
   * Deprecated the property `MigrateMeetingsToTeams`.
   * Deprecated resource. Replaced with `TeamsUserPolicyAssignment`.
+* TeamsUserPolicyAssignment
+  * Added the permission `TeamsUserConfiguration.Read.All`, which the export uses to read
+    the policy assignments of all users in one request.
 * M365DSCConnection
   * Fixed an issue where parallel exports failed while the workers loaded modules.
 * Docker
@@ -708,7 +730,7 @@
   * Changed the export to keep the partial export file when a resource failed.
   * Reduced the number of requests in the export of `AADConditionalAccessPolicy`, `PlannerBucket`,
     `PlannerPlan`, `PlannerTask` and the Intune mobile apps.
-  * Reduced the number of requests of `AADGroup` and `AADUser`.
+  * Reduced the number of requests of `AADGroup`, `AADUser` and several other resources.
   * Fixed an issue where long drift events contained incomplete XML.
   * Fixed an issue where `Export-M365DSCDiagnosticData`, `Update-M365DSCDependencies` and the removal
     of modules did not check for administrator rights in Windows PowerShell.
@@ -769,6 +791,7 @@
     as missing objects.
   * Added `Pester` as dependency in `DevManifest` which also gets installed in the Docker
     dev images.
+  * Added a retry for temporary server errors of Exchange Online and Purview.
   * Changed several EXO resources to read only the affected object in `Set()`.
 
 # 2.26.1223.1

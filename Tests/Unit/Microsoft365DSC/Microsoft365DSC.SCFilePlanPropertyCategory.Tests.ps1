@@ -42,6 +42,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{}
             }
 
+            Mock -CommandName Get-M365DSCExportCachedCollection -MockWith {
+                return @(Get-FilePlanPropertyCategory)
+            }
+
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
             }

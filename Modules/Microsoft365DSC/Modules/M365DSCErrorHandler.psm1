@@ -209,6 +209,7 @@ function Test-M365DSCTransientError
         '*Bad Gateway*',
         '*Gateway Timeout*',
         '*Internal Server Error*',
+        '*server side error has occurred*',
         '*connection was closed*',
         '*connection reset*',
         '*Unable to connect*',
