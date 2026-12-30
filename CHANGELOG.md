@@ -391,6 +391,10 @@
   * Changed the export to only include Microsoft 365 groups. Security groups and
     distribution groups are exported by `AADGroup`.
 * O365OrgSettings
+  * Added properties `AllowPlannerMobilePushNotifications`, `IsPlannerAllowed`,
+    `PlannerAllowRosterCreation`, `PlannerAllowTeamsChannelContainerAccess`,
+    `PlannerAllowTenantMoveWithDataLoss`, `PlannerAllowTenantMoveWithDataMigration` and
+    `PlannerCopilotAllowedGroup`.
   * Fixed an issue where `InstallationOptionsUpdateChannel` was only applied together with
     the apps for Windows or Mac.
   * Fixed an issue where setting only one of `PlannerAllowCalendarSharing` and
