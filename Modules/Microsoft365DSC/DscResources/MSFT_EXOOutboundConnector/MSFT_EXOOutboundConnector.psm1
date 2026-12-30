@@ -215,8 +215,7 @@ class EXOOutboundConnector : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $OutBoundConnectors = Get-OutBoundConnector
-        $OutBoundConnector = $OutBoundConnectors | Where-Object -FilterScript { $_.Identity -eq $this.Identity }
+        $OutBoundConnector = Get-OutboundConnector -Identity $this.Identity -IncludeTestModeConnectors:$true -ErrorAction SilentlyContinue
         $OutBoundConnectorParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $null -eq $OutBoundConnector)

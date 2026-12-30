@@ -204,6 +204,8 @@
     filters.
 * EXOInboundConnector
   * Added property `TrustedOrganizations`.
+  * Fixed an issue where `Set()` fetched all connectors without `-ResultSize`
+    instead of looking up the target connector by `-Identity`.
 * EXOMailboxCalendarConfiguration
   * Fixed an issue where the update failed with an empty `WeatherLocations`.
 * EXOMailboxPermission
@@ -251,6 +253,9 @@
     `RecipientDelimiters`.
 * EXOOutboundConnector
   * Added properties `MtaStsMode` and `SmtpDaneMode`.
+  * Fixed an issue where `Set()` missed test-mode connectors and fetched all
+    connectors without `-ResultSize` instead of looking up by `-Identity` with
+    `-IncludeTestModeConnectors:$true`.
 * EXOOwaMailboxPolicy
   * Added property `ExternalContentSettingsAllowed`.
 * EXOPlace
