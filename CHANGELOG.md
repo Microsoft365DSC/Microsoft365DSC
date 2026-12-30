@@ -726,7 +726,7 @@
   * Changed the export to keep the partial export file when a resource failed.
   * Reduced the number of requests in the export of `AADConditionalAccessPolicy`, `PlannerBucket`,
     `PlannerPlan`, `PlannerTask` and the Intune mobile apps.
-  * Reduced the number of requests of `AADGroup` and `AADUser`.
+  * Reduced the number of requests of `AADGroup`, `AADUser` and several other resources.
   * Fixed an issue where long drift events contained incomplete XML.
   * Fixed an issue where `Export-M365DSCDiagnosticData`, `Update-M365DSCDependencies` and the removal
     of modules did not check for administrator rights in Windows PowerShell.

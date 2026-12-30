@@ -454,11 +454,15 @@ class O365Group : M365DSCResourceBase
 
     hidden [System.Object[]] FindGroups()
     {
-        [array]$groups = Get-MgGroup -All | Where-Object -Property MailNickName -EQ $this.MailNickName
+        [array]$groups = $null
+        if (-not [System.String]::IsNullOrEmpty($this.MailNickName))
+        {
+            $groups = Get-MgGroup -Filter "mailNickname eq '$($this.MailNickName -replace "'", "''")'"
+        }
         if ($null -eq $groups)
         {
             Write-Verbose -Message "Retrieving AzureADGroup by DisplayName {$($this.DisplayName)}"
-            [array]$groups = Get-MgGroup -All | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
+            [array]$groups = Get-MgGroup -Filter "displayName eq '$($this.DisplayName -replace "'", "''")'"
         }
         if ($groups.Count -gt 1)
         {

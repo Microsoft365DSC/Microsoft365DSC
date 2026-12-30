@@ -110,13 +110,6 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
                 $HostedContentFilterRule = Get-HostedContentFilterRule -Identity $this.Identity -ErrorAction SilentlyContinue
                 if ($null -eq $HostedContentFilterRule)
                 {
-                    Write-Verbose -Message "Couldn't find rule by ID, trying by name."
-                    $rules = Get-HostedContentFilterRule
-                    $HostedContentFilterRule = $rules | Where-Object -FilterScript { $_.Name -eq $this.Identity -and $_.HostedContentFilterPolicy -eq $this.HostedContentFilterPolicy }
-                }
-
-                if ($null -eq $HostedContentFilterRule)
-                {
                     Write-Verbose -Message "Could not find the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
                     return $this.AsResult($nullReturn)
                 }
