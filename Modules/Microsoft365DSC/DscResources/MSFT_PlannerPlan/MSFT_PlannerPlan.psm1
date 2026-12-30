@@ -106,7 +106,7 @@ class PlannerPlan : M365DSCResourceBase
                 foreach ($group in $AllGroups)
                 {
                     Write-Verbose -Message "Scanning Group {$($group.DisplayName)} for plan {$($this.Title)}"
-                    $plan = Get-MgGroupPlannerPlan -GroupId $group.Id | Where-Object -Property Title -EQ $this.Title
+                    $plan = Get-MgGroupPlannerPlan -GroupId $group.Id -All | Where-Object -Property Title -EQ $this.Title
                     if ($null -ne $plan)
                     {
                         Write-Verbose -Message 'Found Plan.'
@@ -195,7 +195,7 @@ class PlannerPlan : M365DSCResourceBase
             Write-Verbose -Message "Updating the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
             Write-Verbose -Message "Planner Plan {$($this.Title)} already exists, but is not in the `
             Desired State. Updating it."
-            $plan = Get-MgGroupPlannerPlan -GroupId $ownerGroupId | Where-Object -FilterScript { $_.Title -eq $this.Title }
+            $plan = Get-MgGroupPlannerPlan -GroupId $ownerGroupId -All | Where-Object -FilterScript { $_.Title -eq $this.Title }
             $SetParams.Add('Owner', $ownerGroupId)
             $SetParams.Remove('OwnerGroup') | Out-Null
             Update-MgPlannerPlan -PlannerPlanId $plan.Id -BodyParameter $SetParams

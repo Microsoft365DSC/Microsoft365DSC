@@ -116,7 +116,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
                 if ($null -eq $NamedLocation)
                 {
-                    $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -ErrorAction Stop | Where-Object -Property DisplayName -EQ $this.DisplayName
+                    $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -All -ErrorAction Stop | Where-Object -Property DisplayName -EQ $this.DisplayName
                     if ($NamedLocation.Length -gt 1)
                     {
                         throw "More than one instance of a Named Location Policy with name {$($this.DisplayName)} was found. Please provide the ID parameter."
@@ -177,7 +177,7 @@ class AADNamedLocationPolicy : M365DSCResourceBase
         }
         if ($null -eq $NamedLocation)
         {
-            $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
+            $NamedLocation = Get-MgBetaIdentityConditionalAccessNamedLocation -All -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
             if ($NamedLocation.Length -gt 1)
             {
                 throw "More than one instance of a Named Location Policy with name {$($this.DisplayName)} was found. Please provide the ID parameter."

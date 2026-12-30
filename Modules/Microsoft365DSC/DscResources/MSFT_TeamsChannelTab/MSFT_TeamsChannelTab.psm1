@@ -136,7 +136,7 @@ class TeamsChannelTab : M365DSCResourceBase
 
                 # Get the Channel ID
                 Write-Verbose -Message "Getting Channels for Team {$($this.TeamName)} with ID {$($teamInstance.Id)}"
-                $channelInstance = Get-MgBetaTeamChannel -TeamId $teamInstance.Id | Where-Object -FilterScript { $_.DisplayName -eq $this.ChannelName }
+                $channelInstance = Get-MgBetaTeamChannel -TeamId $teamInstance.Id -All -NoPageSize | Where-Object -FilterScript { $_.DisplayName -eq $this.ChannelName }
 
                 if ($null -eq $channelInstance)
                 {
@@ -309,7 +309,7 @@ class TeamsChannelTab : M365DSCResourceBase
                 $channels = $null
                 try
                 {
-                    [array]$channels = Get-MgBetaTeamChannel -TeamId $team.Id -ErrorAction Stop
+                    [array]$channels = Get-MgBetaTeamChannel -TeamId $team.Id -All -NoPageSize -ErrorAction Stop
                 }
                 catch
                 {
