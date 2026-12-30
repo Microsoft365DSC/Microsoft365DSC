@@ -362,6 +362,15 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCIntu
         return ([M365DSCResourceBase] $this).Test()
     }
 
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            CompareRules = @(
+                @{ Type = 'IgnoreNested'; Paths = @('DataRecoveryCertificate.Certificate') }
+            )
+        }
+    }
+
     hidden [System.Object[]] GetExportInstances()
     {
         $complexFunctions = $null

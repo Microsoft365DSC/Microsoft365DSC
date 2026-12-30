@@ -188,6 +188,8 @@
   * Fixed an issue where a subscription was not found by `Id`.
   * Fixed an issue where a subscription was disabled when `Status` was not specified.
   * Fixed an issue where only the subscriptions of the last billing profile were exported.
+* AzureVerifiedIdFaceCheck
+  * Added the missing permission `VerifiableCredential.Authority.Read`.
 * DefenderCustomDetectionRule
   * Initial release.
 * DefenderDeviceAuthenticatedScanDefinition
@@ -368,6 +370,9 @@
     only a part of the baseline.
   * Fixed an issue where policies with `MinDevicePasswordComplexCharacters` could not be
     retrieved or updated.
+* IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled
+  * Fixed an issue where `Certificate` of `DataRecoveryCertificate` was always reported as
+    drift.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings
