@@ -509,6 +509,7 @@
     'IntuneVPNConfigurationPolicyIOS',
     'IntuneVPNConfigurationPolicyMacOS',
     'IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner',
+    'IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwnerBasic',
     'IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile',
     'IntuneWifiConfigurationPolicyAndroidForWork',
     'IntuneWifiConfigurationPolicyAndroidOpenSourceProject',
