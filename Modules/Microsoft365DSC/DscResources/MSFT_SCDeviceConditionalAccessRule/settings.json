@@ -72,7 +72,10 @@
       }
     }
   },
-  "requiredModules": [],
+  "requiredModules": [
+    "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Users"
+  ],
   "supportedEnvironments": [
     "Global",
     "USGov"
@@ -84,10 +87,21 @@
       "cmdlets": [
         "Get-DeviceConditionalAccessPolicy",
         "Get-DeviceConditionalAccessRule",
-        "Get-Group",
         "New-DeviceConditionalAccessRule",
         "Remove-DeviceConditionalAccessRule",
         "Set-DeviceConditionalAccessRule"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Groups",
+      "cmdlets": [
+        "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Users",
+      "cmdlets": [
+        "Get-MgUser"
       ]
     }
   ]
