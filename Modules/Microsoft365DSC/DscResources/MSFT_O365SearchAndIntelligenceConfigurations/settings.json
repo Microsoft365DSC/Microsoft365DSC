@@ -33,6 +33,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Organization.Read.All"
           }
         ],
         "update": [
@@ -41,6 +44,9 @@
           },
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Organization.ReadWrite.All"
           }
         ]
       }
@@ -62,9 +68,13 @@
     {
       "module": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
       "cmdlets": [
+        "Get-MgBetaOrganizationSettingContactInsight",
         "Get-MgBetaOrganizationSettingItemInsight",
+        "Get-MgBetaOrganizationSettingMicrosoftApplicationDataAccess",
         "Get-MgBetaOrganizationSettingPersonInsight",
+        "Update-MgBetaOrganizationSettingContactInsight",
         "Update-MgBetaOrganizationSettingItemInsight",
+        "Update-MgBetaOrganizationSettingMicrosoftApplicationDataAccess",
         "Update-MgBetaOrganizationSettingPersonInsight"
       ]
     },

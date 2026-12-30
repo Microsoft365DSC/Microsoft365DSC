@@ -2264,6 +2264,17 @@
       }
     ]
   },
+  "Get-MgBetaOrganizationSettingContactInsight": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/organization/{organization-id}/settings/contactInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaOrganizationSettingItemInsight": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -2271,6 +2282,17 @@
       {
         "Method": "GET",
         "URI": "/organization/{organization-id}/settings/itemInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaOrganizationSettingMicrosoftApplicationDataAccess": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/organization/{organization-id}/settings/microsoftApplicationDataAccess",
         "ApiVersion": "beta"
       }
     ]
@@ -7444,6 +7466,17 @@
       }
     ]
   },
+  "Update-MgBetaOrganizationSettingContactInsight": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/organization/{organization-id}/settings/contactInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Update-MgBetaOrganizationSettingItemInsight": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -7451,6 +7484,17 @@
       {
         "Method": "PATCH",
         "URI": "/organization/{organization-id}/settings/itemInsights",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaOrganizationSettingMicrosoftApplicationDataAccess": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/organization/{organization-id}/settings/microsoftApplicationDataAccess",
         "ApiVersion": "beta"
       }
     ]

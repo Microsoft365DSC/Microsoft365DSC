@@ -29,6 +29,22 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
     [System.String] $PersonInsightsDisabledForGroup
 
     [DscProperty()]
+    [System.ComponentModel.Description('true if insights of the specified type are enabled for the organization; false if insights of the specified type are disabled for all users without exceptions. The default value is true.')]
+    [System.Nullable[System.Boolean]] $ContactInsightsIsEnabledInOrganization
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The display name of a Microsoft Entra group, of which the specified type of insights are disabled for its members. The default value is null.')]
+    [System.String] $ContactInsightsDisabledForGroup
+
+    [DscProperty()]
+    [System.ComponentModel.Description('When set to true, all users in the organization can access in a Microsoft app any Microsoft 365 data that the user has been authorized to access. The Microsoft app can be a Microsoft 365 app (for example, Excel, Outlook) or non-Microsoft 365 app (for example, Edge). The default is true. It is possible to disable this access for a subset of users in a Microsoft Entra security group, by specifying the group in the disabledForGroup property. When set to false, all users can access authorized Microsoft 365 data only in a Microsoft 365 app.')]
+    [System.Nullable[System.Boolean]] $MicrosoftApplicationDataAccessIsEnabledForAllMicrosoftApplications
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The display name of a Microsoft Entra security group for which the members are allowed to access Microsoft 365 data using only Microsoft 365 apps, but not other Microsoft apps such as Edge. This is only applicable if isEnabledForAllMicrosoftApplications is set to true.')]
+    [System.String] $MicrosoftApplicationDataAccessDisabledForGroup
+
+    [DscProperty()]
     [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
@@ -135,6 +151,41 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
                 TenantId                               = $tenantIdValue
             }
 
+            $boundParameterNames = $this.GetBoundParameters().Keys
+            try
+            {
+                if ($this.ExportedInstance -or $boundParameterNames -like 'ContactInsights*')
+                {
+                    $contactInsights = Get-MgBetaOrganizationSettingContactInsight -OrganizationId $tenantIdValue -ErrorAction Stop
+                    $result.ContactInsightsIsEnabledInOrganization = $contactInsights.IsEnabledInOrganization
+                    if (-not [System.String]::IsNullOrEmpty($contactInsights.DisabledForGroup))
+                    {
+                        $result.ContactInsightsDisabledForGroup = Get-M365DSCGroupDisplayNameById -GroupId $contactInsights.DisabledForGroup
+                    }
+                }
+
+                if ($this.ExportedInstance -or $boundParameterNames -like 'MicrosoftApplicationDataAccess*')
+                {
+                    $dataAccess = Get-MgBetaOrganizationSettingMicrosoftApplicationDataAccess -OrganizationId $tenantIdValue -ErrorAction Stop
+                    $result.MicrosoftApplicationDataAccessIsEnabledForAllMicrosoftApplications = $dataAccess.IsEnabledForAllMicrosoftApplications
+                    if (-not [System.String]::IsNullOrEmpty($dataAccess.DisabledForGroup))
+                    {
+                        $result.MicrosoftApplicationDataAccessDisabledForGroup = Get-M365DSCGroupDisplayNameById -GroupId $dataAccess.DisabledForGroup
+                    }
+                }
+            }
+            catch
+            {
+                if ($_.Exception.Message -like '*Resource not found for the segment*')
+                {
+                    Write-Warning -Message 'The contactInsights and microsoftApplicationDataAccess segments are not available in the selected environment.'
+                }
+                else
+                {
+                    throw
+                }
+            }
+
             return $this.AsResult($result)
         }
         catch
@@ -168,48 +219,50 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
             $organizationId = $this.Credential.UserName.Split('@')[1]
         }
 
-        #region Item Insights
-        $ItemInsightsUpdateParams = @{
-            IsEnabledInOrganization = $this.ItemInsightsIsEnabledInOrganization
+        $enabledPropertyNames = [ordered]@{
+            ItemInsights                   = 'IsEnabledInOrganization'
+            PersonInsights                 = 'IsEnabledInOrganization'
+            ContactInsights                = 'IsEnabledInOrganization'
+            MicrosoftApplicationDataAccess = 'IsEnabledForAllMicrosoftApplications'
         }
-        if ($this.GetBoundParameters().ContainsKey('ItemInsightsDisabledForGroup'))
+        foreach ($settingName in $enabledPropertyNames.Keys)
         {
-            $disabledForGroupValue = $null
-            if (-not [System.String]::IsNullOrEmpty($this.ItemInsightsDisabledForGroup))
+            $updateParams = @{}
+            $enabledPropertyName = $enabledPropertyNames[$settingName]
+            if ($null -ne $this."$settingName$enabledPropertyName")
             {
-                $disabledForGroupValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.ItemInsightsDisabledForGroup
-                if ($null -eq $disabledForGroupValue)
-                {
-                    throw "Could not resolve the group {$($this.ItemInsightsDisabledForGroup)} in ItemInsightsDisabledForGroup."
-                }
+                $updateParams.Add($enabledPropertyName, $this."$settingName$enabledPropertyName")
             }
-            $ItemInsightsUpdateParams.Add('DisabledForGroup', $disabledForGroupValue)
-        }
-        Write-Verbose -Message 'Updating settings for Item Insights'
-        Update-MgBetaOrganizationSettingItemInsight -OrganizationId $organizationId -BodyParameter $ItemInsightsUpdateParams | Out-Null
-        #endregion
 
-        #region Person Insights
-        $PersonInsightsUpdateParams = @{
-            IsEnabledInOrganization = $this.PersonInsightsIsEnabledInOrganization
-        }
-        if ($this.GetBoundParameters().ContainsKey('PersonInsightsDisabledForGroup'))
-        {
-            $disabledForGroupValue = $null
-            if (-not [System.String]::IsNullOrEmpty($this.PersonInsightsDisabledForGroup))
+            $groupPropertyName = "$($settingName)DisabledForGroup"
+            if ($this.GetBoundParameters().ContainsKey($groupPropertyName))
             {
-                $disabledForGroupValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.PersonInsightsDisabledForGroup
-                if ($null -eq $disabledForGroupValue)
+                $disabledForGroupValue = $null
+                if (-not [System.String]::IsNullOrEmpty($this.$groupPropertyName))
                 {
-                    throw "Could not resolve the group {$($this.PersonInsightsDisabledForGroup)} in PersonInsightsDisabledForGroup."
+                    $disabledForGroupValue = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $this.$groupPropertyName
+                    if ($null -eq $disabledForGroupValue)
+                    {
+                        throw "Could not resolve the group {$($this.$groupPropertyName)} in $groupPropertyName."
+                    }
                 }
+                $updateParams.Add('DisabledForGroup', $disabledForGroupValue)
             }
-            $PersonInsightsUpdateParams.Add('DisabledForGroup', $disabledForGroupValue)
-        }
 
-        Write-Verbose -Message 'Updating settings for Person Insights'
-        Update-MgBetaOrganizationSettingPersonInsight -OrganizationId $organizationId -BodyParameter $PersonInsightsUpdateParams | Out-Null
-        #endregion
+            if ($updateParams.Count -eq 0)
+            {
+                continue
+            }
+
+            Write-Verbose -Message "Updating settings for $settingName"
+            $null = switch ($settingName)
+            {
+                'ItemInsights' { Update-MgBetaOrganizationSettingItemInsight -OrganizationId $organizationId -BodyParameter $updateParams }
+                'PersonInsights' { Update-MgBetaOrganizationSettingPersonInsight -OrganizationId $organizationId -BodyParameter $updateParams }
+                'ContactInsights' { Update-MgBetaOrganizationSettingContactInsight -OrganizationId $organizationId -BodyParameter $updateParams }
+                'MicrosoftApplicationDataAccess' { Update-MgBetaOrganizationSettingMicrosoftApplicationDataAccess -OrganizationId $organizationId -BodyParameter $updateParams }
+            }
+        }
 
         if ($null -ne $this.MeetingInsightsIsEnabledInOrganization)
         {
@@ -243,6 +296,7 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
                 IsSingleInstance = 'Yes'
             }
 
+            $this.ExportedInstance = $true
             $Results = $this.GetForExport($Params)
             $dscContent = [System.Text.StringBuilder]::new()
             if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)

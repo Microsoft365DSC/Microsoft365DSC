@@ -403,6 +403,12 @@
     enabled.
 * O365PeopleSettings
   * Initial release.
+* O365SearchAndIntelligenceConfigurations
+  * Added properties `ContactInsightsDisabledForGroup`,
+    `ContactInsightsIsEnabledInOrganization`,
+    `MicrosoftApplicationDataAccessDisabledForGroup` and
+    `MicrosoftApplicationDataAccessIsEnabledForAllMicrosoftApplications`.
+  * Fixed an issue where item and person insights that were not specified were updated.
 * PlacesBuilding
   * Initial release.
 * PlacesDesk
