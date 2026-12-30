@@ -1330,6 +1330,19 @@ function Get-M365DSCExportCollectionConsumerMap
             'AADGroupEligibilityScheduleSettings',
             'AADPIMGroupSetting'
         )
+        purviewAutoLabelPolicies       = @(
+            'SCAutoSensitivityLabelPolicy'
+        )
+        purviewFilePlanCategories      = @(
+            'SCFilePlanPropertyCategory',
+            'SCFilePlanPropertySubCategory'
+        )
+        purviewFilePlanSubCategories   = @(
+            'SCFilePlanPropertySubCategory'
+        )
+        purviewLabels                  = @(
+            'SCSensitivityLabel'
+        )
         purviewRoleGroups              = @(
             'SCRoleGroup',
             'SCRoleGroupMember'
@@ -1492,7 +1505,7 @@ function Get-M365DSCExportCachedCollection
     [OutputType([System.Object[]])]
     param (
         [Parameter(Mandatory = $true)]
-        [ValidateSet('deviceConfigurations', 'deviceCompliancePolicies', 'deviceEnrollmentConfigurations', 'reusablePolicySettings', 'exoMailboxes', 'exoUsers', 'pimGroups', 'purviewRoleGroups')]
+        [ValidateSet('deviceConfigurations', 'deviceCompliancePolicies', 'deviceEnrollmentConfigurations', 'reusablePolicySettings', 'exoMailboxes', 'exoUsers', 'pimGroups', 'purviewAutoLabelPolicies', 'purviewFilePlanCategories', 'purviewFilePlanSubCategories', 'purviewLabels', 'purviewRoleGroups')]
         [System.String]
         $Collection,
 
@@ -1531,6 +1544,10 @@ function Get-M365DSCExportCachedCollection
             FilteredFetch = { param($OpathFilter) Get-User -Filter $OpathFilter -ResultSize 'Unlimited' -ErrorAction Stop }
         }
         pimGroups                      = @{ Fetch = { Get-M365DSCPIMEnabledGroup } }
+        purviewAutoLabelPolicies       = @{ Fetch = { Get-AutoSensitivityLabelPolicy -ErrorAction Stop } }
+        purviewFilePlanCategories      = @{ Fetch = { Get-FilePlanPropertyCategory -ErrorAction Stop } }
+        purviewFilePlanSubCategories   = @{ Fetch = { Get-FilePlanPropertySubCategory -ErrorAction Stop } }
+        purviewLabels                  = @{ Fetch = { Get-Label -IncludeDetailedLabelActions -ErrorAction Stop } }
         purviewRoleGroups              = @{ Fetch = { Get-RoleGroup -ResultSize 'Unlimited' -ErrorAction Stop } }
     }
     $descriptor = $descriptors[$Collection]

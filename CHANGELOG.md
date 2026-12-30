@@ -438,6 +438,7 @@
     specified.
 * SCAutoSensitivityLabelPolicy
   * Added property `ExternalMailRightsManagementOwner`.
+  * Changed the LCM runs to reuse the list of policies for up to one minute.
 * SCAutoSensitivityLabelRule
   * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
     `DocumentSizeOver`, `ExceptIfContentPropertyContainsWords`,
@@ -479,6 +480,10 @@
 * SCDLPSensitiveInformationTypeRulePackage
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
   * Fixed an issue where an update waited for a confirmation.
+* SCFilePlanPropertyCategory
+  * Changed the LCM runs to reuse the list of categories for up to one minute.
+* SCFilePlanPropertySubCategory
+  * Changed the LCM runs to reuse the lists of categories for up to one minute.
 * SCInsiderRiskEntityList
   * Fixed an issue where lists of trainable classifiers could not be created or updated.
   * Fixed an issue where sensitive information types were stored by name instead of their
@@ -520,6 +525,7 @@
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
     `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.
+  * Changed the LCM runs to reuse the list of labels for up to one minute.
 * SentinelAlertRule
   * Fixed an issue where `alertSeverityColumnName` and `alertTacticsColumnName` were not
     applied and not returned.
