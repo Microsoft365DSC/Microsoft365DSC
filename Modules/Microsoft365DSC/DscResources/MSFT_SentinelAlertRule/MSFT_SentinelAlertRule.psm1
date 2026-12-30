@@ -174,49 +174,56 @@ class SentinelAlertRule : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('Azure')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
             $tenantIdValue = $this.TenantId
             if ([System.String]::IsNullOrEmpty($tenantIdValue) -and -not $null -eq $this.Credential)
             {
                 $tenantIdValue = $this.Credential.UserName.Split('@')[1]
             }
 
-            if (-not [System.String]::IsNullOrEmpty($this.Id))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.name -ne $this.Id)
             {
-                $instance = Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
-                    -ResourceGroupName $this.ResourceGroupName `
-                    -WorkspaceName $this.WorkspaceName `
-                    -TenantId $tenantIdValue `
-                    -Path "alertrules/$($this.Id)?api-version=2023-12-01-preview" `
-                    -Operation "Reading the alert rule {$($this.Id)}" `
-                    -Source $this.GetResourceName()
+                $null = $this.Connect('Azure')
+
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
+                {
+                    $instance = Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                        -ResourceGroupName $this.ResourceGroupName `
+                        -WorkspaceName $this.WorkspaceName `
+                        -TenantId $tenantIdValue `
+                        -Path "alertrules/$($this.Id)?api-version=2023-12-01-preview" `
+                        -Operation "Reading the alert rule {$($this.Id)}" `
+                        -Source $this.GetResourceName()
+                }
+                if ($null -eq $instance)
+                {
+                    $instances = (Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
+                        -ResourceGroupName $this.ResourceGroupName `
+                        -WorkspaceName $this.WorkspaceName `
+                        -TenantId $tenantIdValue `
+                        -Path 'alertrules?api-version=2023-12-01-preview' `
+                        -Operation "Reading the alert rules of {$($this.WorkspaceName)}" `
+                        -Source $this.GetResourceName()).value
+                    $instance = $instances | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
+                }
+                if ($null -eq $instance)
+                {
+                    Write-Verbose -Message "Could not find the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
+                    return $this.AsResult($nullResult)
+                }
             }
-            if ($null -eq $instance)
+            else
             {
-                $instances = (Invoke-M365DSCSentinelRequest -SubscriptionId $this.SubscriptionId `
-                    -ResourceGroupName $this.ResourceGroupName `
-                    -WorkspaceName $this.WorkspaceName `
-                    -TenantId $tenantIdValue `
-                    -Path 'alertrules?api-version=2023-12-01-preview' `
-                    -Operation "Reading the alert rules of {$($this.WorkspaceName)}" `
-                    -Source $this.GetResourceName()).value
-                $instance = $instances | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
-            }
-            if ($null -eq $instance)
-            {
-                Write-Verbose -Message "Could not find the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
-                return $this.AsResult($nullResult)
+                $instance = $this.ExportedInstance
             }
 
             # EventGroupingSettings
@@ -625,6 +632,7 @@ class SentinelAlertRule : M365DSCResourceBase
                         TenantId          = $tenantIdValue
                     }
 
+                    $this.ExportedInstance = $rule
                     $Results = $this.GetForExport($Params)
 
                     $complexProperties = $this.ConvertComplexProperties($Results)

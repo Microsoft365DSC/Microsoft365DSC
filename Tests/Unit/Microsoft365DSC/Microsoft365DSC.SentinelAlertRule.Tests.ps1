@@ -538,6 +538,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SentinelAlertRule' -MethodName 'Export' -Parameters $testParams
                 [regex]::Matches($result, 'SentinelAlertRule "').Count | Should -Be 2
+                Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 0 -ParameterFilter { $Uri -like '*/alertrules/*' }
             }
         }
     }

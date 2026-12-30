@@ -164,50 +164,57 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCIntu
 
         try
         {
-            $null = $this.Connect('MicrosoftGraph')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            #region resource generator code
-            if (-not [string]::IsNullOrEmpty($this.Id))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
             {
-                $getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -MdmWindowsInformationProtectionPolicyId $this.Id -ExpandProperty assignments -ErrorAction SilentlyContinue
-            }
+                $null = $this.Connect('MicrosoftGraph')
 
-            if ($null -eq $getValue)
-            {
-                Write-Verbose -Message "Could not find the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($this.Id)}"
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
 
-                if (-not [string]::IsNullOrEmpty($this.DisplayName))
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                #region resource generator code
+                if (-not [string]::IsNullOrEmpty($this.Id))
                 {
-                    [array]$getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy `
-                        -All `
-                        -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" `
-                        -ErrorAction SilentlyContinue
-                    if ($getValue.Count -gt 1)
+                    $getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -MdmWindowsInformationProtectionPolicyId $this.Id -ExpandProperty assignments -ErrorAction SilentlyContinue
+                }
+
+                if ($null -eq $getValue)
+                {
+                    Write-Verbose -Message "Could not find the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($this.Id)}"
+
+                    if (-not [string]::IsNullOrEmpty($this.DisplayName))
                     {
-                        throw ("Error: Ensure the displayName {$($this.displayName)} is unique.")
-                    }
-                    if (-not [String]::IsNullOrEmpty($getValue.Id))
-                    {
-                        $getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -MdmWindowsInformationProtectionPolicyId $getValue.id -ExpandProperty assignments
+                        [array]$getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy `
+                            -All `
+                            -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" `
+                            -ErrorAction SilentlyContinue
+                        if ($getValue.Count -gt 1)
+                        {
+                            throw ("Error: Ensure the displayName {$($this.displayName)} is unique.")
+                        }
+                        if (-not [String]::IsNullOrEmpty($getValue.Id))
+                        {
+                            $getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -MdmWindowsInformationProtectionPolicyId $getValue.id -ExpandProperty assignments
+                        }
                     }
                 }
-            }
-            #endregion
+                #endregion
 
-            if ([String]::IsNullOrEmpty($getValue.Id))
+                if ([String]::IsNullOrEmpty($getValue.Id))
+                {
+                    Write-Verbose -Message "Could not find the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with DisplayName {$($this.DisplayName)}"
+                    return $this.AsResult($nullResult)
+                }
+            }
+            else
             {
-                Write-Verbose -Message "Could not find the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with DisplayName {$($this.DisplayName)}"
-                return $this.AsResult($nullResult)
+                $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
             Write-Verbose -Message "Found the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
@@ -364,7 +371,7 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCIntu
             $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
             $mergedFilter = Remove-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-        [array]$getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -Filter $mergedFilter -All -ErrorAction Stop
+        [array]$getValue = Get-MgBetaDeviceAppManagementMdmWindowsInformationProtectionPolicy -Filter $mergedFilter -ExpandProperty 'assignments' -All -ErrorAction Stop
         return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $getValue
     }
 }

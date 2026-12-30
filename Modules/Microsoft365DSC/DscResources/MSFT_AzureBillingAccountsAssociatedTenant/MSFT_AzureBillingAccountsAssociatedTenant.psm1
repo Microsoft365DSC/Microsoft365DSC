@@ -80,30 +80,37 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('Azure')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            $accounts = Get-M365DSCAzureBillingAccount
-            $currentAccount = $accounts.value | Where-Object -FilterScript { $_.properties.displayName -eq $this.BillingAccount }
-
-            if ($null -ne $currentAccount)
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.properties.displayName -ne $this.DisplayName)
             {
-                $instances = Get-M365DSCAzureBillingAccountsAssociatedTenant -BillingAccountId $currentAccount.Name -ErrorAction Stop
-                $instance = $instances.value | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
+                $null = $this.Connect('Azure')
+
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                $accounts = Get-M365DSCAzureBillingAccount
+                $currentAccount = $accounts.value | Where-Object -FilterScript { $_.properties.displayName -eq $this.BillingAccount }
+
+                if ($null -ne $currentAccount)
+                {
+                    $instances = Get-M365DSCAzureBillingAccountsAssociatedTenant -BillingAccountId $currentAccount.Name -ErrorAction Stop
+                    $instance = $instances.value | Where-Object -FilterScript { $_.properties.displayName -eq $this.DisplayName }
+                }
+                if ($null -eq $instance)
+                {
+                    Write-Verbose -Message "Could not find the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
+                    return $this.AsResult($nullResult)
+                }
             }
-            if ($null -eq $instance)
+            else
             {
-                Write-Verbose -Message "Could not find the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
-                return $this.AsResult($nullResult)
+                $instance = $this.ExportedInstance
             }
 
             Write-Verbose -Message "Found the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
@@ -245,6 +252,7 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
                         SubscriptionId     = $this.SubscriptionId
                     }
 
+                    $this.ExportedInstance = $associatedTenant
                     $Results = $this.GetForExport($Params)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `

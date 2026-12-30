@@ -97,57 +97,64 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneResourceBase
 
         try
         {
-            $null = $this.Connect('MicrosoftGraph')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            #region resource generator code
-            if (-not [string]::IsNullOrEmpty($this.Id))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
             {
-                $getValue = Get-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $this.Id -ExpandProperty 'settings' -ErrorAction SilentlyContinue
-            }
+                $null = $this.Connect('MicrosoftGraph')
 
-            if ($null -eq $getValue)
-            {
-                Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($this.Id)}"
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
 
-                if (-not [string]::IsNullOrEmpty($this.Name))
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                #region resource generator code
+                if (-not [string]::IsNullOrEmpty($this.Id))
                 {
-                    $templateFamily = 'none'
-                    if (-not [string]::IsNullOrEmpty($this.TemplateReference.TemplateFamily))
-                    {
-                        $templateFamily = $this.TemplateReference.TemplateFamily
-                    }
+                    $getValue = Get-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $this.Id -ExpandProperty 'settings' -ErrorAction SilentlyContinue
+                }
 
-                    [array]$getValue = Get-MgBetaDeviceManagementConfigurationPolicy `
-                        -All `
-                        -Filter "Name eq '$($this.Name -replace "'", "''")' and Platforms eq 'windows10' and Technologies eq 'mdm' and TemplateReference/TemplateFamily eq '$templateFamily'" `
-                        -ErrorAction SilentlyContinue
+                if ($null -eq $getValue)
+                {
+                    Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($this.Id)}"
 
-                    if ($getValue.Count -gt 1)
+                    if (-not [string]::IsNullOrEmpty($this.Name))
                     {
-                        throw "Error: The displayName {$($this.Name)} is not unique in the tenant`r`nEnsure the display Name is unique for this type of resource."
-                    }
+                        $templateFamily = 'none'
+                        if (-not [string]::IsNullOrEmpty($this.TemplateReference.TemplateFamily))
+                        {
+                            $templateFamily = $this.TemplateReference.TemplateFamily
+                        }
 
-                    if (-not [string]::IsNullOrEmpty($getValue.Id))
-                    {
-                        $getValue = Get-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $getValue.Id -ExpandProperty 'settings' -ErrorAction SilentlyContinue
+                        [array]$getValue = Get-MgBetaDeviceManagementConfigurationPolicy `
+                            -All `
+                            -Filter "Name eq '$($this.Name -replace "'", "''")' and Platforms eq 'windows10' and Technologies eq 'mdm' and TemplateReference/TemplateFamily eq '$templateFamily'" `
+                            -ErrorAction SilentlyContinue
+
+                        if ($getValue.Count -gt 1)
+                        {
+                            throw "Error: The displayName {$($this.Name)} is not unique in the tenant`r`nEnsure the display Name is unique for this type of resource."
+                        }
+
+                        if (-not [string]::IsNullOrEmpty($getValue.Id))
+                        {
+                            $getValue = Get-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $getValue.Id -ExpandProperty 'settings' -ErrorAction SilentlyContinue
+                        }
                     }
                 }
+                #endregion
+                if ([string]::IsNullOrEmpty($getValue.Id))
+                {
+                    Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for Windows 10 with Name {$($this.Name)}"
+                    return $this.AsResult($nullResult)
+                }
             }
-            #endregion
-            if ([string]::IsNullOrEmpty($getValue.Id))
+            else
             {
-                Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for Windows 10 with Name {$($this.Name)}"
-                return $this.AsResult($nullResult)
+                $getValue = $this.ExportedInstance
             }
             $resolvedId = $getValue.Id
             Write-Verbose -Message "Found the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($resolvedId)} and Name {$($this.Name)}"
@@ -312,6 +319,7 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneResourceBase
         $mergedFilter = $this.GetMergedFilter("platforms eq 'windows10' and technologies eq 'mdm' and templateReference/templateFamily eq 'none'")
         return Get-MgBetaDeviceManagementConfigurationPolicy `
             -Filter $mergedFilter `
+            -ExpandProperty 'settings' `
             -All `
             -ErrorAction Stop
     }

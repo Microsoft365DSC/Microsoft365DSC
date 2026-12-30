@@ -75,29 +75,36 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('Azure')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            $resourceGroupInstance = Get-AzResourceGroup -Id "/subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)" -ErrorAction SilentlyContinue
-            if ($null -eq $resourceGroupInstance)
+            if (-not $this.ExportedInstance)
             {
-                Write-Verbose -Message "Could not find the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
-                return $this.AsResult($nullResult)
-            }
+                $null = $this.Connect('Azure')
 
-            $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($resourceGroupInstance.ResourceId)/providers/Microsoft.VerifiedId/authorities/$($this.VerifiedIdAuthorityId)?api-version=2024-01-26-preview"
-            $response = Invoke-AzRestMethod -Uri $uri -Method Get
-            Assert-M365DSCAzureResponse -Response $response -Operation "Reading FaceCheck of Verified ID Authority {$($this.VerifiedIdAuthorityId)}" -AllowNotFound
-            $authorities = ConvertFrom-Json $response.Content
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                $resourceGroupInstance = Get-AzResourceGroup -Id "/subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)" -ErrorAction SilentlyContinue
+                if ($null -eq $resourceGroupInstance)
+                {
+                    Write-Verbose -Message "Could not find the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
+                    return $this.AsResult($nullResult)
+                }
+
+                $uri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($resourceGroupInstance.ResourceId)/providers/Microsoft.VerifiedId/authorities/$($this.VerifiedIdAuthorityId)?api-version=2024-01-26-preview"
+                $response = Invoke-AzRestMethod -Uri $uri -Method Get
+                Assert-M365DSCAzureResponse -Response $response -Operation "Reading FaceCheck of Verified ID Authority {$($this.VerifiedIdAuthorityId)}" -AllowNotFound
+                $authorities = ConvertFrom-Json $response.Content
+            }
+            else
+            {
+                $authorities = $this.ExportedInstance
+            }
 
             $EnabledValue = $false
             if ($null -eq $authorities.error -and $null -ne $authorities.id)
@@ -227,6 +234,7 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
                         ResourceGroupName     = $resourceGroup.ResourceGroupName
                     }
 
+                    $this.ExportedInstance = ConvertFrom-Json $response.Content
                     $Results = $this.GetForExport($Params)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
