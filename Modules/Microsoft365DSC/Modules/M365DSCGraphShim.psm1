@@ -14015,6 +14015,54 @@ function Get-MgBetaNetworkAccessSettingCrossTenantAccess
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/settings/crossTenantAccess" -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaNetworkAccessSettingCustomBlockPage
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/networkAccess/settings/customBlockPage" -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaNetworkAccessThreatIntelligencePolicy
 {
     [CmdletBinding()]
@@ -54934,6 +54982,66 @@ function Update-MgBetaNetworkAccessSettingCrossTenantAccess
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/settings/crossTenantAccess" -Method 'PATCH' -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaNetworkAccessSettingCustomBlockPage
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $Configuration,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $State,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/networkAccess/settings/customBlockPage" -Method 'PATCH' -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaNetworkAccessThreatIntelligencePolicy
 {
     [CmdletBinding()]
@@ -60831,6 +60939,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaNetworkAccessForwardingProfilePolicy',
     'Get-MgBetaNetworkAccessSettingConditionalAccess',
     'Get-MgBetaNetworkAccessSettingCrossTenantAccess',
+    'Get-MgBetaNetworkAccessSettingCustomBlockPage',
     'Get-MgBetaNetworkAccessThreatIntelligencePolicy',
     'Get-MgBetaNetworkAccessThreatIntelligencePolicyRule',
     'Get-MgBetaOnPremisePublishingProfileConnectorGroup',
@@ -61280,6 +61389,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaNetworkAccessForwardingProfilePolicy',
     'Update-MgBetaNetworkAccessSettingConditionalAccess',
     'Update-MgBetaNetworkAccessSettingCrossTenantAccess',
+    'Update-MgBetaNetworkAccessSettingCustomBlockPage',
     'Update-MgBetaNetworkAccessThreatIntelligencePolicy',
     'Update-MgBetaNetworkAccessThreatIntelligencePolicyRule',
     'Update-MgBetaOnPremisePublishingProfileConnectorGroup',

@@ -284,6 +284,8 @@
   "Update-MgBetaNetworkAccessSettingConditionalAccess": "Microsoft.Graph.Beta.NetworkAccess",
   "Get-MgBetaNetworkAccessSettingCrossTenantAccess": "Microsoft.Graph.Beta.NetworkAccess",
   "Update-MgBetaNetworkAccessSettingCrossTenantAccess": "Microsoft.Graph.Beta.NetworkAccess",
+  "Get-MgBetaNetworkAccessSettingCustomBlockPage": "Microsoft.Graph.Beta.NetworkAccess",
+  "Update-MgBetaNetworkAccessSettingCustomBlockPage": "Microsoft.Graph.Beta.NetworkAccess",
   "Get-MgBetaNetworkAccessThreatIntelligencePolicy": "Microsoft.Graph.Beta.NetworkAccess",
   "Get-MgBetaNetworkAccessThreatIntelligencePolicyRule": "Microsoft.Graph.Beta.NetworkAccess",
   "New-MgBetaNetworkAccessThreatIntelligencePolicy": "Microsoft.Graph.Beta.NetworkAccess",

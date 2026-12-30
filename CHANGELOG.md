@@ -106,6 +106,8 @@
 * AADNetworkAccessForwardingPolicy
   * Fixed an issue where rules of the Microsoft 365 forwarding policy were not updated.
   * Fixed an issue where a rule with a single port could not be created.
+* AADNetworkAccessSettingCustomBlockPage
+  * Initial release.
 * AADNetworkAccessThreatIntelligencePolicy
   * Initial release.
 * AADOrganizationalBranding

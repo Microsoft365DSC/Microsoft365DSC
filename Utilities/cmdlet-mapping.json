@@ -2184,6 +2184,17 @@
       }
     ]
   },
+  "Get-MgBetaNetworkAccessSettingCustomBlockPage": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/networkAccess/settings/customBlockPage",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaNetworkAccessThreatIntelligencePolicy": {
     "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
     "ApiVersion": "beta",
@@ -7418,6 +7429,17 @@
       {
         "Method": "PATCH",
         "URI": "/networkAccess/settings/crossTenantAccess",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaNetworkAccessSettingCustomBlockPage": {
+    "SourceModule": "Microsoft.Graph.Beta.NetworkAccess",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/networkAccess/settings/customBlockPage",
         "ApiVersion": "beta"
       }
     ]
