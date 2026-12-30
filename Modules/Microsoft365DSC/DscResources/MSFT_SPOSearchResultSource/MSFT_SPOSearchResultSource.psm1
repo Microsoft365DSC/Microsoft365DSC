@@ -223,6 +223,18 @@ class SPOSearchResultSource : M365DSCResourceBase
         $newSource = $SearchConfigXML.CreateElement('d4p1:Source', `
                 'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
 
+        Write-Verbose -Message 'Setting Active'
+        $node = $SearchConfigXML.CreateElement('d4p1:Active', `
+                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
+        $node.InnerText = 'true'
+        $newSource.AppendChild($node) | Out-Null
+
+        Write-Verbose -Message 'Setting ConnectionTimeout'
+        $node = $SearchConfigXML.CreateElement('d4p1:ConnectionTimeout', `
+                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
+        $node.InnerText = '15000'
+        $newSource.AppendChild($node) | Out-Null
+
         Write-Verbose -Message 'Setting ConnectionUrlTemplate'
         $node = $SearchConfigXML.CreateElement('d4p1:ConnectionUrlTemplate', `
                 'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
@@ -248,6 +260,12 @@ class SPOSearchResultSource : M365DSCResourceBase
         $node.InnerText = $this.Description
         $newSource.AppendChild($node) | Out-Null
 
+        Write-Verbose -Message 'Setting HasPermissionToReadAuthInfo'
+        $node = $SearchConfigXML.CreateElement('d4p1:HasPermissionToReadAuthInfo', `
+                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
+        $node.InnerText = 'true'
+        $newSource.AppendChild($node) | Out-Null
+
         Write-Verbose -Message 'Setting Existing Id'
         $node = $SearchConfigXML.CreateElement('d4p1:Id', `
                 'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
@@ -262,10 +280,28 @@ class SPOSearchResultSource : M365DSCResourceBase
         }
         $newSource.AppendChild($node) | Out-Null
 
+        Write-Verbose -Message 'Setting LastModifiedDate'
+        $node = $SearchConfigXML.CreateElement('d4p1:LastModifiedDate', `
+                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
+        $node.InnerText = [DateTime]::Now.ToString('yyyy-MM-ddTHH:mm:ss.00')
+        $newSource.AppendChild($node) | Out-Null
+
+        Write-Verbose -Message 'Setting MaximumResponseLength'
+        $node = $SearchConfigXML.CreateElement('d4p1:MaximumResponseLength', `
+                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
+        $node.InnerText = '64'
+        $newSource.AppendChild($node) | Out-Null
+
         Write-Verbose -Message 'Setting Name'
         $node = $SearchConfigXML.CreateElement('d4p1:Name', `
                 'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
         $node.InnerText = $this.Name
+        $newSource.AppendChild($node) | Out-Null
+
+        # SharePoint rejects OverridePropertiesForSeralization when the owner is missing and fills in an empty one
+        Write-Verbose -Message 'Setting Owner'
+        $node = $SearchConfigXML.CreateElement('d4p1:Owner', `
+                'http://schemas.datacontract.org/2004/07/Microsoft.Office.Server.Search.Administration.Query')
         $newSource.AppendChild($node) | Out-Null
 
         Write-Verbose -Message 'Setting ProviderId'
@@ -285,6 +321,15 @@ class SPOSearchResultSource : M365DSCResourceBase
                 'http://www.microsoft.com/sharepoint/search/KnownTypes/2008/08')
         $node.InnerText = (New-Guid).ToString()
         $queryTransformNode.AppendChild($node)
+
+        Write-Verbose -Message 'Setting QueryTransform:OverridePropertiesForSeralization'
+        $node = $SearchConfigXML.CreateElement('d6p1:OverridePropertiesForSeralization', `
+                'http://www.microsoft.com/sharepoint/search/KnownTypes/2008/08')
+        $node.InnerXml = '<d7p1:KeyValueOfstringanyType xmlns:d7p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">' + `
+            '<d7p1:Key>AllowPartialResults</d7p1:Key>' + `
+            '<d7p1:Value xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns:d9p1="http://www.w3.org/2001/XMLSchema" i:type="d9p1:boolean">true</d7p1:Value>' + `
+            '</d7p1:KeyValueOfstringanyType>'
+        $queryTransformNode.AppendChild($node) | Out-Null
 
         Write-Verbose -Message 'Setting QueryTransform:ParentType'
         $node = $SearchConfigXML.CreateElement('d6p1:ParentType', `
