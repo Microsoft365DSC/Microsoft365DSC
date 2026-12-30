@@ -571,6 +571,9 @@
     `ParentHubSiteUrl`.
   * Fixed an issue where groups in `AllowedToJoin` were rejected when they were specified
     by their display name.
+* SPOOrgAssetsLibrary
+  * Fixed an issue where the libraries of a renamed or government tenant were not found.
+  * Fixed an issue where libraries were exported with an invalid `LibraryUrl`.
 * SPOSearchResultSource
   * Fixed an issue where a created result source was inactive and could not be edited in the
     SharePoint admin center.
@@ -595,6 +598,9 @@
 * SPOSiteScript
   * Fixed an issue where a site script specified by `Identity` was not updated or removed
     when `Title` was different.
+* SPOStorageEntity
+  * Fixed an issue where `SiteUrl` was exported with the wrong domain for a renamed or
+    government tenant.
 * SPOTenantSettings
   * Added properties `AIBuilderEnabled`, `AllowClassicPublishingSiteCreation`,
     `AllowEveryoneExceptExternalUsersClaimInPrivateSite`,

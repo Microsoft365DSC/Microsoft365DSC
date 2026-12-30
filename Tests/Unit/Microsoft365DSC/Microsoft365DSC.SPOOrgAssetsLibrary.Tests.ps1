@@ -43,8 +43,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Add-PnPOrgAssetsLibrary -MockWith {
             }
 
-            Mock -CommandName Get-M365TenantName -MockWith {
-                return 'contoso'
+            Mock -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
+                return @{
+                    AdminUrl = 'https://contoso-admin.sharepoint.com'
+                }
             }
 
             Mock -CommandName Get-PnPTenantCdnEnabled -ParameterFilter { $CdnType -eq 'Public' } -MockWith {
@@ -196,7 +198,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SPOOrgAssetsLibrary' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -BeLike '*https://contoso.sharepoint.com/sites/m365dsc/Branding*'
             }
         }
     }
