@@ -66,6 +66,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'EXOArcConfig' -Property $testParams).Test() | Should -Be $false
             }
 
+            It 'Should return false from the Test method when the trusted sealers are only in the tenant' {
+                $params = $testParams.Clone()
+                $params.ArcTrustedSealers = @('')
+                (New-M365DSCResourceInstance -ResourceName 'EXOArcConfig' -Property $params).Test() | Should -Be $false
+            }
+
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOArcConfig' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-ArcConfig -Exactly 1
@@ -85,7 +91,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'EXOArcConfig' -Property $testParams).Test() | Should -Be $true
             }
 
-            It 'Should not send an empty list of trusted sealers' {
+            It 'Should not send an empty list of trusted sealers for <Description>' -TestCases @(
+                @{ Description = 'an empty list'; Sealers = @() }
+                @{ Description = 'a list with an empty text'; Sealers = @('') }
+            ) {
+                param ($Sealers)
+
                 Mock -CommandName Write-Warning -MockWith {
                 }
                 Mock -CommandName Get-ArcConfig -MockWith {
@@ -94,10 +105,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 }
                 $params = $testParams.Clone()
-                $params.ArcTrustedSealers = @()
+                $params.ArcTrustedSealers = $Sealers
                 $instance = New-M365DSCResourceInstance -ResourceName 'EXOArcConfig' -Property $params
 
                 $instance.Get().ToHashtable().ArcTrustedSealers | Should -BeNullOrEmpty
+                $instance.Test() | Should -Be $true
                 $instance.Set()
                 Should -Invoke -CommandName Set-ArcConfig -Exactly 0
             }
