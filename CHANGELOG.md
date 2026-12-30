@@ -8,6 +8,10 @@
   * Fixed an issue where reviewers of type `Owner` were set to the group members.
   * Fixed an issue where a review with `StageSettings` was created again instead of
     removed.
+  * Fixed an issue where reviewers of type `Owner` without `DisplayName` were
+    ignored.
+  * Fixed an issue where an exported `EndDate` or an exported review of all group
+    members was rejected when it was applied.
 * AADActivityBasedTimeoutPolicy
   * Fixed an issue where a configuration without any timeout was silently ignored. It
     now returns an error.
@@ -88,6 +92,10 @@
 * AADFeatureRolloutPolicy
   * Fixed an issue where the groups in `AppliesTo` were not added to a new policy.
   * Fixed an issue where an enabled policy could not be removed.
+* AADGroupsNamingPolicy
+  * Fixed an issue where the policy could not be updated with an empty
+    `PrefixSuffixNamingRequirement`.
+  * Fixed an issue where settings that were not specified were cleared.
 * AADGroupsSettings
   * Fixed an issue where the setting was created without the specified values.
   * Fixed an issue where properties that were not specified were reset or caused an error.
@@ -97,6 +105,7 @@
   * Initial release.
 * AADNetworkAccessForwardingPolicy
   * Fixed an issue where rules of the Microsoft 365 forwarding policy were not updated.
+  * Fixed an issue where a rule with a single port could not be created.
 * AADNetworkAccessThreatIntelligencePolicy
   * Initial release.
 * AADOrganizationalBranding
@@ -104,6 +113,8 @@
 * AADPIMGroupSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
+  * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
+    the activation.
 * AADPublicKeyInfrastructureCertificateBasedAuthConfiguration
   * Initial release.
 * AADRoleManagementAlertConfiguration
@@ -111,6 +122,8 @@
 * AADRoleSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
+  * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
+    the activation.
 * AADServicePrincipal
   * Fixed an issue where creation failed when `Owners` contained a service principal.
   * Fixed an issue where a user in `AppRoleAssignedTo` was not found by the complete user
@@ -146,18 +159,23 @@
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureDiagnosticSettingsCustomSecurityAttribute
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
+* AzureRoleAssignmentScheduleRequest
+  * Fixed an issue where a failed request was reported as success.
 * AzureRoleDefinition
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
   * Fixed an issue where a role could not be created or updated and its actions were not
     returned with the current version of `Az.Resources`.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
+  * Fixed an issue where a failed request was reported as success.
 * AzureRoleEligibilityScheduleSettings
   * Added a warning to the export when the management groups cannot be read.
   * Fixed an issue where the approval and expiration rules were skipped unless all their
     properties were specified.
   * Fixed an issue where `ActivationAuthContextId` was ignored without
     `ActivationReqAuthContext`.
+  * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
+    the activation.
 * AzureSubscription
   * Added an error when several subscriptions have the same `DisplayName`.
   * Fixed an issue where a subscription was not found by `Id`.
@@ -181,6 +199,11 @@
     filters.
 * EXOInboundConnector
   * Added property `TrustedOrganizations`.
+* EXOMailboxCalendarConfiguration
+  * Fixed an issue where the update failed with an empty `WeatherLocations`.
+* EXOMailboxPermission
+  * Fixed an issue where a permission with a different `Deny` or `InheritanceType` was
+    returned.
 * EXOMailboxSettings
   * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AuditLogAgeLimit`,
     `CalendarRepairDisabled`, `CalendarVersionStoreDisabled`, `CustomAttribute1`,
@@ -263,6 +286,9 @@
 * EXOTransportRule
   * Fixed an issue where `HeaderContainsMessageHeader` and `HeaderContainsWords` could not
     be added to an existing rule and were removed when not specified.
+* IntuneCorporateDeviceIdentifier
+  * Fixed an issue where `Id` and `Platform` of the devices were always reported as
+    drift.
 * IntuneDeviceConfigurationPolicyAndroidDeviceOwner
   * Fixed an issue where policies with `KioskModeAppPositions` or
     `KioskModeManagedFolders` could not be retrieved.
@@ -292,6 +318,8 @@
 * IntuneDeviceFeaturesConfigurationPolicyMacOS
   * Fixed an issue where `Configurations` in `MacOSSingleSignOnExtension` and
     `SingleSignOnExtension` were exported incorrectly.
+* IntuneDeviceManagementDeviceDiagnosticSettings
+  * Fixed an issue where the settings were not applied.
 * IntuneDeviceRemediation
   * Fixed an issue where the names in `RoleScopeTagIds` were not resolved to ids.
 * IntuneDiagnosticSettings
@@ -493,6 +521,8 @@
   * Fixed an issue where properties that were not specified were cleared or caused an
     error during an update.
   * Fixed an issue where `SeveritiesFilter` was not applied.
+* SentinelThreatIntelligenceIndicator
+  * Fixed an issue where `ValidFrom` and `ValidUntil` were always reported as drift.
 * SentinelWatchlist
   * Fixed an issue where a watchlist was not found when `Alias` was different from `Name`.
   * Changed the possible values of `SourceType` to `Local` and `AzureStorage`.
@@ -549,6 +579,8 @@
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
 * TeamsComplianceRecordingPolicy
   * Added property `CustomBanner`.
+* TeamsDialInConferencingTenantSettings
+  * Changed the update to only send the settings that are different.
 * TeamsMeetingBroadcastConfiguration
   * Fixed an issue where the settings could not be applied when one of the SDN
     properties was empty.
@@ -558,6 +590,12 @@
   * Added property `AssignmentBlockedForever`.
 * TeamsTenantDialPlan
   * Fixed an issue where `Priority` of a normalization rule was always reported as drift.
+* TeamsUpgradePolicy
+  * Fixed an issue where the policy could not be assigned.
+  * Deprecated the property `MigrateMeetingsToTeams`.
+  * Deprecated resource. Replaced with `TeamsUserPolicyAssignment`.
+* M365DSCConnection
+  * Fixed an issue where parallel exports failed while the workers loaded modules.
 * Docker
   * Updated `nano` editor to `9.3` in Linux images.
   * Updated `PowerShell` to `7.7.1` in all images.

@@ -169,7 +169,12 @@ class O365PeopleSettings : M365DSCResourceBase
                 }
                 $photoUpdateParameters.Add('allowedRoles', $allowedRoleIds)
             }
-            if ($photoUpdateParameters.Count -gt 0)
+            # Graph requires a source for every change
+            if ($photoUpdateParameters.Count -gt 0 -and [System.String]::IsNullOrEmpty($photoUpdateParameters.source))
+            {
+                $photoUpdateParameters.source = (Get-MgBetaAdminPeoplePhotoUpdateSetting -ErrorAction Stop).Source
+            }
+            if (-not [System.String]::IsNullOrEmpty($photoUpdateParameters.source) -or $photoUpdateParameters.allowedRoles.Count -gt 0)
             {
                 Write-Verbose -Message 'Updating the photo update settings'
                 Update-MgBetaAdminPeoplePhotoUpdateSetting -BodyParameter $photoUpdateParameters -ErrorAction Stop | Out-Null

@@ -403,21 +403,21 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             $instanceParams.Add('RequestType', 'AdminAssign')
             $instanceParams.Add('Justification', 'AdminAssign by Microsoft365DSC')
             Write-Verbose -Message "Creating the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
-            New-AzRoleAssignmentScheduleRequest @instanceParams
+            New-AzRoleAssignmentScheduleRequest @instanceParams -ErrorAction Stop
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
             $instanceParams.Add('RequestType', 'AdminUpdate')
             $instanceParams.Add('Justification', 'AdminUpdate by Microsoft365DSC')
             Write-Verbose -Message "Updating the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
-            New-AzRoleAssignmentScheduleRequest @instanceParams
+            New-AzRoleAssignmentScheduleRequest @instanceParams -ErrorAction Stop
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
             $instanceParams.Add('RequestType', 'AdminRemove')
             $instanceParams.Add('Justification', 'AdminRemove by Microsoft365DSC')
             Write-Verbose -Message "Removing the Azure Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
-            New-AzRoleAssignmentScheduleRequest @instanceParams
+            New-AzRoleAssignmentScheduleRequest @instanceParams -ErrorAction Stop
         }
     }
 

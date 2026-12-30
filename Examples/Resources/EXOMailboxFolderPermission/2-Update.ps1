@@ -38,7 +38,7 @@ Configuration Example
                     AccessRights = 'AvailabilityOnly'
                 }
                 MSFT_EXOMailboxFolderUserPermission {
-                    User                   = 'AlexW'
+                    User                   = 'Alex Wilber'
                     AccessRights           = 'Editor'
                     SharingPermissionFlags = 'Delegate'
                 }

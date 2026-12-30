@@ -27,8 +27,6 @@ Configuration Example
         IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10 'IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10-Example'
         {
             AdvancedThreatProtectionAutoPopulateOnboardingBlob = $false;
-            AdvancedThreatProtectionOffboardingBlob            = "<offboarding-blob>";
-            AdvancedThreatProtectionOffboardingFilename        = "WindowsDefenderATP.offboarding";
             AdvancedThreatProtectionOnboardingBlob             = "<onboarding-blob>";
             AdvancedThreatProtectionOnboardingFilename         = "WindowsDefenderATP.onboarding";
             AllowSampleSharing                                 = $true;

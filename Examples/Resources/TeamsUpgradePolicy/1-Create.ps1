@@ -25,12 +25,11 @@ Configuration Example
     {
         TeamsUpgradePolicy 'TeamsUpgradePolicy-Example'
         {
-            Identity               = 'Islands'
-            Users                  = @("adele.vance@contoso.com")
-            MigrateMeetingsToTeams = $false
-            ApplicationId          = $ApplicationId
-            TenantId               = $TenantId
-            CertificateThumbprint  = $CertificateThumbprint
+            Identity              = 'Islands'
+            Users                 = @("adele.vance@contoso.com")
+            ApplicationId         = $ApplicationId
+            TenantId              = $TenantId
+            CertificateThumbprint = $CertificateThumbprint
         }
     }
 }

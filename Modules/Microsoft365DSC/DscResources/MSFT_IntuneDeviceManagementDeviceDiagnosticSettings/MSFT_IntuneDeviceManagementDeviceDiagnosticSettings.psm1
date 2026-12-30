@@ -119,7 +119,7 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCIntuneResourceBase
 
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
-        Update-MgBetaDeviceManagement -BodyParameter $boundParameters
+        Update-MgBetaDeviceManagement -BodyParameter @{ settings = $boundParameters }
     }
 
     [bool] Test()

@@ -182,8 +182,8 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
                 PatternType            = $instance.properties.patternType
                 Pattern                = $instance.properties.pattern
                 Revoked                = $instance.properties.revoked
-                ValidFrom              = $instance.properties.validFrom
-                ValidUntil             = $instance.properties.validUntil
+                ValidFrom              = [M365DSCResourceBase]::FormatDateTime($instance.properties.validFrom)
+                ValidUntil             = [M365DSCResourceBase]::FormatDateTime($instance.properties.validUntil)
                 Labels                 = $instance.properties.labels
                 ThreatIntelligenceTags = $instance.properties.threatIntelligenceTags
                 ThreatTypes            = $instance.properties.threatTypes
@@ -398,6 +398,16 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
             $this.LogError($_, 'Error during Export:')
 
             throw
+        }
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            CompareRules = @(
+                @{ Type = 'SameInstant'; Path = 'ValidFrom' }
+                @{ Type = 'SameInstant'; Path = 'ValidUntil' }
+            )
         }
     }
 }

@@ -31,7 +31,6 @@ Configuration Example
             DisplayName            = "Known phishing domain";
             Ensure                 = "Present";
             KillChainPhases        = @("Command and Control");
-            Labels                 = @("Phishing", "Command and Control");
             Pattern                = "[ipv6-addr:value = '2607:fa49:d340:f600:c8d5:6961:247f:a238']";
             PatternType            = "ipv6-addr";
             ResourceGroupName      = "<resource-group-name>";

@@ -159,6 +159,63 @@ function Get-M365DSCResourcePropertyNameMap
 
 <#
 .SYNOPSIS
+    Runs a script block that loads modules while no other runspace loads modules or signs in.
+
+.DESCRIPTION
+    Uses the mutex that MSCloudLoginAssistant holds while it signs in, because a sign-in loads modules
+    and assemblies as well.
+
+.PARAMETER ScriptBlock
+    Specifies the script block to run.
+
+.EXAMPLE
+    Invoke-M365DSCModuleLoadLock -ScriptBlock { Import-Module -Name 'ExchangeOnlineManagement' }
+
+.FUNCTIONALITY
+    Private
+#>
+function Invoke-M365DSCModuleLoadLock
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.ScriptBlock]
+        $ScriptBlock
+    )
+
+    $mutex = [System.Threading.Mutex]::new($false, 'Local\MSCloudLoginAssistant.Connect')
+    $acquired = $false
+    try
+    {
+        try
+        {
+            $acquired = $mutex.WaitOne([System.TimeSpan]::FromMinutes(5))
+        }
+        catch [System.Threading.AbandonedMutexException]
+        {
+            $acquired = $true
+        }
+
+        if (-not $acquired)
+        {
+            throw 'Timed out while waiting for another session to load its modules.'
+        }
+
+        & $ScriptBlock
+    }
+    finally
+    {
+        if ($acquired)
+        {
+            $mutex.ReleaseMutex()
+        }
+        $mutex.Dispose()
+    }
+}
+
+<#
+.SYNOPSIS
     Creates a new connection to the specified M365 workload.
 
 .DESCRIPTION
@@ -243,11 +300,13 @@ function New-M365DSCConnection
 
     if (-not (Test-IsM365DSCRequiredModulesLoaded))
     {
-        $requiredModules = Get-M365DSCRequiredModules
-        foreach ($requiredModule in $requiredModules)
-        {
-            Write-Verbose -Message "Ensuring required module '$requiredModule' is loaded."
-            Confirm-M365DSCLoadedModule -ModuleName $requiredModule
+        Invoke-M365DSCModuleLoadLock -ScriptBlock {
+            $requiredModules = Get-M365DSCRequiredModules
+            foreach ($requiredModule in $requiredModules)
+            {
+                Write-Verbose -Message "Ensuring required module '$requiredModule' is loaded."
+                Confirm-M365DSCLoadedModule -ModuleName $requiredModule
+            }
         }
         Set-M365DSCRequiredModulesLoaded -Value $true
     }
@@ -393,11 +452,13 @@ function New-M365DSCConnection
     }
     #endregion
 
-    if ($Workload -in @('ExchangeOnline', 'MicrosoftTeams', 'SecurityComplianceCenter'))
-    {
-        Initialize-M365DSCIdentityClient
+    Invoke-M365DSCModuleLoadLock -ScriptBlock {
+        if ($Workload -in @('ExchangeOnline', 'MicrosoftTeams', 'SecurityComplianceCenter'))
+        {
+            Initialize-M365DSCIdentityClient
+        }
+        Confirm-M365DSCWorkloadModule -Workload $Workload
     }
-    Confirm-M365DSCWorkloadModule -Workload $Workload
 
     $maxAttempts = 2
     $longWaitPattern = 'Login timed out|connection lock'

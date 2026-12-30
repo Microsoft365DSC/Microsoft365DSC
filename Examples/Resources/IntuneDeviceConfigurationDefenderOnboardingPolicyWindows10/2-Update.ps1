@@ -26,11 +26,10 @@ Configuration Example
     {
         IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10 'IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10-Example'
         {
-            AdvancedThreatProtectionAutoPopulateOnboardingBlob = $true; # Updated Property
-            AdvancedThreatProtectionOffboardingBlob            = "<offboarding-blob>";
-            AdvancedThreatProtectionOffboardingFilename        = "WindowsDefenderATP.offboarding";
+            AdvancedThreatProtectionAutoPopulateOnboardingBlob = $false;
+            AdvancedThreatProtectionOnboardingBlob             = "<onboarding-blob>";
             AdvancedThreatProtectionOnboardingFilename         = "WindowsDefenderATP.onboarding";
-            AllowSampleSharing                                 = $true;
+            AllowSampleSharing                                 = $false; # Updated Property
             Assignments                                        = @(
                 MSFT_DeviceManagementConfigurationPolicyAssignments{
                     dataType                                   = '#microsoft.graph.groupAssignmentTarget'

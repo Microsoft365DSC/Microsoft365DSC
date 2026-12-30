@@ -13,6 +13,20 @@ BeforeAll {
         return $true
     }
 
+    function global:Get-M365DSCRequiredModules
+    {
+    }
+
+    function global:Confirm-M365DSCLoadedModule
+    {
+        param ($ModuleName)
+    }
+
+    function global:Set-M365DSCRequiredModulesLoaded
+    {
+        param ($Value)
+    }
+
     function global:Add-M365DSCTelemetryEvent
     {
         param ($Data, $Type)
@@ -91,6 +105,53 @@ Describe 'New-M365DSCConnection' {
             $verboseRecords = New-M365DSCConnection -Workload 'MicrosoftGraph' -InboundParameters $parameters -Verbose 4>&1 |
                 Where-Object -FilterScript { $_ -is [System.Management.Automation.VerboseRecord] }
             ($verboseRecords.Message -join "`n") | Should -Not -BeLike '*plain-token-value*'
+        }
+    }
+
+    Context 'Module loading' {
+        BeforeAll {
+            # A mutex can be entered again by the thread that owns it
+            $Script:TestLockIsFree = {
+                $powerShell = [System.Management.Automation.PowerShell]::Create()
+                try
+                {
+                    $powerShell.AddScript({
+                        $mutex = [System.Threading.Mutex]::new($false, 'Local\MSCloudLoginAssistant.Connect')
+                        $isFree = $mutex.WaitOne(0)
+                        if ($isFree)
+                        {
+                            $mutex.ReleaseMutex()
+                        }
+                        $mutex.Dispose()
+                        $isFree
+                    }).Invoke()[0]
+                }
+                finally
+                {
+                    $powerShell.Dispose()
+                }
+            }
+        }
+
+        BeforeEach {
+            $Script:LockWasFree = @()
+            Mock -ModuleName M365DSCConnection -CommandName Test-IsM365DSCRequiredModulesLoaded -MockWith { $false }
+            Mock -ModuleName M365DSCConnection -CommandName Get-M365DSCRequiredModules -MockWith { 'Microsoft.Graph.Authentication' }
+            Mock -ModuleName M365DSCConnection -CommandName Set-M365DSCRequiredModulesLoaded
+            Mock -ModuleName M365DSCConnection -CommandName Confirm-M365DSCLoadedModule -MockWith { $Script:LockWasFree += & $Script:TestLockIsFree }
+            Mock -ModuleName M365DSCConnection -CommandName Confirm-M365DSCWorkloadModule -MockWith { $Script:LockWasFree += & $Script:TestLockIsFree }
+        }
+
+        It 'holds the sign-in lock while modules are loaded' {
+            New-M365DSCConnection -Workload 'ExchangeOnline' -InboundParameters $Script:SpThumbprint.Clone() | Should -Be 'ServicePrincipalWithThumbprint'
+            $Script:LockWasFree | Should -Be @($false, $false)
+            & $Script:TestLockIsFree | Should -BeTrue
+        }
+
+        It 'releases the lock when a module fails to load' {
+            Mock -ModuleName M365DSCConnection -CommandName Confirm-M365DSCLoadedModule -MockWith { throw 'Module not found' }
+            { New-M365DSCConnection -Workload 'ExchangeOnline' -InboundParameters $Script:SpThumbprint.Clone() } | Should -Throw -ExpectedMessage 'Module not found'
+            & $Script:TestLockIsFree | Should -BeTrue
         }
     }
 
