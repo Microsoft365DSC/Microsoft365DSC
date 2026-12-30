@@ -68,7 +68,8 @@ class SCFilePlanPropertyCategory : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $property = Get-FilePlanPropertyCategory -ErrorAction Stop | Where-Object -FilterScript { $_.DisplayName -eq $this.Name -and "$($_.Mode)" -ne 'PendingDeletion' }
+                $categories = Get-M365DSCExportCachedCollection -Collection 'purviewFilePlanCategories'
+                $property = $categories | Where-Object -FilterScript { $_.DisplayName -eq $this.Name -and "$($_.Mode)" -ne 'PendingDeletion' }
 
                 if ($null -eq $property)
                 {
@@ -180,7 +181,7 @@ class SCFilePlanPropertyCategory : M365DSCResourceBase
 
     hidden [System.Object[]] GetExportInstances()
     {
-        return Get-FilePlanPropertyCategory -ErrorAction Stop
+        return Get-M365DSCExportCachedCollection -Collection 'purviewFilePlanCategories'
     }
 
     hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)

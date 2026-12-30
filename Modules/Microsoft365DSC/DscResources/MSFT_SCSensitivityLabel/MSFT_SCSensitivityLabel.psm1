@@ -366,7 +366,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                 {
                     if ($null -eq $this.ResourceCache['AllLabels'])
                     {
-                        [array]$this.ResourceCache['AllLabels'] = Invoke-M365DSCCommand -ScriptBlock { Get-Label -IncludeDetailedLabelActions }
+                        [array]$this.ResourceCache['AllLabels'] = Invoke-M365DSCCommand -ScriptBlock { Get-M365DSCExportCachedCollection -Collection 'purviewLabels' }
                     }
                     $label = $this.ResourceCache['AllLabels'] | Where-Object { $_.Name -eq $this.Name }
 
@@ -984,7 +984,7 @@ class SCSensitivityLabel : M365DSCResourceBase
 
         try
         {
-            [array]$this.ResourceCache['AllLabels'] = Get-Label -IncludeDetailedLabelActions -ErrorAction Stop
+            [array]$this.ResourceCache['AllLabels'] = Get-M365DSCExportCachedCollection -Collection 'purviewLabels'
 
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1

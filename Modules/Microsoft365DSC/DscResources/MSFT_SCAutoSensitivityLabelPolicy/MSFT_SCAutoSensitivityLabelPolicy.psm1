@@ -167,7 +167,8 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
 
                 # There is a bug with the Get-AutoSensitivityLabelPolicy where if you get by Identity, the priority is an invalid number.
                 # Threfore we get it by name.
-                $policy = Invoke-M365DSCCommand -ScriptBlock { Get-AutoSensitivityLabelPolicy -ErrorAction Stop | Where-Object { $_.Name -eq $this.Name } } -SuppressNotFoundError
+                [array]$allPolicies = Invoke-M365DSCCommand -ScriptBlock { Get-M365DSCExportCachedCollection -Collection 'purviewAutoLabelPolicies' } -SuppressNotFoundError
+                $policy = $allPolicies | Where-Object -Property Name -EQ -Value $this.Name
 
                 if ($null -eq $policy -or $policy.Mode -eq 'PendingDeletion')
                 {
@@ -339,7 +340,7 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
 
         try
         {
-            [array]$policies = Get-AutoSensitivityLabelPolicy -ErrorAction Stop
+            [array]$policies = Get-M365DSCExportCachedCollection -Collection 'purviewAutoLabelPolicies'
 
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
