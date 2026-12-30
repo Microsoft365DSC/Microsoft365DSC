@@ -81,42 +81,49 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('Azure')
-
-            $null = $this.Connect('MicrosoftGraph')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            $accounts = Get-M365DSCAzureBillingAccount
-            $currentAccount = $accounts.value | Where-Object -FilterScript { $_.properties.displayName -eq $this.BillingAccount }
-
-            if ($null -ne $currentAccount)
+            $billingAccountId = $null
+            if (-not $this.ExportedInstance)
             {
-                $instances = Get-M365DSCAzureBillingAccountsRoleAssignment -BillingAccountId $currentAccount.Name -ErrorAction Stop
-                $PrincipalIdValue = $this.GetPrincipalId()
-                $instance = $instances.value | Where-Object -FilterScript { $_.properties.principalId -eq $PrincipalIdValue }
+                $null = $this.Connect('Azure')
 
-                if ($null -ne $instance)
+                $null = $this.Connect('MicrosoftGraph')
+
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                $accounts = Get-M365DSCAzureBillingAccount
+                $currentAccount = $accounts.value | Where-Object -FilterScript { $_.properties.displayName -eq $this.BillingAccount }
+
+                if ($null -ne $currentAccount)
                 {
-                    $roleDefinitionId = $instance.properties.roleDefinitionId.Split('/')
-                    $roleDefinitionId = $roleDefinitionId[$roleDefinitionId.Length - 1]
-                    $RoleDefinitionValue = Get-M365DSCAzureBillingAccountsRoleDefinition -BillingAccountId $currentAccount.Name `
-                        -RoleDefinitionId $roleDefinitionId
+                    $billingAccountId = $currentAccount.Name
+                    $instances = Get-M365DSCAzureBillingAccountsRoleAssignment -BillingAccountId $billingAccountId -ErrorAction Stop
+                    $PrincipalIdValue = $this.GetPrincipalId()
+                    $instance = $instances.value | Where-Object -FilterScript { $_.properties.principalId -eq $PrincipalIdValue }
+                }
+                if ($null -eq $instance)
+                {
+                    Write-Verbose -Message "Could not find the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
+                    return $this.AsResult($nullResult)
                 }
             }
-            if ($null -eq $instance)
+            else
             {
-                Write-Verbose -Message "Could not find the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
-                return $this.AsResult($nullResult)
+                $instance = $this.ExportedInstance
+                $billingAccountId = $this.ResourceCache['ExportedBillingAccountId']
             }
+
+            $roleDefinitionId = $instance.properties.roleDefinitionId.Split('/')
+            $roleDefinitionId = $roleDefinitionId[$roleDefinitionId.Length - 1]
+            $RoleDefinitionValue = Get-M365DSCAzureBillingAccountsRoleDefinition -BillingAccountId $billingAccountId `
+                -RoleDefinitionId $roleDefinitionId
 
             Write-Verbose -Message "Found the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
             $results = @{
@@ -261,8 +268,6 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
                     {
                         $PrincipalNameValue = Get-M365DSCPrincipalNameById -PrincipalId $assignment.properties.principalId -Type $assignment.properties.principalType
                     }
-                    $roleDefinitionId = $assignment.properties.roleDefinitionId.Split('/')
-                    $roleDefinitionId = $roleDefinitionId[$roleDefinitionId.Length - 1]
 
                     Write-M365DSCHost -Message "        |---[$j/$($assignments.value.Length)] $($assignment.properties.principalId)" -DeferWrite
                     if ($null -eq $PrincipalNameValue)
@@ -280,6 +285,8 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
                         SubscriptionId    = $this.SubscriptionId
                     }
 
+                    $this.ExportedInstance = $assignment
+                    $this.ResourceCache['ExportedBillingAccountId'] = $config.name
                     $Results = $this.GetForExport($Params)
 
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `

@@ -158,6 +158,8 @@
     never configured.
 * AzureBillingAccountPolicy
   * Fixed an issue where the policy was always returned as missing.
+* AzureBillingAccountsRoleAssignment
+  * Fixed the exported role for principals with several roles on a billing account.
 * AzureDiagnosticSettings
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureDiagnosticSettingsCustomSecurityAttribute
@@ -789,6 +791,7 @@
     as missing objects.
   * Added `Pester` as dependency in `DevManifest` which also gets installed in the Docker
     dev images.
+  * Added a retry for temporary server errors of Exchange Online and Purview.
 
 # 2.26.1223.1
 

@@ -80,40 +80,47 @@ class AADFilteringPolicyRule : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('MicrosoftGraph')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            $policyInstance = Get-MgBetaNetworkAccessFilteringPolicy -All | Where-Object -Filter { $_.Name -eq $this.Policy }
-            if ($null -ne $policyInstance)
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
             {
-                Write-Verbose -Message "Found existing Policy {$($this.Policy)}"
+                $null = $this.Connect('MicrosoftGraph')
 
-                $instance = $null
-                if (-not [System.String]::IsNullOrEmpty($this.Id))
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                $policyInstance = Get-MgBetaNetworkAccessFilteringPolicy -All | Where-Object -Filter { $_.Name -eq $this.Policy }
+                if ($null -ne $policyInstance)
                 {
-                    Write-Verbose -Message "Retrieving Filtering Policy Rule by Id {$($this.Id)}"
-                    $instance = Get-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id `
-                        -PolicyRuleId $this.Id -ErrorAction SilentlyContinue
+                    Write-Verbose -Message "Found existing Policy {$($this.Policy)}"
+
+                    $instance = $null
+                    if (-not [System.String]::IsNullOrEmpty($this.Id))
+                    {
+                        Write-Verbose -Message "Retrieving Filtering Policy Rule by Id {$($this.Id)}"
+                        $instance = Get-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id `
+                            -PolicyRuleId $this.Id -ErrorAction SilentlyContinue
+                    }
+                    if ($null -eq $instance)
+                    {
+                        Write-Verbose -Message "Retrieving Filtering Policy Rule by Name {$($this.Name)}"
+                        $instance = Get-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id -All | Where-Object -FilterScript { $_.Name -eq $this.Name }
+                    }
                 }
                 if ($null -eq $instance)
                 {
-                    Write-Verbose -Message "Retrieving Filtering Policy Rule by Name {$($this.Name)}"
-                    $instance = Get-MgBetaNetworkAccessFilteringPolicyRule -FilteringPolicyId $policyInstance.Id -All | Where-Object -FilterScript { $_.Name -eq $this.Name }
+                    Write-Verbose -Message "Could not find the Entra ID Filtering Policy Rule with Id {$($this.Id)}, Name {$($this.Name)} and Policy {$($this.Policy)}"
+                    return $this.AsResult($nullResult)
                 }
             }
-            if ($null -eq $instance)
+            else
             {
-                Write-Verbose -Message "Could not find the Entra ID Filtering Policy Rule with Id {$($this.Id)}, Name {$($this.Name)} and Policy {$($this.Policy)}"
-                return $this.AsResult($nullResult)
+                $instance = $this.ExportedInstance
             }
 
             $DestinationsValue = @()
@@ -291,6 +298,7 @@ class AADFilteringPolicyRule : M365DSCResourceBase
                         Id     = $rule.Id
                     }
 
+                    $this.ExportedInstance = $rule
                     $Results = $this.GetForExport($Params)
 
                     $complexProperties = $this.ConvertComplexProperties($Results)

@@ -107,75 +107,83 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('MicrosoftGraph')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            $getValue = $null
-            $CatalogIdValue = $this.catalogId
-            $resolvedCatalogId = $this.CatalogId
-            if (-not [System.String]::IsNullOrEmpty($this.CatalogId))
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
             {
-                if (-not [System.Guid]::TryParse($this.CatalogId, [ref][System.Guid]::Empty))
-                {
-                    $catalogInstance = Get-MgBetaEntitlementManagementAccessPackageCatalog -Filter "DisplayName eq '$($this.catalogId -replace "'", "''")'"
-                    $resolvedCatalogId = $catalogInstance.Id
-                    $CatalogIdValue = $catalogInstance.DisplayName
-                }
+                $null = $this.Connect('MicrosoftGraph')
 
-                if ([System.Guid]::TryParse($this.Id, [ref][System.Guid]::Empty))
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                $getValue = $null
+                $CatalogIdValue = $this.catalogId
+                $resolvedCatalogId = $this.CatalogId
+                if (-not [System.String]::IsNullOrEmpty($this.CatalogId))
                 {
-                    $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                        -AccessPackageCatalogId $resolvedCatalogId `
-                        -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                    if (-not [System.Guid]::TryParse($this.CatalogId, [ref][System.Guid]::Empty))
+                    {
+                        $catalogInstance = Get-MgBetaEntitlementManagementAccessPackageCatalog -Filter "DisplayName eq '$($this.catalogId -replace "'", "''")'"
+                        $resolvedCatalogId = $catalogInstance.Id
+                        $CatalogIdValue = $catalogInstance.DisplayName
+                    }
+
+                    if ([System.Guid]::TryParse($this.Id, [ref][System.Guid]::Empty))
+                    {
+                        $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
+                            -AccessPackageCatalogId $resolvedCatalogId `
+                            -Filter "Id eq '$($this.Id)'" -ErrorAction SilentlyContinue
+                    }
+
+                    if ($null -eq $getValue)
+                    {
+                        Write-Verbose -Message "Retrieving Resource by Display Name {$($this.DisplayName)}"
+                        $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
+                            -AccessPackageCatalogId $resolvedCatalogId `
+                            -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
+                    }
+                }
+                else
+                {
+                    Write-Verbose -Message "No CatalogId was specified. Searching all catalogs for resource {$($this.DisplayName)}."
+                    foreach ($catalog in (Get-MgBetaEntitlementManagementAccessPackageCatalog -All -ErrorAction Stop))
+                    {
+                        [Array] $catalogMatches = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
+                            -AccessPackageCatalogId $catalog.Id `
+                            -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" `
+                            -ErrorAction SilentlyContinue
+
+                        if ($catalogMatches.Count -eq 0)
+                        {
+                            continue
+                        }
+
+                        if ($null -ne $getValue)
+                        {
+                            throw "The access package resource {$($this.DisplayName)} exists in more than one catalog. Specify the CatalogId."
+                        }
+
+                        $getValue = $catalogMatches[0]
+                        $resolvedCatalogId = $catalog.Id
+                        $CatalogIdValue = $catalog.DisplayName
+                    }
                 }
 
                 if ($null -eq $getValue)
                 {
-                    Write-Verbose -Message "Retrieving Resource by Display Name {$($this.DisplayName)}"
-                    $getValue = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                        -AccessPackageCatalogId $resolvedCatalogId `
-                        -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -ErrorAction SilentlyContinue
+                    Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Catalog Resource with Id {$($this.id)}"
+                    return $this.AsResult($nullResult)
                 }
             }
             else
             {
-                Write-Verbose -Message "No CatalogId was specified. Searching all catalogs for resource {$($this.DisplayName)}."
-                foreach ($catalog in (Get-MgBetaEntitlementManagementAccessPackageCatalog -All -ErrorAction Stop))
-                {
-                    [Array] $catalogMatches = Get-MgBetaEntitlementManagementAccessPackageCatalogAccessPackageResource `
-                        -AccessPackageCatalogId $catalog.Id `
-                        -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" `
-                        -ErrorAction SilentlyContinue
-
-                    if ($catalogMatches.Count -eq 0)
-                    {
-                        continue
-                    }
-
-                    if ($null -ne $getValue)
-                    {
-                        throw "The access package resource {$($this.DisplayName)} exists in more than one catalog. Specify the CatalogId."
-                    }
-
-                    $getValue = $catalogMatches[0]
-                    $resolvedCatalogId = $catalog.Id
-                    $CatalogIdValue = $catalog.DisplayName
-                }
-            }
-
-            if ($null -eq $getValue)
-            {
-                Write-Verbose -Message "Could not find the Entra ID Entitlement Management Access Package Catalog Resource with Id {$($this.id)}"
-                return $this.AsResult($nullResult)
+                $getValue = $this.ExportedInstance
+                $CatalogIdValue = $this.CatalogId
             }
 
             Write-Verbose -Message "Found the Entra ID Entitlement Management Access Package Catalog Resource with DisplayName {$($this.DisplayName)}"
@@ -437,6 +445,7 @@ class AADEntitlementManagementAccessPackageCatalogResource : M365DSCResourceBase
                         Ensure      = 'Present'
                     }
 
+                    $this.ExportedInstance = $resource
                     $Results = $this.GetForExport($Params)
                     $complexProperties = $this.ConvertComplexProperties($Results)
 

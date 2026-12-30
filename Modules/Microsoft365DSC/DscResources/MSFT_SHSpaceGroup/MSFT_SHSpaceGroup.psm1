@@ -67,43 +67,50 @@ class SHSpaceGroup : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('EngageHub')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            Write-Verbose -Message "Retrieving space by name {$($this.SpaceName)}"
-            $spacesUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces'
-            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $spacesUri -Method GET
-            $space = $response.value | Where-Object -FilterScript { $_.name -eq $this.SpaceName }
-
-            if ($space.Length -gt 1)
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.groupName -ne $this.GroupName)
             {
-                throw "Multiple spaces with name {$($this.SpaceName)} were found"
+                $null = $this.Connect('EngageHub')
+
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                Write-Verbose -Message "Retrieving space by name {$($this.SpaceName)}"
+                $spacesUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces'
+                $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $spacesUri -Method GET
+                $space = $response.value | Where-Object -FilterScript { $_.name -eq $this.SpaceName }
+
+                if ($space.Length -gt 1)
+                {
+                    throw "Multiple spaces with name {$($this.SpaceName)} were found"
+                }
+                elseif ($null -eq $space -or $space.Length -eq 0)
+                {
+                    return $this.AsResult($nullResult)
+                }
+
+                $groupsUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups'
+                $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $groupsUri -Method GET
+                $instance = $response.value | Where-Object -FilterScript { $_.groupName -eq $this.GroupName }
+
+                if ($instance.Length -gt 1)
+                {
+                    throw "Multiple groups with name {$($this.GroupName)} were found."
+                }
+                elseif ($null -eq $instance)
+                {
+                    return $this.AsResult($nullResult)
+                }
             }
-            elseif ($null -eq $space -or $space.Length -eq 0)
+            else
             {
-                return $this.AsResult($nullResult)
-            }
-
-            $groupsUri = (Get-MSCloudLoginConnectionProfile -Workload EngageHub).APIUrl + '/spaces/' + $space.spaceId + '/groups'
-            $response = Invoke-M365DSCRestRequest -Workload 'EngageHub' -Uri $groupsUri -Method GET
-            $instance = $response.value | Where-Object -FilterScript { $_.groupName -eq $this.GroupName }
-
-            if ($instance.Length -gt 1)
-            {
-                throw "Multiple groups with name {$($this.GroupName)} were found."
-            }
-            elseif ($null -eq $instance)
-            {
-                return $this.AsResult($nullResult)
+                $instance = $this.ExportedInstance
             }
 
             Write-Verbose -Message "Found the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
@@ -264,6 +271,7 @@ class SHSpaceGroup : M365DSCResourceBase
                         GroupName = $group.groupName
                     }
 
+                    $this.ExportedInstance = $group
                     $Results = $this.GetForExport($Params)
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
