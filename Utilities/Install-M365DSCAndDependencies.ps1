@@ -23,22 +23,24 @@ try
     if ($IsSDK.IsPresent)
     {
         $message += " (.NET SDK)"
+        $modulePath = Join-Path -Path $PWD -ChildPath "Modules/Microsoft365DSC"
     }
     else
     {
         $message += " (.NET Runtime)"
+        $modulePath = (Get-Module -Name "Microsoft365DSC" -ListAvailable | Select-Object -First 1).ModuleBase
     }
     Write-Output $message
 
     Write-Output "Installing Microsoft365DSC module dependencies in PowerShell 7"
     $dependencies = @()
-    $manifestPath = Join-Path -Path $PWD -ChildPath "Modules/Microsoft365DSC/Dependencies/Manifest.psd1"
-    $manifest = Import-PowerShellDataFile -Path $manifestPath
+    $manifestPath = Join-Path -Path $modulePath -ChildPath "Dependencies/Manifest.psd1"
+    $manifest = Import-PowerShellDataFile -Path $manifestPath -ErrorAction Stop
     $dependencies += $manifest.Dependencies
     if ($IsSDK.IsPresent)
     {
-        $devManifestPath = Join-Path -Path $PWD -ChildPath "Modules/Microsoft365DSC/Dependencies/DevManifest.psd1"
-        $devManifest = Import-PowerShellDataFile -Path $devManifestPath
+        $devManifestPath = Join-Path -Path $modulePath -ChildPath "Dependencies/DevManifest.psd1"
+        $devManifest = Import-PowerShellDataFile -Path $devManifestPath -ErrorAction Stop
         $dependencies += $devManifest.Dependencies
     }
     $Parameters = @{
