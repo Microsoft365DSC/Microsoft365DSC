@@ -274,7 +274,8 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
             if ($null -eq $assignment)
             {
-                $roleDefUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.ScopeId)/providers/Microsoft.Authorization/roleDefinitions?api-version=$apiVersion&`$filter=roleName eq '$($this.RoleDefinitionDisplayName)'"
+                $roleDefFilter = "roleName eq '$($this.RoleDefinitionDisplayName -replace "'", "''")'"
+                $roleDefUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$($this.ScopeId)/providers/Microsoft.Authorization/roleDefinitions?api-version=2022-04-01&`$filter=$([System.Uri]::EscapeDataString($roleDefFilter))"
                 $roleDefResponse = Invoke-AzRestMethod -Uri $roleDefUri -Method GET
                 Assert-M365DSCAzureResponse -Response $roleDefResponse -Operation "Reading the role definitions at scope {$($this.ScopeId)}" -AllowNotFound
                 $roleDefinitions = (ConvertFrom-Json $roleDefResponse.Content).value
@@ -968,7 +969,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                         $roleDefId = $assignment.properties.roleDefinitionId
                         if (-not [System.String]::IsNullOrEmpty($roleDefId))
                         {
-                            $roleDefUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$roleDefId`?api-version=$apiVersion"
+                            $roleDefUri = "$((Get-MSCloudLoginConnectionProfile -Workload Azure).ManagementUrl)$roleDefId`?api-version=2022-04-01"
                             $roleDefResponse = Invoke-AzRestMethod -Uri $roleDefUri -Method GET
                             Assert-M365DSCAzureResponse -Response $roleDefResponse -Operation "Reading the role definition {$roleDefId}" -AllowNotFound
                             $roleDef = ConvertFrom-Json $roleDefResponse.Content

@@ -187,6 +187,8 @@
     the activation.
   * Fixed an issue where an update of the approver notification during activation was
     refused.
+  * Fixed an issue where fallback `roleDefinitions` lookups used an invalid API version
+    and unescaped role names.
 * AzureSubscription
   * Added an error when several subscriptions have the same `DisplayName`.
   * Fixed an issue where a subscription was not found by `Id`.
