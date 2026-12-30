@@ -658,7 +658,7 @@
 * DEPENDENCIES
   * Added MicrosoftPlaces version 2.1.19.
   * Updated M365DSC.PSDesiredStateConfiguration to version 3.1.18.
-  * Updated MSCloudLoginAssistant to version 1.2.15.
+  * Updated MSCloudLoginAssistant to version 1.2.16.
 * MISC
   * Added the workload `PLACES` to the export and the reports.
   * Added the error details of the service to the error log, the event log and the verbose
