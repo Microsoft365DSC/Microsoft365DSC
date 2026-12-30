@@ -1287,6 +1287,7 @@ function Get-M365DSCExportCollectionConsumerMap
             'IntuneVPNConfigurationPolicyIOS',
             'IntuneVPNConfigurationPolicyMacOS',
             'IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner',
+            'IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwnerBasic',
             'IntuneWifiConfigurationPolicyAndroidEnterpriseWorkProfile',
             'IntuneWifiConfigurationPolicyAndroidForWork',
             'IntuneWifiConfigurationPolicyAndroidOpenSourceProject',
