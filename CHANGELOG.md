@@ -257,6 +257,7 @@
     `RecipientDelimiters`.
 * EXOOutboundConnector
   * Added properties `MtaStsMode` and `SmtpDaneMode`.
+  * Fixed an issue where a connector in test mode was not updated or removed.
 * EXOOwaMailboxPolicy
   * Added property `ExternalContentSettingsAllowed`.
 * EXOPlace
