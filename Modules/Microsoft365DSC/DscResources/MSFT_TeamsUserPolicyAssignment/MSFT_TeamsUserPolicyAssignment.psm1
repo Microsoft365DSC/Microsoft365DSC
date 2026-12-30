@@ -155,15 +155,24 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
                 $this.AddTelemetry('Get')
             }
 
-            $assignmentErrors = $null
-            $assignment = Get-CsUserPolicyAssignment -Identity $this.User -ErrorAction SilentlyContinue -ErrorVariable assignmentErrors
-            if ($assignmentErrors.Count -gt 0)
+            $assignment = $null
+            $allAssignments = $this.ResourceCache['PolicyAssignments']
+            if ($null -ne $allAssignments -and $allAssignments.ContainsKey($this.User))
             {
-                Write-Verbose -Message "Could not find the Teams User Policy Assignment with User {$($this.User)}"
-                return $this.AsResult($null)
+                $assignment = $allAssignments[$this.User]
+            }
+            else
+            {
+                $assignmentErrors = $null
+                $assignment = Get-CsUserPolicyAssignment -Identity $this.User -ErrorAction SilentlyContinue -ErrorVariable assignmentErrors
+                if ($assignmentErrors.Count -gt 0)
+                {
+                    Write-Verbose -Message "Could not find the Teams User Policy Assignment with User {$($this.User)}"
+                    return $this.AsResult($null)
+                }
             }
 
-            if ($null -eq $assignment -and $this.ResourceCache['exportMode'])
+            if ($assignment.Count -eq 0 -and $this.ResourceCache['exportMode'])
             {
                 Write-Verbose -Message "User {$($this.User)} has no Teams User Policy Assignment to export"
                 return $this.AsResult($null)
@@ -274,6 +283,7 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
             $j = 1
             $totalCount = $users.Length
             $this.ResourceCache['exportMode'] = $true
+            $this.ResourceCache['PolicyAssignments'] = $this.GetAllPolicyAssignments()
             foreach ($user in $users)
             {
                 if ($null -eq $totalCount)
@@ -310,6 +320,52 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
 
             throw
         }
+    }
+
+    # Returns the policy assignments of all users by user principal name.
+    # Leaves out users with an unknown policy type and returns an empty dictionary when the list is not available.
+    hidden [System.Collections.Generic.Dictionary[System.String, System.Object[]]] GetAllPolicyAssignments()
+    {
+        $allAssignments = [System.Collections.Generic.Dictionary[System.String, System.Object[]]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $grantedPermissions = (Get-MgContext).Scopes
+        if ($grantedPermissions.Count -gt 0 -and 'TeamsUserConfiguration.Read.All' -notin $grantedPermissions)
+        {
+            Write-Verbose -Message 'The permission {TeamsUserConfiguration.Read.All} is not granted. Reading the policy assignments for each user.'
+            return $allAssignments
+        }
+
+        $userConfigurations = @()
+        try
+        {
+            $userConfigurations = Get-M365DSCRawGraphCollection -Uri '/v1.0/admin/teams/userConfigurations' `
+                -Property @('userPrincipalName', 'effectivePolicyAssignments')
+        }
+        catch
+        {
+            Write-Verbose -Message "Could not read the policy assignments of all users, reading them for each user instead: $($_.Exception.Message)"
+        }
+
+        $knownPolicyTypes = @($this.GetPolicyTypes().Keys)
+        foreach ($userConfiguration in $userConfigurations)
+        {
+            $assignments = @()
+            foreach ($effectiveAssignment in $userConfiguration.effectivePolicyAssignments)
+            {
+                $assignments += [PSCustomObject]@{
+                    PolicyType = $effectiveAssignment.policyType
+                    PolicyName = $effectiveAssignment.policyAssignment.displayName
+                }
+            }
+
+            $unknownAssignments = @($assignments | Where-Object -Property PolicyType -NotIn -Value $knownPolicyTypes)
+            $hasUserName = -not [System.String]::IsNullOrEmpty($userConfiguration.userPrincipalName)
+            if ($hasUserName -and $unknownAssignments.Count -eq 0)
+            {
+                $allAssignments[$userConfiguration.userPrincipalName] = $assignments
+            }
+        }
+
+        return $allAssignments
     }
 
     # Returns the policy types in the order of assignment, each with its cmdlet and the name for the verbose output.

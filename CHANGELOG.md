@@ -609,6 +609,9 @@
   * Fixed an issue where the policy could not be assigned.
   * Deprecated the property `MigrateMeetingsToTeams`.
   * Deprecated resource. Replaced with `TeamsUserPolicyAssignment`.
+* TeamsUserPolicyAssignment
+  * Added the permission `TeamsUserConfiguration.Read.All`, which the export uses to read
+    the policy assignments of all users in one request.
 * M365DSCConnection
   * Fixed an issue where parallel exports failed while the workers loaded modules.
 * Docker

@@ -23,13 +23,20 @@
   "permissions": {
     "graph": {
       "delegated": {
-        "read": [],
+        "read": [
+          {
+            "name": "TeamsUserConfiguration.Read.All"
+          }
+        ],
         "update": []
       },
       "application": {
         "read": [
           {
             "name": "Organization.Read.All"
+          },
+          {
+            "name": "TeamsUserConfiguration.Read.All"
           }
         ],
         "update": [
@@ -41,6 +48,7 @@
     }
   },
   "requiredModules": [
+    "Microsoft.Graph.Authentication",
     "Microsoft.Graph.Users",
     "MicrosoftTeams"
   ],
@@ -50,6 +58,12 @@
   ],
   "mode": "Data",
   "commands": [
+    {
+      "module": "Microsoft.Graph.Authentication",
+      "cmdlets": [
+        "Get-MgContext"
+      ]
+    },
     {
       "module": "Microsoft.Graph.Users",
       "cmdlets": [
