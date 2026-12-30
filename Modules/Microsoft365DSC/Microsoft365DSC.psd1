@@ -141,6 +141,7 @@
     'AADAppManagementPolicy',
     'AADAttributeSet',
     'AADAuthenticationContextClassReference',
+    'AADAuthenticationFeatureTogglePolicy',
     'AADAuthenticationFlowPolicy',
     'AADAuthenticationMethodPolicy',
     'AADAuthenticationMethodPolicyAuthenticator',

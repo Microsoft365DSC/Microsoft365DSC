@@ -15624,6 +15624,54 @@ function Get-MgBetaPolicyAppManagementPolicy
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/policies/appManagementPolicies" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaPolicyAuthenticationFeatureTogglePolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/policies/authenticationFeatureTogglePolicy" -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaPolicyAuthenticationFlowPolicy
 {
     [CmdletBinding()]
@@ -56099,6 +56147,62 @@ function Update-MgBetaPolicyAppManagementPolicy
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/policies/appManagementPolicies/$($AppManagementPolicyId)" -Method 'PATCH' -ExtraExcludeParams @('AppManagementPolicyId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaPolicyAuthenticationFeatureTogglePolicy
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $KerberosChannelBinding,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/policies/authenticationFeatureTogglePolicy" -Method 'PATCH' -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaPolicyAuthenticationFlowPolicy
 {
     [CmdletBinding()]
@@ -60959,6 +61063,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaPolicyActivityBasedTimeoutPolicy',
     'Get-MgBetaPolicyAdminConsentRequestPolicy',
     'Get-MgBetaPolicyAppManagementPolicy',
+    'Get-MgBetaPolicyAuthenticationFeatureTogglePolicy',
     'Get-MgBetaPolicyAuthenticationFlowPolicy',
     'Get-MgBetaPolicyAuthenticationMethodPolicy',
     'Get-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration',
@@ -61402,6 +61507,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaPolicyAccessReviewPolicy',
     'Update-MgBetaPolicyActivityBasedTimeoutPolicy',
     'Update-MgBetaPolicyAppManagementPolicy',
+    'Update-MgBetaPolicyAuthenticationFeatureTogglePolicy',
     'Update-MgBetaPolicyAuthenticationFlowPolicy',
     'Update-MgBetaPolicyAuthenticationMethodPolicy',
     'Update-MgBetaPolicyAuthenticationMethodPolicyAuthenticationMethodConfiguration',

@@ -32,6 +32,8 @@
   * Fixed an issue where restoring a deleted application failed.
   * Fixed an issue where a new application could not be created when a behavior in
     `AuthenticationBehaviors` was set to `Null`.
+* AADAuthenticationFeatureTogglePolicy
+  * Initial release.
 * AADAuthenticationFlowPolicy
   * Fixed an issue where a failed update was reported as success.
 * AADAuthenticationMethodPolicy
