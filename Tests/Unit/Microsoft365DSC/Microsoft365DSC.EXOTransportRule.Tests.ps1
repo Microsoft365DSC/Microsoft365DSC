@@ -202,11 +202,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
-        Context -Name 'Transport Rule is missing and size properties are empty. Set should create it without size conditions.' -Fixture {
+        Context -Name 'Transport Rule is missing and text properties are empty. Set should create it without them.' -Fixture {
             BeforeAll {
                 $testParams = @{
                     Name                       = 'Contoso Transport Rule'
                     SubjectContainsWords       = 'Confidential'
+                    ApplyHtmlDisclaimerText    = ''
                     AttachmentSizeOver         = ''
                     ExceptIfAttachmentSizeOver = ''
                     ExceptIfMessageSizeOver    = ''
@@ -223,9 +224,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            It 'Should call New-TransportRule without size parameters' {
+            It 'Should call New-TransportRule without the empty parameters' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOTransportRule' -Property $testParams).Set()
                 Should -Invoke -CommandName New-TransportRule -Exactly -Times 1 -ParameterFilter {
+                    -not $PesterBoundParameters.ContainsKey('ApplyHtmlDisclaimerText') -and
                     -not $PesterBoundParameters.ContainsKey('AttachmentSizeOver') -and
                     -not $PesterBoundParameters.ContainsKey('ExceptIfAttachmentSizeOver') -and
                     -not $PesterBoundParameters.ContainsKey('ExceptIfMessageSizeOver') -and
@@ -234,11 +236,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
-        Context -Name 'Transport Rule exists with a size condition and size properties are empty. Set should clear only the existing condition.' -Fixture {
+        Context -Name 'Transport Rule exists with a size condition and a disclaimer and both are empty. Set should clear only the existing values.' -Fixture {
             BeforeAll {
                 $testParams = @{
                     Name                    = 'Contoso Transport Rule'
                     SubjectContainsWords    = 'Confidential'
+                    ApplyHtmlDisclaimerText = ''
                     ExceptIfMessageSizeOver = ''
                     MessageSizeOver         = ''
                     Ensure                  = 'Present'
@@ -247,10 +250,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-TransportRule -MockWith {
                     return @{
-                        Name                 = 'Contoso Transport Rule'
-                        SubjectContainsWords = 'Confidential'
-                        MessageSizeOver      = '10 MB (10,485,760 bytes)'
-                        State                = 'Enabled'
+                        Name                    = 'Contoso Transport Rule'
+                        SubjectContainsWords    = 'Confidential'
+                        ApplyHtmlDisclaimerText = 'Internal use only'
+                        MessageSizeOver         = '10 MB (10,485,760 bytes)'
+                        State                   = 'Enabled'
                     }
                 }
 
@@ -258,9 +262,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            It 'Should call Set-TransportRule with a null MessageSizeOver and without ExceptIfMessageSizeOver' {
+            It 'Should call Set-TransportRule with null for the existing values and without ExceptIfMessageSizeOver' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOTransportRule' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-TransportRule -Exactly -Times 1 -ParameterFilter {
+                    $PesterBoundParameters.ContainsKey('ApplyHtmlDisclaimerText') -and
+                    $null -eq $ApplyHtmlDisclaimerText -and
                     $PesterBoundParameters.ContainsKey('MessageSizeOver') -and
                     $null -eq $MessageSizeOver -and
                     -not $PesterBoundParameters.ContainsKey('ExceptIfMessageSizeOver')

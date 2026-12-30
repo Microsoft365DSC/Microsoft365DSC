@@ -977,8 +977,8 @@ class EXOTransportRule : M365DSCResourceBase
             foreach ($key in $newTransportRuleParams.Keys)
             {
                 $value = $newTransportRuleParams.$key
-                if (($value -is [System.String[]] -and $value.Length -eq 0) -or
-                    ($key -in [EXOTransportRule]::GetSizePropertyNames() -and [System.String]::IsNullOrEmpty($value)))
+                $isText = $value -is [System.String] -or $value -is [System.String[]]
+                if ($isText -and $value.Length -eq 0)
                 {
                     $nullKeysToRemove += $key
                 }
@@ -1077,17 +1077,19 @@ class EXOTransportRule : M365DSCResourceBase
                 }
             }
 
-            foreach ($sizeProperty in [EXOTransportRule]::GetSizePropertyNames())
+            # Set-TransportRule rejects empty strings and clears a value only with $null
+            foreach ($key in @($SetTransportRuleParams.Keys))
             {
-                if ($SetTransportRuleParams.ContainsKey($sizeProperty) -and [System.String]::IsNullOrEmpty($SetTransportRuleParams.$sizeProperty))
+                $value = $SetTransportRuleParams.$key
+                if ($value -is [System.String] -and $value.Length -eq 0)
                 {
-                    if ([System.String]::IsNullOrEmpty($currentTransportRuleConfig.$sizeProperty))
+                    if ([System.String]::IsNullOrEmpty($currentTransportRuleConfig.$key))
                     {
-                        $SetTransportRuleParams.Remove($sizeProperty) | Out-Null
+                        $SetTransportRuleParams.Remove($key) | Out-Null
                     }
                     else
                     {
-                        $SetTransportRuleParams.$sizeProperty = $null
+                        $SetTransportRuleParams.$key = $null
                     }
                 }
             }

@@ -304,6 +304,9 @@
 * EXOTransportRule
   * Fixed an issue where `HeaderContainsMessageHeader` and `HeaderContainsWords` could not
     be added to an existing rule and were removed when not specified.
+  * Fixed an issue where text properties such as `ApplyHtmlDisclaimerText` could not be
+    cleared with an empty value.
+    FIXES [#3553](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/3553)
 * IntuneCorporateDeviceIdentifier
   * Fixed an issue where `Id` and `Platform` of the devices were always reported as
     drift.
