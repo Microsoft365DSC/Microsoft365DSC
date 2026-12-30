@@ -450,6 +450,8 @@
 * SCCaseHoldPolicy
   * Fixed an issue where locations missing in the configuration were removed from the
     policy. Use an empty list to remove them.
+* SCDeviceConditionalAccessRule
+  * Fixed an issue where the groups in `TargetGroups` were not found.
 * SCDLPCompliancePolicy
   * Added properties `EnforcementPlanes` and `Locations`.
   * Fixed an issue where location exceptions were returned with their display name.

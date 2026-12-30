@@ -267,11 +267,11 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
 
         try
         {
+            $null = $this.Connect('MicrosoftGraph')
+
             if (-not $this.ExportedInstance -or $this.ExportedInstance.Name -ne $this.Name)
             {
                 $null = $this.Connect('SecurityComplianceCenter')
-
-                $null = $this.Connect('MicrosoftGraph')
 
                 Confirm-M365DSCDependencies
 
@@ -301,15 +301,10 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
             $groupNames = @()
             foreach ($group in $instance.TargetGroups)
             {
-                $groupValue = Get-Group $group.Guid -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.GUID -eq $group.Guid }
-                if ($null -ne $groupValue)
+                $groupName = Get-M365DSCPrincipalNameById -PrincipalId $group -Type 'Group'
+                if ($null -ne $groupName)
                 {
-                    $groupNames += $groupValue.Name
-                }
-                else
-                {
-                    $errorMessage = "Target Group {$group} defined in policy wasn't found"
-                    $this.LogError($_, $errorMessage)
+                    $groupNames += $groupName
                 }
             }
 
@@ -401,13 +396,11 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
             $targetGroupsValue = @()
             foreach ($group in $this.TargetGroups)
             {
-                $entry = Invoke-M365DSCCommand -ScriptBlock { Get-Group $group -ErrorAction Stop } -SuppressNotFoundError
-                if ($null -eq $entry)
+                $principal = Get-M365DSCPrincipalByName -Name $group -Type 'Group'
+                if ($null -ne $principal)
                 {
-                    Write-Warning -Message "Could not find the target group {$group}."
-                    continue
+                    $targetGroupsValue += $principal.Id
                 }
-                $targetGroupsValue += $entry.Id
             }
             if ($this.TargetGroups.Count -gt 0 -and $targetGroupsValue.Count -eq 0)
             {

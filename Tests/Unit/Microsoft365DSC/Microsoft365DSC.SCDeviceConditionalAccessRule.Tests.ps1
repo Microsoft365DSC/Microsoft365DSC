@@ -47,10 +47,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-DeviceConditionalAccessRule -MockWith {
             }
 
-            Mock -Command Get-Group -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
                 return @{
-                    GuId = "12345-12345-12345-12345-12345"
-                    Name = 'Communications'
+                    Id          = '22222-22222-22222-22222-22222'
+                    DisplayName = 'Communications'
                 }
             }
 
@@ -118,7 +118,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should create a new instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCDeviceConditionalAccessRule' -Property $testParams).Set()
-                Should -Invoke -CommandName New-DeviceConditionalAccessRule -Exactly 1
+                Should -Invoke -CommandName New-DeviceConditionalAccessRule -ParameterFilter { $TargetGroups -eq '22222-22222-22222-22222-22222' } -Exactly 1
             }
         }
 
@@ -217,7 +217,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         Id                        = '11111-11111-11111-11111-11111'
                         Name                      = 'MyPolicy{394b}'
-                        TargetGroups              = @(@{Guid='12345-12345-12345-12345-12345'})
+                        TargetGroups              = @('22222-22222-22222-22222-22222')
                         AllowAppStore             = $True;
                         AllowAssistantWhileLocked = $True;
                         AllowConvenienceLogon     = $True;
@@ -333,7 +333,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCDeviceConditionalAccessRule' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-DeviceConditionalAccessRule -Exactly 1
+                Should -Invoke -CommandName Set-DeviceConditionalAccessRule -ParameterFilter { $TargetGroups -eq '22222-22222-22222-22222-22222' } -Exactly 1
             }
         }
 
@@ -380,7 +380,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SCDeviceConditionalAccessRule' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'TargetGroups\s+= @\("Communications"\)'
             }
         }
     }
