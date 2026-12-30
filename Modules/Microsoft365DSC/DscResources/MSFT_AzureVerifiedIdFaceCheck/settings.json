@@ -17,13 +17,21 @@
     "update": []
   },
   "permissions": {
-    "graph": {
+    "Verifiable Credentials Service Admin": {
       "delegated": {
-        "read": [],
+        "read": [
+          {
+            "name": "full_access"
+          }
+        ],
         "update": []
       },
       "application": {
-        "read": [],
+        "read": [
+          {
+            "name": "VerifiableCredential.Authority.Read"
+          }
+        ],
         "update": []
       }
     }
