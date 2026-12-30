@@ -609,6 +609,8 @@
   * Added/Changed SHELL statements in Dockerfiles to avoid calling RUN always with `pwsh -Command`.
   * Added `-NoProfile` to the SHELL statements to speed up launching `PowerShell` in the
     RUN statements.
+* M365DSCConnection
+  * Fixed an issue where parallel exports failed while the workers loaded modules.
 * M365DSCGraphShim
   * Added the custom cmdlet `Update-MgBetaCopilotAdminPolicySetting`.
   * Fixed the URL of
