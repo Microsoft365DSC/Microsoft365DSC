@@ -264,15 +264,7 @@ class SPOStorageEntity : M365DSCResourceBase
                 $principal = $organization.Split('.')[0]
             }
 
-            # Obtain central administration url from a User Principal Name
-            if ($ConnectionMode -eq 'Credentials')
-            {
-                $centralAdminUrl = Get-SPOAdministrationUrl -Credential $this.Credential
-            }
-            else
-            {
-                $centralAdminUrl = "https://$principal-admin.sharepoint.com"
-            }
+            $centralAdminUrl = (Get-MSCloudLoginConnectionProfile -Workload PnP).AdminUrl
 
             if ($storageEntities.Length -eq 0)
             {

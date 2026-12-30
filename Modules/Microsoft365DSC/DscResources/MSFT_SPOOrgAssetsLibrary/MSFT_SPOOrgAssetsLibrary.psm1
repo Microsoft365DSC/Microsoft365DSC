@@ -73,17 +73,10 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
 
         try
         {
-            $ConnectionMode = $this.Connect('PnP')
+            $null = $this.Connect('PnP')
 
-            if ($ConnectionMode -eq 'Credentials')
-            {
-                $tenantName = Get-M365TenantName -Credential $this.Credential
-            }
-            else
-            {
-                $tenantName = $this.TenantId.Split('.')[0]
-            }
-            $orgLibraryUrl = "https://$tenantName.sharepoint.com/$($this.ExportedInstance.libraryurl.DecodedUrl)"
+            $rootSiteUrl = (Get-MSCloudLoginConnectionProfile -Workload PnP).AdminUrl -replace '^(https://[^./]+?)(-admin)?(\.[^/]+).*$', '$1$3'
+            $orgLibraryUrl = "$rootSiteUrl/$($this.ExportedInstance.libraryurl.DecodedUrl)"
 
             if (-not $this.ExportedInstance -or $orgLibraryUrl -ne $this.LibraryUrl)
             {
@@ -120,7 +113,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
 
                 foreach ($asset in $orgAssets)
                 {
-                    $orgLibraryUrl = "https://$tenantName.sharepoint.com/$($asset.libraryurl.DecodedUrl)"
+                    $orgLibraryUrl = "$rootSiteUrl/$($asset.libraryurl.DecodedUrl)"
                     if ($orgLibraryUrl -eq $this.LibraryUrl)
                     {
                         $orgAsset = $asset
@@ -141,7 +134,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
             Write-Verbose -Message "Found the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
             if ($null -ne $orgAsset.ThumbnailUrl.DecodedUrl)
             {
-                $orgthumbnailUrl = "https://$tenantName.sharepoint.com/$($orgAsset.LibraryUrl.decodedurl.Substring(0,$orgAsset.LibraryUrl.decodedurl.LastIndexOf('/')))/$($orgAsset.ThumbnailUrl.decodedurl)"
+                $orgthumbnailUrl = "$rootSiteUrl/$($orgAsset.LibraryUrl.decodedurl.Substring(0,$orgAsset.LibraryUrl.decodedurl.LastIndexOf('/')))/$($orgAsset.ThumbnailUrl.decodedurl)"
             }
 
             $result = @{
@@ -255,7 +248,6 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
 
     [string] Export()
     {
-        $tenantName = $null
         if ($this.RequiresPowerShellCore())
         {
             return [string] $this.InvokeInPowerShellCore('Export')
@@ -272,6 +264,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
             $this.AddTelemetry('Export')
             #endregion
 
+            $rootSiteUrl = (Get-MSCloudLoginConnectionProfile -Workload PnP).AdminUrl -replace '^(https://[^./]+?)(-admin)?(\.[^/]+).*$', '$1$3'
             [array]$orgAssets = Get-PnPOrgAssetsLibrary -ErrorAction Stop
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -290,7 +283,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
                 {
                     Write-M365DSCHost -Message "    [$i/$($orgAssets.Length)] $($orgAssetLib.libraryurl.DecodedUrl)" -DeferWrite
                     $Params = @{
-                        LibraryUrl = "https://$tenantName.sharepoint.com/$($orgAssetLib.libraryurl.DecodedUrl)"
+                        LibraryUrl = "$rootSiteUrl/$($orgAssetLib.libraryurl.DecodedUrl)"
                     }
 
                     $this.ExportedInstance = $orgAssetLib

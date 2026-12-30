@@ -40,8 +40,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return 'Credentials'
             }
 
-            Mock -CommandName Get-SPOAdministrationUrl -MockWith {
-                return 'https://contoso-admin.sharepoint.com'
+            Mock -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
+                return @{
+                    AdminUrl = 'https://fabrikam-admin.sharepoint.com'
+                }
             }
 
             Mock -CommandName Get-PnPTenantSite -MockWith {
@@ -292,7 +294,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SPOStorageEntity' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -BeLike '*https://fabrikam-admin.sharepoint.com*'
             }
         }
 
