@@ -26,7 +26,7 @@
         },
         @{
             ModuleName      = 'DSCParser'
-            RequiredVersion = '3.1.0.9'
+            RequiredVersion = '3.1.0.10'
         },
         @{
             ModuleName      = 'ExchangeOnlineManagement'

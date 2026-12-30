@@ -2721,7 +2721,8 @@ function Get-M365DSCConfigurationConflict
 
     $results = @()
     Write-Verbose -Message "Converting configuration's content into a PowerShell Object using DSCParser"
-    $parsedContent = ConvertTo-DSCObject -Content $ConfigurationContent
+    $schemaCachePath = Join-Path -Path $PSScriptRoot -ChildPath '../DscSchemaCache.json'
+    $parsedContent = ConvertTo-DSCObject -Content $ConfigurationContent -SchemaCachePath $schemaCachePath
 
     $seenIdentities = @{}
     $keyPropertiesByResource = @{}
