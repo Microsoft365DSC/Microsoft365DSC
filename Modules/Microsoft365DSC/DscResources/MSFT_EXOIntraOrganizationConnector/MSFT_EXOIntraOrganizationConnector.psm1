@@ -147,8 +147,7 @@ class EXOIntraOrganizationConnector : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $IntraOrganizationConnectors = Get-IntraOrganizationConnector
-        $IntraOrganizationConnector = $IntraOrganizationConnectors | Where-Object -FilterScript { $_.Identity -eq $this.Identity }
+        $IntraOrganizationConnector = Get-IntraOrganizationConnector -Identity $this.Identity -ErrorAction SilentlyContinue
         $IntraOrganizationConnectorParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($IntraOrganizationConnectorParams.TargetSharingEpr -eq '')

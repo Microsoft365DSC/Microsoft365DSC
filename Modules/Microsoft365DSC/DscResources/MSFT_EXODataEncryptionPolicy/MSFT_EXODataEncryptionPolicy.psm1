@@ -145,8 +145,7 @@ class EXODataEncryptionPolicy : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $DataEncryptionPolicies = Get-DataEncryptionPolicy
-        $DataEncryptionPolicy = $DataEncryptionPolicies | Where-Object -FilterScript { $_.Identity -eq $this.Identity }
+        $DataEncryptionPolicy = Get-DataEncryptionPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
         $DataEncryptionPolicyParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $null -eq $DataEncryptionPolicy)

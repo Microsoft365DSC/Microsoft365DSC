@@ -195,6 +195,9 @@
 * EXOArcConfig
   * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
     rejected.
+* EXODataEncryptionPolicy
+  * Fixed an issue where `Set()` fetched all policies instead of looking up the target
+    policy by `-Identity`.
 * EXODistributionGroup
   * Added properties `ExtensionCustomAttribute1` to `ExtensionCustomAttribute5`,
     `MailTip`, `MailTipTranslations`, `ReportToManagerEnabled`,
@@ -204,6 +207,9 @@
     filters.
 * EXOInboundConnector
   * Added property `TrustedOrganizations`.
+* EXOIntraOrganizationConnector
+  * Fixed an issue where `Set()` fetched all connectors instead of looking up the target
+    connector by `-Identity`.
 * EXOMailboxCalendarConfiguration
   * Fixed an issue where the update failed with an empty `WeatherLocations`.
 * EXOMailboxPermission
@@ -239,6 +245,12 @@
     `UseMapiRichTextFormat` and `WebPage`.
 * EXOMailUser
   * Initial release.
+* EXOMalwareFilterPolicy
+  * Fixed an issue where `Set()` fetched all policies instead of looking up the target
+    policy by `-Identity`.
+* EXOMalwareFilterRule
+  * Fixed an issue where `Set()` fetched all rules instead of looking up the target
+    rule by `-Identity`.
 * EXOMobileDeviceMailboxPolicy
   * Fixed an issue where `RequireEncryptedSMIMEMessages` returned and applied the value of
     `RequireSignedSMIMEMessages`.
@@ -270,6 +282,9 @@
 * EXOSafeAttachmentPolicy
   * Fixed an issue where a policy with `Redirect` but without `RedirectAddress` ended the
     configuration without an error.
+* EXOSafeAttachmentRule
+  * Fixed an issue where `Set()` fetched all rules instead of looking up the target
+    rule by `-Identity`.
 * EXOSmimeConfig
   * Initial release.
 * EXOTeamsProtectionPolicyRule
