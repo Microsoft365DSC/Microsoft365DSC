@@ -26,10 +26,10 @@ Configuration Example
     {
         SCPolicyConfig "SCPolicyConfig-Example"
         {
-            AdvancedClassificationEnabled           = $True;
-            AuditFileActivity                       = $False;
-            BandwidthLimitEnabled                   = $False;
-            BusinessJustificationList               = @(
+            AdvancedClassificationEnabled              = $True;
+            AuditFileActivity                          = $False;
+            BandwidthLimitEnabled                      = $False;
+            BusinessJustificationList                  = @(
                 MSFT_PolicyConfigBusinessJustificationList
                 {
                     Id                = 'businessJustification1'
@@ -61,11 +61,11 @@ Configuration Example
                     justificationText = 'default:Take It'
                 }
             );
-            CloudAppMode                            = "Block";
-            CloudAppRestrictionList                 = @("contoso.net","contoso.com");
-            CustomBusinessJustificationNotification = 3;
-            DailyBandwidthLimitInMB                 = 0;
-            DLPAppGroups                            = @(
+            CloudAppMode                               = "Block";
+            CloudAppRestrictionList                    = @("contoso.net","contoso.com");
+            CustomBusinessJustificationNotification    = 3;
+            DailyBandwidthLimitInMB                    = 0;
+            DLPAppGroups                               = @(
                 MSFT_PolicyConfigDLPAppGroups
                 {
                     Name        = 'Maracas'
@@ -81,14 +81,14 @@ Configuration Example
                     )
                 }
             );
-            DLPNetworkShareGroups                   = @(
+            DLPNetworkShareGroups                      = @(
                 MSFT_PolicyConfigDLPNetworkShareGroups
                 {
                     groupName    = 'Network Share Group'
                     networkPaths = @('\\share2','\\share')
                 }
             );
-            DLPPrinterGroups                        = @(
+            DLPPrinterGroups                           = @(
                 MSFT_PolicyConfigDLPPrinterGroups
                 {
                     groupName = 'MyGroup'
@@ -114,7 +114,7 @@ Configuration Example
                     )
                 }
             );
-            DLPRemovableMediaGroups                 = @(
+            DLPRemovableMediaGroups                    = @(
                 MSFT_PolicyConfigDLPRemovableMediaGroups
                 {
                     groupName      = 'My Removable USB device group'
@@ -133,9 +133,12 @@ Configuration Example
                     )
                 }
             );
-            EnableLabelCoauth                       = $False;
-            EnableSpoAipMigration                   = $False;
-            EvidenceStoreSettings                   = MSFT_PolicyConfigEvidenceStoreSettings
+            EnableLabelCoauth                          = $False;
+            EnableSpoAipMigration                      = $False;
+            ExtendTeamsDlpPoliciesToSharePointOneDrive = $True;
+            RuleErrorAction                            = "RetryThenBlock";
+            SenderAddressLocation                      = "HeaderOrEnvelope";
+            EvidenceStoreSettings                      = MSFT_PolicyConfigEvidenceStoreSettings
                 {
                     FileEvidenceIsEnabled = $True
                     NumberOfDaysToRetain  = 7
@@ -153,14 +156,14 @@ Configuration Example
                     )
                     Store                 = 'CustomerManaged'
                 };
-            IncludePredefinedUnallowedBluetoothApps = $True;
-            IsSingleInstance                        = "Yes";
-            MacDefaultPathExclusionsEnabled         = $True;
-            MacPathExclusion                        = @("/pear","/apple","/orange");
-            NetworkPathEnforcementEnabled           = $True;
-            NetworkPathExclusion                    = "\\MyFirstPath:\\MySecondPath:\\MythirdPAth";
-            PathExclusion                           = @("\\includemenot","\\excludemeWindows","\\excludeme3");
-            QuarantineParameters                    = MSFT_PolicyConfigQuarantineParameters
+            IncludePredefinedUnallowedBluetoothApps    = $True;
+            IsSingleInstance                           = "Yes";
+            MacDefaultPathExclusionsEnabled            = $True;
+            MacPathExclusion                           = @("/pear","/apple","/orange");
+            NetworkPathEnforcementEnabled              = $True;
+            NetworkPathExclusion                       = "\\MyFirstPath:\\MySecondPath:\\MythirdPAth";
+            PathExclusion                              = @("\\includemenot","\\excludemeWindows","\\excludeme3");
+            QuarantineParameters                       = MSFT_PolicyConfigQuarantineParameters
                 {
                     EnableQuarantineForCloudSyncApps = $False
                     QuarantinePath                   = '%homedrive%%homepath%\Microsoft DLP\Quarantine'
@@ -168,8 +171,8 @@ Configuration Example
                     ShouldReplaceFile                = $True
                     FileReplacementText              = 'Gargamel'
                 }
-            serverDlpEnabled                        = $True;
-            SiteGroups                              = @(
+            serverDlpEnabled                           = $True;
+            SiteGroups                                 = @(
                 MSFT_PolicyConfigDLPSiteGroups
                 {
                     Id        = 'cfa0d856-4dc9-4497-b0aa-93584e919a83'
@@ -185,7 +188,7 @@ Configuration Example
                     )
                 }
             );
-            UnallowedApp                            = @(
+            UnallowedApp                               = @(
                 MSFT_PolicyConfigApp
                 {
                     Value      = 'Caramel'
@@ -197,7 +200,7 @@ Configuration Example
                     Executable = 'chocolate.exe'
                 }
             );
-            UnallowedBluetoothApp                   = @(
+            UnallowedBluetoothApp                      = @(
                 MSFT_PolicyConfigApp
                 {
                     Value      = 'bluetooth'
@@ -209,7 +212,7 @@ Configuration Example
                     Executable = 'julia.exe'
                 }
             );
-            UnallowedBrowser                        = @(
+            UnallowedBrowser                           = @(
                 MSFT_PolicyConfigApp
                 {
                     Value      = 'UC Browser'
@@ -221,7 +224,7 @@ Configuration Example
                     Executable = 'captn.exe'
                 }
             );
-            UnallowedCloudSyncApp                   = @(
+            UnallowedCloudSyncApp                      = @(
                 MSFT_PolicyConfigApp
                 {
                     Value      = 'ikochou'
@@ -233,10 +236,10 @@ Configuration Example
                     Executable = 'boo.msi'
                 }
             );
-            VPNSettings                             = @("MyVPNAddress","MySecondVPNAddress");
-            ApplicationId                           = $ApplicationId;
-            TenantId                                = $TenantId;
-            CertificateThumbprint                   = $CertificateThumbprint;
+            VPNSettings                                = @("MyVPNAddress","MySecondVPNAddress");
+            ApplicationId                              = $ApplicationId;
+            TenantId                                   = $TenantId;
+            CertificateThumbprint                      = $CertificateThumbprint;
         }
     }
 }

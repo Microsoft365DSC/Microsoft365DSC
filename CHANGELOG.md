@@ -509,6 +509,8 @@
   * Fixed an issue where `Domains` or `Sites` could not be updated from or to an
     empty list.
 * SCPolicyConfig
+  * Added properties `ExtendTeamsDlpPoliciesToSharePointOneDrive`, `RuleErrorAction` and
+    `SenderAddressLocation`.
   * Fixed an issue where `DLPNetworkShareGroups` and `VPNSettings` were not applied.
   * Fixed an issue where `EvidenceStoreSettings` could not be applied together with
     `SiteGroups`.

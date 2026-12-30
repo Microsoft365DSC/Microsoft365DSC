@@ -129,6 +129,20 @@ class SCPolicyConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $EnableSpoAipMigration
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ExtendTeamsDlpPoliciesToSharePointOneDrive parameter enables the Teams DLP Policy to automatically extend protection to the content stored in OneDrive shared in 1:1 chats and content stored in SharePoint associated with Teams teams shared through channel chats.')]
+    [System.Nullable[System.Boolean]] $ExtendTeamsDlpPoliciesToSharePointOneDrive
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RuleErrorAction parameter specifies what to do if an error is encountered during the evaluation of the rule. Valid values are: Ignore (default value), RetryThenBlock.')]
+    [ValidateSet('Ignore', 'RetryThenBlock')]
+    [System.String] $RuleErrorAction
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SenderAddressLocation parameter specifies where to look for sender addresses in conditions and exceptions that examine sender email addresses. Valid values are: Header: Only examine senders in the message headers (the From field). This value is the default. Envelope: Only examine senders from the message envelope (the MAIL FROM value used in SMTP message transmission, which is typically stored in the Return-Path field). HeaderOrEnvelope: Examine senders in the message header (the From field) and the message envelope (the Return-Path field).')]
+    [ValidateSet('Header', 'Envelope', 'HeaderOrEnvelope')]
+    [System.String] $SenderAddressLocation
+
+    [DscProperty()]
     [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
@@ -395,21 +409,24 @@ class SCPolicyConfig : M365DSCResourceBase
 
             Write-Verbose -Message 'Found the Purview Policy Config'
             $results = @{
-                IsSingleInstance                        = 'Yes'
-                EvidenceStoreSettings                   = $EvidenceStoreSettingsValue
-                NetworkPathExclusion                    = $NetworkPathExclusionValue
-                DLPAppGroups                            = $DlpAppGroupsValue
-                CloudAppMode                            = $CloudAppModeValue
-                SiteGroups                              = $SiteGroupsValue
-                CustomBusinessJustificationNotification = $CustomBusinessJustificationNotificationValue
-                BusinessJustificationList               = $BusinessJustificationListValue
-                DLPPrinterGroups                        = $DlpPrinterGroupsValue
-                DLPRemovableMediaGroups                 = $DLPRemovableMediaGroupsValue
-                DLPNetworkShareGroups                   = $DlpNetworkShareGroupsValue
-                VPNSettings                             = $VPNSettingsValue
-                EnableLabelCoauth                       = $EnableLabelCoauthValue
-                EnableSpoAipMigration                   = $instance.EnableSpoAipMigration
-                QuarantineParameters                    = $QuarantineParametersValue
+                IsSingleInstance                           = 'Yes'
+                EvidenceStoreSettings                      = $EvidenceStoreSettingsValue
+                NetworkPathExclusion                       = $NetworkPathExclusionValue
+                DLPAppGroups                               = $DlpAppGroupsValue
+                CloudAppMode                               = $CloudAppModeValue
+                SiteGroups                                 = $SiteGroupsValue
+                CustomBusinessJustificationNotification    = $CustomBusinessJustificationNotificationValue
+                BusinessJustificationList                  = $BusinessJustificationListValue
+                DLPPrinterGroups                           = $DlpPrinterGroupsValue
+                DLPRemovableMediaGroups                    = $DLPRemovableMediaGroupsValue
+                DLPNetworkShareGroups                      = $DlpNetworkShareGroupsValue
+                VPNSettings                                = $VPNSettingsValue
+                EnableLabelCoauth                          = $EnableLabelCoauthValue
+                EnableSpoAipMigration                      = $instance.EnableSpoAipMigration
+                QuarantineParameters                       = $QuarantineParametersValue
+                ExtendTeamsDlpPoliciesToSharePointOneDrive = $instance.ExtendTeamsDlpToSpoOdbConsent
+                RuleErrorAction                            = $instance.RuleErrorAction
+                SenderAddressLocation                      = $instance.SenderAddressLocation
             }
             $defaultValues = @{
                 AdvancedClassificationEnabled           = $false
@@ -814,6 +831,15 @@ class SCPolicyConfig : M365DSCResourceBase
         {
             $params.Add('EnableSpoAipMigration', $this.EnableSpoAipMigration)
         }
+
+        foreach ($parameterName in @('ExtendTeamsDlpPoliciesToSharePointOneDrive', 'RuleErrorAction', 'SenderAddressLocation'))
+        {
+            if ($boundParameters.ContainsKey($parameterName))
+            {
+                $params.Add($parameterName, $this.$parameterName)
+            }
+        }
+
         Write-Verbose -Message "Updating policy config with values:`r`n$(Convert-M365DscHashtableToString -Hashtable $params)"
         Set-PolicyConfig @params
     }
