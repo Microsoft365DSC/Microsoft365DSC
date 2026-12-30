@@ -192,7 +192,6 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     notificationType = "Email"; recipientType = "Approver"
                     notificationLevel = "All"
                     isDefaultRecipientsEnabled = $true
-                    notificationRecipients = @()
                     target = @{ caller = "EndUser"; operations = @("All"); level = "Assignment" }
                 }
                 @{
@@ -375,6 +374,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ScopeId                                          = "subscriptions/00000000-0000-0000-0000-000000000000"
                     ActiveAssigneeNotificationAdditionalRecipient    = @("foo@test.com")
                     ActivationAuthContextId                          = "c1"
+                    ActivationApproveNotificationOnlyCritical        = $true
                     ActivationMaxDuration                            = "PT8H"
                     ApprovaltoActivate                               = $false
                     ExpireEligibleAssignment                         = "P90D"
@@ -397,6 +397,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $eligibilityRule.isExpirationRequired | Should -Be $true
                 ($rules | Where-Object -Property id -EQ 'Expiration_Admin_Assignment').isExpirationRequired | Should -Be $false
                 ($rules | Where-Object -Property id -EQ 'Expiration_EndUser_Assignment').isExpirationRequired | Should -Be $true
+                ($rules | Where-Object -Property id -EQ 'Notification_Approver_EndUser_Assignment').notificationRecipients | Should -HaveCount 0
                 $authContextRule = $rules | Where-Object -Property id -EQ 'AuthenticationContext_EndUser_Assignment'
                 $authContextRule.claimValue | Should -Be 'c1'
                 $authContextRule.isEnabled | Should -Be $false

@@ -148,6 +148,9 @@
   * Fixed an issue where an update failed when `Members` was not specified.
   * Fixed an issue where a group with a quotation mark or a backslash in `DisplayName` or
     `Description` could not be created.
+* ADOPermissionGroupSettings
+  * Fixed an issue where the permissions of several tokens in one namespace were added up
+    and applied to the first token only.
 * ADOSecurityPolicy
   * Fixed an issue where retrieving the policies failed when `DisallowAadGuestUserAccess`
     was never configured.
@@ -176,6 +179,8 @@
     `ActivationReqAuthContext`.
   * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
     the activation.
+  * Fixed an issue where an update of the approver notification during activation was
+    refused.
 * AzureSubscription
   * Added an error when several subscriptions have the same `DisplayName`.
   * Fixed an issue where a subscription was not found by `Id`.

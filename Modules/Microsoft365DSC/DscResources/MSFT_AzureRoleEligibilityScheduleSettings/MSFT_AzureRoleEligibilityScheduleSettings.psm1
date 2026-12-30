@@ -579,7 +579,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                         {
                             $defaultRecipient = $this."$($prefix)DefaultRecipient"
                         }
-                        $additionalRecipient = $currentRule.notificationRecipients
+                        $additionalRecipient = Get-M365DSCArrayFromProperty -PropertyValue $currentRule.notificationRecipients -ElementType ([System.String])
                         if ($boundParameters.ContainsKey("$($prefix)AdditionalRecipient"))
                         {
                             $additionalRecipient = $this."$($prefix)AdditionalRecipient"
@@ -652,7 +652,7 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
                             $isApprovalRequired = $this.ApprovaltoActivate
                         }
 
-                        $primaryApprovers = @($currentRule.setting.approvalStages.primaryApprovers | Where-Object -FilterScript { $null -ne $_ })
+                        $primaryApprovers = Get-M365DSCArrayFromProperty -PropertyValue $currentRule.setting.approvalStages.primaryApprovers
                         if ($boundParameters.ContainsKey('ActivateApprover'))
                         {
                             $primaryApprovers = @()
