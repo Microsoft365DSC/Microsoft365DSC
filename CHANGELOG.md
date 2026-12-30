@@ -569,6 +569,10 @@
     `ParentHubSiteUrl`.
   * Fixed an issue where groups in `AllowedToJoin` were rejected when they were specified
     by their display name.
+* SPOSearchResultSource
+  * Fixed an issue where a created result source was inactive and could not be edited in the
+    SharePoint admin center.
+    FIXES [#2880](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/2880)
 * SPOSharingSettings
   * Fixed an issue where all settings failed when `CoreLoopSharingCapability`,
     `OneDriveLoopSharingCapability` or `AllowGuestUserShareToUsersNotInSiteCollection`

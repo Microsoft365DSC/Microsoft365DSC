@@ -136,7 +136,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Creates the result source in the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SPOSearchResultSource' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-PnPSearchConfiguration -Exactly 1 -ParameterFilter {
-                    (Get-Content -Path $Path -Raw) -like '*<d4p1:ConnectionUrlTemplate>http://auto?autodiscover=true</d4p1:ConnectionUrlTemplate>*<d4p1:ProviderId>3a17e140-1574-4093-bad6-e19cdf1c0122</d4p1:ProviderId>*'
+                    $content = Get-Content -Path $Path -Raw
+                    $content -like '*<d4p1:ConnectionUrlTemplate>http://auto?autodiscover=true</d4p1:ConnectionUrlTemplate>*<d4p1:ProviderId>3a17e140-1574-4093-bad6-e19cdf1c0122</d4p1:ProviderId>*' -and
+                    $content -like '*<d4p1:Active>true</d4p1:Active>*<d4p1:Owner />*<d7p1:Key>AllowPartialResults</d7p1:Key>*'
                 }
                 Should -Invoke -CommandName Remove-PnPSearchConfiguration -Exactly 0
             }
