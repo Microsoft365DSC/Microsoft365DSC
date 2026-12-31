@@ -65,6 +65,10 @@ class AADGroup : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $IsAssignableToRole
 
     [DscProperty()]
+    [System.ComponentModel.Description('Specifies the behaviors of a new Microsoft 365 group. Only available when creating a group and can''t be modified after group is created. Possible values are: AllowOnlyMembersToPost, CalendarMemberReadOnly, ConnectorsDisabled, HideGroupInOutlook, ProvisionSiteOnDemand, SubscribeMembersToCalendarEventsDisabled, SubscribeNewGroupMembers, WelcomeEmailDisabled.')]
+    [System.String[]] $ResourceBehaviorOptions
+
+    [DscProperty()]
     [System.ComponentModel.Description('DisplayName values for the roles that the group is assigned to.')]
     [System.String[]] $AssignedToRole
 
@@ -160,9 +164,11 @@ class AADGroup : M365DSCResourceBase
                 $nullReturn.AssignedLicenses = @()
 
                 # Graph omits writebackConfiguration and assignedLicenses from the default group projection
-                $selectProperties = @('id', 'displayName', 'description', 'mailNickname', 'mail', 'mailEnabled', 'securityEnabled', 'groupTypes', 'membershipRule', 'membershipRuleProcessingState', 'isAssignableToRole', 'visibility', 'theme', 'assignedLicenses', 'writebackConfiguration')
+                $selectProperties = @('id', 'displayName', 'description', 'mailNickname', 'mail', 'mailEnabled', 'securityEnabled', 'groupTypes', 'membershipRule', 'membershipRuleProcessingState', 'isAssignableToRole', 'resourceBehaviorOptions', 'visibility', 'theme', 'assignedLicenses', 'writebackConfiguration')
 
-                if ($this.GetBoundParameters().ContainsKey('Id') -and -not [System.String]::IsNullOrEmpty($this.Id))
+                $Group = $null
+                $searchByName = [System.String]::IsNullOrEmpty($this.Id)
+                if (-not $searchByName)
                 {
                     Write-Verbose -Message 'GroupID was specified'
                     try
@@ -172,21 +178,20 @@ class AADGroup : M365DSCResourceBase
                     catch
                     {
                         Write-Verbose -Message "Couldn't get group by ID, trying by name"
-                        [array]$Group = Get-MgBetaGroup -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -Property $selectProperties -ExpandProperty 'members' -ErrorAction Stop
-                        if ($Group.Count -gt 1)
-                        {
-                            throw "Duplicate AzureAD Groups named $($this.DisplayName) exist in tenant"
-                        }
+                        $searchByName = $true
                     }
                 }
-                else
+
+                if ($searchByName)
                 {
-                    Write-Verbose -Message 'Id was NOT specified'
-                    ## Can retreive multiple AAD Groups since displayname is not unique
                     [array]$Group = Get-MgBetaGroup -Filter "DisplayName eq '$($this.DisplayName -replace "'", "''")'" -Property $selectProperties -ExpandProperty 'members' -ErrorAction Stop
                     if ($Group.Count -gt 1)
                     {
-                        throw "Duplicate AzureAD Groups named $($this.DisplayName) exist in tenant"
+                        $Group = $Group | Where-Object -Property MailNickname -EQ -Value $this.MailNickname
+                        if ($Group.Count -ne 1)
+                        {
+                            throw "Duplicate AzureAD Groups named $($this.DisplayName) exist in tenant"
+                        }
                     }
                 }
 
@@ -361,6 +366,7 @@ class AADGroup : M365DSCResourceBase
                 SecurityEnabled               = $Group.SecurityEnabled
                 MailEnabled                   = $Group.MailEnabled
                 IsAssignableToRole            = $false -or $Group.IsAssignableToRole
+                ResourceBehaviorOptions       = Get-M365DSCArrayFromProperty -PropertyValue $Group.ResourceBehaviorOptions -ElementType ([System.String])
                 AssignedToRole                = $AssignedToRoleValues
                 MailNickname                  = $Group.MailNickname
                 Visibility                    = $Group.Visibility
@@ -606,6 +612,12 @@ class AADGroup : M365DSCResourceBase
                     {
                         Write-Verbose -Message 'Cannot set IsAssignableToRole once group is created.'
                         $currentParameters.Remove('IsAssignableToRole') | Out-Null
+                    }
+
+                    if ($currentParameters.ContainsKey('ResourceBehaviorOptions'))
+                    {
+                        Write-Verbose -Message 'Cannot set ResourceBehaviorOptions once group is created.'
+                        $currentParameters.Remove('ResourceBehaviorOptions') | Out-Null
                     }
 
                     if ($currentParameters.ContainsKey('Id'))
@@ -968,7 +980,7 @@ class AADGroup : M365DSCResourceBase
                 Filter         = $this.Filter
                 All            = [switch]$true
                 ExpandProperty = 'members'
-                Property       = 'id', 'displayName', 'description', 'mailNickname', 'mail', 'mailEnabled', 'securityEnabled', 'groupTypes', 'membershipRule', 'membershipRuleProcessingState', 'isAssignableToRole', 'visibility', 'theme', 'assignedLicenses', 'writebackConfiguration'
+                Property       = 'id', 'displayName', 'description', 'mailNickname', 'mail', 'mailEnabled', 'securityEnabled', 'groupTypes', 'membershipRule', 'membershipRuleProcessingState', 'isAssignableToRole', 'resourceBehaviorOptions', 'visibility', 'theme', 'assignedLicenses', 'writebackConfiguration'
                 ErrorAction    = 'Stop'
                 Sort           = 'DisplayName'
             }
@@ -1122,7 +1134,8 @@ class AADGroup : M365DSCResourceBase
     [System.Collections.Hashtable] GetCompareParameters()
     {
         return @{
-            CompareRules = @(
+            ExcludedProperties = @('ResourceBehaviorOptions')
+            CompareRules       = @(
                 @{ Type = 'RemoveWhen'; Properties = @('GroupLifecyclePolicySelectedEnabled'); When = @{ All = @(@{ Property = 'GroupLifecyclePolicySelectedEnabled'; HasKey = $true }; @{ Side = 'Current'; Property = 'MailEnabled'; Falsy = $true }) } }
             )
         }
