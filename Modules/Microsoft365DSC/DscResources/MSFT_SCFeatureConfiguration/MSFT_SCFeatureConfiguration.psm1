@@ -147,7 +147,7 @@ class SCFeatureConfiguration : M365DSCResourceBase
                 ExcludedSensitiveTypeIds = $this.ConvertFromSensitiveTypeIds($scenarioConfig.ExcludedSensitiveTypeIds, $this.ExcludedSensitiveTypeIds)
                 FileExtensions           = $scenarioConfig.FileExtensions
                 IsIngestionEnabled       = $scenarioConfig.IsIngestionEnabled
-                Locations                = $this.ConvertFromPolicyLocations($getValue.Locations)
+                Locations                = ConvertFrom-M365DSCPolicyLocation -PolicyLocations $getValue.Locations -DesiredLocations $this.Locations
                 PolicyRBACScopes         = $policyRBACScopesValue
                 Ensure                   = 'Present'
             }
@@ -213,7 +213,8 @@ class SCFeatureConfiguration : M365DSCResourceBase
 
                 if ($boundParameters.ContainsKey('Locations'))
                 {
-                    $boundParameters.Locations = $this.ConvertToPolicyLocations($currentInstance)
+                    $null = $this.Connect('MicrosoftGraph')
+                    $boundParameters.Locations = ConvertTo-M365DSCPolicyLocation -DesiredLocations $this.Locations -CurrentInstance $currentInstance -PolicyName $this.Name
                 }
 
                 if ($boundParameters.ContainsKey('PolicyRBACScopes'))
@@ -321,168 +322,6 @@ class SCFeatureConfiguration : M365DSCResourceBase
         }
 
         return $resolvedTypeIds
-    }
-
-    hidden [System.Object[]] ConvertFromPolicyLocations([System.String] $PolicyLocations)
-    {
-        if ([System.String]::IsNullOrEmpty($PolicyLocations))
-        {
-            return $null
-        }
-
-        $desiredIdentities = @($this.Locations.Inclusions.Identity) + @($this.Locations.Exclusions.Identity)
-        $convertedLocations = @()
-        $serviceLocations = $PolicyLocations | ConvertFrom-Json
-        foreach ($policyLocation in $serviceLocations)
-        {
-            $convertedLocation = @{
-                Workload = $policyLocation.Workload
-                Location = $policyLocation.Location
-            }
-            foreach ($propertyName in @('LocationSource', 'LocationType'))
-            {
-                if ($policyLocation.$propertyName -ne 'Unknown')
-                {
-                    $convertedLocation.Add($propertyName, $policyLocation.$propertyName)
-                }
-            }
-            foreach ($scope in @('Inclusions', 'Exclusions'))
-            {
-                $members = @()
-                foreach ($member in $policyLocation.$scope)
-                {
-                    $identity = $member.Name
-                    if ($member.Identity -in $desiredIdentities)
-                    {
-                        $identity = $member.Identity
-                    }
-                    elseif ($member.Type -eq 'Group')
-                    {
-                        $identity = $member.DisplayName
-                    }
-                    $members += @{
-                        Type     = $member.Type
-                        Identity = $identity
-                    }
-                }
-                $convertedLocation.Add($scope, $members)
-            }
-            $convertedLocations += $convertedLocation
-        }
-
-        return $convertedLocations
-    }
-
-    hidden [System.String] ConvertToPolicyLocations([System.Collections.Hashtable] $CurrentInstance)
-    {
-        $convertedLocations = @()
-        foreach ($policyLocation in $this.Locations)
-        {
-            $convertedLocation = @{
-                Workload = $policyLocation.Workload
-                Location = $policyLocation.Location
-            }
-            foreach ($propertyName in @('LocationSource', 'LocationType'))
-            {
-                if (-not [System.String]::IsNullOrEmpty($policyLocation.$propertyName))
-                {
-                    $convertedLocation.Add($propertyName, $policyLocation.$propertyName)
-                }
-            }
-
-            if ($CurrentInstance.Ensure -eq 'Absent')
-            {
-                $convertedLocation.Add('Inclusions', @($this.ResolveLocationMembers($policyLocation.Inclusions, 'Inclusions')))
-                if ($policyLocation.Exclusions.Length -gt 0)
-                {
-                    $convertedLocation.Add('Exclusions', @($this.ResolveLocationMembers($policyLocation.Exclusions, 'Exclusions')))
-                }
-                $convertedLocations += $convertedLocation
-                continue
-            }
-
-            $currentLocation = $CurrentInstance.Locations | Where-Object -FilterScript {
-                $_.Workload -eq $policyLocation.Workload -and $_.Location -eq $policyLocation.Location
-            }
-            foreach ($scope in @('Inclusions', 'Exclusions'))
-            {
-                $desiredKeys = @()
-                foreach ($member in $policyLocation.$scope)
-                {
-                    $desiredKeys += "$($member.Type)|$($member.Identity)"
-                }
-                $toRemove = $currentLocation.$scope | Where-Object -FilterScript { "$($_.Type)|$($_.Identity)" -notin $desiredKeys }
-                if ($policyLocation.$scope.Length -gt 0)
-                {
-                    $convertedLocation.Add("Add$scope", @($this.ResolveLocationMembers($policyLocation.$scope, $scope)))
-                }
-                if ($null -ne $toRemove -and $null -ne $policyLocation.$scope)
-                {
-                    $convertedLocation.Add("Remove$scope", @($this.ResolveLocationMembers($toRemove, $scope)))
-                }
-            }
-            $convertedLocations += $convertedLocation
-        }
-
-        if ($CurrentInstance.Ensure -eq 'Present')
-        {
-            $desiredLocations = @()
-            foreach ($policyLocation in $this.Locations)
-            {
-                $desiredLocations += "$($policyLocation.Workload)|$($policyLocation.Location)"
-            }
-            foreach ($currentLocation in $CurrentInstance.Locations)
-            {
-                if ("$($currentLocation.Workload)|$($currentLocation.Location)" -in $desiredLocations)
-                {
-                    continue
-                }
-
-                $convertedLocation = @{
-                    Workload         = $currentLocation.Workload
-                    Location         = $currentLocation.Location
-                    RemoveInclusions = @($this.ResolveLocationMembers($currentLocation.Inclusions, 'Inclusions'))
-                }
-                if ($currentLocation.Exclusions.Length -gt 0)
-                {
-                    $convertedLocation.Add('RemoveExclusions', @($this.ResolveLocationMembers($currentLocation.Exclusions, 'Exclusions')))
-                }
-                $convertedLocations += $convertedLocation
-            }
-        }
-
-        return ConvertTo-Json -InputObject $convertedLocations -Depth 5 -Compress
-    }
-
-    hidden [System.Object[]] ResolveLocationMembers([System.Object[]] $Members, [System.String] $Scope)
-    {
-        $resolvedMembers = @()
-        foreach ($member in $Members)
-        {
-            $identity = $member.Identity
-            $isId = [System.Guid]::TryParse($identity, [ref] [System.Guid]::Empty)
-            if ($member.Type -eq 'Group' -and -not $isId)
-            {
-                $null = $this.Connect('MicrosoftGraph')
-                $identity = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $member.Identity
-                if ($null -eq $identity)
-                {
-                    $message = "Group {$($member.Identity)} in $Scope of the Purview Collection Policy {$($this.Name)} was not found."
-                    if ($Scope -eq 'Exclusions')
-                    {
-                        throw $message
-                    }
-                    Write-Warning -Message $message
-                    continue
-                }
-            }
-            $resolvedMembers += @{
-                Type     = $member.Type
-                Identity = $identity
-            }
-        }
-
-        return $resolvedMembers
     }
 }
 
