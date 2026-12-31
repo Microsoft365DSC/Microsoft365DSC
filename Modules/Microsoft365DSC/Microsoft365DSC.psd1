@@ -519,6 +519,7 @@
     'IntuneTrustedRootCertificateAndroidDeviceOwner',
     'IntuneTrustedRootCertificateAndroidWork',
     'IntuneTrustedRootCertificateIOS',
+    'IntuneTrustedRootCertificateMacOS',
     'IntuneUserSettingsPolicyWindows365',
     'IntuneVPNConfigurationPolicyAndroidDeviceOwner',
     'IntuneVPNConfigurationPolicyAndroidWork',
