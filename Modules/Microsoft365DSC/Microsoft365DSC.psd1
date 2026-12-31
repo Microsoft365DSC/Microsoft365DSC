@@ -501,6 +501,7 @@
     'IntuneSecurityBaselineDefenderForEndpoint',
     'IntuneSecurityBaselineHoloLens2Advanced',
     'IntuneSecurityBaselineHoloLens2Standard',
+    'IntuneSecurityBaselineLocalAIAgentOpenClaw',
     'IntuneSecurityBaselineMicrosoft365AppsForEnterprise',
     'IntuneSecurityBaselineMicrosoftEdge',
     'IntuneSecurityBaselineWindows10',
