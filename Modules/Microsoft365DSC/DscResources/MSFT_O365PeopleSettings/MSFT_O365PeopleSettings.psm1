@@ -26,6 +26,10 @@ class O365PeopleSettings : M365DSCResourceBase
     [System.String[]] $PhotoUpdateAllowedRoles
 
     [DscProperty()]
+    [System.ComponentModel.Description('A collection of prioritized profile sources ordered by data precedence within an organization. Use the display names or the source ids of the profile sources.')]
+    [System.String[]] $PrioritizedProfileSources
+
+    [DscProperty()]
     [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
@@ -93,6 +97,21 @@ class O365PeopleSettings : M365DSCResourceBase
                 $allowedRoleNames += (Get-MgBetaRoleManagementDirectoryRoleDefinition -UnifiedRoleDefinitionId $roleId -ErrorAction Stop).DisplayName
             }
 
+            $profileSources = @(Get-MgBetaAdminPeopleProfileSource -ErrorAction Stop)
+            $prioritySetting = Get-MgBetaAdminPeopleProfilePropertySetting -ErrorAction Stop |
+                Where-Object -Property Name -EQ $null
+            $prioritizedSources = @()
+            foreach ($sourceUrl in $prioritySetting.PrioritizedSourceUrls)
+            {
+                $sourceId = [System.Text.RegularExpressions.Regex]::Match($sourceUrl, "sourceId='([^']+)'").Groups[1].Value
+                $sourceName = ($profileSources | Where-Object -Property SourceId -EQ $sourceId).DisplayName
+                if ($sourceId -in $this.PrioritizedProfileSources -or [System.String]::IsNullOrEmpty($sourceName))
+                {
+                    $sourceName = $sourceId
+                }
+                $prioritizedSources += $sourceName
+            }
+
             Write-Verbose -Message 'Found the Microsoft 365 People Settings'
             $result = @{
                 IsSingleInstance                         = 'Yes'
@@ -100,6 +119,7 @@ class O365PeopleSettings : M365DSCResourceBase
                 IsNamePronunciationEnabledInOrganization = $namePronunciationSettings.IsEnabledInOrganization
                 PhotoUpdateSource                        = $photoUpdateSettings.Source
                 PhotoUpdateAllowedRoles                  = $allowedRoleNames
+                PrioritizedProfileSources                = $prioritizedSources
             }
 
             return $this.AsResult($result)
@@ -179,6 +199,38 @@ class O365PeopleSettings : M365DSCResourceBase
                 Write-Verbose -Message 'Updating the photo update settings'
                 Update-MgBetaAdminPeoplePhotoUpdateSetting -BodyParameter $photoUpdateParameters -ErrorAction Stop | Out-Null
             }
+
+            if ($boundParameters.ContainsKey('PrioritizedProfileSources'))
+            {
+                $graphUrl = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl
+                $profileSources = @(Get-MgBetaAdminPeopleProfileSource -ErrorAction Stop)
+                $sourceUrls = @()
+                foreach ($source in $this.PrioritizedProfileSources)
+                {
+                    $matchingSources = @($profileSources | Where-Object -FilterScript { $_.SourceId -eq $source -or $_.DisplayName -eq $source })
+                    if ($matchingSources.Count -ne 1)
+                    {
+                        Write-Warning -Message "Found $($matchingSources.Count) profile sources with the display name or source id {$source}. The source is skipped."
+                        continue
+                    }
+                    $sourceUrls += "$($graphUrl)beta/admin/people/profileSources(sourceId='$($matchingSources[0].SourceId)')"
+                }
+                $priorityParameters = @{
+                    prioritizedSourceUrls = $sourceUrls
+                }
+
+                Write-Verbose -Message 'Updating the priority of the profile sources'
+                $prioritySetting = Get-MgBetaAdminPeopleProfilePropertySetting -ErrorAction Stop |
+                    Where-Object -Property Name -EQ $null
+                if ($null -eq $prioritySetting)
+                {
+                    New-MgBetaAdminPeopleProfilePropertySetting -BodyParameter $priorityParameters -ErrorAction Stop | Out-Null
+                }
+                else
+                {
+                    Update-MgBetaAdminPeopleProfilePropertySetting -ProfilePropertySettingId $prioritySetting.Id -BodyParameter $priorityParameters -ErrorAction Stop | Out-Null
+                }
+            }
         }
         catch
         {
@@ -191,6 +243,26 @@ class O365PeopleSettings : M365DSCResourceBase
     [bool] Test()
     {
         return ([M365DSCResourceBase] $this).Test()
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            PostProcessing = {
+                param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
+                if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs) -or
+                    $null -eq $DesiredValues.PrioritizedProfileSources)
+                {
+                    return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+                }
+
+                # The comparison of lists ignores the order, which is the priority of the sources.
+                $DesiredValues.PrioritizedProfileSources = $DesiredValues.PrioritizedProfileSources -join ', '
+                $CurrentValues.PrioritizedProfileSources = $CurrentValues.PrioritizedProfileSources -join ', '
+
+                return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+            }
+        }
     }
 
     hidden [System.String] GetWorkload()

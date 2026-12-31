@@ -1891,6 +1891,194 @@ function Get-MgBetaAdminPeoplePhotoUpdateSetting
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/people/photoUpdateSettings" -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaAdminPeopleProfilePropertySetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ProfilePropertySettingId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('ProfilePropertySettingId') -and [System.String]::IsNullOrEmpty($ProfilePropertySettingId)) { Write-Error -Message "Cannot bind argument to parameter 'ProfilePropertySettingId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('ProfilePropertySettingId') -and -not [System.String]::IsNullOrEmpty($ProfilePropertySettingId)) { "/beta/admin/people/profilePropertySettings/$($ProfilePropertySettingId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/people/profilePropertySettings" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaAdminPeopleProfileSource
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ProfileSourceId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('ProfileSourceId') -and [System.String]::IsNullOrEmpty($ProfileSourceId)) { Write-Error -Message "Cannot bind argument to parameter 'ProfileSourceId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('ProfileSourceId') -and -not [System.String]::IsNullOrEmpty($ProfileSourceId)) { "/beta/admin/people/profileSources/$($ProfileSourceId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/people/profileSources" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaAdminPeoplePronoun
 {
     [CmdletBinding()]
@@ -23184,6 +23372,70 @@ function New-MgBetaAdminEdgeInternetExplorerModeSiteListSite
 
     if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sites" -Method 'POST' -ExtraExcludeParams @('BrowserSiteListId') -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaAdminPeopleProfilePropertySetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.String[]]
+        $PrioritizedSourceUrls,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/people/profilePropertySettings" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
 function New-MgBetaAgreement
@@ -48058,6 +48310,79 @@ function Update-MgBetaAdminPeoplePhotoUpdateSetting
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/people/photoUpdateSettings" -Method 'PATCH' -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaAdminPeopleProfilePropertySetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ProfilePropertySettingId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.String[]]
+        $PrioritizedSourceUrls,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ProfilePropertySettingId') -and [System.String]::IsNullOrEmpty($ProfilePropertySettingId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ProfilePropertySettingId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/people/profilePropertySettings/$($ProfilePropertySettingId)" -Method 'PATCH' -ExtraExcludeParams @('ProfilePropertySettingId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaAdminPeoplePronoun
 {
     [CmdletBinding()]
@@ -63381,6 +63706,8 @@ Export-ModuleMember -Function @(
     'Get-MgBetaAdminEdgeInternetExplorerModeSiteListSite',
     'Get-MgBetaAdminPeopleNamePronunciation',
     'Get-MgBetaAdminPeoplePhotoUpdateSetting',
+    'Get-MgBetaAdminPeopleProfilePropertySetting',
+    'Get-MgBetaAdminPeopleProfileSource',
     'Get-MgBetaAdminPeoplePronoun',
     'Get-MgBetaAdminReportSetting',
     'Get-MgBetaAgreement',
@@ -63620,6 +63947,7 @@ Export-ModuleMember -Function @(
     'New-MgBetaAdminEdgeInternetExplorerModeSiteList',
     'New-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie',
     'New-MgBetaAdminEdgeInternetExplorerModeSiteListSite',
+    'New-MgBetaAdminPeopleProfilePropertySetting',
     'New-MgBetaAgreement',
     'New-MgBetaApplication',
     'New-MgBetaDeviceAppManagementAndroidManagedAppProtection',
@@ -63917,6 +64245,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaAdminEdgeInternetExplorerModeSiteListSite',
     'Update-MgBetaAdminPeopleNamePronunciation',
     'Update-MgBetaAdminPeoplePhotoUpdateSetting',
+    'Update-MgBetaAdminPeopleProfilePropertySetting',
     'Update-MgBetaAdminPeoplePronoun',
     'Update-MgBetaAdminReportSetting',
     'Update-MgBetaAgreement',
