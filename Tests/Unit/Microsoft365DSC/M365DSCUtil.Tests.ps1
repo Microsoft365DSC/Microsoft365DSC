@@ -4,7 +4,7 @@ BeforeAll {
     Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Microsoft365DSC.psd1" -Global
 
     $stubFunctions = @{
-        'Microsoft365.psm1' = @('Get-MgGroup', 'Get-MgUser', 'Get-Team')
+        'Microsoft365.psm1' = @('Get-MgBetaApplication', 'Get-MgGroup', 'Get-MgServicePrincipal', 'Get-MgUser', 'Get-Team')
         'Generic.psm1'      = @('New-M365DSCLogEntry')
     }
     foreach ($stubModule in $stubFunctions.Keys)
@@ -254,6 +254,58 @@ Describe 'Get-M365DSCPrincipalByName' {
 
         Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith { throw 'Forbidden' }
         { Get-M365DSCPrincipalByName -Name 'john@contoso.com' } | Should -Throw -ExpectedMessage 'Forbidden'
+    }
+}
+
+Describe 'Get-M365DSCApplicationNameByAppId' {
+    AfterEach {
+        $Global:M365DSCExportInProgress = $false
+        Clear-M365DSCDirectoryNameCache
+    }
+
+    It 'searches service principals, then applications, and caches the names during an export' {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith {
+            if ($Filter -eq "appId eq 'graph'") { return @{ DisplayName = 'Microsoft Graph' } }
+        }
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith {
+            if ($Filter -eq "appId eq 'shop'") { return @{ DisplayName = 'Shop' } }
+        }
+        $Global:M365DSCExportInProgress = $true
+
+        Get-M365DSCApplicationNameByAppId -AppId 'graph' | Should -Be 'Microsoft Graph'
+        Get-M365DSCApplicationNameByAppId -AppId 'graph' | Should -Be 'Microsoft Graph'
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -Exactly -Times 1
+        Get-M365DSCApplicationNameByAppId -AppId 'shop' | Should -Be 'Shop'
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 0
+
+        Get-M365DSCApplicationNameByAppId -AppId 'missing' | Should -BeNullOrEmpty
+        Get-M365DSCApplicationNameByAppId -AppId 'missing' | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 1
+
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith { throw 'Forbidden' }
+        { Get-M365DSCApplicationNameByAppId -AppId 'other' } | Should -Throw -ExpectedMessage 'Forbidden'
+    }
+}
+
+Describe 'Get-M365DSCAppIdByApplicationName' {
+    It 'searches applications, then service principals, and warns for missing and ambiguous names' {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith {
+            if ($Filter -eq "displayName eq 'O''Brien Shop'") { return @{ AppId = 'shop' } }
+            if ($Filter -eq "displayName eq 'Duplicate'") { return @(@{ AppId = 'id-1' }, @{ AppId = 'id-2' }) }
+        }
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith {
+            if ($Filter -eq "displayName eq 'Microsoft Graph'") { return @{ AppId = 'graph' } }
+        }
+
+        Get-M365DSCAppIdByApplicationName -DisplayName "O'Brien Shop" | Should -Be 'shop'
+        Get-M365DSCAppIdByApplicationName -DisplayName 'Microsoft Graph' | Should -Be 'graph'
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 0
+
+        Get-M365DSCAppIdByApplicationName -DisplayName 'Duplicate' | Should -BeNullOrEmpty
+        Get-M365DSCAppIdByApplicationName -DisplayName 'Missing' | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 2
     }
 }
 

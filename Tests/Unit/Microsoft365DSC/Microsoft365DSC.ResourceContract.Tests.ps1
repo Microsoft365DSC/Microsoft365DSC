@@ -407,7 +407,7 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
             }
         }
 
-        foreach ($commandName in @('Get-MgUser', 'Get-MgGroup', 'Get-MgServicePrincipal'))
+        foreach ($commandName in @('Get-MgUser', 'Get-MgGroup', 'Get-MgServicePrincipal', 'Get-MgBetaApplication'))
         {
             $mockScript = [System.Management.Automation.ScriptBlock]::Create("`$commandName = '$commandName'`n$readMock")
             Mock -ModuleName M365DSCPrincipalUtil -CommandName $commandName -MockWith $mockScript

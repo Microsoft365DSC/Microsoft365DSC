@@ -69,6 +69,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith { }
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith {
+                return @{
+                    AppId       = '00000003-0000-0000-c000-000000000000'
+                    DisplayName = 'Microsoft Graph'
+                }
+            }
+
             Mock -CommandName Get-MgServicePrincipal -MockWith {
                 return @{
                     DisplayName = 'Microsoft Graph'

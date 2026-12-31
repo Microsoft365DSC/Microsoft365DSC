@@ -322,25 +322,22 @@ class AADApplication : M365DSCResourceBase
             foreach ($currentPreAuthorizedApplications in $AADApp.api.preAuthorizedApplications)
             {
                 $myPreAuthorizedApplications = [ordered]@{}
-                $servicePrincipal = $null
+                $applicationName = $null
                 $servicePrincipalsByAppId = $this.ResourceCache['ServicePrincipalsByAppId']
                 if ($null -ne $servicePrincipalsByAppId)
                 {
-                    if ($servicePrincipalsByAppId.ContainsKey([System.String]$currentPreAuthorizedApplications.appId))
-                    {
-                        $servicePrincipal = $servicePrincipalsByAppId[[System.String]$currentPreAuthorizedApplications.appId]
-                    }
+                    $applicationName = $servicePrincipalsByAppId[[System.String]$currentPreAuthorizedApplications.appId].displayName
                 }
                 else
                 {
-                    $servicePrincipal = Get-MgServicePrincipal -Filter "AppId eq '$($currentPreAuthorizedApplications.appId)'" -Property "displayName"
+                    $applicationName = Get-M365DSCApplicationNameByAppId -AppId $currentPreAuthorizedApplications.appId
                 }
-                if ($null -eq $servicePrincipal)
+                if ([System.String]::IsNullOrEmpty($applicationName))
                 {
                     Write-Warning -Message "Could not find service principal with AppId {$($currentPreAuthorizedApplications.appId)} for pre-authorized application. DisplayName will not be included in the configuration."
                     continue
                 }
-                $myPreAuthorizedApplications.Add('AppId', $servicePrincipal.displayName)
+                $myPreAuthorizedApplications.Add('AppId', $applicationName)
                 $permissionIds = @()
                 foreach ($permissionId in $currentPreAuthorizedApplications.PermissionIds)
                 {
@@ -866,12 +863,12 @@ class AADApplication : M365DSCResourceBase
             {
                 if ($preAuthApp.AppId -notmatch "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
                 {
-                    $servicePrincipal = Get-MgServicePrincipal -Filter "DisplayName eq '$($preAuthApp.AppId -replace "'", "''")'" -Property "appId"
-                    if ($null -eq $servicePrincipal)
+                    $preAuthorizedAppId = Get-M365DSCAppIdByApplicationName -DisplayName $preAuthApp.AppId
+                    if ($null -eq $preAuthorizedAppId)
                     {
                         throw "Could not find service principal with DisplayName {$($preAuthApp.AppId)} for pre-authorized application. Please make sure the app exists and the DisplayName is correct."
                     }
-                    $preAuthApp.AppId = $servicePrincipal.appId
+                    $preAuthApp.AppId = $preAuthorizedAppId
                 }
                 $permissionIdsValue = @()
                 foreach ($permissionName in $preAuthApp.PermissionIds)

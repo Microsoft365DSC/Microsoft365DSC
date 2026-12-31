@@ -140,10 +140,10 @@ class AADExternalIdUserFlow : M365DSCResourceBase
                 $applicationName = $includedApplication.appId
                 if ($applicationName -notin $this.Applications)
                 {
-                    $application = Get-MgBetaApplication -Filter "appId eq '$applicationName'" -Property 'displayName' -ErrorAction Stop
-                    if ($null -ne $application)
+                    $resolvedName = Get-M365DSCApplicationNameByAppId -AppId $applicationName
+                    if ($null -ne $resolvedName)
                     {
-                        $applicationName = $application.DisplayName
+                        $applicationName = $resolvedName
                     }
                 }
                 $applicationNames += $applicationName
@@ -231,18 +231,11 @@ class AADExternalIdUserFlow : M365DSCResourceBase
                         continue
                     }
 
-                    $matchingApplications = @(Get-MgBetaApplication -Filter "displayName eq '$($application -replace "'", "''")'" -Property 'appId' -ErrorAction Stop)
-                    if ($matchingApplications.Count -gt 1)
+                    $appId = Get-M365DSCAppIdByApplicationName -DisplayName $application
+                    if ($null -ne $appId)
                     {
-                        throw "Several applications have the name {$application}. Specify the application id for the Entra External ID User Flow {$($this.DisplayName)}."
+                        $applicationIds += $appId
                     }
-
-                    if ($matchingApplications.Count -eq 0)
-                    {
-                        Write-Warning -Message "Could not find the application {$application} for the Entra External ID User Flow {$($this.DisplayName)}. It will be skipped."
-                        continue
-                    }
-                    $applicationIds += $matchingApplications[0].AppId
                 }
 
                 if ($null -ne $this.IdentityProviders)

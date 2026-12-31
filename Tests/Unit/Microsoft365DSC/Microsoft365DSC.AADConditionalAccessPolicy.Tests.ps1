@@ -86,15 +86,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 )
             }
-            Mock -CommandName Get-MgServicePrincipal -ParameterFilter { $Filter -eq "AppId eq '00000012-0000-0000-c000-000000000000'" } -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith { }
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith { }
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -ParameterFilter {
+                $Filter -in @("appId eq '00000012-0000-0000-c000-000000000000'", "displayName eq 'Microsoft Rights Management Services'")
+            } -MockWith {
                 return @{
-                    Id          = '00000012-0000-0000-c000-000000000000'
-                    DisplayName = 'Microsoft Rights Management Services'
-                }
-            }
-            Mock -CommandName Get-MgServicePrincipal -ParameterFilter { $Filter -eq "DisplayName eq 'Microsoft Rights Management Services'" } -MockWith {
-                return @{
-                    Id          = '00000012-0000-0000-c000-000000000000'
+                    AppId       = '00000012-0000-0000-c000-000000000000'
                     DisplayName = 'Microsoft Rights Management Services'
                 }
             }
@@ -976,6 +974,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should throw when a display name cannot be resolved' {
                 $params = @{ DisplayName = 'Allin'; Ensure = 'Present'; Credential = $Credential; IncludeServicePrincipals = @('App 02') }
                 { (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $params).Set() } | Should -Throw '*service principal {App 02}*'
+
+                $params = @{ DisplayName = 'Allin'; Ensure = 'Present'; Credential = $Credential; ExcludeApplications = @('Office365', 'App 03') }
+                { (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $params).Set() } | Should -Throw '*application {App 03} in ExcludeApplications*'
             }
         }
 

@@ -32,6 +32,8 @@
   * Fixed an issue where restoring a deleted application failed.
   * Fixed an issue where a new application could not be created when a behavior in
     `AuthenticationBehaviors` was set to `Null`.
+  * Fixed an issue where a pre-authorized application was sent without a valid id if
+    several applications had its name.
 * AADAuthenticationFeatureTogglePolicy
   * Initial release.
 * AADAuthenticationFlowPolicy
@@ -66,6 +68,8 @@
     `ExcludeServicePrincipals`.
     FIXES [#7846](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7846)
   * Fixed an issue where unknown entries in `AuthenticationContexts` were skipped.
+  * Fixed an issue where an application was left out of `IncludeApplications` or
+    `ExcludeApplications` when it could not be read.
 * AADCrossTenantAccessPolicyConfigurationPartner
   * Fixed an issue where a group target listed after a user target was sent as that user.
   * Fixed an issue where outbound targets were returned as ids.
@@ -444,6 +448,7 @@
   * Initial release.
 * O365ExternalConnection
   * Added property `EnabledContentExperiences`.
+  * Fixed an issue where any of several applications with the same name was authorized.
 * O365Group
   * Fixed an issue where only the first 100 members and owners were read.
   * Fixed an issue where a group was reported as absent and created again when its members

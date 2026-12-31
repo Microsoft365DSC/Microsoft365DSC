@@ -6,10 +6,10 @@
     }
     AADEntitlementManagementRoleAssignment = @{ Service = @{ PrincipalId = 'ContractPrincipal' } }
     AADExternalIdUserFlow = @{
-        Value  = @{ IdentityProviders = 'ContractId' }
-        Always = 'Get-MgBetaIdentityProvider'
-        Map    = @{
-            Applications      = 'Conditions.Applications.IncludeApplications.AppId'
+        Service = @{ Conditions = @{ Applications = @{ IncludeApplications = @(@{ AppId = 'ContractApplications' }) } } }
+        Value   = @{ IdentityProviders = 'ContractId' }
+        Always  = 'Get-MgBetaIdentityProvider'
+        Map     = @{
             IdentityProviders = 'OnAuthenticationMethodLoadStart.IdentityProviders.Id'
             IsSignUpAllowed   = 'OnInteractiveAuthFlowStart.IsSignUpAllowed'
             PageDescription   = 'OnAttributeCollection.AttributeCollectionPage.Views.Description'

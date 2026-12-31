@@ -78,6 +78,7 @@
   "requiredModules": [
     "Microsoft.Graph.Applications",
     "Microsoft.Graph.Authentication",
+    "Microsoft.Graph.Beta.Applications",
     "Microsoft.Graph.Beta.Search"
   ],
   "mode": "Configuration",
@@ -85,7 +86,6 @@
     {
       "module": "Microsoft.Graph.Applications",
       "cmdlets": [
-        "Get-MgApplication",
         "Get-MgServicePrincipal"
       ]
     },
@@ -93,6 +93,12 @@
       "module": "Microsoft.Graph.Authentication",
       "cmdlets": [
         "Get-MgContext"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Applications",
+      "cmdlets": [
+        "Get-MgBetaApplication"
       ]
     },
     {
