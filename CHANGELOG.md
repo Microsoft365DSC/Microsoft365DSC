@@ -458,6 +458,8 @@
   * Initial release.
 * IntuneSettingCatalogCustomPolicyAndroidEnterprise
   * Initial release.
+* IntuneSettingCatalogCustomPolicyAndroidOpenSourceProject
+  * Initial release.
 * IntuneSettingCatalogCustomPolicyiOS
   * Initial release.
 * IntuneSettingCatalogCustomPolicyLinux
