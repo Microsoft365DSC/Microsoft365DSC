@@ -227,6 +227,7 @@ function Get-M365DSCCustomShimCmdletInfo
         Warnings            = @()
     }
 
+    $result.SupportsRemove = $null -ne $entries['Remove']
     $result.SupportsNew = $null -ne $entries['New']
     if (-not $result.SupportsNew)
     {
@@ -241,4 +242,67 @@ function Get-M365DSCCustomShimCmdletInfo
     $result.SupportsFilter = $listRoute -and $getParameters -contains 'Filter'
 
     return $result
+}
+
+<#
+.SYNOPSIS
+    Returns the assignment information of a resource backed by custom Graph shim cmdlets.
+
+.DESCRIPTION
+    Reads the assignments relationship of the entity type and its assign action from the CSDL.
+
+.PARAMETER Schema
+    Specifies the CSDL schema nodes from Get-M365DSCGraphCsdlMetadata.
+
+.PARAMETER EntityType
+    Specifies the entity type, for example 'deviceCustomAttributeShellScript'.
+
+.PARAMETER GetEntry
+    Specifies the custom entry of the Get cmdlet.
+
+.OUTPUTS
+    A hashtable with the assignment keys of the cmdlet information, or $null without assignments.
+#>
+function Get-M365DSCCustomShimAssignmentInfo
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $Schema,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $EntityType,
+
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $GetEntry
+    )
+
+    $listRoute = @($GetEntry.Variants | Where-Object -Property 'URI' -NotMatch '\{[^}]+\}$')[0].URI
+    $entityNode = @($Schema.EntityType | Where-Object -Property Name -EQ $EntityType)[0]
+    $relationship = $entityNode.NavigationProperty | Where-Object -Property Name -EQ 'assignments'
+    if ($null -eq $relationship -or [System.String]::IsNullOrEmpty($listRoute))
+    {
+        return $null
+    }
+
+    $assignAction = $Schema.Action | Where-Object -FilterScript {
+        $_.Name -eq 'assign' -and @($_.Parameter)[0].Type -eq "graph.$EntityType"
+    } | Select-Object -First 1
+    $rootParameter = $assignAction.Parameter | Where-Object -Property Type -EQ $relationship.Type | Select-Object -First 1
+    if ($null -eq $rootParameter)
+    {
+        return $null
+    }
+
+    return @{
+        HasAssignments           = $true
+        AssignmentCmdlet         = $null
+        AssignmentRepository     = $listRoute.TrimStart('/')
+        AssignmentRootIdentifier = $rootParameter.Name
+    }
 }

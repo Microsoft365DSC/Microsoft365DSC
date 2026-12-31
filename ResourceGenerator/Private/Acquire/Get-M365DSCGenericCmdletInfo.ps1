@@ -138,7 +138,7 @@ function Get-M365DSCGenericCmdletInfo
                         }
                         else
                         {
-                            [System.String] $_
+                            $_
                         }
                     }) -join ' ').Trim()
         }

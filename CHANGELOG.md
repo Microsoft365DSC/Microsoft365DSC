@@ -763,6 +763,9 @@
   * Added a warning when several versions of Microsoft365DSC are installed.
 * M365DSCResourceGenerator
   * Added the workload `MicrosoftPlaces`.
+  * Added assignments and unit test stubs for cmdlets of the Graph shim.
+  * Added nested names such as `Sites.History` to `-ParametersToSkip`.
+  * Fixed several issues in generated resources and unit tests.
   * Fixed the resource generator leaving out the content of nested complex types in
     the export.
   * Fixed generated resources with a fixed identifier and resources of cmdlet workloads

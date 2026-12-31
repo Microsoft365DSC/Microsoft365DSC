@@ -138,7 +138,7 @@ function New-M365DSCResourceModel
         }
         else
         {
-            $skippedPropertyNames += [System.String] $parameterToSkip
+            $skippedPropertyNames += $parameterToSkip
         }
     }
 
@@ -150,7 +150,15 @@ function New-M365DSCResourceModel
 
     foreach ($property in $schemaProperties)
     {
-        Remove-M365DSCReadOnlyMember -Property $property -ExcludedGraphNames @('createdDateTime', 'deletedDateTime', 'lastModifiedDateTime')
+        $excludedMembers = @('createdDateTime', 'deletedDateTime', 'lastModifiedDateTime')
+        foreach ($skippedPropertyName in $skippedPropertyNames)
+        {
+            if ($skippedPropertyName -like "$($property.Name).*")
+            {
+                $excludedMembers += $skippedPropertyName.Split('.')[-1]
+            }
+        }
+        Remove-M365DSCReadOnlyMember -Property $property -ExcludedGraphNames $excludedMembers
     }
 
     # Only polymorphic Graph resources round-trip subtype properties through AdditionalProperties.
@@ -269,7 +277,7 @@ function New-M365DSCResourceModel
 
     $assignmentKind = 'Policy'
     $assignmentCimClassName = ''
-    if ($hasAssignments -and ([System.String] $CmdletInfo.AssignmentRepository) -like 'deviceAppManagement/mobileApps*')
+    if ($hasAssignments -and $CmdletInfo.AssignmentRepository -like 'deviceAppManagement/mobileApps*')
     {
         $assignmentKind = 'MobileApp'
         $assignmentCimClassName = "MSFT_DeviceManagement$(Get-StringFirstCharacterToUpper -Value $SelectedODataType)Assignment"
@@ -304,7 +312,7 @@ function New-M365DSCResourceModel
         $cmdlets[$key] = $CmdletInfo[$key]
     }
 
-    # A singleton reads its only instance, by name where the service names it.
+    # A singleton reads its only instance, by name if the service defines one.
     if ($IsSingleInstance -and $cmdlets.ContainsKey('GetLookup') -and $cmdlets.GetLookup.Mode -ne 'None')
     {
         $globalParameter = $null
@@ -335,7 +343,7 @@ function New-M365DSCResourceModel
         ComplexTypeClasses   = @(Get-M365DSCComplexTypeClass -Properties $schemaProperties)
         HasAssignments       = $hasAssignments
         AssignmentKind       = $assignmentKind
-        ExcludedProperties   = @($skippedPropertyNames) + @($excludedPropertyReasons.Keys)
+        ExcludedProperties   = @(@($skippedPropertyNames) + @($excludedPropertyReasons.Keys) | Where-Object -FilterScript { $_ -notlike '*.*' })
         ExcludedPropertyReasons = $excludedPropertyReasons
         ExcludedPropertyNotes = $excludedPropertyNotes
         Warnings             = $warnings

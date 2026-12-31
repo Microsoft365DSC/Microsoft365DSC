@@ -119,7 +119,7 @@ function ConvertTo-M365DSCSettingsCatalogPropertyModel
     if ($isChoice -and $null -ne $TemplateSetting.Options -and $TemplateSetting.Options.Count -gt 0)
     {
         $model.IsEnum = $true
-        $model.EnumValues = [System.String[]] @($TemplateSetting.Options.Id | ForEach-Object { [System.String] $_ })
+        $model.EnumValues = [System.String[]] @($TemplateSetting.Options.Id)
 
         if ($isInteger)
         {

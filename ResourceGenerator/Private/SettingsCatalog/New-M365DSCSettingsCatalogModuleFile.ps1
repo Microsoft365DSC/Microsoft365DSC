@@ -184,30 +184,7 @@ function New-M365DSCSettingsConversionBlock
 
         if ($setting.IsArray)
         {
-            # Collection setting: one hashtable per instance.
-            $null = $builder.AppendLine("$indent`$complex$name = @()")
-            $null = $builder.AppendLine("${indent}foreach (`$current$name in `$policySettings.$($setting.GraphName))")
-            $null = $builder.AppendLine("$indent{")
-            $null = $builder.AppendLine("$indent    `$my$name = [ordered]@{}")
-
-            foreach ($member in $setting.Members)
-            {
-                if ($member.IsComplex)
-                {
-                    Write-Warning -Message "Nested complex setting '$($member.Name)' inside '$name' is converted as-is; review the generated Get() conversion."
-                }
-
-                $null = $builder.AppendLine("$indent    if (`$null -ne `$current$name.$($member.GraphName))")
-                $null = $builder.AppendLine("$indent    {")
-                $null = $builder.AppendLine("$indent        `$my$name.Add('$($member.Name)', `$current$name.$($member.GraphName))")
-                $null = $builder.AppendLine("$indent    }")
-            }
-
-            $null = $builder.AppendLine("$indent    if (`$my$name.values.Where({ `$null -ne `$_ }).Count -gt 0)")
-            $null = $builder.AppendLine("$indent    {")
-            $null = $builder.AppendLine("$indent        `$complex$name += `$my$name")
-            $null = $builder.AppendLine("$indent    }")
-            $null = $builder.AppendLine("$indent}")
+            $null = $builder.AppendLine("$indent`$complex$name = `$this.GetComplexValue(`$policySettings, '$name')")
         }
         else
         {

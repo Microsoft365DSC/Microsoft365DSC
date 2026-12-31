@@ -127,6 +127,8 @@ function Get-M365DSCGraphCmdletInfo
         Warnings            = @()
     }
 
+    $result.SupportsRemove = $null -ne (Get-Command -Name "Remove-$CmdLetNoun" -ErrorAction SilentlyContinue)
+
     # Some entities have no New- cmdlet because a PUT through the Set- cmdlet creates them.
     $result.SupportsNew = $null -ne (Get-Command -Name "New-$CmdLetNoun" -ErrorAction SilentlyContinue)
     if (-not $result.SupportsNew)
@@ -299,12 +301,12 @@ function Get-M365DSCGraphQualifiedTypeName
             $_.EntityType.Name -contains $TypeName -or $_.ComplexType.Name -contains $TypeName
         }) | Select-Object -First 1
 
-    if ($null -eq $namespaceNode -or [System.String] $namespaceNode.Namespace -eq 'microsoft.graph')
+    if ($null -eq $namespaceNode -or $namespaceNode.Namespace -eq 'microsoft.graph')
     {
         return $TypeName
     }
 
-    return (([System.String] $namespaceNode.Namespace) -replace '^microsoft\.graph\.', '') + '.' + $TypeName
+    return ($namespaceNode.Namespace -replace '^microsoft\.graph\.', '') + '.' + $TypeName
 }
 
 <#

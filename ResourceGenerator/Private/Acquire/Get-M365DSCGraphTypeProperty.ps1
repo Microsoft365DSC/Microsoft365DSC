@@ -83,7 +83,7 @@ function Get-M365DSCGraphTypeProperty
     }
 
     $lookup = @{ Schema = $Schema; Entity = $Entity }
-    if ($Qualified -and $null -ne $Index)
+    if ($Qualified -or $Entity.Contains('.'))
     {
         $lookup['Index'] = $Index
         $lookup['Qualified'] = $true
@@ -132,7 +132,7 @@ function Get-M365DSCGraphTypeProperty
             $isReadOnly = (Get-M365DSCGraphPropertyAccess -Index $Index `
                     -NamespaceName $rawEntry.DeclaringNamespace `
                     -TypeName $rawEntry.DeclaringType `
-                    -PropertyName ([System.String] $rawProperty.Name)).IsReadOnly
+                    -PropertyName $rawProperty.Name).IsReadOnly
         }
 
         if ($rawType -like 'graph.*')
@@ -211,7 +211,7 @@ function Get-M365DSCGraphTypeProperty
 
     $models = @(Merge-M365DSCPropertyModel -Model $models)
 
-    # The @odata.type discriminator names the concrete subtype an instance carries.
+    # The @odata.type discriminator specifies the concrete subtype of an instance.
     if ($derivedSubtypeNames.Count -gt 0)
     {
         $models += New-M365DSCPropertyModel -Name 'ODataType' `
@@ -286,7 +286,7 @@ function Get-M365DSCGraphPropertyDescription
 
         if ([System.String]::IsNullOrEmpty($TypeName))
         {
-            $TypeName = [System.String] $Property.ParentNode.Name
+            $TypeName = $Property.ParentNode.Name
         }
 
         $target = "$NamespaceName.$TypeName/$($Property.Name)"
@@ -344,9 +344,9 @@ function Get-M365DSCGraphAnnotationDescription
             continue
         }
 
-        if (([System.String] $entry.Term) -eq 'Org.OData.Core.V1.Description')
+        if ($entry.Term -eq 'Org.OData.Core.V1.Description')
         {
-            return [System.String] $entry.String
+            return $entry.String
         }
     }
 
@@ -419,7 +419,7 @@ function Merge-M365DSCPropertyModel
 
     foreach ($property in $Model)
     {
-        $name = [System.String] $property.Name
+        $name = $property.Name
         if (-not $merged.Contains($name))
         {
             $merged[$name] = $property

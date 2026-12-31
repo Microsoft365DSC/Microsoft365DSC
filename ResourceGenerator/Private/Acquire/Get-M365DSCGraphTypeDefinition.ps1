@@ -28,7 +28,7 @@ function New-M365DSCGraphSchemaIndex
 
     foreach ($schemaNode in @($Schema))
     {
-        $namespaceName = [System.String] $schemaNode.Namespace
+        $namespaceName = $schemaNode.Namespace
         if ([System.String]::IsNullOrEmpty($namespaceName))
         {
             continue
@@ -43,14 +43,14 @@ function New-M365DSCGraphSchemaIndex
                     continue
                 }
 
-                $key = "$namespaceName.$([System.String] $typeNode.Name)"
+                $key = "$namespaceName.$($typeNode.Name)"
                 if (-not $types.ContainsKey($key))
                 {
                     $types[$key] = [PSCustomObject]@{
                         Node          = $typeNode
                         Kind          = $kind
                         NamespaceName = $namespaceName
-                        Name          = [System.String] $typeNode.Name
+                        Name          = $typeNode.Name
                         Schema        = $schemaNode
                     }
                 }
@@ -64,7 +64,7 @@ function New-M365DSCGraphSchemaIndex
                 continue
             }
 
-            $annotations[[System.String] $annotationNode.Target] = $annotationNode
+            $annotations[$annotationNode.Target] = $annotationNode
         }
     }
 
@@ -243,18 +243,18 @@ function Get-M365DSCGraphPropertyAccess
             continue
         }
 
-        switch ([System.String] $annotation.Term)
+        switch ($annotation.Term)
         {
             'Org.OData.Core.V1.Computed'
             {
-                if ([System.String] $annotation.Bool -eq 'true')
+                if ($annotation.Bool -eq 'true')
                 {
                     $result.IsReadOnly = $true
                 }
             }
             'Org.OData.Core.V1.Immutable'
             {
-                if ([System.String] $annotation.Bool -eq 'true')
+                if ($annotation.Bool -eq 'true')
                 {
                     $result.IsImmutable = $true
                 }
@@ -277,6 +277,7 @@ function Get-M365DSCGraphPropertyAccess
     Resolves a Graph CSDL type and flattens its inheritance chain into raw property nodes.
 
 .DESCRIPTION
+    A bare name in the default mode resolves to the first namespace that declares it.
     An abstract complex type also collects its direct subtype properties, which the service
     surfaces as one union on the wire.
 
@@ -335,11 +336,10 @@ function Get-M365DSCGraphTypeDefinition
     }
     else
     {
-        $namespace = $Schema | Where-Object -FilterScript { $_.EntityType.Name -contains $Entity }
-        if ($null -eq $namespace)
-        {
-            $namespace = $Schema | Where-Object -FilterScript { $_.ComplexType.Name -contains $Entity }
-        }
+        # Several namespaces can declare the same name, and microsoft.graph is the first one.
+        $namespace = $Schema | Where-Object -FilterScript {
+            $_.EntityType.Name -contains $Entity -or $_.ComplexType.Name -contains $Entity
+        } | Select-Object -First 1
 
         if ($null -eq $namespace)
         {
@@ -387,8 +387,8 @@ function Get-M365DSCGraphTypeDefinition
                 break
             }
 
-            $currentNamespace = [System.String] ($namespace | Select-Object -First 1).Namespace
-            $currentName = [System.String] $typeNode.Name
+            $currentNamespace = $namespace.Namespace
+            $currentName = $typeNode.Name
             $currentSchema = $namespace
         }
 
@@ -424,7 +424,7 @@ function Get-M365DSCGraphTypeDefinition
         }
 
         $isUnionSeed = $isComplexType -and $baseTypeName -eq $Entity -and
-            ($null -eq $typeNode.BaseType -or ([System.String] $typeNode.Abstract) -eq 'true')
+            ($null -eq $typeNode.BaseType -or $typeNode.Abstract -eq 'true')
 
         if ($isUnionSeed)
         {
@@ -442,7 +442,7 @@ function Get-M365DSCGraphTypeDefinition
                     # One name can carry a different type on each subtype, as operationType does
                     # on the Win32 rules.
                     $declared = @($properties | Where-Object -FilterScript { $_.Node.Name -eq $subtypeProperty.Name })
-                    if (@($declared.Node.Type) -contains [System.String] $subtypeProperty.Type)
+                    if (@($declared.Node.Type) -contains $subtypeProperty.Type)
                     {
                         continue
                     }
@@ -451,7 +451,7 @@ function Get-M365DSCGraphTypeDefinition
                         Node                 = $subtypeProperty
                         IsRoot               = $false
                         DeclaringNamespace   = $currentNamespace
-                        DeclaringType        = [System.String] $subtype.Name
+                        DeclaringType        = $subtype.Name
                     }
                 }
             }
@@ -492,17 +492,17 @@ function Get-M365DSCGraphTypeDefinition
     $baseTypeReference = $null
     if ($seedNode.BaseType -is [System.String] -and -not [System.String]::IsNullOrEmpty($seedNode.BaseType))
     {
-        $baseTypeReference = [System.String] $seedNode.BaseType
+        $baseTypeReference = $seedNode.BaseType
     }
 
     return [ordered]@{
-        Name                 = [System.String] $seedNode.Name
+        Name                 = $seedNode.Name
         NamespaceName        = $seedNamespaceName
         Kind                 = $seedKind
         Node                 = $seedNode
         Schema               = $namespace
         IsComplexType        = $seedKind -eq 'ComplexType'
-        IsAbstract           = ([System.String] $seedNode.Abstract) -eq 'true'
+        IsAbstract           = $seedNode.Abstract -eq 'true'
         BaseType             = $baseTypeReference
         Chain                = $chain
         Properties           = $properties
