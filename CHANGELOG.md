@@ -198,6 +198,8 @@
   * Initial release.
 * AzurePolicyDefinition
   * Initial release.
+* AzurePolicyExemption
+  * Initial release.
 * AzurePolicySetDefinition
   * Initial release.
 * AzureRoleAssignmentScheduleRequest

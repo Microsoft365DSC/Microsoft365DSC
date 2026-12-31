@@ -443,6 +443,12 @@
         Update = @('Metadata', 'Parameters', 'PolicyRule', 'SubscriptionId')
         Export = '*'
     }
+    AzurePolicyExemption = @{
+        Absent = '*'
+        Create = '*'
+        Update = @('Metadata', 'SubscriptionId')
+        Export = '*'
+    }
     AzurePolicySetDefinition = @{
         Absent = '*'
         Create = @('Metadata', 'Parameters', 'PolicyDefinitions', 'SubscriptionId')

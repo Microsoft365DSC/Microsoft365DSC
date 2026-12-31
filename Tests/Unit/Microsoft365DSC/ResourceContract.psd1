@@ -32,6 +32,10 @@
         Value   = @{ Metadata = '{"contract":"metadata"}'; Parameters = '{"contract":"parameters"}'; PolicyRule = '{"contract":"policyRule"}' }
         Service = @{ Metadata = @{ contract = 'metadata' }; Parameters = @{ contract = 'parameters' }; PolicyRule = @{ contract = 'policyRule' } }
     }
+    AzurePolicyExemption = @{
+        Value   = @{ Metadata = '{"contract":"metadata"}'; PolicyAssignment = '/providers/Microsoft.Authorization/policyAssignments/Contract' }
+        Service = @{ Metadata = @{ contract = 'metadata' }; PolicyAssignmentId = '/providers/Microsoft.Authorization/policyAssignments/Contract' }
+    }
     AzurePolicySetDefinition = @{
         Value   = @{ Metadata = '{"contract":"metadata"}'; Parameters = '{"contract":"parameters"}' }
         Service = @{ Metadata = @{ contract = 'metadata' }; Parameters = @{ contract = 'parameters' } }
