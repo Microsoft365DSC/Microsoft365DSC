@@ -319,6 +319,8 @@
   * Fixed an issue where `RoleScopeTagIds` was not applied during creation.
 * IntuneCustomizationBrandingProfile
   * Fixed an issue where a profile with images could not be created.
+* IntuneDeviceConfigurationCustomAttributeMacOS
+  * Initial release.
 * IntuneDeviceConfigurationCustomPolicyiOS
   * Fixed an issue where `RoleScopeTagIds` was not returned.
 * EXOTransportRule

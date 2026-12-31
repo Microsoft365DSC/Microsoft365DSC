@@ -5611,6 +5611,96 @@ function Get-MgBetaDeviceManagementDeviceConfigurationAssignment
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/deviceConfigurations/$($DeviceConfigurationId)/assignments" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaDeviceManagementDeviceCustomAttributeShellScript
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $DeviceCustomAttributeShellScriptId,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('DeviceCustomAttributeShellScriptId') -and [System.String]::IsNullOrEmpty($DeviceCustomAttributeShellScriptId)) { Write-Error -Message "Cannot bind argument to parameter 'DeviceCustomAttributeShellScriptId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('DeviceCustomAttributeShellScriptId') -and -not [System.String]::IsNullOrEmpty($DeviceCustomAttributeShellScriptId)) { "/beta/deviceManagement/deviceCustomAttributeShellScripts/$($DeviceCustomAttributeShellScriptId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/deviceCustomAttributeShellScripts" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration
 {
     [CmdletBinding()]
@@ -25709,6 +25799,90 @@ function New-MgBetaDeviceManagementDeviceConfigurationAssignment
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/deviceConfigurations/$($DeviceConfigurationId)/assignments" -Method 'POST' -ExtraExcludeParams @('DeviceConfigurationId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaDeviceManagementDeviceCustomAttributeShellScript
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttributeName,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttributeType,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $FileName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String]
+        $RunAsAccount,
+
+        [Parameter()]
+        [System.String]
+        $ScriptContent,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/deviceCustomAttributeShellScripts" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaDeviceManagementDeviceEnrollmentConfiguration
 {
     [CmdletBinding()]
@@ -38957,6 +39131,55 @@ function Remove-MgBetaDeviceManagementDeviceConfigurationAssignment
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/deviceConfigurations/$($DeviceConfigurationId)/assignments/$($DeviceConfigurationAssignmentId)" -ErrorAction $ErrorActionPreference
 }
 
+function Remove-MgBetaDeviceManagementDeviceCustomAttributeShellScript
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $DeviceCustomAttributeShellScriptId,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('DeviceCustomAttributeShellScriptId') -and [System.String]::IsNullOrEmpty($DeviceCustomAttributeShellScriptId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'DeviceCustomAttributeShellScriptId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/deviceCustomAttributeShellScripts/$($DeviceCustomAttributeShellScriptId)" -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgBetaDeviceManagementDeviceEnrollmentConfiguration
 {
     [CmdletBinding()]
@@ -50709,6 +50932,95 @@ function Update-MgBetaDeviceManagementDeviceConfiguration
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/deviceConfigurations/$($DeviceConfigurationId)" -Method 'PATCH' -ExtraExcludeParams @('DeviceConfigurationId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaDeviceManagementDeviceCustomAttributeShellScript
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $DeviceCustomAttributeShellScriptId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttributeName,
+
+        [Parameter()]
+        [System.String]
+        $CustomAttributeType,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $FileName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String]
+        $RunAsAccount,
+
+        [Parameter()]
+        [System.String]
+        $ScriptContent,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('DeviceCustomAttributeShellScriptId') -and [System.String]::IsNullOrEmpty($DeviceCustomAttributeShellScriptId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'DeviceCustomAttributeShellScriptId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/deviceCustomAttributeShellScripts/$($DeviceCustomAttributeShellScriptId)" -Method 'PATCH' -ExtraExcludeParams @('DeviceCustomAttributeShellScriptId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaDeviceManagementDeviceEnrollmentConfiguration
 {
     [CmdletBinding()]
@@ -62133,6 +62445,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaDeviceManagementDeviceCompliancePolicyAssignment',
     'Get-MgBetaDeviceManagementDeviceConfiguration',
     'Get-MgBetaDeviceManagementDeviceConfigurationAssignment',
+    'Get-MgBetaDeviceManagementDeviceCustomAttributeShellScript',
     'Get-MgBetaDeviceManagementDeviceEnrollmentConfiguration',
     'Get-MgBetaDeviceManagementDeviceEnrollmentConfigurationAssignment',
     'Get-MgBetaDeviceManagementDeviceHealthScript',
@@ -62347,6 +62660,7 @@ Export-ModuleMember -Function @(
     'New-MgBetaDeviceManagementDeviceCompliancePolicy',
     'New-MgBetaDeviceManagementDeviceConfiguration',
     'New-MgBetaDeviceManagementDeviceConfigurationAssignment',
+    'New-MgBetaDeviceManagementDeviceCustomAttributeShellScript',
     'New-MgBetaDeviceManagementDeviceEnrollmentConfiguration',
     'New-MgBetaDeviceManagementDeviceHealthScript',
     'New-MgBetaDeviceManagementDeviceShellScript',
@@ -62488,6 +62802,7 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaDeviceManagementDeviceCompliancePolicy',
     'Remove-MgBetaDeviceManagementDeviceConfiguration',
     'Remove-MgBetaDeviceManagementDeviceConfigurationAssignment',
+    'Remove-MgBetaDeviceManagementDeviceCustomAttributeShellScript',
     'Remove-MgBetaDeviceManagementDeviceEnrollmentConfiguration',
     'Remove-MgBetaDeviceManagementDeviceHealthScript',
     'Remove-MgBetaDeviceManagementDeviceShellScript',
@@ -62634,6 +62949,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaDeviceManagementDeviceCategory',
     'Update-MgBetaDeviceManagementDeviceCompliancePolicy',
     'Update-MgBetaDeviceManagementDeviceConfiguration',
+    'Update-MgBetaDeviceManagementDeviceCustomAttributeShellScript',
     'Update-MgBetaDeviceManagementDeviceEnrollmentConfiguration',
     'Update-MgBetaDeviceManagementDeviceHealthScript',
     'Update-MgBetaDeviceManagementDeviceShellScript',

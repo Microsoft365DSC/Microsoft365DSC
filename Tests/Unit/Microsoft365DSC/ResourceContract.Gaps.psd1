@@ -963,6 +963,9 @@
         Get    = 'PolicyConfigurationIngestionType'
         Export = 'PolicyConfigurationIngestionType'
     }
+    IntuneDeviceConfigurationCustomAttributeMacOS = @{
+        Update = @('CustomAttributeType', 'DisplayName')
+    }
     IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10 = @{
         Create = 'AdvancedThreatProtectionOnboardingBlob'
         Update = 'AdvancedThreatProtectionOnboardingBlob'
