@@ -436,6 +436,12 @@
         Update = @('Metadata', 'Parameters', 'PolicyRule', 'SubscriptionId')
         Export = '*'
     }
+    AzurePolicySetDefinition = @{
+        Absent = '*'
+        Create = @('Metadata', 'Parameters', 'PolicyDefinitions', 'SubscriptionId')
+        Update = @('Metadata', 'Parameters', 'PolicyDefinitions', 'SubscriptionId')
+        Export = '*'
+    }
     AzureRoleAssignmentScheduleRequest = @{
         Present = '*'
         Create  = '*'

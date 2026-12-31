@@ -842,6 +842,276 @@ function ConvertTo-M365DSCAzurePolicyJson
     }
 }
 
+<#
+.SYNOPSIS
+    Returns the display names of the Azure Policy objects that can be used at a scope by their id.
+
+.PARAMETER Type
+    Specifies the types of the policy objects.
+
+.PARAMETER ScopeId
+    Specifies the scope of the object that references the policy objects.
+
+.PARAMETER Cache
+    Specifies the hashtable that keeps the names for the next call.
+
+.EXAMPLE
+    Get-M365DSCAzurePolicyNameTable -Type 'policyDefinitions' -ScopeId $this.ScopeId -Cache $this.ResourceCache
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.Collections.Hashtable
+#>
+function Get-M365DSCAzurePolicyNameTable
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('policyAssignments', 'policyDefinitions', 'policySetDefinitions')]
+        [System.String[]]
+        $Type,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ScopeId,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Cache
+    )
+
+    $cacheKey = "$ScopeId|$($Type -join ',')"
+    if ($Cache.ContainsKey($cacheKey))
+    {
+        return $Cache[$cacheKey]
+    }
+
+    # The list of a subscription contains the objects of its resource groups and resources
+    $listScope = $ScopeId -replace '^(/subscriptions/[^/]+)/.*$', '$1'
+
+    $paths = @()
+    foreach ($currentType in $Type)
+    {
+        $path = "$listScope/providers/Microsoft.Authorization/$($currentType)?api-version=2023-04-01"
+        if ($currentType -ne 'policyAssignments')
+        {
+            $paths += "/providers/Microsoft.Authorization/$($currentType)?api-version=2023-04-01"
+            $path += "&`$filter=policyType eq 'Custom'"
+        }
+        elseif ($listScope -like '/providers/Microsoft.Management/managementGroups/*')
+        {
+            $path += '&$filter=atScope()'
+        }
+        $paths += $path
+    }
+
+    $names = @{}
+    foreach ($path in $paths)
+    {
+        if (-not $Cache.ContainsKey($path))
+        {
+            $response = Invoke-AzRestMethod -Path $path -Method GET
+            $Cache[$path] = Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the names of the Azure Policy objects at the scope {$listScope}" |
+                Select-Object -Property @('id', @{ Name = 'displayName'; Expression = { $_.properties.displayName } })
+        }
+
+        foreach ($policyObject in $Cache[$path])
+        {
+            # An object of another resource group or resource can't be used at the scope
+            $objectScope = $policyObject.id -replace '/providers/Microsoft\.Authorization/[^/]+/[^/]+$'
+            if ($objectScope -notlike "$listScope/*" -or "$ScopeId/" -like "$objectScope/*")
+            {
+                $names[$policyObject.id] = $policyObject.displayName
+            }
+        }
+    }
+    $Cache[$cacheKey] = $names
+
+    return $names
+}
+
+<#
+.SYNOPSIS
+    Returns the display name of an Azure Policy object.
+
+.DESCRIPTION
+    Returns the id when the object has no display name or when another object at the scope has the same name.
+    Returns the desired reference when it is the id of the object.
+
+.PARAMETER Id
+    Specifies the id of the policy object.
+
+.PARAMETER DesiredReference
+    Specifies the name or the id in the configuration.
+
+.PARAMETER Type
+    Specifies the types that the policy object can have.
+
+.PARAMETER ScopeId
+    Specifies the scope of the object that references the policy object.
+
+.PARAMETER Cache
+    Specifies the hashtable that keeps the names for the next call.
+
+.PARAMETER SkipUniqueCheck
+    Returns the display name also when it is not unique. Reads the policy object only and not all objects at the scope.
+
+.EXAMPLE
+    Get-M365DSCAzurePolicyName -Id $id -Type 'policyDefinitions' -ScopeId $this.ScopeId -Cache $this.ResourceCache
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCAzurePolicyName
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $DesiredReference,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('policyAssignments', 'policyDefinitions', 'policySetDefinitions')]
+        [System.String[]]
+        $Type,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ScopeId,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Cache,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $SkipUniqueCheck
+    )
+
+    if ($DesiredReference -eq $Id)
+    {
+        return $DesiredReference
+    }
+
+    $displayName = ''
+    if ($SkipUniqueCheck -and -not $Cache.ContainsKey($Id))
+    {
+        $response = Invoke-AzRestMethod -Path "$($Id)?api-version=2023-04-01" -Method GET
+        if ($response.StatusCode -eq 403)
+        {
+            # An account without access to a management group can only list its objects
+            $names = Get-M365DSCAzurePolicyNameTable -Type $Type -ScopeId $ScopeId -Cache $Cache
+            $Cache[$Id] = $names[$Id]
+        }
+        else
+        {
+            Assert-M365DSCAzureResponse -Response $response -Operation "Reading the Azure Policy object {$Id}" -AllowNotFound
+            $Cache[$Id] = (ConvertFrom-Json "$($response.Content)").properties.displayName
+        }
+    }
+
+    if ($SkipUniqueCheck)
+    {
+        $displayName = $Cache[$Id]
+    }
+    else
+    {
+        $names = Get-M365DSCAzurePolicyNameTable -Type $Type -ScopeId $ScopeId -Cache $Cache
+        if (@($names.Values -eq $names[$Id]).Count -eq 1)
+        {
+            $displayName = $names[$Id]
+        }
+    }
+
+    if ([System.String]::IsNullOrEmpty($displayName))
+    {
+        return $Id
+    }
+
+    return $displayName
+}
+
+<#
+.SYNOPSIS
+    Returns the id of an Azure Policy object by its display name.
+
+.DESCRIPTION
+    Returns an id without a check. Throws when no object or more than one object at the scope has the name.
+
+.PARAMETER Reference
+    Specifies the name or the id of the policy object.
+
+.PARAMETER Type
+    Specifies the types that the policy object can have.
+
+.PARAMETER ScopeId
+    Specifies the scope of the object that references the policy object.
+
+.PARAMETER Cache
+    Specifies the hashtable that keeps the names for the next call.
+
+.EXAMPLE
+    Get-M365DSCAzurePolicyId -Reference $name -Type 'policyDefinitions' -ScopeId $this.ScopeId -Cache $this.ResourceCache
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.String
+#>
+function Get-M365DSCAzurePolicyId
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Reference,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('policyAssignments', 'policyDefinitions', 'policySetDefinitions')]
+        [System.String[]]
+        $Type,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ScopeId,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Cache
+    )
+
+    if ($Reference -match '^/(.*/)?providers/Microsoft\.Authorization/')
+    {
+        return $Reference
+    }
+
+    $names = Get-M365DSCAzurePolicyNameTable -Type $Type -ScopeId $ScopeId -Cache $Cache
+    $ids = @($names.Keys | Where-Object -FilterScript { $names[$_] -eq $Reference })
+    if ($ids.Count -eq 0)
+    {
+        throw "Could not find an Azure Policy object with the display name {$Reference} at the scope {$ScopeId}."
+    }
+    if ($ids.Count -gt 1)
+    {
+        throw "Multiple Azure Policy objects with the display name {$Reference} were found at the scope {$ScopeId}. Specify one of the ids {$($ids -join ', ')}."
+    }
+
+    return $ids[0]
+}
+
 Export-ModuleMember -Function @(
     'Assert-M365DSCAzureResponse',
     'ConvertTo-M365DSCAzurePolicyJson',
@@ -851,6 +1121,8 @@ Export-ModuleMember -Function @(
     'Get-M365DSCAzureBillingAccountsRoleDefinition',
     'Get-M365DSCAzureBillingProfile',
     'Get-M365DSCAzureBillingSubscription',
+    'Get-M365DSCAzurePolicyId',
+    'Get-M365DSCAzurePolicyName',
     'Get-M365DSCAzurePolicyObject',
     'Get-M365DSCAzureResponseItem',
     'Invoke-M365DSCAzureScopeRead',
