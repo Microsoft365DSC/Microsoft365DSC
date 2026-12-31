@@ -47,6 +47,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Update-MgBetaDeviceManagementDeviceCompliancePolicy -MockWith {
             }
 
+            Mock -CommandName Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule -MockWith {
+            }
+
             Mock -CommandName New-MgBetaDeviceManagementDeviceCompliancePolicy -MockWith {
                 return @{
                     Id = '12345-12345-12345-12345-12345'
@@ -271,6 +274,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the iOS Device Compliance Policy from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceCompliancePolicyWindows10' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDeviceManagementDeviceCompliancePolicy -Exactly 1
+                Should -Invoke -CommandName Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule -Exactly 0
             }
         }
 

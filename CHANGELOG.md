@@ -839,6 +839,8 @@
     and `RoleScopeTagIds` when they were not specified.
   * Fixed an issue where an update of an Intune settings catalog policy cleared its
     description when `Description` was not specified.
+  * Fixed an issue where Intune device compliance policies could not be created or updated or
+    lost their actions for noncompliance when `ScheduledActionsForRule` was not specified.
   * Fixed an issue where role scope tags, assignment filters and telemetry data of the first
     tenant were used after a connection to another tenant in the same session.
   * Fixed an issue where secrets, for example the pre-shared key of Wi-Fi policies, were

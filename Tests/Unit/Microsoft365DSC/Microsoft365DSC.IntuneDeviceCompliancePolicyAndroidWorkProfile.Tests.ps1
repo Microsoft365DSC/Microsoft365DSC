@@ -37,6 +37,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Update-MgBetaDeviceManagementDeviceCompliancePolicy -MockWith {
             }
 
+            Mock -CommandName Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule -MockWith {
+            }
+
             Mock -CommandName New-MgBetaDeviceManagementDeviceCompliancePolicy -MockWith {
             }
 
@@ -120,6 +123,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Get-MgBetaDeviceManagementNotificationMessageTemplate -MockWith {
+                return @(
+                    @{
+                        Id = '00000000-0000-0000-0000-000000000001'
+                        DisplayName = 'Test Template 1'
+                    }
+                )
+            }
+
+            Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementNotificationMessageTemplate -MockWith {
                 return @(
                     @{
                         Id = '00000000-0000-0000-0000-000000000001'
@@ -244,6 +256,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create the Android Device Compliance Policy from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceCompliancePolicyAndroidWorkProfile' -Property $testParams).Set()
                 Should -Invoke -CommandName 'New-MgBetaDeviceManagementDeviceCompliancePolicy' -Exactly 1
+
+                $testParams.Remove('ScheduledActionsForRule')
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceCompliancePolicyAndroidWorkProfile' -Property $testParams).Set()
+                Should -Invoke -CommandName 'New-MgBetaDeviceManagementDeviceCompliancePolicy' -Exactly 1 -ParameterFilter {
+                    $actions = $BodyParameter.scheduledActionsForRule[0].scheduledActionConfigurations
+                    $actions.Count -eq 1 -and $actions[0].actionType -eq 'block' -and $actions[0].gracePeriodHours -eq 0
+                }
             }
         }
 
@@ -321,6 +340,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the iOS Device Compliance Policy from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceCompliancePolicyAndroidWorkProfile' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDeviceManagementDeviceCompliancePolicy -Exactly 1
+                Should -Invoke -CommandName Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule -Exactly 1
+
+                $testParams.Remove('ScheduledActionsForRule')
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceCompliancePolicyAndroidWorkProfile' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule -Exactly 1
             }
         }
 

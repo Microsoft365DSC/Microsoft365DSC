@@ -3048,6 +3048,99 @@ function Update-M365DSCIntuneCertificateReference
     }
 }
 
+<#
+.SYNOPSIS
+    Converts the actions for noncompliance of an Intune compliance policy into the format of Microsoft Graph.
+
+.DESCRIPTION
+    Resolves the names of the notification templates and groups. Intune requires exactly one block action in a policy.
+
+.PARAMETER ScheduledActions
+    Specifies the actions of the configuration.
+
+.PARAMETER AddBlockAction
+    Adds a block action without a grace period if the list does not contain a block action.
+
+.OUTPUTS
+    System.Object[]
+
+.EXAMPLE
+    PS> ConvertTo-M365DSCIntuneScheduledAction -ScheduledActions $this.ScheduledActionsForRule
+#>
+function ConvertTo-M365DSCIntuneScheduledAction
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param
+    (
+        [Parameter()]
+        [System.Object[]]
+        $ScheduledActions = @(),
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AddBlockAction
+    )
+
+    $actionConfigurations = @()
+    foreach ($scheduledAction in $ScheduledActions)
+    {
+        $templateName = $scheduledAction.NotificationTemplateId
+        if ([System.String]::IsNullOrEmpty($templateName))
+        {
+            $templateName = $scheduledAction.NotificationTemplate
+        }
+
+        $templateId = [System.Guid]::Empty.ToString()
+        if (-not [System.String]::IsNullOrEmpty($templateName))
+        {
+            # Intune has a second, unused template with the name of the default template
+            $template = Get-MgBetaDeviceManagementNotificationMessageTemplate -All |
+                Where-Object -FilterScript { $_.DisplayName -eq $templateName -and $_.Id -ne '8ca486fc-bee8-4ef2-983b-21e8908d11b8' } |
+                Select-Object -First 1
+            if ($null -eq $template)
+            {
+                throw "The referenced Intune Notification Template with DisplayName {$templateName} was not found"
+            }
+            $templateId = $template.Id
+        }
+
+        $groupIds = @()
+        foreach ($groupName in $scheduledAction.NotificationMessageCCList)
+        {
+            $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $groupName
+            if ($null -ne $groupId)
+            {
+                $groupIds += $groupId
+            }
+        }
+
+        $actionConfigurations += @{
+            actionType                = $scheduledAction.ActionType
+            gracePeriodHours          = $scheduledAction.GracePeriodHours
+            notificationTemplateId    = $templateId
+            notificationMessageCCList = $groupIds
+        }
+    }
+
+    if ($AddBlockAction -and 'block' -notin $actionConfigurations.actionType)
+    {
+        $actionConfigurations += @{
+            actionType                = 'block'
+            gracePeriodHours          = 0
+            notificationTemplateId    = [System.Guid]::Empty.ToString()
+            notificationMessageCCList = @()
+        }
+    }
+
+    return , @(
+        @{
+            ruleName                      = 'PasswordRequired'
+            scheduledActionConfigurations = $actionConfigurations
+        }
+    )
+}
+
 Export-ModuleMember -Function @(
     'Clear-M365DSCIntuneAssignmentFilterCache',
     'Confirm-M365DSCIntuneBaselineSetting',
@@ -3056,6 +3149,7 @@ Export-ModuleMember -Function @(
     'ConvertTo-IntuneMobileAppAssignment',
     'ConvertTo-IntunePolicyAssignment',
     'ConvertTo-M365DSCIntuneCertificateBinding',
+    'ConvertTo-M365DSCIntuneScheduledAction',
     'Export-IntuneSettingCatalogPolicySettings',
     'Find-GraphDataUsingComplexFunctions',
     'Get-ComplexFunctionsFromFilterQuery',
